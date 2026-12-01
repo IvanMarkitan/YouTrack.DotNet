@@ -7,7 +7,7 @@
 
 ## Install the package
 
-`YouTrack.DotNet` 0.1.0 is published to this repository's private GitHub Packages feed, not to
+`YouTrack.DotNet` 0.1.1 is published to this repository's private GitHub Packages feed, not to
 nuget.org. Register the feed once — this writes the credentials to your user-level `NuGet.Config`
 rather than to a file in the repository:
 
@@ -19,7 +19,7 @@ The token needs the `read:packages` scope. Then add the package; its `YouTrack.D
 dependency flows through, so the generated model types are available without a second entry:
 
 ```cmd
-dotnet add package YouTrack.DotNet --version 0.1.0 --source github
+dotnet add package YouTrack.DotNet --version 0.1.1 --source github
 ```
 
 If you would rather check a `nuget.config` into a consuming repository, point it at the feed and
