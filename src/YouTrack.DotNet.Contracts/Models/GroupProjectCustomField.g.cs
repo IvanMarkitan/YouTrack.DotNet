@@ -12,6 +12,7 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents project settings for a group custom field.</summary>
 public partial class GroupProjectCustomField : ProjectCustomField
 {
+    /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<UserGroup>? DefaultValues { get; set; }
 

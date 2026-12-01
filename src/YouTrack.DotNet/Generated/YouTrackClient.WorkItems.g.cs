@@ -22,6 +22,12 @@ public sealed partial class YouTrackClient
     /// <param name="createdEnd">A timestamp in milliseconds indicating the end of the interval during which work items were created.</param>
     /// <param name="updatedStart">A timestamp in milliseconds indicating the start of the interval during which work items were updated.</param>
     /// <param name="updatedEnd">A timestamp in milliseconds indicating the end of the interval during which work items were updated.</param>
+    /// <param name="author">The <c>author</c> query parameter.</param>
+    /// <param name="creator">The <c>creator</c> query parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems.</remarks>
     public async Task<IReadOnlyList<IssueWorkItem>> GetWorkItemsAsync(
         string? query = null,
@@ -63,6 +69,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Resource that provides access to work items.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
     public async Task<IssueWorkItem> GetWorkItemsByIdAsync(
         string id,

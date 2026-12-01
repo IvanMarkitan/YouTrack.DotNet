@@ -12,18 +12,22 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a vote for duplicates of the issue.</summary>
 public partial class DuplicateVote
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>issue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("issue")]
     public Issue? Issue { get; set; }
 
+    /// <summary>The <c>user</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("user")]
     public User? User { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

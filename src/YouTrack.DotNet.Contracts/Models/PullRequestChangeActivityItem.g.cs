@@ -12,6 +12,7 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents an update in the list of pull request changes of an issue.</summary>
 public partial class PullRequestChangeActivityItem : CreatedDeletedActivityItem
 {
+    /// <summary>The <c>pullRequest</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pullRequest")]
     public PullRequest? PullRequest { get; set; }

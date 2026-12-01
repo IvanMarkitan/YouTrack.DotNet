@@ -12,14 +12,17 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents single swimlane in case of IssueBasedSwimlaneSettings.</summary>
 public partial class SwimlaneValue
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

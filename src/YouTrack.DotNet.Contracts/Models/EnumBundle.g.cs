@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>EnumBundle</c> schema.</summary>
 public partial class EnumBundle : BaseBundle
 {
 }

@@ -12,22 +12,27 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents date format.</summary>
 public partial class DateFormatDescriptor
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>presentation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
     public string? Presentation { get; set; }
 
+    /// <summary>The <c>pattern</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pattern")]
     public string? Pattern { get; set; }
 
+    /// <summary>The <c>datePattern</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("datePattern")]
     public string? DatePattern { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

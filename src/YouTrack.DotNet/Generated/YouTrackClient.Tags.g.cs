@@ -14,6 +14,10 @@ public sealed partial class YouTrackClient
 {
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="query">Tag search query. Use the name of the tag to filter the list of tags. To learn more about search queries, see &lt;a href="api-query-syntax.topic"&gt;Query Syntax&lt;/a&gt;.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags.</remarks>
     public async Task<IReadOnlyList<Tag>> GetTagsAsync(
         string? query = null,
@@ -35,6 +39,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags.</remarks>
     public async Task<Tag> PostTagsAsync(
         Tag body,
@@ -52,6 +59,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
     public async Task<Tag> GetTagsByIdAsync(
         string id,
@@ -67,6 +77,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags/{id}.</remarks>
     public async Task<Tag> PostTagsByIdAsync(
         string id,
@@ -85,6 +99,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /tags/{id}.</remarks>
     public async Task DeleteTagsByIdAsync(
         string id,
@@ -96,8 +112,13 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>&amp;lt;p&amp;gt;This resource lets you get a list of issues that the specific tag is added to.&amp;lt;/p&amp;gt;&amp;lt;list&amp;gt;&amp;lt;li&amp;gt;The default issue sorting is `sort by: updated desc`.&amp;lt;/li&amp;gt;&amp;lt;li&amp;gt...</summary>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;T...</param>
+    /// <summary>&amp;lt;p&amp;gt;This resource lets you get a list of issues that the specific tag is added to.&amp;lt;/p&amp;gt;&amp;lt;list&amp;gt;&amp;lt;li&amp;gt;The default issue sorting is `sort by: updated desc`.&amp;lt;/li&amp;gt;&amp;lt;li&amp;gt;If you don't provide the `$top` parameter, the...</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
     public async Task<IReadOnlyList<Issue>> GetTagsByIdIssuesAsync(
         string id,

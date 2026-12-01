@@ -9,41 +9,51 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>ActivityItem</c> schema.</summary>
 [YouTrackDiscriminator("$type", "CreatedDeletedActivityItem", typeof(CreatedDeletedActivityItem), "CustomFieldActivityItem", typeof(CustomFieldActivityItem), "MultiValueActivityItem", typeof(MultiValueActivityItem), "SingleValueActivityItem", typeof(SingleValueActivityItem), "AttachmentActivityItem", typeof(AttachmentActivityItem), "CommentActivityItem", typeof(CommentActivityItem), "IssueCreatedActivityItem", typeof(IssueCreatedActivityItem), "PullRequestChangeActivityItem", typeof(PullRequestChangeActivityItem), "VcsChangeActivityItem", typeof(VcsChangeActivityItem), "WorkItemActivityItem", typeof(WorkItemActivityItem), "TextCustomFieldActivityItem", typeof(TextCustomFieldActivityItem), "CommentAttachmentsActivityItem", typeof(CommentAttachmentsActivityItem), "LinksActivityItem", typeof(LinksActivityItem), "SprintActivityItem", typeof(SprintActivityItem), "TagsActivityItem", typeof(TagsActivityItem), "VisibilityActivityItem", typeof(VisibilityActivityItem), "VotersActivityItem", typeof(VotersActivityItem), "WorkItemTypeActivityItem", typeof(WorkItemTypeActivityItem), "ProjectActivityItem", typeof(ProjectActivityItem), "SimpleValueActivityItem", typeof(SimpleValueActivityItem), "WorkItemAuthorActivityItem", typeof(WorkItemAuthorActivityItem), "WorkItemDurationActivityItem", typeof(WorkItemDurationActivityItem), "VisibilityGroupActivityItem", typeof(VisibilityGroupActivityItem), "VisibilityUserActivityItem", typeof(VisibilityUserActivityItem), "IssueResolvedActivityItem", typeof(IssueResolvedActivityItem), "TextMarkupActivityItem", typeof(TextMarkupActivityItem), "UsesMarkupActivityItem", typeof(UsesMarkupActivityItem))]
 public partial class ActivityItem
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>added</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("added")]
     public JsonElement? Added { get; set; }
 
+    /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
     public User? Author { get; set; }
 
+    /// <summary>The <c>category</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("category")]
     public ActivityCategory? Category { get; set; }
 
+    /// <summary>The <c>field</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("field")]
     public FilterField? Field { get; set; }
 
+    /// <summary>The <c>removed</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("removed")]
     public JsonElement? Removed { get; set; }
 
+    /// <summary>The <c>target</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("target")]
     public JsonElement? Target { get; set; }
 
+    /// <summary>The <c>targetMember</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("targetMember")]
     public string? TargetMember { get; set; }
 
+    /// <summary>The <c>timestamp</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("timestamp")]
     public long? Timestamp { get; set; }

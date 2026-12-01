@@ -12,25 +12,31 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the attribute of a specific work item.</summary>
 public partial class WorkItemAttribute
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>workItem</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("workItem")]
     public BaseWorkItem? WorkItem { get; set; }
 
+    /// <summary>The <c>projectAttribute</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("projectAttribute")]
     public WorkItemProjectAttribute? ProjectAttribute { get; set; }
 
+    /// <summary>The <c>value</c> field.</summary>
     [JsonPropertyName("value")]
     public WorkItemAttributeValue? Value { get; set; }
 
+    /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

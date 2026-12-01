@@ -12,14 +12,17 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Company logo that is used in YouTrack.</summary>
 public partial class Logo
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>url</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

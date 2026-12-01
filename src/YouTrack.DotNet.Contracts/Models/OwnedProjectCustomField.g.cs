@@ -12,9 +12,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents project settings for an owned field.</summary>
 public partial class OwnedProjectCustomField : BundleProjectCustomField
 {
+    /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
     public OwnedBundle? Bundle { get; set; }
 
+    /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<OwnedBundleElement>? DefaultValues { get; set; }
 

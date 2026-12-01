@@ -50,10 +50,9 @@ internal sealed class ModelEmitter
         writer.Line("namespace YouTrack.DotNet.Contracts;");
         writer.Line();
 
-        if (!string.IsNullOrWhiteSpace(schema.Description))
-        {
-            writer.Line($"/// <summary>{Naming.Summary(schema.Description)}</summary>");
-        }
+        writer.Line(string.IsNullOrWhiteSpace(schema.Description)
+            ? $"/// <summary>Model for the <c>{Naming.Xml(schema.Name)}</c> schema.</summary>"
+            : $"/// <summary>{Naming.Summary(schema.Description)}</summary>");
 
         var discriminator = EffectiveDiscriminator(schema);
         var polymorphic = discriminator is not null && schema.Children.Count > 0;
@@ -110,10 +109,9 @@ internal sealed class ModelEmitter
             var typeName = optional ? type.Name + "?" : type.Name;
             var initializer = !optional && type.IsReference ? " = default!;" : string.Empty;
 
-            if (!string.IsNullOrWhiteSpace(property.Description))
-            {
-                writer.Line($"/// <summary>{Naming.Summary(property.Description)}</summary>");
-            }
+            writer.Line(string.IsNullOrWhiteSpace(property.Description)
+                ? $"/// <summary>The <c>{Naming.Xml(property.JsonName)}</c> field.</summary>"
+                : $"/// <summary>{Naming.Summary(property.Description)}</summary>");
 
             var remarks = new List<string>();
             if (property.ReadOnly)

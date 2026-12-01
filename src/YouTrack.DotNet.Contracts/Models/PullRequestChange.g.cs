@@ -12,38 +12,47 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a state change in a pull request linked to an issue.</summary>
 public partial class PullRequestChange
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
     public User? Author { get; set; }
 
+    /// <summary>The <c>userNotFoundReason</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("userNotFoundReason")]
     public int? UserNotFoundReason { get; set; }
 
+    /// <summary>The <c>hubUserNotFoundReason</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hubUserNotFoundReason")]
     public int? HubUserNotFoundReason { get; set; }
 
+    /// <summary>The <c>fetched</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("fetched")]
     public long? Fetched { get; set; }
 
+    /// <summary>The <c>state</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("state")]
     public PullRequestState? State { get; set; }
 
+    /// <summary>The <c>reopened</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("reopened")]
     public bool? Reopened { get; set; }
 
+    /// <summary>The <c>pullRequest</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pullRequest")]
     public PullRequest? PullRequest { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

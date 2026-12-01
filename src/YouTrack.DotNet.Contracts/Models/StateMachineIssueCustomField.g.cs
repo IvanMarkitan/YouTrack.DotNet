@@ -12,10 +12,12 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the issue custom field that is managed by a state-machine rule in workflow.</summary>
 public partial class StateMachineIssueCustomField : DatabaseSingleValueIssueCustomField
 {
+    /// <summary>The <c>event</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("event")]
     public Event? Event { get; set; }
 
+    /// <summary>The <c>possibleEvents</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("possibleEvents")]
     public List<Event>? PossibleEvents { get; set; }

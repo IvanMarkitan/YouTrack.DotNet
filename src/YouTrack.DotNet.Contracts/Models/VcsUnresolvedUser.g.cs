@@ -12,6 +12,7 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a VCS change author who could not be associated with any YouTrack user account.</summary>
 public partial class VcsUnresolvedUser : User
 {
+    /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
     public string? Name { get; set; }

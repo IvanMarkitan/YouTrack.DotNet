@@ -12,22 +12,27 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the command that was parsed from the provided query.</summary>
 public partial class ParsedCommand
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>description</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("description")]
     public string? Description { get; set; }
 
+    /// <summary>The <c>error</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("error")]
     public bool? Error { get; set; }
 
+    /// <summary>The <c>delete</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("delete")]
     public bool? Delete { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

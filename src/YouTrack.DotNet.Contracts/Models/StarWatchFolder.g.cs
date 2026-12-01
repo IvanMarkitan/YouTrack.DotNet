@@ -12,6 +12,7 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the Star folder.</summary>
 public partial class StarWatchFolder : WatchFolder
 {
+    /// <summary>The <c>removeOnResolve</c> field.</summary>
     [JsonPropertyName("removeOnResolve")]
     public bool? RemoveOnResolve { get; set; }
 

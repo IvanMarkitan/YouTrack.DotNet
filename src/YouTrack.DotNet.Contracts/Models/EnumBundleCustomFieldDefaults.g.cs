@@ -12,9 +12,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Default settings for the enum-type field.</summary>
 public partial class EnumBundleCustomFieldDefaults : BundleCustomFieldDefaults
 {
+    /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
     public EnumBundle? Bundle { get; set; }
 
+    /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<EnumBundleElement>? DefaultValues { get; set; }
 

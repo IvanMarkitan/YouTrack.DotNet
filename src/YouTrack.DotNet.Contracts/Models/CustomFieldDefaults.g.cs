@@ -9,22 +9,28 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>CustomFieldDefaults</c> schema.</summary>
 [YouTrackDiscriminator("$type", "BundleCustomFieldDefaults", typeof(BundleCustomFieldDefaults), "UserCustomFieldDefaults", typeof(UserCustomFieldDefaults), "BuildBundleCustomFieldDefaults", typeof(BuildBundleCustomFieldDefaults), "EnumBundleCustomFieldDefaults", typeof(EnumBundleCustomFieldDefaults), "OwnedBundleCustomFieldDefaults", typeof(OwnedBundleCustomFieldDefaults), "StateBundleCustomFieldDefaults", typeof(StateBundleCustomFieldDefaults), "VersionBundleCustomFieldDefaults", typeof(VersionBundleCustomFieldDefaults))]
 public partial class CustomFieldDefaults
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>canBeEmpty</c> field.</summary>
     [JsonPropertyName("canBeEmpty")]
     public bool? CanBeEmpty { get; set; }
 
+    /// <summary>The <c>emptyFieldText</c> field.</summary>
     [JsonPropertyName("emptyFieldText")]
     public string? EmptyFieldText { get; set; }
 
+    /// <summary>The <c>isPublic</c> field.</summary>
     [JsonPropertyName("isPublic")]
     public bool? IsPublic { get; set; }
 
+    /// <summary>The <c>parent</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("parent")]
     public CustomField? Parent { get; set; }

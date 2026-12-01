@@ -13,6 +13,10 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>Sends GET /roles.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /roles.</remarks>
     public async Task<IReadOnlyList<Role>> GetRolesAsync(
         string? fields = "$type,id",
@@ -32,6 +36,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /roles.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /roles.</remarks>
     public async Task<Role> PostRolesAsync(
         Role body,
@@ -49,6 +56,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends GET /roles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /roles/{id}.</remarks>
     public async Task<Role> GetRolesByIdAsync(
         string id,
@@ -64,6 +74,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /roles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /roles/{id}.</remarks>
     public async Task<Role> PostRolesByIdAsync(
         string id,
@@ -82,6 +96,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends DELETE /roles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /roles/{id}.</remarks>
     public async Task DeleteRolesByIdAsync(
         string id,

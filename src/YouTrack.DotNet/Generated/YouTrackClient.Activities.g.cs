@@ -13,11 +13,16 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>This resource provides access to the activities with the possibility to filter them by various parameters.</summary>
+    /// <param name="categories">The <c>categories</c> query parameter.</param>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
     /// <param name="issueQuery">Issue search query. For details about search syntax, refer to the &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/search-and-command-attributes.html"&gt;YouTrack documentation&lt;/a&gt;.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /activities.</remarks>
     public async Task<IReadOnlyList<ActivityItem>> GetActivitiesAsync(
         string? categories = null,
@@ -49,6 +54,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides access to the activities with the possibility to filter them by various parameters.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /activities/{id}.</remarks>
     public async Task<ActivityItem> GetActivitiesByIdAsync(
         string id,

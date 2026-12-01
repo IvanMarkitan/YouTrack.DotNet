@@ -9,22 +9,28 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>License</c> schema.</summary>
 public partial class License
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>username</c> field.</summary>
     [JsonPropertyName("username")]
     public string? Username { get; set; }
 
+    /// <summary>The <c>license</c> field.</summary>
     [JsonPropertyName("license")]
     public string? License_ { get; set; }
 
+    /// <summary>The <c>error</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("error")]
     public string? Error { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

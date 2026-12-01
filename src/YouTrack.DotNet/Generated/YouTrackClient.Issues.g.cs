@@ -14,7 +14,11 @@ public sealed partial class YouTrackClient
 {
     /// <summary>Resource that provides access to issues.</summary>
     /// <param name="query">Issue search query. Read more about the search syntax here: &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/?Search-and-Command-Attributes"&gt;Search Query Reference&lt;/a&gt;</param>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;T...</param>
+    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues.</remarks>
     public async Task<IReadOnlyList<Issue>> GetIssuesAsync(
         string? query = null,
@@ -38,8 +42,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Resource that provides access to issues.</summary>
+    /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of a draft to report as the new issue. If no `draftId` is provided, the issue is created from scratch. In this case, you must specify the summary and the project in the request payload.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues.</remarks>
     public async Task<Issue> PostIssuesAsync(
         Issue body,
@@ -61,6 +68,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Resource that provides access to issues.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
     public async Task<Issue> GetIssuesByIdAsync(
         string id,
@@ -76,7 +86,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Resource that provides access to issues.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}.</remarks>
     public async Task<Issue> PostIssuesByIdAsync(
         string id,
@@ -97,6 +111,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Resource that provides access to issues.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}.</remarks>
     public async Task DeleteIssuesByIdAsync(
         string id,
@@ -109,10 +125,16 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="categories">The <c>categories</c> query parameter.</param>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
     public async Task<IReadOnlyList<ActivityItem>> GetIssuesByIdActivitiesAsync(
         string id,
@@ -143,6 +165,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="activityItemId">The <c>activityItemId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities/{activityItemId}.</remarks>
     public async Task<ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
@@ -159,11 +185,16 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides access to the issue activities wrapping it to the page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that allows continuing iteration over th...</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="categories">The <c>categories</c> query parameter.</param>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
+    /// <param name="cursor">The <c>cursor</c> query parameter.</param>
     /// <param name="activityId">ID of the activity that should be included in the page. The activity is allocated to the middle of the page.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
     public async Task<ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
         string id,
@@ -193,6 +224,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments.</remarks>
     public async Task<IReadOnlyList<IssueAttachment>> GetIssuesByIdAttachmentsAsync(
         string id,
@@ -213,9 +249,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="file">Content of the attachment to upload.</param>
     /// <param name="fileName">File name sent with the attachment.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments.</remarks>
     public async Task<IReadOnlyList<IssueAttachment>> PostIssuesByIdAttachmentsAsync(
         string id,
@@ -239,6 +278,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     public async Task<IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
@@ -255,6 +298,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     public async Task<IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
@@ -274,6 +322,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     public async Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
@@ -287,6 +338,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
     public async Task<IReadOnlyList<IssueComment>> GetIssuesByIdCommentsAsync(
         string id,
@@ -307,8 +363,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of an existing draft that should be published. This parameter is optional.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
     public async Task<IssueComment> PostIssuesByIdCommentsAsync(
         string id,
@@ -331,6 +391,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
     public async Task<IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
@@ -347,7 +411,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}.</remarks>
     public async Task<IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
@@ -369,6 +438,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
     public async Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
@@ -382,6 +454,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
     public async Task<IReadOnlyList<Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
@@ -403,6 +481,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
     public async Task<Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
@@ -422,6 +505,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
     public async Task<Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
@@ -439,6 +527,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
     public async Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
@@ -453,6 +545,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields.</remarks>
     public async Task<IReadOnlyList<IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
         string id,
@@ -473,6 +570,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCustomFieldId">The <c>issueCustomFieldId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
     public async Task<IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
@@ -489,7 +590,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCustomFieldId">The <c>issueCustomFieldId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
     public async Task<IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
@@ -511,6 +617,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read links of the issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links.</remarks>
     public async Task<IReadOnlyList<IssueLink>> GetIssuesByIdLinksAsync(
         string id,
@@ -531,6 +642,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read links of the issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}.</remarks>
     public async Task<IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
         string id,
@@ -547,6 +662,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}/issues.</remarks>
     public async Task<IReadOnlyList<Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
@@ -568,7 +689,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/links/{issueLinkId}/issues.</remarks>
     public async Task<Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
@@ -590,6 +716,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/links/{issueLinkId}/issues/{issueId}.</remarks>
     public async Task DeleteIssuesByIdLinksByIssueLinkIdIssuesByIssueIdAsync(
         string id,
@@ -604,6 +734,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read the project where the issue belongs, and move the issue to another project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
     public async Task<Project> GetIssuesByIdProjectAsync(
         string id,
@@ -619,7 +752,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read the project where the issue belongs, and move the issue to another project.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
     public async Task<Project> PostIssuesByIdProjectAsync(
         string id,
@@ -640,6 +777,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sprints where the issue belongs.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/sprints.</remarks>
     public async Task<IReadOnlyList<Sprint>> GetIssuesByIdSprintsAsync(
         string id,
@@ -660,6 +802,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags.</remarks>
     public async Task<IReadOnlyList<Tag>> GetIssuesByIdTagsAsync(
         string id,
@@ -680,6 +827,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
     public async Task<Tag> PostIssuesByIdTagsAsync(
         string id,
@@ -698,6 +849,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
     public async Task<Tag> GetIssuesByIdTagsByTagIdAsync(
         string id,
@@ -714,6 +869,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
     public async Task DeleteIssuesByIdTagsByTagIdAsync(
         string id,
@@ -727,6 +885,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you read work items of an issue and time tracking status in the issue's project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking.</remarks>
     public async Task<IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
         string id,
@@ -742,6 +903,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
     public async Task<IReadOnlyList<IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
@@ -762,7 +928,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
     public async Task<IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
@@ -783,6 +953,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     public async Task<IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
@@ -799,7 +973,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     public async Task<IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
@@ -821,6 +1000,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     public async Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
@@ -834,6 +1016,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends GET /issues/{id}/vcsChanges.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges.</remarks>
     public async Task<IReadOnlyList<VcsChange>> GetIssuesByIdVcsChangesAsync(
         string id,
@@ -854,7 +1041,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /issues/{id}/vcsChanges.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on issue changes caused by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/co...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on issue changes caused by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; pe...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
     public async Task<VcsChange> PostIssuesByIdVcsChangesAsync(
         string id,
@@ -875,6 +1066,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends GET /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     public async Task<VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
@@ -891,7 +1086,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     public async Task<VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
@@ -913,6 +1113,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     public async Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,

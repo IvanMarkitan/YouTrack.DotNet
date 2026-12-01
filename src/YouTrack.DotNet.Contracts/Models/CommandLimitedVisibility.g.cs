@@ -12,10 +12,12 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Stores the restricted visibility settings for the command.</summary>
 public partial class CommandLimitedVisibility : CommandVisibility
 {
+    /// <summary>The <c>permittedGroups</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("permittedGroups")]
     public List<UserGroup>? PermittedGroups { get; set; }
 
+    /// <summary>The <c>permittedUsers</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("permittedUsers")]
     public List<User>? PermittedUsers { get; set; }

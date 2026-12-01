@@ -9,14 +9,18 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>UserBundle</c> schema.</summary>
 public partial class UserBundle : Bundle
 {
+    /// <summary>The <c>groups</c> field.</summary>
     [JsonPropertyName("groups")]
     public List<UserGroup>? Groups { get; set; }
 
+    /// <summary>The <c>individuals</c> field.</summary>
     [JsonPropertyName("individuals")]
     public List<User>? Individuals { get; set; }
 
+    /// <summary>The <c>aggregatedUsers</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("aggregatedUsers")]
     public List<User>? AggregatedUsers { get; set; }

@@ -13,6 +13,10 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles.</remarks>
     public async Task<IReadOnlyList<Agile>> GetAgilesAsync(
         string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
@@ -32,7 +36,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="body">The request body.</param>
     /// <param name="template">The name of the board template that should be used. Possible values: `kanban`, `scrum`, `version`, `custom`, `personal`.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles.</remarks>
     public async Task<Agile> PostAgilesAsync(
         Agile body,
@@ -52,6 +59,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
     public async Task<Agile> GetAgilesByIdAsync(
         string id,
@@ -67,6 +77,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
     public async Task<Agile> PostAgilesByIdAsync(
         string id,
@@ -85,6 +99,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
     public async Task DeleteAgilesByIdAsync(
         string id,
@@ -97,6 +113,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints.</remarks>
     public async Task<IReadOnlyList<Sprint>> GetAgilesByIdSprintsAsync(
         string id,
@@ -117,7 +138,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
     public async Task<Sprint> PostAgilesByIdSprintsAsync(
         string id,
@@ -138,6 +163,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
     public async Task<Sprint> GetAgilesByIdSprintsBySprintIdAsync(
         string id,
@@ -154,6 +183,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints/{sprintId}.</remarks>
     public async Task<Sprint> PostAgilesByIdSprintsBySprintIdAsync(
         string id,
@@ -173,6 +207,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
     public async Task DeleteAgilesByIdSprintsBySprintIdAsync(
         string id,

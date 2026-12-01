@@ -12,38 +12,49 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents email settings for this YouTrack installation.</summary>
 public partial class EmailSettings
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>isEnabled</c> field.</summary>
     [JsonPropertyName("isEnabled")]
     public bool? IsEnabled { get; set; }
 
+    /// <summary>The <c>host</c> field.</summary>
     [JsonPropertyName("host")]
     public string? Host { get; set; }
 
+    /// <summary>The <c>port</c> field.</summary>
     [JsonPropertyName("port")]
     public int? Port { get; set; }
 
+    /// <summary>The <c>mailProtocol</c> field.</summary>
     /// <remarks>Allowed values: SMTP, SMTPS, SMTP_TLS, MS_GRAPH_API.</remarks>
     [JsonPropertyName("mailProtocol")]
     public string? MailProtocol { get; set; }
 
+    /// <summary>The <c>anonymous</c> field.</summary>
     [JsonPropertyName("anonymous")]
     public bool? Anonymous { get; set; }
 
+    /// <summary>The <c>login</c> field.</summary>
     [JsonPropertyName("login")]
     public string? Login { get; set; }
 
+    /// <summary>The <c>sslKey</c> field.</summary>
     [JsonPropertyName("sslKey")]
     public StorageEntry? SslKey { get; set; }
 
+    /// <summary>The <c>from</c> field.</summary>
     [JsonPropertyName("from")]
     public string? From { get; set; }
 
+    /// <summary>The <c>replyTo</c> field.</summary>
     [JsonPropertyName("replyTo")]
     public string? ReplyTo { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

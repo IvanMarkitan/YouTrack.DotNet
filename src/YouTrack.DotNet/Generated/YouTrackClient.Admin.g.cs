@@ -13,6 +13,10 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build.</remarks>
     public async Task<IReadOnlyList<BuildBundle>> GetAdminCustomFieldSettingsBundlesBuildAsync(
         string? fields = "$type,id",
@@ -32,6 +36,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build.</remarks>
     public async Task<BuildBundle> PostAdminCustomFieldSettingsBundlesBuildAsync(
         BuildBundle body,
@@ -49,6 +56,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}.</remarks>
     public async Task<BuildBundle> GetAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -64,6 +74,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}.</remarks>
     public async Task<BuildBundle> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -82,6 +96,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -94,6 +110,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     public async Task<IReadOnlyList<BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
@@ -114,6 +135,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     public async Task<BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
@@ -132,6 +157,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     public async Task<BuildBundleElement> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -148,6 +177,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     public async Task<BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -167,6 +201,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -180,6 +217,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum.</remarks>
     public async Task<IReadOnlyList<EnumBundle>> GetAdminCustomFieldSettingsBundlesEnumAsync(
         string? fields = "$type,id",
@@ -199,6 +240,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum.</remarks>
     public async Task<EnumBundle> PostAdminCustomFieldSettingsBundlesEnumAsync(
         EnumBundle body,
@@ -216,6 +260,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     public async Task<EnumBundle> GetAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -231,6 +278,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     public async Task<EnumBundle> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -249,6 +300,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -261,6 +314,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     public async Task<IReadOnlyList<EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
@@ -281,6 +339,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     public async Task<EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
@@ -299,6 +361,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     public async Task<EnumBundleElement> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -315,6 +381,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     public async Task<EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -334,6 +405,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -347,6 +421,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField.</remarks>
     public async Task<IReadOnlyList<OwnedBundle>> GetAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         string? fields = "$type,id",
@@ -366,6 +444,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField.</remarks>
     public async Task<OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         OwnedBundle body,
@@ -383,6 +464,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     public async Task<OwnedBundle> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -398,6 +482,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     public async Task<OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -416,6 +504,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -428,6 +518,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     public async Task<IReadOnlyList<OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
@@ -448,6 +543,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     public async Task<OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
@@ -466,6 +565,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     public async Task<OwnedBundleElement> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -482,6 +585,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     public async Task<OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -501,6 +609,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -514,6 +625,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state.</remarks>
     public async Task<IReadOnlyList<StateBundle>> GetAdminCustomFieldSettingsBundlesStateAsync(
         string? fields = "$type,id",
@@ -533,6 +648,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state.</remarks>
     public async Task<StateBundle> PostAdminCustomFieldSettingsBundlesStateAsync(
         StateBundle body,
@@ -550,6 +668,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}.</remarks>
     public async Task<StateBundle> GetAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -565,6 +686,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}.</remarks>
     public async Task<StateBundle> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -583,6 +708,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -595,6 +722,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     public async Task<IReadOnlyList<StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
@@ -615,6 +747,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     public async Task<StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
@@ -633,6 +769,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     public async Task<StateBundleElement> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -649,6 +789,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     public async Task<StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -668,6 +813,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -681,6 +829,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user.</remarks>
     public async Task<IReadOnlyList<UserBundle>> GetAdminCustomFieldSettingsBundlesUserAsync(
         string? fields = "$type,id",
@@ -700,6 +852,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user.</remarks>
     public async Task<UserBundle> PostAdminCustomFieldSettingsBundlesUserAsync(
         UserBundle body,
@@ -717,6 +872,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}.</remarks>
     public async Task<UserBundle> GetAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -732,6 +890,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}.</remarks>
     public async Task<UserBundle> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -750,6 +912,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -762,6 +926,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read the list of all users that the specific bundle contains, both that were added as members of groups and individually.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/aggregatedUsers.</remarks>
     public async Task<IReadOnlyList<User>> GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync(
         string id,
@@ -782,6 +951,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     public async Task<IReadOnlyList<UserGroup>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
@@ -802,6 +976,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     public async Task<UserGroup> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
@@ -820,6 +998,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     public async Task<UserGroup> GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
@@ -836,6 +1018,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
@@ -849,6 +1034,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     public async Task<IReadOnlyList<User>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
@@ -869,6 +1059,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     public async Task<User> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
@@ -887,6 +1081,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     public async Task<User> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
@@ -903,6 +1101,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
@@ -916,6 +1117,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version.</remarks>
     public async Task<IReadOnlyList<VersionBundle>> GetAdminCustomFieldSettingsBundlesVersionAsync(
         string? fields = "$type,id",
@@ -935,6 +1140,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version.</remarks>
     public async Task<VersionBundle> PostAdminCustomFieldSettingsBundlesVersionAsync(
         VersionBundle body,
@@ -952,6 +1160,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}.</remarks>
     public async Task<VersionBundle> GetAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -967,6 +1178,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}.</remarks>
     public async Task<VersionBundle> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -985,6 +1200,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -997,6 +1214,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     public async Task<IReadOnlyList<VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
@@ -1017,6 +1239,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     public async Task<VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
@@ -1035,6 +1261,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     public async Task<VersionBundleElement> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -1051,6 +1281,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     public async Task<VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -1070,6 +1305,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -1083,6 +1321,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields.</remarks>
     public async Task<IReadOnlyList<CustomField>> GetAdminCustomFieldSettingsCustomFieldsAsync(
         string? fields = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal",
@@ -1102,6 +1344,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
     public async Task<CustomField> PostAdminCustomFieldSettingsCustomFieldsAsync(
         CustomField body,
@@ -1119,6 +1364,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
     public async Task<CustomField> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -1134,6 +1382,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}.</remarks>
     public async Task<CustomField> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -1152,6 +1404,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/customFields/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -1164,6 +1418,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     public async Task<CustomFieldDefaults> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
@@ -1179,6 +1436,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     public async Task<CustomFieldDefaults> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
@@ -1197,6 +1458,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read a so called instances of the custom fields - settings of the custom field in each project that uses it.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/instances.</remarks>
     public async Task<IReadOnlyList<ProjectCustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
         string id,
@@ -1217,6 +1483,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read the list of supported types of custom fields in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/types.</remarks>
     public async Task<IReadOnlyList<FieldType>> GetAdminCustomFieldSettingsTypesAsync(
         string? fields = "$type,id",
@@ -1236,6 +1506,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &amp;lt;emphasis&amp;gt;Low-level Read Administration&amp;lt;/emphasis&amp;gt; permissions.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/backups.</remarks>
     public async Task<IReadOnlyList<BackupFile>> GetAdminDatabaseBackupBackupsAsync(
         string? fields = "$type,creationDate,id,link,name,size",
@@ -1255,6 +1529,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &amp;lt;emphasis&amp;gt;Low-level Read Administration&amp;lt;/emphasis&amp;gt; permissions.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/backups/{id}.</remarks>
     public async Task<BackupFile> GetAdminDatabaseBackupBackupsByIdAsync(
         string id,
@@ -1270,6 +1547,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure settings of the database backup.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/settings.</remarks>
     public async Task<DatabaseBackupSettings> GetAdminDatabaseBackupSettingsAsync(
         string? fields = "$type,availableDiskSpace,backupStatus($type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id),id,isOn,location",
@@ -1284,6 +1563,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure settings of the database backup.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
     public async Task<DatabaseBackupSettings> PostAdminDatabaseBackupSettingsAsync(
         DatabaseBackupSettings body,
@@ -1301,6 +1583,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you get the status of the back up process.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/settings/backupStatus.</remarks>
     public async Task<BackupStatus> GetAdminDatabaseBackupSettingsBackupStatusAsync(
         string? fields = "$type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id",
@@ -1315,6 +1599,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Provides operations with global application settings.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings.</remarks>
     public async Task<GlobalSettings> GetAdminGlobalSettingsAsync(
         string? fields = "$type,appearanceSettings($type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)),id,license($type,error,id,license,username),localeSettings($type,id,isRTL,locale($type,community,id,language,locale,name)),notificationSettings($type,emailSettings($type,id,isEnabled),id),restSettings($type,allowAllOrigins,allowedOrigins,id),systemSettings($type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize)",
@@ -1329,6 +1615,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Provides operations with global application settings.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
     public async Task<GlobalSettings> PostAdminGlobalSettingsAsync(
         GlobalSettings body,
@@ -1346,6 +1635,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/appearanceSettings.</remarks>
     public async Task<AppearanceSettings> GetAdminGlobalSettingsAppearanceSettingsAsync(
         string? fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)",
@@ -1360,6 +1651,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
     public async Task<AppearanceSettings> PostAdminGlobalSettingsAppearanceSettingsAsync(
         AppearanceSettings body,
@@ -1377,6 +1671,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/license.</remarks>
     public async Task<License> GetAdminGlobalSettingsLicenseAsync(
         string? fields = "$type,error,id,license,username",
@@ -1391,6 +1687,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/license.</remarks>
     public async Task<License> PostAdminGlobalSettingsLicenseAsync(
         License body,
@@ -1408,6 +1707,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/localeSettings.</remarks>
     public async Task<LocaleSettings> GetAdminGlobalSettingsLocaleSettingsAsync(
         string? fields = "$type,id,isRTL,locale($type,community,id,language,locale,name)",
@@ -1422,6 +1723,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
     public async Task<LocaleSettings> PostAdminGlobalSettingsLocaleSettingsAsync(
         LocaleSettings body,
@@ -1439,6 +1743,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/notificationSettings.</remarks>
     public async Task<NotificationSettings> GetAdminGlobalSettingsNotificationSettingsAsync(
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
@@ -1453,6 +1759,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/notificationSettings.</remarks>
     public async Task<NotificationSettings> PostAdminGlobalSettingsNotificationSettingsAsync(
         NotificationSettings body,
@@ -1470,6 +1779,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/restSettings.</remarks>
     public async Task<RestCorsSettings> GetAdminGlobalSettingsRestSettingsAsync(
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
@@ -1484,6 +1795,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/restSettings.</remarks>
     public async Task<RestCorsSettings> PostAdminGlobalSettingsRestSettingsAsync(
         RestCorsSettings body,
@@ -1501,6 +1815,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/systemSettings.</remarks>
     public async Task<SystemSettings> GetAdminGlobalSettingsSystemSettingsAsync(
         string? fields = "$type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize",
@@ -1515,6 +1831,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
     public async Task<SystemSettings> PostAdminGlobalSettingsSystemSettingsAsync(
         SystemSettings body,
@@ -1532,6 +1851,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/organizations.</remarks>
     public async Task<IReadOnlyList<Organization>> GetAdminOrganizationsAsync(
         string? fields = "$type,id",
@@ -1551,6 +1874,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/organizations.</remarks>
     public async Task<Organization> PostAdminOrganizationsAsync(
         Organization body,
@@ -1568,6 +1894,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/organizations/{id}.</remarks>
     public async Task<Organization> GetAdminOrganizationsByIdAsync(
         string id,
@@ -1583,6 +1912,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/organizations/{id}.</remarks>
     public async Task<Organization> PostAdminOrganizationsByIdAsync(
         string id,
@@ -1601,6 +1934,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/organizations/{id}.</remarks>
     public async Task DeleteAdminOrganizationsByIdAsync(
         string id,
@@ -1613,6 +1948,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects.</remarks>
     public async Task<IReadOnlyList<Project>> GetAdminProjectsAsync(
         string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
@@ -1632,7 +1971,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="body">The request body.</param>
     /// <param name="template">If the `template` is not specified, then the new project will use the default settings. &lt;emphasis&gt;Optional&lt;/emphasis&gt;. Lets you specify the template to use for the new project. Possible values: `scrum`, `kanban`.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects.</remarks>
     public async Task<Project> PostAdminProjectsAsync(
         Project body,
@@ -1652,6 +1994,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
     public async Task<Project> GetAdminProjectsByIdAsync(
         string id,
@@ -1667,6 +2012,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}.</remarks>
     public async Task<Project> PostAdminProjectsByIdAsync(
         string id,
@@ -1685,6 +2034,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}.</remarks>
     public async Task DeleteAdminProjectsByIdAsync(
         string id,
@@ -1697,6 +2048,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with articles that belong to the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/articles.</remarks>
     public async Task<IReadOnlyList<Article>> GetAdminProjectsByIdArticlesAsync(
         string id,
@@ -1717,6 +2073,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields.</remarks>
     public async Task<IReadOnlyList<ProjectCustomField>> GetAdminProjectsByIdCustomFieldsAsync(
         string id,
@@ -1737,6 +2098,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields.</remarks>
     public async Task<ProjectCustomField> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
@@ -1755,6 +2120,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     public async Task<ProjectCustomField> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -1771,6 +2140,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     public async Task<ProjectCustomField> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -1790,6 +2164,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     public async Task DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -1803,7 +2180,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;T...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/issues.</remarks>
     public async Task<IReadOnlyList<Issue>> GetAdminProjectsByIdIssuesAsync(
         string id,
@@ -1826,7 +2208,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/issues.</remarks>
     public async Task<Issue> PostAdminProjectsByIdIssuesAsync(
         string id,
@@ -1847,6 +2233,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/issues/{issueId}.</remarks>
     public async Task<Issue> GetAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1863,7 +2253,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/issues/{issueId}.</remarks>
     public async Task<Issue> PostAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1885,6 +2280,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/issues/{issueId}.</remarks>
     public async Task DeleteAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1898,6 +2296,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read and update the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team.</remarks>
     public async Task<ProjectTeam> GetAdminProjectsByIdTeamAsync(
         string id,
@@ -1913,6 +2314,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read and update the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team.</remarks>
     public async Task<ProjectTeam> PostAdminProjectsByIdTeamAsync(
         string id,
@@ -1931,6 +2336,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/groups.</remarks>
     public async Task<IReadOnlyList<UserGroup>> GetAdminProjectsByIdTeamGroupsAsync(
         string id,
@@ -1951,6 +2361,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team/groups.</remarks>
     public async Task<UserGroup> PostAdminProjectsByIdTeamGroupsAsync(
         string id,
@@ -1969,6 +2383,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/groups/{userGroupId}.</remarks>
     public async Task DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync(
         string id,
@@ -1982,6 +2399,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/ownUsers.</remarks>
     public async Task<IReadOnlyList<User>> GetAdminProjectsByIdTeamOwnUsersAsync(
         string id,
@@ -2002,6 +2424,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team/ownUsers.</remarks>
     public async Task<User> PostAdminProjectsByIdTeamOwnUsersAsync(
         string id,
@@ -2020,6 +2446,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/ownUsers/{userId}.</remarks>
     public async Task DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync(
         string id,
@@ -2033,6 +2462,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read the users in the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/users.</remarks>
     public async Task<IReadOnlyList<User>> GetAdminProjectsByIdTeamUsersAsync(
         string id,
@@ -2053,6 +2487,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings.</remarks>
     public async Task<ProjectTimeTrackingSettings> GetAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
@@ -2068,6 +2505,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings.</remarks>
     public async Task<ProjectTimeTrackingSettings> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
@@ -2086,6 +2527,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     public async Task<IReadOnlyList<WorkItemType>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
@@ -2106,6 +2552,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     public async Task<WorkItemType> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
@@ -2124,6 +2574,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     public async Task<WorkItemType> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
@@ -2140,6 +2594,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     public async Task DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
@@ -2153,6 +2610,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you get telemetry data of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/telemetry.</remarks>
     public async Task<Telemetry> GetAdminTelemetryAsync(
         string? fields = "$type,allocatedMemory,articlesCount,availableMemory,availableProcessors,blobStringsCacheHitRate,cachedResultsCountInDBQueriesCache,databaseBackgroundThreads,databaseLocation,databaseQueriesCacheHitRate,databaseSize,fullDatabaseSize,id,installationFolder,issuesCount,logsLocation,notificationAnalyzerThreads,onlineUsers($type,id,users),pendingAsyncJobs,pendingCleanupCount,reportCalculatorThreads,requestsPerSecond,startedTime,textIndexSize,totalTransactions,transactionsPerSecond,uptime,usedMemory",
@@ -2167,6 +2626,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure system-wide time tracking settings.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings.</remarks>
     public async Task<GlobalTimeTrackingSettings> GetAdminTimeTrackingSettingsAsync(
         string? fields = "$type,id,workItemTypes($type,id,name),workTimeSettings($type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays)",
@@ -2181,6 +2642,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes.</remarks>
     public async Task<IReadOnlyList<WorkItemType>> GetAdminTimeTrackingSettingsWorkItemTypesAsync(
         string? fields = "$type,autoAttached,id,name",
@@ -2200,6 +2665,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes.</remarks>
     public async Task<WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
         WorkItemType body,
@@ -2217,6 +2685,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     public async Task<WorkItemType> GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -2232,6 +2703,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     public async Task<WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -2250,6 +2725,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     public async Task DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -2262,6 +2739,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure the system-wide work time settings.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workTimeSettings.</remarks>
     public async Task<WorkTimeSettings> GetAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
@@ -2276,6 +2755,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure the system-wide work time settings.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workTimeSettings.</remarks>
     public async Task<WorkTimeSettings> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         WorkTimeSettings body,

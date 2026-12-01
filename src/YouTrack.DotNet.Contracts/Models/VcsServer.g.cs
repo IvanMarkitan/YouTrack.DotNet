@@ -13,10 +13,12 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "JenkinsServer", typeof(JenkinsServer), "TeamcityServer", typeof(TeamcityServer), "VcsHostingServer", typeof(VcsHostingServer), "BitBucketServer", typeof(BitBucketServer), "BitbucketStandaloneServer", typeof(BitbucketStandaloneServer), "GitHubServer", typeof(GitHubServer), "GitLabServer", typeof(GitLabServer), "GiteaServer", typeof(GiteaServer), "GogsServer", typeof(GogsServer), "SpaceServer", typeof(SpaceServer))]
 public partial class VcsServer
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>url</c> field.</summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
 

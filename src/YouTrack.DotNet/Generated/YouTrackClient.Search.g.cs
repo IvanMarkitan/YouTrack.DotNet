@@ -13,6 +13,9 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>Lets you get suggestions for the currently entered search query.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /search/assist.</remarks>
     public async Task<SearchSuggestions> PostSearchAssistAsync(
         SearchSuggestions body,

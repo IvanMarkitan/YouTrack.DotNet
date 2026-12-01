@@ -12,6 +12,7 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a change in a `String`-type attribute with the support of markup: `description` in an Issue or IssueWorkItem, and the `text` of the IssueComment. This entity lets you get the rendered text after the change.</summary>
 public partial class TextMarkupActivityItem : SimpleValueActivityItem
 {
+    /// <summary>The <c>markup</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("markup")]
     public string? Markup { get; set; }

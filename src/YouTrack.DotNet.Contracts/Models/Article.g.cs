@@ -9,55 +9,70 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>Article</c> schema.</summary>
 public partial class Article : BaseArticle
 {
+    /// <summary>The <c>childArticles</c> field.</summary>
     [JsonPropertyName("childArticles")]
     public List<Article>? ChildArticles { get; set; }
 
+    /// <summary>The <c>comments</c> field.</summary>
     [JsonPropertyName("comments")]
     public List<ArticleComment>? Comments { get; set; }
 
+    /// <summary>The <c>created</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("created")]
     public long? Created { get; set; }
 
+    /// <summary>The <c>externalArticle</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("externalArticle")]
     public ExternalArticle? ExternalArticle { get; set; }
 
+    /// <summary>The <c>hasChildren</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasChildren")]
     public bool? HasChildren { get; set; }
 
+    /// <summary>The <c>hasStar</c> field.</summary>
     [JsonPropertyName("hasStar")]
     public bool? HasStar { get; set; }
 
+    /// <summary>The <c>idReadable</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("idReadable")]
     public string? IdReadable { get; set; }
 
+    /// <summary>The <c>ordinal</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("ordinal")]
     public long? Ordinal { get; set; }
 
+    /// <summary>The <c>parentArticle</c> field.</summary>
     [JsonPropertyName("parentArticle")]
     public Article? ParentArticle { get; set; }
 
+    /// <summary>The <c>pinnedComments</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pinnedComments")]
     public List<ArticleComment>? PinnedComments { get; set; }
 
+    /// <summary>The <c>project</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("project")]
     public Project? Project { get; set; }
 
+    /// <summary>The <c>tags</c> field.</summary>
     [JsonPropertyName("tags")]
     public List<Tag>? Tags { get; set; }
 
+    /// <summary>The <c>updated</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updated")]
     public long? Updated { get; set; }
 
+    /// <summary>The <c>updatedBy</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updatedBy")]
     public User? UpdatedBy { get; set; }

@@ -13,6 +13,7 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "IssueWorkItem", typeof(IssueWorkItem))]
 public partial class BaseWorkItem
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }

@@ -9,14 +9,18 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>VersionBundleElement</c> schema.</summary>
 public partial class VersionBundleElement : BundleElement
 {
+    /// <summary>The <c>released</c> field.</summary>
     [JsonPropertyName("released")]
     public bool? Released { get; set; }
 
+    /// <summary>The <c>releaseDate</c> field.</summary>
     [JsonPropertyName("releaseDate")]
     public long? ReleaseDate { get; set; }
 
+    /// <summary>The <c>startDate</c> field.</summary>
     [JsonPropertyName("startDate")]
     public long? StartDate { get; set; }
 

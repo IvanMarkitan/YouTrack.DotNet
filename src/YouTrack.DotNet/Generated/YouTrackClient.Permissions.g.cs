@@ -13,6 +13,10 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>Sends GET /permissions.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /permissions.</remarks>
     public async Task<IReadOnlyList<Permission>> GetPermissionsAsync(
         string? fields = "$type,id",

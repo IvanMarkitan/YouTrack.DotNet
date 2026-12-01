@@ -9,28 +9,36 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>Organization</c> schema.</summary>
 public partial class Organization
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>key</c> field.</summary>
     [JsonPropertyName("key")]
     public string? Key { get; set; }
 
+    /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
+    /// <summary>The <c>description</c> field.</summary>
     [JsonPropertyName("description")]
     public string? Description { get; set; }
 
+    /// <summary>The <c>iconUrl</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("iconUrl")]
     public string? IconUrl { get; set; }
 
+    /// <summary>The <c>projects</c> field.</summary>
     [JsonPropertyName("projects")]
     public List<Project>? Projects { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

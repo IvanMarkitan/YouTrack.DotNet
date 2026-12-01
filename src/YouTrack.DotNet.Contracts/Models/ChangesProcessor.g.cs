@@ -13,29 +13,37 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "JenkinsChangesProcessor", typeof(JenkinsChangesProcessor), "TeamcityChangesProcessor", typeof(TeamcityChangesProcessor), "VcsHostingChangesProcessor", typeof(VcsHostingChangesProcessor), "BitBucketChangesProcessor", typeof(BitBucketChangesProcessor), "BitbucketStandaloneChangesProcessor", typeof(BitbucketStandaloneChangesProcessor), "GitHubChangesProcessor", typeof(GitHubChangesProcessor), "GitLabChangesProcessor", typeof(GitLabChangesProcessor), "GiteaChangesProcessor", typeof(GiteaChangesProcessor), "GogsChangesProcessor", typeof(GogsChangesProcessor), "SpaceChangesProcessor", typeof(SpaceChangesProcessor))]
 public partial class ChangesProcessor
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>server</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("server")]
     public VcsServer? Server { get; set; }
 
+    /// <summary>The <c>project</c> field.</summary>
     [JsonPropertyName("project")]
     public Project? Project { get; set; }
 
+    /// <summary>The <c>relatedProjects</c> field.</summary>
     [JsonPropertyName("relatedProjects")]
     public List<Project>? RelatedProjects { get; set; }
 
+    /// <summary>The <c>enabled</c> field.</summary>
     [JsonPropertyName("enabled")]
     public bool? Enabled { get; set; }
 
+    /// <summary>The <c>visibleForGroups</c> field.</summary>
     [JsonPropertyName("visibleForGroups")]
     public List<UserGroup>? VisibleForGroups { get; set; }
 
+    /// <summary>The <c>addComments</c> field.</summary>
     [JsonPropertyName("addComments")]
     public bool? AddComments { get; set; }
 
+    /// <summary>The <c>lookupIssuesInBranchName</c> field.</summary>
     [JsonPropertyName("lookupIssuesInBranchName")]
     public bool? LookupIssuesInBranchName { get; set; }
 

@@ -107,12 +107,10 @@ internal sealed class OperationPlan
             ? $"Sends {Operation.Verb.ToUpperInvariant()} {Operation.Path}."
             : Operation.Summary;
         writer.Line($"/// <summary>{Naming.Summary(summary)}</summary>");
-        foreach (var (parameter, name) in PathParameters.Concat(QueryParameters))
+
+        foreach (var (parameter, name) in PathParameters)
         {
-            if (!string.IsNullOrWhiteSpace(parameter.Description))
-            {
-                writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Naming.Summary(parameter.Description)}</param>");
-            }
+            writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "path")}</param>");
         }
 
         if (Operation.Body is { IsMultipart: true })
@@ -120,9 +118,24 @@ internal sealed class OperationPlan
             writer.Line($"/// <param name=\"{FileParameter}\">Content of the attachment to upload.</param>");
             writer.Line($"/// <param name=\"{FileNameParameter}\">File name sent with the attachment.</param>");
         }
+        else if (BodyName is not null)
+        {
+            writer.Line($"/// <param name=\"{BodyName}\">The request body.</param>");
+        }
 
+        foreach (var (parameter, name) in QueryParameters)
+        {
+            writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "query")}</param>");
+        }
+
+        writer.Line($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
         writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
     }
+
+    private static string Describe(ParameterInfo parameter, string kind) =>
+        string.IsNullOrWhiteSpace(parameter.Description)
+            ? $"The <c>{Naming.Xml(parameter.Name)}</c> {kind} parameter."
+            : Naming.Summary(parameter.Description);
 
     public List<string> ParameterLines()
     {

@@ -12,18 +12,22 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the style settings of the field in YouTrack.</summary>
 public partial class FieldStyle
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>background</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("background")]
     public string? Background { get; set; }
 
+    /// <summary>The <c>foreground</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("foreground")]
     public string? Foreground { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

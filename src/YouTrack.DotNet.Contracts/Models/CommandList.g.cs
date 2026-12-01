@@ -9,41 +9,53 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>CommandList</c> schema.</summary>
 public partial class CommandList
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>comment</c> field.</summary>
     [JsonPropertyName("comment")]
     public string? Comment { get; set; }
 
+    /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public CommandVisibility? Visibility { get; set; }
 
+    /// <summary>The <c>query</c> field.</summary>
     [JsonPropertyName("query")]
     public string? Query { get; set; }
 
+    /// <summary>The <c>caret</c> field.</summary>
     [JsonPropertyName("caret")]
     public int? Caret { get; set; }
 
+    /// <summary>The <c>silent</c> field.</summary>
     [JsonPropertyName("silent")]
     public bool? Silent { get; set; }
 
+    /// <summary>The <c>runAs</c> field.</summary>
     [JsonPropertyName("runAs")]
     public string? RunAs { get; set; }
 
+    /// <summary>The <c>commands</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("commands")]
     public List<ParsedCommand>? Commands { get; set; }
 
+    /// <summary>The <c>issues</c> field.</summary>
     [JsonPropertyName("issues")]
     public List<Issue>? Issues { get; set; }
 
+    /// <summary>The <c>suggestions</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("suggestions")]
     public List<Suggestion>? Suggestions { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

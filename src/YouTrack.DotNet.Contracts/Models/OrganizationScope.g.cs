@@ -9,8 +9,10 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>OrganizationScope</c> schema.</summary>
 public partial class OrganizationScope : AccessScope
 {
+    /// <summary>The <c>organization</c> field.</summary>
     [JsonPropertyName("organization")]
     public Organization? Organization { get; set; }
 

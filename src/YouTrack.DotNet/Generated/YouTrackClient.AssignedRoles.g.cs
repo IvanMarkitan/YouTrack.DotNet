@@ -13,6 +13,11 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>Sends GET /assignedRoles.</summary>
+    /// <param name="query">The <c>query</c> query parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /assignedRoles.</remarks>
     public async Task<IReadOnlyList<AssignedRole>> GetAssignedRolesAsync(
         string? query = null,
@@ -34,6 +39,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends GET /assignedRoles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /assignedRoles/{id}.</remarks>
     public async Task<AssignedRole> GetAssignedRolesByIdAsync(
         string id,
@@ -49,6 +57,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /assignedRoles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /assignedRoles/{id}.</remarks>
     public async Task<AssignedRole> PostAssignedRolesByIdAsync(
         string id,
@@ -67,6 +79,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends DELETE /assignedRoles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /assignedRoles/{id}.</remarks>
     public async Task DeleteAssignedRolesByIdAsync(
         string id,

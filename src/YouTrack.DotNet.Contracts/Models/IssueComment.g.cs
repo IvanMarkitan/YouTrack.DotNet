@@ -9,50 +9,64 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>IssueComment</c> schema.</summary>
 public partial class IssueComment
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>attachments</c> field.</summary>
     [JsonPropertyName("attachments")]
     public List<IssueAttachment>? Attachments { get; set; }
 
+    /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
     public User? Author { get; set; }
 
+    /// <summary>The <c>created</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("created")]
     public long? Created { get; set; }
 
+    /// <summary>The <c>deleted</c> field.</summary>
     [JsonPropertyName("deleted")]
     public bool? Deleted { get; set; }
 
+    /// <summary>The <c>issue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("issue")]
     public Issue? Issue { get; set; }
 
+    /// <summary>The <c>pinned</c> field.</summary>
     [JsonPropertyName("pinned")]
     public bool? Pinned { get; set; }
 
+    /// <summary>The <c>reactions</c> field.</summary>
     [JsonPropertyName("reactions")]
     public List<Reaction>? Reactions { get; set; }
 
+    /// <summary>The <c>text</c> field.</summary>
     [JsonPropertyName("text")]
     public string? Text { get; set; }
 
+    /// <summary>The <c>textPreview</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("textPreview")]
     public string? TextPreview { get; set; }
 
+    /// <summary>The <c>updated</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updated")]
     public long? Updated { get; set; }
 
+    /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public Visibility? Visibility { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

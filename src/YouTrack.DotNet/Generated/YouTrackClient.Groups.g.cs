@@ -14,6 +14,10 @@ public sealed partial class YouTrackClient
 {
     /// <summary>Sends GET /groups.</summary>
     /// <param name="query">A search query.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups.</remarks>
     public async Task<IReadOnlyList<UserGroup>> GetGroupsAsync(
         string? query = null,
@@ -35,6 +39,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /groups.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups.</remarks>
     public async Task<UserGroup> PostGroupsAsync(
         UserGroup body,
@@ -52,6 +59,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends GET /groups/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}.</remarks>
     public async Task<UserGroup> GetGroupsByIdAsync(
         string id,
@@ -67,6 +77,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /groups/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}.</remarks>
     public async Task<UserGroup> PostGroupsByIdAsync(
         string id,
@@ -85,6 +99,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends DELETE /groups/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /groups/{id}.</remarks>
     public async Task DeleteGroupsByIdAsync(
         string id,
@@ -97,6 +113,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/ownUsers.</remarks>
     public async Task<IReadOnlyList<User>> GetGroupsByIdOwnUsersAsync(
         string id,
@@ -117,6 +138,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}/ownUsers/{userId}.</remarks>
     public async Task<User> PostGroupsByIdOwnUsersByUserIdAsync(
         string id,
@@ -136,6 +162,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>The subgroups of the user group.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/subGroups.</remarks>
     public async Task<IReadOnlyList<NestedGroup>> GetGroupsByIdSubGroupsAsync(
         string id,
@@ -156,6 +187,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the users in the group.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/users.</remarks>
     public async Task<IReadOnlyList<User>> GetGroupsByIdUsersAsync(
         string id,

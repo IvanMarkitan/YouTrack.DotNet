@@ -9,36 +9,45 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>GlobalSettings</c> schema.</summary>
 public partial class GlobalSettings
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>systemSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("systemSettings")]
     public SystemSettings? SystemSettings { get; set; }
 
+    /// <summary>The <c>notificationSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("notificationSettings")]
     public NotificationSettings? NotificationSettings { get; set; }
 
+    /// <summary>The <c>restSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("restSettings")]
     public RestCorsSettings? RestSettings { get; set; }
 
+    /// <summary>The <c>appearanceSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("appearanceSettings")]
     public AppearanceSettings? AppearanceSettings { get; set; }
 
+    /// <summary>The <c>localeSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("localeSettings")]
     public LocaleSettings? LocaleSettings { get; set; }
 
+    /// <summary>The <c>license</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("license")]
     public License? License { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

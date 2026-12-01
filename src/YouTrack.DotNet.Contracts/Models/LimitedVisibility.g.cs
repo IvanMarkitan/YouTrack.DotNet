@@ -12,9 +12,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents visibility limited to several users and/or groups.</summary>
 public partial class LimitedVisibility : Visibility
 {
+    /// <summary>The <c>permittedGroups</c> field.</summary>
     [JsonPropertyName("permittedGroups")]
     public List<UserGroup>? PermittedGroups { get; set; }
 
+    /// <summary>The <c>permittedUsers</c> field.</summary>
     [JsonPropertyName("permittedUsers")]
     public List<User>? PermittedUsers { get; set; }
 

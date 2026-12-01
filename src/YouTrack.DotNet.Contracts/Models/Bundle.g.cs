@@ -9,13 +9,16 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>Bundle</c> schema.</summary>
 [YouTrackDiscriminator("$type", "BaseBundle", typeof(BaseBundle), "UserBundle", typeof(UserBundle), "BuildBundle", typeof(BuildBundle), "EnumBundle", typeof(EnumBundle), "OwnedBundle", typeof(OwnedBundle), "StateBundle", typeof(StateBundle), "VersionBundle", typeof(VersionBundle))]
 public partial class Bundle
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>isUpdateable</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isUpdateable")]
     public bool? IsUpdateable { get; set; }

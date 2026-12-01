@@ -13,12 +13,15 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "BitBucketChangesProcessor", typeof(BitBucketChangesProcessor), "BitbucketStandaloneChangesProcessor", typeof(BitbucketStandaloneChangesProcessor), "GitHubChangesProcessor", typeof(GitHubChangesProcessor), "GitLabChangesProcessor", typeof(GitLabChangesProcessor), "GiteaChangesProcessor", typeof(GiteaChangesProcessor), "GogsChangesProcessor", typeof(GogsChangesProcessor), "SpaceChangesProcessor", typeof(SpaceChangesProcessor))]
 public partial class VcsHostingChangesProcessor : ChangesProcessor
 {
+    /// <summary>The <c>path</c> field.</summary>
     [JsonPropertyName("path")]
     public string? Path { get; set; }
 
+    /// <summary>The <c>branchSpecification</c> field.</summary>
     [JsonPropertyName("branchSpecification")]
     public string? BranchSpecification { get; set; }
 
+    /// <summary>The <c>committers</c> field.</summary>
     [JsonPropertyName("committers")]
     public UserGroup? Committers { get; set; }
 

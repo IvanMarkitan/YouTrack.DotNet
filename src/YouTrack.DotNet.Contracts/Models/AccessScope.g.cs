@@ -9,9 +9,11 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>AccessScope</c> schema.</summary>
 [YouTrackDiscriminator("$type", "GlobalScope", typeof(GlobalScope), "OrganizationScope", typeof(OrganizationScope), "ProjectScope", typeof(ProjectScope))]
 public partial class AccessScope
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }

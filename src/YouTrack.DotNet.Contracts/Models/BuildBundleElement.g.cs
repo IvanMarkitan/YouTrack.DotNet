@@ -9,8 +9,10 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>BuildBundleElement</c> schema.</summary>
 public partial class BuildBundleElement : BundleElement
 {
+    /// <summary>The <c>assembleDate</c> field.</summary>
     [JsonPropertyName("assembleDate")]
     public long? AssembleDate { get; set; }
 

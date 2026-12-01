@@ -12,6 +12,7 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Lets you set a color for a card based on its project.</summary>
 public partial class ProjectBasedColorCoding : ColorCoding
 {
+    /// <summary>The <c>projectColors</c> field.</summary>
     [JsonPropertyName("projectColors")]
     public List<ProjectColor>? ProjectColors { get; set; }
 

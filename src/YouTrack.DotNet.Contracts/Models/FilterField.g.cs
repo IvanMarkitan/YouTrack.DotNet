@@ -13,14 +13,17 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "CustomFilterField", typeof(CustomFilterField), "PredefinedFilterField", typeof(PredefinedFilterField))]
 public partial class FilterField
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>presentation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
     public string? Presentation { get; set; }
 
+    /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
     public string? Name { get; set; }

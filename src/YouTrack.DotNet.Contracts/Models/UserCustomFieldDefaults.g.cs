@@ -12,9 +12,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents default settings for the user-type field.</summary>
 public partial class UserCustomFieldDefaults : CustomFieldDefaults
 {
+    /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
     public UserBundle? Bundle { get; set; }
 
+    /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<User>? DefaultValues { get; set; }
 

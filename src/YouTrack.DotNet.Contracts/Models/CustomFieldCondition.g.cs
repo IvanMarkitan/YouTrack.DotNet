@@ -13,10 +13,12 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "FieldBasedCondition", typeof(FieldBasedCondition))]
 public partial class CustomFieldCondition
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>parent</c> field.</summary>
     [JsonPropertyName("parent")]
     public ProjectCustomField? Parent { get; set; }
 

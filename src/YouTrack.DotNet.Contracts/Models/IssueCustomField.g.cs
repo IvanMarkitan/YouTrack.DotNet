@@ -9,21 +9,26 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>IssueCustomField</c> schema.</summary>
 [YouTrackDiscriminator("$type", "MultiValueIssueCustomField", typeof(DatabaseMultiValueIssueCustomField), "SingleValueIssueCustomField", typeof(DatabaseSingleValueIssueCustomField), "PeriodIssueCustomField", typeof(PeriodIssueCustomField), "SimpleIssueCustomField", typeof(SimpleIssueCustomField), "TextIssueCustomField", typeof(TextIssueCustomField), "MultiBuildIssueCustomField", typeof(MultiBuildIssueCustomField), "MultiEnumIssueCustomField", typeof(MultiEnumIssueCustomField), "MultiGroupIssueCustomField", typeof(MultiGroupIssueCustomField), "MultiOwnedIssueCustomField", typeof(MultiOwnedIssueCustomField), "MultiUserIssueCustomField", typeof(MultiUserIssueCustomField), "MultiVersionIssueCustomField", typeof(MultiVersionIssueCustomField), "SingleBuildIssueCustomField", typeof(SingleBuildIssueCustomField), "SingleEnumIssueCustomField", typeof(SingleEnumIssueCustomField), "SingleGroupIssueCustomField", typeof(SingleGroupIssueCustomField), "SingleOwnedIssueCustomField", typeof(SingleOwnedIssueCustomField), "SingleUserIssueCustomField", typeof(SingleUserIssueCustomField), "SingleVersionIssueCustomField", typeof(SingleVersionIssueCustomField), "StateIssueCustomField", typeof(StateIssueCustomField), "StateMachineIssueCustomField", typeof(StateMachineIssueCustomField), "DateIssueCustomField", typeof(DateIssueCustomField))]
 public partial class IssueCustomField
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
+    /// <summary>The <c>projectCustomField</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("projectCustomField")]
     public ProjectCustomField? ProjectCustomField { get; set; }
 
+    /// <summary>The <c>value</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("value")]
     public JsonElement? Value { get; set; }

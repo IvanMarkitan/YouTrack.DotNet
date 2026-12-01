@@ -72,8 +72,15 @@ internal static class Naming
     /// <summary>Single-line summary capped so generated documents stay readable.</summary>
     public static string Summary(string? text, int limit = 240)
     {
-        var xml = Xml(text);
-        return xml.Length <= limit ? xml : xml[..limit].TrimEnd() + "...";
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return string.Empty;
+        }
+
+        // Cap the plain text: cutting the escaped text can split an entity such as &gt; in half.
+        var single = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var capped = single.Length <= limit ? single : single[..limit].TrimEnd() + "...";
+        return Xml(capped);
     }
 
     public static string Literal(string value) => value

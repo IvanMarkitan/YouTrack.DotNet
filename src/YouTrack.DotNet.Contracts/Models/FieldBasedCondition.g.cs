@@ -12,12 +12,15 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the condition for showing a custom field.</summary>
 public partial class FieldBasedCondition : CustomFieldCondition
 {
+    /// <summary>The <c>field</c> field.</summary>
     [JsonPropertyName("field")]
     public BundleProjectCustomField? Field { get; set; }
 
+    /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
     public List<BundleElement>? Values { get; set; }
 
+    /// <summary>The <c>showForNullValue</c> field.</summary>
     [JsonPropertyName("showForNullValue")]
     public bool? ShowForNullValue { get; set; }
 

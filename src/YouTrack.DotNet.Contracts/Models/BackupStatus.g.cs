@@ -9,24 +9,30 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>BackupStatus</c> schema.</summary>
 public partial class BackupStatus
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>backupInProgress</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("backupInProgress")]
     public bool? BackupInProgress { get; set; }
 
+    /// <summary>The <c>backupCancelled</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("backupCancelled")]
     public bool? BackupCancelled { get; set; }
 
+    /// <summary>The <c>backupError</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("backupError")]
     public BackupError? BackupError { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

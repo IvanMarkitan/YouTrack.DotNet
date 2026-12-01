@@ -12,31 +12,39 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents settings for a single board column</summary>
 public partial class AgileColumn
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>presentation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
     public string? Presentation { get; set; }
 
+    /// <summary>The <c>isResolved</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isResolved")]
     public bool? IsResolved { get; set; }
 
+    /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
     public int? Ordinal { get; set; }
 
+    /// <summary>The <c>parent</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("parent")]
     public ColumnSettings? Parent { get; set; }
 
+    /// <summary>The <c>wipLimit</c> field.</summary>
     [JsonPropertyName("wipLimit")]
     public WIPLimit? WipLimit { get; set; }
 
+    /// <summary>The <c>fieldValues</c> field.</summary>
     [JsonPropertyName("fieldValues")]
     public List<AgileColumnFieldValue>? FieldValues { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

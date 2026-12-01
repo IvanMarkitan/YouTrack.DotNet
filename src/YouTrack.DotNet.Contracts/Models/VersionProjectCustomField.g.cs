@@ -12,9 +12,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents project settings for a version field.</summary>
 public partial class VersionProjectCustomField : BundleProjectCustomField
 {
+    /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
     public VersionBundle? Bundle { get; set; }
 
+    /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<VersionBundleElement>? DefaultValues { get; set; }
 

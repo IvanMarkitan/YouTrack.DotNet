@@ -12,9 +12,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Default settings for the state-type field.</summary>
 public partial class StateBundleCustomFieldDefaults : BundleCustomFieldDefaults
 {
+    /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
     public StateBundle? Bundle { get; set; }
 
+    /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<StateBundleElement>? DefaultValues { get; set; }
 

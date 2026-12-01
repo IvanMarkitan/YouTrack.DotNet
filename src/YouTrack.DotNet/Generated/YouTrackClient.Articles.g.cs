@@ -13,6 +13,10 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles.</remarks>
     public async Task<IReadOnlyList<Article>> GetArticlesAsync(
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
@@ -32,8 +36,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of a draft to publish as a new article. If no `draftId` is provided, the article is created from scratch. In this case, you must specify the project in the request payload.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects af...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles.</remarks>
     public async Task<Article> PostArticlesAsync(
         Article body,
@@ -55,6 +62,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}.</remarks>
     public async Task<Article> GetArticlesByIdAsync(
         string id,
@@ -70,7 +80,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects af...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}.</remarks>
     public async Task<Article> PostArticlesByIdAsync(
         string id,
@@ -91,6 +105,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}.</remarks>
     public async Task DeleteArticlesByIdAsync(
         string id,
@@ -103,6 +119,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments.</remarks>
     public async Task<IReadOnlyList<ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
         string id,
@@ -123,7 +144,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/attachments.</remarks>
     public async Task<ArticleAttachment> PostArticlesByIdAttachmentsAsync(
         string id,
@@ -144,6 +169,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     public async Task<ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -160,6 +189,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     public async Task<ArticleAttachment> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -179,6 +213,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     public async Task DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -192,6 +229,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles.</remarks>
     public async Task<IReadOnlyList<Article>> GetArticlesByIdChildArticlesAsync(
         string id,
@@ -212,7 +254,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects af...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/childArticles.</remarks>
     public async Task<Article> PostArticlesByIdChildArticlesAsync(
         string id,
@@ -233,6 +279,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles/{articleId}.</remarks>
     public async Task<Article> GetArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -249,7 +299,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects af...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/childArticles/{articleId}.</remarks>
     public async Task<Article> PostArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -271,6 +326,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/childArticles/{articleId}.</remarks>
     public async Task DeleteArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -284,6 +342,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments.</remarks>
     public async Task<IReadOnlyList<ArticleComment>> GetArticlesByIdCommentsAsync(
         string id,
@@ -304,8 +367,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="draftId">The ID of an existing draft that should be published. This parameter is optional.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments.</remarks>
     public async Task<ArticleComment> PostArticlesByIdCommentsAsync(
         string id,
@@ -328,6 +395,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}.</remarks>
     public async Task<ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -344,7 +415,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}.</remarks>
     public async Task<ArticleComment> PostArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -366,6 +442,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}.</remarks>
     public async Task DeleteArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -379,6 +458,12 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
     public async Task<IReadOnlyList<Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
@@ -400,6 +485,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
     public async Task<Reaction> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
@@ -419,6 +509,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
     public async Task<Reaction> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
@@ -436,6 +531,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
     public async Task DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
@@ -450,6 +549,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you get the parent article of the current one.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/parentArticle.</remarks>
     public async Task<Article> GetArticlesByIdParentArticleAsync(
         string id,
@@ -465,6 +567,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags.</remarks>
     public async Task<IReadOnlyList<Tag>> GetArticlesByIdTagsAsync(
         string id,
@@ -485,6 +592,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/tags.</remarks>
     public async Task<Tag> PostArticlesByIdTagsAsync(
         string id,
@@ -503,6 +614,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags/{tagId}.</remarks>
     public async Task<Tag> GetArticlesByIdTagsByTagIdAsync(
         string id,
@@ -519,6 +634,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/tags/{tagId}.</remarks>
     public async Task DeleteArticlesByIdTagsByTagIdAsync(
         string id,

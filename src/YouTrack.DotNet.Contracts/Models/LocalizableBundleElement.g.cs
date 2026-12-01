@@ -13,6 +13,7 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "EnumBundleElement", typeof(EnumBundleElement), "StateBundleElement", typeof(StateBundleElement))]
 public partial class LocalizableBundleElement : BundleElement
 {
+    /// <summary>The <c>localizedName</c> field.</summary>
     [JsonPropertyName("localizedName")]
     public string? LocalizedName { get; set; }
 

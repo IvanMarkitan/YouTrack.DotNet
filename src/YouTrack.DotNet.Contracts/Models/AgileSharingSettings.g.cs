@@ -12,16 +12,20 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Stores users and groups that have access to an agile board.</summary>
 public partial class AgileSharingSettings
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>permittedGroups</c> field.</summary>
     [JsonPropertyName("permittedGroups")]
     public List<UserGroup>? PermittedGroups { get; set; }
 
+    /// <summary>The <c>permittedUsers</c> field.</summary>
     [JsonPropertyName("permittedUsers")]
     public List<User>? PermittedUsers { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

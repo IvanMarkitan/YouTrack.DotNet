@@ -13,10 +13,12 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "Project", typeof(Project), "WatchFolder", typeof(WatchFolder), "SavedQuery", typeof(SavedQuery), "StarWatchFolder", typeof(StarWatchFolder), "Tag", typeof(Tag), "IssueTag", typeof(IssueTag))]
 public partial class IssueFolder
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 

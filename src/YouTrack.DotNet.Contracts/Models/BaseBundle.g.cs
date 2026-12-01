@@ -13,6 +13,7 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "BuildBundle", typeof(BuildBundle), "EnumBundle", typeof(EnumBundle), "OwnedBundle", typeof(OwnedBundle), "StateBundle", typeof(StateBundle), "VersionBundle", typeof(VersionBundle))]
 public partial class BaseBundle : Bundle
 {
+    /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
     public List<BundleElement>? Values { get; set; }
 

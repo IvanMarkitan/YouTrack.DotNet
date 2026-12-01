@@ -12,9 +12,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a single swimlane in case of AttributeBasedSwimlaneSettings.</summary>
 public partial class SwimlaneEntityAttributeValue : DatabaseAttributeValue
 {
+    /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
+    /// <summary>The <c>isResolved</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isResolved")]
     public bool? IsResolved { get; set; }

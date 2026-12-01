@@ -12,10 +12,12 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the format, in which the period values are displayed to the user.</summary>
 public partial class PeriodFieldFormat
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

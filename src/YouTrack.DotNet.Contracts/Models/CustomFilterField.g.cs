@@ -12,6 +12,7 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a custom field of the issue.</summary>
 public partial class CustomFilterField : FilterField
 {
+    /// <summary>The <c>customField</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("customField")]
     public CustomField? CustomField { get; set; }

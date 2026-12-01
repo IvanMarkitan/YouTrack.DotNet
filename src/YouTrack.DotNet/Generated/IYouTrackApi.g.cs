@@ -12,11 +12,16 @@ namespace YouTrack.DotNet;
 public interface IYouTrackApi
 {
     /// <summary>This resource provides access to the activities with the possibility to filter them by various parameters.</summary>
+    /// <param name="categories">The <c>categories</c> query parameter.</param>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
     /// <param name="issueQuery">Issue search query. For details about search syntax, refer to the &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/search-and-command-attributes.html"&gt;YouTrack documentation&lt;/a&gt;.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /activities.</remarks>
     Task<IReadOnlyList<ActivityItem>> GetActivitiesAsync(
         string? categories = null,
@@ -32,6 +37,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to the activities with the possibility to filter them by various parameters.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /activities/{id}.</remarks>
     Task<ActivityItem> GetActivitiesByIdAsync(
         string id,
@@ -40,12 +48,16 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to issue-related activity that is wrapped inside a page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that supports iteration over the...</summary>
+    /// <param name="categories">The <c>categories</c> query parameter.</param>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
     /// <param name="issueQuery">Issue search query. For details about search syntax, refer to the &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/search-and-command-attributes.html"&gt;YouTrack documentation&lt;/a&gt;.</param>
+    /// <param name="cursor">The <c>cursor</c> query parameter.</param>
     /// <param name="activityId">ID of the activity that should be included in the page. The activity is allocated to the middle of the page.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /activitiesPage.</remarks>
     Task<ActivityCursorPage> GetActivitiesPageAsync(
         string? categories = null,
@@ -61,6 +73,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build.</remarks>
     Task<IReadOnlyList<BuildBundle>> GetAdminCustomFieldSettingsBundlesBuildAsync(
         string? fields = "$type,id",
@@ -70,6 +86,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build.</remarks>
     Task<BuildBundle> PostAdminCustomFieldSettingsBundlesBuildAsync(
         BuildBundle body,
@@ -78,6 +97,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task<BuildBundle> GetAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -86,6 +108,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task<BuildBundle> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -95,6 +121,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -102,6 +130,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     Task<IReadOnlyList<BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
@@ -112,6 +145,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     Task<BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
@@ -121,6 +158,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task<BuildBundleElement> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -130,6 +171,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task<BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -140,6 +186,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -148,6 +197,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum.</remarks>
     Task<IReadOnlyList<EnumBundle>> GetAdminCustomFieldSettingsBundlesEnumAsync(
         string? fields = "$type,id",
@@ -157,6 +210,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum.</remarks>
     Task<EnumBundle> PostAdminCustomFieldSettingsBundlesEnumAsync(
         EnumBundle body,
@@ -165,6 +221,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task<EnumBundle> GetAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -173,6 +232,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task<EnumBundle> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -182,6 +245,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -189,6 +254,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     Task<IReadOnlyList<EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
@@ -199,6 +269,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     Task<EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
@@ -208,6 +282,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task<EnumBundleElement> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -217,6 +295,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task<EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -227,6 +310,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -235,6 +321,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField.</remarks>
     Task<IReadOnlyList<OwnedBundle>> GetAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         string? fields = "$type,id",
@@ -244,6 +334,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField.</remarks>
     Task<OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         OwnedBundle body,
@@ -252,6 +345,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task<OwnedBundle> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -260,6 +356,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task<OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -269,6 +369,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -276,6 +378,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     Task<IReadOnlyList<OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
@@ -286,6 +393,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     Task<OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
@@ -295,6 +406,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task<OwnedBundleElement> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -304,6 +419,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task<OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -314,6 +434,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -322,6 +445,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state.</remarks>
     Task<IReadOnlyList<StateBundle>> GetAdminCustomFieldSettingsBundlesStateAsync(
         string? fields = "$type,id",
@@ -331,6 +458,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state.</remarks>
     Task<StateBundle> PostAdminCustomFieldSettingsBundlesStateAsync(
         StateBundle body,
@@ -339,6 +469,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task<StateBundle> GetAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -347,6 +480,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task<StateBundle> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -356,6 +493,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -363,6 +502,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     Task<IReadOnlyList<StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
@@ -373,6 +517,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     Task<StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
@@ -382,6 +530,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task<StateBundleElement> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -391,6 +543,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task<StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -401,6 +558,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -409,6 +569,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user.</remarks>
     Task<IReadOnlyList<UserBundle>> GetAdminCustomFieldSettingsBundlesUserAsync(
         string? fields = "$type,id",
@@ -418,6 +582,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user.</remarks>
     Task<UserBundle> PostAdminCustomFieldSettingsBundlesUserAsync(
         UserBundle body,
@@ -426,6 +593,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task<UserBundle> GetAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -434,6 +604,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task<UserBundle> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -443,6 +617,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -450,6 +626,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the list of all users that the specific bundle contains, both that were added as members of groups and individually.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/aggregatedUsers.</remarks>
     Task<IReadOnlyList<User>> GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync(
         string id,
@@ -460,6 +641,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     Task<IReadOnlyList<UserGroup>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
@@ -470,6 +656,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     Task<UserGroup> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
@@ -479,6 +669,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     Task<UserGroup> GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
@@ -488,6 +682,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
@@ -496,6 +693,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     Task<IReadOnlyList<User>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
@@ -506,6 +708,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     Task<User> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
@@ -515,6 +721,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     Task<User> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
@@ -524,6 +734,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
@@ -532,6 +745,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version.</remarks>
     Task<IReadOnlyList<VersionBundle>> GetAdminCustomFieldSettingsBundlesVersionAsync(
         string? fields = "$type,id",
@@ -541,6 +758,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version.</remarks>
     Task<VersionBundle> PostAdminCustomFieldSettingsBundlesVersionAsync(
         VersionBundle body,
@@ -549,6 +769,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task<VersionBundle> GetAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -557,6 +780,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task<VersionBundle> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -566,6 +793,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -573,6 +802,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     Task<IReadOnlyList<VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
@@ -583,6 +817,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     Task<VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
@@ -592,6 +830,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task<VersionBundleElement> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -601,6 +843,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task<VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -611,6 +858,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -619,6 +869,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields.</remarks>
     Task<IReadOnlyList<CustomField>> GetAdminCustomFieldSettingsCustomFieldsAsync(
         string? fields = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal",
@@ -628,6 +882,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
     Task<CustomField> PostAdminCustomFieldSettingsCustomFieldsAsync(
         CustomField body,
@@ -636,6 +893,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<CustomField> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -644,6 +904,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<CustomField> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -653,6 +917,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/customFields/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -660,6 +926,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     Task<CustomFieldDefaults> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
@@ -668,6 +937,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     Task<CustomFieldDefaults> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
@@ -677,6 +950,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read a so called instances of the custom fields - settings of the custom field in each project that uses it.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/instances.</remarks>
     Task<IReadOnlyList<ProjectCustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
         string id,
@@ -687,6 +965,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the list of supported types of custom fields in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/types.</remarks>
     Task<IReadOnlyList<FieldType>> GetAdminCustomFieldSettingsTypesAsync(
         string? fields = "$type,id",
@@ -696,6 +978,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &amp;lt;emphasis&amp;gt;Low-level Read Administration&amp;lt;/emphasis&amp;gt; permissions.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/backups.</remarks>
     Task<IReadOnlyList<BackupFile>> GetAdminDatabaseBackupBackupsAsync(
         string? fields = "$type,creationDate,id,link,name,size",
@@ -705,6 +991,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &amp;lt;emphasis&amp;gt;Low-level Read Administration&amp;lt;/emphasis&amp;gt; permissions.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/backups/{id}.</remarks>
     Task<BackupFile> GetAdminDatabaseBackupBackupsByIdAsync(
         string id,
@@ -713,6 +1002,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure settings of the database backup.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/settings.</remarks>
     Task<DatabaseBackupSettings> GetAdminDatabaseBackupSettingsAsync(
         string? fields = "$type,availableDiskSpace,backupStatus($type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id),id,isOn,location",
@@ -720,6 +1011,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure settings of the database backup.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
     Task<DatabaseBackupSettings> PostAdminDatabaseBackupSettingsAsync(
         DatabaseBackupSettings body,
@@ -728,6 +1022,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get the status of the back up process.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/settings/backupStatus.</remarks>
     Task<BackupStatus> GetAdminDatabaseBackupSettingsBackupStatusAsync(
         string? fields = "$type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id",
@@ -735,6 +1031,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>Provides operations with global application settings.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings.</remarks>
     Task<GlobalSettings> GetAdminGlobalSettingsAsync(
         string? fields = "$type,appearanceSettings($type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)),id,license($type,error,id,license,username),localeSettings($type,id,isRTL,locale($type,community,id,language,locale,name)),notificationSettings($type,emailSettings($type,id,isEnabled),id),restSettings($type,allowAllOrigins,allowedOrigins,id),systemSettings($type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize)",
@@ -742,6 +1040,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Provides operations with global application settings.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
     Task<GlobalSettings> PostAdminGlobalSettingsAsync(
         GlobalSettings body,
@@ -750,6 +1051,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/appearanceSettings.</remarks>
     Task<AppearanceSettings> GetAdminGlobalSettingsAppearanceSettingsAsync(
         string? fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)",
@@ -757,6 +1060,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
     Task<AppearanceSettings> PostAdminGlobalSettingsAppearanceSettingsAsync(
         AppearanceSettings body,
@@ -765,6 +1071,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/license.</remarks>
     Task<License> GetAdminGlobalSettingsLicenseAsync(
         string? fields = "$type,error,id,license,username",
@@ -772,6 +1080,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/license.</remarks>
     Task<License> PostAdminGlobalSettingsLicenseAsync(
         License body,
@@ -780,6 +1091,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/localeSettings.</remarks>
     Task<LocaleSettings> GetAdminGlobalSettingsLocaleSettingsAsync(
         string? fields = "$type,id,isRTL,locale($type,community,id,language,locale,name)",
@@ -787,6 +1100,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
     Task<LocaleSettings> PostAdminGlobalSettingsLocaleSettingsAsync(
         LocaleSettings body,
@@ -795,6 +1111,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/notificationSettings.</remarks>
     Task<NotificationSettings> GetAdminGlobalSettingsNotificationSettingsAsync(
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
@@ -802,6 +1120,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/notificationSettings.</remarks>
     Task<NotificationSettings> PostAdminGlobalSettingsNotificationSettingsAsync(
         NotificationSettings body,
@@ -810,6 +1131,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/restSettings.</remarks>
     Task<RestCorsSettings> GetAdminGlobalSettingsRestSettingsAsync(
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
@@ -817,6 +1140,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/restSettings.</remarks>
     Task<RestCorsSettings> PostAdminGlobalSettingsRestSettingsAsync(
         RestCorsSettings body,
@@ -825,6 +1151,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/systemSettings.</remarks>
     Task<SystemSettings> GetAdminGlobalSettingsSystemSettingsAsync(
         string? fields = "$type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize",
@@ -832,6 +1160,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
     Task<SystemSettings> PostAdminGlobalSettingsSystemSettingsAsync(
         SystemSettings body,
@@ -840,6 +1171,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/organizations.</remarks>
     Task<IReadOnlyList<Organization>> GetAdminOrganizationsAsync(
         string? fields = "$type,id",
@@ -849,6 +1184,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/organizations.</remarks>
     Task<Organization> PostAdminOrganizationsAsync(
         Organization body,
@@ -857,6 +1195,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/organizations/{id}.</remarks>
     Task<Organization> GetAdminOrganizationsByIdAsync(
         string id,
@@ -865,6 +1206,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/organizations/{id}.</remarks>
     Task<Organization> PostAdminOrganizationsByIdAsync(
         string id,
@@ -874,6 +1219,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/organizations/{id}.</remarks>
     Task DeleteAdminOrganizationsByIdAsync(
         string id,
@@ -881,6 +1228,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects.</remarks>
     Task<IReadOnlyList<Project>> GetAdminProjectsAsync(
         string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
@@ -890,7 +1241,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="body">The request body.</param>
     /// <param name="template">If the `template` is not specified, then the new project will use the default settings. &lt;emphasis&gt;Optional&lt;/emphasis&gt;. Lets you specify the template to use for the new project. Possible values: `scrum`, `kanban`.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects.</remarks>
     Task<Project> PostAdminProjectsAsync(
         Project body,
@@ -900,6 +1254,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
     Task<Project> GetAdminProjectsByIdAsync(
         string id,
@@ -908,6 +1265,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}.</remarks>
     Task<Project> PostAdminProjectsByIdAsync(
         string id,
@@ -917,6 +1278,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to projects.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}.</remarks>
     Task DeleteAdminProjectsByIdAsync(
         string id,
@@ -924,6 +1287,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with articles that belong to the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/articles.</remarks>
     Task<IReadOnlyList<Article>> GetAdminProjectsByIdArticlesAsync(
         string id,
@@ -934,6 +1302,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields.</remarks>
     Task<IReadOnlyList<ProjectCustomField>> GetAdminProjectsByIdCustomFieldsAsync(
         string id,
@@ -944,6 +1317,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields.</remarks>
     Task<ProjectCustomField> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
@@ -953,6 +1330,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task<ProjectCustomField> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -962,6 +1343,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task<ProjectCustomField> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -972,6 +1358,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -980,7 +1369,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;T...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/issues.</remarks>
     Task<IReadOnlyList<Issue>> GetAdminProjectsByIdIssuesAsync(
         string id,
@@ -992,7 +1386,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/issues.</remarks>
     Task<Issue> PostAdminProjectsByIdIssuesAsync(
         string id,
@@ -1003,6 +1401,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/issues/{issueId}.</remarks>
     Task<Issue> GetAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1012,7 +1414,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/issues/{issueId}.</remarks>
     Task<Issue> PostAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1024,6 +1431,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/issues/{issueId}.</remarks>
     Task DeleteAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1032,6 +1442,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read and update the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team.</remarks>
     Task<ProjectTeam> GetAdminProjectsByIdTeamAsync(
         string id,
@@ -1040,6 +1453,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read and update the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team.</remarks>
     Task<ProjectTeam> PostAdminProjectsByIdTeamAsync(
         string id,
@@ -1049,6 +1466,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/groups.</remarks>
     Task<IReadOnlyList<UserGroup>> GetAdminProjectsByIdTeamGroupsAsync(
         string id,
@@ -1059,6 +1481,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team/groups.</remarks>
     Task<UserGroup> PostAdminProjectsByIdTeamGroupsAsync(
         string id,
@@ -1068,6 +1494,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/groups/{userGroupId}.</remarks>
     Task DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync(
         string id,
@@ -1076,6 +1505,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/ownUsers.</remarks>
     Task<IReadOnlyList<User>> GetAdminProjectsByIdTeamOwnUsersAsync(
         string id,
@@ -1086,6 +1520,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team/ownUsers.</remarks>
     Task<User> PostAdminProjectsByIdTeamOwnUsersAsync(
         string id,
@@ -1095,6 +1533,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/ownUsers/{userId}.</remarks>
     Task DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync(
         string id,
@@ -1103,6 +1544,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the users in the project team.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/users.</remarks>
     Task<IReadOnlyList<User>> GetAdminProjectsByIdTeamUsersAsync(
         string id,
@@ -1113,6 +1559,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings.</remarks>
     Task<ProjectTimeTrackingSettings> GetAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
@@ -1121,6 +1570,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings.</remarks>
     Task<ProjectTimeTrackingSettings> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
@@ -1130,6 +1583,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     Task<IReadOnlyList<WorkItemType>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
@@ -1140,6 +1598,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     Task<WorkItemType> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
@@ -1149,6 +1611,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<WorkItemType> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
@@ -1158,6 +1624,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
@@ -1166,6 +1635,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get telemetry data of your YouTrack service.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/telemetry.</remarks>
     Task<Telemetry> GetAdminTelemetryAsync(
         string? fields = "$type,allocatedMemory,articlesCount,availableMemory,availableProcessors,blobStringsCacheHitRate,cachedResultsCountInDBQueriesCache,databaseBackgroundThreads,databaseLocation,databaseQueriesCacheHitRate,databaseSize,fullDatabaseSize,id,installationFolder,issuesCount,logsLocation,notificationAnalyzerThreads,onlineUsers($type,id,users),pendingAsyncJobs,pendingCleanupCount,reportCalculatorThreads,requestsPerSecond,startedTime,textIndexSize,totalTransactions,transactionsPerSecond,uptime,usedMemory",
@@ -1173,6 +1644,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure system-wide time tracking settings.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings.</remarks>
     Task<GlobalTimeTrackingSettings> GetAdminTimeTrackingSettingsAsync(
         string? fields = "$type,id,workItemTypes($type,id,name),workTimeSettings($type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays)",
@@ -1180,6 +1653,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes.</remarks>
     Task<IReadOnlyList<WorkItemType>> GetAdminTimeTrackingSettingsWorkItemTypesAsync(
         string? fields = "$type,autoAttached,id,name",
@@ -1189,6 +1666,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes.</remarks>
     Task<WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
         WorkItemType body,
@@ -1197,6 +1677,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<WorkItemType> GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -1205,6 +1688,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -1214,6 +1701,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -1221,6 +1710,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure the system-wide work time settings.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workTimeSettings.</remarks>
     Task<WorkTimeSettings> GetAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
@@ -1228,6 +1719,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure the system-wide work time settings.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workTimeSettings.</remarks>
     Task<WorkTimeSettings> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         WorkTimeSettings body,
@@ -1236,6 +1730,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles.</remarks>
     Task<IReadOnlyList<Agile>> GetAgilesAsync(
         string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
@@ -1245,7 +1743,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="body">The request body.</param>
     /// <param name="template">The name of the board template that should be used. Possible values: `kanban`, `scrum`, `version`, `custom`, `personal`.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles.</remarks>
     Task<Agile> PostAgilesAsync(
         Agile body,
@@ -1255,6 +1756,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
     Task<Agile> GetAgilesByIdAsync(
         string id,
@@ -1263,6 +1767,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
     Task<Agile> PostAgilesByIdAsync(
         string id,
@@ -1272,6 +1780,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
     Task DeleteAgilesByIdAsync(
         string id,
@@ -1279,6 +1789,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints.</remarks>
     Task<IReadOnlyList<Sprint>> GetAgilesByIdSprintsAsync(
         string id,
@@ -1289,7 +1804,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
     Task<Sprint> PostAgilesByIdSprintsAsync(
         string id,
@@ -1300,6 +1819,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
     Task<Sprint> GetAgilesByIdSprintsBySprintIdAsync(
         string id,
@@ -1309,6 +1832,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints/{sprintId}.</remarks>
     Task<Sprint> PostAgilesByIdSprintsBySprintIdAsync(
         string id,
@@ -1319,6 +1847,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
     Task DeleteAgilesByIdSprintsBySprintIdAsync(
         string id,
@@ -1327,6 +1858,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles.</remarks>
     Task<IReadOnlyList<Article>> GetArticlesAsync(
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
@@ -1336,8 +1871,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of a draft to publish as a new article. If no `draftId` is provided, the article is created from scratch. In this case, you must specify the project in the request payload.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects af...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles.</remarks>
     Task<Article> PostArticlesAsync(
         Article body,
@@ -1348,6 +1886,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}.</remarks>
     Task<Article> GetArticlesByIdAsync(
         string id,
@@ -1356,7 +1897,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects af...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}.</remarks>
     Task<Article> PostArticlesByIdAsync(
         string id,
@@ -1367,6 +1912,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}.</remarks>
     Task DeleteArticlesByIdAsync(
         string id,
@@ -1374,6 +1921,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments.</remarks>
     Task<IReadOnlyList<ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
         string id,
@@ -1384,7 +1936,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/attachments.</remarks>
     Task<ArticleAttachment> PostArticlesByIdAttachmentsAsync(
         string id,
@@ -1395,6 +1951,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     Task<ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -1404,6 +1964,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     Task<ArticleAttachment> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -1414,6 +1979,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     Task DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -1422,6 +1990,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles.</remarks>
     Task<IReadOnlyList<Article>> GetArticlesByIdChildArticlesAsync(
         string id,
@@ -1432,7 +2005,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects af...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/childArticles.</remarks>
     Task<Article> PostArticlesByIdChildArticlesAsync(
         string id,
@@ -1443,6 +2020,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles/{articleId}.</remarks>
     Task<Article> GetArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -1452,7 +2033,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects af...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/childArticles/{articleId}.</remarks>
     Task<Article> PostArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -1464,6 +2050,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/childArticles/{articleId}.</remarks>
     Task DeleteArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -1472,6 +2061,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments.</remarks>
     Task<IReadOnlyList<ArticleComment>> GetArticlesByIdCommentsAsync(
         string id,
@@ -1482,8 +2076,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="draftId">The ID of an existing draft that should be published. This parameter is optional.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments.</remarks>
     Task<ArticleComment> PostArticlesByIdCommentsAsync(
         string id,
@@ -1495,6 +2093,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}.</remarks>
     Task<ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -1504,7 +2106,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments to an article.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}.</remarks>
     Task<ArticleComment> PostArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -1516,6 +2123,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}.</remarks>
     Task DeleteArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -1524,6 +2134,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
     Task<IReadOnlyList<Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
@@ -1535,6 +2151,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
     Task<Reaction> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
@@ -1545,6 +2166,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
     Task<Reaction> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
@@ -1555,6 +2181,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
     Task DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
@@ -1564,6 +2194,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get the parent article of the current one.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/parentArticle.</remarks>
     Task<Article> GetArticlesByIdParentArticleAsync(
         string id,
@@ -1572,6 +2205,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags.</remarks>
     Task<IReadOnlyList<Tag>> GetArticlesByIdTagsAsync(
         string id,
@@ -1582,6 +2220,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/tags.</remarks>
     Task<Tag> PostArticlesByIdTagsAsync(
         string id,
@@ -1591,6 +2233,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags/{tagId}.</remarks>
     Task<Tag> GetArticlesByIdTagsByTagIdAsync(
         string id,
@@ -1600,6 +2246,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /articles/{id}/tags/{tagId}.</remarks>
     Task DeleteArticlesByIdTagsByTagIdAsync(
         string id,
@@ -1608,6 +2257,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /assignedRoles.</summary>
+    /// <param name="query">The <c>query</c> query parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /assignedRoles.</remarks>
     Task<IReadOnlyList<AssignedRole>> GetAssignedRolesAsync(
         string? query = null,
@@ -1618,6 +2272,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /assignedRoles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /assignedRoles/{id}.</remarks>
     Task<AssignedRole> GetAssignedRolesByIdAsync(
         string id,
@@ -1626,6 +2283,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /assignedRoles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /assignedRoles/{id}.</remarks>
     Task<AssignedRole> PostAssignedRolesByIdAsync(
         string id,
@@ -1635,6 +2296,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends DELETE /assignedRoles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /assignedRoles/{id}.</remarks>
     Task DeleteAssignedRolesByIdAsync(
         string id,
@@ -1642,7 +2305,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you apply commands to issues.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands.</remarks>
     Task<CommandList> PostCommandsAsync(
         CommandList body,
@@ -1652,6 +2318,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Lets you get suggestions for the currently entered command.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands/assist.</remarks>
     Task<CommandList> PostCommandsAssistAsync(
         CommandList body,
@@ -1661,6 +2330,10 @@ public interface IYouTrackApi
 
     /// <summary>Sends GET /groups.</summary>
     /// <param name="query">A search query.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups.</remarks>
     Task<IReadOnlyList<UserGroup>> GetGroupsAsync(
         string? query = null,
@@ -1671,6 +2344,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /groups.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups.</remarks>
     Task<UserGroup> PostGroupsAsync(
         UserGroup body,
@@ -1679,6 +2355,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /groups/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}.</remarks>
     Task<UserGroup> GetGroupsByIdAsync(
         string id,
@@ -1687,6 +2366,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /groups/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}.</remarks>
     Task<UserGroup> PostGroupsByIdAsync(
         string id,
@@ -1696,6 +2379,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends DELETE /groups/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /groups/{id}.</remarks>
     Task DeleteGroupsByIdAsync(
         string id,
@@ -1703,6 +2388,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/ownUsers.</remarks>
     Task<IReadOnlyList<User>> GetGroupsByIdOwnUsersAsync(
         string id,
@@ -1713,6 +2403,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}/ownUsers/{userId}.</remarks>
     Task<User> PostGroupsByIdOwnUsersByUserIdAsync(
         string id,
@@ -1723,6 +2418,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>The subgroups of the user group.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/subGroups.</remarks>
     Task<IReadOnlyList<NestedGroup>> GetGroupsByIdSubGroupsAsync(
         string id,
@@ -1733,6 +2433,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the users in the group.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/users.</remarks>
     Task<IReadOnlyList<User>> GetGroupsByIdUsersAsync(
         string id,
@@ -1743,6 +2448,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
     Task<IReadOnlyList<IssueLinkType>> GetIssueLinkTypesAsync(
         string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
@@ -1752,6 +2461,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
     Task<IssueLinkType> PostIssueLinkTypesAsync(
         IssueLinkType body,
@@ -1760,6 +2472,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
     Task<IssueLinkType> GetIssueLinkTypesByIdAsync(
         string id,
@@ -1768,6 +2483,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
     Task<IssueLinkType> PostIssueLinkTypesByIdAsync(
         string id,
@@ -1777,6 +2496,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issueLinkTypes/{id}.</remarks>
     Task DeleteIssueLinkTypesByIdAsync(
         string id,
@@ -1785,7 +2506,11 @@ public interface IYouTrackApi
 
     /// <summary>Resource that provides access to issues.</summary>
     /// <param name="query">Issue search query. Read more about the search syntax here: &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/?Search-and-Command-Attributes"&gt;Search Query Reference&lt;/a&gt;</param>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;T...</param>
+    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues.</remarks>
     Task<IReadOnlyList<Issue>> GetIssuesAsync(
         string? query = null,
@@ -1797,8 +2522,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>Resource that provides access to issues.</summary>
+    /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of a draft to report as the new issue. If no `draftId` is provided, the issue is created from scratch. In this case, you must specify the summary and the project in the request payload.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues.</remarks>
     Task<Issue> PostIssuesAsync(
         Issue body,
@@ -1809,6 +2537,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Resource that provides access to issues.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
     Task<Issue> GetIssuesByIdAsync(
         string id,
@@ -1817,7 +2548,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>Resource that provides access to issues.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}.</remarks>
     Task<Issue> PostIssuesByIdAsync(
         string id,
@@ -1828,6 +2563,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>Resource that provides access to issues.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}.</remarks>
     Task DeleteIssuesByIdAsync(
         string id,
@@ -1835,10 +2572,16 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="categories">The <c>categories</c> query parameter.</param>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
     Task<IReadOnlyList<ActivityItem>> GetIssuesByIdActivitiesAsync(
         string id,
@@ -1854,6 +2597,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="activityItemId">The <c>activityItemId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities/{activityItemId}.</remarks>
     Task<ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
@@ -1863,11 +2610,16 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to the issue activities wrapping it to the page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that allows continuing iteration over th...</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="categories">The <c>categories</c> query parameter.</param>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
+    /// <param name="cursor">The <c>cursor</c> query parameter.</param>
     /// <param name="activityId">ID of the activity that should be included in the page. The activity is allocated to the middle of the page.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
     Task<ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
         string id,
@@ -1883,6 +2635,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments.</remarks>
     Task<IReadOnlyList<IssueAttachment>> GetIssuesByIdAttachmentsAsync(
         string id,
@@ -1893,9 +2650,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="file">Content of the attachment to upload.</param>
     /// <param name="fileName">File name sent with the attachment.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments.</remarks>
     Task<IReadOnlyList<IssueAttachment>> PostIssuesByIdAttachmentsAsync(
         string id,
@@ -1907,6 +2667,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     Task<IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
@@ -1916,6 +2680,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     Task<IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
@@ -1926,6 +2695,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
@@ -1934,6 +2706,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
     Task<IReadOnlyList<IssueComment>> GetIssuesByIdCommentsAsync(
         string id,
@@ -1944,8 +2721,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of an existing draft that should be published. This parameter is optional.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
     Task<IssueComment> PostIssuesByIdCommentsAsync(
         string id,
@@ -1957,6 +2738,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
     Task<IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
@@ -1966,7 +2751,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}.</remarks>
     Task<IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
@@ -1978,6 +2768,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
     Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
@@ -1986,6 +2779,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
     Task<IReadOnlyList<Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
@@ -1997,6 +2796,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
     Task<Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
@@ -2007,6 +2811,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
     Task<Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
@@ -2017,6 +2826,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
     Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
@@ -2026,6 +2839,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields.</remarks>
     Task<IReadOnlyList<IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
         string id,
@@ -2036,6 +2854,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCustomFieldId">The <c>issueCustomFieldId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
     Task<IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
@@ -2045,7 +2867,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCustomFieldId">The <c>issueCustomFieldId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
     Task<IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
@@ -2057,6 +2884,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read links of the issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links.</remarks>
     Task<IReadOnlyList<IssueLink>> GetIssuesByIdLinksAsync(
         string id,
@@ -2067,6 +2899,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read links of the issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}.</remarks>
     Task<IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
         string id,
@@ -2076,6 +2912,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}/issues.</remarks>
     Task<IReadOnlyList<Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
@@ -2087,7 +2929,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/links/{issueLinkId}/issues.</remarks>
     Task<Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
@@ -2099,6 +2946,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/links/{issueLinkId}/issues/{issueId}.</remarks>
     Task DeleteIssuesByIdLinksByIssueLinkIdIssuesByIssueIdAsync(
         string id,
@@ -2108,6 +2959,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the project where the issue belongs, and move the issue to another project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
     Task<Project> GetIssuesByIdProjectAsync(
         string id,
@@ -2116,7 +2970,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the project where the issue belongs, and move the issue to another project.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
     Task<Project> PostIssuesByIdProjectAsync(
         string id,
@@ -2127,6 +2985,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sprints where the issue belongs.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/sprints.</remarks>
     Task<IReadOnlyList<Sprint>> GetIssuesByIdSprintsAsync(
         string id,
@@ -2137,6 +3000,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags.</remarks>
     Task<IReadOnlyList<Tag>> GetIssuesByIdTagsAsync(
         string id,
@@ -2147,6 +3015,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
     Task<Tag> PostIssuesByIdTagsAsync(
         string id,
@@ -2156,6 +3028,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
     Task<Tag> GetIssuesByIdTagsByTagIdAsync(
         string id,
@@ -2165,6 +3041,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
     Task DeleteIssuesByIdTagsByTagIdAsync(
         string id,
@@ -2173,6 +3052,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you read work items of an issue and time tracking status in the issue's project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking.</remarks>
     Task<IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
         string id,
@@ -2181,6 +3063,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
     Task<IReadOnlyList<IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
@@ -2191,7 +3078,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
     Task<IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
@@ -2202,6 +3093,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     Task<IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
@@ -2211,7 +3106,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     Task<IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
@@ -2223,6 +3123,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
@@ -2231,6 +3134,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /issues/{id}/vcsChanges.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges.</remarks>
     Task<IReadOnlyList<VcsChange>> GetIssuesByIdVcsChangesAsync(
         string id,
@@ -2241,7 +3149,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /issues/{id}/vcsChanges.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on issue changes caused by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/co...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on issue changes caused by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; pe...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
     Task<VcsChange> PostIssuesByIdVcsChangesAsync(
         string id,
@@ -2252,6 +3164,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     Task<VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
@@ -2261,7 +3177,12 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt...</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     Task<VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
@@ -2273,6 +3194,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
@@ -2281,6 +3205,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get the number of issues returned by a search.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
     Task<IssueCountResponse> PostIssuesGetterCountAsync(
         IssueCountResponse body,
@@ -2289,6 +3216,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /permissions.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /permissions.</remarks>
     Task<IReadOnlyList<Permission>> GetPermissionsAsync(
         string? fields = "$type,id",
@@ -2298,6 +3229,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /roles.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /roles.</remarks>
     Task<IReadOnlyList<Role>> GetRolesAsync(
         string? fields = "$type,id",
@@ -2307,6 +3242,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /roles.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /roles.</remarks>
     Task<Role> PostRolesAsync(
         Role body,
@@ -2315,6 +3253,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /roles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /roles/{id}.</remarks>
     Task<Role> GetRolesByIdAsync(
         string id,
@@ -2323,6 +3264,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /roles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /roles/{id}.</remarks>
     Task<Role> PostRolesByIdAsync(
         string id,
@@ -2332,6 +3277,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends DELETE /roles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /roles/{id}.</remarks>
     Task DeleteRolesByIdAsync(
         string id,
@@ -2339,6 +3286,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /savedQueries.</remarks>
     Task<IReadOnlyList<SavedQuery>> GetSavedQueriesAsync(
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
@@ -2348,6 +3299,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /savedQueries.</remarks>
     Task<SavedQuery> PostSavedQueriesAsync(
         SavedQuery body,
@@ -2356,6 +3310,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /savedQueries/{id}.</remarks>
     Task<SavedQuery> GetSavedQueriesByIdAsync(
         string id,
@@ -2364,6 +3321,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
     Task<SavedQuery> PostSavedQueriesByIdAsync(
         string id,
@@ -2373,6 +3334,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /savedQueries/{id}.</remarks>
     Task DeleteSavedQueriesByIdAsync(
         string id,
@@ -2380,6 +3343,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Lets you get suggestions for the currently entered search query.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /search/assist.</remarks>
     Task<SearchSuggestions> PostSearchAssistAsync(
         SearchSuggestions body,
@@ -2389,6 +3355,10 @@ public interface IYouTrackApi
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="query">Tag search query. Use the name of the tag to filter the list of tags. To learn more about search queries, see &lt;a href="api-query-syntax.topic"&gt;Query Syntax&lt;/a&gt;.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags.</remarks>
     Task<IReadOnlyList<Tag>> GetTagsAsync(
         string? query = null,
@@ -2399,6 +3369,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags.</remarks>
     Task<Tag> PostTagsAsync(
         Tag body,
@@ -2407,6 +3380,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
     Task<Tag> GetTagsByIdAsync(
         string id,
@@ -2415,6 +3391,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags/{id}.</remarks>
     Task<Tag> PostTagsByIdAsync(
         string id,
@@ -2424,14 +3404,21 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /tags/{id}.</remarks>
     Task DeleteTagsByIdAsync(
         string id,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>&amp;lt;p&amp;gt;This resource lets you get a list of issues that the specific tag is added to.&amp;lt;/p&amp;gt;&amp;lt;list&amp;gt;&amp;lt;li&amp;gt;The default issue sorting is `sort by: updated desc`.&amp;lt;/li&amp;gt;&amp;lt;li&amp;gt...</summary>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;T...</param>
+    /// <summary>&amp;lt;p&amp;gt;This resource lets you get a list of issues that the specific tag is added to.&amp;lt;/p&amp;gt;&amp;lt;list&amp;gt;&amp;lt;li&amp;gt;The default issue sorting is `sort by: updated desc`.&amp;lt;/li&amp;gt;&amp;lt;li&amp;gt;If you don't provide the `$top` parameter, the...</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
     Task<IReadOnlyList<Issue>> GetTagsByIdIssuesAsync(
         string id,
@@ -2443,6 +3430,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /users.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users.</remarks>
     Task<IReadOnlyList<User>> GetUsersAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -2452,6 +3443,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /users.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users.</remarks>
     Task<User> PostUsersAsync(
         User body,
@@ -2460,6 +3454,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends GET /users/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}.</remarks>
     Task<User> GetUsersByIdAsync(
         string id,
@@ -2468,6 +3465,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>Sends POST /users/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}.</remarks>
     Task<User> PostUsersByIdAsync(
         string id,
@@ -2477,6 +3478,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
     Task<GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
@@ -2485,6 +3489,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/general.</remarks>
     Task<GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
@@ -2494,6 +3502,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/notifications.</remarks>
     Task<NotificationsUserProfile> GetUsersByIdProfilesNotificationsAsync(
         string id,
@@ -2502,6 +3513,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/notifications.</remarks>
     Task<NotificationsUserProfile> PostUsersByIdProfilesNotificationsAsync(
         string id,
@@ -2511,6 +3526,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/timetracking.</remarks>
     Task<TimeTrackingUserProfile> GetUsersByIdProfilesTimetrackingAsync(
         string id,
@@ -2519,6 +3537,10 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/timetracking.</remarks>
     Task<TimeTrackingUserProfile> PostUsersByIdProfilesTimetrackingAsync(
         string id,
@@ -2528,6 +3550,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get the list of saved searches that the specific user created.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/savedQueries.</remarks>
     Task<IReadOnlyList<SavedQuery>> GetUsersByIdSavedQueriesAsync(
         string id,
@@ -2538,6 +3565,11 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with tags that belong to specific user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/tags.</remarks>
     Task<IReadOnlyList<Tag>> GetUsersByIdTagsAsync(
         string id,
@@ -2548,6 +3580,8 @@ public interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/me.</remarks>
     Task<Me> GetUsersMeAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -2564,6 +3598,12 @@ public interface IYouTrackApi
     /// <param name="createdEnd">A timestamp in milliseconds indicating the end of the interval during which work items were created.</param>
     /// <param name="updatedStart">A timestamp in milliseconds indicating the start of the interval during which work items were updated.</param>
     /// <param name="updatedEnd">A timestamp in milliseconds indicating the end of the interval during which work items were updated.</param>
+    /// <param name="author">The <c>author</c> query parameter.</param>
+    /// <param name="creator">The <c>creator</c> query parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems.</remarks>
     Task<IReadOnlyList<IssueWorkItem>> GetWorkItemsAsync(
         string? query = null,
@@ -2584,6 +3624,9 @@ public interface IYouTrackApi
     );
 
     /// <summary>Resource that provides access to work items.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
     Task<IssueWorkItem> GetWorkItemsByIdAsync(
         string id,

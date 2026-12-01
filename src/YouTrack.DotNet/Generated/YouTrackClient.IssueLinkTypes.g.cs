@@ -13,6 +13,10 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
     public async Task<IReadOnlyList<IssueLinkType>> GetIssueLinkTypesAsync(
         string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
@@ -32,6 +36,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
     public async Task<IssueLinkType> PostIssueLinkTypesAsync(
         IssueLinkType body,
@@ -49,6 +56,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
     public async Task<IssueLinkType> GetIssueLinkTypesByIdAsync(
         string id,
@@ -64,6 +74,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
     public async Task<IssueLinkType> PostIssueLinkTypesByIdAsync(
         string id,
@@ -82,6 +96,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issueLinkTypes/{id}.</remarks>
     public async Task DeleteIssueLinkTypesByIdAsync(
         string id,

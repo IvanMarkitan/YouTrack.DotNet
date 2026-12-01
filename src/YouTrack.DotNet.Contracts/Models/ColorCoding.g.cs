@@ -13,6 +13,7 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "FieldBasedColorCoding", typeof(FieldBasedColorCoding), "ProjectBasedColorCoding", typeof(ProjectBasedColorCoding))]
 public partial class ColorCoding
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }

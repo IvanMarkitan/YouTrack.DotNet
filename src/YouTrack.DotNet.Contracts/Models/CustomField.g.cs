@@ -9,48 +9,62 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>CustomField</c> schema.</summary>
 public partial class CustomField
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
+    /// <summary>The <c>localizedName</c> field.</summary>
     [JsonPropertyName("localizedName")]
     public string? LocalizedName { get; set; }
 
+    /// <summary>The <c>fieldType</c> field.</summary>
     [JsonPropertyName("fieldType")]
     public FieldType? FieldType { get; set; }
 
+    /// <summary>The <c>isAutoAttached</c> field.</summary>
     [JsonPropertyName("isAutoAttached")]
     public bool? IsAutoAttached { get; set; }
 
+    /// <summary>The <c>isDisplayedInIssueList</c> field.</summary>
     [JsonPropertyName("isDisplayedInIssueList")]
     public bool? IsDisplayedInIssueList { get; set; }
 
+    /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
     public int? Ordinal { get; set; }
 
+    /// <summary>The <c>aliases</c> field.</summary>
     [JsonPropertyName("aliases")]
     public string? Aliases { get; set; }
 
+    /// <summary>The <c>fieldDefaults</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("fieldDefaults")]
     public CustomFieldDefaults? FieldDefaults { get; set; }
 
+    /// <summary>The <c>hasRunningJob</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasRunningJob")]
     public bool? HasRunningJob { get; set; }
 
+    /// <summary>The <c>isUpdateable</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isUpdateable")]
     public bool? IsUpdateable { get; set; }
 
+    /// <summary>The <c>instances</c> field.</summary>
     [JsonPropertyName("instances")]
     public List<ProjectCustomField>? Instances { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

@@ -13,14 +13,17 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "SavedQuery", typeof(SavedQuery), "StarWatchFolder", typeof(StarWatchFolder), "Tag", typeof(Tag), "IssueTag", typeof(IssueTag))]
 public partial class WatchFolder : IssueFolder
 {
+    /// <summary>The <c>owner</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("owner")]
     public User? Owner { get; set; }
 
+    /// <summary>The <c>readSharingSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("readSharingSettings")]
     public WatchFolderSharingSettings? ReadSharingSettings { get; set; }
 
+    /// <summary>The <c>updateSharingSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updateSharingSettings")]
     public WatchFolderSharingSettings? UpdateSharingSettings { get; set; }

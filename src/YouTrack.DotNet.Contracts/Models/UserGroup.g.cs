@@ -9,32 +9,40 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>UserGroup</c> schema.</summary>
 [YouTrackDiscriminator("$type", "AllUsersGroup", typeof(AllUsersGroup), "NestedGroup", typeof(NestedGroup), "ProjectTeam", typeof(ProjectTeam), "RegisteredUsersGroup", typeof(RegisteredUsersGroup))]
 public partial class UserGroup
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
+    /// <summary>The <c>ringId</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("ringId")]
     public string? RingId { get; set; }
 
+    /// <summary>The <c>usersCount</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("usersCount")]
     public long? UsersCount { get; set; }
 
+    /// <summary>The <c>icon</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("icon")]
     public string? Icon { get; set; }
 
+    /// <summary>The <c>allUsersGroup</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("allUsersGroup")]
     public bool? AllUsersGroup { get; set; }
 
+    /// <summary>The <c>users</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("users")]
     public List<User>? Users { get; set; }

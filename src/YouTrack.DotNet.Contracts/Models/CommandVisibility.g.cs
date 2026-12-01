@@ -13,6 +13,7 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "CommandLimitedVisibility", typeof(CommandLimitedVisibility), "CommandUnlimitedVisibility", typeof(CommandUnlimitedVisibility))]
 public partial class CommandVisibility
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }

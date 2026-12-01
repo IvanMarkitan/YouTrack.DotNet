@@ -13,6 +13,10 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>Sends GET /users.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users.</remarks>
     public async Task<IReadOnlyList<User>> GetUsersAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -32,6 +36,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /users.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users.</remarks>
     public async Task<User> PostUsersAsync(
         User body,
@@ -49,6 +56,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends GET /users/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}.</remarks>
     public async Task<User> GetUsersByIdAsync(
         string id,
@@ -64,6 +74,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>Sends POST /users/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}.</remarks>
     public async Task<User> PostUsersByIdAsync(
         string id,
@@ -82,6 +96,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
     public async Task<GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
@@ -97,6 +114,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/general.</remarks>
     public async Task<GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
@@ -115,6 +136,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/notifications.</remarks>
     public async Task<NotificationsUserProfile> GetUsersByIdProfilesNotificationsAsync(
         string id,
@@ -130,6 +154,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/notifications.</remarks>
     public async Task<NotificationsUserProfile> PostUsersByIdProfilesNotificationsAsync(
         string id,
@@ -148,6 +176,9 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/timetracking.</remarks>
     public async Task<TimeTrackingUserProfile> GetUsersByIdProfilesTimetrackingAsync(
         string id,
@@ -163,6 +194,10 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/timetracking.</remarks>
     public async Task<TimeTrackingUserProfile> PostUsersByIdProfilesTimetrackingAsync(
         string id,
@@ -181,6 +216,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you get the list of saved searches that the specific user created.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/savedQueries.</remarks>
     public async Task<IReadOnlyList<SavedQuery>> GetUsersByIdSavedQueriesAsync(
         string id,
@@ -201,6 +241,11 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you work with tags that belong to specific user.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="skip">The <c>$skip</c> query parameter.</param>
+    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/tags.</remarks>
     public async Task<IReadOnlyList<Tag>> GetUsersByIdTagsAsync(
         string id,
@@ -221,6 +266,8 @@ public sealed partial class YouTrackClient
     }
 
     /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/me.</remarks>
     public async Task<Me> GetUsersMeAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",

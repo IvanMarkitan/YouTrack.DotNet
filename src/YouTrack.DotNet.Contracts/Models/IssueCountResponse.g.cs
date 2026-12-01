@@ -9,24 +9,31 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>IssueCountResponse</c> schema.</summary>
 public partial class IssueCountResponse
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>count</c> field.</summary>
     [JsonPropertyName("count")]
     public long? Count { get; set; }
 
+    /// <summary>The <c>unresolvedOnly</c> field.</summary>
     [JsonPropertyName("unresolvedOnly")]
     public bool? UnresolvedOnly { get; set; }
 
+    /// <summary>The <c>query</c> field.</summary>
     [JsonPropertyName("query")]
     public string? Query { get; set; }
 
+    /// <summary>The <c>folder</c> field.</summary>
     [JsonPropertyName("folder")]
     public IssueFolder? Folder { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

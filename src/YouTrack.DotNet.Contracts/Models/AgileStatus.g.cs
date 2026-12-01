@@ -12,26 +12,32 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Shows if the board has any configuration problems.</summary>
 public partial class AgileStatus
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>valid</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("valid")]
     public bool? Valid { get; set; }
 
+    /// <summary>The <c>hasJobs</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasJobs")]
     public bool? HasJobs { get; set; }
 
+    /// <summary>The <c>errors</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("errors")]
     public List<string>? Errors { get; set; }
 
+    /// <summary>The <c>warnings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("warnings")]
     public List<string>? Warnings { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

@@ -9,34 +9,44 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>SystemSettings</c> schema.</summary>
 public partial class SystemSettings
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>baseUrl</c> field.</summary>
     [JsonPropertyName("baseUrl")]
     public string? BaseUrl { get; set; }
 
+    /// <summary>The <c>isBaseUrlReadOnly</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isBaseUrlReadOnly")]
     public bool? IsBaseUrlReadOnly { get; set; }
 
+    /// <summary>The <c>maxUploadFileSize</c> field.</summary>
     [JsonPropertyName("maxUploadFileSize")]
     public long? MaxUploadFileSize { get; set; }
 
+    /// <summary>The <c>maxExportItems</c> field.</summary>
     [JsonPropertyName("maxExportItems")]
     public int? MaxExportItems { get; set; }
 
+    /// <summary>The <c>administratorEmail</c> field.</summary>
     [JsonPropertyName("administratorEmail")]
     public string? AdministratorEmail { get; set; }
 
+    /// <summary>The <c>allowStatisticsCollection</c> field.</summary>
     [JsonPropertyName("allowStatisticsCollection")]
     public bool? AllowStatisticsCollection { get; set; }
 
+    /// <summary>The <c>isApplicationReadOnly</c> field.</summary>
     [JsonPropertyName("isApplicationReadOnly")]
     public bool? IsApplicationReadOnly { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

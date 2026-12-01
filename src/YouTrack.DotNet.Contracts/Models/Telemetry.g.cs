@@ -9,116 +9,145 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>Telemetry</c> schema.</summary>
 public partial class Telemetry
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>installationFolder</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("installationFolder")]
     public string? InstallationFolder { get; set; }
 
+    /// <summary>The <c>databaseLocation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("databaseLocation")]
     public string? DatabaseLocation { get; set; }
 
+    /// <summary>The <c>logsLocation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("logsLocation")]
     public string? LogsLocation { get; set; }
 
+    /// <summary>The <c>availableProcessors</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("availableProcessors")]
     public int? AvailableProcessors { get; set; }
 
+    /// <summary>The <c>availableMemory</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("availableMemory")]
     public string? AvailableMemory { get; set; }
 
+    /// <summary>The <c>allocatedMemory</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("allocatedMemory")]
     public string? AllocatedMemory { get; set; }
 
+    /// <summary>The <c>usedMemory</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("usedMemory")]
     public string? UsedMemory { get; set; }
 
+    /// <summary>The <c>uptime</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("uptime")]
     public string? Uptime { get; set; }
 
+    /// <summary>The <c>startedTime</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("startedTime")]
     public long? StartedTime { get; set; }
 
+    /// <summary>The <c>databaseBackgroundThreads</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("databaseBackgroundThreads")]
     public int? DatabaseBackgroundThreads { get; set; }
 
+    /// <summary>The <c>pendingAsyncJobs</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pendingAsyncJobs")]
     public int? PendingAsyncJobs { get; set; }
 
+    /// <summary>The <c>cachedResultsCountInDBQueriesCache</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("cachedResultsCountInDBQueriesCache")]
     public int? CachedResultsCountInDBQueriesCache { get; set; }
 
+    /// <summary>The <c>databaseQueriesCacheHitRate</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("databaseQueriesCacheHitRate")]
     public string? DatabaseQueriesCacheHitRate { get; set; }
 
+    /// <summary>The <c>blobStringsCacheHitRate</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("blobStringsCacheHitRate")]
     public string? BlobStringsCacheHitRate { get; set; }
 
+    /// <summary>The <c>totalTransactions</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("totalTransactions")]
     public long? TotalTransactions { get; set; }
 
+    /// <summary>The <c>transactionsPerSecond</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("transactionsPerSecond")]
     public string? TransactionsPerSecond { get; set; }
 
+    /// <summary>The <c>requestsPerSecond</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("requestsPerSecond")]
     public string? RequestsPerSecond { get; set; }
 
+    /// <summary>The <c>databaseSize</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("databaseSize")]
     public string? DatabaseSize { get; set; }
 
+    /// <summary>The <c>fullDatabaseSize</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("fullDatabaseSize")]
     public string? FullDatabaseSize { get; set; }
 
+    /// <summary>The <c>textIndexSize</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("textIndexSize")]
     public string? TextIndexSize { get; set; }
 
+    /// <summary>The <c>issuesCount</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("issuesCount")]
     public int? IssuesCount { get; set; }
 
+    /// <summary>The <c>articlesCount</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("articlesCount")]
     public int? ArticlesCount { get; set; }
 
+    /// <summary>The <c>pendingCleanupCount</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pendingCleanupCount")]
     public int? PendingCleanupCount { get; set; }
 
+    /// <summary>The <c>onlineUsers</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("onlineUsers")]
     public OnlineUsers? OnlineUsers { get; set; }
 
+    /// <summary>The <c>reportCalculatorThreads</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("reportCalculatorThreads")]
     public int? ReportCalculatorThreads { get; set; }
 
+    /// <summary>The <c>notificationAnalyzerThreads</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("notificationAnalyzerThreads")]
     public int? NotificationAnalyzerThreads { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

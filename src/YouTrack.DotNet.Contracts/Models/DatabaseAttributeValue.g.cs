@@ -13,6 +13,7 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "AgileColumnFieldValue", typeof(AgileColumnFieldValue), "SwimlaneEntityAttributeValue", typeof(SwimlaneEntityAttributeValue))]
 public partial class DatabaseAttributeValue
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }

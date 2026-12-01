@@ -11,237 +11,384 @@ public static class ApiEndpoints
     /// <summary>Routes under <c>/activities</c>.</summary>
     public static class Activities
     {
+        /// <summary>Prefix shared by every route under <c>/activities</c>.</summary>
         public const string Base = "activities";
+        /// <summary>Route template <c>activities/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
     }
 
     /// <summary>Routes under <c>/activitiesPage</c>.</summary>
     public static class ActivitiesPage
     {
+        /// <summary>Prefix shared by every route under <c>/activitiesPage</c>.</summary>
         public const string Base = "activitiesPage";
     }
 
     /// <summary>Routes under <c>/admin</c>.</summary>
     public static class Admin
     {
+        /// <summary>Prefix shared by every route under <c>/admin</c>.</summary>
         public const string Base = "admin";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/build</c>.</summary>
         public const string CustomFieldSettingsBundlesBuild = Base + "/customFieldSettings/bundles/build";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/build/{id}</c>.</summary>
         public const string CustomFieldSettingsBundlesBuildById = Base + "/customFieldSettings/bundles/build/{id}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/build/{id}/values</c>.</summary>
         public const string CustomFieldSettingsBundlesBuildByIdValues = Base + "/customFieldSettings/bundles/build/{id}/values";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}</c>.</summary>
         public const string CustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementId = Base + "/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/enum</c>.</summary>
         public const string CustomFieldSettingsBundlesEnum = Base + "/customFieldSettings/bundles/enum";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/enum/{id}</c>.</summary>
         public const string CustomFieldSettingsBundlesEnumById = Base + "/customFieldSettings/bundles/enum/{id}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/enum/{id}/values</c>.</summary>
         public const string CustomFieldSettingsBundlesEnumByIdValues = Base + "/customFieldSettings/bundles/enum/{id}/values";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}</c>.</summary>
         public const string CustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementId = Base + "/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/ownedField</c>.</summary>
         public const string CustomFieldSettingsBundlesOwnedField = Base + "/customFieldSettings/bundles/ownedField";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/ownedField/{id}</c>.</summary>
         public const string CustomFieldSettingsBundlesOwnedFieldById = Base + "/customFieldSettings/bundles/ownedField/{id}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/ownedField/{id}/values</c>.</summary>
         public const string CustomFieldSettingsBundlesOwnedFieldByIdValues = Base + "/customFieldSettings/bundles/ownedField/{id}/values";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}</c>.</summary>
         public const string CustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementId = Base + "/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/state</c>.</summary>
         public const string CustomFieldSettingsBundlesState = Base + "/customFieldSettings/bundles/state";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/state/{id}</c>.</summary>
         public const string CustomFieldSettingsBundlesStateById = Base + "/customFieldSettings/bundles/state/{id}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/state/{id}/values</c>.</summary>
         public const string CustomFieldSettingsBundlesStateByIdValues = Base + "/customFieldSettings/bundles/state/{id}/values";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}</c>.</summary>
         public const string CustomFieldSettingsBundlesStateByIdValuesByStateBundleElementId = Base + "/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/user</c>.</summary>
         public const string CustomFieldSettingsBundlesUser = Base + "/customFieldSettings/bundles/user";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/user/{id}</c>.</summary>
         public const string CustomFieldSettingsBundlesUserById = Base + "/customFieldSettings/bundles/user/{id}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/user/{id}/aggregatedUsers</c>.</summary>
         public const string CustomFieldSettingsBundlesUserByIdAggregatedUsers = Base + "/customFieldSettings/bundles/user/{id}/aggregatedUsers";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/user/{id}/groups</c>.</summary>
         public const string CustomFieldSettingsBundlesUserByIdGroups = Base + "/customFieldSettings/bundles/user/{id}/groups";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}</c>.</summary>
         public const string CustomFieldSettingsBundlesUserByIdGroupsByUserGroupId = Base + "/customFieldSettings/bundles/user/{id}/groups/{userGroupId}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/user/{id}/individuals</c>.</summary>
         public const string CustomFieldSettingsBundlesUserByIdIndividuals = Base + "/customFieldSettings/bundles/user/{id}/individuals";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/user/{id}/individuals/{userId}</c>.</summary>
         public const string CustomFieldSettingsBundlesUserByIdIndividualsByUserId = Base + "/customFieldSettings/bundles/user/{id}/individuals/{userId}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/version</c>.</summary>
         public const string CustomFieldSettingsBundlesVersion = Base + "/customFieldSettings/bundles/version";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/version/{id}</c>.</summary>
         public const string CustomFieldSettingsBundlesVersionById = Base + "/customFieldSettings/bundles/version/{id}";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/version/{id}/values</c>.</summary>
         public const string CustomFieldSettingsBundlesVersionByIdValues = Base + "/customFieldSettings/bundles/version/{id}/values";
+        /// <summary>Route template <c>admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}</c>.</summary>
         public const string CustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementId = Base + "/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}";
+        /// <summary>Route template <c>admin/customFieldSettings/customFields</c>.</summary>
         public const string CustomFieldSettingsCustomFields = Base + "/customFieldSettings/customFields";
+        /// <summary>Route template <c>admin/customFieldSettings/customFields/{id}</c>.</summary>
         public const string CustomFieldSettingsCustomFieldsById = Base + "/customFieldSettings/customFields/{id}";
+        /// <summary>Route template <c>admin/customFieldSettings/customFields/{id}/fieldDefaults</c>.</summary>
         public const string CustomFieldSettingsCustomFieldsByIdFieldDefaults = Base + "/customFieldSettings/customFields/{id}/fieldDefaults";
+        /// <summary>Route template <c>admin/customFieldSettings/customFields/{id}/instances</c>.</summary>
         public const string CustomFieldSettingsCustomFieldsByIdInstances = Base + "/customFieldSettings/customFields/{id}/instances";
+        /// <summary>Route template <c>admin/customFieldSettings/types</c>.</summary>
         public const string CustomFieldSettingsTypes = Base + "/customFieldSettings/types";
+        /// <summary>Route template <c>admin/databaseBackup/backups</c>.</summary>
         public const string DatabaseBackupBackups = Base + "/databaseBackup/backups";
+        /// <summary>Route template <c>admin/databaseBackup/backups/{id}</c>.</summary>
         public const string DatabaseBackupBackupsById = Base + "/databaseBackup/backups/{id}";
+        /// <summary>Route template <c>admin/databaseBackup/settings</c>.</summary>
         public const string DatabaseBackupSettings = Base + "/databaseBackup/settings";
+        /// <summary>Route template <c>admin/databaseBackup/settings/backupStatus</c>.</summary>
         public const string DatabaseBackupSettingsBackupStatus = Base + "/databaseBackup/settings/backupStatus";
+        /// <summary>Route template <c>admin/globalSettings</c>.</summary>
         public const string GlobalSettings = Base + "/globalSettings";
+        /// <summary>Route template <c>admin/globalSettings/appearanceSettings</c>.</summary>
         public const string GlobalSettingsAppearanceSettings = Base + "/globalSettings/appearanceSettings";
+        /// <summary>Route template <c>admin/globalSettings/license</c>.</summary>
         public const string GlobalSettingsLicense = Base + "/globalSettings/license";
+        /// <summary>Route template <c>admin/globalSettings/localeSettings</c>.</summary>
         public const string GlobalSettingsLocaleSettings = Base + "/globalSettings/localeSettings";
+        /// <summary>Route template <c>admin/globalSettings/notificationSettings</c>.</summary>
         public const string GlobalSettingsNotificationSettings = Base + "/globalSettings/notificationSettings";
+        /// <summary>Route template <c>admin/globalSettings/restSettings</c>.</summary>
         public const string GlobalSettingsRestSettings = Base + "/globalSettings/restSettings";
+        /// <summary>Route template <c>admin/globalSettings/systemSettings</c>.</summary>
         public const string GlobalSettingsSystemSettings = Base + "/globalSettings/systemSettings";
+        /// <summary>Route template <c>admin/organizations</c>.</summary>
         public const string Organizations = Base + "/organizations";
+        /// <summary>Route template <c>admin/organizations/{id}</c>.</summary>
         public const string OrganizationsById = Base + "/organizations/{id}";
+        /// <summary>Route template <c>admin/projects</c>.</summary>
         public const string Projects = Base + "/projects";
+        /// <summary>Route template <c>admin/projects/{id}</c>.</summary>
         public const string ProjectsById = Base + "/projects/{id}";
+        /// <summary>Route template <c>admin/projects/{id}/articles</c>.</summary>
         public const string ProjectsByIdArticles = Base + "/projects/{id}/articles";
+        /// <summary>Route template <c>admin/projects/{id}/customFields</c>.</summary>
         public const string ProjectsByIdCustomFields = Base + "/projects/{id}/customFields";
+        /// <summary>Route template <c>admin/projects/{id}/customFields/{projectCustomFieldId}</c>.</summary>
         public const string ProjectsByIdCustomFieldsByProjectCustomFieldId = Base + "/projects/{id}/customFields/{projectCustomFieldId}";
+        /// <summary>Route template <c>admin/projects/{id}/issues</c>.</summary>
         public const string ProjectsByIdIssues = Base + "/projects/{id}/issues";
+        /// <summary>Route template <c>admin/projects/{id}/issues/{issueId}</c>.</summary>
         public const string ProjectsByIdIssuesByIssueId = Base + "/projects/{id}/issues/{issueId}";
+        /// <summary>Route template <c>admin/projects/{id}/team</c>.</summary>
         public const string ProjectsByIdTeam = Base + "/projects/{id}/team";
+        /// <summary>Route template <c>admin/projects/{id}/team/groups</c>.</summary>
         public const string ProjectsByIdTeamGroups = Base + "/projects/{id}/team/groups";
+        /// <summary>Route template <c>admin/projects/{id}/team/groups/{userGroupId}</c>.</summary>
         public const string ProjectsByIdTeamGroupsByUserGroupId = Base + "/projects/{id}/team/groups/{userGroupId}";
+        /// <summary>Route template <c>admin/projects/{id}/team/ownUsers</c>.</summary>
         public const string ProjectsByIdTeamOwnUsers = Base + "/projects/{id}/team/ownUsers";
+        /// <summary>Route template <c>admin/projects/{id}/team/ownUsers/{userId}</c>.</summary>
         public const string ProjectsByIdTeamOwnUsersByUserId = Base + "/projects/{id}/team/ownUsers/{userId}";
+        /// <summary>Route template <c>admin/projects/{id}/team/users</c>.</summary>
         public const string ProjectsByIdTeamUsers = Base + "/projects/{id}/team/users";
+        /// <summary>Route template <c>admin/projects/{id}/timeTrackingSettings</c>.</summary>
         public const string ProjectsByIdTimeTrackingSettings = Base + "/projects/{id}/timeTrackingSettings";
+        /// <summary>Route template <c>admin/projects/{id}/timeTrackingSettings/workItemTypes</c>.</summary>
         public const string ProjectsByIdTimeTrackingSettingsWorkItemTypes = Base + "/projects/{id}/timeTrackingSettings/workItemTypes";
+        /// <summary>Route template <c>admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}</c>.</summary>
         public const string ProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeId = Base + "/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}";
+        /// <summary>Route template <c>admin/telemetry</c>.</summary>
         public const string Telemetry = Base + "/telemetry";
+        /// <summary>Route template <c>admin/timeTrackingSettings</c>.</summary>
         public const string TimeTrackingSettings = Base + "/timeTrackingSettings";
+        /// <summary>Route template <c>admin/timeTrackingSettings/workItemTypes</c>.</summary>
         public const string TimeTrackingSettingsWorkItemTypes = Base + "/timeTrackingSettings/workItemTypes";
+        /// <summary>Route template <c>admin/timeTrackingSettings/workItemTypes/{workItemTypeId}</c>.</summary>
         public const string TimeTrackingSettingsWorkItemTypesByWorkItemTypeId = Base + "/timeTrackingSettings/workItemTypes/{workItemTypeId}";
+        /// <summary>Route template <c>admin/timeTrackingSettings/workTimeSettings</c>.</summary>
         public const string TimeTrackingSettingsWorkTimeSettings = Base + "/timeTrackingSettings/workTimeSettings";
     }
 
     /// <summary>Routes under <c>/agiles</c>.</summary>
     public static class Agiles
     {
+        /// <summary>Prefix shared by every route under <c>/agiles</c>.</summary>
         public const string Base = "agiles";
+        /// <summary>Route template <c>agiles/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
+        /// <summary>Route template <c>agiles/{id}/sprints</c>.</summary>
         public const string ByIdSprints = Base + "/{id}/sprints";
+        /// <summary>Route template <c>agiles/{id}/sprints/{sprintId}</c>.</summary>
         public const string ByIdSprintsBySprintId = Base + "/{id}/sprints/{sprintId}";
     }
 
     /// <summary>Routes under <c>/articles</c>.</summary>
     public static class Articles
     {
+        /// <summary>Prefix shared by every route under <c>/articles</c>.</summary>
         public const string Base = "articles";
+        /// <summary>Route template <c>articles/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
+        /// <summary>Route template <c>articles/{id}/attachments</c>.</summary>
         public const string ByIdAttachments = Base + "/{id}/attachments";
+        /// <summary>Route template <c>articles/{id}/attachments/{articleAttachmentId}</c>.</summary>
         public const string ByIdAttachmentsByArticleAttachmentId = Base + "/{id}/attachments/{articleAttachmentId}";
+        /// <summary>Route template <c>articles/{id}/childArticles</c>.</summary>
         public const string ByIdChildArticles = Base + "/{id}/childArticles";
+        /// <summary>Route template <c>articles/{id}/childArticles/{articleId}</c>.</summary>
         public const string ByIdChildArticlesByArticleId = Base + "/{id}/childArticles/{articleId}";
+        /// <summary>Route template <c>articles/{id}/comments</c>.</summary>
         public const string ByIdComments = Base + "/{id}/comments";
+        /// <summary>Route template <c>articles/{id}/comments/{articleCommentId}</c>.</summary>
         public const string ByIdCommentsByArticleCommentId = Base + "/{id}/comments/{articleCommentId}";
+        /// <summary>Route template <c>articles/{id}/comments/{articleCommentId}/reactions</c>.</summary>
         public const string ByIdCommentsByArticleCommentIdReactions = Base + "/{id}/comments/{articleCommentId}/reactions";
+        /// <summary>Route template <c>articles/{id}/comments/{articleCommentId}/reactions/{reactionId}</c>.</summary>
         public const string ByIdCommentsByArticleCommentIdReactionsByReactionId = Base + "/{id}/comments/{articleCommentId}/reactions/{reactionId}";
+        /// <summary>Route template <c>articles/{id}/parentArticle</c>.</summary>
         public const string ByIdParentArticle = Base + "/{id}/parentArticle";
+        /// <summary>Route template <c>articles/{id}/tags</c>.</summary>
         public const string ByIdTags = Base + "/{id}/tags";
+        /// <summary>Route template <c>articles/{id}/tags/{tagId}</c>.</summary>
         public const string ByIdTagsByTagId = Base + "/{id}/tags/{tagId}";
     }
 
     /// <summary>Routes under <c>/assignedRoles</c>.</summary>
     public static class AssignedRoles
     {
+        /// <summary>Prefix shared by every route under <c>/assignedRoles</c>.</summary>
         public const string Base = "assignedRoles";
+        /// <summary>Route template <c>assignedRoles/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
     }
 
     /// <summary>Routes under <c>/commands</c>.</summary>
     public static class Commands
     {
+        /// <summary>Prefix shared by every route under <c>/commands</c>.</summary>
         public const string Base = "commands";
+        /// <summary>Route template <c>commands/assist</c>.</summary>
         public const string Assist = Base + "/assist";
     }
 
     /// <summary>Routes under <c>/groups</c>.</summary>
     public static class Groups
     {
+        /// <summary>Prefix shared by every route under <c>/groups</c>.</summary>
         public const string Base = "groups";
+        /// <summary>Route template <c>groups/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
+        /// <summary>Route template <c>groups/{id}/ownUsers</c>.</summary>
         public const string ByIdOwnUsers = Base + "/{id}/ownUsers";
+        /// <summary>Route template <c>groups/{id}/ownUsers/{userId}</c>.</summary>
         public const string ByIdOwnUsersByUserId = Base + "/{id}/ownUsers/{userId}";
+        /// <summary>Route template <c>groups/{id}/subGroups</c>.</summary>
         public const string ByIdSubGroups = Base + "/{id}/subGroups";
+        /// <summary>Route template <c>groups/{id}/users</c>.</summary>
         public const string ByIdUsers = Base + "/{id}/users";
     }
 
     /// <summary>Routes under <c>/issueLinkTypes</c>.</summary>
     public static class IssueLinkTypes
     {
+        /// <summary>Prefix shared by every route under <c>/issueLinkTypes</c>.</summary>
         public const string Base = "issueLinkTypes";
+        /// <summary>Route template <c>issueLinkTypes/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
     }
 
     /// <summary>Routes under <c>/issues</c>.</summary>
     public static class Issues
     {
+        /// <summary>Prefix shared by every route under <c>/issues</c>.</summary>
         public const string Base = "issues";
+        /// <summary>Route template <c>issues/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
+        /// <summary>Route template <c>issues/{id}/activities</c>.</summary>
         public const string ByIdActivities = Base + "/{id}/activities";
+        /// <summary>Route template <c>issues/{id}/activities/{activityItemId}</c>.</summary>
         public const string ByIdActivitiesByActivityItemId = Base + "/{id}/activities/{activityItemId}";
+        /// <summary>Route template <c>issues/{id}/activitiesPage</c>.</summary>
         public const string ByIdActivitiesPage = Base + "/{id}/activitiesPage";
+        /// <summary>Route template <c>issues/{id}/attachments</c>.</summary>
         public const string ByIdAttachments = Base + "/{id}/attachments";
+        /// <summary>Route template <c>issues/{id}/attachments/{issueAttachmentId}</c>.</summary>
         public const string ByIdAttachmentsByIssueAttachmentId = Base + "/{id}/attachments/{issueAttachmentId}";
+        /// <summary>Route template <c>issues/{id}/comments</c>.</summary>
         public const string ByIdComments = Base + "/{id}/comments";
+        /// <summary>Route template <c>issues/{id}/comments/{issueCommentId}</c>.</summary>
         public const string ByIdCommentsByIssueCommentId = Base + "/{id}/comments/{issueCommentId}";
+        /// <summary>Route template <c>issues/{id}/comments/{issueCommentId}/reactions</c>.</summary>
         public const string ByIdCommentsByIssueCommentIdReactions = Base + "/{id}/comments/{issueCommentId}/reactions";
+        /// <summary>Route template <c>issues/{id}/comments/{issueCommentId}/reactions/{reactionId}</c>.</summary>
         public const string ByIdCommentsByIssueCommentIdReactionsByReactionId = Base + "/{id}/comments/{issueCommentId}/reactions/{reactionId}";
+        /// <summary>Route template <c>issues/{id}/customFields</c>.</summary>
         public const string ByIdCustomFields = Base + "/{id}/customFields";
+        /// <summary>Route template <c>issues/{id}/customFields/{issueCustomFieldId}</c>.</summary>
         public const string ByIdCustomFieldsByIssueCustomFieldId = Base + "/{id}/customFields/{issueCustomFieldId}";
+        /// <summary>Route template <c>issues/{id}/links</c>.</summary>
         public const string ByIdLinks = Base + "/{id}/links";
+        /// <summary>Route template <c>issues/{id}/links/{issueLinkId}</c>.</summary>
         public const string ByIdLinksByIssueLinkId = Base + "/{id}/links/{issueLinkId}";
+        /// <summary>Route template <c>issues/{id}/links/{issueLinkId}/issues</c>.</summary>
         public const string ByIdLinksByIssueLinkIdIssues = Base + "/{id}/links/{issueLinkId}/issues";
+        /// <summary>Route template <c>issues/{id}/links/{issueLinkId}/issues/{issueId}</c>.</summary>
         public const string ByIdLinksByIssueLinkIdIssuesByIssueId = Base + "/{id}/links/{issueLinkId}/issues/{issueId}";
+        /// <summary>Route template <c>issues/{id}/project</c>.</summary>
         public const string ByIdProject = Base + "/{id}/project";
+        /// <summary>Route template <c>issues/{id}/sprints</c>.</summary>
         public const string ByIdSprints = Base + "/{id}/sprints";
+        /// <summary>Route template <c>issues/{id}/tags</c>.</summary>
         public const string ByIdTags = Base + "/{id}/tags";
+        /// <summary>Route template <c>issues/{id}/tags/{tagId}</c>.</summary>
         public const string ByIdTagsByTagId = Base + "/{id}/tags/{tagId}";
+        /// <summary>Route template <c>issues/{id}/timeTracking</c>.</summary>
         public const string ByIdTimeTracking = Base + "/{id}/timeTracking";
+        /// <summary>Route template <c>issues/{id}/timeTracking/workItems</c>.</summary>
         public const string ByIdTimeTrackingWorkItems = Base + "/{id}/timeTracking/workItems";
+        /// <summary>Route template <c>issues/{id}/timeTracking/workItems/{issueWorkItemId}</c>.</summary>
         public const string ByIdTimeTrackingWorkItemsByIssueWorkItemId = Base + "/{id}/timeTracking/workItems/{issueWorkItemId}";
+        /// <summary>Route template <c>issues/{id}/vcsChanges</c>.</summary>
         public const string ByIdVcsChanges = Base + "/{id}/vcsChanges";
+        /// <summary>Route template <c>issues/{id}/vcsChanges/{vcsChangeId}</c>.</summary>
         public const string ByIdVcsChangesByVcsChangeId = Base + "/{id}/vcsChanges/{vcsChangeId}";
     }
 
     /// <summary>Routes under <c>/issuesGetter</c>.</summary>
     public static class IssuesGetter
     {
+        /// <summary>Prefix shared by every route under <c>/issuesGetter</c>.</summary>
         public const string Base = "issuesGetter";
+        /// <summary>Route template <c>issuesGetter/count</c>.</summary>
         public const string Count = Base + "/count";
     }
 
     /// <summary>Routes under <c>/permissions</c>.</summary>
     public static class Permissions
     {
+        /// <summary>Prefix shared by every route under <c>/permissions</c>.</summary>
         public const string Base = "permissions";
     }
 
     /// <summary>Routes under <c>/roles</c>.</summary>
     public static class Roles
     {
+        /// <summary>Prefix shared by every route under <c>/roles</c>.</summary>
         public const string Base = "roles";
+        /// <summary>Route template <c>roles/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
     }
 
     /// <summary>Routes under <c>/savedQueries</c>.</summary>
     public static class SavedQueries
     {
+        /// <summary>Prefix shared by every route under <c>/savedQueries</c>.</summary>
         public const string Base = "savedQueries";
+        /// <summary>Route template <c>savedQueries/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
     }
 
     /// <summary>Routes under <c>/search</c>.</summary>
     public static class Search
     {
+        /// <summary>Prefix shared by every route under <c>/search</c>.</summary>
         public const string Base = "search";
+        /// <summary>Route template <c>search/assist</c>.</summary>
         public const string Assist = Base + "/assist";
     }
 
     /// <summary>Routes under <c>/tags</c>.</summary>
     public static class Tags
     {
+        /// <summary>Prefix shared by every route under <c>/tags</c>.</summary>
         public const string Base = "tags";
+        /// <summary>Route template <c>tags/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
+        /// <summary>Route template <c>tags/{id}/issues</c>.</summary>
         public const string ByIdIssues = Base + "/{id}/issues";
     }
 
     /// <summary>Routes under <c>/users</c>.</summary>
     public static class Users
     {
+        /// <summary>Prefix shared by every route under <c>/users</c>.</summary>
         public const string Base = "users";
+        /// <summary>Route template <c>users/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
+        /// <summary>Route template <c>users/{id}/profiles/general</c>.</summary>
         public const string ByIdProfilesGeneral = Base + "/{id}/profiles/general";
+        /// <summary>Route template <c>users/{id}/profiles/notifications</c>.</summary>
         public const string ByIdProfilesNotifications = Base + "/{id}/profiles/notifications";
+        /// <summary>Route template <c>users/{id}/profiles/timetracking</c>.</summary>
         public const string ByIdProfilesTimetracking = Base + "/{id}/profiles/timetracking";
+        /// <summary>Route template <c>users/{id}/savedQueries</c>.</summary>
         public const string ByIdSavedQueries = Base + "/{id}/savedQueries";
+        /// <summary>Route template <c>users/{id}/tags</c>.</summary>
         public const string ByIdTags = Base + "/{id}/tags";
+        /// <summary>Route template <c>users/me</c>.</summary>
         public const string Me = Base + "/me";
     }
 
     /// <summary>Routes under <c>/workItems</c>.</summary>
     public static class WorkItems
     {
+        /// <summary>Prefix shared by every route under <c>/workItems</c>.</summary>
         public const string Base = "workItems";
+        /// <summary>Route template <c>workItems/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
     }
 }

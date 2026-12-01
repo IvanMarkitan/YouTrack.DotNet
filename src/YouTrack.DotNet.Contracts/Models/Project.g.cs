@@ -9,47 +9,61 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>Project</c> schema.</summary>
 public partial class Project : IssueFolder
 {
+    /// <summary>The <c>archived</c> field.</summary>
     [JsonPropertyName("archived")]
     public bool? Archived { get; set; }
 
+    /// <summary>The <c>createdBy</c> field.</summary>
     [JsonPropertyName("createdBy")]
     public User? CreatedBy { get; set; }
 
+    /// <summary>The <c>customFields</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("customFields")]
     public JsonElement? CustomFields { get; set; }
 
+    /// <summary>The <c>description</c> field.</summary>
     [JsonPropertyName("description")]
     public string? Description { get; set; }
 
+    /// <summary>The <c>fromEmail</c> field.</summary>
     [JsonPropertyName("fromEmail")]
     public string? FromEmail { get; set; }
 
+    /// <summary>The <c>iconUrl</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("iconUrl")]
     public string? IconUrl { get; set; }
 
+    /// <summary>The <c>issues</c> field.</summary>
     [JsonPropertyName("issues")]
     public List<Issue>? Issues { get; set; }
 
+    /// <summary>The <c>leader</c> field.</summary>
     [JsonPropertyName("leader")]
     public User? Leader { get; set; }
 
+    /// <summary>The <c>replyToEmail</c> field.</summary>
     [JsonPropertyName("replyToEmail")]
     public string? ReplyToEmail { get; set; }
 
+    /// <summary>The <c>shortName</c> field.</summary>
     [JsonPropertyName("shortName")]
     public string? ShortName { get; set; }
 
+    /// <summary>The <c>startingNumber</c> field.</summary>
     [JsonPropertyName("startingNumber")]
     public long? StartingNumber { get; set; }
 
+    /// <summary>The <c>team</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("team")]
     public ProjectTeam? Team { get; set; }
 
+    /// <summary>The <c>template</c> field.</summary>
     [JsonPropertyName("template")]
     public bool? Template { get; set; }
 

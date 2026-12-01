@@ -13,6 +13,9 @@ namespace YouTrack.DotNet;
 public sealed partial class YouTrackClient
 {
     /// <summary>This resource lets you get the number of issues returned by a search.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
     public async Task<IssueCountResponse> PostIssuesGetterCountAsync(
         IssueCountResponse body,

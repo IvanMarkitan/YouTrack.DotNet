@@ -12,6 +12,7 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the change of the boolean flag that indicates whether YouTrack Wiki or Markdown is used in the target entity as a markup language. If `true`, then the markdown is used. Otherwise, YouTrack Wiki markup.</summary>
 public partial class UsesMarkupActivityItem : SimpleValueActivityItem
 {
+    /// <summary>The <c>markup</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("markup")]
     public string? Markup { get; set; }

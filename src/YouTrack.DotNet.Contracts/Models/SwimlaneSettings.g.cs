@@ -13,10 +13,12 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "AttributeBasedSwimlaneSettings", typeof(AttributeBasedSwimlaneSettings), "IssueBasedSwimlaneSettings", typeof(IssueBasedSwimlaneSettings))]
 public partial class SwimlaneSettings
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>enabled</c> field.</summary>
     [JsonPropertyName("enabled")]
     public bool? Enabled { get; set; }
 

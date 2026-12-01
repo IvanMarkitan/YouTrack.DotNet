@@ -9,18 +9,23 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>RestCorsSettings</c> schema.</summary>
 public partial class RestCorsSettings
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>allowedOrigins</c> field.</summary>
     [JsonPropertyName("allowedOrigins")]
     public List<string>? AllowedOrigins { get; set; }
 
+    /// <summary>The <c>allowAllOrigins</c> field.</summary>
     [JsonPropertyName("allowAllOrigins")]
     public bool? AllowAllOrigins { get; set; }
 
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;

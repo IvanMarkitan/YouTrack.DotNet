@@ -9,10 +9,11 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
-/// <summary>Represents the changes of properties responsible for visibility restriction. Can be &lt;a href="api-entity-VisibilityGroupActivityItem.topic"&gt;VisibilityGroupActivityItem&lt;/a&gt; or &lt;a href="api-entity-VisibilityUserActivityItem.topi...</summary>
+/// <summary>Represents the changes of properties responsible for visibility restriction. Can be &lt;a href="api-entity-VisibilityGroupActivityItem.topic"&gt;VisibilityGroupActivityItem&lt;/a&gt; or &lt;a href="api-entity-VisibilityUserActivityItem.topic"&gt;VisibilityUs...</summary>
 [YouTrackDiscriminator("$type", "VisibilityGroupActivityItem", typeof(VisibilityGroupActivityItem), "VisibilityUserActivityItem", typeof(VisibilityUserActivityItem))]
 public partial class VisibilityActivityItem : MultiValueActivityItem
 {
+    /// <summary>The <c>targetSubMember</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("targetSubMember")]
     public string? TargetSubMember { get; set; }

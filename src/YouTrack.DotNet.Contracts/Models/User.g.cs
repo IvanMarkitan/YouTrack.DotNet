@@ -9,69 +9,86 @@ using System.Text.Json.Serialization;
 
 namespace YouTrack.DotNet.Contracts;
 
+/// <summary>Model for the <c>User</c> schema.</summary>
 [YouTrackDiscriminator("$type", "Me", typeof(Me), "VcsUnresolvedUser", typeof(VcsUnresolvedUser))]
 public partial class User
 {
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
+    /// <summary>The <c>login</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("login")]
     public string? Login { get; set; }
 
+    /// <summary>The <c>fullName</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("fullName")]
     public string? FullName { get; set; }
 
+    /// <summary>The <c>email</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("email")]
     public string? Email { get; set; }
 
+    /// <summary>The <c>ringId</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("ringId")]
     public string? RingId { get; set; }
 
+    /// <summary>The <c>guest</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("guest")]
     public bool? Guest { get; set; }
 
+    /// <summary>The <c>online</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("online")]
     public bool? Online { get; set; }
 
+    /// <summary>The <c>banned</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("banned")]
     public bool? Banned { get; set; }
 
+    /// <summary>The <c>banBadge</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("banBadge")]
     public string? BanBadge { get; set; }
 
+    /// <summary>The <c>banReason</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("banReason")]
     public string? BanReason { get; set; }
 
+    /// <summary>The <c>isAnonymized</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isAnonymized")]
     public bool? IsAnonymized { get; set; }
 
+    /// <summary>The <c>tags</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("tags")]
     public List<Tag>? Tags { get; set; }
 
+    /// <summary>The <c>savedQueries</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("savedQueries")]
     public List<SavedQuery>? SavedQueries { get; set; }
 
+    /// <summary>The <c>avatarUrl</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("avatarUrl")]
     public string? AvatarUrl { get; set; }
 
+    /// <summary>The <c>profiles</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("profiles")]
     public UserProfiles? Profiles { get; set; }
 
+    /// <summary>The <c>userType</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("userType")]
     public UserType? UserType { get; set; }
