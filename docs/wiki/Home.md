@@ -1,6 +1,6 @@
 # YouTrack.DotNet
 
-A typed .NET client for the [YouTrack REST API](https://www.jetbrains.com/help/youtrack/devportal/api-usecase-get-issues.html),
+A typed .NET client for the [YouTrack REST API](https://www.jetbrains.com/help/youtrack/devportal/youtrack-rest-api.html),
 generated from the `specs/YouTrack_2026.3.json` OpenAPI document by a generator that ships in
 this repository.
 

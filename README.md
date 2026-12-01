@@ -6,7 +6,7 @@
 [![C# 14](https://img.shields.io/badge/C%23-14-239120?style=flat&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=flat)](LICENSE)
 
-A typed .NET client for the [YouTrack REST API](https://www.jetbrains.com/help/youtrack/devportal/api-usecase-get-issues.html),
+A typed .NET client for the [YouTrack REST API](https://www.jetbrains.com/help/youtrack/devportal/youtrack-rest-api.html),
 generated from the `YouTrack 2026.3` OpenAPI document that ships in this repository.
 
 `YouTrackClient` implements `IYouTrackApi`: **281 operations** across 18 resource groups and
