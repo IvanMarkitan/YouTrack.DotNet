@@ -9,6 +9,8 @@ theme:
   name: material
   language: en
   font: false
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default

@@ -1,3 +1,5 @@
+<img src="docs/wiki/assets/banner.svg" alt="YouTrack.DotNet — a typed .NET client for the YouTrack REST API" width="100%">
+
 # YouTrack.DotNet
 
 [![CI](https://img.shields.io/github/actions/workflow/status/IvanMarkitan/YouTrack.DotNet/ci.yml?branch=main&style=flat&label=CI)](https://github.com/IvanMarkitan/YouTrack.DotNet/actions/workflows/ci.yml)

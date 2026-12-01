@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340"
+     role="img" aria-label="YouTrack.DotNet — a typed .NET client for the YouTrack REST API">
+  <title>YouTrack.DotNet</title>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2A1256"/>
+      <stop offset="0.55" stop-color="#1B0C3C"/>
+      <stop offset="1" stop-color="#0E0622"/>
+    </linearGradient>
+    <radialGradient id="lift" cx="0.12" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#8B6BFF" stop-opacity="0.30"/>
+      <stop offset="0.55" stop-color="#8B6BFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#8B6BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.10"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1280" height="340" rx="28"/></clipPath>
+  </defs>
+
+  <rect width="1280" height="340" rx="28" fill="url(#field)"/>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="340" fill="url(#lift)"/>
+    <g fill="none" stroke="#8B6BFF" stroke-opacity="0.16" stroke-width="2">
+      <circle cx="1120" cy="170" r="150"/>
+      <circle cx="1120" cy="170" r="230" stroke-opacity="0.11"/>
+      <circle cx="1120" cy="170" r="310" stroke-opacity="0.07"/>
+    </g>
+    <path d="M1120 20 A150 150 0 0 1 1120 320" fill="none" stroke="#ffffff"
+          stroke-opacity="0.14" stroke-width="10" stroke-linecap="round"/>
+    <rect y="339" width="1280" height="1" fill="url(#fade)"/>
+  </g>
+  <rect x="1" y="1" width="1278" height="338" rx="27" fill="none"
+        stroke="#ffffff" stroke-opacity="0.10" stroke-width="2"/>
+
+  <svg x="88" y="70" width="200" height="200" viewBox="0 0 512 512">
+    <title>YouTrack.DotNet</title>
+      <defs>
+        <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7C5CFF"/>
+          <stop offset="1" stop-color="#3F1FA8"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="0.28" cy="0.18" r="0.85">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.26"/>
+          <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.06"/>
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.55" stop-color="#140a3c" stop-opacity="0"/>
+          <stop offset="1" stop-color="#140a3c" stop-opacity="0.28"/>
+        </linearGradient>
+        <clipPath id="clip"><rect width="512" height="512" rx="112"/></clipPath>
+      </defs>
+      <rect width="512" height="512" rx="112" fill="url(#tile)"/>
+      <g clip-path="url(#clip)">
+        <rect width="512" height="512" fill="url(#glow)"/>
+        <rect width="512" height="512" fill="url(#shade)"/>
+      </g>
+      <rect x="2.5" y="2.5" width="507" height="507" rx="110" fill="none"
+            stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
+      <path d="M354.1 173.7 L357.5 178.1 L360.9 182.6 L364.0 187.2 L366.9 192.0 L369.5 196.9 L372.0 201.9 L374.3 207.0 L376.3 212.2 L378.1 217.5 L379.6 222.9 L381.0 228.3 L382.1 233.8 L382.9 239.3 L383.5 244.8 L383.9 250.4 L384.0 256.0 L383.9 261.6 L383.5 267.2 L382.9 272.7 L382.1 278.2 L381.0 283.7 L379.6 289.1 L378.1 294.5 L376.3 299.8 L374.3 305.0 L372.0 310.1 L369.5 315.1 L366.9 320.0 L364.0 324.8 L360.9 329.4 L357.5 333.9 L354.1 338.3 L350.4 342.5 L346.5 346.5 L342.5 350.4 L338.3 354.1 L333.9 357.5 L329.4 360.9 L324.8 364.0 L320.0 366.9 L315.1 369.5 L310.1 372.0 L305.0 374.3 L299.8 376.3 L294.5 378.1 L289.1 379.6 L283.7 381.0 L278.2 382.1 L272.7 382.9 L267.2 383.5 L261.6 383.9 L256.0 384.0 L250.4 383.9 L244.8 383.5 L239.3 382.9 L233.8 382.1 L228.3 381.0 L222.9 379.6 L217.5 378.1 L212.2 376.3 L207.0 374.3 L201.9 372.0 L196.9 369.5 L192.0 366.9 L187.2 364.0 L182.6 360.9 L178.1 357.5 L173.7 354.1 L169.5 350.4 L165.5 346.5 L161.6 342.5 L157.9 338.3 L154.5 333.9 L151.1 329.4 L148.0 324.8 L145.1 320.0 L142.5 315.1 L140.0 310.1 L137.7 305.0 L135.7 299.8 L133.9 294.5 L132.4 289.1 L131.0 283.7 L129.9 278.2 L129.1 272.7 L128.5 267.2 L128.1 261.6 L128.0 256.0 L128.1 250.4 L128.5 244.8 L129.1 239.3 L129.9 233.8 L131.0 228.3 L132.4 222.9 L133.9 217.5 L135.7 212.2 L137.7 207.0 L140.0 201.9 L142.5 196.9 L145.1 192.0 L148.0 187.2 L151.1 182.6 L154.5 178.1 L157.9 173.7 L161.6 169.5 L165.5 165.5 L169.5 161.6 L173.7 157.9 L178.1 154.5 L182.6 151.1 L187.2 148.0 L192.0 145.1 L196.9 142.5 L201.9 140.0 L207.0 137.7 L212.2 135.7 L217.5 133.9 L222.9 132.4 L228.3 131.0 L233.8 129.9" fill="none" stroke="#ffffff" stroke-opacity="0.28"
+            stroke-width="16" stroke-linecap="round"/>
+      <path d="M361.7 167.3 L363.9 169.9 L366.0 172.6 L368.1 175.4 L370.1 178.2 L372.1 181.0 L374.0 183.9 L375.8 186.8 L377.5 189.8 L379.2 192.8 L380.8 195.9 L382.3 199.0 L383.8 202.1 L385.2 205.3 L386.5 208.5 L387.7 211.8 L388.8 215.0 L389.9 218.3 L390.9 221.7 L391.8 225.0 L392.6 228.4 L393.4 231.8 L394.0 235.2 L394.6 238.6 L395.1 242.1 L395.5 245.5 L395.8 249.0 L396.1 252.5 L396.2 256.0 L396.3 259.5 L396.3 263.0 L396.2 266.5 L396.0 270.0 L395.7 273.5 L395.3 277.0 L394.9 280.5 L394.3 284.0 L393.7 287.4 L393.0 290.9 L392.2 294.3 L391.3 297.7 L390.4 301.1 L389.3 304.5 L388.2 307.9 L387.0 311.2 L385.7 314.5 L384.3 317.8 L382.9 321.0 L381.3 324.2 L379.7 327.4 L378.0 330.5 L376.2 333.6 L374.4 336.7 L372.4 339.7 L370.4 342.7 L368.3 345.6 L366.2 348.4 L363.9 351.3 L361.6 354.0 L359.3 356.7 L356.8 359.4 L354.3 362.0 L351.8 364.5 L349.1 367.0 L346.4 369.4 L343.7 371.7 L340.8 374.0 L338.0 376.2 L335.0 378.3 L332.0 380.4 L329.0 382.4 L325.9 384.3 L322.7 386.2 L319.5 387.9 L316.3 389.6 L313.0 391.2 L309.7 392.8 L306.3 394.2 L302.9 395.6 L299.5 396.9 L296.0 398.1 L292.5 399.2 L288.9 400.2 L285.3 401.2 L281.7 402.0 L278.1 402.8 L274.5 403.5 L270.8 404.0 L267.1 404.5 L263.4 405.0 L259.7 405.3 L256.0 405.5 L252.3 405.6 L248.5 405.7 L244.8 405.6 L241.0 405.5 L237.3 405.2 L233.6 404.9 L229.8 404.5 L226.1 403.9 L222.4 403.3 L218.7 402.6 L215.0 401.8 L211.3 400.9 L207.6 399.9 L204.0 398.9 L200.4 397.7 L196.8 396.4 L193.2 395.1 L189.7 393.7 L186.2 392.1 L182.7 390.5 L179.3 388.8 L175.9 387.0 L172.6 385.2 L169.3 383.2 L166.0 381.2 L162.8 379.0 L159.7 376.8 L156.5 374.5 L153.5 372.2 L150.5 369.7 L147.5 367.2 L144.7 364.6 L141.9 361.9 L139.1 359.2 L136.4 356.4 L133.8 353.5 L131.2 350.5 L128.7 347.5 L126.3 344.4 L124.0 341.3 L121.7 338.0 L119.6 334.8 L117.5 331.4 L115.4 328.1 L113.5 324.6 L111.6 321.1 L109.9 317.6 L108.2 314.0 L106.6 310.4 L164.8 289.2 L165.5 291.5 L166.2 293.8 L167.0 296.2 L167.9 298.4 L168.8 300.7 L169.7 303.0 L170.7 305.2 L171.8 307.4 L173.0 309.6 L174.1 311.8 L175.4 314.0 L176.7 316.1 L178.1 318.1 L179.5 320.2 L181.0 322.2 L182.5 324.2 L184.1 326.2 L185.7 328.1 L187.4 329.9 L189.1 331.8 L190.9 333.6 L192.7 335.3 L194.6 337.0 L196.5 338.7 L198.5 340.3 L200.5 341.9 L202.6 343.4 L204.7 344.9 L206.8 346.3 L209.0 347.7 L211.2 349.0 L213.5 350.2 L215.8 351.5 L218.1 352.6 L220.4 353.7 L222.8 354.7 L225.2 355.7 L227.7 356.6 L230.2 357.5 L232.7 358.3 L235.2 359.0 L237.7 359.7 L240.3 360.3 L242.9 360.8 L245.5 361.3 L248.1 361.7 L250.7 362.0 L253.3 362.3 L256.0 362.5 L258.7 362.7 L261.3 362.7 L264.0 362.7 L266.7 362.7 L269.4 362.6 L272.0 362.4 L274.7 362.1 L277.4 361.8 L280.0 361.4 L282.7 360.9 L285.4 360.4 L288.0 359.8 L290.6 359.1 L293.2 358.3 L295.8 357.5 L298.4 356.7 L301.0 355.7 L303.5 354.7 L306.1 353.6 L308.6 352.5 L311.0 351.3 L313.5 350.0 L315.9 348.7 L318.3 347.3 L320.6 345.9 L322.9 344.3 L325.2 342.8 L327.4 341.1 L329.6 339.4 L331.8 337.7 L333.9 335.9 L336.0 334.0 L338.0 332.1 L340.0 330.1 L341.9 328.1 L343.8 326.0 L345.7 323.9 L347.4 321.7 L349.2 319.5 L350.8 317.2 L352.4 314.9 L354.0 312.6 L355.5 310.2 L357.0 307.8 L358.3 305.3 L359.7 302.8 L360.9 300.2 L362.1 297.6 L363.2 295.0 L364.3 292.4 L365.3 289.7 L366.2 287.0 L367.1 284.3 L367.9 281.5 L368.6 278.8 L369.2 276.0 L369.8 273.2 L370.3 270.3 L370.8 267.5 L371.1 264.6 L371.4 261.8 L371.6 258.9 L371.8 256.0 L371.9 253.1 L371.9 250.2 L371.8 247.3 L371.6 244.4 L371.4 241.5 L371.1 238.6 L370.8 235.8 L370.3 232.9 L369.8 230.0 L369.2 227.2 L368.5 224.3 L367.8 221.5 L367.0 218.7 L366.1 215.9 L365.1 213.2 L364.1 210.4 L363.0 207.7 L361.8 205.0 L360.6 202.4 L359.3 199.7 L357.9 197.2 L356.5 194.6 L355.0 192.1 L353.4 189.6 L351.7 187.2 L350.0 184.8 L348.2 182.4 L346.4 180.2 Z" fill="#ffffff"/>
+      <circle cx="354.1" cy="173.7" r="10" fill="#ffffff"/>
+      <circle cx="129.9" cy="233.8" r="10" fill="#ffffff" fill-opacity="0.85"/>
+      <circle cx="157.9" cy="173.7" r="10" fill="#ffffff" fill-opacity="0.85"/>
+      <circle cx="135.7" cy="299.8" r="58" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="4"/>
+      <circle cx="135.7" cy="299.8" r="46" fill="#ffffff"/>
+      <path d="M117.7 300.8 L131.7 315.8 L157.7 284.8" fill="none" stroke="#512BD4" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+
+  <text x="336" y="178" fill="#ffffff" font-family="'Segoe UI Semibold','Segoe UI',Inter,system-ui,sans-serif"
+        font-size="66" font-weight="600" letter-spacing="-1">YouTrack.DotNet</text>
+  <text x="340" y="232" fill="#CFC7F0" font-family="'Segoe UI',Inter,system-ui,sans-serif"
+        font-size="27">A typed .NET client for the YouTrack REST API</text>
+  <text x="340" y="282" fill="#9C92C9" font-family="'Segoe UI',Inter,system-ui,sans-serif"
+        font-size="19" letter-spacing="0.6">281 operations  ·  232 models  ·  .NET 10  ·  MIT</text>
+</svg>
