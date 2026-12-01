@@ -1,0 +1,58 @@
+# Releases
+
+Every release ships the same two packages, `YouTrack.DotNet` and `YouTrack.DotNet.Contracts`, in
+lockstep: the client depends on the exact Contracts version it was built against. Each release also
+has a GitHub release page carrying its notes.
+
+`YouTrack.DotNet` 0.1.3 is the current version. See [Getting started](Getting-Started) for
+installation and [API reference](API-Reference) for the surface.
+
+## Version history
+
+| Version | Released | nuget.org | GitHub Packages | Highlights |
+| --- | --- | --- | --- | --- |
+| 0.1.3 | 2026-12-01 | yes | yes | The packages ship their own Markdown-only readme, so the package page no longer shows the README banner as literal HTML. Publishing to nuget.org moved to Trusted Publishing (OIDC). |
+| 0.1.2 | 2026-12-01 | yes | yes | The packages carry the project icon; the repository gained the mark, favicon, banner and social preview. `publish.yml` was introduced, and CI started running on `v*` tags. |
+| 0.1.1 | 2026-12-01 | no | yes | Maintenance release: warning-free generated surface, strict MkDocs build in CI, Pages deployment, CI runs that cancel superseded pushes. |
+| 0.1.0 | 2026-12-01 | no | yes | First release: 281 operations across 18 resource groups, 232 models. |
+
+There are no API changes between 0.1.0 and 0.1.3 — the generated surface is the same 281 operations
+and 232 models in every version. 0.1.0 and 0.1.1 predate the move to nuget.org and were only ever
+published to the private feed; 0.1.2 was the first public release.
+
+## Installing a specific version
+
+The current version, from nuget.org:
+
+```cmd
+dotnet add package YouTrack.DotNet --version 0.1.3
+```
+
+Any published version can be pinned the same way. From the private feed, add `--source github` after
+registering it (see [Getting started](Getting-Started)):
+
+```cmd
+dotnet add package YouTrack.DotNet --version 0.1.3 --source github
+```
+
+Versions 0.1.0 and 0.1.1 are available from that feed only.
+
+## Release pages
+
+- [0.1.3](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.3) — package readme, Trusted Publishing
+- [0.1.2](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.2) — package icon, project mark, publish workflow
+- [0.1.1](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.1) — maintenance
+- [0.1.0](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.0) — first release
+
+Release pages carry notes only; the packages themselves live in the two registries above, not as
+release assets.
+
+## How a release is cut
+
+Releases are tag-driven. Raising `<Version>` in both `src/YouTrack.DotNet/YouTrack.DotNet.csproj`
+and `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj`, bumping the README release pill
+and the install snippet on this page and in [Getting started](Getting-Started), then pushing an
+annotated `v*` tag, makes the `Publish` workflow build, test, pack and push both packages to
+nuget.org. The workflow refuses to publish when the tag and the projects' `<Version>` disagree.
+
+Pushing to the private GitHub Packages feed is a separate step, done from the same packages.

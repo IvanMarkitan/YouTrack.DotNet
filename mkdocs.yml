@@ -52,6 +52,7 @@ validation:
 nav:
   - Home: Home.md
   - Getting started: Getting-Started.md
+  - Releases: Releases.md
   - Cookbook: Cookbook.md
   - Authentication: Authentication.md
   - Project layout: Project-Layout.md

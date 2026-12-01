@@ -2,6 +2,7 @@
 
 * [Home](Home)
 * [Getting started](Getting-Started)
+* [Releases](Releases)
 * [Cookbook](Cookbook)
 * [Authentication](Authentication)
 * [Project layout](Project-Layout)
