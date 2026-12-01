@@ -16,8 +16,8 @@
         <PackageTags>youtrack;jetbrains;contracts;models</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageProjectUrl>https://github.com/OWNER/YouTrack.DotNet</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/OWNER/YouTrack.DotNet</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/IvanMarkitan/YouTrack.DotNet</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/IvanMarkitan/YouTrack.DotNet</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <Copyright>Copyright (c) 2026 YouTrack.DotNet contributors</Copyright>
     </PropertyGroup>
