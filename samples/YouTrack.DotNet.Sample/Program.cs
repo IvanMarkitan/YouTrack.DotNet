@@ -13,7 +13,7 @@ if (string.IsNullOrWhiteSpace(token))
 }
 
 var baseAddress = ApiRoot(
-    Environment.GetEnvironmentVariable("YOUTRACK_URL") ?? YouTrackClient.DefaultBaseUrl.ToString());
+    Environment.GetEnvironmentVariable("YOUTRACK_URL",EnvironmentVariableTarget.User) ?? YouTrackClient.DefaultBaseUrl.ToString());
 
 var services = new ServiceCollection();
 services.AddYouTrackApi(baseAddress, token);
