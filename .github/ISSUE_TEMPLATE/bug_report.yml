@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a defect in the client, the generator or the documentation
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Remove tokens, server URLs and issue content before posting.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Client
+        - Generated models
+        - Generator
+        - Documentation and wiki
+        - Build or CI
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: The call you made and the result you got.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Call ...
+        2. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: sdk
+    attributes:
+      label: .NET SDK version
+      placeholder: 10.0.100
+  - type: input
+    id: youtrack
+    attributes:
+      label: YouTrack version
+      placeholder: 2026.3
+  - type: textarea
+    id: logs
+    attributes:
+      label: Stack trace or logs
+      render: text

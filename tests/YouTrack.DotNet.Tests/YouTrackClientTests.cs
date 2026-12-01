@@ -1,0 +1,173 @@
+using System.Net;
+using YouTrack.DotNet.Contracts;
+
+namespace YouTrack.DotNet.Tests;
+
+public sealed class YouTrackClientTests
+{
+    private static (YouTrackClient Client, StubHttpMessageHandler Handler) CreateClient(
+        HttpStatusCode statusCode,
+        string payload,
+        string baseAddress = "https://example.test/api/")
+    {
+        var handler = new StubHttpMessageHandler(statusCode, payload);
+        var httpClient = new HttpClient(handler) { BaseAddress = new Uri(baseAddress) };
+        return (new YouTrackClient(httpClient), handler);
+    }
+
+    [Fact]
+    public async Task GetIssuesAsync_BuildsEscapedQueryAndDeserializesList()
+    {
+        var (client, handler) = CreateClient(
+            HttpStatusCode.OK,
+            """[{"$type":"Issue","id":"1-1","summary":"Hello"}]""");
+
+        var issues = await client.GetIssuesAsync(
+            query: "project: DEMO",
+            fields: "$type,id,summary",
+            skip: 5,
+            top: 10);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Get, request.Method);
+        Assert.Equal(
+            "https://example.test/api/issues?query=project%3A%20DEMO&fields=%24type%2Cid%2Csummary&%24skip=5&%24top=10",
+            request.Uri.AbsoluteUri);
+
+        var issue = Assert.Single(issues);
+        Assert.Equal("1-1", issue.Id);
+        Assert.Equal("Hello", issue.Summary);
+    }
+
+    [Fact]
+    public async Task GetUsersMeAsync_SendsSpecFieldsDefaultAndReturnsMe()
+    {
+        var (client, handler) = CreateClient(
+            HttpStatusCode.OK,
+            """{"$type":"Me","id":"2-1","login":"demo.user"}""");
+
+        var me = await client.GetUsersMeAsync();
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("/api/users/me", request.Uri.AbsolutePath);
+        Assert.Contains("fields=%24type%2Cbanned%2Cemail%2CfullName%2Cguest%2Cid%2Clogin%2CringId", request.Uri.Query);
+
+        Assert.IsType<Me>(me);
+        Assert.Equal("2-1", me.Id);
+        Assert.Equal("demo.user", me.Login);
+    }
+
+    [Fact]
+    public async Task PostIssuesByIdAsync_EscapesPathAndOmitsNulls()
+    {
+        var (client, handler) = CreateClient(
+            HttpStatusCode.OK,
+            """{"$type":"Issue","id":"1-2"}""");
+
+        var issue = await client.PostIssuesByIdAsync(
+            "DEMO 1/2",
+            new Issue { Project = new Project { Id = "0-0" }, Summary = "Created" },
+            fields: "$type,id");
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.Equal("/api/issues/DEMO%201%2F2", request.Uri.AbsolutePath);
+        Assert.Equal("""{"project":{"id":"0-0"},"summary":"Created"}""", request.Body);
+        Assert.Equal("application/json", request.MediaType);
+        Assert.Equal("1-2", issue.Id);
+    }
+
+    [Fact]
+    public async Task Activities_DeserializeLateDiscriminatorToDerivedType()
+    {
+        var (client, _) = CreateClient(
+            HttpStatusCode.OK,
+            """[{"id":"a-1","timestamp":123,"$type":"CreatedDeletedActivityItem"}]""");
+
+        var activities = await client.GetIssuesByIdActivitiesAsync("DEMO-1", fields: "$type,id,timestamp");
+
+        var activity = Assert.Single(activities);
+        Assert.IsType<CreatedDeletedActivityItem>(activity);
+        Assert.Equal("a-1", activity.Id);
+        Assert.Equal(123, activity.Timestamp);
+    }
+
+    [Fact]
+    public async Task Activities_WithoutDiscriminator_FallBackToDeclaredType()
+    {
+        var (client, _) = CreateClient(
+            HttpStatusCode.OK,
+            """[{"id":"a-2","targetMember":"summary"}]""");
+
+        var activities = await client.GetIssuesByIdActivitiesAsync("DEMO-1", fields: "$type,id,targetMember");
+
+        var activity = Assert.Single(activities);
+        Assert.IsType<ActivityItem>(activity);
+        Assert.Equal("a-2", activity.Id);
+        Assert.Equal("summary", activity.TargetMember);
+    }
+
+    [Fact]
+    public async Task FailedResponse_ThrowsYouTrackApiException()
+    {
+        const string payload = """{"error":"Unauthorized","error_description":"Token is invalid"}""";
+        var (client, _) = CreateClient(HttpStatusCode.Unauthorized, payload);
+
+        var exception = await Assert.ThrowsAsync<YouTrackApiException>(() => client.GetUsersMeAsync());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, exception.StatusCode);
+        Assert.Equal("https://example.test/api/users/me?fields=%24type%2Cbanned%2Cemail%2CfullName%2Cguest%2Cid%2Clogin%2CringId", exception.RequestUri?.AbsoluteUri);
+        Assert.Equal(payload, exception.ResponseBody);
+    }
+
+    [Fact]
+    public async Task EmptyPayload_ReturnsEmptyList()
+    {
+        var (client, handler) = CreateClient(HttpStatusCode.OK, string.Empty);
+
+        var users = await client.GetUsersAsync(fields: "id");
+
+        Assert.Empty(users);
+        Assert.Equal("https://example.test/api/users?fields=id", Assert.Single(handler.Requests).Uri.AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task DeleteIssuesByIdAsync_SendsDeleteWithoutBody()
+    {
+        var (client, handler) = CreateClient(HttpStatusCode.OK, string.Empty);
+
+        await client.DeleteIssuesByIdAsync("DEMO-1");
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Delete, request.Method);
+        Assert.Equal("/api/issues/DEMO-1", request.Uri.AbsolutePath);
+        Assert.Null(request.Body);
+    }
+
+    [Fact]
+    public async Task Client_NormalizesBaseAddressWithoutTrailingSlash()
+    {
+        var (client, handler) = CreateClient(
+            HttpStatusCode.OK,
+            """{"$type":"Me","id":"2-1"}""",
+            baseAddress: "https://example.test/api");
+
+        await client.GetUsersMeAsync();
+
+        Assert.StartsWith("/api/users/me", Assert.Single(handler.Requests).Uri.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task Client_ForwardsBearerTokenFromHttpClient()
+    {
+        var handler = new StubHttpMessageHandler(HttpStatusCode.OK, """{"$type":"Me","id":"2-1"}""");
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/api/") };
+        httpClient.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "test-token");
+
+        using var client = new YouTrackClient(httpClient);
+        await client.GetUsersMeAsync();
+
+        Assert.Equal("Bearer test-token", Assert.Single(handler.Requests).Authorization);
+    }
+}

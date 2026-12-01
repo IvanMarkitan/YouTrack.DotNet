@@ -1,0 +1,105 @@
+# YouTrack.DotNet
+
+[![CI](https://img.shields.io/github/actions/workflow/status/OWNER/YouTrack.DotNet/ci.yml?branch=main&style=flat&label=CI)](https://github.com/OWNER/YouTrack.DotNet/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/YouTrack.DotNet?style=flat&label=nuget)](https://www.nuget.org/packages/YouTrack.DotNet)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![C# 14](https://img.shields.io/badge/C%23-14-239120?style=flat&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=flat)](LICENSE)
+
+A typed .NET client for the [YouTrack REST API](https://www.jetbrains.com/help/youtrack/devportal/api-usecase-get-issues.html),
+generated from the `YouTrack 2026.3` OpenAPI document that ships in this repository.
+
+`YouTrackClient` implements `IYouTrackApi`: **281 operations** across 18 resource groups and
+**232 models**, on top of `HttpClient` and `System.Text.Json`. The only runtime dependency beyond
+the framework is `Microsoft.Extensions.Http`, used for the optional dependency-injection
+registration.
+
+## Requirements
+
+* .NET SDK 10.0 or later — the projects target `net10.0`.
+* A YouTrack installation and a permanent token (see [Authentication](docs/wiki/Authentication.md)).
+
+## Quick start
+
+Reference the SDK project; its Contracts reference flows through, so the generated models come
+with it:
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="..\..\src\YouTrack.DotNet\YouTrack.DotNet.csproj" />
+</ItemGroup>
+```
+
+```csharp
+using YouTrack.DotNet;
+using YouTrack.DotNet.Contracts;
+
+using var client = new YouTrackClient("https://youtrack.example.com/api", token);
+
+var issues = await client.GetIssuesAsync(
+    query: "project: DEMO #Unresolved",
+    fields: "$type,id,idReadable,summary");
+
+foreach (var issue in issues)
+{
+    Console.WriteLine($"{issue.IdReadable} {issue.Summary}");
+}
+```
+
+With a container, `AddYouTrackApi` registers `IYouTrackApi` as a typed `HttpClient`:
+
+```csharp
+services.AddYouTrackApi(new Uri("https://youtrack.example.com/api"), token);
+var api = provider.GetRequiredService<IYouTrackApi>();
+```
+
+## Repository layout
+
+```
+src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus generated operations
+src/YouTrack.DotNet.Contracts/    generated models and the $type discriminator attribute
+samples/YouTrack.DotNet.Sample/   runnable dependency-injection sample
+tests/YouTrack.DotNet.Tests/      offline xUnit suite, no server needed
+tools/YouTrack.DotNet.Generator/  the .NET generator that produces the checked-in sources
+tools/*.py                        wiki generator and the retained Kiota pipeline scripts
+specs/YouTrack_2026.3.json        the OpenAPI document the client is generated from
+docs/wiki/                        user documentation and the generated API reference
+.github/                          CI, issue/PR templates, contribution and security docs
+```
+
+Generated sources are committed, so a spec change shows up as a reviewable diff. Never edit a
+`.g.cs` file by hand — see [Regenerating](docs/wiki/Regenerating.md).
+
+## Build and test
+
+```cmd
+dotnet build YouTrack.DotNet.slnx
+dotnet test YouTrack.DotNet.slnx
+```
+
+The suite is offline: `StubHttpMessageHandler` replaces the network, so no YouTrack instance or
+token is required.
+
+## Regenerating the client
+
+```cmd
+dotnet run --project tools/YouTrack.DotNet.Generator -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
+python tools/generate_wiki.py
+python tools/generate_wiki.py --check
+```
+
+Output is deterministic: an unchanged spec and generator produce no `git diff`.
+
+## Documentation
+
+Start at [docs/wiki/Home.md](docs/wiki/Home.md). The API pages, model table and sidebar are
+rebuilt by `tools/generate_wiki.py`; the prose pages are edited by hand.
+
+## Contributing
+
+Read [CONTRIBUTING.md](.github/CONTRIBUTING.md). For security issues, follow
+[SECURITY.md](.github/SECURITY.md) instead of opening a public issue.
+
+## License
+
+[MIT](LICENSE) © YouTrack.DotNet contributors.

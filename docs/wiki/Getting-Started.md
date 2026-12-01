@@ -1,0 +1,156 @@
+# Getting started
+
+## Requirements
+
+* .NET 10 (`net10.0`) — the client uses collection expressions and nullable reference types.
+* A YouTrack installation and a permanent token (see [Authentication](Authentication)).
+
+There is no NuGet package. Reference the SDK project; its Contracts reference flows through, so
+the generated model types are available without a second entry.
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="..\..\src\YouTrack.DotNet\YouTrack.DotNet.csproj" />
+</ItemGroup>
+```
+
+`dotnet build YouTrack.DotNet.slnx` builds the contracts, client, sample and tests.
+
+## The client object
+
+`YouTrackClient` is a `sealed partial class`: the hand-written half owns the HTTP plumbing, and
+the generated half adds one method per operation. It is thread-safe for concurrent calls as long
+as you use it that way with a single instance, because it only wraps `HttpClient`.
+
+Two constructors are available.
+
+```csharp
+// 1. Own the HttpClient: the client creates it, sets the base address and the Bearer header,
+//    and disposes it when the YouTrackClient is disposed.
+using var client = new YouTrackClient("https://youtrack.example.com/api", permanentToken);
+
+// 2. Wrap an existing HttpClient. You keep ownership and disposal; the client uses the
+//    client's BaseAddress when one is set, otherwise DefaultBaseUrl.
+var http = new HttpClient { BaseAddress = new Uri("https://youtrack.example.com/api/") };
+http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", permanentToken);
+var client = new YouTrackClient(http);
+```
+
+The base address is normalized to end with `/`, so `https://host/api` and `https://host/api/`
+behave identically. `YouTrackClient.DefaultBaseUrl` is the API root published by the bundled
+spec (`https://youtrack.example.com/api/`); pass your own URL in almost every case.
+
+## The API interface
+
+`YouTrackClient` implements `IYouTrackApi`, which declares the same 281 operations. Use the
+interface when a consumer should not depend on the concrete class:
+
+```csharp
+using var client = new YouTrackClient("https://youtrack.example.com/api", token);
+IYouTrackApi api = client;
+
+var me = await api.GetUsersMeAsync();
+```
+
+Every route is also a constant on `ApiEndpoints`, grouped by resource. The generated client builds
+its URLs from those constants, so each path is declared once:
+
+```csharp
+Assert.Equal("issues/{id}/attachments", ApiEndpoints.Issues.ByIdAttachments);
+```
+
+## Dependency injection
+
+`AddYouTrackApi` registers `IYouTrackApi` as a typed `HttpClient` and configures the base address
+and bearer token. It is in the `YouTrack.DotNet` assembly and uses `Microsoft.Extensions.Http`, which
+the project already references.
+
+```csharp
+var services = new ServiceCollection();
+services.AddYouTrackApi(new Uri("https://youtrack.example.com/api"), token);
+
+await using var provider = services.BuildServiceProvider();
+var api = provider.GetRequiredService<IYouTrackApi>();
+```
+
+The base address is the API root; `AddYouTrackApi` does not add `/api` for you. The returned
+`IHttpClientBuilder` accepts the usual handler, retry and logging configuration.
+
+## First call
+
+```csharp
+var me = await client.GetUsersMeAsync();
+Console.WriteLine($"{me.Login} ({me.Id})");
+```
+
+`GetUsersMeAsync` is `GET /users/me`. Every operation returns either a single model,
+`IReadOnlyList<T>` for collection endpoints, or `Task` (rendered as `void` in the
+[API reference](API-Reference)) when the spec declares no response body.
+
+## Field selectors
+
+YouTrack returns only the fields you ask for. The generator embeds the spec's `fields` default in
+each signature, so a call without a selector still returns a usable payload:
+
+```csharp
+// Uses the embedded selector: id, summary, project, reporter, customFields, ...
+var issues = await client.GetIssuesAsync(query: "project: DEMO");
+
+// Narrower payload, faster response.
+var slim = await client.GetIssuesAsync(query: "project: DEMO", fields: "$type,id,idReadable,summary");
+```
+
+Pass `fields:` explicitly when you need a property the default does not include — for example
+`fields: "id,description"` to fetch issue descriptions. Omitting `fields` entirely
+(`fields: null`) sends no selector and lets the server pick its own default.
+
+## Paging
+
+Collection operations that the spec marks as pageable accept `skip` and `top`. They are sent as
+`$skip` and `$top`, and only when set:
+
+```csharp
+var page = await client.GetIssuesAsync(query: "project: DEMO", skip: 100, top: 50);
+```
+
+`skip`/`top` are `int?`, so leaving them out (rather than passing `0`) is what keeps the query
+string clean.
+
+## Sending a body
+
+Request bodies are typed models. Nulls are omitted, so you only send what you set:
+
+```csharp
+var created = await client.PostIssuesAsync(new Issue
+{
+    Project = new Project { Id = "0-0" },   // project database id
+    Summary = "Created from YouTrack.DotNet",
+    Description = "Body set through the generated model.",
+});
+```
+
+This serializes to `{"project":{"id":"0-0"},"summary":"...","description":"..."}` — no `null`
+members, no `$type` on a plain `Issue`.
+
+## Uploads
+
+The single multipart operation is `PostIssuesByIdAttachmentsAsync`. It takes a stream and a file
+name and posts them as `files[0]`:
+
+```csharp
+await using var file = File.OpenRead("screenshot.png");
+var attachments = await client.PostIssuesByIdAttachmentsAsync(
+    "DEMO-1",
+    file,
+    "screenshot.png");
+```
+
+## Cancellation and errors
+
+Every method takes an optional `CancellationToken` as its last parameter. A non-success status
+throws [`YouTrackApiException`](Troubleshooting#reading-errors) rather than returning `null`.
+
+```csharp
+using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+var issues = await client.GetIssuesAsync(query: "project: DEMO", cancellationToken: cts.Token);
+```

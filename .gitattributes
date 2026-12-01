@@ -1,0 +1,11 @@
+* text=auto eol=crlf
+
+*.cs     text diff=csharp
+*.csproj text
+*.slnx   text
+*.json   text
+*.yml    text
+*.yaml   text
+*.md     text
+*.py     text
+*.sh     text eol=lf

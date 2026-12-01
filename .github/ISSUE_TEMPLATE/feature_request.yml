@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest a new capability or an improvement to the SDK
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Client
+        - Generated models
+        - Generator
+        - Documentation and wiki
+        - Build or CI
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the use case, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: generated
+    attributes:
+      label: Generated code
+      options:
+        - label: This request may change the generator output, so the checked-in `.g.cs` files would change too.

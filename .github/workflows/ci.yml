@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore YouTrack.DotNet.slnx
+
+      - name: Build
+        run: dotnet build YouTrack.DotNet.slnx --no-restore -c Release
+
+      - name: Test
+        run: dotnet test YouTrack.DotNet.slnx --no-build -c Release
+
+      - name: Build generator
+        run: dotnet build tools/YouTrack.DotNet.Generator/YouTrack.DotNet.Generator.csproj -c Release
+
+      - name: Check generated wiki
+        run: python3 tools/generate_wiki.py --check

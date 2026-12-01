@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - "/src/YouTrack.DotNet"
+      - "/src/YouTrack.DotNet.Contracts"
+      - "/samples/YouTrack.DotNet.Sample"
+      - "/tests/YouTrack.DotNet.Tests"
+      - "/tools/YouTrack.DotNet.Generator"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      microsoft-extensions:
+        patterns:
+          - "Microsoft.Extensions.*"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

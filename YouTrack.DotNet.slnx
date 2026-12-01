@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj" />
+  <Project Path="src/YouTrack.DotNet/YouTrack.DotNet.csproj" />
+  <Project Path="samples/YouTrack.DotNet.Sample/YouTrack.DotNet.Sample.csproj" />
+  <Project Path="tests/YouTrack.DotNet.Tests/YouTrack.DotNet.Tests.csproj" />
+</Solution>

@@ -1,0 +1,290 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+
+namespace YouTrack.DotNet.Generator;
+
+internal enum ResponseKind
+{
+    Void,
+    Single,
+    Array,
+}
+
+internal readonly record struct ResponseTypeInfo(ResponseKind Kind, string Element, string Signature);
+
+/// <summary>
+/// Everything needed to emit one operation, shared by the client partial class and the
+/// <c>IYouTrackApi</c> interface so both always describe the same signature.
+/// </summary>
+internal sealed class OperationPlan
+{
+    private OperationPlan(
+        OperationInfo operation,
+        string methodName,
+        List<(ParameterInfo Parameter, string Name)> pathParameters,
+        List<(ParameterInfo Parameter, string Name)> queryParameters,
+        string? bodyName,
+        string? fileParameter,
+        string? fileNameParameter,
+        string cancellationToken,
+        ResponseTypeInfo response)
+    {
+        Operation = operation;
+        MethodName = methodName;
+        PathParameters = pathParameters;
+        QueryParameters = queryParameters;
+        BodyName = bodyName;
+        FileParameter = fileParameter;
+        FileNameParameter = fileNameParameter;
+        CancellationToken = cancellationToken;
+        Response = response;
+    }
+
+    public OperationInfo Operation { get; }
+
+    public string MethodName { get; }
+
+    public IReadOnlyList<(ParameterInfo Parameter, string Name)> PathParameters { get; }
+
+    public IReadOnlyList<(ParameterInfo Parameter, string Name)> QueryParameters { get; }
+
+    public string? BodyName { get; }
+
+    public string? FileParameter { get; }
+
+    public string? FileNameParameter { get; }
+
+    public string CancellationToken { get; }
+
+    public ResponseTypeInfo Response { get; }
+
+    public static OperationPlan Create(OperationInfo operation, string methodName)
+    {
+        var pathParameters = new List<(ParameterInfo Parameter, string Name)>();
+        var queryParameters = new List<(ParameterInfo Parameter, string Name)>();
+        var used = new HashSet<string>(StringComparer.Ordinal) { "queryParameters" };
+
+        foreach (var parameter in operation.PathParameters)
+        {
+            pathParameters.Add((parameter, Unique(Naming.Camel(parameter.Name), used)));
+        }
+
+        foreach (var parameter in operation.QueryParameters)
+        {
+            queryParameters.Add((parameter, Unique(Naming.Camel(parameter.Name), used)));
+        }
+
+        string? bodyName = null;
+        if (operation.Body is { IsMultipart: false })
+        {
+            bodyName = Unique("body", used);
+        }
+
+        string? fileParameter = null;
+        string? fileNameParameter = null;
+        if (operation.Body is { IsMultipart: true })
+        {
+            fileParameter = Unique("file", used);
+            fileNameParameter = Unique("fileName", used);
+        }
+
+        return new OperationPlan(
+            operation,
+            methodName,
+            pathParameters,
+            queryParameters,
+            bodyName,
+            fileParameter,
+            fileNameParameter,
+            Unique("cancellationToken", used),
+            ResponseType(operation.Response));
+    }
+
+    public void WriteDocumentation(CodeWriter writer)
+    {
+        var summary = string.IsNullOrWhiteSpace(Operation.Summary)
+            ? $"Sends {Operation.Verb.ToUpperInvariant()} {Operation.Path}."
+            : Operation.Summary;
+        writer.Line($"/// <summary>{Naming.Summary(summary)}</summary>");
+        foreach (var (parameter, name) in PathParameters.Concat(QueryParameters))
+        {
+            if (!string.IsNullOrWhiteSpace(parameter.Description))
+            {
+                writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Naming.Summary(parameter.Description)}</param>");
+            }
+        }
+
+        if (Operation.Body is { IsMultipart: true })
+        {
+            writer.Line($"/// <param name=\"{FileParameter}\">Content of the attachment to upload.</param>");
+            writer.Line($"/// <param name=\"{FileNameParameter}\">File name sent with the attachment.</param>");
+        }
+
+        writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
+    }
+
+    public List<string> ParameterLines()
+    {
+        var signature = new List<string>();
+        signature.AddRange(PathParameters.Select(static item => $"string {item.Name}"));
+
+        if (Operation.Body is { IsMultipart: true })
+        {
+            signature.Add($"Stream {FileParameter}");
+            signature.Add($"string {FileNameParameter}");
+        }
+        else if (Operation.Body is not null)
+        {
+            signature.Add($"{RequestBodyType(Operation.Body)} {BodyName}");
+        }
+
+        signature.AddRange(QueryParameters.Select(item => QueryParameter(item.Parameter, item.Name)));
+        signature.Add($"CancellationToken {CancellationToken} = default");
+        return signature;
+    }
+
+    public static string BuildMethodName(OperationInfo operation)
+    {
+        var builder = new StringBuilder(operation.Verb switch
+        {
+            "get" => "Get",
+            "post" => "Post",
+            "put" => "Put",
+            "patch" => "Patch",
+            "delete" => "Delete",
+            _ => "Send",
+        });
+
+        foreach (var segment in operation.Path.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (segment.Length > 2 && segment[0] == '{' && segment[^1] == '}')
+            {
+                builder.Append("By").Append(Naming.Pascal(segment[1..^1]));
+            }
+            else
+            {
+                builder.Append(Naming.Pascal(segment));
+            }
+        }
+
+        builder.Append("Async");
+        return builder.ToString();
+    }
+
+    private static string QueryParameter(ParameterInfo parameter, string name)
+    {
+        var type = SchemaType(parameter.Schema) switch
+        {
+            "boolean" => "bool?",
+            "integer" => Format(parameter.Schema) == "int64" ? "long?" : "int?",
+            _ => "string?",
+        };
+
+        var defaultValue = "null";
+        if (type == "string?" &&
+            parameter.Schema.ValueKind == JsonValueKind.Object &&
+            parameter.Schema.TryGetProperty("default", out var value) &&
+            value.ValueKind == JsonValueKind.String &&
+            value.GetString() is { Length: > 0 } text)
+        {
+            defaultValue = $"\"{Naming.Literal(text)}\"";
+        }
+
+        return $"{type} {name} = {defaultValue}";
+    }
+
+    private static string RequestBodyType(BodyInfo body)
+    {
+        if (body.Schema.ValueKind == JsonValueKind.Object)
+        {
+            if (body.Schema.TryGetProperty("$ref", out var reference))
+            {
+                return Naming.Pascal(SpecLoader.RefName(reference.GetString()!));
+            }
+
+            if (body.Schema.TryGetProperty("type", out var type) && type.GetString() == "array" &&
+                body.Schema.TryGetProperty("items", out var items) &&
+                items.TryGetProperty("$ref", out var itemReference))
+            {
+                return $"List<{Naming.Pascal(SpecLoader.RefName(itemReference.GetString()!))}>";
+            }
+        }
+
+        return "JsonElement";
+    }
+
+    private static ResponseTypeInfo ResponseType(ResponseInfo response)
+    {
+        var schema = response.Schema;
+        if (schema is null || schema.Value.ValueKind != JsonValueKind.Object)
+        {
+            return new ResponseTypeInfo(ResponseKind.Void, string.Empty, "Task");
+        }
+
+        if (schema.Value.TryGetProperty("$ref", out var reference))
+        {
+            var element = Naming.Pascal(SpecLoader.RefName(reference.GetString()!));
+            return new ResponseTypeInfo(ResponseKind.Single, element, $"Task<{element}>");
+        }
+
+        if (schema.Value.TryGetProperty("type", out var type) && type.GetString() == "array")
+        {
+            var element = schema.Value.TryGetProperty("items", out var items) && items.TryGetProperty("$ref", out var itemReference)
+                ? Naming.Pascal(SpecLoader.RefName(itemReference.GetString()!))
+                : "JsonElement";
+            return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
+        }
+
+        return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
+    }
+
+    internal static string SchemaType(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("type", out var type)
+            ? type.GetString() ?? "string"
+            : "string";
+
+    private static string? Format(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("format", out var format)
+            ? format.GetString()
+            : null;
+
+    private static string Unique(string name, HashSet<string> used)
+    {
+        var candidate = name;
+        var suffix = 2;
+        while (!used.Add(candidate))
+        {
+            candidate = name + suffix++.ToString(CultureInfo.InvariantCulture);
+        }
+
+        return candidate;
+    }
+}
+
+/// <summary>Assigns the globally unique method name each operation gets on the client.</summary>
+internal static class MethodNamer
+{
+    public static Dictionary<OperationInfo, string> Assign(IEnumerable<OperationInfo> operations)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var names = new Dictionary<OperationInfo, string>();
+
+        foreach (var operation in operations)
+        {
+            var method = OperationPlan.BuildMethodName(operation);
+            if (!counts.TryGetValue(method, out var count))
+            {
+                counts[method] = 1;
+                names[operation] = method;
+            }
+            else
+            {
+                counts[method] = ++count;
+                names[operation] = method + count.ToString(CultureInfo.InvariantCulture);
+            }
+        }
+
+        return names;
+    }
+}

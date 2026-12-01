@@ -1,0 +1,104 @@
+# Regenerating
+
+`src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Generated/` are produced from
+`specs/YouTrack_2026.3.json` by `tools/YouTrack.DotNet.Generator`. Regenerate after the spec
+changes, not after a failed build.
+
+## Command
+
+From the repository root:
+
+```
+dotnet run --project tools/YouTrack.DotNet.Generator -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
+```
+
+Arguments are `<openapi.json> <sdk-directory> [contracts-directory]`. The contracts directory
+defaults to a `YouTrack.DotNet.Contracts` sibling of the SDK directory. The run prints what it read and
+wrote:
+
+```
+spec:       F:\...\specs\YouTrack_2026.3.json
+base url:   https://youtrack.example.com:443/api/
+sdk:        F:\...\src\YouTrack.DotNet
+contracts:  F:\...\src\YouTrack.DotNet.Contracts
+models:     232
+operations: 281
+```
+
+## What a run does and does not touch
+
+1. Deletes `src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Generated/` recursively.
+2. Recreates them: one model file per schema in Contracts, and one file per resource group plus
+   the `ApiEndpoints` route table and the `IYouTrackApi` interface in the SDK.
+
+It leaves alone: `YouTrackClient.cs`, `YouTrackApiException.cs`, `YouTrackDiscriminator.cs`,
+`YouTrackServiceCollectionExtensions.cs`, `YouTrackDiscriminatorAttribute.cs`, both `csproj` files,
+the solution, the tests and this wiki. Anything you add to a `.g.cs` file is lost.
+
+## Verify
+
+```
+git status --short
+dotnet build YouTrack.DotNet.slnx
+dotnet test YouTrack.DotNet.slnx
+```
+
+Output is deterministic, so on an unchanged spec and unchanged generator `git status` is empty.
+A non-empty diff means the spec or the generator changed — review it, do not discard it.
+
+The suite exercises the generated surface (URLs, bodies, discriminators), so a build alone is not
+enough evidence that a regeneration is sound.
+
+## Refreshing the wiki
+
+The reference pages under `docs/wiki/` mirror `src/YouTrack.DotNet.Contracts/Models/` and
+`src/YouTrack.DotNet/Generated/`, and `tools/generate_wiki.py` rebuilds them:
+
+```
+python tools/generate_wiki.py           # rewrite API-*.md, API-Reference.md, Models.md, _Sidebar.md
+python tools/generate_wiki.py --check   # verify only, exit 1 if a page is stale, missing or orphaned
+```
+
+Prose pages are never read or rewritten, and an `API-*.md` page whose group no longer exists is
+removed. `--check` compares with CRLF normalised, so a working tree converted by git still
+verifies clean.
+
+## Changing the output
+
+The generator, not the generated files, is the place to change behaviour:
+
+| Symptom | File to edit |
+| --- | --- |
+| Wrong C# type for a schema shape | `ModelEmitter.MapType` |
+| Missing or extra property | `ModelEmitter.WriteProperties` |
+| Wrong method name or parameter order | `OperationPlan` / `ClientEmitter` |
+| Wrong route constant or missing template | `ApiEndpointsEmitter` / `EndpointNaming` |
+| Wrong interface signature | `OperationPlan` / `InterfaceEmitter` |
+| Wrong `$type` map | `ModelEmitter.DerivedTypes` |
+| Request/response plumbing | `YouTrackClient.cs` (hand-written) |
+
+After editing the generator, rerun it and commit both the changed generator and the regenerated
+tree together.
+
+## A new spec version
+
+The version belongs in the spec filename and the package version, never in an identifier. To move
+to `specs/YouTrack_2027.1.json`, point the generator at it and regenerate the same projects:
+
+```
+dotnet run --project tools/YouTrack.DotNet.Generator -- specs/YouTrack_2027.1.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
+```
+
+The project, assembly and namespace stay `YouTrack.DotNet`, so consumers keep the same `using`
+directives; ship the change under a new package version. If you must keep two versions side by side,
+give the new tree a version-free name such as `src/YouTrack.DotNet.Next`; a dotted spec stem is not a
+legal C# identifier and would have to be sanitized.
+
+## Do not confuse this with the retained Kiota pipeline
+
+The seven Kiota scripts remain in `tools/` (`sync_client.py`, `patch_openapi.py`,
+`ensure_project.py`, `strip_global_prefix.py`, `rename_namespace.py`,
+`strip_conditional_compilation.py`, `apply_hiding_modifiers.py`). They were written for the
+`YouTrack_2026.3/` Kiota client, which has been removed, so they no longer run end-to-end; they
+are kept for reference and for a future Kiota tree. None of their steps apply to `src/YouTrack.DotNet/`
+or `src/YouTrack.DotNet.Contracts/`; the active generator is `tools/YouTrack.DotNet.Generator`.

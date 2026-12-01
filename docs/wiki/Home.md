@@ -1,0 +1,76 @@
+# YouTrack.DotNet
+
+A typed .NET client for the [YouTrack REST API](https://www.jetbrains.com/help/youtrack/devportal/api-usecase-get-issues.html),
+generated from the `specs/YouTrack_2026.3.json` OpenAPI document by a generator that ships in
+this repository.
+
+* **281 operations** across 18 resource groups — issues, articles, users, groups, agile boards,
+  admin, and the rest of the 2026.3 surface.
+* **232 models** mirroring the spec's schemas, including its `allOf` inheritance chains and
+  `$type` discriminators.
+* **Interface-first surface.** `YouTrackClient` implements `IYouTrackApi`, and the generated
+  `ApiEndpoints` table holds every route template once — the same convention as the course SDK
+  in `6.SDK`.
+* **One small dependency.** The client is `HttpClient` plus `System.Text.Json`;
+  `Microsoft.Extensions.Http` is used only for the optional `AddYouTrackApi` registration.
+* **Checked-in sources.** `src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Generated/` are
+  committed, so a spec change shows up as a reviewable diff instead of a build-time surprise.
+
+```csharp
+using YouTrack.DotNet;
+using YouTrack.DotNet.Contracts;
+
+using var client = new YouTrackClient("https://youtrack.example.com/api", token);
+
+var issues = await client.GetIssuesAsync(
+    query: "project: DEMO #Unresolved",
+    fields: "$type,id,idReadable,summary,project(id,name)");
+
+foreach (var issue in issues)
+{
+    Console.WriteLine($"{issue.IdReadable} {issue.Summary}");
+}
+```
+
+Register the same client through dependency injection when the consumer has a container:
+
+```csharp
+var services = new ServiceCollection();
+services.AddYouTrackApi(new Uri("https://youtrack.example.com/api"), token);
+
+await using var provider = services.BuildServiceProvider();
+var api = provider.GetRequiredService<IYouTrackApi>();
+```
+
+## Start here
+
+| Page | What it covers |
+| --- | --- |
+| [Getting started](Getting-Started) | Referencing the project, creating a client, first calls |
+| [Authentication](Authentication) | Permanent tokens, `HttpClient` ownership, secret handling |
+| [Project layout](Project-Layout) | Which files are generated, which are hand-written |
+| [API reference](API-Reference) | All 18 groups and 281 methods |
+| [Models](Models) | The 232 generated classes and their inheritance |
+| [Polymorphism](Polymorphism) | How `$type` is dispatched on read and written on send |
+| [Regenerating](Regenerating) | Rebuilding the client from a spec |
+| [Testing](Testing) | The offline xUnit suite |
+| [Troubleshooting](Troubleshooting) | 401s, empty payloads, discriminator errors |
+
+## Publishing this wiki
+
+The pages live in `docs/wiki/` in the repository, so they are reviewed with the code. GitHub
+serves a wiki from its own git repository:
+
+```
+git clone https://github.com/<owner>/<repo>.wiki.git
+copy docs\wiki\*.md <wiki-checkout>\
+cd <wiki-checkout>
+git add . && git commit -m "Document the standalone client" && git push
+```
+
+`Home.md` is the landing page; `_Sidebar.md` and `_Footer.md` are picked up automatically. Page
+names are the file names without `.md`, so `API-Issues.md` is reachable as `API-Issues`.
+
+The API reference and model tables are a snapshot of the generated code, rebuilt with
+`python tools/generate_wiki.py`; run it after regenerating the client instead of editing
+individual rows.
