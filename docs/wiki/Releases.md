@@ -4,19 +4,20 @@ Every release ships the same two packages, `YouTrack.DotNet` and `YouTrack.DotNe
 lockstep: the client depends on the exact Contracts version it was built against. Each release also
 has a GitHub release page carrying its notes.
 
-`YouTrack.DotNet` 0.1.3 is the current version. See [Getting started](Getting-Started) for
+`YouTrack.DotNet` 0.1.4 is the current version. See [Getting started](Getting-Started) for
 installation and [API reference](API-Reference) for the surface.
 
 ## Version history
 
 | Version | Released | nuget.org | GitHub Packages | Highlights |
 | --- | --- | --- | --- | --- |
+| 0.1.4 | 2026-12-01 | yes | yes | Same code as 0.1.3: a published version cannot be replaced on the private feed, so it was released again under a new version. No functional changes. |
 | 0.1.3 | 2026-12-01 | yes | yes | The packages ship their own Markdown-only readme, so the package page no longer shows the README banner as literal HTML. Publishing to nuget.org moved to Trusted Publishing (OIDC). |
 | 0.1.2 | 2026-12-01 | yes | yes | The packages carry the project icon; the repository gained the mark, favicon, banner and social preview. `publish.yml` was introduced, and CI started running on `v*` tags. |
 | 0.1.1 | 2026-12-01 | no | yes | Maintenance release: warning-free generated surface, strict MkDocs build in CI, Pages deployment, CI runs that cancel superseded pushes. |
 | 0.1.0 | 2026-12-01 | no | yes | First release: 281 operations across 18 resource groups, 232 models. |
 
-There are no API changes between 0.1.0 and 0.1.3 — the generated surface is the same 281 operations
+There are no API changes between 0.1.0 and 0.1.4 — the generated surface is the same 281 operations
 and 232 models in every version. 0.1.0 and 0.1.1 predate the move to nuget.org and were only ever
 published to the private feed; 0.1.2 was the first public release.
 
@@ -25,20 +26,21 @@ published to the private feed; 0.1.2 was the first public release.
 The current version, from nuget.org:
 
 ```cmd
-dotnet add package YouTrack.DotNet --version 0.1.3
+dotnet add package YouTrack.DotNet --version 0.1.4
 ```
 
 Any published version can be pinned the same way. From the private feed, add `--source github` after
 registering it (see [Getting started](Getting-Started)):
 
 ```cmd
-dotnet add package YouTrack.DotNet --version 0.1.3 --source github
+dotnet add package YouTrack.DotNet --version 0.1.4 --source github
 ```
 
 Versions 0.1.0 and 0.1.1 are available from that feed only.
 
 ## Release pages
 
+- [0.1.4](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.4) — same code as 0.1.3, new version
 - [0.1.3](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.3) — package readme, Trusted Publishing
 - [0.1.2](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.2) — package icon, project mark, publish workflow
 - [0.1.1](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.1) — maintenance

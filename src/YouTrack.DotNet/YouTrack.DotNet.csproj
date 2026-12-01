@@ -11,7 +11,7 @@
 
     <PropertyGroup>
         <PackageId>YouTrack.DotNet</PackageId>
-        <Version>0.1.3</Version>
+        <Version>0.1.4</Version>
         <Authors>IvanMarkitan</Authors>
         <Description>Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document.</Description>
         <PackageTags>youtrack;jetbrains;rest;api;httpclient</PackageTags>
