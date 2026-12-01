@@ -66,8 +66,10 @@ SIDEBAR_HEAD = """**YouTrack.DotNet**
 
 * [Home](Home)
 * [Getting started](Getting-Started)
+* [Cookbook](Cookbook)
 * [Authentication](Authentication)
 * [Project layout](Project-Layout)
+* [Client internals](Client-Internals)
 
 **Reference**
 

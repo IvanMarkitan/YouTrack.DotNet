@@ -1,0 +1,234 @@
+# Client internals
+
+[Project layout](Project-Layout) says which files are hand-written. This page explains what the
+hand-written half actually does with a call, so you can predict its behaviour when a response looks
+wrong or when you need to change it.
+
+Everything below lives in `src/YouTrack.DotNet/` and survives regeneration. The generated half only
+adds one method per operation and builds URLs from `ApiEndpoints`; it never bypasses these helpers.
+
+## The path of one call
+
+A generated method is a thin adapter:
+
+```csharp
+var queryParameters = new List<KeyValuePair<string, string?>>();
+if (query is not null) queryParameters.Add(new("query", query));
+if (fields is not null) queryParameters.Add(new("fields", fields));
+var url = BuildUri(ApiEndpoints.Issues.Base, queryParameters);
+using var request = new HttpRequestMessage(HttpMethod.Get, url);
+var result = await SendAsync<List<Issue>>(request, cancellationToken).ConfigureAwait(false);
+return result ?? (IReadOnlyList<Issue>)Array.Empty<Issue>();
+```
+
+The sequence is always:
+
+1. collect the non-null query parameters into an ordered list,
+2. fill any `{placeholder}` in the route template (`BuildPath`) and escape the values,
+3. append the encoded query string and resolve it against the base address (`BuildUri`),
+4. serialize the body, if there is one,
+5. `HttpClient.SendAsync` with `ResponseHeadersRead`, then read the whole body as a string,
+6. map a non-success status to `YouTrackApiException`, otherwise deserialize.
+
+There is no retry policy, no rate limiter, no logging and no telemetry in the client. Those belong
+to the `HttpClient` or the DI handler chain you configure around it.
+
+## Constructors and base address
+
+`YouTrackClient` wraps an `HttpClient` in both cases; the difference is ownership and
+authentication:
+
+| Constructor | Creates `HttpClient` | Sets bearer token | Disposes the client |
+| --- | --- | --- | --- |
+| `YouTrackClient(string baseUrl, string permanentToken)` | yes | yes | yes |
+| `YouTrackClient(HttpClient httpClient)` | no | no — yours must already have it | no |
+
+The base address is normalized to end with `/`, because every generated route is relative
+(`issues`, `issues/{id}`). Without the slash, `new Uri(baseUri, "issues")` would replace the last
+path segment instead of appending to it. The normalizer is:
+
+```csharp
+private static Uri NormalizeBaseUri(Uri uri) =>
+    uri.AbsoluteUri.EndsWith('/') ? uri : new Uri(uri.AbsoluteUri + "/");
+```
+
+That is also why a base URL must include the deployment path: `https://host/api` becomes
+`https://host/api/` and then `https://host/api/issues`; `https://host/` becomes
+`https://host/issues`, which 404s. `DefaultBaseUrl` is the placeholder from the spec
+(`https://youtrack.example.com/api/`), not a working installation.
+
+When you wrap your own `HttpClient`, the constructor takes `BaseAddress` if it is set and falls
+back to `DefaultBaseUrl` otherwise. The bearer header is **not** copied or added — it must already
+be on `DefaultRequestHeaders`, as shown in [Authentication](Authentication).
+
+The DI registration constructs the client through the `HttpClient`-taking constructor inside
+`AddHttpClient`, so the factory owns the socket lifetime and the client never disposes it:
+
+```csharp
+services.AddHttpClient<IYouTrackApi, YouTrackClient>(client =>
+{
+    client.BaseAddress = baseAddress;
+    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", permanentToken);
+});
+```
+
+`AddYouTrackApi` sets `baseAddress` verbatim; the trailing-slash normalization happens later, in the
+client constructor. It does not add `/api`.
+
+## URL construction
+
+`BuildUri` appends query pairs and escapes both the key and the value with
+`Uri.EscapeDataString`:
+
+```csharp
+builder.Append(Uri.EscapeDataString(query[index].Key));
+builder.Append('=');
+builder.Append(Uri.EscapeDataString(query[index].Value ?? string.Empty));
+```
+
+Consequences you can rely on:
+
+* `$skip` and `$top` reach the wire as `%24skip` and `%24top`; `$` is not special in a query value
+  but escaping it is harmless and keeps the string unambiguous.
+* A `fields` selector such as `$type,id` becomes `%24type%2Cid`.
+* A space in an issue id becomes `%20`; a `/` becomes `%2F` before it ever reaches `Uri`, so path
+  parameters cannot change the route.
+* `Uri.ToString()` decodes those escapes for display; log and assert with `AbsoluteUri`.
+
+Path values are escaped by the generated method, then `BuildPath` substitutes them in placeholder
+order:
+
+```csharp
+public const string ByIdAttachments = Base + "/{id}/attachments";
+// ...
+BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachments, Uri.EscapeDataString(id)), queryParameters)
+```
+
+`BuildPath` is deliberately strict: an unmatched `{` or a placeholder with no value throws
+`FormatException` instead of producing a wrong URL. That is a generator bug signal, not a runtime
+condition you should catch.
+
+Collection operations send `$skip` and `$top` only when the nullable arguments are set. Passing `0`
+is different from omitting them: `0` is sent as `$skip=0`; omitting leaves the parameter out and
+lets the server choose. Booleans are written as lowercase `true`/`false`, and numbers use
+`CultureInfo.InvariantCulture`, so a machine with a comma decimal separator cannot corrupt a query.
+
+## Field selectors
+
+YouTrack returns only requested fields, so every generated method carries the spec's default
+selector in its signature. The generator copies the spec's `fields` default into the parameter
+value; the client itself has no opinion about it.
+
+That produces three distinct calls:
+
+```csharp
+await api.GetIssuesAsync(query: "project: DEMO");                 // embedded default selector
+await api.GetIssuesAsync(query: "project: DEMO", fields: "id,summary");  // narrower
+await api.GetIssuesAsync(query: "project: DEMO", fields: null);   // no selector at all
+```
+
+`fields: null` sends no `fields` parameter; the server applies its own default, which may differ
+from the spec's. The embedded default is a snapshot of the spec, not a guarantee that a new server
+version returns the same members.
+
+## JSON
+
+One static `JsonSerializerOptions` instance is shared by every call:
+
+```csharp
+new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    ReadCommentHandling = JsonCommentHandling.Skip,
+    AllowTrailingCommas = true,
+}
+```
+
+* **Reads are case-insensitive.** `IdReadable` and `idReadable` both bind.
+* **Nulls are not written.** A model with fifty nullable properties sends only the ones you set,
+  which is what makes `new Issue { Project = ..., Summary = ... }` a minimal valid body. It also
+  means you cannot clear a field by setting it to `null` through a POST body.
+* **Comments and trailing commas are tolerated** on read, because YouTrack exports and fixtures
+  occasionally contain them.
+* **No naming policy is configured.** Wire names are fixed by `[JsonPropertyName]` on the generated
+  properties, so renaming the C# property is a source-breaking change but not a wire change.
+* **`$type` is not a normal property on discriminated roots.** The converter owns it; see
+  [Polymorphism](Polymorphism).
+
+`JsonBody<T>` serializes with these options into a `StringContent` with `application/json` and
+UTF-8. The body is materialized as a string before sending, so a large body is held in memory once
+in addition to the `HttpClient` buffer.
+
+## Discriminator handling
+
+`YouTrackDiscriminatorConverterFactory` claims every type marked with
+`[YouTrackDiscriminator]`. On read it buffers the object as a `JsonDocument`, looks for the
+discriminator anywhere in it, deserializes into the mapped subtype, and falls back to the declared
+type when the property is absent or unknown. On write it serializes the runtime type with the
+non-discriminating options and then emits `$type` first, which is why round-tripping a derived
+instance preserves its schema name without duplicating the property.
+
+The non-discriminating `Fallback` options exist only to stop the converter from recursing into
+itself when it re-serializes or re-deserializes the same object. They are not part of the public
+surface.
+
+Two limitations follow from the design:
+
+* A property typed as a base class only dispatches when that base class carries the attribute.
+  Properties typed `JsonElement?` stay raw JSON.
+* Buffering the object means a polymorphic payload is parsed twice and held in memory once. This is
+  the price of accepting a discriminator that is not the first property; the built-in
+  `[JsonPolymorphic]` cannot do it (see [Polymorphism](Polymorphism) for the live failure that
+  motivated the converter).
+
+## Responses and failures
+
+`ExecuteAsync` disposes the `HttpResponseMessage` after reading the body as a string. It then throws
+for any non-success status:
+
+```csharp
+if (!response.IsSuccessStatusCode)
+{
+    throw new YouTrackApiException(response.StatusCode, request.RequestUri, payload);
+}
+```
+
+`YouTrackApiException` carries the status code, the full request URI and the raw body. The message
+is a one-line summary; the body is where YouTrack puts `error` and `error_description`.
+
+Status handling is entirely status-code based. There is no special case for `401` (no re-auth), for
+`429` (no backoff), or for `5xx` (no retry). A cancelled request throws
+`OperationCanceledException` from `HttpClient` and is not wrapped.
+
+Empty bodies are tolerated: `SendAsync<T>` returns `default` when the payload is empty or
+whitespace. Generated collection methods convert that to `Array.Empty<T>()`, so a delete-style
+`204` or an empty collection never throws a JSON error. Single-object methods use `?? default!`,
+which means an empty body yields `null` at runtime even though the return type is non-nullable —
+treat a single-object response as untrusted if the server can answer without a body.
+
+There is no streaming API. `ResponseHeadersRead` avoids buffering the response inside `HttpClient`,
+but the client then reads the entire content into a string to deserialize it, so peak memory is
+roughly the payload size. Attachments are uploaded as streams; downloads are just the `url` on the
+attachment model, fetched with your own `HttpClient` if you need the bytes.
+
+## Ownership, lifetime and threading
+
+* The client holds no mutable state: base URI, one `HttpClient`, a bool for ownership, and a static
+  serializer configuration. Concurrent calls are safe as long as the client is not disposed while
+  they are in flight.
+* Use one instance per base address/token pair, or let DI manage the typed client. Creating a client
+  per call with the string constructor creates a new connection pool per call; that is the usual
+  socket-exhaustion mistake.
+* `Dispose` is idempotent through `HttpClient` and disposes only an `HttpClient` the client created.
+  Wrapping your own means you own its lifetime and headers.
+* The bearer token is captured in `DefaultRequestHeaders` at construction. Rotating a token means a
+  new client (or a handler that injects the current token per request).
+
+## Changing behaviour
+
+The split is deliberate: generated files are deleted and rewritten, hand-written files are not.
+If a change affects the wire format, URI building, JSON settings, error mapping or DI registration,
+edit these four files and add a test in `tests/YouTrack.DotNet.Tests`. If it affects method names,
+parameters, routes, models or discriminator maps, change the generator and regenerate — see
+[Regenerating](Regenerating) for the emitter-to-symptom table.

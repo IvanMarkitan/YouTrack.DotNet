@@ -91,8 +91,21 @@ Output is deterministic: an unchanged spec and generator produce no `git diff`.
 
 ## Documentation
 
-Start at [docs/wiki/Home.md](docs/wiki/Home.md). The API pages, model table and sidebar are
-rebuilt by `tools/generate_wiki.py`; the prose pages are edited by hand.
+Start at [docs/wiki/Home.md](docs/wiki/Home.md). [Cookbook](docs/wiki/Cookbook.md) has task-level
+recipes, and [Client internals](docs/wiki/Client-Internals.md) explains what the hand-written
+plumbing does with a call. The API pages, model table and sidebar are rebuilt by
+`tools/generate_wiki.py`; the prose pages are edited by hand.
+
+The same pages build as a static site with MkDocs:
+
+```cmd
+python -m pip install -r docs/requirements.txt
+mkdocs build -f mkdocs.yml --strict
+mkdocs serve -f mkdocs.yml
+```
+
+The rendered site lands in `site/`; the wiki-style links (`Getting-Started`) are rewritten to
+Markdown links by `tools/mkdocs_hooks.py` during the build.
 
 ## Contributing
 

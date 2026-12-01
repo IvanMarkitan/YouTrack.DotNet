@@ -12,6 +12,10 @@ public sealed class YouTrackDiscriminatorAttribute : Attribute
     /// <summary>Creates the mapping from discriminator values to CLR types.</summary>
     /// <param name="propertyName">JSON property that carries the type name, usually <c>$type</c>.</param>
     /// <param name="entries">Alternating discriminator values and <see cref="Type"/> objects.</param>
+    /// <remarks>
+    /// A trailing value without a type, or a pair whose first element is not a string, is ignored.
+    /// The map is ordinal and case-sensitive, matching the schema names YouTrack sends.
+    /// </remarks>
     public YouTrackDiscriminatorAttribute(string propertyName, params object[] entries)
     {
         PropertyName = propertyName;

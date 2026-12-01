@@ -1,0 +1,80 @@
+site_name: YouTrack.DotNet
+site_description: Typed .NET client for the YouTrack REST API
+docs_dir: docs/wiki
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: material
+  language: en
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+
+exclude_docs: |
+  _Sidebar.md
+  _Footer.md
+
+hooks:
+  - tools/mkdocs_hooks.py
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+
+validation:
+  links:
+    not_found: warn
+    absolute_links: warn
+    unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: Home.md
+  - Getting started: Getting-Started.md
+  - Cookbook: Cookbook.md
+  - Authentication: Authentication.md
+  - Project layout: Project-Layout.md
+  - Client internals: Client-Internals.md
+  - API reference:
+      - Overview: API-Reference.md
+      - Activities: API-Activities.md
+      - Activities page: API-ActivitiesPage.md
+      - Admin: API-Admin.md
+      - Agile boards: API-Agiles.md
+      - Knowledge base articles: API-Articles.md
+      - Assigned roles: API-AssignedRoles.md
+      - Commands: API-Commands.md
+      - User groups: API-Groups.md
+      - Issue link types: API-IssueLinkTypes.md
+      - Issues: API-Issues.md
+      - Issues getter: API-IssuesGetter.md
+      - Permissions: API-Permissions.md
+      - Roles: API-Roles.md
+      - Saved queries: API-SavedQueries.md
+      - Search: API-Search.md
+      - Tags: API-Tags.md
+      - Users: API-Users.md
+      - Work items: API-WorkItems.md
+  - Models: Models.md
+  - Polymorphism: Polymorphism.md
+  - Regenerating: Regenerating.md
+  - Testing: Testing.md
+  - Troubleshooting: Troubleshooting.md

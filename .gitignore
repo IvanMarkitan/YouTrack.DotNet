@@ -10,6 +10,9 @@ obj/
 __pycache__/
 *.pyc
 
+# MkDocs output
+/site/
+
 # Local agent state, backups and temp files
 .qwen/
 .qwen-dev/

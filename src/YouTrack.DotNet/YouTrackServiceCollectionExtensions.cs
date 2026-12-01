@@ -14,6 +14,18 @@ public static class YouTrackServiceCollectionExtensions
     /// <param name="baseAddress">The API root, for example <c>https://host/api</c>.</param>
     /// <param name="permanentToken">A YouTrack permanent token.</param>
     /// <returns>The builder, so the primary handler of the client can be configured further.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="services"/>, <paramref name="baseAddress"/> or
+    /// <paramref name="permanentToken"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="permanentToken"/> is empty or whitespace.
+    /// </exception>
+    /// <remarks>
+    /// Registers <see cref="IYouTrackApi"/> with a typed <see cref="HttpClient"/> whose base address
+    /// is set verbatim; the client normalizes it later and does not append <c>/api</c>. The client
+    /// resolves to a transient, so do not capture it in a singleton.
+    /// </remarks>
     public static IHttpClientBuilder AddYouTrackApi(
         this IServiceCollection services,
         Uri baseAddress,

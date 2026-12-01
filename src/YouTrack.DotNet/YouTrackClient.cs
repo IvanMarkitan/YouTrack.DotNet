@@ -10,9 +10,18 @@ namespace YouTrack.DotNet;
 /// Hand-written HTTP plumbing for the generated YouTrack REST client. The typed
 /// operations live in the <c>Generated</c> folder and extend this partial class.
 /// </summary>
+/// <remarks>
+/// An instance is safe for concurrent calls and keeps no per-request state. It owns an
+/// <see cref="HttpClient"/> only when it was constructed with a base URL and token; wrapping an
+/// existing client leaves ownership and the <c>Authorization</c> header to the caller.
+/// </remarks>
 public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
 {
     /// <summary>The API root published by the OpenAPI document.</summary>
+    /// <remarks>
+    /// A placeholder from the spec, not a working installation. Pass the API root of your own
+    /// server to the constructor.
+    /// </remarks>
     public static readonly Uri DefaultBaseUrl = new("https://youtrack.example.com/api/");
 
     private static readonly JsonSerializerOptions SerializerOptions = YouTrackJson.Options;
@@ -26,6 +35,15 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
     /// is set and <see cref="DefaultBaseUrl"/> otherwise. The client is not disposed
     /// by this instance.
     /// </summary>
+    /// <param name="httpClient">The client whose connection pool and handler chain are reused.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="httpClient"/> is <see langword="null"/>.
+    /// </exception>
+    /// <remarks>
+    /// The <c>Authorization</c> header is not added or copied: configure it on
+    /// <paramref name="httpClient"/> before calling this constructor. The base address is
+    /// normalized to end with <c>/</c>; relative routes are resolved against it.
+    /// </remarks>
     public YouTrackClient(HttpClient httpClient)
         : this(httpClient, disposeHttpClient: false)
     {
@@ -35,6 +53,24 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
     /// Creates a client for a YouTrack installation that authenticates every request
     /// with a permanent token.
     /// </summary>
+    /// <param name="baseUrl">
+    /// The API root, for example <c>https://host/api</c>. A trailing slash is optional.
+    /// </param>
+    /// <param name="permanentToken">A YouTrack permanent token, sent as a bearer token.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="baseUrl"/> or <paramref name="permanentToken"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="baseUrl"/> or <paramref name="permanentToken"/> is empty or whitespace.
+    /// </exception>
+    /// <exception cref="UriFormatException">
+    /// <paramref name="baseUrl"/> is not a valid absolute URI.
+    /// </exception>
+    /// <remarks>
+    /// This constructor creates and owns the <see cref="HttpClient"/>, so disposing the client also
+    /// disposes the connection pool. The base URL must include the deployment path (<c>/api</c>);
+    /// it is not appended for you.
+    /// </remarks>
     public YouTrackClient(string baseUrl, string permanentToken)
         : this(new HttpClient(), disposeHttpClient: true)
     {
@@ -137,7 +173,10 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
         return payload;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Disposes the underlying <see cref="HttpClient"/> when this instance created it. A wrapped
+    /// client is left open for its owner.
+    /// </summary>
     public void Dispose()
     {
         if (_disposeHttpClient)

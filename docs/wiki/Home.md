@@ -47,8 +47,10 @@ var api = provider.GetRequiredService<IYouTrackApi>();
 | Page | What it covers |
 | --- | --- |
 | [Getting started](Getting-Started) | Referencing the project, creating a client, first calls |
+| [Cookbook](Cookbook) | Task-level recipes: search, create, command, comment, upload, log work |
 | [Authentication](Authentication) | Permanent tokens, `HttpClient` ownership, secret handling |
 | [Project layout](Project-Layout) | Which files are generated, which are hand-written |
+| [Client internals](Client-Internals) | URL building, JSON settings, discriminators, errors, lifetime |
 | [API reference](API-Reference) | All 18 groups and 281 methods |
 | [Models](Models) | The 232 generated classes and their inheritance |
 | [Polymorphism](Polymorphism) | How `$type` is dispatched on read and written on send |
@@ -75,3 +77,17 @@ names are the file names without `.md`, so `API-Issues.md` is reachable as `API-
 The API reference and model tables are a snapshot of the generated code, rebuilt with
 `python tools/generate_wiki.py`; run it after regenerating the client instead of editing
 individual rows.
+
+## Building a static site
+
+The same pages build with MkDocs, using `mkdocs.yml` at the repository root and a hook that
+rewrites the wiki-style links:
+
+```
+python -m pip install -r docs/requirements.txt
+mkdocs build -f mkdocs.yml --strict
+mkdocs serve -f mkdocs.yml
+```
+
+The output lands in `site/`, which is git-ignored. `--strict` turns a broken internal link into a
+build failure, so run it before publishing.
