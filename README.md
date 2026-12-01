@@ -1,7 +1,6 @@
 # YouTrack.DotNet
 
 [![CI](https://img.shields.io/github/actions/workflow/status/IvanMarkitan/YouTrack.DotNet/ci.yml?branch=main&style=flat&label=CI)](https://github.com/IvanMarkitan/YouTrack.DotNet/actions/workflows/ci.yml)
-[![NuGet](https://img.shields.io/nuget/v/YouTrack.DotNet?style=flat&label=nuget)](https://www.nuget.org/packages/YouTrack.DotNet)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![C# 14](https://img.shields.io/badge/C%23-14-239120?style=flat&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=flat)](LICENSE)
