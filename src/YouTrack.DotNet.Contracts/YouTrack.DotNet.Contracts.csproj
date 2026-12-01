@@ -11,7 +11,7 @@
 
   <PropertyGroup>
     <PackageId>YouTrack.DotNet.Contracts</PackageId>
-    <Version>0.1.2</Version>
+    <Version>0.1.3</Version>
     <Authors>IvanMarkitan</Authors>
     <Description>Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document.</Description>
     <PackageTags>youtrack;jetbrains;contracts;models</PackageTags>
@@ -25,9 +25,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\..\README.md" Pack="true" PackagePath="\"/>
+    <None Include="..\..\docs\package-readme.md" Pack="true" PackagePath="README.md"/>
     <None Include="..\..\docs\wiki\assets\icon-128.png" Pack="true" PackagePath="\"/>
-    <None Include="..\..\docs\wiki\assets\banner.png" Pack="true" PackagePath="docs\wiki\assets\"/>
   </ItemGroup>
 
 </Project>

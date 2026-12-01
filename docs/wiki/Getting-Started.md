@@ -7,10 +7,10 @@
 
 ## Install the package
 
-`YouTrack.DotNet` 0.1.2 is on nuget.org:
+`YouTrack.DotNet` 0.1.3 is on nuget.org:
 
 ```cmd
-dotnet add package YouTrack.DotNet --version 0.1.2
+dotnet add package YouTrack.DotNet --version 0.1.3
 ```
 
 Its `YouTrack.DotNet.Contracts` dependency flows through, so the generated model types are
@@ -27,7 +27,7 @@ dotnet nuget add source "https://nuget.pkg.github.com/IvanMarkitan/index.json" -
 The token needs the `read:packages` scope; the package is then added with `--source github`:
 
 ```cmd
-dotnet add package YouTrack.DotNet --version 0.1.2 --source github
+dotnet add package YouTrack.DotNet --version 0.1.3 --source github
 ```
 
 If you would rather check a `nuget.config` into a consuming repository, point it at the feed and

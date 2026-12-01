@@ -3,7 +3,7 @@
 # YouTrack.DotNet
 
 [![CI](https://img.shields.io/github/actions/workflow/status/IvanMarkitan/YouTrack.DotNet/ci.yml?branch=main&style=flat&label=CI)](https://github.com/IvanMarkitan/YouTrack.DotNet/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.1.2-blue?style=flat)](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.2)
+[![Release](https://img.shields.io/badge/release-v0.1.3-blue?style=flat)](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.3)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![C# 14](https://img.shields.io/badge/C%23-14-239120?style=flat&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=flat)](LICENSE)
