@@ -1,4 +1,4 @@
-<img src="docs/wiki/assets/banner.svg" alt="YouTrack.DotNet — a typed .NET client for the YouTrack REST API" width="100%">
+<img src="docs/wiki/assets/banner.png" alt="YouTrack.DotNet — a typed .NET client for the YouTrack REST API" width="100%">
 
 # YouTrack.DotNet
 
@@ -15,6 +15,16 @@ generated from the `YouTrack 2026.3` OpenAPI document that ships in this reposit
 **232 models**, on top of `HttpClient` and `System.Text.Json`. The only runtime dependency beyond
 the framework is `Microsoft.Extensions.Http`, used for the optional dependency-injection
 registration.
+
+## Install
+
+```cmd
+dotnet add package YouTrack.DotNet --version 0.1.2
+```
+
+The package is on nuget.org, and its `YouTrack.DotNet.Contracts` dependency comes with it. The same
+version is also published to this repository's private GitHub Packages feed, which
+[Getting started](docs/wiki/Getting-Started.md) covers.
 
 ## Requirements
 

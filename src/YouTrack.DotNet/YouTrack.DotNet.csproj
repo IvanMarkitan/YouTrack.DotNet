@@ -27,7 +27,7 @@
     <ItemGroup>
         <None Include="..\..\README.md" Pack="true" PackagePath="\" />
         <None Include="..\..\docs\wiki\assets\icon-128.png" Pack="true" PackagePath="\" />
-        <None Include="..\..\docs\wiki\assets\banner.svg" Pack="true" PackagePath="docs\wiki\assets\" />
+        <None Include="..\..\docs\wiki\assets\banner.png" Pack="true" PackagePath="docs\wiki\assets\" />
     </ItemGroup>
 
     <ItemGroup>
