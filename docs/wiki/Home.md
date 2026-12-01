@@ -58,14 +58,15 @@ var api = provider.GetRequiredService<IYouTrackApi>();
 
 ## Publishing this wiki
 
-The pages live in `docs/wiki/` in the repository, so they are reviewed with the code. GitHub
-serves a wiki from its own git repository:
+The pages live in `docs/wiki/` in the repository, so they are reviewed with the code. They are
+published to the [repository wiki](https://github.com/IvanMarkitan/YouTrack.DotNet/wiki), which
+GitHub serves from its own git repository on the `master` branch:
 
 ```
-git clone https://github.com/<owner>/<repo>.wiki.git
+git clone https://github.com/IvanMarkitan/YouTrack.DotNet.wiki.git
 copy docs\wiki\*.md <wiki-checkout>\
 cd <wiki-checkout>
-git add . && git commit -m "Document the standalone client" && git push
+git add . && git commit -m "Publish the documentation wiki" && git push
 ```
 
 `Home.md` is the landing page; `_Sidebar.md` and `_Footer.md` are picked up automatically. Page
