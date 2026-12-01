@@ -101,4 +101,4 @@ Read [CONTRIBUTING.md](.github/CONTRIBUTING.md). For security issues, follow
 
 ## License
 
-[MIT](LICENSE) © YouTrack.DotNet contributors.
+[MIT](LICENSE) © Ivan Markitan.
