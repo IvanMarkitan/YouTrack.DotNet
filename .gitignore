@@ -5,6 +5,7 @@ obj/
 # IDE
 .idea/
 .vs/
+*.DotSettings.user
 
 # Python bytecode
 __pycache__/
