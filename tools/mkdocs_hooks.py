@@ -12,10 +12,25 @@ from __future__ import annotations
 
 import posixpath
 import re
+from pathlib import Path
 
 LINK = re.compile(
     r"(?<!!)\[(?P<text>(?:[^\[\]]|\[[^\[\]]*\])*)\]\((?P<target>[^)\s]+)\)"
 )
+
+ROOT_REDIRECT = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<link rel="canonical" href="{target}">
+<meta http-equiv="refresh" content="0; url={home}">
+</head>
+<body>
+<p>Redirecting to <a href="{home}">Home</a>.</p>
+</body>
+</html>
+"""
 
 
 def on_page_markdown(markdown: str, **kwargs: object) -> str:
@@ -38,3 +53,18 @@ def on_page_markdown(markdown: str, **kwargs: object) -> str:
         return f"[{match.group('text')}]({candidate}{suffix})"
 
     return LINK.sub(replace, markdown)
+
+
+def on_post_build(config: object, **kwargs: object) -> None:
+    """Give the site root an ``index.html``.
+
+    The landing page is ``Home.md``, which MkDocs renders to ``Home/``, so without this
+    file a request for the site root would 404. The redirect keeps ``Home.md`` as the one
+    source for both the wiki and the site.
+    """
+    home = "Home/" if config.use_directory_urls else "Home.html"
+    target = f"{config.site_url or '/'}{home}"
+    Path(config.site_dir, "index.html").write_text(
+        ROOT_REDIRECT.format(title=config.site_name, target=target, home=home),
+        encoding="utf-8",
+    )

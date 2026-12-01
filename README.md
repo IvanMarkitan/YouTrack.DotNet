@@ -105,7 +105,8 @@ mkdocs serve -f mkdocs.yml
 ```
 
 The rendered site lands in `site/`; the wiki-style links (`Getting-Started`) are rewritten to
-Markdown links by `tools/mkdocs_hooks.py` during the build.
+Markdown links by `tools/mkdocs_hooks.py` during the build. Every push to `main` publishes it to
+<https://ivanmarkitan.github.io/YouTrack.DotNet/> through the `Pages` workflow.
 
 ## Contributing
 

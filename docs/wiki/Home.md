@@ -91,4 +91,5 @@ mkdocs serve -f mkdocs.yml
 
 The output lands in `site/`, which is git-ignored. `--strict` turns a broken internal link into a
 build failure, so run it before publishing. The `docs` job in `.github/workflows/ci.yml` runs the
-same command on every push, so a broken link fails there too.
+same command on every push, so a broken link fails there too, and the `Pages` workflow deploys the
+built site to <https://ivanmarkitan.github.io/YouTrack.DotNet/> from `main`.

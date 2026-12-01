@@ -1,5 +1,6 @@
 site_name: YouTrack.DotNet
 site_description: Typed .NET client for the YouTrack REST API
+site_url: https://ivanmarkitan.github.io/YouTrack.DotNet/
 docs_dir: docs/wiki
 site_dir: site
 use_directory_urls: true
