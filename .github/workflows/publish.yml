@@ -1,0 +1,95 @@
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Package version to publish, without the leading v"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          version="${{ github.event.inputs.version }}"
+          if [ -z "$version" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Publishing $version"
+
+      - name: Check the version matches the projects
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for project in src/YouTrack.DotNet/YouTrack.DotNet.csproj \
+                         src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj; do
+            actual=$(dotnet msbuild "$project" -getProperty:Version -nologo)
+            if [ "$actual" != "$VERSION" ]; then
+              echo "::error file=$project::Version is $actual, expected $VERSION"
+              exit 1
+            fi
+            echo "$project: $actual"
+          done
+
+      - name: Restore
+        run: dotnet restore YouTrack.DotNet.slnx
+
+      - name: Build
+        run: dotnet build YouTrack.DotNet.slnx --no-restore -c Release
+
+      - name: Test
+        run: dotnet test YouTrack.DotNet.slnx --no-build -c Release
+
+      - name: Pack
+        run: dotnet pack YouTrack.DotNet.slnx -c Release --no-build -o artifacts
+
+      - name: List packages
+        run: ls -l artifacts
+
+      - name: Check the API key is configured
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::Add the NUGET_API_KEY repository secret before publishing"
+            exit 1
+          fi
+
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY"
+          --skip-duplicate
+
+      - name: Keep the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ steps.version.outputs.version }}
+          path: artifacts/*.nupkg
+          if-no-files-found: error
