@@ -1,29 +1,30 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <AssemblyName>YouTrack.DotNet.Contracts</AssemblyName>
-        <RootNamespace>YouTrack.DotNet.Contracts</RootNamespace>
-        <Nullable>enable</Nullable>
-        <ImplicitUsings>enable</ImplicitUsings>
-    </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>YouTrack.DotNet.Contracts</AssemblyName>
+    <RootNamespace>YouTrack.DotNet.Contracts</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
 
-    <PropertyGroup>
-        <PackageId>YouTrack.DotNet.Contracts</PackageId>
-        <Version>0.1.0</Version>
-        <Authors>IvanMarkitan</Authors>
-        <Description>Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document.</Description>
-        <PackageTags>youtrack;jetbrains;contracts;models</PackageTags>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageProjectUrl>https://github.com/IvanMarkitan/YouTrack.DotNet</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/IvanMarkitan/YouTrack.DotNet</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
-        <Copyright>Copyright (c) 2026 Ivan Markitan</Copyright>
-    </PropertyGroup>
+  <PropertyGroup>
+    <PackageId>YouTrack.DotNet.Contracts</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>IvanMarkitan</Authors>
+    <Description>Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document.</Description>
+    <PackageTags>youtrack;jetbrains;contracts;models</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/IvanMarkitan/YouTrack.DotNet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/IvanMarkitan/YouTrack.DotNet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Copyright>Copyright (c) 2026 Ivan Markitan</Copyright>
+  </PropertyGroup>
 
-    <ItemGroup>
-        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\"/>
+  </ItemGroup>
 
 </Project>
