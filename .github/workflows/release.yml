@@ -38,3 +38,22 @@ jobs:
       version: ${{ inputs.version }}
     secrets:
       NUGET_USER: ${{ secrets.NUGET_USER }}
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Tag the commit and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          git tag -a "v$VERSION" -m "Release $VERSION"
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" --verify-tag --latest \
+            --title "YouTrack.DotNet $VERSION" --generate-notes

@@ -62,7 +62,8 @@ failure: `CI` builds, tests and checks the wiki and the site, then `Pages` deplo
 `Publish` builds, tests, packs and pushes both packages to nuget.org. `Publish` still refuses when the
 version input and the projects' `<Version>` disagree. The `CI`, `Pages` and `Publish` workflows can
 also be dispatched on their own, but nothing enforces the order then.
-Tagging the commit `v*` records the release in Git and on GitHub, but no workflow starts from the
-tag.
+The final stage tags the commit `v<version>` and creates the GitHub release page with generated
+notes, so a tag exists only for a release that reached the end. A tag pushed by hand starts no
+workflow.
 
 Pushing to the private GitHub Packages feed is a separate step, done from the same packages.
