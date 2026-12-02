@@ -52,9 +52,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
+          TAG_NAME: ${{ secrets.GIT_AUTHOR_NAME }}
+          TAG_EMAIL: ${{ secrets.GIT_AUTHOR_EMAIL }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$TAG_NAME" ] || [ -z "$TAG_EMAIL" ]; then
+            echo "::error::GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL secrets must be set."
+            exit 1
+          fi
+          git config user.name "$TAG_NAME"
+          git config user.email "$TAG_EMAIL"
           git tag -a "v$VERSION" -m "Release $VERSION"
           git push origin "v$VERSION"
           gh release create "v$VERSION" --verify-tag --latest \
