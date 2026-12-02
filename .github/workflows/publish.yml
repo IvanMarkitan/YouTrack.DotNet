@@ -6,6 +6,15 @@ on:
       version:
         description: "Package version to publish, without the leading v"
         required: true
+  workflow_call:
+    inputs:
+      version:
+        description: "Package version to publish, without the leading v"
+        required: true
+        type: string
+    secrets:
+      NUGET_USER:
+        required: true
 
 permissions:
   contents: read
@@ -34,7 +43,7 @@ jobs:
         id: version
         shell: bash
         run: |
-          version="${{ github.event.inputs.version }}"
+          version="${{ inputs.version }}"
           if [ -z "$version" ]; then
             echo "::error::The version input is required."
             exit 1

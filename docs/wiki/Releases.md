@@ -54,9 +54,12 @@ release assets.
 Releases are version-driven and the workflows are manual. Raise `<Version>` in both
 `src/YouTrack.DotNet/YouTrack.DotNet.csproj` and `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj`,
 bump the README release pill and the install snippet on this page and in
-[Getting started](Getting-Started), commit, then run the `Publish` workflow from the Actions tab and
-enter the version without the leading `v`. It builds, tests, packs and pushes both packages to
-nuget.org, and it refuses to publish when the version input and the projects' `<Version>` disagree.
+[Getting started](Getting-Started), commit, then run the `Release` workflow from the Actions tab and
+enter the version without the leading `v`. It runs the three stages in order and stops at the first
+failure: `CI` builds, tests and checks the wiki and the site, then `Pages` deploys the site, then
+`Publish` builds, tests, packs and pushes both packages to nuget.org. `Publish` still refuses when the
+version input and the projects' `<Version>` disagree. The `CI`, `Pages` and `Publish` workflows can
+also be dispatched on their own, but nothing enforces the order then.
 Tagging the commit `v*` records the release in Git and on GitHub, but no workflow starts from the
 tag.
 
