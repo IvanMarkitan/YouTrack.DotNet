@@ -136,18 +136,28 @@ internal sealed class ClientEmitter
     private static void WriteQueryParameter(CodeWriter writer, ParameterInfo parameter, string name)
     {
         var queryName = Naming.Literal(parameter.Name);
-        var type = OperationPlan.SchemaType(parameter.Schema);
-        if (type == "string")
+        switch (OperationPlan.QueryKindOf(parameter.Schema))
         {
-            writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}));");
-        }
-        else if (type == "boolean")
-        {
-            writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}.Value ? \"true\" : \"false\"));");
-        }
-        else
-        {
-            writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}.Value.ToString(CultureInfo.InvariantCulture)));");
+            case OperationPlan.QueryKind.String:
+                writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}));");
+                break;
+            case OperationPlan.QueryKind.Boolean:
+                writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}.Value ? \"true\" : \"false\"));");
+                break;
+            case OperationPlan.QueryKind.Integer:
+            case OperationPlan.QueryKind.Long:
+                writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}.Value.ToString(CultureInfo.InvariantCulture)));");
+                break;
+            case OperationPlan.QueryKind.StringArray:
+                writer.Line($"if ({name} is not null) foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", entry));");
+                break;
+            case OperationPlan.QueryKind.BooleanArray:
+                writer.Line($"if ({name} is not null) foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", entry ? \"true\" : \"false\"));");
+                break;
+            case OperationPlan.QueryKind.IntegerArray:
+            case OperationPlan.QueryKind.LongArray:
+                writer.Line($"if ({name} is not null) foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", entry.ToString(CultureInfo.InvariantCulture)));");
+                break;
         }
     }
 

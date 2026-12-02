@@ -69,6 +69,15 @@ internal static class RefreshCommand
             }
 
             var document = Parse(await response.Content.ReadAsByteArrayAsync());
+
+            var lint = SpecLint.Analyze(document, fix: true);
+            lint.Write(output);
+            if (lint.ErrorCount > 0)
+            {
+                error.WriteLine($"refresh aborted: {lint.ErrorCount} lint error(s); nothing was written.");
+                return 2;
+            }
+
             var warnings = new List<string>();
             var counts = SpecPatcher.Patch(document, warnings);
             NormalizeServer(document, warnings);
@@ -140,7 +149,6 @@ internal static class RefreshCommand
             !Uri.TryCreate(address, UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            warnings.Add("no absolute servers[0].url to normalize");
             return false;
         }
 

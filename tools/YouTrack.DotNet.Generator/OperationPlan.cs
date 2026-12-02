@@ -187,24 +187,74 @@ internal sealed class OperationPlan
 
     private static string QueryParameter(ParameterInfo parameter, string name)
     {
-        var type = SchemaType(parameter.Schema) switch
+        var kind = QueryKindOf(parameter.Schema);
+        var type = kind switch
         {
-            "boolean" => "bool?",
-            "integer" => Format(parameter.Schema) == "int64" ? "long?" : "int?",
+            QueryKind.Boolean => "bool?",
+            QueryKind.Integer => "int?",
+            QueryKind.Long => "long?",
+            QueryKind.StringArray => "IReadOnlyList<string>?",
+            QueryKind.BooleanArray => "IReadOnlyList<bool>?",
+            QueryKind.IntegerArray => "IReadOnlyList<int>?",
+            QueryKind.LongArray => "IReadOnlyList<long>?",
             _ => "string?",
         };
 
-        var defaultValue = "null";
-        if (type == "string?" &&
-            parameter.Schema.ValueKind == JsonValueKind.Object &&
-            parameter.Schema.TryGetProperty("default", out var value) &&
+        var defaultValue = kind == QueryKind.String ? StringDefault(parameter.Schema) : "null";
+        return $"{type} {name} = {defaultValue}";
+    }
+
+    private static string StringDefault(JsonElement schema)
+    {
+        if (schema.ValueKind == JsonValueKind.Object &&
+            schema.TryGetProperty("default", out var value) &&
             value.ValueKind == JsonValueKind.String &&
             value.GetString() is { Length: > 0 } text)
         {
-            defaultValue = $"\"{Naming.Literal(text)}\"";
+            return $"\"{Naming.Literal(text)}\"";
         }
 
-        return $"{type} {name} = {defaultValue}";
+        return "null";
+    }
+
+    /// <summary>
+    /// How a query parameter is typed, defaulted and serialized. Arrays are sent one entry per
+    /// value (<c>?tag=a&amp;tag=b</c>), the default form/explode pair of both OpenAPI versions.
+    /// </summary>
+    internal enum QueryKind
+    {
+        String,
+        Boolean,
+        Integer,
+        Long,
+        StringArray,
+        BooleanArray,
+        IntegerArray,
+        LongArray,
+    }
+
+    internal static QueryKind QueryKindOf(JsonElement schema)
+    {
+        if (SchemaType(schema) == "array")
+        {
+            var items = schema.ValueKind == JsonValueKind.Object &&
+                schema.TryGetProperty("items", out var element)
+                ? element
+                : default;
+            return SchemaType(items) switch
+            {
+                "boolean" => QueryKind.BooleanArray,
+                "integer" => Format(items) == "int64" ? QueryKind.LongArray : QueryKind.IntegerArray,
+                _ => QueryKind.StringArray,
+            };
+        }
+
+        return SchemaType(schema) switch
+        {
+            "boolean" => QueryKind.Boolean,
+            "integer" => Format(schema) == "int64" ? QueryKind.Long : QueryKind.Integer,
+            _ => QueryKind.String,
+        };
     }
 
     private static string RequestBodyType(BodyInfo body)
@@ -216,8 +266,9 @@ internal sealed class OperationPlan
                 return Naming.Pascal(SpecLoader.RefName(reference.GetString()!));
             }
 
-            if (body.Schema.TryGetProperty("type", out var type) && type.GetString() == "array" &&
+            if (SchemaTypes.Name(body.Schema) == "array" &&
                 body.Schema.TryGetProperty("items", out var items) &&
+                items.ValueKind == JsonValueKind.Object &&
                 items.TryGetProperty("$ref", out var itemReference))
             {
                 return $"List<{Naming.Pascal(SpecLoader.RefName(itemReference.GetString()!))}>";
@@ -241,9 +292,11 @@ internal sealed class OperationPlan
             return new ResponseTypeInfo(ResponseKind.Single, element, $"Task<{element}>");
         }
 
-        if (schema.Value.TryGetProperty("type", out var type) && type.GetString() == "array")
+        if (SchemaTypes.Name(schema.Value) == "array")
         {
-            var element = schema.Value.TryGetProperty("items", out var items) && items.TryGetProperty("$ref", out var itemReference)
+            var element = schema.Value.TryGetProperty("items", out var items) &&
+                items.ValueKind == JsonValueKind.Object &&
+                items.TryGetProperty("$ref", out var itemReference)
                 ? Naming.Pascal(SpecLoader.RefName(itemReference.GetString()!))
                 : "JsonElement";
             return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
@@ -252,10 +305,7 @@ internal sealed class OperationPlan
         return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
     }
 
-    internal static string SchemaType(JsonElement schema) =>
-        schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("type", out var type)
-            ? type.GetString() ?? "string"
-            : "string";
+    internal static string SchemaType(JsonElement schema) => SchemaTypes.Name(schema) ?? "string";
 
     private static string? Format(JsonElement schema) =>
         schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("format", out var format)

@@ -249,7 +249,7 @@ internal sealed class ModelEmitter
             return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
         }
 
-        var type = schema.TryGetProperty("type", out var typeProperty) ? typeProperty.GetString() : null;
+        var type = SchemaTypes.Name(schema);
         switch (type)
         {
             case "array":

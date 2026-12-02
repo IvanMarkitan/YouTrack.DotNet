@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using YouTrack.DotNet.Generator;
 
 if (args.Length > 0 && args[0] == "refresh")
@@ -17,7 +19,36 @@ var contractsDirectory = Path.GetFullPath(
     args.Length == 3
         ? args[2]
         : Path.Combine(sdkDirectory, "..", "YouTrack.DotNet.Contracts"));
-var spec = SpecLoader.Load(specPath);
+
+JsonObject document;
+try
+{
+    document = JsonNode.Parse(File.ReadAllText(specPath)) as JsonObject
+        ?? throw new InvalidOperationException("the document is not a JSON object.");
+}
+catch (Exception exception) when (exception is JsonException
+    or IOException
+    or UnauthorizedAccessException
+    or InvalidOperationException)
+{
+    Console.Error.WriteLine($"error:      {specPath}: {exception.Message}");
+    return 2;
+}
+
+var lint = SpecLint.Analyze(document, fix: true);
+lint.Write(Console.Out);
+if (lint.ErrorCount > 0)
+{
+    Console.Error.WriteLine($"aborted:    {lint.ErrorCount} lint error(s); nothing was generated.");
+    return 2;
+}
+
+var patchWarnings = new List<string>();
+var patchCounts = SpecPatcher.Patch(document, patchWarnings);
+WritePatchSummary(patchCounts, patchWarnings);
+
+using var fixedDocument = JsonDocument.Parse(document.ToJsonString());
+var spec = SpecLoader.Load(fixedDocument);
 
 var modelsDirectory = Path.Combine(contractsDirectory, "Models");
 var featuresDirectory = Path.Combine(sdkDirectory, "Features");
@@ -46,6 +77,22 @@ Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {spec.Schemas.Count}");
 Console.WriteLine($"operations: {spec.Operations.Count}");
 return 0;
+
+static void WritePatchSummary(SpecPatcher.PatchCounts counts, List<string> warnings)
+{
+    if (counts != new SpecPatcher.PatchCounts(0, 0, 0, 0))
+    {
+        Console.Out.WriteLine(
+            $"fixed:      patched in memory (security {counts.SecurityFixed}, " +
+            $"credentials {counts.CredentialsRemoved}, discriminators {counts.DiscriminatorsFixed}, " +
+            $"$ref siblings {counts.RefSiblingsWrapped})");
+    }
+
+    foreach (var warning in warnings)
+    {
+        Console.Out.WriteLine($"warning:    {warning}");
+    }
+}
 
 internal static class Usage
 {

@@ -4,12 +4,15 @@ namespace YouTrack.DotNet.Generator;
 
 internal sealed class Spec
 {
+    /// <summary>Used when the document carries no absolute <c>servers[0].url</c>.</summary>
+    public const string FallbackBaseUrl = "https://youtrack.example.com/api/";
+
     public Spec(JsonDocument document) => Document = document;
 
     /// <summary>Kept alive because every model keeps a reference into it.</summary>
     public JsonDocument Document { get; }
 
-    public string DefaultBaseUrl { get; set; } = "https://youtrack.example.com/api/";
+    public string DefaultBaseUrl { get; set; } = FallbackBaseUrl;
 
     public List<SchemaInfo> Schemas { get; } = [];
 
@@ -100,25 +103,32 @@ internal sealed class OperationInfo
 
 internal static class SpecLoader
 {
-    private static readonly HashSet<string> Verbs = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> VerbSet = new(StringComparer.OrdinalIgnoreCase)
     {
         "get", "post", "put", "patch", "delete",
     };
 
-    public static Spec Load(string path)
+    /// <summary>The operation keys a path item may hold.</summary>
+    internal static IReadOnlySet<string> Verbs => VerbSet;
+
+    public static Spec Load(string path) => Load(JsonDocument.Parse(File.ReadAllText(path)));
+
+    public static Spec Load(JsonDocument document)
     {
-        var document = JsonDocument.Parse(File.ReadAllText(path));
         var root = document.RootElement;
         var spec = new Spec(document);
 
         spec.DefaultBaseUrl = ReadBaseUrl(root);
 
-        var schemas = root.GetProperty("components").GetProperty("schemas");
-        foreach (var entry in schemas.EnumerateObject())
+        if (root.TryGetProperty("components", out var components) &&
+            components.TryGetProperty("schemas", out var schemas))
         {
-            var schema = ReadSchema(entry.Name, entry.Value);
-            spec.Schemas.Add(schema);
-            spec.ByName[schema.Name] = schema;
+            foreach (var entry in schemas.EnumerateObject())
+            {
+                var schema = ReadSchema(entry.Name, entry.Value);
+                spec.Schemas.Add(schema);
+                spec.ByName[schema.Name] = schema;
+            }
         }
 
         foreach (var schema in spec.Schemas)
@@ -129,9 +139,12 @@ internal static class SpecLoader
             }
         }
 
-        foreach (var entry in root.GetProperty("paths").EnumerateObject())
+        if (root.TryGetProperty("paths", out var paths))
         {
-            ReadPath(spec, entry.Name, entry.Value);
+            foreach (var entry in paths.EnumerateObject())
+            {
+                ReadPath(spec, entry.Name, entry.Value, root);
+            }
         }
 
         return spec;
@@ -148,7 +161,7 @@ internal static class SpecLoader
             }
         }
 
-        return "https://youtrack.example.com/api/";
+        return Spec.FallbackBaseUrl;
     }
 
     private static SchemaInfo ReadSchema(string name, JsonElement value)
@@ -159,6 +172,13 @@ internal static class SpecLoader
 
         ReadRequired(value, required);
         ReadProperties(value, required, properties);
+
+        // 3.1 allows $ref beside other keywords; 3.0 required wrapping it in allOf.
+        if (value.TryGetProperty("$ref", out var ownReference) &&
+            ownReference.GetString() is { } ownTarget)
+        {
+            baseName = RefName(ownTarget);
+        }
 
         if (value.TryGetProperty("allOf", out var allOf))
         {
@@ -208,9 +228,9 @@ internal static class SpecLoader
         };
     }
 
-    private static void ReadPath(Spec spec, string path, JsonElement item)
+    private static void ReadPath(Spec spec, string path, JsonElement item, JsonElement root)
     {
-        var pathLevel = ReadParameters(item);
+        var pathLevel = ReadParameters(item, root);
         var description = Text(item, "description");
 
         foreach (var entry in item.EnumerateObject())
@@ -221,14 +241,14 @@ internal static class SpecLoader
             }
 
             var operation = entry.Value;
-            var merged = Merge(pathLevel, ReadParameters(operation));
+            var merged = Merge(pathLevel, ReadParameters(operation, root));
             var operationModel = new OperationInfo
             {
                 Path = path,
                 Verb = entry.Name.ToLowerInvariant(),
                 Summary = Naming.Summary(Text(operation, "summary") ?? Text(operation, "description") ?? description),
-                Body = ReadBody(operation),
-                Response = ReadResponse(operation),
+                Body = ReadBody(operation, root),
+                Response = ReadResponse(operation, root),
             };
 
             ReadPathParameters(path, merged, operationModel);
@@ -259,7 +279,7 @@ internal static class SpecLoader
         }
     }
 
-    private static List<ParameterInfo> ReadParameters(JsonElement owner)
+    private static List<ParameterInfo> ReadParameters(JsonElement owner, JsonElement root)
     {
         var parameters = new List<ParameterInfo>();
         if (!owner.TryGetProperty("parameters", out var array))
@@ -267,13 +287,9 @@ internal static class SpecLoader
             return parameters;
         }
 
-        foreach (var entry in array.EnumerateArray())
+        foreach (var raw in array.EnumerateArray())
         {
-            if (entry.TryGetProperty("$ref", out _))
-            {
-                continue;
-            }
-
+            var entry = Resolve(raw, root);
             var name = Text(entry, "name");
             var location = Text(entry, "in");
             if (name is null || location is null)
@@ -292,6 +308,29 @@ internal static class SpecLoader
         }
 
         return parameters;
+    }
+
+    /// <summary>
+    /// Follows a local <c>$ref</c> such as <c>#/components/parameters/Page</c>. Only the positions
+    /// whose contents are inlined — parameters, request bodies and responses — go through here;
+    /// schema refs must stay refs, because they become the generated type names.
+    /// </summary>
+    private static JsonElement Resolve(JsonElement element, JsonElement root)
+    {
+        for (var depth = 0; depth < 8; depth++)
+        {
+            if (element.ValueKind != JsonValueKind.Object ||
+                !element.TryGetProperty("$ref", out var reference) ||
+                reference.GetString() is not { } pointer ||
+                JsonPointers.Resolve(root, pointer) is not { } target)
+            {
+                return element;
+            }
+
+            element = target;
+        }
+
+        return element;
     }
 
     private static List<ParameterInfo> Merge(List<ParameterInfo> first, List<ParameterInfo> second)
@@ -313,9 +352,15 @@ internal static class SpecLoader
         return merged;
     }
 
-    private static BodyInfo? ReadBody(JsonElement operation)
+    private static BodyInfo? ReadBody(JsonElement operation, JsonElement root)
     {
-        if (!operation.TryGetProperty("requestBody", out var requestBody) ||
+        if (!operation.TryGetProperty("requestBody", out var rawBody))
+        {
+            return null;
+        }
+
+        var requestBody = Resolve(rawBody, root);
+        if (requestBody.ValueKind != JsonValueKind.Object ||
             !requestBody.TryGetProperty("content", out var content))
         {
             return null;
@@ -333,21 +378,23 @@ internal static class SpecLoader
             : null;
     }
 
-    private static ResponseInfo ReadResponse(JsonElement operation)
+    private static ResponseInfo ReadResponse(JsonElement operation, JsonElement root)
     {
         if (!operation.TryGetProperty("responses", out var responses))
         {
             return ResponseInfo.None;
         }
 
-        foreach (var response in responses.EnumerateObject())
+        foreach (var entry in responses.EnumerateObject())
         {
-            if (response.Name.Length == 0 || response.Name[0] != '2')
+            if (entry.Name.Length == 0 || entry.Name[0] != '2')
             {
                 continue;
             }
 
-            if (response.Value.TryGetProperty("content", out var content) &&
+            var response = Resolve(entry.Value, root);
+            if (response.ValueKind == JsonValueKind.Object &&
+                response.TryGetProperty("content", out var content) &&
                 content.TryGetProperty("application/json", out var json) &&
                 json.TryGetProperty("schema", out var schema))
             {
@@ -390,7 +437,8 @@ internal static class SpecLoader
                 Schema = schema,
                 Required = required.Contains(entry.Name),
                 ReadOnly = schema.TryGetProperty("readOnly", out var readOnly) && readOnly.GetBoolean(),
-                Nullable = schema.TryGetProperty("nullable", out var nullable) && nullable.GetBoolean(),
+                Nullable = (schema.TryGetProperty("nullable", out var nullable) && nullable.GetBoolean()) ||
+                    SchemaTypes.AllowsNull(schema),
                 Description = Text(schema, "description"),
             });
         }

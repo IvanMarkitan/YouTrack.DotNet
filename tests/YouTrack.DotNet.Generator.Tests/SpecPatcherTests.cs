@@ -146,13 +146,13 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
-    public void NormalizeServer_WarnsWithoutAServerUrl()
+    public void NormalizeServer_LeavesADocumentWithoutAServerUntouched()
     {
         var document = JsonNode.Parse("""{"servers":[]}""")!.AsObject();
         var warnings = new List<string>();
 
         Assert.False(RefreshCommand.NormalizeServer(document, warnings));
 
-        Assert.Single(warnings);
+        Assert.Empty(warnings);
     }
 }

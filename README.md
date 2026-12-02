@@ -118,6 +118,16 @@ python tools/generate_wiki.py --check
 
 Output is deterministic: an unchanged spec and generator produce no `git diff`.
 
+The document may be OpenAPI 3.0 or 3.1: 3.1 `type` arrays such as `["string", "null"]`, `$ref`
+beside other schema keywords, and `$ref`s to `components/parameters`, `requestBodies` and
+`responses` are all read.
+
+The run lints the document first. Errors — a missing or non-3.x `openapi` version, a `$ref` that does
+not resolve, two schemas that map to one C# type — stop it with exit code 2 and nothing is written.
+Warnings are printed and generation continues; the checked-in export reports none. Fixable shapes are
+repaired in memory before generation, so a dirty spec still produces a client while the file on disk
+stays untouched.
+
 ## Documentation
 
 Start at [docs/wiki/Home.md](docs/wiki/Home.md). [Cookbook](docs/wiki/Cookbook.md) has task-level

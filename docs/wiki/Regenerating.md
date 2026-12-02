@@ -22,7 +22,7 @@ dotnet run --project tools/YouTrack.DotNet.Generator -- refresh --url https://yo
   path, so the checked-in spec never carries the real installation.
 - The export is fetched anonymously, and a UTF-8 BOM is dropped if the server sends one.
 - The run prints the patch counters and ends with `problems: 0`; it exits 1 when the document still
-  fails a check.
+  fails a check, and 2 when the lint rejects it before anything is written.
 - Refreshing an unchanged server reproduces the committed file byte for byte, so `git status` stays
   empty.
 
@@ -35,8 +35,11 @@ dotnet run --project tools/YouTrack.DotNet.Generator -- specs/YouTrack_2026.3.js
 ```
 
 Arguments are `<openapi.json> <sdk-directory> [contracts-directory]`. The contracts directory
-defaults to a `YouTrack.DotNet.Contracts` sibling of the SDK directory. The run prints what it read and
-wrote:
+defaults to a `YouTrack.DotNet.Contracts` sibling of the SDK directory. The document may be OpenAPI
+3.0 or 3.1: the loader reads 3.1 `type` arrays such as `["string", "null"]` as nullable properties,
+accepts `$ref` beside other schema keywords, and follows `$ref`s to `components/parameters`,
+`requestBodies` and `responses`. Array query parameters are sent one entry per value
+(`?tag=a&tag=b`). The run prints what it read and wrote:
 
 ```
 spec:       F:\...\specs\YouTrack_2026.3.json
@@ -71,6 +74,21 @@ dotnet test YouTrack.DotNet.slnx
 Output is deterministic, so on an unchanged spec and unchanged generator `git status` is empty.
 A non-empty diff means the spec or the generator changed — review it, do not discard it.
 
+## What the run checks
+
+Before generating, the document is linted and the shapes that can be repaired without guessing are
+repaired in memory:
+
+- **Errors** stop the run with exit code 2 and nothing is written: a missing `openapi` version or one
+  that is not 3.0.x/3.1.x (Swagger 2.0 included), a `$ref` that does not resolve, and two schemas that
+  would share one C# type.
+- **Warnings** are printed and generation continues: `oneOf`/`anyOf` or a type union mapping to
+  `JsonElement`, `header`/`cookie` parameters being ignored, and a document without `info`, `paths`,
+  `components.schemas` or an absolute `servers[0].url`. The checked-in export reports none.
+- **Fixes** are reported as `fixed:` lines: a 3.1 document using `nullable` gets `type: [x, "null"]`,
+  and the discriminator, `$ref`-sibling and credential repairs that `refresh` applies are applied here
+  too. Generation repairs in memory only; `refresh` writes them, because it owns the file it creates.
+
 The suite exercises the generated surface (URLs, bodies, discriminators), so a build alone is not
 enough evidence that a regeneration is sound.
 
@@ -103,6 +121,7 @@ The generator, not the generated files, is the place to change behaviour:
 | Slice folder or file names | `ClientEmitter.Emit`, `ApiEndpointsEmitter.Emit`, `InterfaceEmitter.Emit` |
 | Shared partial declarations | `ApiSurfaceEmitter` |
 | Wrong `$type` map | `ModelEmitter.DerivedTypes` |
+| A lint error, warning or repair | `SpecLint` |
 | Request/response plumbing | `YouTrackClient.cs` (hand-written) |
 
 After editing the generator, rerun it and commit both the changed generator and the regenerated

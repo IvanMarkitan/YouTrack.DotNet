@@ -1,0 +1,286 @@
+using System.Text.Json.Nodes;
+
+namespace YouTrack.DotNet.Generator.Tests;
+
+/// <summary>Guards the lint pass: what blocks generation, what only warns, and what it repairs.</summary>
+public sealed class SpecLintTests
+{
+    [Fact]
+    public void Analyze_RejectsADocumentWithoutAVersion()
+    {
+        var report = SpecLint.Analyze(Parse("""{ "info": { "title": "X", "version": "1" } }"""));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("missing 'openapi' version"));
+    }
+
+    [Fact]
+    public void Analyze_RejectsSwagger2()
+    {
+        var report = SpecLint.Analyze(Parse("""{ "swagger": "2.0", "info": { "title": "X", "version": "1" } }"""));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("Swagger 2.0"));
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("3.0.x or 3.1.x"));
+    }
+
+    [Fact]
+    public void Analyze_RejectsAnUnknownMajorVersion()
+    {
+        var report = SpecLint.Analyze(Parse("""{ "openapi": "4.0.0" }"""));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("unsupported OpenAPI version '4.0.0'"));
+    }
+
+    [Fact]
+    public void Analyze_ReportsADanglingRefOnce()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": {
+                      "first": { "$ref": "#/components/schemas/Missing" },
+                      "second": { "$ref": "#/components/schemas/Missing" }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        var error = Assert.Single(report.Findings, finding => finding.Severity == LintSeverity.Error);
+        Assert.Contains("#/components/schemas/Missing", error.Message);
+    }
+
+    [Fact]
+    public void Analyze_AcceptsARefThatResolves()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": { "type": "object", "properties": { "b": { "$ref": "#/components/schemas/B" } } },
+                  "B": { "type": "object", "properties": {} }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutAnExternalRef()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": { "A": { "type": "object", "properties": { "b": { "$ref": "other.json#/B" } } } }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("external $ref 'other.json#/B'"));
+    }
+
+    [Fact]
+    public void Analyze_RejectsTwoSchemasThatMapToOneCSharpType()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Foo.Bar": { "type": "object", "properties": {} },
+                  "Foo-Bar": { "type": "object", "properties": {} }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("'FooBar'"));
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutConstructsThatBecomeJsonElement()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": {
+                      "one": { "oneOf": [{ "type": "string" }] },
+                      "union": { "type": ["string", "integer"] }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.EndsWith("oneOf maps to JsonElement", StringComparison.Ordinal));
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("type union [string, integer]"));
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutIgnoredParameters()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [{ "name": "If-None-Match", "in": "header", "schema": { "type": "string" } }],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("header parameter 'If-None-Match' is ignored"));
+    }
+
+    [Fact]
+    public void Analyze_WarnsWithoutAServerUrl()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """{ "openapi": "3.0.3", "info": { "title": "X", "version": "1" }, "paths": {}, "components": { "schemas": {} } }"""));
+
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("no absolute servers[0].url"));
+    }
+
+    [Fact]
+    public void Analyze_RepairsNullableInA31Document()
+    {
+        var document = Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": { "isbn": { "type": "string", "nullable": true } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var report = SpecLint.Analyze(document, fix: true);
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Equal(1, report.FixedCount);
+        var isbn = document["components"]!["schemas"]!["A"]!["properties"]!["isbn"]!.AsObject();
+        Assert.False(isbn.ContainsKey("nullable"));
+        Assert.Equal("""["string","null"]""", isbn["type"]!.ToJsonString());
+        Assert.Empty(SpecLint.Analyze(document, fix: true).Findings);
+    }
+
+    [Fact]
+    public void Analyze_LeavesNullableAloneInA30Document()
+    {
+        var document = Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": { "type": "object", "properties": { "isbn": { "type": "string", "nullable": true } } }
+                }
+              }
+            }
+            """);
+
+        var report = SpecLint.Analyze(document, fix: true);
+
+        Assert.Equal(0, report.FixedCount);
+        Assert.True(document["components"]!["schemas"]!["A"]!["properties"]!["isbn"]!.AsObject().ContainsKey("nullable"));
+    }
+
+    [Fact]
+    public void Analyze_IsQuietForACompleteDocument()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [{ "name": "page", "in": "query", "schema": { "type": "integer" } }],
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/schemas/Document" } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "title": { "type": ["string", "null"] } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();
+}
