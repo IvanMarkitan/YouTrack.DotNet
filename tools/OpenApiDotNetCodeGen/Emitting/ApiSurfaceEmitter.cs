@@ -36,6 +36,6 @@ internal sealed class ApiSurfaceEmitter
         writer.Line($"public partial interface {_settings.ApiInterfaceName}");
         writer.Line("{");
         writer.Line("}");
-        writer.Write(Path.Combine(_directory, "Shared", "ApiSurface.g.cs"));
+        writer.Write(Path.Combine(_directory, "Shared", _settings.FileName("ApiSurface")));
     }
 }

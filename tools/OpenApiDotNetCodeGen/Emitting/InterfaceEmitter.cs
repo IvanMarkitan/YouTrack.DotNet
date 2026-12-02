@@ -62,7 +62,7 @@ internal sealed class InterfaceEmitter
         }
 
         writer.Close();
-        writer.Write(Path.Combine(_directory, group, $"{group}Api.g.cs"));
+        writer.Write(Path.Combine(_directory, group, _settings.FileName($"{group}Api")));
     }
 
     private static void WriteOperation(CodeWriter writer, OperationPlan plan)

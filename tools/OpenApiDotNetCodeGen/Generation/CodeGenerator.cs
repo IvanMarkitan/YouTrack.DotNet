@@ -44,7 +44,20 @@ public static class CodeGenerator
             }
         }
 
-        var settings = CodeGenSettings.From(options);
+        CodeGenSettings settings;
+        try
+        {
+            settings = CodeGenSettings.From(options);
+        }
+        catch (ArgumentException exception)
+        {
+            return new GenerationResult
+            {
+                Status = GenerationStatus.Failed,
+                Error = exception.Message,
+            };
+        }
+
         var contractsDirectory = options.ContractsDirectory
             ?? Path.Combine(options.SdkDirectory, "..", settings.ContractsNamespace);
         var modelsDirectory = Path.Combine(contractsDirectory, "Models");

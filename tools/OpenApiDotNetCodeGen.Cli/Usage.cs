@@ -18,6 +18,7 @@ internal static class Usage
           --discriminator <name>         emitted attribute (default: YouTrackDiscriminator)
           --service <name>               product name in generated docs (default: YouTrack)
           --base-url <url>               fallback server when the document has none
+          --file-suffix <suffix>         generated file marker (default: .g.cs; "" for .cs)
 
         validate reports whether the document conforms to the official schema and writes nothing.
 

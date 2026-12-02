@@ -66,6 +66,63 @@ public sealed class OptionsGenerationTests
         }
     }
 
+    [Fact]
+    public void Generate_WritesPlainFileNamesWhenTheSuffixIsEmpty()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                FileSuffix = string.Empty,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Empty(Directory.GetFiles(root, "*.g.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(sdk, "*Client.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(sdk, "*Endpoints.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(sdk, "*Api.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(sdk, "ApiSurface.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(contracts, "Document.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(contracts, "Doc.cs", SearchOption.AllDirectories));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_RejectsAFileSuffixThatIsNotACSharpFile()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                FileSuffix = ".generated",
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("file suffix", result.Error, StringComparison.OrdinalIgnoreCase);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private const string Spec =
         """
         {

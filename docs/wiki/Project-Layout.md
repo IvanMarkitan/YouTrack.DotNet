@@ -104,9 +104,10 @@ counts instead of captured output.
 
 The defaults reproduce the YouTrack.DotNet SDK. `GenerationOptions` overrides `Namespace`,
 `ContractsNamespace`, `ClientClassName`, `ApiInterfaceName`, `DiscriminatorAttributeName`,
-`ServiceName`, `FallbackBaseUrl`, `FallbackModelDomain` and `ModelDomainSelector`; the CLI exposes
-all but the last two as `--namespace`, `--contracts-namespace`, `--client`, `--interface`,
-`--discriminator`, `--service` and `--base-url`.
+`ServiceName`, `FallbackBaseUrl`, `FallbackModelDomain`, `FileSuffix` and `ModelDomainSelector`; the
+CLI exposes all but the last two as `--namespace`, `--contracts-namespace`, `--client`, `--interface`,
+`--discriminator`, `--service`, `--base-url` and `--file-suffix`. `FileSuffix` defaults to `.g.cs`;
+an empty value writes plain `.cs` names.
 
 Output is deterministic: the same spec produces byte-identical files, so `git diff` after a
 regeneration is empty unless the spec or the generator changed.

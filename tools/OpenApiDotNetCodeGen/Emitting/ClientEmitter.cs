@@ -78,7 +78,7 @@ internal sealed class ClientEmitter
         }
 
         writer.Close();
-        writer.Write(Path.Combine(_directory, group, $"{group}Client.g.cs"));
+        writer.Write(Path.Combine(_directory, group, _settings.FileName($"{group}Client")));
     }
 
     private static void WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)

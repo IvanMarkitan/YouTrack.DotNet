@@ -32,6 +32,8 @@ internal sealed class GenerateArguments
 
     public string FallbackBaseUrl { get; private set; } = "https://youtrack.example.com/api/";
 
+    public string FileSuffix { get; private set; } = GenerationOptions.DefaultFileSuffix;
+
     public string? Error { get; private set; }
 
     public string ResolvedContractsNamespace => ContractsNamespace ?? Namespace + ".Contracts";
@@ -105,6 +107,14 @@ internal sealed class GenerateArguments
 
                     FallbackBaseUrl = baseUrl;
                     break;
+                case "--file-suffix":
+                    if (!Take(args, ref index, out var suffix))
+                    {
+                        return Fail("--file-suffix needs a value; use \"\" for plain .cs names.");
+                    }
+
+                    FileSuffix = suffix;
+                    break;
                 default:
                     if (args[index].StartsWith("--", StringComparison.Ordinal))
                     {
@@ -124,6 +134,16 @@ internal sealed class GenerateArguments
         SpecPath = positional[0];
         SdkDirectory = positional[1];
         ContractsDirectory = positional.Count == 3 ? positional[2] : null;
+
+        if (FileSuffix.Length > 0 &&
+            (!FileSuffix.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ||
+             FileSuffix.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+             FileSuffix.Contains('/') ||
+             FileSuffix.Contains('\\')))
+        {
+            return Fail("--file-suffix must be empty or end with '.cs' and contain no path characters.");
+        }
+
         return ParseOutcome.Valid;
     }
 
@@ -143,6 +163,7 @@ internal sealed class GenerateArguments
             DiscriminatorAttributeName = DiscriminatorAttributeName,
             ServiceName = ServiceName,
             FallbackBaseUrl = FallbackBaseUrl,
+            FileSuffix = FileSuffix,
         };
 
     private ParseOutcome Fail(string message)

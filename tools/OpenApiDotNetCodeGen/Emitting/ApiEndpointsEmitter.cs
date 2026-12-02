@@ -68,6 +68,6 @@ internal sealed class ApiEndpointsEmitter
 
         writer.Close();
         writer.Close();
-        writer.Write(Path.Combine(_directory, group, $"{group}Endpoints.g.cs"));
+        writer.Write(Path.Combine(_directory, group, _settings.FileName($"{group}Endpoints")));
     }
 }

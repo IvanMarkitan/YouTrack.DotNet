@@ -89,7 +89,7 @@ internal sealed class ModelEmitter
                 $"no model domain for {schema.Name}; writing it to {_settings.FallbackModelDomain}.");
         }
 
-        writer.Write(Path.Combine(_directory, domain, $"{name}.g.cs"));
+        writer.Write(Path.Combine(_directory, domain, _settings.FileName(name)));
     }
 
     private void WriteProperties(CodeWriter writer, SchemaInfo schema, string className, bool polymorphic)

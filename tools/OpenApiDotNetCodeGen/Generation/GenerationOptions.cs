@@ -3,6 +3,9 @@ namespace OpenApiDotNetCodeGen;
 /// <summary>Everything a generation run needs; the library reads and writes only these paths.</summary>
 public sealed record GenerationOptions
 {
+    /// <summary>The marker the generated files carry by default: <c>IssuesClient.g.cs</c>.</summary>
+    public const string DefaultFileSuffix = ".g.cs";
+
     public required string SpecPath { get; init; }
 
     public required string SdkDirectory { get; init; }
@@ -36,4 +39,10 @@ public sealed record GenerationOptions
 
     /// <summary>Maps a schema name to its model folder; defaults to the YouTrack domain rules.</summary>
     public Func<string, string>? ModelDomainSelector { get; init; }
+
+    /// <summary>
+    /// Appended to every generated file stem. The default marks the files as generated; an empty
+    /// value writes plain <c>.cs</c> names.
+    /// </summary>
+    public string FileSuffix { get; init; } = DefaultFileSuffix;
 }

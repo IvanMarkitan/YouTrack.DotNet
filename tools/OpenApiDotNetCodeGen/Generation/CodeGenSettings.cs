@@ -13,7 +13,8 @@ internal sealed record CodeGenSettings(
     string ServiceName,
     string FallbackBaseUrl,
     string FallbackModelDomain,
-    Func<string, string> ModelDomain)
+    Func<string, string> ModelDomain,
+    string FileSuffix)
 {
     internal const string ToolName = "OpenApiDotNetCodeGen";
 
@@ -29,7 +30,8 @@ internal sealed record CodeGenSettings(
         "YouTrack",
         Spec.FallbackBaseUrl,
         ModelDomains.Fallback,
-        ModelDomains.Resolve);
+        ModelDomains.Resolve,
+        GenerationOptions.DefaultFileSuffix);
 
     internal static CodeGenSettings From(GenerationOptions options) => new(
         options.Namespace,
@@ -40,8 +42,39 @@ internal sealed record CodeGenSettings(
         options.ServiceName,
         options.FallbackBaseUrl,
         options.FallbackModelDomain,
-        options.ModelDomainSelector ?? ModelDomains.Resolve);
+        options.ModelDomainSelector ?? ModelDomains.Resolve,
+        NormalizeFileSuffix(options.FileSuffix));
 
     /// <summary>A model reference qualified so a BCL type with the same name cannot shadow it.</summary>
     internal string Contract(string name) => "global::" + ContractsNamespace + "." + name;
+
+    /// <summary>The emitted name for a file whose stem has no extension.</summary>
+    internal string FileName(string stem) =>
+        FileSuffix.Length == 0 ? stem + ".cs" : stem + FileSuffix;
+
+    /// <summary>An empty suffix emits plain <c>.cs</c> files; anything else must end with <c>.cs</c>.</summary>
+    internal static string NormalizeFileSuffix(string? suffix)
+    {
+        var value = (suffix ?? string.Empty).Trim();
+        if (value.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        if (!value.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                $"the file suffix must be empty or end with '.cs': '{value}'.", nameof(suffix));
+        }
+
+        if (value.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            value.Contains('/') ||
+            value.Contains('\\'))
+        {
+            throw new ArgumentException(
+                $"the file suffix cannot contain path characters: '{value}'.", nameof(suffix));
+        }
+
+        return value;
+    }
 }
