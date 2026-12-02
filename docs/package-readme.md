@@ -9,7 +9,7 @@ used for the optional dependency-injection registration.
 ## Install
 
 ```cmd
-dotnet add package YouTrack.DotNet --version 0.1.5
+dotnet add package YouTrack.DotNet --version 0.1.6
 ```
 
 The `YouTrack.DotNet.Contracts` package comes with it, so the generated model types are available

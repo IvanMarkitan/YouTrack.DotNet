@@ -11,7 +11,7 @@
 
   <PropertyGroup>
     <PackageId>YouTrack.DotNet.Contracts</PackageId>
-    <Version>0.1.5</Version>
+    <Version>0.1.6</Version>
     <Authors>IvanMarkitan</Authors>
     <Description>Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document.</Description>
     <PackageTags>youtrack;jetbrains;contracts;models</PackageTags>
