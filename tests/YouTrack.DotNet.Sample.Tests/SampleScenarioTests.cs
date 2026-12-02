@@ -101,4 +101,14 @@ public sealed class SampleScenarioTests
         var scenario = Assert.Single(selected);
         Assert.Equal("issues.search", scenario.Name);
     }
+
+    [Fact]
+    public void Catalog_IsPrintedOnlyWhenThereIsNothingToRun()
+    {
+        Assert.True(SampleOptions.Parse([]).WantsCatalog);
+        Assert.True(SampleOptions.Parse(["--list", "--all"]).WantsCatalog);
+        Assert.False(SampleOptions.Parse(["--all"]).WantsCatalog);
+        Assert.False(SampleOptions.Parse(["--read-only"]).WantsCatalog);
+        Assert.False(SampleOptions.Parse(["--group", "Users"]).WantsCatalog);
+    }
 }

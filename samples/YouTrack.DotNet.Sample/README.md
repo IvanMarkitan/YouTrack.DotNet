@@ -20,8 +20,9 @@ dotnet run --project samples/YouTrack.DotNet.Sample -- --all
 write, and `--read-only` skips every scenario that mutates data. Scenarios that write
 create a probe issue or tag, use it, and delete it in a `finally` block.
 
-The app builds a `ServiceCollection`, calls `AddYouTrackApi(baseAddress, token)` and
-resolves `IYouTrackApi`, so every scenario sees only the interface:
+The app builds a `ServiceCollection` in `SampleClient.Connect`, calls
+`AddYouTrackApi(baseAddress, token)` and resolves `IYouTrackApi`, so every scenario sees only
+the interface:
 
 ```csharp
 var services = new ServiceCollection();

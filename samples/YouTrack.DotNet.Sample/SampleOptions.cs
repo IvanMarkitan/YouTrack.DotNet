@@ -1,4 +1,19 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace YouTrack.DotNet.Sample.Scenarios;
+
+/// <summary>What the command line asks for, once parsed.</summary>
+public enum SampleMode
+{
+    /// <summary>Run the selected scenarios.</summary>
+    Run,
+
+    /// <summary>Print the usage text and the examples.</summary>
+    Help,
+
+    /// <summary>Print the scenario table and the examples.</summary>
+    Catalog,
+}
 
 /// <summary>The command line accepted by the sample.</summary>
 public sealed class SampleOptions
@@ -16,6 +31,34 @@ public sealed class SampleOptions
     public string? Scenario { get; private init; }
 
     public bool HasSelection => All || Group is not null || Scenario is not null;
+
+    /// <summary>Whether there is nothing to run: <c>--list</c>, or no selection and no read-only sweep.</summary>
+    public bool WantsCatalog => ListOnly || (!HasSelection && !ReadOnly);
+
+    /// <summary>The single decision the entry point switches on.</summary>
+    public SampleMode Mode => ShowHelp ? SampleMode.Help : WantsCatalog ? SampleMode.Catalog : SampleMode.Run;
+
+    /// <summary>
+    /// Parses the command line without throwing, so the caller has one place to print the problem.
+    /// </summary>
+    public static bool TryParse(
+        IReadOnlyList<string> arguments,
+        [NotNullWhen(true)] out SampleOptions? options,
+        [NotNullWhen(false)] out string? problem)
+    {
+        try
+        {
+            options = Parse(arguments);
+            problem = null;
+            return true;
+        }
+        catch (ArgumentException exception)
+        {
+            options = null;
+            problem = exception.Message;
+            return false;
+        }
+    }
 
     public static SampleOptions Parse(IReadOnlyList<string> arguments)
     {
@@ -88,9 +131,9 @@ public sealed class SampleOptions
         return selected.ToList();
     }
 
-    public static void PrintUsage()
+    public static void PrintUsage(TextWriter output)
     {
-        Console.WriteLine("""
+        output.WriteLine("""
             Usage: dotnet run --project samples/YouTrack.DotNet.Sample -- [options]
 
               --list                 List every scenario (default when no selection is given)
@@ -106,6 +149,18 @@ public sealed class SampleOptions
               YOUTRACK_PROJECT       Short name of the scratch project (default: DEMO)
               YOUTRACK_COMMAND       Command text used by issues.command (default: State Fixed)
             """);
+
+        output.WriteLine();
+        PrintExamples(output);
+    }
+
+    /// <summary>The example invocations shared by the usage text and the catalog listing.</summary>
+    public static void PrintExamples(TextWriter output)
+    {
+        output.WriteLine("  dotnet run --project samples/YouTrack.DotNet.Sample -- --all");
+        output.WriteLine("  dotnet run --project samples/YouTrack.DotNet.Sample -- --group Issues");
+        output.WriteLine("  dotnet run --project samples/YouTrack.DotNet.Sample -- --scenario issues.search");
+        output.WriteLine("  dotnet run --project samples/YouTrack.DotNet.Sample -- --read-only");
     }
 
     private static string Next(IReadOnlyList<string> arguments, ref int index, string option)

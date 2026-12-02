@@ -181,11 +181,22 @@ The theory enumerates `ScenarioCatalog.All` and reads each scenario's canned res
 test asserts the fixture tree and the catalog contain the same names, so a rename cannot leave a
 stale or missing fixture behind. The runtime variables above are not needed for that run.
 
+Three smaller suites cover what the theory does not reach: `SampleSettingsTests` pins the rule that
+turns a server root into the API root, `ScenarioRunnerTests` pins the success, failure and
+cancellation accounting behind the `n of m` line, and `SampleApplicationTests` pins the help,
+catalog and usage exits without touching a console.
+
 ## Where the code lives
 
 | Path | Contents |
 | --- | --- |
-| `samples/YouTrack.DotNet.Sample/Program.cs` | Argument parsing, dependency injection, the scenario runner |
+| `samples/YouTrack.DotNet.Sample/Program.cs` | Hands the arguments and the console to `SampleApplication` |
+| `samples/YouTrack.DotNet.Sample/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
+| `samples/YouTrack.DotNet.Sample/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
+| `samples/YouTrack.DotNet.Sample/SampleOptions.cs` | The option parser, the mode it resolves to, the selection filter and the usage text |
+| `samples/YouTrack.DotNet.Sample/SampleSettings.cs` | The environment variables and the server-root/API-root rule |
+| `samples/YouTrack.DotNet.Sample/ScenarioListing.cs` | The `--list` table |
+| `samples/YouTrack.DotNet.Sample/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |
 | `samples/YouTrack.DotNet.Sample/SampleContext.cs` | Scratch project and probe helpers |
 | `samples/YouTrack.DotNet.Sample/Scenarios/` | One folder per resource group, one file per scenario, 61 in all |
 | `samples/YouTrack.DotNet.Sample/ScenarioCatalog.cs` | Concatenates the folders in display order |
