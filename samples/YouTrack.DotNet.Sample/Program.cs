@@ -29,8 +29,10 @@ public static class Program
 
         // No arguments: run this selection, the convenient way to start a scenario from the IDE.
         // SampleOptions.ForGroup("Issues") and SampleOptions.Every() select more; each factory
-        // takes readOnly: true. Any argument hands the decision back to the command line.
+        // takes readOnly: true. WithProject names the scratch project as --project would; without
+        // it YOUTRACK_PROJECT decides, then DEMO. Any argument hands the decision back to the
+        // command line.
         return new SampleApplication(Console.Out, Console.Error)
-            .RunAsync(SampleOptions.For("issues.search"));
+            .RunAsync(SampleOptions.ForGroup("Issues").WithProject("DEMO"));
     }
 }

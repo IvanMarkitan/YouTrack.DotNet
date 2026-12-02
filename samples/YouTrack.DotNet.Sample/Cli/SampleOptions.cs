@@ -46,6 +46,19 @@ public sealed class SampleOptions
     public static SampleOptions For(string scenario, bool readOnly = false) =>
         new() { Scenario = scenario, ReadOnly = readOnly };
 
+    /// <summary>Names the scratch project of a selection written in code, as <c>--project</c> would.</summary>
+    public SampleOptions WithProject(string project) =>
+        new()
+        {
+            ListOnly = ListOnly,
+            ShowHelp = ShowHelp,
+            ReadOnly = ReadOnly,
+            All = All,
+            Group = Group,
+            Scenario = Scenario,
+            Project = project,
+        };
+
     /// <summary>Selects every scenario of one resource group, for example <c>Issues</c>.</summary>
     public static SampleOptions ForGroup(string group, bool readOnly = false) =>
         new() { Group = group, ReadOnly = readOnly };

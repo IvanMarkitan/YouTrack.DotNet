@@ -133,4 +133,20 @@ public sealed class SampleScenarioTests
         Assert.Equal(52, readOnly.Count);
         Assert.All(readOnly, scenario => Assert.False(scenario.IsMutating));
     }
+
+    [Fact]
+    public void ProjectCanBeWrittenInCode()
+    {
+        var named = SampleOptions.For("issues.search", readOnly: true).WithProject("SCRATCH");
+
+        Assert.Equal("SCRATCH", named.Project);
+        Assert.True(named.ReadOnly);
+        Assert.Equal("issues.search", Assert.Single(named.Select(ScenarioCatalog.All)).Name);
+        Assert.Null(SampleOptions.Every().Project);
+
+        var parsed = SampleOptions.Parse(["--project", "OTHER", "--read-only"]);
+        Assert.Equal("OTHER", parsed.Project);
+        Assert.Equal("SCRATCH", parsed.WithProject("SCRATCH").Project);
+        Assert.Equal("OTHER", parsed.Project);
+    }
 }
