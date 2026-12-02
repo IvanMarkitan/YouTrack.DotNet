@@ -5,7 +5,7 @@
 with pages that mirror the generated code: one ``API-<Group>.md`` per resource
 group, an ``API-Reference.md`` index, a ``Models.md`` table, and the API links
 in ``_Sidebar.md``. This script rebuilds only the mirror, so the reference
-cannot drift from ``Models/`` and ``Generated/`` after a spec bump.
+cannot drift from ``Models/`` and ``Features/`` after a spec bump.
 
     python tools/generate_wiki.py                  # rewrite the reference pages
     python tools/generate_wiki.py --check          # verify only, exit 1 on drift
@@ -98,6 +98,7 @@ class Operation:
 @dataclass(frozen=True)
 class Model:
     name: str
+    domain: str
     base: str
     derived: int
 
@@ -193,7 +194,7 @@ def read_models(directory: Path) -> list[Model]:
                 base = declaration.group("base") or ""
             if DISCRIMINATOR_RE.match(line):
                 derived = line.count("typeof(")
-        models.append(Model(name=name, base=base, derived=derived))
+        models.append(Model(name=name, domain=path.parent.name, base=base, derived=derived))
     return models
 
 
@@ -264,7 +265,9 @@ def build_index(groups: dict[str, list[Operation]]) -> str:
         "",
         "`YouTrackClient` implements `IYouTrackApi` and exposes "
         f"**{total} operations across {len(groups)} resource groups**, one "
-        "partial class file per group under `src/YouTrack.DotNet/Generated/`. Each method is named "
+        "vertical slice per group under `src/YouTrack.DotNet/Features/<Group>/`. Each slice holds "
+        "the group's `YouTrackClient` partial, its route constants and its `IYouTrackApi` members. "
+        "Each method is named "
         "after its HTTP verb plus the path segments; a path parameter `{id}` becomes `ById`. "
         "The matching route template lives on `ApiEndpoints.<Group>`.",
         "",
@@ -292,8 +295,8 @@ def build_models_page(models: list[Model]) -> str:
         "",
         f"All **{len(models)}** schemas of the OpenAPI document are emitted as `public partial class` "
         "declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type "
-        "(`src/YouTrack.DotNet.Contracts/Models/<Name>.g.cs`). Properties are `get; set;` and carry "
-        "`[JsonPropertyName]`, "
+        "(`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.g.cs`), grouped into domain folders. "
+        "Properties are `get; set;` and carry `[JsonPropertyName]`, "
         "so wire names such as `idReadable` or `$type` do not depend on a naming policy.",
         "",
         "Three spec features shape the output:",
@@ -310,13 +313,13 @@ def build_models_page(models: list[Model]) -> str:
         "`ActivityItem.added`. `List<T>?` appears for arrays. A required reference property is "
         "non-nullable and initialized with `default!`; everything else is nullable.",
         "",
-        "| Model | Base class | Discriminator |",
-        "| --- | --- | --- |",
+        "| Model | Domain | Base class | Discriminator |",
+        "| --- | --- | --- | --- |",
     ]
     for model in models:
         base_cell = f"`{model.base}`" if model.base else "—"
         discriminator = f"`$type` ({model.derived} subtypes)" if model.derived else "—"
-        lines.append(f"| `{model.name}` | {base_cell} | {discriminator} |")
+        lines.append(f"| `{model.name}` | `{model.domain}` | {base_cell} | {discriminator} |")
     lines += [
         "",
         "Polymorphic roots are dispatched at read time and written back with their "
@@ -335,18 +338,18 @@ def build_sidebar(groups: dict[str, list[Operation]]) -> str:
 
 
 def build_pages(client: Path, contracts: Path) -> tuple[dict[str, str], dict[str, list[Operation]]]:
-    generated = client / "Generated"
+    features = client / "Features"
     models_directory = contracts / "Models"
-    for directory in (generated, models_directory):
+    for directory in (features, models_directory):
         if not directory.is_dir():
             raise SystemExit(f"error: not a directory: {directory}")
 
     groups: dict[str, list[Operation]] = {}
-    for path in source_files(generated, "YouTrackClient.*.g.cs"):
-        group = path.name[len("YouTrackClient.") : -len(".g.cs")]
+    for path in source_files(features, "*Client.g.cs"):
+        group = path.name[: -len("Client.g.cs")]
         groups[group] = read_operations(path)
     if not groups:
-        raise SystemExit(f"error: no YouTrackClient.*.g.cs files under {generated}")
+        raise SystemExit(f"error: no *Client.g.cs files under {features}")
 
     models = read_models(models_directory)
     if not models:

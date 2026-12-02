@@ -15,8 +15,9 @@ var contractsDirectory = Path.GetFullPath(
 var spec = SpecLoader.Load(specPath);
 
 var modelsDirectory = Path.Combine(contractsDirectory, "Models");
-var generatedDirectory = Path.Combine(sdkDirectory, "Generated");
-foreach (var directory in new[] { modelsDirectory, generatedDirectory })
+var featuresDirectory = Path.Combine(sdkDirectory, "Features");
+var legacyGeneratedDirectory = Path.Combine(sdkDirectory, "Generated");
+foreach (var directory in new[] { modelsDirectory, featuresDirectory, legacyGeneratedDirectory })
 {
     if (Directory.Exists(directory))
     {
@@ -27,14 +28,16 @@ foreach (var directory in new[] { modelsDirectory, generatedDirectory })
 var names = MethodNamer.Assign(spec.Operations);
 
 new ModelEmitter(spec, modelsDirectory).Emit();
-new ApiEndpointsEmitter(spec, generatedDirectory).Emit();
-new ClientEmitter(spec, generatedDirectory, names).Emit();
-new InterfaceEmitter(spec, generatedDirectory, names).Emit();
+new ApiSurfaceEmitter(featuresDirectory).Emit();
+new ApiEndpointsEmitter(spec, featuresDirectory).Emit();
+new ClientEmitter(spec, featuresDirectory, names).Emit();
+new InterfaceEmitter(spec, featuresDirectory, names).Emit();
 
 Console.WriteLine($"spec:       {specPath}");
 Console.WriteLine($"base url:   {spec.DefaultBaseUrl}");
 Console.WriteLine($"sdk:        {sdkDirectory}");
 Console.WriteLine($"contracts:  {contractsDirectory}");
+Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {spec.Schemas.Count}");
 Console.WriteLine($"operations: {spec.Operations.Count}");
 return 0;

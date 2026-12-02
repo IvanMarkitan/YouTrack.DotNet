@@ -73,7 +73,14 @@ internal sealed class ModelEmitter
         writer.Open(baseName is null ? $"public partial class {name}" : $"public partial class {name} : {baseName}");
         WriteProperties(writer, schema, name, polymorphic);
         writer.Close();
-        writer.Write(Path.Combine(_directory, $"{name}.g.cs"));
+        var domain = ModelDomains.Resolve(name);
+        if (domain == ModelDomains.Fallback)
+        {
+            Console.Error.WriteLine(
+                $"warning: no model domain for {schema.Name}; writing it to {ModelDomains.Fallback}.");
+        }
+
+        writer.Write(Path.Combine(_directory, domain, $"{name}.g.cs"));
     }
 
     private void WriteProperties(CodeWriter writer, SchemaInfo schema, string className, bool polymorphic)

@@ -1,6 +1,6 @@
 # Models
 
-All **232** schemas of the OpenAPI document are emitted as `public partial class` declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type (`src/YouTrack.DotNet.Contracts/Models/<Name>.g.cs`). Properties are `get; set;` and carry `[JsonPropertyName]`, so wire names such as `idReadable` or `$type` do not depend on a naming policy.
+All **232** schemas of the OpenAPI document are emitted as `public partial class` declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type (`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.g.cs`), grouped into domain folders. Properties are `get; set;` and carry `[JsonPropertyName]`, so wire names such as `idReadable` or `$type` do not depend on a naming policy.
 
 Three spec features shape the output:
 
@@ -10,239 +10,239 @@ Three spec features shape the output:
 
 `JsonElement?` appears where the spec leaves a property untyped, for example `ActivityItem.added`. `List<T>?` appears for arrays. A required reference property is non-nullable and initialized with `default!`; everything else is nullable.
 
-| Model | Base class | Discriminator |
-| --- | --- | --- |
-| `AccessScope` | — | `$type` (3 subtypes) |
-| `ActivityCategory` | — | — |
-| `ActivityCursorPage` | — | — |
-| `ActivityItem` | — | `$type` (27 subtypes) |
-| `Agile` | — | — |
-| `AgileColumn` | — | — |
-| `AgileColumnFieldValue` | `DatabaseAttributeValue` | — |
-| `AgileSharingSettings` | — | — |
-| `AgileStatus` | — | — |
-| `AllUsersGroup` | `UserGroup` | — |
-| `AppearanceSettings` | — | — |
-| `Article` | `BaseArticle` | — |
-| `ArticleAttachment` | — | — |
-| `ArticleComment` | — | — |
-| `AssignedRole` | — | — |
-| `AttachmentActivityItem` | `CreatedDeletedActivityItem` | — |
-| `AttributeBasedSwimlaneSettings` | `SwimlaneSettings` | — |
-| `BackupError` | — | — |
-| `BackupFile` | — | — |
-| `BackupStatus` | — | — |
-| `BaseArticle` | — | `$type` (1 subtypes) |
-| `BaseBundle` | `Bundle` | `$type` (5 subtypes) |
-| `BaseWorkItem` | — | `$type` (1 subtypes) |
-| `BitBucketChangesProcessor` | `VcsHostingChangesProcessor` | — |
-| `BitBucketServer` | `VcsHostingServer` | — |
-| `BitbucketStandaloneChangesProcessor` | `VcsHostingChangesProcessor` | — |
-| `BitbucketStandaloneServer` | `VcsHostingServer` | — |
-| `BuildBundle` | `BaseBundle` | — |
-| `BuildBundleCustomFieldDefaults` | `BundleCustomFieldDefaults` | — |
-| `BuildBundleElement` | `BundleElement` | — |
-| `BuildProjectCustomField` | `BundleProjectCustomField` | — |
-| `Bundle` | — | `$type` (7 subtypes) |
-| `BundleCustomFieldDefaults` | `CustomFieldDefaults` | `$type` (5 subtypes) |
-| `BundleElement` | — | `$type` (6 subtypes) |
-| `BundleProjectCustomField` | `ProjectCustomField` | `$type` (6 subtypes) |
-| `ChangesProcessor` | — | `$type` (10 subtypes) |
-| `ColorCoding` | — | `$type` (2 subtypes) |
-| `ColumnSettings` | — | — |
-| `CommandLimitedVisibility` | `CommandVisibility` | — |
-| `CommandList` | — | — |
-| `CommandUnlimitedVisibility` | `CommandVisibility` | — |
-| `CommandVisibility` | — | `$type` (2 subtypes) |
-| `CommentActivityItem` | `CreatedDeletedActivityItem` | — |
-| `CommentAttachmentsActivityItem` | `MultiValueActivityItem` | — |
-| `CreatedDeletedActivityItem` | `ActivityItem` | `$type` (6 subtypes) |
-| `CustomField` | — | — |
-| `CustomFieldActivityItem` | `ActivityItem` | `$type` (1 subtypes) |
-| `CustomFieldCondition` | — | `$type` (1 subtypes) |
-| `CustomFieldDefaults` | — | `$type` (7 subtypes) |
-| `CustomFilterField` | `FilterField` | — |
-| `DatabaseAttributeValue` | — | `$type` (2 subtypes) |
-| `DatabaseBackupSettings` | — | — |
-| `DatabaseMultiValueIssueCustomField` | `IssueCustomField` | `$type` (6 subtypes) |
-| `DatabaseSingleValueIssueCustomField` | `IssueCustomField` | `$type` (8 subtypes) |
-| `DateFormatDescriptor` | — | — |
-| `DateIssueCustomField` | `SimpleIssueCustomField` | — |
-| `DuplicateVote` | — | — |
-| `DurationValue` | — | — |
-| `EmailSettings` | — | — |
-| `EnumBundle` | `BaseBundle` | — |
-| `EnumBundleCustomFieldDefaults` | `BundleCustomFieldDefaults` | — |
-| `EnumBundleElement` | `LocalizableBundleElement` | — |
-| `EnumProjectCustomField` | `BundleProjectCustomField` | — |
-| `Event` | — | — |
-| `ExternalArticle` | — | — |
-| `ExternalIssue` | — | — |
-| `FieldBasedColorCoding` | `ColorCoding` | — |
-| `FieldBasedCondition` | `CustomFieldCondition` | — |
-| `FieldStyle` | — | — |
-| `FieldType` | — | — |
-| `FilterField` | — | `$type` (2 subtypes) |
-| `GeneralUserProfile` | — | — |
-| `GitHubChangesProcessor` | `VcsHostingChangesProcessor` | — |
-| `GitHubServer` | `VcsHostingServer` | — |
-| `GitLabChangesProcessor` | `VcsHostingChangesProcessor` | — |
-| `GitLabServer` | `VcsHostingServer` | — |
-| `GiteaChangesProcessor` | `VcsHostingChangesProcessor` | — |
-| `GiteaServer` | `VcsHostingServer` | — |
-| `GlobalScope` | `AccessScope` | — |
-| `GlobalSettings` | — | — |
-| `GlobalTimeTrackingSettings` | — | — |
-| `GogsChangesProcessor` | `VcsHostingChangesProcessor` | — |
-| `GogsServer` | `VcsHostingServer` | — |
-| `GroupProjectCustomField` | `ProjectCustomField` | — |
-| `Issue` | — | — |
-| `IssueAttachment` | — | — |
-| `IssueBasedSwimlaneSettings` | `SwimlaneSettings` | — |
-| `IssueComment` | — | — |
-| `IssueCountResponse` | — | — |
-| `IssueCreatedActivityItem` | `CreatedDeletedActivityItem` | — |
-| `IssueCustomField` | — | `$type` (20 subtypes) |
-| `IssueFolder` | — | `$type` (6 subtypes) |
-| `IssueKey` | — | — |
-| `IssueLink` | — | — |
-| `IssueLinkType` | — | — |
-| `IssueResolvedActivityItem` | `SimpleValueActivityItem` | — |
-| `IssueTag` | `Tag` | — |
-| `IssueTimeTracker` | — | — |
-| `IssueVoters` | — | — |
-| `IssueWatcher` | — | — |
-| `IssueWatchers` | — | — |
-| `IssueWorkItem` | `BaseWorkItem` | — |
-| `JenkinsChangesProcessor` | `ChangesProcessor` | — |
-| `JenkinsServer` | `VcsServer` | — |
-| `License` | — | — |
-| `LimitedVisibility` | `Visibility` | — |
-| `LinksActivityItem` | `MultiValueActivityItem` | — |
-| `LocaleDescriptor` | — | — |
-| `LocaleSettings` | — | — |
-| `LocalizableBundleElement` | `BundleElement` | `$type` (2 subtypes) |
-| `Logo` | — | — |
-| `Me` | `User` | — |
-| `MultiBuildIssueCustomField` | `DatabaseMultiValueIssueCustomField` | — |
-| `MultiEnumIssueCustomField` | `DatabaseMultiValueIssueCustomField` | — |
-| `MultiGroupIssueCustomField` | `DatabaseMultiValueIssueCustomField` | — |
-| `MultiOwnedIssueCustomField` | `DatabaseMultiValueIssueCustomField` | — |
-| `MultiUserIssueCustomField` | `DatabaseMultiValueIssueCustomField` | — |
-| `MultiValueActivityItem` | `ActivityItem` | `$type` (9 subtypes) |
-| `MultiVersionIssueCustomField` | `DatabaseMultiValueIssueCustomField` | — |
-| `NestedGroup` | `UserGroup` | — |
-| `NotificationSettings` | — | — |
-| `NotificationsUserProfile` | — | — |
-| `OnlineUsers` | — | — |
-| `Organization` | — | — |
-| `OrganizationScope` | `AccessScope` | — |
-| `OwnedBundle` | `BaseBundle` | — |
-| `OwnedBundleCustomFieldDefaults` | `BundleCustomFieldDefaults` | — |
-| `OwnedBundleElement` | `BundleElement` | — |
-| `OwnedProjectCustomField` | `BundleProjectCustomField` | — |
-| `ParsedCommand` | — | — |
-| `PeriodFieldFormat` | — | — |
-| `PeriodIssueCustomField` | `IssueCustomField` | — |
-| `PeriodProjectCustomField` | `ProjectCustomField` | — |
-| `PeriodValue` | — | — |
-| `Permission` | — | — |
-| `PredefinedFilterField` | `FilterField` | — |
-| `Project` | `IssueFolder` | — |
-| `ProjectActivityItem` | `SingleValueActivityItem` | — |
-| `ProjectBasedColorCoding` | `ColorCoding` | — |
-| `ProjectColor` | — | — |
-| `ProjectCustomField` | — | `$type` (11 subtypes) |
-| `ProjectScope` | `AccessScope` | — |
-| `ProjectTeam` | `UserGroup` | — |
-| `ProjectTimeTrackingSettings` | — | — |
-| `PullRequest` | — | — |
-| `PullRequestChange` | — | — |
-| `PullRequestChangeActivityItem` | `CreatedDeletedActivityItem` | — |
-| `PullRequestState` | — | — |
-| `Reaction` | — | — |
-| `RegisteredUsersGroup` | `UserGroup` | — |
-| `RestCorsSettings` | — | — |
-| `Role` | — | — |
-| `SavedQuery` | `WatchFolder` | — |
-| `SearchSuggestions` | — | — |
-| `SimpleIssueCustomField` | `IssueCustomField` | `$type` (1 subtypes) |
-| `SimpleProjectCustomField` | `ProjectCustomField` | `$type` (1 subtypes) |
-| `SimpleValueActivityItem` | `SingleValueActivityItem` | `$type` (3 subtypes) |
-| `SingleBuildIssueCustomField` | `DatabaseSingleValueIssueCustomField` | — |
-| `SingleEnumIssueCustomField` | `DatabaseSingleValueIssueCustomField` | — |
-| `SingleGroupIssueCustomField` | `DatabaseSingleValueIssueCustomField` | — |
-| `SingleOwnedIssueCustomField` | `DatabaseSingleValueIssueCustomField` | — |
-| `SingleUserIssueCustomField` | `DatabaseSingleValueIssueCustomField` | — |
-| `SingleValueActivityItem` | `ActivityItem` | `$type` (7 subtypes) |
-| `SingleVersionIssueCustomField` | `DatabaseSingleValueIssueCustomField` | — |
-| `SpaceChangesProcessor` | `VcsHostingChangesProcessor` | — |
-| `SpaceServer` | `VcsHostingServer` | — |
-| `Sprint` | — | — |
-| `SprintActivityItem` | `MultiValueActivityItem` | — |
-| `SprintsSettings` | — | — |
-| `StarWatchFolder` | `WatchFolder` | — |
-| `StateBundle` | `BaseBundle` | — |
-| `StateBundleCustomFieldDefaults` | `BundleCustomFieldDefaults` | — |
-| `StateBundleElement` | `LocalizableBundleElement` | — |
-| `StateIssueCustomField` | `DatabaseSingleValueIssueCustomField` | — |
-| `StateMachineIssueCustomField` | `DatabaseSingleValueIssueCustomField` | — |
-| `StateProjectCustomField` | `BundleProjectCustomField` | — |
-| `StorageEntry` | — | — |
-| `Suggestion` | — | — |
-| `SwimlaneEntityAttributeValue` | `DatabaseAttributeValue` | — |
-| `SwimlaneSettings` | — | `$type` (2 subtypes) |
-| `SwimlaneValue` | — | — |
-| `SystemSettings` | — | — |
-| `Tag` | `WatchFolder` | `$type` (1 subtypes) |
-| `TagSharingSettings` | — | — |
-| `TagsActivityItem` | `MultiValueActivityItem` | — |
-| `TeamcityChangesProcessor` | `ChangesProcessor` | — |
-| `TeamcityServer` | `VcsServer` | — |
-| `Telemetry` | — | — |
-| `TextCustomFieldActivityItem` | `CustomFieldActivityItem` | — |
-| `TextFieldValue` | — | — |
-| `TextIssueCustomField` | `IssueCustomField` | — |
-| `TextMarkupActivityItem` | `SimpleValueActivityItem` | — |
-| `TextProjectCustomField` | `SimpleProjectCustomField` | — |
-| `TimeTrackingUserProfile` | — | — |
-| `TimeZoneDescriptor` | — | — |
-| `UnlimitedVisibility` | `Visibility` | — |
-| `User` | — | `$type` (2 subtypes) |
-| `UserBundle` | `Bundle` | — |
-| `UserCustomFieldDefaults` | `CustomFieldDefaults` | — |
-| `UserGroup` | — | `$type` (4 subtypes) |
-| `UserProfiles` | — | — |
-| `UserProjectCustomField` | `BundleProjectCustomField` | — |
-| `UserType` | — | — |
-| `UsesMarkupActivityItem` | `SimpleValueActivityItem` | — |
-| `VcsChange` | — | — |
-| `VcsChangeActivityItem` | `CreatedDeletedActivityItem` | — |
-| `VcsHostingChangesProcessor` | `ChangesProcessor` | `$type` (7 subtypes) |
-| `VcsHostingServer` | `VcsServer` | `$type` (7 subtypes) |
-| `VcsServer` | — | `$type` (10 subtypes) |
-| `VcsUnresolvedUser` | `User` | — |
-| `VersionBundle` | `BaseBundle` | — |
-| `VersionBundleCustomFieldDefaults` | `BundleCustomFieldDefaults` | — |
-| `VersionBundleElement` | `BundleElement` | — |
-| `VersionProjectCustomField` | `BundleProjectCustomField` | — |
-| `Visibility` | — | `$type` (2 subtypes) |
-| `VisibilityActivityItem` | `MultiValueActivityItem` | `$type` (2 subtypes) |
-| `VisibilityGroupActivityItem` | `VisibilityActivityItem` | — |
-| `VisibilityUserActivityItem` | `VisibilityActivityItem` | — |
-| `VotersActivityItem` | `MultiValueActivityItem` | — |
-| `WIPLimit` | — | — |
-| `WatchFolder` | `IssueFolder` | `$type` (4 subtypes) |
-| `WatchFolderSharingSettings` | — | — |
-| `WorkItemActivityItem` | `CreatedDeletedActivityItem` | — |
-| `WorkItemAttribute` | — | — |
-| `WorkItemAttributePrototype` | — | — |
-| `WorkItemAttributeValue` | — | — |
-| `WorkItemAuthorActivityItem` | `SingleValueActivityItem` | — |
-| `WorkItemDurationActivityItem` | `SingleValueActivityItem` | — |
-| `WorkItemProjectAttribute` | — | — |
-| `WorkItemType` | — | — |
-| `WorkItemTypeActivityItem` | `MultiValueActivityItem` | — |
-| `WorkTimeSettings` | — | — |
+| Model | Domain | Base class | Discriminator |
+| --- | --- | --- | --- |
+| `AccessScope` | `Roles` | — | `$type` (3 subtypes) |
+| `ActivityCategory` | `Activities` | — | — |
+| `ActivityCursorPage` | `Activities` | — | — |
+| `ActivityItem` | `Activities` | — | `$type` (27 subtypes) |
+| `Agile` | `Agiles` | — | — |
+| `AgileColumn` | `Agiles` | — | — |
+| `AgileColumnFieldValue` | `Agiles` | `DatabaseAttributeValue` | — |
+| `AgileSharingSettings` | `Agiles` | — | — |
+| `AgileStatus` | `Agiles` | — | — |
+| `AllUsersGroup` | `Groups` | `UserGroup` | — |
+| `AppearanceSettings` | `Settings` | — | — |
+| `Article` | `Articles` | `BaseArticle` | — |
+| `ArticleAttachment` | `Articles` | — | — |
+| `ArticleComment` | `Articles` | — | — |
+| `AssignedRole` | `Roles` | — | — |
+| `AttachmentActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
+| `AttributeBasedSwimlaneSettings` | `Agiles` | `SwimlaneSettings` | — |
+| `BackupError` | `Admin` | — | — |
+| `BackupFile` | `Admin` | — | — |
+| `BackupStatus` | `Admin` | — | — |
+| `BaseArticle` | `Articles` | — | `$type` (1 subtypes) |
+| `BaseBundle` | `Bundles` | `Bundle` | `$type` (5 subtypes) |
+| `BaseWorkItem` | `WorkItems` | — | `$type` (1 subtypes) |
+| `BitBucketChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
+| `BitBucketServer` | `Vcs` | `VcsHostingServer` | — |
+| `BitbucketStandaloneChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
+| `BitbucketStandaloneServer` | `Vcs` | `VcsHostingServer` | — |
+| `BuildBundle` | `Bundles` | `BaseBundle` | — |
+| `BuildBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
+| `BuildBundleElement` | `Bundles` | `BundleElement` | — |
+| `BuildProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
+| `Bundle` | `Bundles` | — | `$type` (7 subtypes) |
+| `BundleCustomFieldDefaults` | `CustomFields` | `CustomFieldDefaults` | `$type` (5 subtypes) |
+| `BundleElement` | `Bundles` | — | `$type` (6 subtypes) |
+| `BundleProjectCustomField` | `CustomFields` | `ProjectCustomField` | `$type` (6 subtypes) |
+| `ChangesProcessor` | `Vcs` | — | `$type` (10 subtypes) |
+| `ColorCoding` | `CustomFields` | — | `$type` (2 subtypes) |
+| `ColumnSettings` | `Agiles` | — | — |
+| `CommandLimitedVisibility` | `Commands` | `CommandVisibility` | — |
+| `CommandList` | `Commands` | — | — |
+| `CommandUnlimitedVisibility` | `Commands` | `CommandVisibility` | — |
+| `CommandVisibility` | `Commands` | — | `$type` (2 subtypes) |
+| `CommentActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
+| `CommentAttachmentsActivityItem` | `Activities` | `MultiValueActivityItem` | — |
+| `CreatedDeletedActivityItem` | `Activities` | `ActivityItem` | `$type` (6 subtypes) |
+| `CustomField` | `CustomFields` | — | — |
+| `CustomFieldActivityItem` | `Activities` | `ActivityItem` | `$type` (1 subtypes) |
+| `CustomFieldCondition` | `CustomFields` | — | `$type` (1 subtypes) |
+| `CustomFieldDefaults` | `CustomFields` | — | `$type` (7 subtypes) |
+| `CustomFilterField` | `CustomFields` | `FilterField` | — |
+| `DatabaseAttributeValue` | `CustomFields` | — | `$type` (2 subtypes) |
+| `DatabaseBackupSettings` | `Admin` | — | — |
+| `DatabaseMultiValueIssueCustomField` | `CustomFields` | `IssueCustomField` | `$type` (6 subtypes) |
+| `DatabaseSingleValueIssueCustomField` | `CustomFields` | `IssueCustomField` | `$type` (8 subtypes) |
+| `DateFormatDescriptor` | `Settings` | — | — |
+| `DateIssueCustomField` | `CustomFields` | `SimpleIssueCustomField` | — |
+| `DuplicateVote` | `Issues` | — | — |
+| `DurationValue` | `WorkItems` | — | — |
+| `EmailSettings` | `Settings` | — | — |
+| `EnumBundle` | `Bundles` | `BaseBundle` | — |
+| `EnumBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
+| `EnumBundleElement` | `Bundles` | `LocalizableBundleElement` | — |
+| `EnumProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
+| `Event` | `Activities` | — | — |
+| `ExternalArticle` | `Articles` | — | — |
+| `ExternalIssue` | `Vcs` | — | — |
+| `FieldBasedColorCoding` | `CustomFields` | `ColorCoding` | — |
+| `FieldBasedCondition` | `CustomFields` | `CustomFieldCondition` | — |
+| `FieldStyle` | `CustomFields` | — | — |
+| `FieldType` | `CustomFields` | — | — |
+| `FilterField` | `CustomFields` | — | `$type` (2 subtypes) |
+| `GeneralUserProfile` | `Users` | — | — |
+| `GitHubChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
+| `GitHubServer` | `Vcs` | `VcsHostingServer` | — |
+| `GitLabChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
+| `GitLabServer` | `Vcs` | `VcsHostingServer` | — |
+| `GiteaChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
+| `GiteaServer` | `Vcs` | `VcsHostingServer` | — |
+| `GlobalScope` | `Roles` | `AccessScope` | — |
+| `GlobalSettings` | `Settings` | — | — |
+| `GlobalTimeTrackingSettings` | `Settings` | — | — |
+| `GogsChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
+| `GogsServer` | `Vcs` | `VcsHostingServer` | — |
+| `GroupProjectCustomField` | `CustomFields` | `ProjectCustomField` | — |
+| `Issue` | `Issues` | — | — |
+| `IssueAttachment` | `Issues` | — | — |
+| `IssueBasedSwimlaneSettings` | `Agiles` | `SwimlaneSettings` | — |
+| `IssueComment` | `Issues` | — | — |
+| `IssueCountResponse` | `Issues` | — | — |
+| `IssueCreatedActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
+| `IssueCustomField` | `CustomFields` | — | `$type` (20 subtypes) |
+| `IssueFolder` | `Issues` | — | `$type` (6 subtypes) |
+| `IssueKey` | `Issues` | — | — |
+| `IssueLink` | `Issues` | — | — |
+| `IssueLinkType` | `IssueLinkTypes` | — | — |
+| `IssueResolvedActivityItem` | `Activities` | `SimpleValueActivityItem` | — |
+| `IssueTag` | `Tags` | `Tag` | — |
+| `IssueTimeTracker` | `Issues` | — | — |
+| `IssueVoters` | `Issues` | — | — |
+| `IssueWatcher` | `Issues` | — | — |
+| `IssueWatchers` | `Issues` | — | — |
+| `IssueWorkItem` | `Issues` | `BaseWorkItem` | — |
+| `JenkinsChangesProcessor` | `Vcs` | `ChangesProcessor` | — |
+| `JenkinsServer` | `Vcs` | `VcsServer` | — |
+| `License` | `Admin` | — | — |
+| `LimitedVisibility` | `Roles` | `Visibility` | — |
+| `LinksActivityItem` | `Activities` | `MultiValueActivityItem` | — |
+| `LocaleDescriptor` | `Settings` | — | — |
+| `LocaleSettings` | `Settings` | — | — |
+| `LocalizableBundleElement` | `Bundles` | `BundleElement` | `$type` (2 subtypes) |
+| `Logo` | `Settings` | — | — |
+| `Me` | `Users` | `User` | — |
+| `MultiBuildIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
+| `MultiEnumIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
+| `MultiGroupIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
+| `MultiOwnedIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
+| `MultiUserIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
+| `MultiValueActivityItem` | `Activities` | `ActivityItem` | `$type` (9 subtypes) |
+| `MultiVersionIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
+| `NestedGroup` | `Groups` | `UserGroup` | — |
+| `NotificationSettings` | `Settings` | — | — |
+| `NotificationsUserProfile` | `Users` | — | — |
+| `OnlineUsers` | `Users` | — | — |
+| `Organization` | `Admin` | — | — |
+| `OrganizationScope` | `Roles` | `AccessScope` | — |
+| `OwnedBundle` | `Bundles` | `BaseBundle` | — |
+| `OwnedBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
+| `OwnedBundleElement` | `Bundles` | `BundleElement` | — |
+| `OwnedProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
+| `ParsedCommand` | `Commands` | — | — |
+| `PeriodFieldFormat` | `CustomFields` | — | — |
+| `PeriodIssueCustomField` | `CustomFields` | `IssueCustomField` | — |
+| `PeriodProjectCustomField` | `CustomFields` | `ProjectCustomField` | — |
+| `PeriodValue` | `CustomFields` | — | — |
+| `Permission` | `Roles` | — | — |
+| `PredefinedFilterField` | `CustomFields` | `FilterField` | — |
+| `Project` | `Projects` | `IssueFolder` | — |
+| `ProjectActivityItem` | `Activities` | `SingleValueActivityItem` | — |
+| `ProjectBasedColorCoding` | `CustomFields` | `ColorCoding` | — |
+| `ProjectColor` | `Projects` | — | — |
+| `ProjectCustomField` | `CustomFields` | — | `$type` (11 subtypes) |
+| `ProjectScope` | `Roles` | `AccessScope` | — |
+| `ProjectTeam` | `Projects` | `UserGroup` | — |
+| `ProjectTimeTrackingSettings` | `Projects` | — | — |
+| `PullRequest` | `Vcs` | — | — |
+| `PullRequestChange` | `Vcs` | — | — |
+| `PullRequestChangeActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
+| `PullRequestState` | `Vcs` | — | — |
+| `Reaction` | `Issues` | — | — |
+| `RegisteredUsersGroup` | `Groups` | `UserGroup` | — |
+| `RestCorsSettings` | `Settings` | — | — |
+| `Role` | `Roles` | — | — |
+| `SavedQuery` | `SavedQueries` | `WatchFolder` | — |
+| `SearchSuggestions` | `Search` | — | — |
+| `SimpleIssueCustomField` | `CustomFields` | `IssueCustomField` | `$type` (1 subtypes) |
+| `SimpleProjectCustomField` | `CustomFields` | `ProjectCustomField` | `$type` (1 subtypes) |
+| `SimpleValueActivityItem` | `Activities` | `SingleValueActivityItem` | `$type` (3 subtypes) |
+| `SingleBuildIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
+| `SingleEnumIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
+| `SingleGroupIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
+| `SingleOwnedIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
+| `SingleUserIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
+| `SingleValueActivityItem` | `Activities` | `ActivityItem` | `$type` (7 subtypes) |
+| `SingleVersionIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
+| `SpaceChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
+| `SpaceServer` | `Vcs` | `VcsHostingServer` | — |
+| `Sprint` | `Agiles` | — | — |
+| `SprintActivityItem` | `Activities` | `MultiValueActivityItem` | — |
+| `SprintsSettings` | `Agiles` | — | — |
+| `StarWatchFolder` | `Issues` | `WatchFolder` | — |
+| `StateBundle` | `Bundles` | `BaseBundle` | — |
+| `StateBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
+| `StateBundleElement` | `Bundles` | `LocalizableBundleElement` | — |
+| `StateIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
+| `StateMachineIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
+| `StateProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
+| `StorageEntry` | `Admin` | — | — |
+| `Suggestion` | `Commands` | — | — |
+| `SwimlaneEntityAttributeValue` | `Agiles` | `DatabaseAttributeValue` | — |
+| `SwimlaneSettings` | `Agiles` | — | `$type` (2 subtypes) |
+| `SwimlaneValue` | `Agiles` | — | — |
+| `SystemSettings` | `Settings` | — | — |
+| `Tag` | `Tags` | `WatchFolder` | `$type` (1 subtypes) |
+| `TagSharingSettings` | `Tags` | — | — |
+| `TagsActivityItem` | `Activities` | `MultiValueActivityItem` | — |
+| `TeamcityChangesProcessor` | `Vcs` | `ChangesProcessor` | — |
+| `TeamcityServer` | `Vcs` | `VcsServer` | — |
+| `Telemetry` | `Admin` | — | — |
+| `TextCustomFieldActivityItem` | `Activities` | `CustomFieldActivityItem` | — |
+| `TextFieldValue` | `CustomFields` | — | — |
+| `TextIssueCustomField` | `CustomFields` | `IssueCustomField` | — |
+| `TextMarkupActivityItem` | `Activities` | `SimpleValueActivityItem` | — |
+| `TextProjectCustomField` | `CustomFields` | `SimpleProjectCustomField` | — |
+| `TimeTrackingUserProfile` | `Users` | — | — |
+| `TimeZoneDescriptor` | `Settings` | — | — |
+| `UnlimitedVisibility` | `Roles` | `Visibility` | — |
+| `User` | `Users` | — | `$type` (2 subtypes) |
+| `UserBundle` | `Bundles` | `Bundle` | — |
+| `UserCustomFieldDefaults` | `CustomFields` | `CustomFieldDefaults` | — |
+| `UserGroup` | `Groups` | — | `$type` (4 subtypes) |
+| `UserProfiles` | `Users` | — | — |
+| `UserProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
+| `UserType` | `Users` | — | — |
+| `UsesMarkupActivityItem` | `Activities` | `SimpleValueActivityItem` | — |
+| `VcsChange` | `Vcs` | — | — |
+| `VcsChangeActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
+| `VcsHostingChangesProcessor` | `Vcs` | `ChangesProcessor` | `$type` (7 subtypes) |
+| `VcsHostingServer` | `Vcs` | `VcsServer` | `$type` (7 subtypes) |
+| `VcsServer` | `Vcs` | — | `$type` (10 subtypes) |
+| `VcsUnresolvedUser` | `Vcs` | `User` | — |
+| `VersionBundle` | `Bundles` | `BaseBundle` | — |
+| `VersionBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
+| `VersionBundleElement` | `Bundles` | `BundleElement` | — |
+| `VersionProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
+| `Visibility` | `Roles` | — | `$type` (2 subtypes) |
+| `VisibilityActivityItem` | `Activities` | `MultiValueActivityItem` | `$type` (2 subtypes) |
+| `VisibilityGroupActivityItem` | `Activities` | `VisibilityActivityItem` | — |
+| `VisibilityUserActivityItem` | `Activities` | `VisibilityActivityItem` | — |
+| `VotersActivityItem` | `Activities` | `MultiValueActivityItem` | — |
+| `WIPLimit` | `Agiles` | — | — |
+| `WatchFolder` | `Issues` | `IssueFolder` | `$type` (4 subtypes) |
+| `WatchFolderSharingSettings` | `Issues` | — | — |
+| `WorkItemActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
+| `WorkItemAttribute` | `WorkItems` | — | — |
+| `WorkItemAttributePrototype` | `WorkItems` | — | — |
+| `WorkItemAttributeValue` | `WorkItems` | — | — |
+| `WorkItemAuthorActivityItem` | `Activities` | `SingleValueActivityItem` | — |
+| `WorkItemDurationActivityItem` | `Activities` | `SingleValueActivityItem` | — |
+| `WorkItemProjectAttribute` | `WorkItems` | — | — |
+| `WorkItemType` | `WorkItems` | — | — |
+| `WorkItemTypeActivityItem` | `Activities` | `MultiValueActivityItem` | — |
+| `WorkTimeSettings` | `WorkItems` | — | — |
 
 Polymorphic roots are dispatched at read time and written back with their discriminator — see [Polymorphism](Polymorphism) for the mechanism and its caveats.

@@ -1,6 +1,6 @@
 # API reference
 
-`YouTrackClient` implements `IYouTrackApi` and exposes **281 operations across 18 resource groups**, one partial class file per group under `src/YouTrack.DotNet/Generated/`. Each method is named after its HTTP verb plus the path segments; a path parameter `{id}` becomes `ById`. The matching route template lives on `ApiEndpoints.<Group>`.
+`YouTrackClient` implements `IYouTrackApi` and exposes **281 operations across 18 resource groups**, one vertical slice per group under `src/YouTrack.DotNet/Features/<Group>/`. Each slice holds the group's `YouTrackClient` partial, its route constants and its `IYouTrackApi` members. Each method is named after its HTTP verb plus the path segments; a path parameter `{id}` becomes `ById`. The matching route template lives on `ApiEndpoints.<Group>`.
 
 | Group | Operations | Covers |
 | --- | --- | --- |

@@ -69,7 +69,7 @@ var api = provider.GetRequiredService<IYouTrackApi>();
 ## Repository layout
 
 ```
-src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus generated operations
+src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus one vertical slice per resource group under Features/
 src/YouTrack.DotNet.Contracts/    generated models and the $type discriminator attribute
 samples/YouTrack.DotNet.Sample/   61-scenario console sample on the published package: Cli/ for the command line, Scenarios/ for the use cases
 tests/YouTrack.DotNet.Tests/      offline xUnit suite for the client, no server needed

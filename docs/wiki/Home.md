@@ -16,7 +16,7 @@ The source, releases and package metadata are on
   in `6.SDK`.
 * **One small dependency.** The client is `HttpClient` plus `System.Text.Json`;
   `Microsoft.Extensions.Http` is used only for the optional `AddYouTrackApi` registration.
-* **Checked-in sources.** `src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Generated/` are
+* **Checked-in sources.** `src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Features/` are
   committed, so a spec change shows up as a reviewable diff instead of a build-time surprise.
 
 ```csharp

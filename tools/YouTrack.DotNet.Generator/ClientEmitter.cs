@@ -1,5 +1,6 @@
 namespace YouTrack.DotNet.Generator;
 
+/// <summary>Emits the operations of one vertical slice as a partial <c>YouTrackClient</c>.</summary>
 internal sealed class ClientEmitter
 {
     private readonly Spec _spec;
@@ -62,7 +63,7 @@ internal sealed class ClientEmitter
         }
 
         writer.Close();
-        writer.Write(Path.Combine(_directory, $"YouTrackClient.{group}.g.cs"));
+        writer.Write(Path.Combine(_directory, group, $"{group}Client.g.cs"));
     }
 
     private static void WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)

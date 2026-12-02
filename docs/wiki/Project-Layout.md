@@ -7,17 +7,19 @@ src/
 ├── YouTrack.DotNet.Contracts/
 │   ├── YouTrack.DotNet.Contracts.csproj  net10.0, no package references
 │   ├── YouTrackDiscriminatorAttribute.cs hand-written $type attribute
-│   └── Models/                         232 generated files, one per schema
+│   └── Models/<Domain>/                232 generated files, grouped by domain
 └── YouTrack.DotNet/
     ├── YouTrack.DotNet.csproj         net10.0; references Contracts and Microsoft.Extensions.Http
     ├── YouTrackClient.cs              hand-written HTTP plumbing (partial class)
     ├── YouTrackApiException.cs        hand-written error type
     ├── YouTrackDiscriminator.cs       hand-written $type converter and serializer options
     ├── YouTrackServiceCollectionExtensions.cs   hand-written AddYouTrackApi registration
-    └── Generated/                     18 resource groups plus the route table and interface
-        ├── YouTrackClient.<Group>.g.cs
-        ├── ApiEndpoints.g.cs          route templates, one nested class per group
-        └── IYouTrackApi.g.cs          the interface the client implements
+    └── Features/                      one vertical slice per resource group
+        ├── Shared/ApiSurface.g.cs     the partial ApiEndpoints and IYouTrackApi declarations
+        └── <Group>/                   18 slices, e.g. Issues/, Users/, Articles/
+            ├── <Group>Client.g.cs     the group's methods on partial YouTrackClient
+            ├── <Group>Endpoints.g.cs  the group's nested ApiEndpoints class
+            └── <Group>Api.g.cs        the group's members on partial IYouTrackApi
 samples/YouTrack.DotNet.Sample/
 ├── YouTrack.DotNet.Sample.csproj  package reference by default; UseProjectReference builds against src/
 ├── Program.cs                      entry point; with no arguments it runs the selection written there
@@ -34,14 +36,19 @@ docs/wiki/                          this documentation
 ## Generated versus hand-written
 
 Only two directories are regenerated: `src/YouTrack.DotNet.Contracts/Models/` and
-`src/YouTrack.DotNet/Generated/`. Everything else is maintained by hand and survives a regeneration run.
+`src/YouTrack.DotNet/Features/`. Everything else is maintained by hand and survives a regeneration run.
+
+The generated half follows a vertical slice architecture: each resource group is one slice folder
+whose operations, route constants and interface members live together. The cross-slice pieces are
+the shared kernel — the hand-written HTTP plumbing and the shared model contracts.
 
 | Path | Owner | Notes |
 | --- | --- | --- |
-| `src/YouTrack.DotNet.Contracts/Models/*.g.cs` | generator | deleted and rewritten on every run |
-| `src/YouTrack.DotNet/Generated/YouTrackClient.<Group>.g.cs` | generator | deleted and rewritten on every run |
-| `src/YouTrack.DotNet/Generated/ApiEndpoints.g.cs` | generator | route templates, one nested class per resource group |
-| `src/YouTrack.DotNet/Generated/IYouTrackApi.g.cs` | generator | `IYouTrackApi`, the typed surface the client implements |
+| `src/YouTrack.DotNet.Contracts/Models/<Domain>/*.g.cs` | generator | one folder per domain; deleted and rewritten on every run |
+| `src/YouTrack.DotNet/Features/Shared/ApiSurface.g.cs` | generator | the partial `ApiEndpoints` and `IYouTrackApi` declarations every slice extends |
+| `src/YouTrack.DotNet/Features/<Group>/<Group>Client.g.cs` | generator | the slice's methods on `partial YouTrackClient` |
+| `src/YouTrack.DotNet/Features/<Group>/<Group>Endpoints.g.cs` | generator | the slice's nested `ApiEndpoints` class |
+| `src/YouTrack.DotNet/Features/<Group>/<Group>Api.g.cs` | generator | the slice's members on `partial IYouTrackApi` |
 | `src/YouTrack.DotNet.Contracts/YouTrackDiscriminatorAttribute.cs` | hand | the `$type` attribute the models carry |
 | `src/YouTrack.DotNet/YouTrackClient.cs` | hand | base URL, bearer header, URI and query building, JSON, error mapping |
 | `src/YouTrack.DotNet/YouTrackApiException.cs` | hand | status code, request URI, raw body |
@@ -74,13 +81,15 @@ generator (see [Regenerating](Regenerating)).
 
 | File | Responsibility |
 | --- | --- |
-| `Program.cs` | validates `<spec> <sdk-directory> [contracts-directory]`, clears `src/YouTrack.DotNet.Contracts/Models` and `src/YouTrack.DotNet/Generated`, reports counts |
+| `Program.cs` | validates `<spec> <sdk-directory> [contracts-directory]`, clears `src/YouTrack.DotNet.Contracts/Models` and `src/YouTrack.DotNet/Features` (plus a legacy `Generated` folder), reports counts |
 | `Spec.cs` | loads the document with `JsonDocument`, flattens paths and operations, keeps bodies, responses and discriminator maps |
-| `ModelEmitter.cs` | emits one class per schema into Contracts: type mapping, `allOf` inheritance, discriminator attributes, property de-duplication |
-| `OperationPlan.cs` | shared signature plan plus the global method-name assignment used by both emitters |
-| `ClientEmitter.cs` | emits one partial class per first path segment: method naming, parameter de-duplication, request/response shapes |
-| `ApiEndpointsEmitter.cs` | emits the route table, one nested class per first path segment |
-| `InterfaceEmitter.cs` | emits `IYouTrackApi` from the same operation plans as the client |
+| `ModelEmitter.cs` | emits one class per schema into `Models/<Domain>/`: type mapping, `allOf` inheritance, discriminator attributes, property de-duplication |
+| `ModelDomains.cs` | ordered name map from a schema to its model domain folder, with `Shared` for anything no rule recognizes |
+| `OperationPlan.cs` | shared signature plan plus the global method-name assignment used by the client and interface emitters |
+| `ApiSurfaceEmitter.cs` | emits `Features/Shared/ApiSurface.g.cs`, the documented partial-type declarations the slices extend |
+| `ClientEmitter.cs` | emits one slice: the group's methods on partial `YouTrackClient`, with parameter de-duplication and request/response shapes |
+| `ApiEndpointsEmitter.cs` | emits one slice: the group's nested `ApiEndpoints` class with its route constants |
+| `InterfaceEmitter.cs` | emits one slice: the group's members on partial `IYouTrackApi`, from the same operation plans as the client |
 | `CodeWriter.cs`, `Naming.cs` | indentation and identifier/XML/literal helpers |
 
 Output is deterministic: the same spec produces byte-identical files, so `git diff` after a

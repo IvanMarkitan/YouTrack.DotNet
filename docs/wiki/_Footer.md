@@ -1,1 +1,1 @@
-Generated from `specs/YouTrack_2026.3.json` — 281 operations, 232 models. See [Regenerating](Regenerating) before changing anything under `src/YouTrack.DotNet.Contracts/Models/` or `src/YouTrack.DotNet/Generated/`.
+Generated from `specs/YouTrack_2026.3.json` — 281 operations, 232 models. See [Regenerating](Regenerating) before changing anything under `src/YouTrack.DotNet.Contracts/Models/` or `src/YouTrack.DotNet/Features/`.

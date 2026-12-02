@@ -1,6 +1,6 @@
 # Regenerating
 
-`src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Generated/` are produced from
+`src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Features/` are produced from
 `specs/YouTrack_2026.3.json` by `tools/YouTrack.DotNet.Generator`. Regenerate after the spec
 changes, not after a failed build.
 
@@ -21,15 +21,18 @@ spec:       F:\...\specs\YouTrack_2026.3.json
 base url:   https://youtrack.example.com:443/api/
 sdk:        F:\...\src\YouTrack.DotNet
 contracts:  F:\...\src\YouTrack.DotNet.Contracts
+features:   F:\...\src\YouTrack.DotNet\Features
 models:     232
 operations: 281
 ```
 
 ## What a run does and does not touch
 
-1. Deletes `src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Generated/` recursively.
-2. Recreates them: one model file per schema in Contracts, and one file per resource group plus
-   the `ApiEndpoints` route table and the `IYouTrackApi` interface in the SDK.
+1. Deletes `src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Features/` recursively.
+2. Recreates them: one model file per schema in its domain folder under `Models/`, and one vertical
+   slice folder per resource group in Features. Each slice holds `<Group>Client.g.cs`,
+   `<Group>Endpoints.g.cs` and `<Group>Api.g.cs`; `Features/Shared/ApiSurface.g.cs` declares the
+   partial types they extend.
 
 It leaves alone: `YouTrackClient.cs`, `YouTrackApiException.cs`, `YouTrackDiscriminator.cs`,
 `YouTrackServiceCollectionExtensions.cs`, `YouTrackDiscriminatorAttribute.cs`, both `csproj` files,
@@ -52,7 +55,7 @@ enough evidence that a regeneration is sound.
 ## Refreshing the wiki
 
 The reference pages under `docs/wiki/` mirror `src/YouTrack.DotNet.Contracts/Models/` and
-`src/YouTrack.DotNet/Generated/`, and `tools/generate_wiki.py` rebuilds them:
+`src/YouTrack.DotNet/Features/`, and `tools/generate_wiki.py` rebuilds them:
 
 ```
 python tools/generate_wiki.py           # rewrite API-*.md, API-Reference.md, Models.md, _Sidebar.md
@@ -70,10 +73,13 @@ The generator, not the generated files, is the place to change behaviour:
 | Symptom | File to edit |
 | --- | --- |
 | Wrong C# type for a schema shape | `ModelEmitter.MapType` |
+| Wrong model domain folder | `ModelDomains.Resolve` |
 | Missing or extra property | `ModelEmitter.WriteProperties` |
 | Wrong method name or parameter order | `OperationPlan` / `ClientEmitter` |
 | Wrong route constant or missing template | `ApiEndpointsEmitter` / `EndpointNaming` |
 | Wrong interface signature | `OperationPlan` / `InterfaceEmitter` |
+| Slice folder or file names | `ClientEmitter.Emit`, `ApiEndpointsEmitter.Emit`, `InterfaceEmitter.Emit` |
+| Shared partial declarations | `ApiSurfaceEmitter` |
 | Wrong `$type` map | `ModelEmitter.DerivedTypes` |
 | Request/response plumbing | `YouTrackClient.cs` (hand-written) |
 
