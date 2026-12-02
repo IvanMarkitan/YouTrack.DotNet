@@ -1,0 +1,27 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/tags",
+      "responses": [
+        [
+          { "$type": "IssueTag", "id": "10-0", "name": "productivity" }
+        ]
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/tags/10-0/issues",
+      "responses": [
+        [
+          {
+            "$type": "Issue",
+            "id": "1-1",
+            "idReadable": "DEMO-1",
+            "summary": "First issue"
+          }
+        ]
+      ]
+    }
+  ]
+}

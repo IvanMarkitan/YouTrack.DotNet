@@ -1,0 +1,26 @@
+namespace YouTrack.DotNet.Sample.Scenarios.WorkItems;
+
+public sealed class ByAuthorScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
+{
+    public override string Description => "Report the token owner's logged work in the scratch project.";
+
+    public override async Task RunAsync(SampleContext context)
+    {
+        var me = await context.Api.GetUsersMeAsync(
+            fields: "id,login",
+            cancellationToken: context.CancellationToken);
+
+        var items = await context.Api.GetWorkItemsAsync(
+            query: $"project: {context.ProjectShortName}",
+            author: me.Login,
+            fields: "id,text,date,duration(minutes)",
+            top: 20,
+            cancellationToken: context.CancellationToken);
+
+        context.WriteLine($"  {items.Count} work item(s) by {me.Login}");
+        foreach (var item in items.Take(5))
+        {
+            context.WriteLine($"  {item.Duration?.Minutes} min  {item.Text}");
+        }
+    }
+}

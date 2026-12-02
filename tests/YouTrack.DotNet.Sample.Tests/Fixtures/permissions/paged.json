@@ -1,0 +1,14 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/permissions",
+      "responses": [
+        [
+          { "$type": "Permission", "id": "permission-1", "name": "Read Project Basic" },
+          { "$type": "Permission", "id": "permission-2", "name": "Create Project" }
+        ]
+      ]
+    }
+  ]
+}

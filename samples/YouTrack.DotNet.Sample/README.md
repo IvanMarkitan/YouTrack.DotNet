@@ -1,7 +1,7 @@
 # YouTrack.DotNet sample
 
 A console app that exercises the published `YouTrack.DotNet` package through dependency
-injection: 37 use cases across the 18 resource groups of the API.
+injection: 61 use cases across the 18 resource groups of the API.
 
 ```cmd
 set "YOUTRACK_TOKEN=perm:your-token"

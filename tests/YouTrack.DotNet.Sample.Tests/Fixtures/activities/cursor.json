@@ -1,0 +1,27 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/activitiesPage",
+      "responses": [
+        {
+          "$type": "ActivityCursorPage",
+          "id": "page-1",
+          "hasAfter": true,
+          "afterCursor": "cursor-1",
+          "activities": [
+            { "$type": "CreatedDeletedActivityItem", "id": "activity-1" }
+          ]
+        },
+        {
+          "$type": "ActivityCursorPage",
+          "id": "page-2",
+          "hasAfter": false,
+          "activities": [
+            { "$type": "CreatedDeletedActivityItem", "id": "activity-2" }
+          ]
+        }
+      ]
+    }
+  ]
+}

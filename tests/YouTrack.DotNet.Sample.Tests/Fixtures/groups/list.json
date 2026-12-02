@@ -1,0 +1,18 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/groups",
+      "responses": [
+        [
+          {
+            "$type": "AllUsersGroup",
+            "id": "3-1",
+            "name": "All Users",
+            "usersCount": 2
+          }
+        ]
+      ]
+    }
+  ]
+}

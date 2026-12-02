@@ -1,0 +1,13 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/articles",
+      "responses": [
+        [
+          { "$type": "Article", "id": "70-1", "idReadable": "DEMO-A-1", "summary": "Guide" }
+        ]
+      ]
+    }
+  ]
+}

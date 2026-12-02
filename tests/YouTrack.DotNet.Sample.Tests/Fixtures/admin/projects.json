@@ -1,0 +1,13 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/admin/projects",
+      "responses": [
+        [
+          { "$type": "Project", "id": "0-0", "shortName": "DEMO", "name": "Demo" }
+        ]
+      ]
+    }
+  ]
+}

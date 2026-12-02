@@ -1,0 +1,13 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/agiles",
+      "responses": [
+        [
+          { "$type": "Agile", "id": "50-1", "name": "Demo board" }
+        ]
+      ]
+    }
+  ]
+}

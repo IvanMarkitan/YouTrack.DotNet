@@ -1,0 +1,32 @@
+namespace YouTrack.DotNet.Sample.Scenarios.Issues;
+
+public sealed class PageScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
+{
+    public override string Description => "Walk a result set with $skip and $top until a short page arrives.";
+
+    public override async Task RunAsync(SampleContext context)
+    {
+        const int pageSize = 20;
+        var seen = 0;
+
+        for (var skip = 0; ; skip += pageSize)
+        {
+            var page = await context.Api.GetIssuesAsync(
+                query: $"project: {context.ProjectShortName}",
+                fields: "id,idReadable",
+                skip: skip,
+                top: pageSize,
+                cancellationToken: context.CancellationToken);
+
+            seen += page.Count;
+            context.WriteLine($"  page at skip={skip}: {page.Count} issue(s)");
+
+            if (page.Count < pageSize)
+            {
+                break;
+            }
+        }
+
+        context.WriteLine($"  {seen} issue(s) in total");
+    }
+}

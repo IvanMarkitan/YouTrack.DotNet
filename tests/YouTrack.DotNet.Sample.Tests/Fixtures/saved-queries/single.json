@@ -1,0 +1,25 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/savedQueries",
+      "responses": [
+        [
+          { "$type": "SavedQuery", "id": "60-0", "name": "All issues" }
+        ]
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/savedQueries/60-0",
+      "responses": [
+        {
+          "$type": "SavedQuery",
+          "id": "60-0",
+          "name": "All issues",
+          "query": "document type: Issue"
+        }
+      ]
+    }
+  ]
+}

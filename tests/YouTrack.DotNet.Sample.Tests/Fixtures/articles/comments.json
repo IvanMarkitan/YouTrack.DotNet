@@ -1,0 +1,27 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/articles",
+      "responses": [
+        [
+          { "$type": "Article", "id": "70-1" }
+        ]
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/articles/70-1/comments",
+      "responses": [
+        [
+          {
+            "$type": "ArticleComment",
+            "id": "71-1",
+            "text": "Nice",
+            "author": { "$type": "User", "id": "2-1", "login": "demo" }
+          }
+        ]
+      ]
+    }
+  ]
+}

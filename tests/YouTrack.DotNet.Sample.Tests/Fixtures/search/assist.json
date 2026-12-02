@@ -1,0 +1,15 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/search/assist",
+      "responses": [
+        {
+          "$type": "SearchSuggestions",
+          "query": "pro",
+          "suggestions": []
+        }
+      ]
+    }
+  ]
+}

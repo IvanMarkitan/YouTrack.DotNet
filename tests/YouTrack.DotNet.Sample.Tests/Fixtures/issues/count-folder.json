@@ -1,0 +1,15 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/issuesGetter/count",
+      "responses": [
+        {
+          "$type": "IssueCountResponse",
+          "count": 5,
+          "unresolvedOnly": true
+        }
+      ]
+    }
+  ]
+}

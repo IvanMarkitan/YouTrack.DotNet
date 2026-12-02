@@ -1,0 +1,46 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/tags",
+      "responses": [
+        { "$type": "IssueTag", "id": "61-1", "name": "sample" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/issues",
+      "responses": [
+        { "$type": "Issue", "id": "1-700", "idReadable": "DEMO-700" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/issues/1-700/tags",
+      "responses": [
+        { "$type": "IssueTag", "id": "61-1", "name": "sample" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/issues/1-700/tags",
+      "responses": [
+        [
+          { "$type": "IssueTag", "id": "61-1", "name": "sample" }
+        ]
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-700/tags/61-1"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-700"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/tags/61-1"
+    }
+  ]
+}

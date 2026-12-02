@@ -1,0 +1,28 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/issues",
+      "responses": [
+        { "$type": "Issue", "id": "1-300", "idReadable": "DEMO-300" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/issues/1-300/attachments",
+      "responses": [
+        [
+          { "$type": "IssueAttachment", "id": "8-1", "name": "sample.txt", "size": 41 }
+        ]
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-300/attachments/8-1"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-300"
+    }
+  ]
+}

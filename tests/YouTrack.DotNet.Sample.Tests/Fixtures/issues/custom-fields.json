@@ -1,0 +1,11 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/issues/1-1/customFields",
+      "responses": [
+        []
+      ]
+    }
+  ]
+}

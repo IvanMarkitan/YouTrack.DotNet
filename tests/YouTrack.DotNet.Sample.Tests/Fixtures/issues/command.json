@@ -1,0 +1,30 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/issues",
+      "responses": [
+        { "$type": "Issue", "id": "1-400", "idReadable": "DEMO-400" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/commands",
+      "responses": [
+        {
+          "$type": "CommandList",
+          "commands": [
+            { "description": "State -> Fixed", "error": false }
+          ],
+          "issues": [
+            { "$type": "Issue", "id": "1-400" }
+          ]
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-400"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+namespace YouTrack.DotNet.Sample.Scenarios.Activities;
+
+public sealed class RecentScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
+{
+    public override string Description => "Read the newest entries of the global activity stream.";
+
+    public override async Task RunAsync(SampleContext context)
+    {
+        var items = await context.Api.GetActivitiesAsync(
+            categories: "IssueCreatedCategory,CommentsCategory",
+            fields: "id,timestamp,author(login)",
+            top: 10,
+            cancellationToken: context.CancellationToken);
+
+        context.WriteLine($"  {items.Count} activity item(s)");
+        foreach (var item in items.Take(5))
+        {
+            context.WriteLine($"  {item.Id}  {item.Author?.Login}  {item.Timestamp}");
+        }
+    }
+}

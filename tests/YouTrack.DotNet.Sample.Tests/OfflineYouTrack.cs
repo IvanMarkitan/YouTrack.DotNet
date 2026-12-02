@@ -45,32 +45,14 @@ internal sealed class OfflineYouTrack
 
     public OfflineYouTrack()
     {
-        Handler = new StubHttpMessageHandler(request =>
-        {
-            var key = $"{request.Method.Method} {request.RequestUri!.AbsolutePath}";
-            return _routes.TryGetValue(key, out var responder)
-                ? responder(request)
-                : Json(HttpStatusCode.NotFound, $$"""{"error":"no fixture for {{key}}"}""");
-        });
+        Handler = new StubHttpMessageHandler(Respond);
     }
 
     public StubHttpMessageHandler Handler { get; }
 
     public IReadOnlyList<RecordedRequest> Requests => Handler.Requests;
 
-    public OfflineYouTrack On(HttpMethod method, string path, string json) =>
-        Set(method, path, _ => Json(HttpStatusCode.OK, json));
-
-    public OfflineYouTrack On(HttpMethod method, string path, Func<HttpRequestMessage, string> json) =>
-        Set(method, path, request => Json(HttpStatusCode.OK, json(request)));
-
-    public OfflineYouTrack Empty(HttpMethod method, string path) =>
-        Set(method, path, _ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent(string.Empty, Encoding.UTF8, "application/json"),
-        });
-
-    private OfflineYouTrack Set(
+    public OfflineYouTrack Set(
         HttpMethod method,
         string path,
         Func<HttpRequestMessage, HttpResponseMessage> responder)
@@ -79,6 +61,17 @@ internal sealed class OfflineYouTrack
         return this;
     }
 
-    private static HttpResponseMessage Json(HttpStatusCode status, string json) =>
-        new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+    public static HttpResponseMessage Json(int status, string body) =>
+        new((HttpStatusCode)status)
+        {
+            Content = new StringContent(body, Encoding.UTF8, "application/json"),
+        };
+
+    private HttpResponseMessage Respond(HttpRequestMessage request)
+    {
+        var key = $"{request.Method.Method} {request.RequestUri!.AbsolutePath}";
+        return _routes.TryGetValue(key, out var responder)
+            ? responder(request)
+            : Json(404, $$"""{"error":"no fixture for {{key}}"}""");
+    }
 }

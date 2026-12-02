@@ -1,0 +1,28 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/agiles",
+      "responses": [
+        [
+          { "$type": "Agile", "id": "50-1", "name": "Demo board" }
+        ]
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/agiles/50-1/sprints",
+      "responses": [
+        [
+          {
+            "$type": "Sprint",
+            "id": "51-1",
+            "name": "Sprint 1",
+            "start": 1700000000000,
+            "finish": 1700100000000
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/issues/1-1",
+      "responses": [
+        {
+          "$type": "Issue",
+          "id": "1-1",
+          "idReadable": "DEMO-1",
+          "summary": "First issue",
+          "description": "Body",
+          "project": { "$type": "Project", "id": "0-0", "shortName": "DEMO", "name": "Demo" },
+          "reporter": { "$type": "User", "id": "2-1", "login": "demo", "fullName": "Demo User" }
+        }
+      ]
+    }
+  ]
+}

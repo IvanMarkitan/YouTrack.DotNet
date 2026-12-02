@@ -1,0 +1,20 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/savedQueries",
+      "responses": [
+        {
+          "$type": "SavedQuery",
+          "id": "60-1",
+          "name": "Sample saved query",
+          "query": "project: DEMO"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/savedQueries/60-1"
+    }
+  ]
+}

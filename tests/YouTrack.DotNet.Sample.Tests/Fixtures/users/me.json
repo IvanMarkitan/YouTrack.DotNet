@@ -1,0 +1,17 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/users/me",
+      "responses": [
+        {
+          "$type": "Me",
+          "id": "2-1",
+          "login": "demo",
+          "fullName": "Demo User",
+          "email": "demo@example.test"
+        }
+      ]
+    }
+  ]
+}

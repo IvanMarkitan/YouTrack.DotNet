@@ -1,6 +1,6 @@
 # Samples
 
-`YouTrack.DotNet.Sample` is a console app that runs **37 use cases across the 18 resource
+`YouTrack.DotNet.Sample` is a console app that runs **61 use cases across the 18 resource
 groups** of the API. Each scenario is a complete interaction — not a signature stub — and prints
 what it asked for and what came back.
 
@@ -30,8 +30,8 @@ dotnet run --project samples/YouTrack.DotNet.Sample -- --all
 | `YOUTRACK_COMMAND` | Command text used by `issues.command`. Defaults to `State Fixed`. |
 
 `--read-only` runs only the scenarios that never create, change or delete data. Every scenario that
-writes creates a **probe issue** (or probe tag or saved query), uses it, and deletes it again in a
-`finally` block. Point `YOUTRACK_PROJECT` at a project you can afford to leave a deleted issue in,
+writes creates a **probe issue** (or probe tag, saved query or link type), uses it, and deletes it
+again in a `finally` block. Point `YOUTRACK_PROJECT` at a project you can afford to leave a deleted issue in,
 and keep the token out of shell history.
 
 ## What runs
@@ -49,32 +49,56 @@ and keep the token out of shell history.
 | Issues | `issues.custom-fields` | read | `GetIssuesByIdCustomFieldsAsync` |
 | Issues | `issues.work-item` | write | `PostIssuesByIdTimeTrackingWorkItemsAsync`, `DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync` |
 | Activities | `activities.recent` | read | `GetActivitiesAsync` |
+| Activities | `activities.single` | read | `GetActivitiesByIdAsync` |
+| Activities | `activities.filtered` | read | `GetActivitiesAsync` with `issueQuery` |
 | Activities page | `activities.page` | read | `GetActivitiesPageAsync` |
+| Activities page | `activities.cursor` | read | `GetActivitiesPageAsync` with `cursor` |
+| Activities page | `activities.reverse` | read | `GetActivitiesPageAsync` with `reverse` |
 | Admin | `admin.projects` | read | `GetAdminProjectsAsync` |
 | Admin | `admin.custom-fields` | read | `GetAdminCustomFieldSettingsCustomFieldsAsync` |
 | Admin | `admin.telemetry` | read | `GetAdminTelemetryAsync` |
 | Agile boards | `agiles.boards` | read | `GetAgilesAsync` |
+| Agile boards | `agiles.board` | read | `GetAgilesByIdAsync` |
 | Agile boards | `agiles.sprints` | read | `GetAgilesByIdSprintsAsync` |
 | Knowledge base articles | `articles.list` | read | `GetArticlesAsync` |
 | Knowledge base articles | `articles.read` | read | `GetArticlesByIdAsync` |
 | Knowledge base articles | `articles.comments` | read | `GetArticlesByIdCommentsAsync` |
 | Assigned roles | `assigned-roles.list` | read | `GetAssignedRolesAsync` |
+| Assigned roles | `assigned-roles.single` | read | `GetAssignedRolesByIdAsync` |
+| Assigned roles | `assigned-roles.permissions` | read | `GetAssignedRolesAsync` with role permissions |
 | Commands | `commands.assist` | read | `PostCommandsAssistAsync` |
+| Commands | `commands.parse-assignee` | read | `PostCommandsAssistAsync` with `assignee me` |
+| Commands | `commands.parse-state` | read | `PostCommandsAssistAsync` with `State ` |
 | User groups | `groups.list` | read | `GetGroupsAsync` |
 | User groups | `groups.members` | read | `GetGroupsByIdUsersAsync` |
+| User groups | `groups.own-users` | read | `GetGroupsByIdOwnUsersAsync` |
 | Issue link types | `issue-link-types.list` | read | `GetIssueLinkTypesAsync` |
+| Issue link types | `issue-link-types.single` | read | `GetIssueLinkTypesByIdAsync` |
+| Issue link types | `issue-link-types.create` | write | `PostIssueLinkTypesAsync`, `DeleteIssueLinkTypesByIdAsync` |
 | Issues getter | `issues.count` | read | `PostIssuesGetterCountAsync` |
+| Issues getter | `issues.count-folder` | read | `PostIssuesGetterCountAsync` with a project folder |
+| Issues getter | `issues.count-query` | read | `PostIssuesGetterCountAsync` with a project query |
 | Permissions | `permissions.list` | read | `GetPermissionsAsync` |
+| Permissions | `permissions.tree` | read | `GetPermissionsAsync` with implied and dependent permissions |
+| Permissions | `permissions.paged` | read | `GetPermissionsAsync` with `skip`/`top` |
 | Roles | `roles.list` | read | `GetRolesAsync` |
+| Roles | `roles.single` | read | `GetRolesByIdAsync` |
+| Roles | `roles.permissions` | read | `GetRolesAsync` with permissions |
 | Saved queries | `saved-queries.list` | read | `GetSavedQueriesAsync` |
+| Saved queries | `saved-queries.single` | read | `GetSavedQueriesByIdAsync` |
 | Saved queries | `saved-queries.create` | write | `PostSavedQueriesAsync`, `DeleteSavedQueriesByIdAsync` |
 | Search | `search.assist` | read | `PostSearchAssistAsync` |
+| Search | `search.assist-command` | read | `PostSearchAssistAsync` with `State ` |
+| Search | `search.assist-project` | read | `PostSearchAssistAsync` with `project: DEMO` |
 | Tags | `tags.list` | read | `GetTagsAsync` |
 | Tags | `tags.attach` | write | `PostTagsAsync`, `PostIssuesByIdTagsAsync`, `GetIssuesByIdTagsAsync`, `DeleteIssuesByIdTagsByTagIdAsync`, `DeleteTagsByIdAsync` |
+| Tags | `tags.issues` | read | `GetTagsByIdIssuesAsync` |
 | Users | `users.me` | read | `GetUsersMeAsync` |
 | Users | `users.list` | read | `GetUsersAsync` |
 | Users | `users.saved-queries` | read | `GetUsersByIdSavedQueriesAsync` |
 | Work items | `work-items.report` | read | `GetWorkItemsAsync` |
+| Work items | `work-items.single` | read | `GetWorkItemsByIdAsync` |
+| Work items | `work-items.by-author` | read | `GetWorkItemsAsync` with `author` |
 
 Two scenarios depend on the installation, not the client: `articles.*` needs the knowledge base,
 and `issues.work-item` needs time tracking enabled in the project. A missing feature fails that
@@ -84,19 +108,19 @@ endpoints also reject a request without a `categories` filter, so the two activi
 
 ## How a scenario is written
 
-Every scenario is one class implementing `ISampleScenario`. It gets the `IYouTrackApi` instance, a
-`TextWriter`, and a `SampleContext` that resolves the scratch project and its first issue once and
-caches them:
+The scenarios are folder-based: one folder per resource group, one file per scenario. A folder's
+`ScenarioGroup.cs` carries the display name, the selector prefix and the ordered list of its
+scenarios, so the layout is the catalog. The class name supplies the rest of the selector:
+`Issues/SearchScenario.cs` is `issues.search`.
 
 ```csharp
-public sealed class SearchIssuesScenario : ISampleScenario
-{
-    public string Name => "issues.search";
-    public string Group => "Issues";
-    public string Description => "Search a project with the search syntax and an explicit field selector.";
-    public bool IsMutating => false;
+namespace YouTrack.DotNet.Sample.Scenarios.Issues;
 
-    public async Task RunAsync(SampleContext context)
+public sealed class SearchScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
+{
+    public override string Description => "Search a project with the search syntax and an explicit field selector.";
+
+    public override async Task RunAsync(SampleContext context)
     {
         var issues = await context.Api.GetIssuesAsync(
             query: $"project: {context.ProjectShortName} #Unresolved",
@@ -111,6 +135,10 @@ public sealed class SearchIssuesScenario : ISampleScenario
     }
 }
 ```
+
+`ScenarioBase` derives `Name` and `Group` from those two constants and the class name, and
+`IsMutating` defaults to `false`; a writing scenario overrides it. Adding a use case means adding a
+file to the group's folder and one line to its `ScenarioGroup.Scenarios` list.
 
 A writing scenario wraps the probe in `try`/`finally`, so an exception still removes what it
 created:
@@ -147,8 +175,11 @@ the real URI building, request bodies and deserialization execute in CI with no 
 dotnet test YouTrack.DotNet.slnx
 ```
 
-The theory enumerates `ScenarioCatalog.All`, so a new scenario that is missing a fixture fails with
-a 404 instead of silently passing. The runtime variables above are not needed for that run.
+The theory enumerates `ScenarioCatalog.All` and reads each scenario's canned responses from
+`Fixtures/<prefix>/<slug>.json`, mirroring the selector: `issues.search` is
+`Fixtures/issues/search.json`. A scenario without a fixture fails with the path it expected, and a
+test asserts the fixture tree and the catalog contain the same names, so a rename cannot leave a
+stale or missing fixture behind. The runtime variables above are not needed for that run.
 
 ## Where the code lives
 
@@ -156,9 +187,10 @@ a 404 instead of silently passing. The runtime variables above are not needed fo
 | --- | --- |
 | `samples/YouTrack.DotNet.Sample/Program.cs` | Argument parsing, dependency injection, the scenario runner |
 | `samples/YouTrack.DotNet.Sample/SampleContext.cs` | Scratch project and probe helpers |
-| `samples/YouTrack.DotNet.Sample/Scenarios/` | One file per resource group, 37 scenarios |
-| `samples/YouTrack.DotNet.Sample/ScenarioCatalog.cs` | The ordered list `--list` prints |
-| `tests/YouTrack.DotNet.Sample.Tests/` | The stub, the fixtures and the offline theory |
+| `samples/YouTrack.DotNet.Sample/Scenarios/` | One folder per resource group, one file per scenario, 61 in all |
+| `samples/YouTrack.DotNet.Sample/ScenarioCatalog.cs` | Concatenates the folders in display order |
+| `tests/YouTrack.DotNet.Sample.Tests/Fixtures/` | One JSON route table per scenario, mirrored by selector |
+| `tests/YouTrack.DotNet.Sample.Tests/` | The stub, the fixture loader and the offline theory |
 
 This page itself lives in `docs/samples/`, outside `docs/wiki/`, so it is published to this site
 only and never to the GitHub wiki.

@@ -1,0 +1,51 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/issues",
+      "responses": [
+        { "$type": "Issue", "id": "1-500", "idReadable": "DEMO-500" },
+        { "$type": "Issue", "id": "1-501", "idReadable": "DEMO-501" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/issueLinkTypes",
+      "responses": [
+        [
+          {
+            "$type": "IssueLinkType",
+            "id": "92-0",
+            "name": "Relates",
+            "sourceToTarget": "relates to",
+            "targetToSource": "is related to"
+          }
+        ]
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/issues/1-500/links/92-0/issues",
+      "responses": [
+        { "$type": "Issue", "id": "1-501", "idReadable": "DEMO-501" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/issues/1-500/links",
+      "responses": [
+        [
+          { "$type": "IssueLink", "id": "link-1", "direction": "OUTWARD" }
+        ]
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-501"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-500"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/issues",
+      "responses": [
+        { "$type": "Issue", "id": "1-200", "idReadable": "DEMO-200" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/issues/1-200/comments",
+      "responses": [
+        {
+          "$type": "IssueComment",
+          "id": "7-1",
+          "text": "Posted",
+          "author": { "$type": "User", "id": "2-1", "login": "demo" }
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-200/comments/7-1"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-200"
+    }
+  ]
+}

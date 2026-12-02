@@ -1,0 +1,16 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/activitiesPage",
+      "responses": [
+        {
+          "$type": "ActivityCursorPage",
+          "id": "page-1",
+          "hasAfter": false,
+          "activities": []
+        }
+      ]
+    }
+  ]
+}

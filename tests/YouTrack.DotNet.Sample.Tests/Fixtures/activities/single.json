@@ -1,0 +1,26 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/activities",
+      "responses": [
+        [
+          { "$type": "CreatedDeletedActivityItem", "id": "activity-1" }
+        ]
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/activities/activity-1",
+      "responses": [
+        {
+          "$type": "CreatedDeletedActivityItem",
+          "id": "activity-1",
+          "timestamp": 1700000000000,
+          "author": { "$type": "User", "id": "2-1", "login": "demo" },
+          "category": { "id": "IssueCreatedCategory" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/users/me",
+      "responses": [
+        { "$type": "Me", "id": "2-1", "login": "demo" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/workItems",
+      "responses": [
+        [
+          {
+            "$type": "IssueWorkItem",
+            "id": "9-1",
+            "text": "Work",
+            "duration": { "$type": "DurationValue", "minutes": 30 }
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/issueLinkTypes",
+      "responses": [
+        [
+          { "$type": "IssueLinkType", "id": "92-0" }
+        ]
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/issueLinkTypes/92-0",
+      "responses": [
+        {
+          "$type": "IssueLinkType",
+          "id": "92-0",
+          "name": "Relates",
+          "sourceToTarget": "relates to",
+          "targetToSource": "is related to"
+        }
+      ]
+    }
+  ]
+}

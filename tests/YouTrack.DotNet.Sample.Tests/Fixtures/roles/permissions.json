@@ -1,0 +1,21 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "responses": [
+        [
+          {
+            "$type": "Role",
+            "id": "role-1",
+            "name": "Contributor",
+            "permissions": [
+              { "$type": "Permission", "id": "permission-1", "name": "Read Issue" },
+              { "$type": "Permission", "id": "permission-2", "name": "Create Issue" }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

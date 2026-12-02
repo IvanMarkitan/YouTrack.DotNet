@@ -1,0 +1,22 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/issues",
+      "responses": [
+        { "$type": "Issue", "id": "1-100", "idReadable": "DEMO-100" }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/issues/1-100",
+      "responses": [
+        { "$type": "Issue", "id": "1-100", "idReadable": "DEMO-100", "summary": "Created" }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-100"
+    }
+  ]
+}

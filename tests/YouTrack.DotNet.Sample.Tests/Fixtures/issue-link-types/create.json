@@ -1,0 +1,21 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/issueLinkTypes",
+      "responses": [
+        {
+          "$type": "IssueLinkType",
+          "id": "93-1",
+          "name": "sample",
+          "sourceToTarget": "is tested by",
+          "targetToSource": "tests"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issueLinkTypes/93-1"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/issues",
+      "responses": [
+        { "$type": "Issue", "id": "1-600", "idReadable": "DEMO-600" }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/issues/1-600/timeTracking/workItems",
+      "responses": [
+        {
+          "$type": "IssueWorkItem",
+          "id": "9-1",
+          "text": "Work",
+          "duration": { "$type": "DurationValue", "minutes": 30 }
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-600/timeTracking/workItems/9-1"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/issues/1-600"
+    }
+  ]
+}

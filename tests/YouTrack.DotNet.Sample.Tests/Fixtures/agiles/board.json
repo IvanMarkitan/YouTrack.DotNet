@@ -1,0 +1,25 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/agiles",
+      "responses": [
+        [
+          { "$type": "Agile", "id": "50-1", "name": "Demo board" }
+        ]
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/agiles/50-1",
+      "responses": [
+        {
+          "$type": "Agile",
+          "id": "50-1",
+          "name": "Demo board",
+          "currentSprint": { "$type": "Sprint", "id": "51-1", "name": "Sprint 1" }
+        }
+      ]
+    }
+  ]
+}

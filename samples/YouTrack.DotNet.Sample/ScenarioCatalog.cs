@@ -1,58 +1,30 @@
 namespace YouTrack.DotNet.Sample.Scenarios;
 
-/// <summary>Every runnable use case, in the order the guide presents them.</summary>
+/// <summary>
+/// Every runnable use case, in the order the guide presents them. Each folder under
+/// <c>Scenarios/</c> contributes its own ordered list.
+/// </summary>
 public static class ScenarioCatalog
 {
     public static IReadOnlyList<ISampleScenario> All { get; } =
     [
-        new SearchIssuesScenario(),
-        new ReadIssueScenario(),
-        new PageIssuesScenario(),
-        new CreateIssueScenario(),
-        new CommentOnIssueScenario(),
-        new UploadAttachmentScenario(),
-        new RunCommandScenario(),
-        new LinkIssuesScenario(),
-        new ReadCustomFieldsScenario(),
-        new LogWorkScenario(),
-
-        new RecentActivitiesScenario(),
-        new ActivitiesPageScenario(),
-
-        new AdminProjectsScenario(),
-        new AdminCustomFieldsScenario(),
-        new AdminTelemetryScenario(),
-
-        new AgileBoardsScenario(),
-        new AgileSprintsScenario(),
-
-        new ListArticlesScenario(),
-        new ReadArticleScenario(),
-        new ArticleCommentsScenario(),
-
-        new AssignedRolesScenario(),
-        new CommandAssistScenario(),
-
-        new ListGroupsScenario(),
-        new GroupMembersScenario(),
-
-        new IssueLinkTypesScenario(),
-        new IssueCountScenario(),
-        new PermissionsScenario(),
-        new RolesScenario(),
-
-        new ListSavedQueriesScenario(),
-        new CreateSavedQueryScenario(),
-
-        new SearchAssistScenario(),
-
-        new ListTagsScenario(),
-        new AttachTagScenario(),
-
-        new MeScenario(),
-        new ListUsersScenario(),
-        new UserSavedQueriesScenario(),
-
-        new WorkItemReportScenario(),
+        .. Issues.ScenarioGroup.Scenarios,
+        .. Activities.ScenarioGroup.Scenarios,
+        .. ActivitiesPage.ScenarioGroup.Scenarios,
+        .. Admin.ScenarioGroup.Scenarios,
+        .. AgileBoards.ScenarioGroup.Scenarios,
+        .. Articles.ScenarioGroup.Scenarios,
+        .. AssignedRoles.ScenarioGroup.Scenarios,
+        .. Commands.ScenarioGroup.Scenarios,
+        .. Groups.ScenarioGroup.Scenarios,
+        .. IssueLinkTypes.ScenarioGroup.Scenarios,
+        .. IssuesGetter.ScenarioGroup.Scenarios,
+        .. Permissions.ScenarioGroup.Scenarios,
+        .. Roles.ScenarioGroup.Scenarios,
+        .. SavedQueries.ScenarioGroup.Scenarios,
+        .. Search.ScenarioGroup.Scenarios,
+        .. Tags.ScenarioGroup.Scenarios,
+        .. Users.ScenarioGroup.Scenarios,
+        .. WorkItems.ScenarioGroup.Scenarios,
     ];
 }

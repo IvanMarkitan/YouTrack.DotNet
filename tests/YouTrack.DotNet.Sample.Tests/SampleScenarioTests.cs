@@ -24,8 +24,7 @@ public sealed class SampleScenarioTests
     public async Task EveryScenario_RunsThroughTheClientAndTheStub(string name)
     {
         var scenario = ScenarioCatalog.All.Single(candidate => candidate.Name == name);
-        var track = new OfflineYouTrack();
-        Fixture.Configure(name, track);
+        var track = Fixtures.Load(name);
 
         using var http = new HttpClient(track.Handler)
         {
@@ -68,6 +67,21 @@ public sealed class SampleScenarioTests
 
         Assert.Contains(scenarios, scenario => scenario.IsMutating);
         Assert.Contains(scenarios, scenario => !scenario.IsMutating);
+    }
+
+    [Fact]
+    public void Fixtures_MirrorTheCatalog()
+    {
+        var expected = ScenarioCatalog.All
+            .Select(scenario => scenario.Name)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToList();
+
+        var actual = Fixtures.Names()
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Equal(expected, actual);
     }
 
     [Fact]

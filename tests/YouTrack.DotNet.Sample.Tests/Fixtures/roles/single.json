@@ -1,0 +1,25 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "responses": [
+        [
+          { "$type": "Role", "id": "role-1" }
+        ]
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles/role-1",
+      "responses": [
+        {
+          "$type": "Role",
+          "id": "role-1",
+          "name": "Contributor",
+          "description": "Writes issues"
+        }
+      ]
+    }
+  ]
+}
