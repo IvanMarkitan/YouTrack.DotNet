@@ -28,13 +28,13 @@ jobs:
           python-version: "3.12"
 
       - name: Restore
-        run: dotnet restore YouTrack.DotNet.slnx
+        run: dotnet restore YouTrack.DotNet.slnx -p:UseProjectReference=true
 
       - name: Build
-        run: dotnet build YouTrack.DotNet.slnx --no-restore -c Release
+        run: dotnet build YouTrack.DotNet.slnx --no-restore -c Release -p:UseProjectReference=true
 
       - name: Test
-        run: dotnet test YouTrack.DotNet.slnx --no-build -c Release
+        run: dotnet test YouTrack.DotNet.slnx --no-build -c Release -p:UseProjectReference=true
 
       - name: Build generator
         run: dotnet build tools/YouTrack.DotNet.Generator/YouTrack.DotNet.Generator.csproj -c Release
