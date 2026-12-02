@@ -34,6 +34,31 @@ writes creates a **probe issue** (or probe tag, saved query or link type), uses 
 again in a `finally` block. Point `YOUTRACK_PROJECT` at a project you can afford to leave a deleted issue in,
 and keep the token out of shell history.
 
+## Run it from code
+
+The command line is one way in. `Program.Main` hands its arguments to `SampleApplication` when there
+are any, and otherwise runs the selection written in `Program.cs`:
+
+```csharp
+var application = new SampleApplication(Console.Out, Console.Error);
+
+await application.RunAsync(SampleOptions.For("issues.search"));
+```
+
+`SampleOptions.For` takes one selector, `ForGroup` a resource group and `Every` the whole catalog, and
+each accepts `readOnly: true`. Pass a `SampleSettings` as the second argument when the run should not
+read the environment; it takes the API root, so a server root goes through `NormalizeApiRoot` first:
+
+```csharp
+await application.RunAsync(
+    SampleOptions.ForGroup("Users", readOnly: true),
+    new SampleSettings(SampleSettings.NormalizeApiRoot("https://youtrack.example.com"), token, "DEMO"));
+```
+
+This path has no `--` and no arguments, so `dotnet run --project samples/YouTrack.DotNet.Sample` with
+nothing after it is enough, and editing the `SampleOptions.For(...)` line is how you switch scenarios
+while working in the IDE.
+
 ## What runs
 
 | Group | Scenario | Mode | Calls |
@@ -190,7 +215,7 @@ catalog and usage exits without touching a console.
 
 | Path | Contents |
 | --- | --- |
-| `samples/YouTrack.DotNet.Sample/Program.cs` | Hands the arguments and the console to `SampleApplication` |
+| `samples/YouTrack.DotNet.Sample/Program.cs` | Hands the arguments to `SampleApplication`, or runs the code selection when there are none |
 | `samples/YouTrack.DotNet.Sample/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
 | `samples/YouTrack.DotNet.Sample/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
 | `samples/YouTrack.DotNet.Sample/SampleOptions.cs` | The option parser, the mode it resolves to, the selection filter and the usage text |

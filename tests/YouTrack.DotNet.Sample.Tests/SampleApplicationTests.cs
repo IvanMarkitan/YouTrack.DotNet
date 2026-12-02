@@ -16,6 +16,20 @@ public sealed class SampleApplicationTests
     }
 
     [Fact]
+    public async Task RunAsync_AcceptsASelectionBuiltInCode()
+    {
+        var output = new StringWriter();
+        var error = new StringWriter();
+
+        var exitCode = await new SampleApplication(output, error)
+            .RunAsync(new SampleOptions { ShowHelp = true });
+
+        Assert.Equal(SampleExitCode.Success, exitCode);
+        Assert.Contains("Usage: dotnet run", output.ToString());
+        Assert.Empty(error.ToString());
+    }
+
+    [Fact]
     public async Task RunAsync_PrintsTheCatalogWhenNothingIsSelected()
     {
         var (exitCode, output, error) = await Run();

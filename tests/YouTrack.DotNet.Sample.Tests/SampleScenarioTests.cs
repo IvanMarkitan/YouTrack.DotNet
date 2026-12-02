@@ -111,4 +111,25 @@ public sealed class SampleScenarioTests
         Assert.False(SampleOptions.Parse(["--read-only"]).WantsCatalog);
         Assert.False(SampleOptions.Parse(["--group", "Users"]).WantsCatalog);
     }
+
+    [Fact]
+    public void SelectionCanBeWrittenInCode()
+    {
+        var one = SampleOptions.For("issues.search");
+        Assert.Equal(SampleMode.Run, one.Mode);
+        Assert.Equal("issues.search", Assert.Single(one.Select(ScenarioCatalog.All)).Name);
+
+        var group = SampleOptions.ForGroup("Issues");
+        var issues = group.Select(ScenarioCatalog.All);
+        Assert.Equal(10, issues.Count);
+        Assert.All(issues, scenario => Assert.Equal("Issues", scenario.Group));
+
+        var readOnlyGroup = SampleOptions.ForGroup("Issues", readOnly: true).Select(ScenarioCatalog.All);
+        Assert.Equal(4, readOnlyGroup.Count);
+        Assert.All(readOnlyGroup, scenario => Assert.False(scenario.IsMutating));
+
+        var readOnly = SampleOptions.Every(readOnly: true).Select(ScenarioCatalog.All);
+        Assert.Equal(52, readOnly.Count);
+        Assert.All(readOnly, scenario => Assert.False(scenario.IsMutating));
+    }
 }

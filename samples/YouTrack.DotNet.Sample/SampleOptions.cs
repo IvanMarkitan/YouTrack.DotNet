@@ -18,17 +18,17 @@ public enum SampleMode
 /// <summary>The command line accepted by the sample.</summary>
 public sealed class SampleOptions
 {
-    public bool ListOnly { get; private init; }
+    public bool ListOnly { get; init; }
 
-    public bool ShowHelp { get; private init; }
+    public bool ShowHelp { get; init; }
 
-    public bool ReadOnly { get; private init; }
+    public bool ReadOnly { get; init; }
 
-    public bool All { get; private init; }
+    public bool All { get; init; }
 
-    public string? Group { get; private init; }
+    public string? Group { get; init; }
 
-    public string? Scenario { get; private init; }
+    public string? Scenario { get; init; }
 
     public bool HasSelection => All || Group is not null || Scenario is not null;
 
@@ -37,6 +37,18 @@ public sealed class SampleOptions
 
     /// <summary>The single decision the entry point switches on.</summary>
     public SampleMode Mode => ShowHelp ? SampleMode.Help : WantsCatalog ? SampleMode.Catalog : SampleMode.Run;
+
+    /// <summary>Selects one scenario by its selector, for example <c>issues.search</c>.</summary>
+    public static SampleOptions For(string scenario, bool readOnly = false) =>
+        new() { Scenario = scenario, ReadOnly = readOnly };
+
+    /// <summary>Selects every scenario of one resource group, for example <c>Issues</c>.</summary>
+    public static SampleOptions ForGroup(string group, bool readOnly = false) =>
+        new() { Group = group, ReadOnly = readOnly };
+
+    /// <summary>Selects the whole catalog.</summary>
+    public static SampleOptions Every(bool readOnly = false) =>
+        new() { All = true, ReadOnly = readOnly };
 
     /// <summary>
     /// Parses the command line without throwing, so the caller has one place to print the problem.
@@ -136,7 +148,7 @@ public sealed class SampleOptions
         output.WriteLine("""
             Usage: dotnet run --project samples/YouTrack.DotNet.Sample -- [options]
 
-              --list                 List every scenario (default when no selection is given)
+              --list                 List every scenario
               --all                  Run every selected scenario
               --group <name>         Run the scenarios of one resource group, for example Issues
               --scenario <name>      Run one scenario, for example issues.search
