@@ -1,8 +1,6 @@
 name: Publish
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       version:
@@ -38,7 +36,8 @@ jobs:
         run: |
           version="${{ github.event.inputs.version }}"
           if [ -z "$version" ]; then
-            version="${GITHUB_REF_NAME#v}"
+            echo "::error::The version input is required."
+            exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Publishing $version"

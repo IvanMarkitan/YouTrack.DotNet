@@ -13,7 +13,7 @@ installation and [API reference](API-Reference) for the surface.
 | --- | --- | --- | --- | --- |
 | 0.1.4 | 2026-12-01 | yes | yes | Same code as 0.1.3: a published version cannot be replaced on the private feed, so it was released again under a new version. No functional changes. |
 | 0.1.3 | 2026-12-01 | yes | yes | The packages ship their own Markdown-only readme, so the package page no longer shows the README banner as literal HTML. Publishing to nuget.org moved to Trusted Publishing (OIDC). |
-| 0.1.2 | 2026-12-01 | yes | yes | The packages carry the project icon; the repository gained the mark, favicon, banner and social preview. `publish.yml` was introduced, and CI started running on `v*` tags. |
+| 0.1.2 | 2026-12-01 | yes | yes | The packages carry the project icon; the repository gained the mark, favicon, banner and social preview. `publish.yml` was introduced, and CI began running on `v*` tags (since made manual). |
 | 0.1.1 | 2026-12-01 | no | yes | Maintenance release: warning-free generated surface, strict MkDocs build in CI, Pages deployment, CI runs that cancel superseded pushes. |
 | 0.1.0 | 2026-12-01 | no | yes | First release: 281 operations across 18 resource groups, 232 models. |
 
@@ -51,10 +51,13 @@ release assets.
 
 ## How a release is cut
 
-Releases are tag-driven. Raising `<Version>` in both `src/YouTrack.DotNet/YouTrack.DotNet.csproj`
-and `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj`, bumping the README release pill
-and the install snippet on this page and in [Getting started](Getting-Started), then pushing an
-annotated `v*` tag, makes the `Publish` workflow build, test, pack and push both packages to
-nuget.org. The workflow refuses to publish when the tag and the projects' `<Version>` disagree.
+Releases are version-driven and the workflows are manual. Raise `<Version>` in both
+`src/YouTrack.DotNet/YouTrack.DotNet.csproj` and `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj`,
+bump the README release pill and the install snippet on this page and in
+[Getting started](Getting-Started), commit, then run the `Publish` workflow from the Actions tab and
+enter the version without the leading `v`. It builds, tests, packs and pushes both packages to
+nuget.org, and it refuses to publish when the version input and the projects' `<Version>` disagree.
+Tagging the commit `v*` records the release in Git and on GitHub, but no workflow starts from the
+tag.
 
 Pushing to the private GitHub Packages feed is a separate step, done from the same packages.
