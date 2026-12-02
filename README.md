@@ -3,7 +3,7 @@
 # YouTrack.DotNet
 
 [![CI](https://img.shields.io/github/actions/workflow/status/IvanMarkitan/YouTrack.DotNet/ci.yml?branch=main&style=flat&label=CI)](https://github.com/IvanMarkitan/YouTrack.DotNet/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.1.4-blue?style=flat)](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.4)
+[![Release](https://img.shields.io/badge/release-v0.1.5-blue?style=flat)](https://github.com/IvanMarkitan/YouTrack.DotNet/releases/tag/v0.1.5)
 [![NuGet](https://img.shields.io/nuget/v/YouTrack.DotNet?style=flat&logo=nuget&logoColor=white)](https://www.nuget.org/packages/YouTrack.DotNet)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![C# 14](https://img.shields.io/badge/C%23-14-239120?style=flat&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
@@ -20,7 +20,7 @@ registration.
 ## Install
 
 ```cmd
-dotnet add package YouTrack.DotNet --version 0.1.4
+dotnet add package YouTrack.DotNet --version 0.1.5
 ```
 
 The package is on nuget.org, and its `YouTrack.DotNet.Contracts` dependency comes with it. The same
