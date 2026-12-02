@@ -76,7 +76,7 @@ try
     new ModelEmitter(spec, modelsStaging).Emit();
     new ApiSurfaceEmitter(featuresStaging).Emit();
     new ApiEndpointsEmitter(spec, featuresStaging).Emit();
-    var names = MethodNamer.Assign(spec.Operations);
+    var names = OperationNaming.Assign(spec.Operations);
     new ClientEmitter(spec, featuresStaging, names).Emit();
     new InterfaceEmitter(spec, featuresStaging, names).Emit();
 

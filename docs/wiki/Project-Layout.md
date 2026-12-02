@@ -80,24 +80,18 @@ generator (see [Regenerating](Regenerating)).
 
 ## The generator
 
-`tools/YouTrack.DotNet.Generator` is a plain console app with these files:
+`tools/YouTrack.DotNet.Generator` is a plain console app grouped by pipeline stage:
 
-| File | Responsibility |
+| Folder or file | Responsibility |
 | --- | --- |
 | `Program.cs` | parses `generate`, `validate` and `refresh`, applies `--validate`, swaps the staged trees and reports counts |
-| `SpecDocument.cs` | reads JSON or YAML, resolving YAML 1.2 core scalars, BOMs and duplicate keys |
-| `Spec.cs` | loads the document with `JsonDocument`, follows path-item and parameter refs, flattens paths, all methods and parameter locations, and selects bodies, responses and discriminator maps |
-| `MediaTypes.cs` | classifies and ranks JSON, `+json`, wildcard, form, multipart, text and binary representations |
-| `SpecSchemaValidator.cs` | evaluates the embedded official schema for the document's 3.0, 3.1 or 3.2 dialect |
+| `Documents/` | `SpecDocument` reads JSON or YAML, resolving YAML 1.2 core scalars, BOMs and duplicate keys; `SpecDocumentWriter` renders a document; `SpecSchemaValidator` evaluates the embedded official schema for the document's 3.0, 3.1 or 3.2 dialect; `JsonPointers` resolves local references |
+| `Spec/` | the in-memory model: `Spec`, `SchemaInfo`, `PropertyInfo`, `ParameterInfo`, `BodyInfo`, `ResponseInfo` and `OperationInfo`, one type per file; `SpecLoader` flattens paths, all methods and parameter locations and selects bodies, responses and discriminator maps; `MediaTypes` classifies and ranks JSON, `+json`, wildcard, form, multipart, text and binary representations |
+| `Authoring/` | `SpecLint` checks a document, `LintReport` collects its findings, and `SpecPatcher` applies the in-memory repairs before modelling |
+| `Planning/` | `OperationPlan` turns one operation into the shared signature plan both the client and interface emitters use |
+| `Naming/` | `Naming` holds identifier, XML and literal helpers; `EndpointNaming` names routes; `OperationNaming` assigns the global method names; `ModelDomains` maps a schema to its model domain folder, with `Shared` for anything no rule recognizes |
+| `Emitting/` | `CodeWriter` handles indentation; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiSurface.g.cs`; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
 | `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |
-| `ModelEmitter.cs` | emits one class per schema into `Models/<Domain>/`: type mapping, `allOf` inheritance, discriminator attributes, property de-duplication |
-| `ModelDomains.cs` | ordered name map from a schema to its model domain folder, with `Shared` for anything no rule recognizes |
-| `OperationPlan.cs` | shared signature plan plus the global method-name assignment used by the client and interface emitters |
-| `ApiSurfaceEmitter.cs` | emits `Features/Shared/ApiSurface.g.cs`, the documented partial-type declarations the slices extend |
-| `ClientEmitter.cs` | emits one slice: the group's methods on partial `YouTrackClient`, with parameter de-duplication and request/response shapes |
-| `ApiEndpointsEmitter.cs` | emits one slice: the group's nested `ApiEndpoints` class with its route constants |
-| `InterfaceEmitter.cs` | emits one slice: the group's members on partial `IYouTrackApi`, from the same operation plans as the client |
-| `CodeWriter.cs`, `Naming.cs` | indentation and identifier/XML/literal helpers |
 
 Output is deterministic: the same spec produces byte-identical files, so `git diff` after a
 regeneration is empty unless the spec or the generator changed.

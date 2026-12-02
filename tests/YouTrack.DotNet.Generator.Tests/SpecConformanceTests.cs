@@ -113,7 +113,7 @@ public sealed class SpecConformanceTests
     public void Load_ReadsTheQueryMethodAndAdditionalOperations()
     {
         var spec = LoadJson(OperationsDocument);
-        var names = MethodNamer.Assign(spec.Operations);
+        var names = OperationNaming.Assign(spec.Operations);
         var client = EmitClient(spec);
 
         Assert.Equal(["get", "query", "COPY"], spec.Operations.Select(operation => operation.Verb));
@@ -698,7 +698,7 @@ public sealed class SpecConformanceTests
 
     private static string EmitClient(Spec spec)
     {
-        var names = MethodNamer.Assign(spec.Operations);
+        var names = OperationNaming.Assign(spec.Operations);
         var directory = Scratch();
         try
         {

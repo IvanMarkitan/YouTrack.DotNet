@@ -565,7 +565,7 @@ public sealed class SpecLoaderTests
     private static string EmitClient(string json)
     {
         var spec = Load(json);
-        var names = MethodNamer.Assign(spec.Operations);
+        var names = OperationNaming.Assign(spec.Operations);
         var directory = Scratch();
         try
         {
