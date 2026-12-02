@@ -1,4 +1,5 @@
 using YouTrack.DotNet;
+using YouTrack.DotNet.Sample.Cli;
 using YouTrack.DotNet.Sample.Scenarios;
 
 namespace YouTrack.DotNet.Sample.Tests;

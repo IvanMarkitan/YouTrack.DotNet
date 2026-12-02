@@ -71,8 +71,8 @@ Check the base URL. The API root already contains the deployment path:
 | `https://host/` | `404`, `api` segment missing |
 
 `AddYouTrackApi` takes the same API root and sets it verbatim; it only relies on the client's
-trailing-slash normalization. The consumer sample resolves a server root to `/api/` before calling
-it.
+trailing-slash normalization. `SampleSettings.NormalizeApiRoot` in the sample turns a server root
+into `/api/` before the client is registered.
 
 ## Upload fails or sends the wrong file name
 

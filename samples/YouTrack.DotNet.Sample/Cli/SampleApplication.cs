@@ -1,4 +1,6 @@
-namespace YouTrack.DotNet.Sample.Scenarios;
+using YouTrack.DotNet.Sample.Scenarios;
+
+namespace YouTrack.DotNet.Sample.Cli;
 
 /// <summary>
 /// The whole flow of the sample: decide what the command line asks for, then list, explain or run.

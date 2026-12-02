@@ -1,4 +1,6 @@
-namespace YouTrack.DotNet.Sample.Scenarios;
+using YouTrack.DotNet.Sample.Scenarios;
+
+namespace YouTrack.DotNet.Sample.Cli;
 
 /// <summary>The <c>--list</c> output: every selector with its mode and description.</summary>
 public static class ScenarioListing

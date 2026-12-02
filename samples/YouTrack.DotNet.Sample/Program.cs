@@ -1,4 +1,4 @@
-using YouTrack.DotNet.Sample.Scenarios;
+using YouTrack.DotNet.Sample.Cli;
 
 namespace YouTrack.DotNet.Sample;
 

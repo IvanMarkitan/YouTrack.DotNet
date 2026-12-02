@@ -1,6 +1,7 @@
 using YouTrack.DotNet;
+using YouTrack.DotNet.Sample.Scenarios;
 
-namespace YouTrack.DotNet.Sample.Scenarios;
+namespace YouTrack.DotNet.Sample.Cli;
 
 /// <summary>What a run attempted and how much of it failed; the exit code is derived, not stored.</summary>
 public readonly record struct ScenarioReport(int Ran, int Failed)

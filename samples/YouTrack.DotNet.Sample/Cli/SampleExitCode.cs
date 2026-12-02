@@ -1,4 +1,4 @@
-namespace YouTrack.DotNet.Sample.Scenarios;
+namespace YouTrack.DotNet.Sample.Cli;
 
 /// <summary>The codes the sample returns when it stops before or after running scenarios.</summary>
 public static class SampleExitCode

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using YouTrack.DotNet;
 
-namespace YouTrack.DotNet.Sample.Scenarios;
+namespace YouTrack.DotNet.Sample.Cli;
 
 /// <summary>
 /// The composition root: registers the client the way a consumer would and keeps the container

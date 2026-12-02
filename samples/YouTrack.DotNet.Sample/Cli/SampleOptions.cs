@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using YouTrack.DotNet.Sample.Scenarios;
 
-namespace YouTrack.DotNet.Sample.Scenarios;
+namespace YouTrack.DotNet.Sample.Cli;
 
 /// <summary>What the command line asks for, once parsed.</summary>
 public enum SampleMode

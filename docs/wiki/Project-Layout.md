@@ -18,8 +18,12 @@ src/
         ├── YouTrackClient.<Group>.g.cs
         ├── ApiEndpoints.g.cs          route templates, one nested class per group
         └── IYouTrackApi.g.cs          the interface the client implements
-samples/YouTrack.DotNet.Sample/     dependency-injection sample
-tests/YouTrack.DotNet.Tests/        offline xUnit suite
+samples/YouTrack.DotNet.Sample/
+├── Program.cs                      entry point; with no arguments it runs the selection written there
+├── Cli/                            application, options, settings, client, listing and runner
+└── Scenarios/                      61 use cases in 18 folders, plus ISampleScenario and ScenarioBase
+tests/YouTrack.DotNet.Tests/        offline xUnit suite for the client
+tests/YouTrack.DotNet.Sample.Tests/ the sample scenarios replayed against canned JSON
 tools/YouTrack.DotNet.Generator/    the generator (net10.0 console app, no NuGet)
 tools/generate_wiki.py              rebuilds the reference pages under docs/wiki/
 docs/wiki/                          this documentation
@@ -89,4 +93,8 @@ and client projects under `src/`, the `samples/YouTrack.DotNet.Sample/` sample a
 `.github/workflows/ci.yml` runs the same commands plus `python tools/generate_wiki.py --check`.
 
 `samples/YouTrack.DotNet.Sample/` is the only runnable sample; the Kiota demos that used to live
-under `samples/` were deleted with the client.
+under `samples/` were deleted with the client. Inside it, `Cli/` holds the command line — options,
+settings, the composition root, the listing and the runner — while `Scenarios/` holds the harness
+(`ISampleScenario`, `ScenarioBase`, `SampleContext`, `ScenarioCatalog`) beside one folder per
+resource group. `tests/` holds the client suite and a second project that replays every sample
+scenario against canned JSON.

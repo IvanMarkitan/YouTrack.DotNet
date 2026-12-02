@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using YouTrack.DotNet;
 
-namespace YouTrack.DotNet.Sample.Scenarios;
+namespace YouTrack.DotNet.Sample.Cli;
 
 /// <summary>Where to connect and as whom, read from the environment.</summary>
 public sealed class SampleSettings

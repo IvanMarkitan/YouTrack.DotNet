@@ -213,18 +213,23 @@ catalog and usage exits without touching a console.
 
 ## Where the code lives
 
+The project root holds `Program.cs`, the project file and this README; the code sits in two folders —
+`Cli/` for the command line and `Scenarios/` for the use cases:
+
 | Path | Contents |
 | --- | --- |
 | `samples/YouTrack.DotNet.Sample/Program.cs` | Hands the arguments to `SampleApplication`, or runs the code selection when there are none |
-| `samples/YouTrack.DotNet.Sample/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
-| `samples/YouTrack.DotNet.Sample/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
-| `samples/YouTrack.DotNet.Sample/SampleOptions.cs` | The parser, the mode it resolves to, the selection filter, the `For`/`ForGroup`/`Every` factories and the usage text |
-| `samples/YouTrack.DotNet.Sample/SampleSettings.cs` | The environment variables and the server-root/API-root rule |
-| `samples/YouTrack.DotNet.Sample/ScenarioListing.cs` | The `--list` table |
-| `samples/YouTrack.DotNet.Sample/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |
-| `samples/YouTrack.DotNet.Sample/SampleContext.cs` | Scratch project and probe helpers |
+| `samples/YouTrack.DotNet.Sample/Cli/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
+| `samples/YouTrack.DotNet.Sample/Cli/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
+| `samples/YouTrack.DotNet.Sample/Cli/SampleOptions.cs` | The parser, the mode it resolves to, the selection filter, the `For`/`ForGroup`/`Every` factories and the usage text |
+| `samples/YouTrack.DotNet.Sample/Cli/SampleSettings.cs` | The environment variables and the server-root/API-root rule |
+| `samples/YouTrack.DotNet.Sample/Cli/ScenarioListing.cs` | The `--list` table |
+| `samples/YouTrack.DotNet.Sample/Cli/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |
+| `samples/YouTrack.DotNet.Sample/Scenarios/ISampleScenario.cs` | The contract every use case implements |
+| `samples/YouTrack.DotNet.Sample/Scenarios/ScenarioBase.cs` | Derives the selector and the group from the folder constants |
+| `samples/YouTrack.DotNet.Sample/Scenarios/ScenarioCatalog.cs` | Concatenates the folders in display order |
+| `samples/YouTrack.DotNet.Sample/Scenarios/SampleContext.cs` | Scratch project and probe helpers |
 | `samples/YouTrack.DotNet.Sample/Scenarios/` | One folder per resource group, one file per scenario, 61 in all |
-| `samples/YouTrack.DotNet.Sample/ScenarioCatalog.cs` | Concatenates the folders in display order |
 | `tests/YouTrack.DotNet.Sample.Tests/Fixtures/` | One JSON route table per scenario, mirrored by selector |
 | `tests/YouTrack.DotNet.Sample.Tests/` | The stub, the fixture loader and the offline theory |
 

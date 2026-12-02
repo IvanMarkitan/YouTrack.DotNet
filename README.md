@@ -71,8 +71,9 @@ var api = provider.GetRequiredService<IYouTrackApi>();
 ```
 src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus generated operations
 src/YouTrack.DotNet.Contracts/    generated models and the $type discriminator attribute
-samples/YouTrack.DotNet.Sample/   runnable dependency-injection sample
-tests/YouTrack.DotNet.Tests/      offline xUnit suite, no server needed
+samples/YouTrack.DotNet.Sample/   61-scenario console sample: Cli/ for the command line, Scenarios/ for the use cases
+tests/YouTrack.DotNet.Tests/      offline xUnit suite for the client, no server needed
+tests/YouTrack.DotNet.Sample.Tests/  the sample scenarios replayed against canned JSON, no server needed
 tools/YouTrack.DotNet.Generator/  the .NET generator that produces the checked-in sources
 tools/*.py                        wiki generator and the retained Kiota pipeline scripts
 specs/YouTrack_2026.3.json        the OpenAPI document the client is generated from

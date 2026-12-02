@@ -83,14 +83,16 @@ feature is missing.
 | Path | Contents |
 | --- | --- |
 | `Program.cs` | Hands the arguments to `SampleApplication`, or runs the code selection when there are none |
-| `SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
-| `SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
-| `SampleOptions.cs` | The parser, `SampleMode`, and the `For`/`ForGroup`/`Every` factories |
-| `SampleSettings.cs` | The environment variables and the server-root/API-root rule |
-| `ScenarioListing.cs` | The `--list` table |
-| `ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |
-| `SampleContext.cs` | Scratch project and probe helpers |
-| `ScenarioCatalog.cs` | Concatenates the folder lists in display order |
+| `Cli/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
+| `Cli/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
+| `Cli/SampleOptions.cs` | The parser, `SampleMode`, and the `For`/`ForGroup`/`Every` factories |
+| `Cli/SampleSettings.cs` | The environment variables and the server-root/API-root rule |
+| `Cli/ScenarioListing.cs` | The `--list` table |
+| `Cli/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |
+| `Scenarios/ISampleScenario.cs` | The contract every use case implements |
+| `Scenarios/ScenarioBase.cs` | Derives the selector and the group from the folder constants |
+| `Scenarios/ScenarioCatalog.cs` | Concatenates the folder lists in display order |
+| `Scenarios/SampleContext.cs` | Scratch project and probe helpers |
 | `Scenarios/` | One folder per resource group, one file per scenario, 61 in all |
 
 `SampleClient.Connect` is where dependency injection happens, so every scenario sees only
