@@ -4,8 +4,13 @@
 groups** of the API. Each scenario is a complete interaction — not a signature stub — and prints
 what it asked for and what came back.
 
-The sample references the published `YouTrack.DotNet` package, not `src/`, so it exercises exactly
-what a consumer installs.
+The project consumes the published `YouTrack.DotNet` package rather than `src/`, so a plain build
+exercises exactly what a consumer installs. Pass `-p:UseProjectReference=true` to `dotnet build` or
+`dotnet test` to compile the sample against the local projects instead:
+
+```cmd
+dotnet build samples/YouTrack.DotNet.Sample -p:UseProjectReference=true
+```
 
 ## Run it
 
@@ -48,8 +53,15 @@ await application.RunAsync(SampleOptions.For("issues.search"));
 ```
 
 `SampleOptions.For` takes one selector, `ForGroup` a resource group and `Every` the whole catalog, and
-each accepts `readOnly: true`. Pass a `SampleSettings` as the second argument when the run should not
-read the environment; it takes the API root, so a server root goes through `NormalizeApiRoot` first:
+each accepts `readOnly: true`. `WithProject` names the scratch project for a selection written in
+code, the way `--project` does on the command line:
+
+```csharp
+await application.RunAsync(SampleOptions.ForGroup("Issues", readOnly: true).WithProject("DEMO"));
+```
+
+Pass a `SampleSettings` as the second argument when the run should not read the environment; it takes
+the API root, so a server root goes through `NormalizeApiRoot` first:
 
 ```csharp
 await application.RunAsync(
@@ -58,7 +70,7 @@ await application.RunAsync(
 ```
 
 This path has no `--` and no arguments, so `dotnet run --project samples/YouTrack.DotNet.Sample` with
-nothing after it is enough, and editing the `SampleOptions.For(...)` line is how you switch scenarios
+nothing after it is enough, and editing the selection in `Program.cs` is how you switch scenarios
 while working in the IDE.
 
 ## What runs
@@ -223,7 +235,7 @@ The project root holds `Program.cs`, the project file and this README; the code 
 | `samples/YouTrack.DotNet.Sample/Program.cs` | Hands the arguments to `SampleApplication`, or runs the code selection when there are none |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
-| `samples/YouTrack.DotNet.Sample/Cli/SampleOptions.cs` | The parser, the mode it resolves to, the selection filter, the `For`/`ForGroup`/`Every` factories and the usage text |
+| `samples/YouTrack.DotNet.Sample/Cli/SampleOptions.cs` | The parser, the mode it resolves to, the selection filter, the `For`/`ForGroup`/`Every` factories, `WithProject` and the usage text |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleSettings.cs` | The token, URL and project resolution, and the server-root/API-root rule |
 | `samples/YouTrack.DotNet.Sample/Cli/ScenarioListing.cs` | The `--list` table |
 | `samples/YouTrack.DotNet.Sample/Cli/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |

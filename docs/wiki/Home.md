@@ -51,7 +51,7 @@ var api = provider.GetRequiredService<IYouTrackApi>();
 | --- | --- |
 | [Getting started](Getting-Started) | Referencing the project, creating a client, first calls |
 | [Cookbook](Cookbook) | Task-level recipes: search, create, command, comment, upload, log work |
-| [Samples](https://ivanmarkitan.github.io/YouTrack.DotNet/Samples/) | The runnable console app: 61 scenarios across all 18 groups, `--list`, `--read-only`, or a selection written in code |
+| [Samples](https://ivanmarkitan.github.io/YouTrack.DotNet/Samples/) | The runnable console app: 61 scenarios across all 18 groups, `--list`, `--project`, `--read-only`, or a selection written in code |
 | [Authentication](Authentication) | Permanent tokens, `HttpClient` ownership, secret handling |
 | [Project layout](Project-Layout) | Which files are generated, which are hand-written |
 | [Client internals](Client-Internals) | URL building, JSON settings, discriminators, errors, lifetime |

@@ -3,8 +3,9 @@
 A console app that runs **61 use cases across the 18 resource groups** of the API. Each scenario is a
 complete interaction — not a signature stub — and prints what it asked for and what came back.
 
-The project references `YouTrack.DotNet` 0.1.4 from NuGet rather than the project under `src/`, so it
-exercises exactly what a consumer installs.
+The project consumes `YouTrack.DotNet` 0.1.4 from NuGet rather than the project under `src/`, so it
+exercises exactly what a consumer installs. Pass `-p:UseProjectReference=true` to `dotnet build` or
+`dotnet test` to compile it against the local projects instead.
 
 ## Run it
 
@@ -38,9 +39,8 @@ dotnet run --project samples/YouTrack.DotNet.Sample -- --all
 | `YOUTRACK_PROJECT` | Short name of the scratch project; defaults to `DEMO`, and `--project` wins over it |
 | `YOUTRACK_COMMAND` | Command text used by `issues.command`; defaults to `State Fixed` |
 
-**With no arguments** the app runs the selection written in `Program.cs`
-(`SampleOptions.For("issues.search")`), so a scenario can be started straight from the IDE. Any
-argument hands the decision back to the command line.
+**With no arguments** the app runs the selection written in `Program.cs`, so a scenario can be
+started straight from the IDE. Any argument hands the decision back to the command line.
 
 ## From code
 
@@ -54,8 +54,14 @@ var exitCode = await application.RunAsync(SampleOptions.For("issues.search"));
 ```
 
 `SampleOptions.For` takes one selector, `ForGroup` a resource group and `Every` the whole catalog;
-each accepts `readOnly: true`. Pass a `SampleSettings` as the second argument to skip the environment
-— it takes the API root, so run a server root through `SampleSettings.NormalizeApiRoot` first:
+each accepts `readOnly: true`, and `WithProject` names the scratch project as `--project` would:
+
+```csharp
+await application.RunAsync(SampleOptions.ForGroup("Issues", readOnly: true).WithProject("DEMO"));
+```
+
+Pass a `SampleSettings` as the second argument to skip the environment — it takes the API root, so
+run a server root through `SampleSettings.NormalizeApiRoot` first:
 
 ```csharp
 await application.RunAsync(
@@ -86,7 +92,7 @@ feature is missing.
 | `Program.cs` | Hands the arguments to `SampleApplication`, or runs the code selection when there are none |
 | `Cli/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
 | `Cli/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
-| `Cli/SampleOptions.cs` | The parser, `SampleMode`, and the `For`/`ForGroup`/`Every` factories |
+| `Cli/SampleOptions.cs` | The parser, `SampleMode`, the `For`/`ForGroup`/`Every` factories and `WithProject` |
 | `Cli/SampleSettings.cs` | The token, URL and project resolution, and the server-root/API-root rule |
 | `Cli/ScenarioListing.cs` | The `--list` table |
 | `Cli/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |

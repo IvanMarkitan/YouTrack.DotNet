@@ -6,7 +6,7 @@ The solution has two offline xUnit suites; neither needs a YouTrack instance or 
 dotnet test YouTrack.DotNet.slnx
 ```
 
-Expected result: **96 passed** — 13 in `tests/YouTrack.DotNet.Tests` for the client and 83 in
+Expected result: **102 passed** — 13 in `tests/YouTrack.DotNet.Tests` for the client and 89 in
 `tests/YouTrack.DotNet.Sample.Tests` for the sample. Both projects are listed in
 `YouTrack.DotNet.slnx`, so `dotnet build` builds them and `dotnet test` runs them.
 
@@ -68,11 +68,11 @@ For a failed call, pass the status code and body to the handler and assert
 through the real `YouTrackClient` over a `StubHttpMessageHandler`, reading canned JSON from
 `Fixtures/<prefix>/<slug>.json` — `issues.search` is `Fixtures/issues/search.json`. A theory over
 `ScenarioCatalog.All` covers all 61 scenarios, a test asserts the fixture tree and the catalog hold
-the same names so a rename cannot leave a stale file behind, and three smaller suites pin the
-server-root rule, the runner's success/failure/cancellation accounting and the help, catalog and
-usage exit codes. No token or variable is needed for any of them; the scenario table and the design
-of `ISampleScenario` are on the
-[Samples](https://ivanmarkitan.github.io/YouTrack.DotNet/Samples/) page.
+the same names so a rename cannot leave a stale file behind, and `SampleScenarioTests` also pins the
+selector, read-only and code-written selections. Three smaller suites pin the server-root rule, the
+runner's success/failure/cancellation accounting and the help, catalog and usage exit codes. No token
+or variable is needed for any of them; the scenario table and the design of `ISampleScenario` live on
+the [Samples](https://ivanmarkitan.github.io/YouTrack.DotNet/Samples/) page.
 
 ## What the tests do not cover
 

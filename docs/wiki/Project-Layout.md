@@ -19,6 +19,7 @@ src/
         ├── ApiEndpoints.g.cs          route templates, one nested class per group
         └── IYouTrackApi.g.cs          the interface the client implements
 samples/YouTrack.DotNet.Sample/
+├── YouTrack.DotNet.Sample.csproj  package reference by default; UseProjectReference builds against src/
 ├── Program.cs                      entry point; with no arguments it runs the selection written there
 ├── Cli/                            application, options, settings, client, listing and runner
 └── Scenarios/                      61 use cases in 18 folders, plus ISampleScenario and ScenarioBase
@@ -96,5 +97,7 @@ and client projects under `src/`, the `samples/YouTrack.DotNet.Sample/` sample a
 under `samples/` were deleted with the client. Inside it, `Cli/` holds the command line — options,
 settings, the composition root, the listing and the runner — while `Scenarios/` holds the harness
 (`ISampleScenario`, `ScenarioBase`, `SampleContext`, `ScenarioCatalog`) beside one folder per
-resource group. `tests/` holds the client suite and a second project that replays every sample
-scenario against canned JSON.
+resource group. The project file consumes the published `YouTrack.DotNet` package, and
+`-p:UseProjectReference=true` builds the sample against `src/` instead, so a local client change can
+be exercised before it is released. `tests/` holds the client suite and a second project that replays
+every sample scenario against canned JSON.
