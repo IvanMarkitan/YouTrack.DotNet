@@ -12,7 +12,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\YouTrack.DotNet\YouTrack.DotNet.csproj"
                           Condition="'$(UseProjectReference)' == 'true'" />
-        <PackageReference Include="YouTrack.DotNet" Version="0.1.5"
+        <PackageReference Include="YouTrack.DotNet" Version="0.1.6"
                           Condition="'$(UseProjectReference)' != 'true'" />
     </ItemGroup>
 

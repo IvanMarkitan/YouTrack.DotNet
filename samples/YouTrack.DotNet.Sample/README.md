@@ -3,7 +3,7 @@
 A console app that runs **61 use cases across the 18 resource groups** of the API. Each scenario is a
 complete interaction — not a signature stub — and prints what it asked for and what came back.
 
-The project consumes `YouTrack.DotNet` 0.1.5 from NuGet rather than the project under `src/`, so it
+The project consumes `YouTrack.DotNet` 0.1.6 from NuGet rather than the project under `src/`, so it
 exercises exactly what a consumer installs. Pass `-p:UseProjectReference=true` to `dotnet build` or
 `dotnet test` to compile it against the local projects instead.
 
