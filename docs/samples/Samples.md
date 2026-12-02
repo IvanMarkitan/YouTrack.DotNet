@@ -218,7 +218,7 @@ catalog and usage exits without touching a console.
 | `samples/YouTrack.DotNet.Sample/Program.cs` | Hands the arguments to `SampleApplication`, or runs the code selection when there are none |
 | `samples/YouTrack.DotNet.Sample/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
 | `samples/YouTrack.DotNet.Sample/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
-| `samples/YouTrack.DotNet.Sample/SampleOptions.cs` | The option parser, the mode it resolves to, the selection filter and the usage text |
+| `samples/YouTrack.DotNet.Sample/SampleOptions.cs` | The parser, the mode it resolves to, the selection filter, the `For`/`ForGroup`/`Every` factories and the usage text |
 | `samples/YouTrack.DotNet.Sample/SampleSettings.cs` | The environment variables and the server-root/API-root rule |
 | `samples/YouTrack.DotNet.Sample/ScenarioListing.cs` | The `--list` table |
 | `samples/YouTrack.DotNet.Sample/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |
