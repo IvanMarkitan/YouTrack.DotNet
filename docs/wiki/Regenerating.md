@@ -53,11 +53,13 @@ operations: 281
 
 ## What a run does and does not touch
 
-1. Deletes `src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Features/` recursively.
-2. Recreates them: one model file per schema in its domain folder under `Models/`, and one vertical
-   slice folder per resource group in Features. Each slice holds `<Group>Client.g.cs`,
-   `<Group>Endpoints.g.cs` and `<Group>Api.g.cs`; `Features/Shared/ApiSurface.g.cs` declares the
-   partial types they extend.
+1. Emits into `Models.tmp/` and `Features.tmp/` beside the targets: one model file per schema in its
+   domain folder under `Models/`, and one vertical slice folder per resource group in Features. Each
+   slice holds `<Group>Client.g.cs`, `<Group>Endpoints.g.cs` and `<Group>Api.g.cs`;
+   `Features/Shared/ApiSurface.g.cs` declares the partial types they extend.
+2. Swaps the staging folders in only after every emitter succeeded, replacing `Models/` and
+   `Features/`, and removes the leftover `Generated/`. A failure before the swap leaves the previous
+   tree untouched and deletes the staging folders.
 
 It leaves alone: `YouTrackClient.cs`, `YouTrackApiException.cs`, `YouTrackDiscriminator.cs`,
 `YouTrackServiceCollectionExtensions.cs`, `YouTrackDiscriminatorAttribute.cs`, both `csproj` files,
@@ -80,11 +82,16 @@ Before generating, the document is linted and the shapes that can be repaired wi
 repaired in memory:
 
 - **Errors** stop the run with exit code 2 and nothing is written: a missing `openapi` version or one
-  that is not 3.0.x/3.1.x (Swagger 2.0 included), a `$ref` that does not resolve, and two schemas that
-  would share one C# type.
+  that is not 3.0.x/3.1.x (Swagger 2.0 included), a `$ref` that does not resolve, two schemas that
+  would share one C# type, a boolean schema, and a `parameters`, `responses`, `requestBody`, `content`,
+  media-type or `servers` value that is not the object or array it must be. A shape the loader still
+  trips over is reported as `error: <spec>: could not be generated: …` with the same exit code instead
+  of a stack trace.
 - **Warnings** are printed and generation continues: `oneOf`/`anyOf` or a type union mapping to
-  `JsonElement`, `header`/`cookie` parameters being ignored, and a document without `info`, `paths`,
-  `components.schemas` or an absolute `servers[0].url`. The checked-in export reports none.
+  `JsonElement`, `header`/`cookie` parameters being ignored, a `$ref` that does not name a component
+  schema (an external file or a parameter) being emitted as `JsonElement`, and a document without
+  `info`, `paths`, `components.schemas` or an absolute `servers[0].url`. The checked-in export reports
+  none.
 - **Fixes** are reported as `fixed:` lines: a 3.1 document using `nullable` gets `type: [x, "null"]`,
   and the discriminator, `$ref`-sibling and credential repairs that `refresh` applies are applied here
   too. Generation repairs in memory only; `refresh` writes them, because it owns the file it creates.

@@ -20,6 +20,12 @@ var contractsDirectory = Path.GetFullPath(
         ? args[2]
         : Path.Combine(sdkDirectory, "..", "YouTrack.DotNet.Contracts"));
 
+var modelsDirectory = Path.Combine(contractsDirectory, "Models");
+var featuresDirectory = Path.Combine(sdkDirectory, "Features");
+var modelsStaging = modelsDirectory + ".tmp";
+var featuresStaging = featuresDirectory + ".tmp";
+var legacyGeneratedDirectory = Path.Combine(sdkDirectory, "Generated");
+
 JsonObject document;
 try
 {
@@ -35,48 +41,60 @@ catch (Exception exception) when (exception is JsonException
     return 2;
 }
 
-var lint = SpecLint.Analyze(document, fix: true);
-lint.Write(Console.Out);
-if (lint.ErrorCount > 0)
+try
 {
-    Console.Error.WriteLine($"aborted:    {lint.ErrorCount} lint error(s); nothing was generated.");
+    var lint = SpecLint.Analyze(document, fix: true);
+    lint.Write(Console.Out);
+    if (lint.ErrorCount > 0)
+    {
+        Console.Error.WriteLine($"aborted:    {lint.ErrorCount} lint error(s); nothing was generated.");
+        return 2;
+    }
+
+    var patchWarnings = new List<string>();
+    var patchCounts = SpecPatcher.Patch(document, patchWarnings);
+    WritePatchSummary(patchCounts, patchWarnings);
+
+    using var fixedDocument = JsonDocument.Parse(document.ToJsonString());
+    var spec = SpecLoader.Load(fixedDocument);
+
+    // Emit beside the targets, then swap: a failure leaves the previous tree in place.
+    Remove(modelsStaging);
+    Remove(featuresStaging);
+
+    new ModelEmitter(spec, modelsStaging).Emit();
+    new ApiSurfaceEmitter(featuresStaging).Emit();
+    new ApiEndpointsEmitter(spec, featuresStaging).Emit();
+    var names = MethodNamer.Assign(spec.Operations);
+    new ClientEmitter(spec, featuresStaging, names).Emit();
+    new InterfaceEmitter(spec, featuresStaging, names).Emit();
+
+    ReplaceDirectory(modelsStaging, modelsDirectory);
+    ReplaceDirectory(featuresStaging, featuresDirectory);
+    Remove(legacyGeneratedDirectory);
+
+    foreach (var reference in spec.UntypedReferences.Order(StringComparer.Ordinal))
+    {
+        Console.Out.WriteLine(
+            $"warning:    $ref '{reference}' is not a component schema; mapped to JsonElement.");
+    }
+
+    Console.WriteLine($"spec:       {specPath}");
+    Console.WriteLine($"base url:   {spec.DefaultBaseUrl}");
+    Console.WriteLine($"sdk:        {sdkDirectory}");
+    Console.WriteLine($"contracts:  {contractsDirectory}");
+    Console.WriteLine($"features:   {featuresDirectory}");
+    Console.WriteLine($"models:     {spec.Schemas.Count}");
+    Console.WriteLine($"operations: {spec.Operations.Count}");
+    return 0;
+}
+catch (Exception exception)
+{
+    Remove(modelsStaging);
+    Remove(featuresStaging);
+    Console.Error.WriteLine($"error:      {specPath}: could not be generated: {exception.Message}");
     return 2;
 }
-
-var patchWarnings = new List<string>();
-var patchCounts = SpecPatcher.Patch(document, patchWarnings);
-WritePatchSummary(patchCounts, patchWarnings);
-
-using var fixedDocument = JsonDocument.Parse(document.ToJsonString());
-var spec = SpecLoader.Load(fixedDocument);
-
-var modelsDirectory = Path.Combine(contractsDirectory, "Models");
-var featuresDirectory = Path.Combine(sdkDirectory, "Features");
-var legacyGeneratedDirectory = Path.Combine(sdkDirectory, "Generated");
-foreach (var directory in new[] { modelsDirectory, featuresDirectory, legacyGeneratedDirectory })
-{
-    if (Directory.Exists(directory))
-    {
-        Directory.Delete(directory, recursive: true);
-    }
-}
-
-var names = MethodNamer.Assign(spec.Operations);
-
-new ModelEmitter(spec, modelsDirectory).Emit();
-new ApiSurfaceEmitter(featuresDirectory).Emit();
-new ApiEndpointsEmitter(spec, featuresDirectory).Emit();
-new ClientEmitter(spec, featuresDirectory, names).Emit();
-new InterfaceEmitter(spec, featuresDirectory, names).Emit();
-
-Console.WriteLine($"spec:       {specPath}");
-Console.WriteLine($"base url:   {spec.DefaultBaseUrl}");
-Console.WriteLine($"sdk:        {sdkDirectory}");
-Console.WriteLine($"contracts:  {contractsDirectory}");
-Console.WriteLine($"features:   {featuresDirectory}");
-Console.WriteLine($"models:     {spec.Schemas.Count}");
-Console.WriteLine($"operations: {spec.Operations.Count}");
-return 0;
 
 static void WritePatchSummary(SpecPatcher.PatchCounts counts, List<string> warnings)
 {
@@ -91,6 +109,30 @@ static void WritePatchSummary(SpecPatcher.PatchCounts counts, List<string> warni
     foreach (var warning in warnings)
     {
         Console.Out.WriteLine($"warning:    {warning}");
+    }
+}
+
+static void ReplaceDirectory(string staging, string target)
+{
+    var parent = Path.GetDirectoryName(target);
+    if (!string.IsNullOrEmpty(parent))
+    {
+        Directory.CreateDirectory(parent);
+    }
+
+    Remove(target);
+    Directory.Move(staging, target);
+}
+
+static void Remove(string path)
+{
+    if (Directory.Exists(path))
+    {
+        Directory.Delete(path, recursive: true);
+    }
+    else if (File.Exists(path))
+    {
+        File.Delete(path);
     }
 }
 

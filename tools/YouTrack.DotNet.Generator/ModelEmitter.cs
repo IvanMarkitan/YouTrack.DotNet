@@ -69,7 +69,7 @@ internal sealed class ModelEmitter
         }
 
         var name = TypeName(schema.Name);
-        var baseName = schema.BaseName is null ? null : TypeName(schema.BaseName);
+        var baseName = schema.BaseReference is null ? null : _spec.TypeNameOf(schema.BaseReference);
         writer.Open(baseName is null ? $"public partial class {name}" : $"public partial class {name} : {baseName}");
         WriteProperties(writer, schema, name, polymorphic);
         writer.Close();
@@ -131,8 +131,9 @@ internal sealed class ModelEmitter
                 allowed.ValueKind == JsonValueKind.Array)
             {
                 remarks.Add("Allowed values: " + string.Join(", ", allowed.EnumerateArray()
-                    .Select(static value => value.GetString())
-                    .Where(static value => value is not null)) + ".");
+                    .Select(static value => value.ValueKind == JsonValueKind.String
+                        ? value.GetString()
+                        : value.GetRawText())) + ".");
             }
 
             if (remarks.Count > 0)
@@ -231,18 +232,24 @@ internal sealed class ModelEmitter
             return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
         }
 
-        if (schema.TryGetProperty("$ref", out var reference))
+        if (schema.TryGetProperty("$ref", out var reference) &&
+            reference.ValueKind == JsonValueKind.String)
         {
-            return new CsType(TypeName(SpecLoader.RefName(reference.GetString()!)), IsReference: true, AlwaysNullable: false);
+            return _spec.TypeNameOf(reference.GetString()!) is { } referenced
+                ? new CsType(referenced, IsReference: true, AlwaysNullable: false)
+                : new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
         }
 
-        if (schema.TryGetProperty("allOf", out var allOf))
+        if (schema.TryGetProperty("allOf", out var allOf) && allOf.ValueKind == JsonValueKind.Array)
         {
             foreach (var part in allOf.EnumerateArray())
             {
-                if (part.TryGetProperty("$ref", out var composed))
+                if (part.ValueKind == JsonValueKind.Object &&
+                    part.TryGetProperty("$ref", out var composed) &&
+                    composed.ValueKind == JsonValueKind.String &&
+                    _spec.TypeNameOf(composed.GetString()!) is { } composedType)
                 {
-                    return new CsType(TypeName(SpecLoader.RefName(composed.GetString()!)), IsReference: true, AlwaysNullable: false);
+                    return new CsType(composedType, IsReference: true, AlwaysNullable: false);
                 }
             }
 

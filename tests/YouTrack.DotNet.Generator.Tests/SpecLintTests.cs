@@ -282,5 +282,32 @@ public sealed class SpecLintTests
         Assert.Empty(report.Findings);
     }
 
+    [Theory]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":{"Foo":true}}}""",
+        "boolean schemas are not supported")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"responses":[]}}},"components":{"schemas":{}}}""",
+        "responses is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"post":{"requestBody":{"content":{"application/json":null}},"responses":{"200":{"description":"ok"}}}}},"components":{"schemas":{}}}""",
+        "media type 'application/json' is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":{},"paths":{},"components":{"schemas":{"A":{"type":"object"}}}}""",
+        "servers is not an array")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":{"a":1},"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "parameters is not an array")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"post":{"requestBody":[],"responses":{"200":{"description":"ok"}}}}},"components":{"schemas":{}}}""",
+        "requestBody is not an object")]
+    public void Analyze_ReportsShapesThatWouldBreakTheLoader(string json, string expected)
+    {
+        var report = SpecLint.Analyze(Parse(json));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains(expected));
+    }
+
     private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();
 }

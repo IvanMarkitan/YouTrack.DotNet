@@ -14,6 +14,32 @@ internal sealed class Spec
 
     public string DefaultBaseUrl { get; set; } = FallbackBaseUrl;
 
+    /// <summary>References that name no component schema, so the emitter had to fall back.</summary>
+    public HashSet<string> UntypedReferences { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The C# type a reference names, or <see langword="null"/> when it does not point at an
+    /// existing component schema. The caller then falls back to <c>JsonElement</c>; the reference is
+    /// remembered so the run can report it instead of emitting a type that does not exist.
+    /// </summary>
+    public string? TypeNameOf(string reference)
+    {
+        const string prefix = "#/components/schemas/";
+        if (reference.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            var name = reference[prefix.Length..]
+                .Replace("~1", "/", StringComparison.Ordinal)
+                .Replace("~0", "~", StringComparison.Ordinal);
+            if (ByName.ContainsKey(name))
+            {
+                return Naming.Pascal(name);
+            }
+        }
+
+        UntypedReferences.Add(reference);
+        return null;
+    }
+
     public List<SchemaInfo> Schemas { get; } = [];
 
     public Dictionary<string, SchemaInfo> ByName { get; } = new(StringComparer.Ordinal);
@@ -28,6 +54,12 @@ internal sealed class SchemaInfo
     public string? Description { get; init; }
 
     public string? BaseName { get; init; }
+
+    /// <summary>The reference the base type came from, kept so a non-schema target can be reported.</summary>
+    public string? BaseReference { get; init; }
+
+    /// <summary>Further <c>allOf</c> bases, whose properties are copied in for single inheritance.</summary>
+    public List<string> ExtraBaseReferences { get; init; } = [];
 
     public List<PropertyInfo> Properties { get; init; } = [];
 
@@ -139,6 +171,19 @@ internal static class SpecLoader
             }
         }
 
+        // C# has single inheritance, so properties of any further allOf base become own members.
+        foreach (var schema in spec.Schemas)
+        {
+            foreach (var reference in schema.ExtraBaseReferences)
+            {
+                CopyExtraBaseProperties(
+                    spec,
+                    schema,
+                    RefName(reference),
+                    new HashSet<string>(StringComparer.Ordinal));
+            }
+        }
+
         if (root.TryGetProperty("paths", out var paths))
         {
             foreach (var entry in paths.EnumerateObject())
@@ -152,13 +197,16 @@ internal static class SpecLoader
 
     private static string ReadBaseUrl(JsonElement root)
     {
-        if (root.TryGetProperty("servers", out var servers) && servers.GetArrayLength() > 0)
+        if (root.TryGetProperty("servers", out var servers) &&
+            servers.ValueKind == JsonValueKind.Array &&
+            servers.GetArrayLength() > 0 &&
+            servers[0].ValueKind == JsonValueKind.Object &&
+            servers[0].TryGetProperty("url", out var value) &&
+            value.ValueKind == JsonValueKind.String &&
+            value.GetString() is { } url &&
+            !string.IsNullOrWhiteSpace(url))
         {
-            var url = servers[0].TryGetProperty("url", out var value) ? value.GetString() : null;
-            if (!string.IsNullOrWhiteSpace(url))
-            {
-                return url.EndsWith('/') ? url : url + "/";
-            }
+            return url.EndsWith('/') ? url : url + "/";
         }
 
         return Spec.FallbackBaseUrl;
@@ -169,24 +217,50 @@ internal static class SpecLoader
         var required = new HashSet<string>(StringComparer.Ordinal);
         var properties = new List<PropertyInfo>();
         string? baseName = null;
+        string? baseReference = null;
+        var extraBaseReferences = new List<string>();
+
+        // 3.1 allows a boolean schema (true/false) where a schema object is expected.
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            return new SchemaInfo { Name = name };
+        }
 
         ReadRequired(value, required);
         ReadProperties(value, required, properties);
 
         // 3.1 allows $ref beside other keywords; 3.0 required wrapping it in allOf.
         if (value.TryGetProperty("$ref", out var ownReference) &&
+            ownReference.ValueKind == JsonValueKind.String &&
             ownReference.GetString() is { } ownTarget)
         {
+            baseReference = ownTarget;
             baseName = RefName(ownTarget);
         }
 
-        if (value.TryGetProperty("allOf", out var allOf))
+        if (value.TryGetProperty("allOf", out var allOf) && allOf.ValueKind == JsonValueKind.Array)
         {
             foreach (var part in allOf.EnumerateArray())
             {
-                if (part.TryGetProperty("$ref", out var reference))
+                if (part.ValueKind != JsonValueKind.Object)
                 {
-                    baseName ??= RefName(reference.GetString()!);
+                    continue;
+                }
+
+                if (part.TryGetProperty("$ref", out var reference) &&
+                    reference.ValueKind == JsonValueKind.String)
+                {
+                    var composed = reference.GetString()!;
+                    if (baseReference is null)
+                    {
+                        baseReference = composed;
+                        baseName = RefName(composed);
+                    }
+                    else if (composed != baseReference && !extraBaseReferences.Contains(composed))
+                    {
+                        extraBaseReferences.Add(composed);
+                    }
+
                     continue;
                 }
 
@@ -197,18 +271,22 @@ internal static class SpecLoader
 
         string? discriminatorProperty = null;
         var mapping = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (value.TryGetProperty("discriminator", out var discriminator))
+        if (value.TryGetProperty("discriminator", out var discriminator) &&
+            discriminator.ValueKind == JsonValueKind.Object)
         {
-            if (discriminator.TryGetProperty("propertyName", out var propertyName))
+            if (discriminator.TryGetProperty("propertyName", out var propertyName) &&
+                propertyName.ValueKind == JsonValueKind.String)
             {
                 discriminatorProperty = propertyName.GetString();
             }
 
-            if (discriminator.TryGetProperty("mapping", out var entries))
+            if (discriminator.TryGetProperty("mapping", out var entries) &&
+                entries.ValueKind == JsonValueKind.Object)
             {
                 foreach (var entry in entries.EnumerateObject())
                 {
-                    if (entry.Value.GetString() is { } target)
+                    if (entry.Value.ValueKind == JsonValueKind.String &&
+                        entry.Value.GetString() is { } target)
                     {
                         mapping[entry.Name] = RefName(target);
                     }
@@ -221,6 +299,8 @@ internal static class SpecLoader
             Name = name,
             Description = Text(value, "description"),
             BaseName = baseName,
+            BaseReference = baseReference,
+            ExtraBaseReferences = extraBaseReferences,
             DiscriminatorProperty = discriminatorProperty,
             Properties = properties,
             Required = required,
@@ -228,8 +308,43 @@ internal static class SpecLoader
         };
     }
 
+    private static void CopyExtraBaseProperties(
+        Spec spec,
+        SchemaInfo target,
+        string baseName,
+        HashSet<string> visited)
+    {
+        if (!visited.Add(baseName) || !spec.ByName.TryGetValue(baseName, out var source))
+        {
+            return;
+        }
+
+        if (source.BaseName is not null)
+        {
+            CopyExtraBaseProperties(spec, target, source.BaseName, visited);
+        }
+
+        foreach (var reference in source.ExtraBaseReferences)
+        {
+            CopyExtraBaseProperties(spec, target, RefName(reference), visited);
+        }
+
+        foreach (var property in source.Properties)
+        {
+            if (!target.Properties.Any(existing => existing.JsonName == property.JsonName))
+            {
+                target.Properties.Add(property);
+            }
+        }
+    }
+
     private static void ReadPath(Spec spec, string path, JsonElement item, JsonElement root)
     {
+        if (item.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
         var pathLevel = ReadParameters(item, root);
         var description = Text(item, "description");
 
@@ -282,7 +397,9 @@ internal static class SpecLoader
     private static List<ParameterInfo> ReadParameters(JsonElement owner, JsonElement root)
     {
         var parameters = new List<ParameterInfo>();
-        if (!owner.TryGetProperty("parameters", out var array))
+        if (owner.ValueKind != JsonValueKind.Object ||
+            !owner.TryGetProperty("parameters", out var array) ||
+            array.ValueKind != JsonValueKind.Array)
         {
             return parameters;
         }
@@ -290,6 +407,11 @@ internal static class SpecLoader
         foreach (var raw in array.EnumerateArray())
         {
             var entry = Resolve(raw, root);
+            if (entry.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
             var name = Text(entry, "name");
             var location = Text(entry, "in");
             if (name is null || location is null)
@@ -301,7 +423,8 @@ internal static class SpecLoader
             {
                 Name = name,
                 In = location,
-                Required = entry.TryGetProperty("required", out var required) && required.GetBoolean(),
+                Required = entry.TryGetProperty("required", out var required) &&
+                    required.ValueKind == JsonValueKind.True,
                 Schema = entry.TryGetProperty("schema", out var schema) ? schema : default,
                 Description = Text(entry, "description"),
             });
@@ -321,6 +444,7 @@ internal static class SpecLoader
         {
             if (element.ValueKind != JsonValueKind.Object ||
                 !element.TryGetProperty("$ref", out var reference) ||
+                reference.ValueKind != JsonValueKind.String ||
                 reference.GetString() is not { } pointer ||
                 JsonPointers.Resolve(root, pointer) is not { } target)
             {
@@ -361,26 +485,30 @@ internal static class SpecLoader
 
         var requestBody = Resolve(rawBody, root);
         if (requestBody.ValueKind != JsonValueKind.Object ||
-            !requestBody.TryGetProperty("content", out var content))
+            !requestBody.TryGetProperty("content", out var content) ||
+            content.ValueKind != JsonValueKind.Object)
         {
             return null;
         }
 
         if (content.TryGetProperty("application/json", out var json) &&
+            json.ValueKind == JsonValueKind.Object &&
             json.TryGetProperty("schema", out var schema))
         {
             return new BodyInfo { ContentType = "application/json", Schema = schema };
         }
 
         var first = content.EnumerateObject().FirstOrDefault();
-        return first.Value.TryGetProperty("schema", out var other)
+        return first.Value.ValueKind == JsonValueKind.Object &&
+            first.Value.TryGetProperty("schema", out var other)
             ? new BodyInfo { ContentType = first.Name, Schema = other }
             : null;
     }
 
     private static ResponseInfo ReadResponse(JsonElement operation, JsonElement root)
     {
-        if (!operation.TryGetProperty("responses", out var responses))
+        if (!operation.TryGetProperty("responses", out var responses) ||
+            responses.ValueKind != JsonValueKind.Object)
         {
             return ResponseInfo.None;
         }
@@ -395,7 +523,9 @@ internal static class SpecLoader
             var response = Resolve(entry.Value, root);
             if (response.ValueKind == JsonValueKind.Object &&
                 response.TryGetProperty("content", out var content) &&
+                content.ValueKind == JsonValueKind.Object &&
                 content.TryGetProperty("application/json", out var json) &&
+                json.ValueKind == JsonValueKind.Object &&
                 json.TryGetProperty("schema", out var schema))
             {
                 return new ResponseInfo { Schema = schema };
@@ -407,14 +537,16 @@ internal static class SpecLoader
 
     private static void ReadRequired(JsonElement owner, HashSet<string> required)
     {
-        if (!owner.TryGetProperty("required", out var array))
+        if (owner.ValueKind != JsonValueKind.Object ||
+            !owner.TryGetProperty("required", out var array) ||
+            array.ValueKind != JsonValueKind.Array)
         {
             return;
         }
 
         foreach (var item in array.EnumerateArray())
         {
-            if (item.GetString() is { } name)
+            if (item.ValueKind == JsonValueKind.String && item.GetString() is { } name)
             {
                 required.Add(name);
             }
@@ -423,7 +555,9 @@ internal static class SpecLoader
 
     private static void ReadProperties(JsonElement owner, HashSet<string> required, List<PropertyInfo> target)
     {
-        if (!owner.TryGetProperty("properties", out var properties))
+        if (owner.ValueKind != JsonValueKind.Object ||
+            !owner.TryGetProperty("properties", out var properties) ||
+            properties.ValueKind != JsonValueKind.Object)
         {
             return;
         }
@@ -431,21 +565,27 @@ internal static class SpecLoader
         foreach (var entry in properties.EnumerateObject())
         {
             var schema = entry.Value;
+            var isObject = schema.ValueKind == JsonValueKind.Object;
             target.Add(new PropertyInfo
             {
                 JsonName = entry.Name,
                 Schema = schema,
                 Required = required.Contains(entry.Name),
-                ReadOnly = schema.TryGetProperty("readOnly", out var readOnly) && readOnly.GetBoolean(),
-                Nullable = (schema.TryGetProperty("nullable", out var nullable) && nullable.GetBoolean()) ||
-                    SchemaTypes.AllowsNull(schema),
-                Description = Text(schema, "description"),
+                ReadOnly = isObject && schema.TryGetProperty("readOnly", out var readOnly) &&
+                    readOnly.ValueKind == JsonValueKind.True,
+                Nullable = isObject &&
+                    ((schema.TryGetProperty("nullable", out var nullable) &&
+                        nullable.ValueKind == JsonValueKind.True) ||
+                        SchemaTypes.AllowsNull(schema)),
+                Description = isObject ? Text(schema, "description") : null,
             });
         }
     }
 
     private static string? Text(JsonElement owner, string property) =>
-        owner.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
+        owner.ValueKind == JsonValueKind.Object &&
+        owner.TryGetProperty(property, out var value) &&
+        value.ValueKind == JsonValueKind.String
             ? value.GetString()
             : null;
 

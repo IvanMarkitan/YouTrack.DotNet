@@ -28,7 +28,8 @@ internal sealed class OperationPlan
         string? fileParameter,
         string? fileNameParameter,
         string cancellationToken,
-        ResponseTypeInfo response)
+        ResponseTypeInfo response,
+        Func<string, string?> typeName)
     {
         Operation = operation;
         MethodName = methodName;
@@ -39,7 +40,10 @@ internal sealed class OperationPlan
         FileNameParameter = fileNameParameter;
         CancellationToken = cancellationToken;
         Response = response;
+        _typeName = typeName;
     }
+
+    private readonly Func<string, string?> _typeName;
 
     public OperationInfo Operation { get; }
 
@@ -59,7 +63,10 @@ internal sealed class OperationPlan
 
     public ResponseTypeInfo Response { get; }
 
-    public static OperationPlan Create(OperationInfo operation, string methodName)
+    public static OperationPlan Create(
+        OperationInfo operation,
+        string methodName,
+        Func<string, string?> typeName)
     {
         var pathParameters = new List<(ParameterInfo Parameter, string Name)>();
         var queryParameters = new List<(ParameterInfo Parameter, string Name)>();
@@ -98,7 +105,8 @@ internal sealed class OperationPlan
             fileParameter,
             fileNameParameter,
             Unique("cancellationToken", used),
-            ResponseType(operation.Response));
+            ResponseType(operation.Response, typeName),
+            typeName);
     }
 
     public void WriteDocumentation(CodeWriter writer)
@@ -149,7 +157,7 @@ internal sealed class OperationPlan
         }
         else if (Operation.Body is not null)
         {
-            signature.Add($"{RequestBodyType(Operation.Body)} {BodyName}");
+            signature.Add($"{RequestBodyType(Operation.Body, _typeName)} {BodyName}");
         }
 
         signature.AddRange(QueryParameters.Select(item => QueryParameter(item.Parameter, item.Name)));
@@ -257,28 +265,34 @@ internal sealed class OperationPlan
         };
     }
 
-    private static string RequestBodyType(BodyInfo body)
+    private static string RequestBodyType(BodyInfo body, Func<string, string?> typeName)
     {
         if (body.Schema.ValueKind == JsonValueKind.Object)
         {
-            if (body.Schema.TryGetProperty("$ref", out var reference))
+            if (body.Schema.TryGetProperty("$ref", out var reference) &&
+                reference.ValueKind == JsonValueKind.String &&
+                typeName(reference.GetString()!) is { } named)
             {
-                return Naming.Pascal(SpecLoader.RefName(reference.GetString()!));
+                return named;
             }
 
             if (SchemaTypes.Name(body.Schema) == "array" &&
                 body.Schema.TryGetProperty("items", out var items) &&
                 items.ValueKind == JsonValueKind.Object &&
-                items.TryGetProperty("$ref", out var itemReference))
+                items.TryGetProperty("$ref", out var itemReference) &&
+                itemReference.ValueKind == JsonValueKind.String &&
+                typeName(itemReference.GetString()!) is { } element)
             {
-                return $"List<{Naming.Pascal(SpecLoader.RefName(itemReference.GetString()!))}>";
+                return $"List<{element}>";
             }
         }
 
         return "JsonElement";
     }
 
-    private static ResponseTypeInfo ResponseType(ResponseInfo response)
+    private static ResponseTypeInfo ResponseType(
+        ResponseInfo response,
+        Func<string, string?> typeName)
     {
         var schema = response.Schema;
         if (schema is null || schema.Value.ValueKind != JsonValueKind.Object)
@@ -286,18 +300,21 @@ internal sealed class OperationPlan
             return new ResponseTypeInfo(ResponseKind.Void, string.Empty, "Task");
         }
 
-        if (schema.Value.TryGetProperty("$ref", out var reference))
+        if (schema.Value.TryGetProperty("$ref", out var reference) &&
+            reference.ValueKind == JsonValueKind.String)
         {
-            var element = Naming.Pascal(SpecLoader.RefName(reference.GetString()!));
-            return new ResponseTypeInfo(ResponseKind.Single, element, $"Task<{element}>");
+            return typeName(reference.GetString()!) is { } named
+                ? new ResponseTypeInfo(ResponseKind.Single, named, $"Task<{named}>")
+                : new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
         }
 
         if (SchemaTypes.Name(schema.Value) == "array")
         {
             var element = schema.Value.TryGetProperty("items", out var items) &&
                 items.ValueKind == JsonValueKind.Object &&
-                items.TryGetProperty("$ref", out var itemReference)
-                ? Naming.Pascal(SpecLoader.RefName(itemReference.GetString()!))
+                items.TryGetProperty("$ref", out var itemReference) &&
+                itemReference.ValueKind == JsonValueKind.String
+                ? typeName(itemReference.GetString()!) ?? "JsonElement"
                 : "JsonElement";
             return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
         }
@@ -308,7 +325,9 @@ internal sealed class OperationPlan
     internal static string SchemaType(JsonElement schema) => SchemaTypes.Name(schema) ?? "string";
 
     private static string? Format(JsonElement schema) =>
-        schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("format", out var format)
+        schema.ValueKind == JsonValueKind.Object &&
+        schema.TryGetProperty("format", out var format) &&
+        format.ValueKind == JsonValueKind.String
             ? format.GetString()
             : null;
 

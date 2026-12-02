@@ -142,8 +142,16 @@ internal static class SpecLint
         }
 
         var types = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        foreach (var (name, _) in schemas)
+        foreach (var (name, node) in schemas)
         {
+            if (node is not JsonObject)
+            {
+                report.Error(node is JsonValue value && value.TryGetValue<bool>(out _)
+                    ? $"#/components/schemas/{name}: boolean schemas are not supported"
+                    : $"#/components/schemas/{name}: schema is not an object");
+                continue;
+            }
+
             var type = Naming.Pascal(name);
             if (!types.TryGetValue(type, out var owners))
             {
@@ -184,7 +192,7 @@ internal static class SpecLint
                 continue;
             }
 
-            CheckParameters(path, item["parameters"] as JsonArray, report);
+            CheckParameters(path, Parameters(item, path, report), report);
             foreach (var (verb, operationNode) in item)
             {
                 if (!SpecLoader.Verbs.Contains(verb))
@@ -198,7 +206,90 @@ internal static class SpecLint
                     continue;
                 }
 
-                CheckParameters($"{verb.ToUpperInvariant()} {path}", operation["parameters"] as JsonArray, report);
+                var where = $"{verb.ToUpperInvariant()} {path}";
+                CheckParameters(where, Parameters(operation, where, report), report);
+                CheckResponses(where, operation, report);
+                CheckRequestBody(where, operation, report);
+            }
+        }
+    }
+
+    private static JsonArray? Parameters(JsonObject owner, string where, LintReport report)
+    {
+        if (!owner.TryGetPropertyValue("parameters", out var node) || node is null)
+        {
+            return null;
+        }
+
+        if (node is JsonArray array)
+        {
+            return array;
+        }
+
+        report.Error($"{where}: parameters is not an array");
+        return null;
+    }
+
+    private static void CheckResponses(string where, JsonObject operation, LintReport report)
+    {
+        if (!operation.TryGetPropertyValue("responses", out var node) || node is null)
+        {
+            return;
+        }
+
+        if (node is not JsonObject responses)
+        {
+            report.Error($"{where}: responses is not an object");
+            return;
+        }
+
+        foreach (var (status, response) in responses)
+        {
+            if (response is not JsonObject item)
+            {
+                report.Error($"{where}: response '{status}' is not an object");
+                continue;
+            }
+
+            if (item.TryGetPropertyValue("content", out var content) && content is not null)
+            {
+                CheckContent($"{where} response {status}", content, report);
+            }
+        }
+    }
+
+    private static void CheckRequestBody(string where, JsonObject operation, LintReport report)
+    {
+        if (!operation.TryGetPropertyValue("requestBody", out var node) || node is null)
+        {
+            return;
+        }
+
+        if (node is not JsonObject body)
+        {
+            report.Error($"{where}: requestBody is not an object");
+            return;
+        }
+
+        if (body.TryGetPropertyValue("content", out var content) && content is not null)
+        {
+            CheckContent($"{where} requestBody", content, report);
+        }
+    }
+
+    private static void CheckContent(string where, JsonNode contentNode, LintReport report)
+    {
+        if (contentNode is not JsonObject content)
+        {
+            report.Error($"{where}: content is not an object");
+            return;
+        }
+
+        foreach (var (mediaType, media) in content)
+        {
+            if (media is not JsonObject)
+            {
+                report.Error($"{where}: media type '{mediaType}' is not an object");
             }
         }
     }
@@ -212,7 +303,13 @@ internal static class SpecLint
 
         foreach (var node in parameters)
         {
-            if (node is not JsonObject parameter || parameter.ContainsKey("$ref"))
+            if (node is not JsonObject parameter)
+            {
+                report.Error($"{where}: parameter is not an object");
+                continue;
+            }
+
+            if (parameter.ContainsKey("$ref"))
             {
                 continue;
             }
@@ -350,15 +447,37 @@ internal static class SpecLint
 
     private static void CheckServers(JsonObject document, LintReport report)
     {
-        if (document["servers"] is JsonArray { Count: > 0 } servers &&
-            servers[0] is JsonObject server &&
-            StringValue(server["url"]) is { Length: > 0 } url &&
-            Uri.TryCreate(url, UriKind.Absolute, out _))
+        const string missing = "no absolute servers[0].url; the base URL falls back to https://youtrack.example.com/api/";
+
+        if (!document.TryGetPropertyValue("servers", out var node) || node is null)
         {
+            report.Warning(missing);
             return;
         }
 
-        report.Warning("no absolute servers[0].url; the base URL falls back to https://youtrack.example.com/api/");
+        if (node is not JsonArray servers)
+        {
+            report.Error("servers is not an array");
+            return;
+        }
+
+        if (servers.Count == 0)
+        {
+            report.Warning(missing);
+            return;
+        }
+
+        if (servers[0] is not JsonObject server)
+        {
+            report.Error("servers[0] is not an object");
+            return;
+        }
+
+        if (StringValue(server["url"]) is not { Length: > 0 } url ||
+            !Uri.TryCreate(url, UriKind.Absolute, out _))
+        {
+            report.Warning(missing);
+        }
     }
 
     /// <summary>

@@ -116,17 +116,21 @@ python tools/generate_wiki.py
 python tools/generate_wiki.py --check
 ```
 
-Output is deterministic: an unchanged spec and generator produce no `git diff`.
+Output is deterministic: an unchanged spec and generator produce no `git diff`. Emitters write into
+`Models.tmp` and `Features.tmp` and swap them in only after every one succeeded, so a failed run leaves
+the previous tree untouched.
 
 The document may be OpenAPI 3.0 or 3.1: 3.1 `type` arrays such as `["string", "null"]`, `$ref`
 beside other schema keywords, and `$ref`s to `components/parameters`, `requestBodies` and
 `responses` are all read.
 
 The run lints the document first. Errors — a missing or non-3.x `openapi` version, a `$ref` that does
-not resolve, two schemas that map to one C# type — stop it with exit code 2 and nothing is written.
-Warnings are printed and generation continues; the checked-in export reports none. Fixable shapes are
-repaired in memory before generation, so a dirty spec still produces a client while the file on disk
-stays untouched.
+not resolve, two schemas that map to one C# type, a schema, parameter, response, request body, media
+type or `servers` block that is not the object or array it must be — stop it with exit code 2 and
+nothing is written. Warnings are printed and generation continues; the checked-in export reports none.
+Fixable shapes are repaired in memory before generation, so a dirty spec still produces a client while
+the file on disk stays untouched. Anything unexpected during emission is reported as
+`error: <spec>: could not be generated: …` with the same exit code, never a stack trace.
 
 ## Documentation
 

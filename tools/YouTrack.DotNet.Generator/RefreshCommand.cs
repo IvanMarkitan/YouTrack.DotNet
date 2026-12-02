@@ -108,12 +108,7 @@ internal static class RefreshCommand
 
             return problems.Count == 0 ? 0 : 1;
         }
-        catch (Exception exception) when (exception is HttpRequestException
-            or TaskCanceledException
-            or JsonException
-            or InvalidOperationException
-            or IOException
-            or UnauthorizedAccessException)
+        catch (Exception exception)
         {
             error.WriteLine($"refresh failed: {exception.Message}");
             return 1;

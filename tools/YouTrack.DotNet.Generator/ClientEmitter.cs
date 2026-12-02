@@ -26,7 +26,7 @@ internal sealed class ClientEmitter
                 .ToDictionary(static item => item.Path, static item => item.Name, StringComparer.Ordinal);
             var plans = group
                 .Select(operation => (
-                    Plan: OperationPlan.Create(operation, _names[operation]),
+                    Plan: OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf),
                     Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
                 .ToList();
             WriteFile(group.Key, plans);
