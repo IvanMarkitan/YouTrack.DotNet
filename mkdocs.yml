@@ -54,6 +54,7 @@ nav:
   - Getting started: Getting-Started.md
   - Releases: Releases.md
   - Cookbook: Cookbook.md
+  - Samples: Samples.md
   - Authentication: Authentication.md
   - Project layout: Project-Layout.md
   - Client internals: Client-Internals.md

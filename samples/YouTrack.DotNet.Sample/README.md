@@ -1,19 +1,27 @@
 # YouTrack.DotNet sample
 
-A minimal console app that wires the standalone `YouTrack.DotNet` through dependency
-injection, the way `Movies.Api.Sdk.Consumer` wires `IMoviesApi` in the course project.
+A console app that exercises the published `YouTrack.DotNet` package through dependency
+injection: 37 use cases across the 18 resource groups of the API.
 
 ```cmd
 set "YOUTRACK_TOKEN=perm:your-token"
 set "YOUTRACK_URL=https://youtrack.example.com"
-dotnet run --project samples/YouTrack.DotNet.Sample
+set "YOUTRACK_PROJECT=DEMO"
+
+dotnet run --project samples/YouTrack.DotNet.Sample -- --list
+dotnet run --project samples/YouTrack.DotNet.Sample -- --scenario issues.search
+dotnet run --project samples/YouTrack.DotNet.Sample -- --group Issues
+dotnet run --project samples/YouTrack.DotNet.Sample -- --all
 ```
 
 `YOUTRACK_URL` accepts a server root (`https://host`) or an API root
 (`https://host/api`) and defaults to `YouTrackClient.DefaultBaseUrl`.
+`YOUTRACK_PROJECT` is the short name of the scratch project the scenarios read and
+write, and `--read-only` skips every scenario that mutates data. Scenarios that write
+create a probe issue or tag, use it, and delete it in a `finally` block.
 
-The app builds a `ServiceCollection`, calls `AddYouTrackApi(baseAddress, token)`,
-resolves `IYouTrackApi` and prints the authenticated user plus the latest three issues.
+The app builds a `ServiceCollection`, calls `AddYouTrackApi(baseAddress, token)` and
+resolves `IYouTrackApi`, so every scenario sees only the interface:
 
 ```csharp
 var services = new ServiceCollection();
@@ -23,5 +31,11 @@ await using var provider = services.BuildServiceProvider();
 var api = provider.GetRequiredService<IYouTrackApi>();
 ```
 
-`AddYouTrackApi` registers `IYouTrackApi` as a typed `HttpClient`; it sets the base
-address and the `Authorization: Bearer` header, so callers only see the interface.
+The same scenarios run offline in CI against a stubbed `HttpMessageHandler`:
+
+```cmd
+dotnet test YouTrack.DotNet.slnx
+```
+
+See the Samples page of the documentation site for the full scenario table and the
+design of `ISampleScenario`.

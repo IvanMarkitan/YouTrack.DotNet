@@ -1,0 +1,90 @@
+using YouTrack.DotNet;
+using YouTrack.DotNet.Sample.Scenarios;
+
+namespace YouTrack.DotNet.Sample.Tests;
+
+public sealed class SampleScenarioTests
+{
+    public static TheoryData<string> ScenarioNames
+    {
+        get
+        {
+            var data = new TheoryData<string>();
+            foreach (var scenario in ScenarioCatalog.All)
+            {
+                data.Add(scenario.Name);
+            }
+
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(ScenarioNames))]
+    public async Task EveryScenario_RunsThroughTheClientAndTheStub(string name)
+    {
+        var scenario = ScenarioCatalog.All.Single(candidate => candidate.Name == name);
+        var track = new OfflineYouTrack();
+        Fixture.Configure(name, track);
+
+        using var http = new HttpClient(track.Handler)
+        {
+            BaseAddress = new Uri("https://example.test/api/"),
+        };
+        using var client = new YouTrackClient(http);
+
+        var context = new SampleContext(
+            client,
+            TextWriter.Null,
+            "DEMO",
+            CancellationToken.None,
+            projectId: "0-0",
+            issueId: "1-1");
+
+        await scenario.RunAsync(context);
+
+        Assert.NotEmpty(track.Requests);
+    }
+
+    [Fact]
+    public void Catalog_IsWellFormed()
+    {
+        var scenarios = ScenarioCatalog.All;
+
+        Assert.NotEmpty(scenarios);
+        Assert.Equal(
+            scenarios.Count,
+            scenarios.Select(scenario => scenario.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+
+        Assert.All(
+            scenarios,
+            scenario =>
+            {
+                Assert.False(string.IsNullOrWhiteSpace(scenario.Name));
+                Assert.False(string.IsNullOrWhiteSpace(scenario.Group));
+                Assert.False(string.IsNullOrWhiteSpace(scenario.Description));
+                Assert.Contains('.', scenario.Name);
+            });
+
+        Assert.Contains(scenarios, scenario => scenario.IsMutating);
+        Assert.Contains(scenarios, scenario => !scenario.IsMutating);
+    }
+
+    [Fact]
+    public void ReadOnlySelection_SkipsMutatingScenarios()
+    {
+        var selected = SampleOptions.Parse(["--read-only"]).Select(ScenarioCatalog.All);
+
+        Assert.NotEmpty(selected);
+        Assert.All(selected, scenario => Assert.False(scenario.IsMutating));
+    }
+
+    [Fact]
+    public void ScenarioSelection_IsCaseInsensitive()
+    {
+        var selected = SampleOptions.Parse(["--scenario", "ISSUES.SEARCH"]).Select(ScenarioCatalog.All);
+
+        var scenario = Assert.Single(selected);
+        Assert.Equal("issues.search", scenario.Name);
+    }
+}

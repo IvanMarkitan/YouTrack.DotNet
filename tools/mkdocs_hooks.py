@@ -14,6 +14,10 @@ import posixpath
 import re
 from pathlib import Path
 
+from mkdocs.structure.files import File
+
+SITE_ONLY_DIR = Path(__file__).resolve().parent.parent / "docs" / "samples"
+
 LINK = re.compile(
     r"(?<!!)\[(?P<text>(?:[^\[\]]|\[[^\[\]]*\])*)\]\((?P<target>[^)\s]+)\)"
 )
@@ -31,6 +35,25 @@ ROOT_REDIRECT = """<!doctype html>
 </body>
 </html>
 """
+
+
+def on_files(files: object, config: object, **kwargs: object) -> object:
+    """Mount the pages under ``docs/samples`` into the site.
+
+    Only ``docs/wiki`` is copied to the GitHub wiki, so a page kept in
+    ``docs/samples`` reaches the MkDocs site and can never appear there.
+    """
+    if not SITE_ONLY_DIR.is_dir():
+        return files
+
+    for source in sorted(SITE_ONLY_DIR.rglob("*.md")):
+        path = source.relative_to(SITE_ONLY_DIR).as_posix()
+        if files.get_file_from_path(path) is not None:
+            continue
+
+        files.append(File(path, str(SITE_ONLY_DIR), config.site_dir, config.use_directory_urls))
+
+    return files
 
 
 def on_page_markdown(markdown: str, **kwargs: object) -> str:
