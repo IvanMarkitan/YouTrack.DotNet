@@ -23,7 +23,7 @@ a pull request is ready.
 ## Ground rules
 
 1. **Never edit a `.g.cs` file.** Files under `src/YouTrack.DotNet.Contracts/Models/` and
-   `src/YouTrack.DotNet/Generated/` are deleted and rewritten by
+   `src/YouTrack.DotNet/Features/` are deleted and rewritten by
    `tools/YouTrack.DotNet.Generator`. Change the generator (or the spec) and regenerate instead — see
    [Regenerating](../docs/wiki/Regenerating.md).
 2. **Commit generated output with the change.** A generator or spec change must include the

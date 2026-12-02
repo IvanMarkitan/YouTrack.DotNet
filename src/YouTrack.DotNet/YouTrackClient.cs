@@ -8,7 +8,7 @@ namespace YouTrack.DotNet;
 
 /// <summary>
 /// Hand-written HTTP plumbing for the generated YouTrack REST client. The typed
-/// operations live in the <c>Generated</c> folder and extend this partial class.
+/// operations live in the <c>Features</c> folder and extend this partial class.
 /// </summary>
 /// <remarks>
 /// An instance is safe for concurrent calls and keeps no per-request state. It owns an
