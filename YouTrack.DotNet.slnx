@@ -3,5 +3,6 @@
   <Project Path="src/YouTrack.DotNet/YouTrack.DotNet.csproj" />
   <Project Path="samples/YouTrack.DotNet.Sample/YouTrack.DotNet.Sample.csproj" />
   <Project Path="tests/YouTrack.DotNet.Tests/YouTrack.DotNet.Tests.csproj" />
+  <Project Path="tests/YouTrack.DotNet.Generator.Tests/YouTrack.DotNet.Generator.Tests.csproj" />
   <Project Path="tests/YouTrack.DotNet.Sample.Tests/YouTrack.DotNet.Sample.Tests.csproj" />
 </Solution>

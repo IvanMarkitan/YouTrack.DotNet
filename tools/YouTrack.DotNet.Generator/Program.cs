@@ -1,8 +1,13 @@
 using YouTrack.DotNet.Generator;
 
+if (args.Length > 0 && args[0] == "refresh")
+{
+    return await RefreshCommand.RunAsync(args[1..], Console.Out, Console.Error);
+}
+
 if (args.Length is < 2 or > 3)
 {
-    Console.Error.WriteLine("usage: YouTrack.DotNet.Generator <openapi.json> <sdk-directory> [contracts-directory]");
+    Console.Error.WriteLine(Usage.Text);
     return 2;
 }
 
@@ -41,3 +46,16 @@ Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {spec.Schemas.Count}");
 Console.WriteLine($"operations: {spec.Operations.Count}");
 return 0;
+
+internal static class Usage
+{
+    internal const string Text = """
+        usage: YouTrack.DotNet.Generator <openapi.json> <sdk-directory> [contracts-directory]
+               YouTrack.DotNet.Generator refresh [--url <openapi-url>] [--specs <directory>]
+
+        refresh downloads a raw YouTrack export, patches it and writes
+        <specs>/<platform>_<version>.json:
+          --url    OpenAPI export URL (default: the YOUTRACK_URL variable)
+          --specs  destination directory (default: specs)
+        """;
+}

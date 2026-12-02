@@ -4,6 +4,28 @@
 `specs/YouTrack_2026.3.json` by `tools/YouTrack.DotNet.Generator`. Regenerate after the spec
 changes, not after a failed build.
 
+## Refreshing the spec
+
+`refresh` downloads a raw export, applies the same three fixes as `tools/patch_openapi.py`
+(credential scrub, `$type` added to `required`, `$ref` siblings wrapped in `allOf`) and writes the
+result to `specs/<platform>_<version>.json`:
+
+```
+dotnet run --project tools/YouTrack.DotNet.Generator -- refresh --url https://youtrack.example.com/api/openapi.json
+```
+
+- The URL falls back to the `YOUTRACK_URL` variable; `--specs <directory>` overrides the `specs`
+  default.
+- The file name combines the first word of `info.title` with `info.version`, so a 2026.3 server
+  writes `YouTrack_2026.3.json`.
+- `servers[0].url` is rewritten to `https://youtrack.example.com`, keeping the scheme, port and
+  path, so the checked-in spec never carries the real installation.
+- The export is fetched anonymously, and a UTF-8 BOM is dropped if the server sends one.
+- The run prints the patch counters and ends with `problems: 0`; it exits 1 when the document still
+  fails a check.
+- Refreshing an unchanged server reproduces the committed file byte for byte, so `git status` stays
+  empty.
+
 ## Command
 
 From the repository root:
@@ -107,4 +129,5 @@ The seven Kiota scripts remain in `tools/` (`sync_client.py`, `patch_openapi.py`
 `strip_conditional_compilation.py`, `apply_hiding_modifiers.py`). They were written for the
 `YouTrack_2026.3/` Kiota client, which has been removed, so they no longer run end-to-end; they
 are kept for reference and for a future Kiota tree. None of their steps apply to `src/YouTrack.DotNet/`
-or `src/YouTrack.DotNet.Contracts/`; the active generator is `tools/YouTrack.DotNet.Generator`.
+or `src/YouTrack.DotNet.Contracts/`; the active generator is `tools/YouTrack.DotNet.Generator`, and its
+`refresh` mode applies the three patch fixes itself in `SpecPatcher`.

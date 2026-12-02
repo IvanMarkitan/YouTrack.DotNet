@@ -73,6 +73,7 @@ src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus on
 src/YouTrack.DotNet.Contracts/    domain-grouped generated models and the $type discriminator attribute
 samples/YouTrack.DotNet.Sample/   61-scenario console sample on the published package: Cli/ for the command line, Scenarios/ for the use cases
 tests/YouTrack.DotNet.Tests/      offline xUnit suite for the client, no server needed
+tests/YouTrack.DotNet.Generator.Tests/  the refresh mode's patcher, writer and file naming
 tests/YouTrack.DotNet.Sample.Tests/  the sample scenarios replayed against canned JSON, no server needed
 tools/YouTrack.DotNet.Generator/  the .NET generator that produces the checked-in sources
 tools/*.py                        wiki generator and the retained Kiota pipeline scripts
@@ -95,6 +96,19 @@ The suite is offline: `StubHttpMessageHandler` replaces the network, so no YouTr
 token is required.
 
 ## Regenerating the client
+
+To pull a fresh export first, let the generator fetch and patch it:
+
+```cmd
+dotnet run --project tools/YouTrack.DotNet.Generator -- refresh --url https://youtrack.example.com/api/openapi.json
+```
+
+It writes `specs/<platform>_<version>.json`, taking the platform from `info.title` and the version
+from `info.version`, and rewrites `servers[0].url` to `https://youtrack.example.com` so the spec
+stays installation-neutral. The URL falls back to `YOUTRACK_URL`, and `--specs <directory>` overrides
+the `specs` default.
+
+Then regenerate and refresh the wiki:
 
 ```cmd
 dotnet run --project tools/YouTrack.DotNet.Generator -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
