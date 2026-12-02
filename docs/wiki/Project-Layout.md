@@ -27,7 +27,8 @@ samples/YouTrack.DotNet.Sample/
 └── Scenarios/                      61 use cases in 18 folders, plus ISampleScenario and ScenarioBase
 tests/YouTrack.DotNet.Tests/        offline xUnit suite for the client
 tests/YouTrack.DotNet.Sample.Tests/ the sample scenarios replayed against canned JSON
-tools/YouTrack.DotNet.Generator/    the generator (net10.0 console app; YamlDotNet and JsonSchema.Net)
+tools/YouTrack.DotNet.Generator/    the generator CLI (net10.0 console app): arguments, output and exit codes
+tools/YouTrack.DotNet.Generator.Core/  the generator library: document reader, lint, plans, emitters and schemas
 tools/generate_wiki.py              rebuilds the reference pages under docs/wiki/
 docs/wiki/                          this documentation
 .github/                            CI workflow, issue and pull-request templates, contribution docs
@@ -80,18 +81,25 @@ generator (see [Regenerating](Regenerating)).
 
 ## The generator
 
-`tools/YouTrack.DotNet.Generator` is a plain console app grouped by pipeline stage:
+`tools/` holds the generator as two projects. `YouTrack.DotNet.Generator` is the command line: it
+parses `generate`, `validate` and `refresh`, prints the findings and chooses the exit code.
+`YouTrack.DotNet.Generator.Core` is the library it calls, exposing `CodeGenerator.Generate`,
+`CodeGenerator.Validate` and `RefreshService.RefreshAsync` over these stages:
 
-| Folder or file | Responsibility |
+| Core folder | Responsibility |
 | --- | --- |
-| `Program.cs` | parses `generate`, `validate` and `refresh`, applies `--validate`, swaps the staged trees and reports counts |
 | `Documents/` | `SpecDocument` reads JSON or YAML, resolving YAML 1.2 core scalars, BOMs and duplicate keys; `SpecDocumentWriter` renders a document; `SpecSchemaValidator` evaluates the embedded official schema for the document's 3.0, 3.1 or 3.2 dialect; `JsonPointers` resolves local references |
 | `Spec/` | the in-memory model: `Spec`, `SchemaInfo`, `PropertyInfo`, `ParameterInfo`, `BodyInfo`, `ResponseInfo` and `OperationInfo`, one type per file; `SpecLoader` flattens paths, all methods and parameter locations and selects bodies, responses and discriminator maps; `MediaTypes` classifies and ranks JSON, `+json`, wildcard, form, multipart, text and binary representations |
 | `Authoring/` | `SpecLint` checks a document, `LintReport` collects its findings, and `SpecPatcher` applies the in-memory repairs before modelling |
 | `Planning/` | `OperationPlan` turns one operation into the shared signature plan both the client and interface emitters use |
 | `Naming/` | `Naming` holds identifier, XML and literal helpers; `EndpointNaming` names routes; `OperationNaming` assigns the global method names; `ModelDomains` maps a schema to its model domain folder, with `Shared` for anything no rule recognizes |
 | `Emitting/` | `CodeWriter` handles indentation; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiSurface.g.cs`; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
+| `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact |
+| `Refresh/` | `RefreshService` downloads an export, lints and patches it, and writes `specs/<platform>_<version>.json` atomically |
 | `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |
+
+The CLI project adds only `Program.cs`, `CliOutput.cs` and `RefreshCommand.cs`. The library never
+writes to the console, so a test can assert on findings and counts instead of captured output.
 
 Output is deterministic: the same spec produces byte-identical files, so `git diff` after a
 regeneration is empty unless the spec or the generator changed.
@@ -99,9 +107,10 @@ regeneration is empty unless the spec or the generator changed.
 ## One solution
 
 `YouTrack.DotNet.slnx` at the repository root is the only build entry point. It lists the contracts
-and client projects under `src/`, the `samples/YouTrack.DotNet.Sample/` sample and the tests under
-`tests/`. Use it for `dotnet build` and `dotnet test`; the CI workflow in
-`.github/workflows/ci.yml` runs the same commands plus `python tools/generate_wiki.py --check`.
+and client projects under `src/`, the generator CLI and library under `tools/`, the
+`samples/YouTrack.DotNet.Sample/` sample and the tests under `tests/`. Use it for `dotnet build` and
+`dotnet test`; the CI workflow in `.github/workflows/ci.yml` runs the same commands plus
+`python tools/generate_wiki.py --check`.
 
 `samples/YouTrack.DotNet.Sample/` is the only runnable sample; the Kiota demos that used to live
 under `samples/` were deleted with the client. Inside it, `Cli/` holds the command line — options,

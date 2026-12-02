@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using YouTrack.DotNet.Generator;
 
 if (args.Length > 0 && args[0] == "refresh")
@@ -27,85 +25,58 @@ var contractsDirectory = Path.GetFullPath(
         ? args[2]
         : Path.Combine(sdkDirectory, "..", "YouTrack.DotNet.Contracts"));
 
-var modelsDirectory = Path.Combine(contractsDirectory, "Models");
+var result = CodeGenerator.Generate(new GenerationOptions
+{
+    SpecPath = specPath,
+    SdkDirectory = sdkDirectory,
+    ContractsDirectory = contractsDirectory,
+    ValidateAgainstOfficialSchema = checkSchema,
+});
+
+if (result.Status == GenerationStatus.SchemaInvalid)
+{
+    CliOutput.WriteSchemaInvalid(specPath, result.SchemaVersion, result.SchemaFindings, Console.Error);
+    return 2;
+}
+
+if (result.SchemaChecked)
+{
+    Console.Out.WriteLine($"schema:     conforms to OpenAPI {result.SchemaVersion}");
+}
+
+CliOutput.WriteLint(result.LintFindings, Console.Out);
+
+if (result.Status == GenerationStatus.LintFailed)
+{
+    var errors = result.LintFindings.Count(finding => finding.Severity == LintSeverity.Error);
+    Console.Error.WriteLine($"aborted:    {errors} lint error(s); nothing was generated.");
+    return 2;
+}
+
+if (result.Status == GenerationStatus.Failed)
+{
+    CliOutput.WritePatch(result.Patch, result.Warnings, Console.Out);
+    Console.Error.WriteLine($"error:      {specPath}: {result.Error}");
+    return 2;
+}
+
+CliOutput.WritePatch(result.Patch, result.Warnings, Console.Out);
+
+foreach (var reference in result.UntypedReferences)
+{
+    Console.Out.WriteLine(
+        $"warning:    $ref '{reference}' is not a component schema; mapped to JsonElement.");
+}
+
 var featuresDirectory = Path.Combine(sdkDirectory, "Features");
-var modelsStaging = modelsDirectory + ".tmp";
-var featuresStaging = featuresDirectory + ".tmp";
-var legacyGeneratedDirectory = Path.Combine(sdkDirectory, "Generated");
-
-JsonObject document;
-try
-{
-    document = SpecDocument.Load(specPath);
-}
-catch (Exception exception) when (exception is
-    IOException
-    or UnauthorizedAccessException
-    or InvalidOperationException)
-{
-    Console.Error.WriteLine($"error:      {specPath}: {exception.Message}");
-    return 2;
-}
-
-try
-{
-    if (checkSchema && !Conforms(specPath, document))
-    {
-        return 2;
-    }
-
-    var lint = SpecLint.Analyze(document, fix: true);
-    lint.Write(Console.Out);
-    if (lint.ErrorCount > 0)
-    {
-        Console.Error.WriteLine($"aborted:    {lint.ErrorCount} lint error(s); nothing was generated.");
-        return 2;
-    }
-
-    var patchWarnings = new List<string>();
-    var patchCounts = SpecPatcher.Patch(document, patchWarnings);
-    WritePatchSummary(patchCounts, patchWarnings);
-
-    using var fixedDocument = JsonDocument.Parse(document.ToJsonString());
-    var spec = SpecLoader.Load(fixedDocument);
-
-    // Emit beside the targets, then swap: a failure leaves the previous tree in place.
-    Remove(modelsStaging);
-    Remove(featuresStaging);
-
-    new ModelEmitter(spec, modelsStaging).Emit();
-    new ApiSurfaceEmitter(featuresStaging).Emit();
-    new ApiEndpointsEmitter(spec, featuresStaging).Emit();
-    var names = OperationNaming.Assign(spec.Operations);
-    new ClientEmitter(spec, featuresStaging, names).Emit();
-    new InterfaceEmitter(spec, featuresStaging, names).Emit();
-
-    ReplaceDirectory(modelsStaging, modelsDirectory);
-    ReplaceDirectory(featuresStaging, featuresDirectory);
-    Remove(legacyGeneratedDirectory);
-
-    foreach (var reference in spec.UntypedReferences.Order(StringComparer.Ordinal))
-    {
-        Console.Out.WriteLine(
-            $"warning:    $ref '{reference}' is not a component schema; mapped to JsonElement.");
-    }
-
-    Console.WriteLine($"spec:       {specPath}");
-    Console.WriteLine($"base url:   {spec.DefaultBaseUrl}");
-    Console.WriteLine($"sdk:        {sdkDirectory}");
-    Console.WriteLine($"contracts:  {contractsDirectory}");
-    Console.WriteLine($"features:   {featuresDirectory}");
-    Console.WriteLine($"models:     {spec.Schemas.Count}");
-    Console.WriteLine($"operations: {spec.Operations.Count}");
-    return 0;
-}
-catch (Exception exception)
-{
-    Remove(modelsStaging);
-    Remove(featuresStaging);
-    Console.Error.WriteLine($"error:      {specPath}: could not be generated: {exception.Message}");
-    return 2;
-}
+Console.WriteLine($"spec:       {specPath}");
+Console.WriteLine($"base url:   {result.BaseUrl}");
+Console.WriteLine($"sdk:        {sdkDirectory}");
+Console.WriteLine($"contracts:  {contractsDirectory}");
+Console.WriteLine($"features:   {featuresDirectory}");
+Console.WriteLine($"models:     {result.ModelCount}");
+Console.WriteLine($"operations: {result.OperationCount}");
+return 0;
 
 static int Validate(string[] args)
 {
@@ -116,93 +87,22 @@ static int Validate(string[] args)
     }
 
     var path = Path.GetFullPath(args[0]);
-    JsonObject document;
-    try
+    var result = CodeGenerator.Validate(path);
+    if (result.Error is not null)
     {
-        document = SpecDocument.Load(path);
-    }
-    catch (Exception exception) when (exception is
-        IOException
-        or UnauthorizedAccessException
-        or InvalidOperationException)
-    {
-        Console.Error.WriteLine($"error:      {path}: {exception.Message}");
+        Console.Error.WriteLine($"error:      {path}: {result.Error}");
         return 2;
     }
 
-    if (!Conforms(path, document))
+    if (result.Conforms)
     {
-        return 2;
+        Console.Out.WriteLine($"schema:     conforms to OpenAPI {result.Version}");
+        Console.WriteLine($"valid:      {path} (OpenAPI {result.Version})");
+        return 0;
     }
 
-    var version = SpecSchemaValidator.VersionOf(document);
-    Console.WriteLine($"valid:      {path} (OpenAPI {version})");
-    return 0;
-}
-
-static bool Conforms(string path, JsonObject document)
-{
-    var findings = SpecSchemaValidator.Validate(document);
-    var version = SpecSchemaValidator.VersionOf(document) ?? "unknown";
-    if (findings.Count == 0)
-    {
-        Console.Out.WriteLine($"schema:     conforms to OpenAPI {version}");
-        return true;
-    }
-
-    Console.Error.WriteLine(
-        $"invalid:    {path}: {findings.Count} finding(s) against the official OpenAPI {version} schema");
-    foreach (var finding in findings.Take(100))
-    {
-        Console.Error.WriteLine($"  {finding.Location}: {finding.Message}");
-    }
-
-    if (findings.Count > 100)
-    {
-        Console.Error.WriteLine($"  ... {findings.Count - 100} more");
-    }
-
-    return false;
-}
-
-static void WritePatchSummary(SpecPatcher.PatchCounts counts, List<string> warnings)
-{
-    if (counts != new SpecPatcher.PatchCounts(0, 0, 0, 0))
-    {
-        Console.Out.WriteLine(
-            $"fixed:      patched in memory (security {counts.SecurityFixed}, " +
-            $"credentials {counts.CredentialsRemoved}, discriminators {counts.DiscriminatorsFixed}, " +
-            $"$ref siblings {counts.RefSiblingsWrapped})");
-    }
-
-    foreach (var warning in warnings)
-    {
-        Console.Out.WriteLine($"warning:    {warning}");
-    }
-}
-
-static void ReplaceDirectory(string staging, string target)
-{
-    var parent = Path.GetDirectoryName(target);
-    if (!string.IsNullOrEmpty(parent))
-    {
-        Directory.CreateDirectory(parent);
-    }
-
-    Remove(target);
-    Directory.Move(staging, target);
-}
-
-static void Remove(string path)
-{
-    if (Directory.Exists(path))
-    {
-        Directory.Delete(path, recursive: true);
-    }
-    else if (File.Exists(path))
-    {
-        File.Delete(path);
-    }
+    CliOutput.WriteSchemaInvalid(path, result.Version, result.Findings, Console.Error);
+    return 2;
 }
 
 internal static class Usage

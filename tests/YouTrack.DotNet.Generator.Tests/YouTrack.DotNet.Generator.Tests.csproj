@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\tools\YouTrack.DotNet.Generator\YouTrack.DotNet.Generator.csproj" />
+    <ProjectReference Include="..\..\tools\YouTrack.DotNet.Generator.Core\YouTrack.DotNet.Generator.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

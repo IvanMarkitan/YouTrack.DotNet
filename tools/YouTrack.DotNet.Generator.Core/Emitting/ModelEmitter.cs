@@ -8,12 +8,14 @@ internal sealed class ModelEmitter
 {
     private readonly Spec _spec;
     private readonly string _directory;
+    private readonly List<string>? _warnings;
     private readonly Dictionary<string, string> _discriminatorValues = new(StringComparer.Ordinal);
 
-    public ModelEmitter(Spec spec, string directory)
+    public ModelEmitter(Spec spec, string directory, List<string>? warnings = null)
     {
         _spec = spec;
         _directory = directory;
+        _warnings = warnings;
 
         foreach (var schema in spec.Schemas)
         {
@@ -76,8 +78,7 @@ internal sealed class ModelEmitter
         var domain = ModelDomains.Resolve(name);
         if (domain == ModelDomains.Fallback)
         {
-            Console.Error.WriteLine(
-                $"warning: no model domain for {schema.Name}; writing it to {ModelDomains.Fallback}.");
+            _warnings?.Add($"no model domain for {schema.Name}; writing it to {ModelDomains.Fallback}.");
         }
 
         writer.Write(Path.Combine(_directory, domain, $"{name}.g.cs"));
@@ -191,8 +192,8 @@ internal sealed class ModelEmitter
             var value = _discriminatorValues.GetValueOrDefault(descendant, descendant);
             if (!used.Add(value))
             {
-                Console.Error.WriteLine(
-                    $"warning: duplicate discriminator value '{value}' under {root.Name}; using '{descendant}' instead.");
+                _warnings?.Add(
+                    $"duplicate discriminator value '{value}' under {root.Name}; using '{descendant}' instead.");
                 value = used.Add(descendant) ? descendant : descendant + "_2";
             }
 

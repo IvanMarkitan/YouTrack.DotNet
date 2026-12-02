@@ -1,0 +1,53 @@
+namespace YouTrack.DotNet.Generator;
+
+public enum GenerationStatus
+{
+    Succeeded,
+    SchemaInvalid,
+    LintFailed,
+    Failed,
+}
+
+/// <summary>What was repaired before emission; all zero when the document needed no patching.</summary>
+public sealed record PatchSummary(
+    int SecurityFixed,
+    int CredentialsRemoved,
+    int DiscriminatorsFixed,
+    int RefSiblingsWrapped)
+{
+    public bool HasChanges => this != new PatchSummary(0, 0, 0, 0);
+}
+
+/// <summary>
+/// The outcome of one run. The CLI prints these findings; the library never writes to the console.
+/// </summary>
+public sealed record GenerationResult
+{
+    public required GenerationStatus Status { get; init; }
+
+    /// <summary>A load or emission failure, already phrased for the <c>error:</c> line.</summary>
+    public string? Error { get; init; }
+
+    public bool SchemaChecked { get; init; }
+
+    public string? SchemaVersion { get; init; }
+
+    public IReadOnlyList<SchemaFinding> SchemaFindings { get; init; } = [];
+
+    public IReadOnlyList<LintFinding> LintFindings { get; init; } = [];
+
+    public PatchSummary Patch { get; init; } = new(0, 0, 0, 0);
+
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
+    /// <summary>References that named no component schema and became <c>JsonElement</c>.</summary>
+    public IReadOnlyList<string> UntypedReferences { get; init; } = [];
+
+    public string BaseUrl { get; init; } = string.Empty;
+
+    public int ModelCount { get; init; }
+
+    public int OperationCount { get; init; }
+
+    public bool Succeeded => Status == GenerationStatus.Succeeded;
+}

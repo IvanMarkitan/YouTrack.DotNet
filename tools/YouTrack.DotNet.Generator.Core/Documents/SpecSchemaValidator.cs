@@ -5,7 +5,7 @@ using Json.Schema;
 namespace YouTrack.DotNet.Generator;
 
 /// <summary>One place where a document stops matching the official OpenAPI JSON Schema.</summary>
-internal sealed record SchemaFinding(string Location, string Message);
+public sealed record SchemaFinding(string Location, string Message);
 
 /// <summary>
 /// Validates a document against the JSON Schema published with its OpenAPI version, so the

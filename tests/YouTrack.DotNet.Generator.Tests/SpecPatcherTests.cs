@@ -127,7 +127,7 @@ public sealed class SpecPatcherTests
         var document = JsonNode.Parse(
             """{"info":{"title":"YouTrack REST API","version":"2026.3"}}""")!.AsObject();
 
-        Assert.Equal("YouTrack_2026.3.json", RefreshCommand.FileName(document));
+        Assert.Equal("YouTrack_2026.3.json", RefreshService.FileName(document));
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public sealed class SpecPatcherTests
             """{"servers":[{"url":"https://youtrack.internal.example:443/api"}]}""")!.AsObject();
         var warnings = new List<string>();
 
-        Assert.True(RefreshCommand.NormalizeServer(document, warnings));
+        Assert.True(RefreshService.NormalizeServer(document, warnings));
 
         Assert.Equal(
             "https://youtrack.example.com:443/api",
@@ -151,7 +151,7 @@ public sealed class SpecPatcherTests
         var document = JsonNode.Parse("""{"servers":[]}""")!.AsObject();
         var warnings = new List<string>();
 
-        Assert.False(RefreshCommand.NormalizeServer(document, warnings));
+        Assert.False(RefreshService.NormalizeServer(document, warnings));
 
         Assert.Empty(warnings);
     }

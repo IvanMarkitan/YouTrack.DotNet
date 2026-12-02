@@ -69,7 +69,7 @@ operations: 281
 ## Conformance check
 
 Two commands use the official OpenAPI JSON Schema, vendored under
-`tools/YouTrack.DotNet.Generator/Schemas/` from spec.openapis.org:
+`tools/YouTrack.DotNet.Generator.Core/Schemas/` from spec.openapis.org:
 
 ```
 dotnet run --project tools/YouTrack.DotNet.Generator -- validate specs/YouTrack_2026.3.json

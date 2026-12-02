@@ -24,7 +24,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DESTINATION = ROOT / "tools" / "YouTrack.DotNet.Generator" / "Schemas"
+DESTINATION = ROOT / "tools" / "YouTrack.DotNet.Generator.Core" / "Schemas"
 
 SOURCES = {
     "3.0": "https://spec.openapis.org/oas/3.0/schema/2024-10-18",
