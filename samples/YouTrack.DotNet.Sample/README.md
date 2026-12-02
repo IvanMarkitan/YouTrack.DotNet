@@ -25,6 +25,7 @@ dotnet run --project samples/YouTrack.DotNet.Sample -- --all
 | --- | --- |
 | `--list` | Print every selector with its mode and description |
 | `--scenario <name>` | Run one selector, for example `issues.search` |
+| `--project <name>` | Scratch project for this run; overrides `YOUTRACK_PROJECT` |
 | `--group <name>` | Run one resource group, for example `Issues` |
 | `--all` | Run everything selected |
 | `--read-only` | Skip the nine scenarios that create or change data |
@@ -34,7 +35,7 @@ dotnet run --project samples/YouTrack.DotNet.Sample -- --all
 | --- | --- |
 | `YOUTRACK_TOKEN` | Permanent token; required to reach the server |
 | `YOUTRACK_URL` | Server root (`https://host`) or API root (`https://host/api`); defaults to `YouTrackClient.DefaultBaseUrl` |
-| `YOUTRACK_PROJECT` | Short name of the scratch project; defaults to `DEMO` |
+| `YOUTRACK_PROJECT` | Short name of the scratch project; defaults to `DEMO`, and `--project` wins over it |
 | `YOUTRACK_COMMAND` | Command text used by `issues.command`; defaults to `State Fixed` |
 
 **With no arguments** the app runs the selection written in `Program.cs`
@@ -68,8 +69,8 @@ least one scenario failed, and `2` when the arguments or the environment cannot 
 ## What a run does
 
 Every writing scenario creates a probe issue (or tag, saved query or link type), uses it, and deletes
-it again in a `finally` block, so an exception still cleans up. Point `YOUTRACK_PROJECT` at a project
-you can afford to leave a deleted issue in, and keep the token out of shell history.
+it again in a `finally` block, so an exception still cleans up. Point `--project` or `YOUTRACK_PROJECT`
+at a project you can afford to leave a deleted issue in, and keep the token out of shell history.
 
 A failing scenario does not stop the run: it is printed with the server's status and body, counted,
 and the rest of the selection still runs. The last line reports `n of m scenario(s) succeeded`.
@@ -86,7 +87,7 @@ feature is missing.
 | `Cli/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
 | `Cli/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
 | `Cli/SampleOptions.cs` | The parser, `SampleMode`, and the `For`/`ForGroup`/`Every` factories |
-| `Cli/SampleSettings.cs` | The environment variables and the server-root/API-root rule |
+| `Cli/SampleSettings.cs` | The token, URL and project resolution, and the server-root/API-root rule |
 | `Cli/ScenarioListing.cs` | The `--list` table |
 | `Cli/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |
 | `Scenarios/ISampleScenario.cs` | The contract every use case implements |

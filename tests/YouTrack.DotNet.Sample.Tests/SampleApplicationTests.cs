@@ -12,6 +12,7 @@ public sealed class SampleApplicationTests
         Assert.Equal(SampleExitCode.Success, exitCode);
         Assert.Contains("Usage: dotnet run", output);
         Assert.Contains("--scenario <name>", output);
+        Assert.Contains("--project <name>", output);
         Assert.Empty(error);
     }
 
@@ -27,6 +28,25 @@ public sealed class SampleApplicationTests
         Assert.Equal(SampleExitCode.Success, exitCode);
         Assert.Contains("Usage: dotnet run", output.ToString());
         Assert.Empty(error.ToString());
+    }
+
+    [Fact]
+    public async Task RunAsync_AcceptsAProjectOnTheCommandLine()
+    {
+        var (exitCode, output, error) = await Run("--project", "ABC", "--list");
+
+        Assert.Equal(SampleExitCode.Success, exitCode);
+        Assert.Contains("61 scenario(s) across 18 group(s).", output);
+        Assert.Empty(error);
+    }
+
+    [Fact]
+    public async Task RunAsync_RejectsAProjectWithoutAValue()
+    {
+        var (exitCode, _, error) = await Run("--project");
+
+        Assert.Equal(SampleExitCode.Usage, exitCode);
+        Assert.Contains("--project needs a value.", error);
     }
 
     [Fact]

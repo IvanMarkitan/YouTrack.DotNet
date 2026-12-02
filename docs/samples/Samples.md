@@ -26,13 +26,15 @@ dotnet run --project samples/YouTrack.DotNet.Sample -- --all
 | --- | --- |
 | `YOUTRACK_TOKEN` | Permanent token. Required to run anything. |
 | `YOUTRACK_URL` | Server root (`https://host`) or API root (`https://host/api`). Defaults to `YouTrackClient.DefaultBaseUrl`. |
-| `YOUTRACK_PROJECT` | Short name of the scratch project. Defaults to `DEMO`. |
+| `YOUTRACK_PROJECT` | Short name of the scratch project. Defaults to `DEMO`; `--project` wins over it. |
 | `YOUTRACK_COMMAND` | Command text used by `issues.command`. Defaults to `State Fixed`. |
+
+`--project <name>` sets the scratch project for one run without touching the environment.
 
 `--read-only` runs only the scenarios that never create, change or delete data. Every scenario that
 writes creates a **probe issue** (or probe tag, saved query or link type), uses it, and deletes it
-again in a `finally` block. Point `YOUTRACK_PROJECT` at a project you can afford to leave a deleted issue in,
-and keep the token out of shell history.
+again in a `finally` block. Point `--project` or `YOUTRACK_PROJECT` at a project you can afford to
+leave a deleted issue in, and keep the token out of shell history.
 
 ## Run it from code
 
@@ -222,7 +224,7 @@ The project root holds `Program.cs`, the project file and this README; the code 
 | `samples/YouTrack.DotNet.Sample/Cli/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleOptions.cs` | The parser, the mode it resolves to, the selection filter, the `For`/`ForGroup`/`Every` factories and the usage text |
-| `samples/YouTrack.DotNet.Sample/Cli/SampleSettings.cs` | The environment variables and the server-root/API-root rule |
+| `samples/YouTrack.DotNet.Sample/Cli/SampleSettings.cs` | The token, URL and project resolution, and the server-root/API-root rule |
 | `samples/YouTrack.DotNet.Sample/Cli/ScenarioListing.cs` | The `--list` table |
 | `samples/YouTrack.DotNet.Sample/Cli/ScenarioRunner.cs` | Runs the selection and turns each failure into a counted outcome |
 | `samples/YouTrack.DotNet.Sample/Scenarios/ISampleScenario.cs` | The contract every use case implements |

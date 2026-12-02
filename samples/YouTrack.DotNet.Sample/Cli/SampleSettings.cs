@@ -3,7 +3,7 @@ using YouTrack.DotNet;
 
 namespace YouTrack.DotNet.Sample.Cli;
 
-/// <summary>Where to connect and as whom, read from the environment.</summary>
+/// <summary>Where to connect and as whom, read from the environment or the command line.</summary>
 public sealed class SampleSettings
 {
     private const string DefaultProject = "DEMO";
@@ -24,9 +24,12 @@ public sealed class SampleSettings
 
     /// <summary>
     /// Reads <c>YOUTRACK_TOKEN</c>, <c>YOUTRACK_URL</c> and <c>YOUTRACK_PROJECT</c>, or returns
-    /// the message that explains what is missing.
+    /// the message that explains what is missing. A <paramref name="project"/> named on the command
+    /// line wins over <c>YOUTRACK_PROJECT</c>, which in turn wins over <c>DEMO</c>.
     /// </summary>
+    /// <param name="project">The scratch project from the command line, or <see langword="null"/>.</param>
     public static bool TryRead(
+        string? project,
         [NotNullWhen(true)] out SampleSettings? settings,
         [NotNullWhen(false)] out string? problem)
     {
@@ -43,12 +46,16 @@ public sealed class SampleSettings
             return false;
         }
 
-        var project = Environment.GetEnvironmentVariable("YOUTRACK_PROJECT")?.Trim();
+        var configured = project?.Trim();
+        if (string.IsNullOrWhiteSpace(configured))
+        {
+            configured = Environment.GetEnvironmentVariable("YOUTRACK_PROJECT")?.Trim();
+        }
 
         settings = new SampleSettings(
             NormalizeApiRoot(Environment.GetEnvironmentVariable("YOUTRACK_URL")),
             token,
-            string.IsNullOrWhiteSpace(project) ? DefaultProject : project);
+            string.IsNullOrWhiteSpace(configured) ? DefaultProject : configured);
         problem = null;
         return true;
     }

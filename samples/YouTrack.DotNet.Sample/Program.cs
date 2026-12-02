@@ -12,8 +12,8 @@ public static class Program
     /// <summary>Runs the sample and returns the code the shell should see.</summary>
     /// <param name="arguments">
     /// The command line without the program name: <c>--list</c>, <c>--all</c>,
-    /// <c>--group &lt;name&gt;</c>, <c>--scenario &lt;name&gt;</c>, <c>--read-only</c> or <c>--help</c>.
-    /// An empty list runs the selection written below.
+    /// <c>--group &lt;name&gt;</c>, <c>--scenario &lt;name&gt;</c>, <c>--project &lt;name&gt;</c>,
+    /// <c>--read-only</c> or <c>--help</c>. An empty list runs the selection written below.
     /// </param>
     /// <returns>
     /// <see cref="SampleExitCode.Success"/> when the help, the catalog or every selected scenario

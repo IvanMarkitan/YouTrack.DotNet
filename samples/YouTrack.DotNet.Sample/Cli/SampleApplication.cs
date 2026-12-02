@@ -52,7 +52,7 @@ public sealed class SampleApplication(string[] arguments, TextWriter output, Tex
 
         if (settings is null)
         {
-            if (!SampleSettings.TryRead(out settings, out var problem))
+            if (!SampleSettings.TryRead(options.Project, out settings, out var problem))
             {
                 return Fail(problem, SampleExitCode.Usage);
             }

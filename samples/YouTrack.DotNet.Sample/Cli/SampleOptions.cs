@@ -31,6 +31,9 @@ public sealed class SampleOptions
 
     public string? Scenario { get; init; }
 
+    /// <summary>The scratch project for this run, overriding <c>YOUTRACK_PROJECT</c>.</summary>
+    public string? Project { get; init; }
+
     public bool HasSelection => All || Group is not null || Scenario is not null;
 
     /// <summary>Whether there is nothing to run: <c>--list</c>, or no selection and no read-only sweep.</summary>
@@ -81,6 +84,7 @@ public sealed class SampleOptions
         var all = false;
         string? group = null;
         string? scenario = null;
+        string? project = null;
 
         for (var index = 0; index < arguments.Count; index++)
         {
@@ -104,6 +108,9 @@ public sealed class SampleOptions
                 case "--scenario":
                     scenario = Next(arguments, ref index, "--scenario");
                     break;
+                case "--project":
+                    project = Next(arguments, ref index, "--project");
+                    break;
                 default:
                     throw new ArgumentException($"Unknown argument '{arguments[index]}'. Use --help to see the accepted options.");
             }
@@ -117,6 +124,7 @@ public sealed class SampleOptions
             All = all,
             Group = group,
             Scenario = scenario,
+            Project = project,
         };
     }
 
@@ -153,6 +161,7 @@ public sealed class SampleOptions
               --all                  Run every selected scenario
               --group <name>         Run the scenarios of one resource group, for example Issues
               --scenario <name>      Run one scenario, for example issues.search
+              --project <name>       Short name of the scratch project; overrides YOUTRACK_PROJECT
               --read-only            Skip scenarios that create, change or delete data
               --help                 Show this text
 

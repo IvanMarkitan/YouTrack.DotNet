@@ -24,4 +24,68 @@ public sealed class SampleSettingsTests
     {
         Assert.Equal(expected, SampleSettings.NormalizeApiRoot(configured).AbsoluteUri);
     }
+
+    [Fact]
+    public void TryRead_PrefersTheProjectNamedOnTheCommandLine()
+    {
+        WithEnvironment(
+            () =>
+            {
+                Assert.True(SampleSettings.TryRead("COMMANDLINE", out var settings, out _));
+                Assert.Equal("COMMANDLINE", settings.ProjectShortName);
+            },
+            ("YOUTRACK_TOKEN", "token"),
+            ("YOUTRACK_PROJECT", "ENVIRONMENT"));
+    }
+
+    [Fact]
+    public void TryRead_FallsBackToTheEnvironmentProject()
+    {
+        WithEnvironment(
+            () =>
+            {
+                Assert.True(SampleSettings.TryRead(null, out var settings, out _));
+                Assert.Equal("ENVIRONMENT", settings.ProjectShortName);
+            },
+            ("YOUTRACK_TOKEN", "token"),
+            ("YOUTRACK_PROJECT", "ENVIRONMENT"));
+    }
+
+    [Fact]
+    public void TryRead_DefaultsTheProjectToDemo()
+    {
+        WithEnvironment(
+            () =>
+            {
+                Assert.True(SampleSettings.TryRead("  ", out var settings, out _));
+                Assert.Equal("DEMO", settings.ProjectShortName);
+            },
+            ("YOUTRACK_TOKEN", "token"),
+            ("YOUTRACK_PROJECT", null));
+    }
+
+    /// <summary>Sets the variables for the duration of <paramref name="check"/> and restores them.</summary>
+    private static void WithEnvironment(Action check, params (string Name, string? Value)[] variables)
+    {
+        var previous = variables
+            .Select(variable => (variable.Name, Value: Environment.GetEnvironmentVariable(variable.Name)))
+            .ToArray();
+
+        try
+        {
+            foreach (var (name, value) in variables)
+            {
+                Environment.SetEnvironmentVariable(name, value);
+            }
+
+            check();
+        }
+        finally
+        {
+            foreach (var (name, value) in previous)
+            {
+                Environment.SetEnvironmentVariable(name, value);
+            }
+        }
+    }
 }
