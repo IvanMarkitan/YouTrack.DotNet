@@ -4,6 +4,9 @@ A typed .NET client for the [YouTrack REST API](https://www.jetbrains.com/help/y
 generated from the `specs/YouTrack_2026.3.json` OpenAPI document by a generator that ships in
 this repository.
 
+The source, releases and package metadata are on
+[GitHub](https://github.com/IvanMarkitan/YouTrack.DotNet).
+
 * **281 operations** across 18 resource groups — issues, articles, users, groups, agile boards,
   admin, and the rest of the 2026.3 surface.
 * **232 models** mirroring the spec's schemas, including its `allOf` inheritance chains and
