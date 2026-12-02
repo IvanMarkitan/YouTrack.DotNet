@@ -73,9 +73,10 @@ src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus on
 src/YouTrack.DotNet.Contracts/    domain-grouped generated models and the $type discriminator attribute
 samples/YouTrack.DotNet.Sample/   61-scenario console sample on the published package: Cli/ for the command line, Scenarios/ for the use cases
 tests/YouTrack.DotNet.Tests/      offline xUnit suite for the client, no server needed
-tests/YouTrack.DotNet.Generator.Tests/  the refresh mode's patcher, writer and file naming
+tests/YouTrack.DotNet.Generator.Tests/  generator conformance, lint, patcher and file-naming tests
 tests/YouTrack.DotNet.Sample.Tests/  the sample scenarios replayed against canned JSON, no server needed
 tools/YouTrack.DotNet.Generator/  the .NET generator that produces the checked-in sources
+tools/vendor_openapi_schemas.py   refreshes the official OpenAPI schemas it validates against
 tools/*.py                        wiki generator and the retained Kiota pipeline scripts
 specs/YouTrack_2026.3.json        the OpenAPI document the client is generated from
 docs/wiki/                        user documentation and the generated API reference
@@ -120,13 +121,24 @@ Output is deterministic: an unchanged spec and generator produce no `git diff`. 
 `Models.tmp` and `Features.tmp` and swap them in only after every one succeeded, so a failed run leaves
 the previous tree untouched.
 
-The document may be OpenAPI 3.0 or 3.1: 3.1 `type` arrays such as `["string", "null"]`, `$ref`
-beside other schema keywords, and `$ref`s to `components/parameters`, `requestBodies` and
-`responses` are all read.
+The document may be OpenAPI 3.0.x, 3.1.x or 3.2.x, and JSON or YAML. The loader reads 3.1 `type`
+arrays such as `["string", "null"]`, `$ref` beside other schema keywords, and `$ref`s to
+`components/parameters`, `requestBodies`, `responses` and `pathItems`; it sends all five parameter
+locations (path, query, header, cookie and 3.2 `querystring`), the `query` method and
+`additionalOperations`, and chooses a request or response representation from the content map.
 
-The run lints the document first. Errors — a missing or non-3.x `openapi` version, a `$ref` that does
-not resolve, two schemas that map to one C# type, a schema, parameter, response, request body, media
-type or `servers` block that is not the object or array it must be — stop it with exit code 2 and
+To check a document against the official OpenAPI JSON Schema instead of generating:
+
+```cmd
+dotnet run --project tools/YouTrack.DotNet.Generator -- validate specs/YouTrack_2026.3.json
+```
+
+Pass `--validate` to the generation command to run that check first. The schemas are embedded from
+spec.openapis.org for 3.0, 3.1 and 3.2; `tools/vendor_openapi_schemas.py` refreshes them.
+
+The run lints the document first. Errors — a missing or unsupported `openapi` version, a `$ref` that
+does not resolve, two schemas that map to one C# type, a schema, parameter, response, request body,
+media type or `servers` block that is not the object or array it must be — stop it with exit code 2 and
 nothing is written. Warnings are printed and generation continues; the checked-in export reports none.
 Fixable shapes are repaired in memory before generation, so a dirty spec still produces a client while
 the file on disk stays untouched. Anything unexpected during emission is reported as

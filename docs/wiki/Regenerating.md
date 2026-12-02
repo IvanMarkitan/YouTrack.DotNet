@@ -34,12 +34,27 @@ From the repository root:
 dotnet run --project tools/YouTrack.DotNet.Generator -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
 ```
 
-Arguments are `<openapi.json> <sdk-directory> [contracts-directory]`. The contracts directory
+Arguments are `<openapi.json|yaml> <sdk-directory> [contracts-directory]`. The contracts directory
 defaults to a `YouTrack.DotNet.Contracts` sibling of the SDK directory. The document may be OpenAPI
-3.0 or 3.1: the loader reads 3.1 `type` arrays such as `["string", "null"]` as nullable properties,
-accepts `$ref` beside other schema keywords, and follows `$ref`s to `components/parameters`,
-`requestBodies` and `responses`. Array query parameters are sent one entry per value
-(`?tag=a&tag=b`). The run prints what it read and wrote:
+3.0.x, 3.1.x or 3.2.x and JSON or YAML. The loader reads 3.1 `type` arrays such as
+`["string", "null"]` as nullable properties, accepts `$ref` beside other schema keywords, and
+follows `$ref`s to `components/parameters`, `requestBodies`, `responses` and `pathItems`.
+
+The 3.2 constructs that change generated code are read too:
+
+- all fixed methods plus `query` and the `additionalOperations` map, sent as written (`COPY`);
+- path, query, header, cookie and `querystring` parameters, including `content`-defined parameters
+  and `style`/`explode` for query arrays (`form`, `spaceDelimited`, `pipeDelimited`);
+- response ranges (`2XX`) and `default`, with exact 2xx codes preferred;
+- media type selection, preferring `application/json`, then a `+json` suffix, a wildcard, form data,
+  multipart, text and binary. JSON, form, text, binary and multipart bodies are written; text and
+  binary responses return `string` and `byte[]`;
+- server variables and an absolute `$self`, used to resolve a relative `servers[0].url`.
+
+YAML is read with the YAML 1.2 core schema, so quote string scalars that look like numbers
+(`version: "1.0"`); merge keys (`<<`) are not part of 1.2 and are not expanded. Array query
+parameters without `explode: false` are sent one entry per value (`?tag=a&tag=b`). The run prints
+what it read and wrote:
 
 ```
 spec:       F:\...\specs\YouTrack_2026.3.json
@@ -50,6 +65,25 @@ features:   F:\...\src\YouTrack.DotNet\Features
 models:     232
 operations: 281
 ```
+
+## Conformance check
+
+Two commands use the official OpenAPI JSON Schema, vendored under
+`tools/YouTrack.DotNet.Generator/Schemas/` from spec.openapis.org:
+
+```
+dotnet run --project tools/YouTrack.DotNet.Generator -- validate specs/YouTrack_2026.3.json
+dotnet run --project tools/YouTrack.DotNet.Generator -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --validate
+```
+
+`validate` writes nothing and exits 0 when the document conforms, 2 otherwise, printing one line per
+failing location such as `#/paths/~1documents: required …`. `--validate` runs the same check before
+linting and aborts generation on a finding. The schema is chosen from the document's `openapi`
+version: 3.0, 3.1 or 3.2. `tools/vendor_openapi_schemas.py` downloads the three schemas; it converts
+the draft-04 3.0 schema to 2020-12 so one validator reads all three.
+
+The check is opt-in because some real-world documents break a MUST while still generating useful
+code. Lint remains the default gate, and it now accepts 3.2 and the five parameter locations.
 
 ## What a run does and does not touch
 
@@ -82,16 +116,21 @@ Before generating, the document is linted and the shapes that can be repaired wi
 repaired in memory:
 
 - **Errors** stop the run with exit code 2 and nothing is written: a missing `openapi` version or one
-  that is not 3.0.x/3.1.x (Swagger 2.0 included), a `$ref` that does not resolve, two schemas that
-  would share one C# type, a boolean schema, and a `parameters`, `responses`, `requestBody`, `content`,
-  media-type or `servers` value that is not the object or array it must be. A shape the loader still
-  trips over is reported as `error: <spec>: could not be generated: …` with the same exit code instead
-  of a stack trace.
+  that is not 3.0.x/3.1.x/3.2.x (Swagger 2.0 included), a `$ref` that does not resolve, two schemas
+  that would share one C# type, a boolean schema in a 3.0 document, a parameter with both `content` and
+  `schema`, a `querystring` parameter without `content`, a query and a `querystring` parameter on one
+  operation, a duplicate `name`/`in` pair, and a `parameters`,
+  `responses`, `requestBody`, `content`, media-type or `servers` value that is not the object or array
+  it must be. A shape the loader still trips over is reported as
+  `error: <spec>: could not be generated: …` with the same exit code instead of a stack trace.
 - **Warnings** are printed and generation continues: `oneOf`/`anyOf` or a type union mapping to
-  `JsonElement`, `header`/`cookie` parameters being ignored, a `$ref` that does not name a component
-  schema (an external file or a parameter) being emitted as `JsonElement`, and a document without
-  `info`, `paths`, `components.schemas` or an absolute `servers[0].url`. The checked-in export reports
-  none.
+  `JsonElement`, a parameter with neither `schema` nor `content`, callbacks and webhooks not becoming
+  client operations, path- or operation-level `servers` being replaced by the root server, a
+  `deepObject` parameter, a header parameter named `Accept`, `Content-Type` or `Authorization` being
+  ignored by the transport,
+  a `$ref` that does not name a component schema (an external file or a parameter) being emitted as
+  `JsonElement`, and a document without `info`, `paths`, `components.schemas` or an absolute
+  `servers[0].url`. The checked-in export reports none.
 - **Fixes** are reported as `fixed:` lines: a 3.1 document using `nullable` gets `type: [x, "null"]`,
   and the discriminator, `$ref`-sibling and credential repairs that `refresh` applies are applied here
   too. Generation repairs in memory only; `refresh` writes them, because it owns the file it creates.
@@ -129,6 +168,9 @@ The generator, not the generated files, is the place to change behaviour:
 | Shared partial declarations | `ApiSurfaceEmitter` |
 | Wrong `$type` map | `ModelEmitter.DerivedTypes` |
 | A lint error, warning or repair | `SpecLint` |
+| A media type classified or ranked wrongly | `MediaTypes` |
+| A YAML scalar read as the wrong JSON type | `SpecDocument` |
+| A conformance finding or schema selection | `SpecSchemaValidator` |
 | Request/response plumbing | `YouTrackClient.cs` (hand-written) |
 
 After editing the generator, rerun it and commit both the changed generator and the regenerated

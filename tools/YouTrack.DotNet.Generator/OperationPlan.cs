@@ -9,6 +9,8 @@ internal enum ResponseKind
     Void,
     Single,
     Array,
+    Text,
+    Binary,
 }
 
 internal readonly record struct ResponseTypeInfo(ResponseKind Kind, string Element, string Signature);
@@ -24,6 +26,9 @@ internal sealed class OperationPlan
         string methodName,
         List<(ParameterInfo Parameter, string Name)> pathParameters,
         List<(ParameterInfo Parameter, string Name)> queryParameters,
+        List<(ParameterInfo Parameter, string Name)> headerParameters,
+        List<(ParameterInfo Parameter, string Name)> cookieParameters,
+        (ParameterInfo Parameter, string Name, string Type)? queryString,
         string? bodyName,
         string? fileParameter,
         string? fileNameParameter,
@@ -35,6 +40,9 @@ internal sealed class OperationPlan
         MethodName = methodName;
         PathParameters = pathParameters;
         QueryParameters = queryParameters;
+        HeaderParameters = headerParameters;
+        CookieParameters = cookieParameters;
+        QueryString = queryString;
         BodyName = bodyName;
         FileParameter = fileParameter;
         FileNameParameter = fileNameParameter;
@@ -52,6 +60,15 @@ internal sealed class OperationPlan
     public IReadOnlyList<(ParameterInfo Parameter, string Name)> PathParameters { get; }
 
     public IReadOnlyList<(ParameterInfo Parameter, string Name)> QueryParameters { get; }
+
+    public IReadOnlyList<(ParameterInfo Parameter, string Name)> HeaderParameters { get; }
+
+    public IReadOnlyList<(ParameterInfo Parameter, string Name)> CookieParameters { get; }
+
+    /// <summary>The 3.2 <c>querystring</c> parameter and the C# type its value is passed as.</summary>
+    public (ParameterInfo Parameter, string Name, string Type)? QueryString { get; }
+
+    public BodyKind BodyKind => Operation.Body?.Kind ?? BodyKind.Json;
 
     public string? BodyName { get; }
 
@@ -73,7 +90,7 @@ internal sealed class OperationPlan
         // The emitter declares these locals, so a parameter may not take the same name.
         var used = new HashSet<string>(StringComparer.Ordinal)
         {
-            "queryParameters", "url", "request", "form", "result", "entry",
+            "queryParameters", "url", "request", "form", "result", "entry", "cookies",
         };
 
         foreach (var parameter in operation.PathParameters)
@@ -84,6 +101,26 @@ internal sealed class OperationPlan
         foreach (var parameter in operation.QueryParameters)
         {
             queryParameters.Add((parameter, Unique(Naming.Camel(parameter.Name), used)));
+        }
+
+        var headerParameters = operation.HeaderParameters
+            .Select(parameter => (Parameter: parameter, Name: Unique(Naming.Camel(parameter.Name), used)))
+            .ToList();
+        var cookieParameters = operation.CookieParameters
+            .Select(parameter => (Parameter: parameter, Name: Unique(Naming.Camel(parameter.Name), used)))
+            .ToList();
+
+        (ParameterInfo Parameter, string Name, string Type)? queryString = null;
+        if (operation.QueryStringParameter is { } queryStringParameter)
+        {
+            var type = SchemaTypes.Name(queryStringParameter.Schema) == "string" ||
+                queryStringParameter.Schema.ValueKind == JsonValueKind.Undefined
+                    ? "string?"
+                    : "JsonElement?";
+            queryString = (
+                queryStringParameter,
+                Unique(Naming.Camel(queryStringParameter.Name), used),
+                type);
         }
 
         string? bodyName = null;
@@ -105,6 +142,9 @@ internal sealed class OperationPlan
             methodName,
             pathParameters,
             queryParameters,
+            headerParameters,
+            cookieParameters,
+            queryString,
             bodyName,
             fileParameter,
             fileNameParameter,
@@ -140,6 +180,23 @@ internal sealed class OperationPlan
             writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "query")}</param>");
         }
 
+        foreach (var (parameter, name) in HeaderParameters)
+        {
+            writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "header")}</param>");
+        }
+
+        foreach (var (parameter, name) in CookieParameters)
+        {
+            writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "cookie")}</param>");
+        }
+
+        if (QueryString is { } queryString)
+        {
+            writer.Line(
+                $"/// <param name=\"{queryString.Name.TrimStart('@')}\">" +
+                $"{Describe(queryString.Parameter, "query string")}</param>");
+        }
+
         writer.Line($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
         writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
     }
@@ -159,12 +216,33 @@ internal sealed class OperationPlan
             signature.Add($"Stream {FileParameter}");
             signature.Add($"string {FileNameParameter}");
         }
-        else if (Operation.Body is not null)
+        else if (Operation.Body is { } body)
         {
-            signature.Add($"{RequestBodyType(Operation.Body, _typeName)} {BodyName}");
+            var type = body.Kind switch
+            {
+                BodyKind.Binary => "Stream",
+                BodyKind.Text or BodyKind.Other => "string",
+                _ => RequestBodyType(body, _typeName),
+            };
+            signature.Add($"{type} {BodyName}");
         }
 
-        signature.AddRange(QueryParameters.Select(item => QueryParameter(item.Parameter, item.Name)));
+        var optional = new List<(string Line, bool Required)>();
+        optional.AddRange(QueryParameters.Select(item =>
+            (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
+        optional.AddRange(HeaderParameters.Select(item =>
+            (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
+        optional.AddRange(CookieParameters.Select(item =>
+            (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
+        if (QueryString is { } queryString)
+        {
+            optional.Add((QueryStringLine(queryString), queryString.Parameter.Required));
+        }
+
+        // C# puts required parameters before optional ones; keep the document order inside each.
+        signature.AddRange(optional
+            .OrderBy(static item => item.Required ? 0 : 1)
+            .Select(static item => item.Line));
         signature.Add($"CancellationToken {CancellationToken} = default");
         return signature;
     }
@@ -178,7 +256,12 @@ internal sealed class OperationPlan
             "put" => "Put",
             "patch" => "Patch",
             "delete" => "Delete",
-            _ => "Send",
+            "options" => "Options",
+            "head" => "Head",
+            "trace" => "Trace",
+            "query" => "Query",
+            // additionalOperations keys are sent as written, for example "COPY".
+            _ => Naming.Pascal(operation.Verb.ToLowerInvariant()),
         });
 
         foreach (var segment in operation.Path.Split('/', StringSplitOptions.RemoveEmptyEntries))
@@ -213,7 +296,22 @@ internal sealed class OperationPlan
         };
 
         var defaultValue = kind == QueryKind.String ? StringDefault(parameter.Schema) : "null";
+        if (parameter.Required && defaultValue == "null")
+        {
+            return $"{type.TrimEnd('?')} {name}";
+        }
+
         return $"{type} {name} = {defaultValue}";
+    }
+
+    private static string QueryStringLine((ParameterInfo Parameter, string Name, string Type) query)
+    {
+        if (query.Parameter.Required)
+        {
+            return $"{query.Type.TrimEnd('?')} {query.Name}";
+        }
+
+        return $"{query.Type} {query.Name} = null";
     }
 
     private static string StringDefault(JsonElement schema)
@@ -280,7 +378,8 @@ internal sealed class OperationPlan
                 return Contract(named);
             }
 
-            if (SchemaTypes.Name(body.Schema) == "array" &&
+            if (body.Kind == BodyKind.Json &&
+                SchemaTypes.Name(body.Schema) == "array" &&
                 body.Schema.TryGetProperty("items", out var items) &&
                 items.ValueKind == JsonValueKind.Object &&
                 items.TryGetProperty("$ref", out var itemReference) &&
@@ -298,10 +397,23 @@ internal sealed class OperationPlan
         ResponseInfo response,
         Func<string, string?> typeName)
     {
+        switch (MediaTypes.KindOf(response.ContentType))
+        {
+            case BodyKind.Binary:
+                return new ResponseTypeInfo(ResponseKind.Binary, "byte[]", "Task<byte[]>");
+            case BodyKind.Text or BodyKind.Form or BodyKind.Multipart or BodyKind.Other:
+                return new ResponseTypeInfo(ResponseKind.Text, "string", "Task<string>");
+        }
+
         var schema = response.Schema;
-        if (schema is null || schema.Value.ValueKind != JsonValueKind.Object)
+        if (schema is null)
         {
             return new ResponseTypeInfo(ResponseKind.Void, string.Empty, "Task");
+        }
+
+        if (schema.Value.ValueKind != JsonValueKind.Object)
+        {
+            return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
         }
 
         if (schema.Value.TryGetProperty("$ref", out var reference) &&

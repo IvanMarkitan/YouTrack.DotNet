@@ -7,6 +7,13 @@ if (args.Length > 0 && args[0] == "refresh")
     return await RefreshCommand.RunAsync(args[1..], Console.Out, Console.Error);
 }
 
+if (args.Length > 0 && args[0] == "validate")
+{
+    return Validate(args[1..]);
+}
+
+var checkSchema = args.Contains("--validate", StringComparer.Ordinal);
+args = args.Where(argument => argument != "--validate").ToArray();
 if (args.Length is < 2 or > 3)
 {
     Console.Error.WriteLine(Usage.Text);
@@ -29,11 +36,10 @@ var legacyGeneratedDirectory = Path.Combine(sdkDirectory, "Generated");
 JsonObject document;
 try
 {
-    document = JsonNode.Parse(File.ReadAllText(specPath)) as JsonObject
-        ?? throw new InvalidOperationException("the document is not a JSON object.");
+    document = SpecDocument.Load(specPath);
 }
-catch (Exception exception) when (exception is JsonException
-    or IOException
+catch (Exception exception) when (exception is
+    IOException
     or UnauthorizedAccessException
     or InvalidOperationException)
 {
@@ -43,6 +49,11 @@ catch (Exception exception) when (exception is JsonException
 
 try
 {
+    if (checkSchema && !Conforms(specPath, document))
+    {
+        return 2;
+    }
+
     var lint = SpecLint.Analyze(document, fix: true);
     lint.Write(Console.Out);
     if (lint.ErrorCount > 0)
@@ -96,6 +107,64 @@ catch (Exception exception)
     return 2;
 }
 
+static int Validate(string[] args)
+{
+    if (args.Length != 1)
+    {
+        Console.Error.WriteLine(Usage.Text);
+        return 2;
+    }
+
+    var path = Path.GetFullPath(args[0]);
+    JsonObject document;
+    try
+    {
+        document = SpecDocument.Load(path);
+    }
+    catch (Exception exception) when (exception is
+        IOException
+        or UnauthorizedAccessException
+        or InvalidOperationException)
+    {
+        Console.Error.WriteLine($"error:      {path}: {exception.Message}");
+        return 2;
+    }
+
+    if (!Conforms(path, document))
+    {
+        return 2;
+    }
+
+    var version = SpecSchemaValidator.VersionOf(document);
+    Console.WriteLine($"valid:      {path} (OpenAPI {version})");
+    return 0;
+}
+
+static bool Conforms(string path, JsonObject document)
+{
+    var findings = SpecSchemaValidator.Validate(document);
+    var version = SpecSchemaValidator.VersionOf(document) ?? "unknown";
+    if (findings.Count == 0)
+    {
+        Console.Out.WriteLine($"schema:     conforms to OpenAPI {version}");
+        return true;
+    }
+
+    Console.Error.WriteLine(
+        $"invalid:    {path}: {findings.Count} finding(s) against the official OpenAPI {version} schema");
+    foreach (var finding in findings.Take(100))
+    {
+        Console.Error.WriteLine($"  {finding.Location}: {finding.Message}");
+    }
+
+    if (findings.Count > 100)
+    {
+        Console.Error.WriteLine($"  ... {findings.Count - 100} more");
+    }
+
+    return false;
+}
+
 static void WritePatchSummary(SpecPatcher.PatchCounts counts, List<string> warnings)
 {
     if (counts != new SpecPatcher.PatchCounts(0, 0, 0, 0))
@@ -139,8 +208,14 @@ static void Remove(string path)
 internal static class Usage
 {
     internal const string Text = """
-        usage: YouTrack.DotNet.Generator <openapi.json> <sdk-directory> [contracts-directory]
+        usage: YouTrack.DotNet.Generator <openapi.json|yaml> <sdk-directory> [contracts-directory] [--validate]
+               YouTrack.DotNet.Generator validate <openapi.json|yaml>
                YouTrack.DotNet.Generator refresh [--url <openapi-url>] [--specs <directory>]
+
+        The document may be JSON or YAML. Generation reads OpenAPI 3.0.x, 3.1.x and 3.2.x;
+        --validate first checks it against the official OpenAPI JSON Schema.
+
+        validate reports whether the document conforms to the official schema and writes nothing.
 
         refresh downloads a raw YouTrack export, patches it and writes
         <specs>/<platform>_<version>.json:

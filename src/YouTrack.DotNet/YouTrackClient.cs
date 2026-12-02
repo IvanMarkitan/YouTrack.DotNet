@@ -94,10 +94,17 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
     private static Uri NormalizeBaseUri(Uri uri) =>
         uri.AbsoluteUri.EndsWith('/') ? uri : new Uri(uri.AbsoluteUri + "/");
 
-    private Uri BuildUri(string relativePath, List<KeyValuePair<string, string?>>? query = null)
+    private Uri BuildUri(
+        string relativePath,
+        List<KeyValuePair<string, string?>>? query = null,
+        string? rawQuery = null)
     {
         var builder = new StringBuilder(relativePath);
-        if (query is { Count: > 0 })
+        if (!string.IsNullOrEmpty(rawQuery))
+        {
+            builder.Append('?').Append(rawQuery);
+        }
+        else if (query is { Count: > 0 })
         {
             builder.Append('?');
             for (var index = 0; index < query.Count; index++)
@@ -149,6 +156,59 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
     private static HttpContent JsonBody<T>(T body) =>
         new StringContent(JsonSerializer.Serialize(body, SerializerOptions), Encoding.UTF8, "application/json");
 
+    private static HttpContent FormBody<T>(T body) =>
+        new FormUrlEncodedContent(FormEntries(JsonSerializer.SerializeToElement(body, SerializerOptions)));
+
+    private static IEnumerable<KeyValuePair<string, string>> FormEntries(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            yield break;
+        }
+
+        foreach (var property in element.EnumerateObject())
+        {
+            if (property.Value.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in property.Value.EnumerateArray())
+                {
+                    yield return new KeyValuePair<string, string>(property.Name, FormValue(item));
+                }
+            }
+            else
+            {
+                yield return new KeyValuePair<string, string>(property.Name, FormValue(property.Value));
+            }
+        }
+    }
+
+    private static string FormValue(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.String => value.GetString() ?? string.Empty,
+        JsonValueKind.True => "true",
+        JsonValueKind.False => "false",
+        JsonValueKind.Null or JsonValueKind.Undefined => string.Empty,
+        _ => value.GetRawText(),
+    };
+
+    /// <summary>Builds an <c>application/x-www-form-urlencoded</c> query string.</summary>
+    private static string? FormQueryString(JsonElement? value) =>
+        value is { } element && element.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+            ? string.Join(
+                '&',
+                FormEntries(element).Select(entry =>
+                    Uri.EscapeDataString(entry.Key) + "=" +
+                    Uri.EscapeDataString(entry.Value).Replace("%20", "+", StringComparison.Ordinal)))
+            : null;
+
+    /// <summary>Builds a query string from a JSON value.</summary>
+    private static string? JsonQueryString(JsonElement? value) =>
+        value is { } element && element.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+            ? element.ValueKind == JsonValueKind.String
+                ? element.GetString()
+                : Uri.EscapeDataString(element.GetRawText())
+            : null;
+
     private async Task<T?> SendAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var payload = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
@@ -157,6 +217,28 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
 
     private async Task SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
         _ = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
+
+    private async Task<string> SendTextAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken) =>
+        await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
+
+    private async Task<byte[]> SendBytesAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient
+            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            throw new YouTrackApiException(response.StatusCode, request.RequestUri, payload);
+        }
+
+        return await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<string> ExecuteAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {

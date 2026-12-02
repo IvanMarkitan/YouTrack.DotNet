@@ -23,12 +23,14 @@ return result ?? (IReadOnlyList<Issue>)Array.Empty<Issue>();
 
 The sequence is always:
 
-1. collect the non-null query parameters into an ordered list,
+1. collect the non-null query parameters into an ordered list, or serialize a 3.2 `querystring`
+   parameter into the raw query,
 2. fill any `{placeholder}` in the route template (`BuildPath`) and escape the values,
 3. append the encoded query string and resolve it against the base address (`BuildUri`),
-4. serialize the body, if there is one,
-5. `HttpClient.SendAsync` with `ResponseHeadersRead`, then read the whole body as a string,
-6. map a non-success status to `YouTrackApiException`, otherwise deserialize.
+4. add header and cookie parameters to the request,
+5. serialize the body, if there is one, as JSON, form data, text or a stream,
+6. `HttpClient.SendAsync` with `ResponseHeadersRead`, then read the body as a string, text or bytes,
+7. map a non-success status to `YouTrackApiException`, otherwise deserialize.
 
 There is no retry policy, no rate limiter, no logging and no telemetry in the client. Those belong
 to the `HttpClient` or the DI handler chain you configure around it.
@@ -113,6 +115,14 @@ is different from omitting them: `0` is sent as `$skip=0`; omitting leaves the p
 lets the server choose. Booleans are written as lowercase `true`/`false`, and numbers use
 `CultureInfo.InvariantCulture`, so a machine with a comma decimal separator cannot corrupt a query.
 
+A 3.2 `querystring` parameter replaces the individual query parameters. A string value is appended
+as written; an object value is encoded with `FormQueryString` (`+` for spaces) for
+`application/x-www-form-urlencoded`, or `JsonQueryString` for JSON. Header parameters are added with
+`TryAddWithoutValidation`, arrays comma-joined; cookie parameters are collected into one `Cookie`
+header. Neither headers nor cookies are percent-encoded, because their quoting rules are not the
+URL's. `Accept`, `Content-Type` and `Authorization` header parameters are ignored so the transport
+keeps ownership of them.
+
 ## Field selectors
 
 YouTrack returns only requested fields, so every generated method carries the spec's default
@@ -160,6 +170,12 @@ new JsonSerializerOptions
 UTF-8. The body is materialized as a string before sending, so a large body is held in memory once
 in addition to the `HttpClient` buffer.
 
+The generator picks the body writer from the selected media type: `FormBody<T>` for
+`application/x-www-form-urlencoded` (object properties, arrays repeated), `StringContent` with the
+declared type for `text/*` and other textual types, and `StreamContent` for
+`application/octet-stream`. Multipart bodies are still the YouTrack attachment shape: one `files[0]`
+part built from the `Stream` and file-name arguments.
+
 ## Discriminator handling
 
 `YouTrackDiscriminatorConverterFactory` claims every type marked with
@@ -200,6 +216,10 @@ is a one-line summary; the body is where YouTrack puts `error` and `error_descri
 Status handling is entirely status-code based. There is no special case for `401` (no re-auth), for
 `429` (no backoff), or for `5xx` (no retry). A cancelled request throws
 `OperationCanceledException` from `HttpClient` and is not wrapped.
+
+Non-JSON responses take a parallel path: `SendTextAsync` returns the body as a string and
+`SendBytesAsync` reads it as a byte array. Both still map a non-success status to
+`YouTrackApiException`; the bytes path does not decode the payload as text first.
 
 Empty bodies are tolerated: `SendAsync<T>` returns `default` when the payload is empty or
 whitespace. Generated collection methods convert that to `Array.Empty<T>()`, so a delete-style

@@ -1,0 +1,743 @@
+using System.Text.Json.Nodes;
+
+namespace YouTrack.DotNet.Generator.Tests;
+
+/// <summary>
+/// Guards the OpenAPI 3.2 reading rules: JSON and YAML, the query method and additional
+/// operations, header/cookie/querystring parameters, response ranges and media type selection.
+/// </summary>
+public sealed class SpecConformanceTests
+{
+    [Fact]
+    public void Load_ReadsYamlWithYaml12ScalarTypes()
+    {
+        var spec = LoadYaml(
+            """
+            openapi: 3.2.1
+            info:
+              title: Documents
+              version: "1.0"
+            servers:
+              - url: https://{host}/{base}
+                variables:
+                  host:
+                    default: api.example.com
+                  base:
+                    default: v2
+            paths:
+              /documents:
+                get:
+                  responses:
+                    '200':
+                      description: ok
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Document'
+            components:
+              schemas:
+                Document:
+                  type: object
+                  required: [pages]
+                  properties:
+                    pages:
+                      type: integer
+                    active:
+                      type: boolean
+            """);
+
+        Assert.Equal("https://api.example.com/v2/", spec.DefaultBaseUrl);
+        Assert.Single(spec.Operations);
+        var document = spec.ByName["Document"];
+        Assert.Contains("pages", document.Required);
+        Assert.Equal("integer", SchemaTypes.Name(document.Properties[0].Schema));
+        Assert.Equal("boolean", SchemaTypes.Name(document.Properties[1].Schema));
+    }
+
+    [Fact]
+    public void Load_ReadsTheSameDocumentFromJsonAndYaml()
+    {
+        const string json =
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object" } } }
+            }
+            """;
+
+        const string yaml =
+            """
+            openapi: 3.2.1
+            info:
+              title: Documents
+              version: "1.0"
+            paths:
+              /documents:
+                get:
+                  parameters:
+                    - name: page
+                      in: query
+                      schema: { type: integer }
+                  responses:
+                    '204':
+                      description: done
+            components:
+              schemas:
+                Document: { type: object }
+            """;
+
+        var fromJson = LoadJson(json);
+        var fromYaml = LoadYaml(yaml);
+
+        Assert.Equal(fromJson.Schemas.Select(schema => schema.Name), fromYaml.Schemas.Select(schema => schema.Name));
+        Assert.Equal(
+            fromJson.Operations.Select(operation => (operation.Path, operation.Verb)),
+            fromYaml.Operations.Select(operation => (operation.Path, operation.Verb)));
+        Assert.Equal(
+            fromJson.Operations[0].QueryParameters.Select(parameter => parameter.Name),
+            fromYaml.Operations[0].QueryParameters.Select(parameter => parameter.Name));
+    }
+
+    [Fact]
+    public void Load_ReadsTheQueryMethodAndAdditionalOperations()
+    {
+        var spec = LoadJson(OperationsDocument);
+        var names = MethodNamer.Assign(spec.Operations);
+        var client = EmitClient(spec);
+
+        Assert.Equal(["get", "query", "COPY"], spec.Operations.Select(operation => operation.Verb));
+        Assert.Equal("QueryDocumentsAsync", names[spec.Operations[1]]);
+        Assert.Equal("CopyDocumentsAsync", names[spec.Operations[2]]);
+        Assert.Contains("new HttpMethod(\"QUERY\")", client);
+        Assert.Contains("new HttpMethod(\"COPY\")", client);
+    }
+
+    [Fact]
+    public void Load_ReadsHeaderCookieAndQueryStringParameters()
+    {
+        var spec = LoadJson(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "If-None-Match", "in": "header", "schema": { "type": "string" } },
+                      { "name": "session", "in": "cookie", "schema": { "type": "string" } },
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "schema": {
+                              "type": "object",
+                              "properties": { "title": { "type": "string" } }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        var operation = spec.Operations[0];
+        Assert.Equal(["If-None-Match"], operation.HeaderParameters.Select(parameter => parameter.Name));
+        Assert.Equal(["session"], operation.CookieParameters.Select(parameter => parameter.Name));
+        Assert.Equal("filter", operation.QueryStringParameter?.Name);
+        Assert.Empty(operation.QueryParameters);
+
+        var client = EmitClient(spec);
+        Assert.Contains("request.Headers.TryAddWithoutValidation(\"If-None-Match\"", client);
+        Assert.Contains("cookies.Add(\"session=\"", client);
+        Assert.Contains("FormQueryString(filter)", client);
+        Assert.Contains("JsonElement? filter = null", client);
+    }
+
+    [Fact]
+    public void Load_IgnoresTheHeadersTheTransportOwns()
+    {
+        var spec = LoadJson(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "Authorization", "in": "header", "schema": { "type": "string" } },
+                      { "name": "X-Trace", "in": "header", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Equal(["X-Trace"], spec.Operations[0].HeaderParameters.Select(parameter => parameter.Name));
+    }
+
+    [Fact]
+    public void Load_ReadsAContentDefinedParameter()
+    {
+        var spec = LoadJson(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "page",
+                        "in": "query",
+                        "content": {
+                          "application/json": { "schema": { "type": "integer" } }
+                        }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        var parameter = Assert.Single(spec.Operations[0].QueryParameters);
+        Assert.Equal(OperationPlan.QueryKind.Integer, OperationPlan.QueryKindOf(parameter.Schema));
+        Assert.Contains("int? page = null", EmitClient(spec));
+    }
+
+    [Fact]
+    public void Load_PrefersJsonAndTheStructuredJsonSuffixForBodies()
+    {
+        var spec = LoadJson(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/xml": { "schema": { "type": "string" } },
+                        "application/vnd.api+json": {
+                          "schema": { "$ref": "#/components/schemas/Document" }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object" } } }
+            }
+            """);
+
+        var body = Assert.IsType<BodyInfo>(spec.Operations[0].Body);
+        Assert.Equal("application/vnd.api+json", body.ContentType);
+        Assert.Equal(BodyKind.Json, body.Kind);
+    }
+
+    [Fact]
+    public void Load_SelectsExactResponsesBeforeRangesAndDefault()
+    {
+        var spec = LoadJson(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "exact",
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/schemas/Document" } }
+                        }
+                      },
+                      "2XX": {
+                        "description": "range",
+                        "content": { "application/json": { "schema": { "type": "array", "items": { "type": "string" } } } }
+                      },
+                      "default": {
+                        "description": "fallback",
+                        "content": { "text/plain": { "schema": { "type": "string" } } }
+                      }
+                    }
+                  },
+                  "post": {
+                    "responses": {
+                      "2XX": {
+                        "description": "range",
+                        "content": { "application/json": { "schema": { "type": "array", "items": { "type": "string" } } } }
+                      },
+                      "default": { "description": "fallback" }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object" } } }
+            }
+            """);
+
+        Assert.Equal("application/json", spec.Operations[0].Response.ContentType);
+        Assert.Equal("application/json", spec.Operations[1].Response.ContentType);
+        Assert.Equal("array", SchemaTypes.Name(spec.Operations[1].Response.Schema!.Value));
+    }
+
+    [Fact]
+    public void Emit_UsesTextAndBinaryResponseHelpers()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/report": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "text/plain": { "schema": { "type": "string" } } }
+                      }
+                    }
+                  }
+                },
+                "/archive": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/octet-stream": { "schema": { "type": "string", "format": "binary" } } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("Task<string> GetReportAsync(", client);
+        Assert.Contains("SendTextAsync(request", client);
+        Assert.Contains("Task<byte[]> GetArchiveAsync(", client);
+        Assert.Contains("SendBytesAsync(request", client);
+    }
+
+    [Fact]
+    public void Load_ResolvesAPathItemReference()
+    {
+        var spec = LoadJson(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": { "$ref": "#/components/pathItems/Documents" }
+              },
+              "components": {
+                "pathItems": {
+                  "Documents": {
+                    "get": {
+                      "summary": "List documents",
+                      "responses": { "204": { "description": "done" } }
+                    }
+                  }
+                },
+                "schemas": {}
+              }
+            }
+            """);
+
+        var operation = Assert.Single(spec.Operations);
+        Assert.Equal("get", operation.Verb);
+        Assert.Equal("List documents", operation.Summary);
+    }
+
+    [Fact]
+    public void Load_SubstitutesServerVariablesAndResolvesARelativeServer()
+    {
+        var spec = LoadJson(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "$self": "https://api.example.com/v1/openapi.json",
+              "servers": [{ "url": "../{version}", "variables": { "version": { "default": "v2" } } }],
+              "paths": {},
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Equal("https://api.example.com/v2/", spec.DefaultBaseUrl);
+    }
+
+    [Fact]
+    public void Emit_PutsRequiredParametersBeforeOptionalOnes()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "page", "in": "query", "schema": { "type": "integer" } },
+                      { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } },
+                      { "name": "limit", "in": "query", "required": true, "schema": { "type": "integer" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("string ifMatch,", client);
+        Assert.Contains("int limit,", client);
+        Assert.Contains("int? page = null", client);
+        Assert.True(
+            client.IndexOf("int limit,", StringComparison.Ordinal) <
+            client.IndexOf("int? page = null", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Emit_SerializesDelimitedQueryArrays()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "ids",
+                        "in": "query",
+                        "style": "pipeDelimited",
+                        "explode": false,
+                        "schema": { "type": "array", "items": { "type": "string" } }
+                      },
+                      {
+                        "name": "tags",
+                        "in": "query",
+                        "style": "form",
+                        "explode": false,
+                        "schema": { "type": "array", "items": { "type": "string" } }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("""queryParameters.Add(new("ids", string.Join("|", ids)));""", client);
+        Assert.Contains("""queryParameters.Add(new("tags", string.Join(",", tags)));""", client);
+    }
+
+    [Fact]
+    public void Analyze_AllowsBooleanSchemasIn31And32()
+    {
+        foreach (var version in new[] { "3.1.0", "3.2.1" })
+        {
+            var report = SpecLint.Analyze(Parse(
+                $$"""
+                {
+                  "openapi": "{{version}}",
+                  "info": { "title": "X", "version": "1" },
+                  "servers": [{ "url": "https://example.test/v1" }],
+                  "paths": {},
+                  "components": { "schemas": { "Anything": true } }
+                }
+                """));
+
+            Assert.Empty(report.Findings);
+        }
+    }
+
+    [Fact]
+    public void Analyze_AcceptsARelativeServerAgainstAnAbsoluteSelf()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "$self": "https://api.example.com/v1/openapi.json",
+              "servers": [{ "url": "../v2" }],
+              "paths": {},
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("servers[0].url is relative"));
+    }
+
+    [Fact]
+    public void Analyze_RejectsQueryAndQueryStringTogether()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "page", "in": "query", "schema": { "type": "integer" } },
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "content": { "application/x-www-form-urlencoded": { "schema": { "type": "object" } } }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Severity == LintSeverity.Error &&
+                finding.Message.Contains("query and querystring parameters cannot be combined"));
+    }
+
+    [Fact]
+    public void Validate_AcceptsTheCheckedInSpec()
+    {
+        var path = Path.Combine(RepositoryRoot(), "specs", "YouTrack_2026.3.json");
+        var findings = SpecSchemaValidator.Validate(SpecDocument.Load(path));
+
+        Assert.Empty(findings);
+    }
+
+    [Fact]
+    public void Validate_SelectsTheSchemaForTheDocumentVersion()
+    {
+        const string webhooks =
+            """
+            {
+              "openapi": "{0}",
+              "info": { "title": "Hooks", "version": "1" },
+              "paths": {},
+              "webhooks": {
+                "documentCreated": {
+                  "post": {
+                    "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """;
+
+        Assert.Empty(SpecSchemaValidator.Validate(Parse(webhooks.Replace("{0}", "3.2.1", StringComparison.Ordinal))));
+        Assert.NotEmpty(SpecSchemaValidator.Validate(Parse(webhooks.Replace("{0}", "3.0.3", StringComparison.Ordinal))));
+    }
+
+    [Fact]
+    public void Validate_ReportsAnInvalidDocumentAtItsLocation()
+    {
+        var findings = SpecSchemaValidator.Validate(Parse(
+            """
+            { "openapi": "3.2.1", "info": { "title": "X", "version": "1" }, "paths": { "documents": {} } }
+            """));
+
+        Assert.NotEmpty(findings);
+        Assert.Contains(findings, finding => finding.Location.StartsWith("#", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void SpecDocument_ReportsBothRepresentationsWhenNeitherParses()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse("{ not json"));
+
+        Assert.Contains("neither valid JSON nor valid YAML", exception.Message);
+    }
+
+    [Fact]
+    public void SpecDocument_ResolvesYaml12CoreScalars()
+    {
+        var document = SpecDocument.Parse(
+            """
+            hex: 0x10
+            octal: 0o10
+            negative: -0x10
+            float: 1.5
+            quoted: "1.0"
+            truth: TRUE
+            nothing: ~
+            """);
+
+        Assert.Equal(16L, document["hex"]!.GetValue<long>());
+        Assert.Equal(8L, document["octal"]!.GetValue<long>());
+        Assert.Equal(-16L, document["negative"]!.GetValue<long>());
+        Assert.Equal(1.5, document["float"]!.GetValue<double>());
+        Assert.Equal("1.0", document["quoted"]!.GetValue<string>());
+        Assert.True(document["truth"]!.GetValue<bool>());
+        Assert.Null(document["nothing"]);
+    }
+
+    [Fact]
+    public void SpecDocument_HonorsExplicitYamlTags()
+    {
+        var document = SpecDocument.Parse(
+            """
+            text: !!str 200
+            integer: !!int "0x10"
+            real: !!float "1.5"
+            """);
+
+        Assert.Equal("200", document["text"]!.GetValue<string>());
+        Assert.Equal(16L, document["integer"]!.GetValue<long>());
+        Assert.Equal(1.5, document["real"]!.GetValue<double>());
+    }
+
+    [Fact]
+    public void SpecDocument_RejectsDuplicateYamlKeys()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            SpecDocument.Parse("openapi: 3.2.1\nopenapi: 3.2.1\n"));
+
+        Assert.Contains("Duplicate", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private const string OperationsDocument =
+        """
+        {
+          "openapi": "3.2.1",
+          "info": { "title": "Documents", "version": "1.0" },
+          "paths": {
+            "/documents": {
+              "get": {
+                "responses": { "204": { "description": "done" } }
+              },
+              "query": {
+                "requestBody": {
+                  "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Filter" } } }
+                },
+                "responses": { "204": { "description": "done" } }
+              },
+              "additionalOperations": {
+                "COPY": {
+                  "requestBody": {
+                    "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Filter" } } }
+                  },
+                  "responses": { "204": { "description": "done" } }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "Filter": { "type": "object", "properties": { "q": { "type": "string" } } }
+            }
+          }
+        }
+        """;
+
+    private static Spec LoadJson(string json) => Load(json, "openapi.json");
+
+    private static Spec LoadYaml(string yaml) => Load(yaml, "openapi.yaml");
+
+    private static Spec Load(string text, string fileName)
+    {
+        var directory = Scratch();
+        try
+        {
+            var path = Path.Combine(directory, fileName);
+            File.WriteAllText(path, text);
+            return SpecLoader.Load(path);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static string EmitClient(string json) => EmitClient(LoadJson(json));
+
+    private static string EmitClient(Spec spec)
+    {
+        var names = MethodNamer.Assign(spec.Operations);
+        var directory = Scratch();
+        try
+        {
+            new ApiSurfaceEmitter(directory).Emit();
+            new ClientEmitter(spec, directory, names).Emit();
+            return string.Join(
+                Environment.NewLine,
+                Directory.GetFiles(directory, "*Client.g.cs", SearchOption.AllDirectories)
+                    .OrderBy(path => path, StringComparer.Ordinal)
+                    .Select(File.ReadAllText));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();
+
+    private static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null &&
+            !File.Exists(Path.Combine(directory.FullName, "YouTrack.DotNet.slnx")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName
+            ?? throw new InvalidOperationException("the repository root was not found.");
+    }
+
+    private static string Scratch()
+    {
+        var directory = Path.Combine(
+            Path.GetTempPath(),
+            "youtrack-generator-tests",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+}

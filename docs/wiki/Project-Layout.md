@@ -27,7 +27,7 @@ samples/YouTrack.DotNet.Sample/
 └── Scenarios/                      61 use cases in 18 folders, plus ISampleScenario and ScenarioBase
 tests/YouTrack.DotNet.Tests/        offline xUnit suite for the client
 tests/YouTrack.DotNet.Sample.Tests/ the sample scenarios replayed against canned JSON
-tools/YouTrack.DotNet.Generator/    the generator (net10.0 console app, no NuGet)
+tools/YouTrack.DotNet.Generator/    the generator (net10.0 console app; YamlDotNet and JsonSchema.Net)
 tools/generate_wiki.py              rebuilds the reference pages under docs/wiki/
 docs/wiki/                          this documentation
 .github/                            CI workflow, issue and pull-request templates, contribution docs
@@ -64,15 +64,18 @@ generator (see [Regenerating](Regenerating)).
 
 * `DefaultBaseUrl` — the installation the spec was exported from.
 * Two constructors — one owns its `HttpClient`, one wraps yours.
-* `BuildUri(relativePath, query)` — appends `?key=value` pairs and percent-encodes both sides with
-  `Uri.EscapeDataString`, which is why `$skip` survives as `%24skip` and `$type,id` as
-  `%24type%2Cid`.
+* `BuildUri(relativePath, query, rawQuery)` — appends `?key=value` pairs and percent-encodes both
+  sides with `Uri.EscapeDataString`, which is why `$skip` survives as `%24skip` and `$type,id` as
+  `%24type%2Cid`; a 3.2 `querystring` value is passed through `rawQuery`.
 * `BuildPath(template, values)` — fills the `{name}` placeholders of an `ApiEndpoints` template
   with already-escaped values, in placeholder order.
-* `JsonBody<T>` — serializes with the shared options and `application/json`.
+* `JsonBody<T>` — serializes with the shared options and `application/json`; `FormBody<T>` writes
+  `application/x-www-form-urlencoded` from the object's properties.
+* `FormQueryString` and `JsonQueryString` — build the raw query for a 3.2 `querystring` parameter.
 * `SendAsync<T>` — sends, reads the payload, maps a non-success status to
   `YouTrackApiException`, and deserializes with the shared options. A whitespace-only payload
-  yields `default` instead of a JSON error.
+  yields `default` instead of a JSON error. `SendTextAsync` and `SendBytesAsync` serve text and
+  binary responses.
 * `Dispose` — disposes the `HttpClient` only when the client created it.
 
 ## The generator
@@ -81,8 +84,12 @@ generator (see [Regenerating](Regenerating)).
 
 | File | Responsibility |
 | --- | --- |
-| `Program.cs` | validates `<spec> <sdk-directory> [contracts-directory]`, clears `src/YouTrack.DotNet.Contracts/Models` and `src/YouTrack.DotNet/Features` (plus a legacy `Generated` folder), reports counts |
-| `Spec.cs` | loads the document with `JsonDocument`, flattens paths and operations, keeps bodies, responses and discriminator maps |
+| `Program.cs` | parses `generate`, `validate` and `refresh`, applies `--validate`, swaps the staged trees and reports counts |
+| `SpecDocument.cs` | reads JSON or YAML, resolving YAML 1.2 core scalars, BOMs and duplicate keys |
+| `Spec.cs` | loads the document with `JsonDocument`, follows path-item and parameter refs, flattens paths, all methods and parameter locations, and selects bodies, responses and discriminator maps |
+| `MediaTypes.cs` | classifies and ranks JSON, `+json`, wildcard, form, multipart, text and binary representations |
+| `SpecSchemaValidator.cs` | evaluates the embedded official schema for the document's 3.0, 3.1 or 3.2 dialect |
+| `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |
 | `ModelEmitter.cs` | emits one class per schema into `Models/<Domain>/`: type mapping, `allOf` inheritance, discriminator attributes, property de-duplication |
 | `ModelDomains.cs` | ordered name map from a schema to its model domain folder, with `Shared` for anything no rule recognizes |
 | `OperationPlan.cs` | shared signature plan plus the global method-name assignment used by the client and interface emitters |

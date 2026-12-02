@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace YouTrack.DotNet.Generator;
 
@@ -98,6 +100,16 @@ internal sealed class ParameterInfo
     public required JsonElement Schema { get; init; }
 
     public string? Description { get; init; }
+
+    /// <summary>The media type of a parameter described with <c>content</c>.</summary>
+    public string? ContentType { get; init; }
+
+    /// <summary>How the value is serialized; defaults to the location's usual style.</summary>
+    public string Style { get; init; } = "form";
+
+    public bool Explode { get; init; }
+
+    public bool AllowReserved { get; init; }
 }
 
 internal sealed class BodyInfo
@@ -106,7 +118,9 @@ internal sealed class BodyInfo
 
     public required JsonElement Schema { get; init; }
 
-    public bool IsMultipart => ContentType.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase);
+    public BodyKind Kind => MediaTypes.KindOf(ContentType);
+
+    public bool IsMultipart => Kind == BodyKind.Multipart;
 }
 
 internal sealed class ResponseInfo
@@ -114,12 +128,16 @@ internal sealed class ResponseInfo
     public static ResponseInfo None { get; } = new() { Schema = null };
 
     public JsonElement? Schema { get; init; }
+
+    /// <summary>The representation the response carries; JSON when the document does not say.</summary>
+    public string ContentType { get; init; } = "application/json";
 }
 
 internal sealed class OperationInfo
 {
     public required string Path { get; init; }
 
+    /// <summary>The fixed method key (<c>get</c>), or the key from <c>additionalOperations</c>.</summary>
     public required string Verb { get; init; }
 
     public string? Summary { get; init; }
@@ -127,6 +145,13 @@ internal sealed class OperationInfo
     public List<ParameterInfo> PathParameters { get; } = [];
 
     public List<ParameterInfo> QueryParameters { get; } = [];
+
+    public List<ParameterInfo> HeaderParameters { get; } = [];
+
+    public List<ParameterInfo> CookieParameters { get; } = [];
+
+    /// <summary>The single 3.2 <c>querystring</c> parameter, which replaces individual query parameters.</summary>
+    public ParameterInfo? QueryStringParameter { get; set; }
 
     public BodyInfo? Body { get; init; }
 
@@ -137,13 +162,14 @@ internal static class SpecLoader
 {
     private static readonly HashSet<string> VerbSet = new(StringComparer.OrdinalIgnoreCase)
     {
-        "get", "post", "put", "patch", "delete",
+        "get", "put", "post", "delete", "options", "head", "patch", "trace", "query",
     };
 
     /// <summary>The operation keys a path item may hold.</summary>
     internal static IReadOnlySet<string> Verbs => VerbSet;
 
-    public static Spec Load(string path) => Load(JsonDocument.Parse(File.ReadAllText(path)));
+    public static Spec Load(string path) =>
+        Load(JsonDocument.Parse(SpecDocument.Load(path).ToJsonString()));
 
     public static Spec Load(JsonDocument document)
     {
@@ -197,19 +223,59 @@ internal static class SpecLoader
 
     private static string ReadBaseUrl(JsonElement root)
     {
-        if (root.TryGetProperty("servers", out var servers) &&
-            servers.ValueKind == JsonValueKind.Array &&
-            servers.GetArrayLength() > 0 &&
-            servers[0].ValueKind == JsonValueKind.Object &&
-            servers[0].TryGetProperty("url", out var value) &&
-            value.ValueKind == JsonValueKind.String &&
-            value.GetString() is { } url &&
-            !string.IsNullOrWhiteSpace(url))
+        if (!root.TryGetProperty("servers", out var servers) ||
+            servers.ValueKind != JsonValueKind.Array ||
+            servers.GetArrayLength() == 0 ||
+            servers[0].ValueKind != JsonValueKind.Object ||
+            !servers[0].TryGetProperty("url", out var value) ||
+            value.ValueKind != JsonValueKind.String ||
+            value.GetString() is not { } url ||
+            string.IsNullOrWhiteSpace(url))
+        {
+            return Spec.FallbackBaseUrl;
+        }
+
+        url = SubstituteServerVariables(url, servers[0]);
+
+        if (Uri.TryCreate(url, UriKind.Absolute, out _))
         {
             return url.EndsWith('/') ? url : url + "/";
         }
 
+        // A relative server URL is resolved against the document's base URI: $self when it is
+        // absolute, otherwise the retrieval URI, which a local file cannot supply.
+        if (Text(root, "$self") is { } self &&
+            Uri.TryCreate(self, UriKind.Absolute, out var documentUri) &&
+            Uri.TryCreate(documentUri, url, out var resolved) &&
+            resolved.IsAbsoluteUri)
+        {
+            var text = resolved.ToString();
+            return text.EndsWith('/') ? text : text + "/";
+        }
+
         return Spec.FallbackBaseUrl;
+    }
+
+    internal static string SubstituteServerVariables(string url, JsonElement server)
+    {
+        if (!server.TryGetProperty("variables", out var variables) ||
+            variables.ValueKind != JsonValueKind.Object)
+        {
+            return url;
+        }
+
+        foreach (var variable in variables.EnumerateObject())
+        {
+            if (variable.Value.ValueKind == JsonValueKind.Object &&
+                variable.Value.TryGetProperty("default", out var fallback) &&
+                fallback.ValueKind == JsonValueKind.String &&
+                fallback.GetString() is { } replacement)
+            {
+                url = url.Replace("{" + variable.Name + "}", replacement, StringComparison.Ordinal);
+            }
+        }
+
+        return url;
     }
 
     private static SchemaInfo ReadSchema(string name, JsonElement value)
@@ -340,6 +406,7 @@ internal static class SpecLoader
 
     private static void ReadPath(Spec spec, string path, JsonElement item, JsonElement root)
     {
+        item = ResolvePathItem(item, root);
         if (item.ValueKind != JsonValueKind.Object)
         {
             return;
@@ -350,27 +417,113 @@ internal static class SpecLoader
 
         foreach (var entry in item.EnumerateObject())
         {
-            if (!Verbs.Contains(entry.Name))
+            if (Verbs.Contains(entry.Name))
             {
-                continue;
+                ReadOperation(
+                    spec,
+                    entry.Value,
+                    entry.Name.ToLowerInvariant(),
+                    path,
+                    pathLevel,
+                    description,
+                    root);
+            }
+        }
+
+        // 3.2 lets a path item carry methods that have no fixed field. The key is the method as
+        // it is sent, so "COPY" stays "COPY" instead of being lowercased.
+        if (item.TryGetProperty("additionalOperations", out var additional) &&
+            additional.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var entry in additional.EnumerateObject())
+            {
+                if (!Verbs.Contains(entry.Name))
+                {
+                    ReadOperation(spec, entry.Value, entry.Name, path, pathLevel, description, root);
+                }
+            }
+        }
+    }
+
+    private static void ReadOperation(
+        Spec spec,
+        JsonElement operation,
+        string verb,
+        string path,
+        List<ParameterInfo> pathLevel,
+        string? pathDescription,
+        JsonElement root)
+    {
+        if (operation.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        var merged = Merge(pathLevel, ReadParameters(operation, root));
+        var model = new OperationInfo
+        {
+            Path = path,
+            Verb = verb,
+            Summary = Naming.Summary(
+                Text(operation, "summary") ?? Text(operation, "description") ?? pathDescription),
+            Body = ReadBody(operation, root),
+            Response = ReadResponse(operation, root),
+        };
+
+        ReadPathParameters(path, merged, model);
+        model.QueryParameters.AddRange(merged.Where(static p => p.In == "query"));
+        model.HeaderParameters.AddRange(merged.Where(static p => p.In == "header" && !IsReservedHeader(p.Name)));
+        model.CookieParameters.AddRange(merged.Where(static p => p.In == "cookie"));
+        model.QueryStringParameter = merged.FirstOrDefault(static p => p.In == "querystring");
+
+        spec.Operations.Add(model);
+    }
+
+    /// <summary>
+    /// The specification says these header parameters are ignored: the transport sets them.
+    /// </summary>
+    private static bool IsReservedHeader(string name) =>
+        name.Equals("Accept", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("Content-Type", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("Authorization", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Follows a Path Item Object's <c>$ref</c>. Local fields win over the referenced ones, which
+    /// the specification leaves undefined; choosing the local value keeps the document's voice.
+    /// </summary>
+    private static JsonElement ResolvePathItem(JsonElement item, JsonElement root)
+    {
+        var current = item;
+        for (var depth = 0; depth < 8; depth++)
+        {
+            if (current.ValueKind != JsonValueKind.Object ||
+                !current.TryGetProperty("$ref", out var reference) ||
+                reference.ValueKind != JsonValueKind.String ||
+                reference.GetString() is not { } pointer ||
+                JsonPointers.Resolve(root, pointer) is not { ValueKind: JsonValueKind.Object } target)
+            {
+                return current;
             }
 
-            var operation = entry.Value;
-            var merged = Merge(pathLevel, ReadParameters(operation, root));
-            var operationModel = new OperationInfo
+            var merged = new JsonObject();
+            foreach (var property in target.EnumerateObject())
             {
-                Path = path,
-                Verb = entry.Name.ToLowerInvariant(),
-                Summary = Naming.Summary(Text(operation, "summary") ?? Text(operation, "description") ?? description),
-                Body = ReadBody(operation, root),
-                Response = ReadResponse(operation, root),
-            };
+                merged[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            }
 
-            ReadPathParameters(path, merged, operationModel);
-            operationModel.QueryParameters.AddRange(merged.Where(static p => p.In == "query"));
+            foreach (var property in current.EnumerateObject())
+            {
+                if (property.Name != "$ref")
+                {
+                    merged[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                }
+            }
 
-            spec.Operations.Add(operationModel);
+            using var document = JsonDocument.Parse(merged.ToJsonString());
+            current = document.RootElement.Clone();
         }
+
+        return current;
     }
 
     private static void ReadPathParameters(string path, List<ParameterInfo> merged, OperationInfo operation)
@@ -390,6 +543,7 @@ internal static class SpecLoader
                 In = "path",
                 Required = true,
                 Schema = default,
+                Style = "simple",
             });
         }
     }
@@ -419,14 +573,43 @@ internal static class SpecLoader
                 continue;
             }
 
+            JsonElement schema;
+            string? contentType = null;
+            if (entry.TryGetProperty("schema", out var declared))
+            {
+                schema = declared;
+            }
+            else if (entry.TryGetProperty("content", out var content) &&
+                content.ValueKind == JsonValueKind.Object)
+            {
+                var selected = SelectMedia(content, root);
+                schema = selected?.Schema ?? default;
+                contentType = selected?.MediaType;
+            }
+            else
+            {
+                schema = default;
+            }
+
+            var style = Text(entry, "style") ?? DefaultStyle(location);
+            var explode = entry.TryGetProperty("explode", out var explodeValue) &&
+                explodeValue.ValueKind is JsonValueKind.True or JsonValueKind.False
+                    ? explodeValue.GetBoolean()
+                    : style is "form" or "cookie";
+
             parameters.Add(new ParameterInfo
             {
                 Name = name,
                 In = location,
                 Required = entry.TryGetProperty("required", out var required) &&
                     required.ValueKind == JsonValueKind.True,
-                Schema = entry.TryGetProperty("schema", out var schema) ? schema : default,
+                Schema = schema,
                 Description = Text(entry, "description"),
+                ContentType = contentType,
+                Style = style,
+                Explode = explode,
+                AllowReserved = entry.TryGetProperty("allowReserved", out var reserved) &&
+                    reserved.ValueKind == JsonValueKind.True,
             });
         }
 
@@ -491,17 +674,8 @@ internal static class SpecLoader
             return null;
         }
 
-        if (content.TryGetProperty("application/json", out var json) &&
-            json.ValueKind == JsonValueKind.Object &&
-            json.TryGetProperty("schema", out var schema))
-        {
-            return new BodyInfo { ContentType = "application/json", Schema = schema };
-        }
-
-        var first = content.EnumerateObject().FirstOrDefault();
-        return first.Value.ValueKind == JsonValueKind.Object &&
-            first.Value.TryGetProperty("schema", out var other)
-            ? new BodyInfo { ContentType = first.Name, Schema = other }
+        return SelectMedia(content, root) is { } selected
+            ? new BodyInfo { ContentType = selected.MediaType, Schema = selected.Schema }
             : null;
     }
 
@@ -513,27 +687,106 @@ internal static class SpecLoader
             return ResponseInfo.None;
         }
 
+        JsonElement? exact = null;
+        var exactCode = int.MaxValue;
+        JsonElement? range = null;
+        JsonElement? fallback = null;
+
         foreach (var entry in responses.EnumerateObject())
         {
-            if (entry.Name.Length == 0 || entry.Name[0] != '2')
+            if (entry.Name == "default")
+            {
+                fallback = entry.Value;
+            }
+            else if (int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var code) &&
+                code is >= 200 and <= 299)
+            {
+                if (code < exactCode)
+                {
+                    exactCode = code;
+                    exact = entry.Value;
+                }
+            }
+            else if (entry.Name.Equals("2XX", StringComparison.OrdinalIgnoreCase))
+            {
+                range = entry.Value;
+            }
+        }
+
+        if ((exact ?? range ?? fallback) is not { } raw)
+        {
+            return ResponseInfo.None;
+        }
+
+        var response = Resolve(raw, root);
+        if (response.ValueKind != JsonValueKind.Object ||
+            !response.TryGetProperty("content", out var content) ||
+            content.ValueKind != JsonValueKind.Object)
+        {
+            return ResponseInfo.None;
+        }
+
+        return SelectMedia(content, root) is { } selected
+            ? new ResponseInfo
+            {
+                Schema = selected.Schema.ValueKind == JsonValueKind.Undefined ? null : selected.Schema,
+                ContentType = selected.MediaType,
+            }
+            : ResponseInfo.None;
+    }
+
+    /// <summary>
+    /// Picks the representation to read when a content map offers several. JSON wins, then the
+    /// structured suffix, a wildcard, form data, multipart, text and binary.
+    /// </summary>
+    private static (string MediaType, JsonElement Schema)? SelectMedia(
+        JsonElement content,
+        JsonElement root)
+    {
+        var entries = new List<(string MediaType, int Rank, bool HasSchema, JsonElement Schema)>();
+        foreach (var property in content.EnumerateObject())
+        {
+            var media = Resolve(property.Value, root);
+            if (media.ValueKind != JsonValueKind.Object)
             {
                 continue;
             }
 
-            var response = Resolve(entry.Value, root);
-            if (response.ValueKind == JsonValueKind.Object &&
-                response.TryGetProperty("content", out var content) &&
-                content.ValueKind == JsonValueKind.Object &&
-                content.TryGetProperty("application/json", out var json) &&
-                json.ValueKind == JsonValueKind.Object &&
-                json.TryGetProperty("schema", out var schema))
-            {
-                return new ResponseInfo { Schema = schema };
-            }
+            var schema = media.TryGetProperty("schema", out var declared) ? declared : default;
+            entries.Add((
+                property.Name,
+                MediaTypes.Rank(property.Name),
+                schema.ValueKind != JsonValueKind.Undefined,
+                schema));
         }
 
-        return ResponseInfo.None;
+        if (entries.Count == 0)
+        {
+            return null;
+        }
+
+        var ranked = entries
+            .OrderBy(static entry => entry.Rank)
+            .ThenBy(static entry => entry.MediaType, StringComparer.Ordinal)
+            .ToList();
+
+        // A media type with no schema still describes a representation, but one with a schema
+        // says more; keep the schema when any representation has one.
+        var chosen = ranked.FirstOrDefault(static entry => entry.HasSchema);
+        if (chosen.MediaType is null)
+        {
+            chosen = ranked[0];
+        }
+
+        return (chosen.MediaType, chosen.Schema);
     }
+
+    private static string DefaultStyle(string location) => location switch
+    {
+        "query" => "form",
+        "cookie" => "form",
+        _ => "simple",
+    };
 
     private static void ReadRequired(JsonElement owner, HashSet<string> required)
     {

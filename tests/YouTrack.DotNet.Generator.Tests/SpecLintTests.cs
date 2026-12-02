@@ -21,7 +21,7 @@ public sealed class SpecLintTests
 
         Assert.Equal(1, report.ErrorCount);
         Assert.Contains(report.Findings, finding => finding.Message.Contains("Swagger 2.0"));
-        Assert.Contains(report.Findings, finding => finding.Message.Contains("3.0.x or 3.1.x"));
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("3.0.x, 3.1.x or 3.2.x"));
     }
 
     [Fact]
@@ -156,18 +156,21 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsAboutIgnoredParameters()
+    public void Analyze_AcceptsHeaderAndCookieParameters()
     {
         var report = SpecLint.Analyze(Parse(
             """
             {
-              "openapi": "3.1.0",
+              "openapi": "3.2.1",
               "info": { "title": "X", "version": "1" },
               "servers": [{ "url": "https://example.test/v1" }],
               "paths": {
                 "/x": {
                   "get": {
-                    "parameters": [{ "name": "If-None-Match", "in": "header", "schema": { "type": "string" } }],
+                    "parameters": [
+                      { "name": "If-None-Match", "in": "header", "schema": { "type": "string" } },
+                      { "name": "session", "in": "cookie", "schema": { "type": "string" } }
+                    ],
                     "responses": { "204": { "description": "done" } }
                   }
                 }
@@ -177,7 +180,34 @@ public sealed class SpecLintTests
             """));
 
         Assert.Equal(0, report.ErrorCount);
-        Assert.Contains(report.Findings, finding => finding.Message.Contains("header parameter 'If-None-Match' is ignored"));
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("is ignored"));
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutTheHeadersTheTransportOwns()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "Authorization", "in": "header", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("'Authorization' is ignored"));
     }
 
     [Fact]
@@ -284,8 +314,8 @@ public sealed class SpecLintTests
 
     [Theory]
     [InlineData(
-        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":{"Foo":true}}}""",
-        "boolean schemas are not supported")]
+        """{"openapi":"3.0.3","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":{"Foo":true}}}""",
+        "boolean schemas are not supported by OpenAPI 3.0")]
     [InlineData(
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"responses":[]}}},"components":{"schemas":{}}}""",
         "responses is not an object")]

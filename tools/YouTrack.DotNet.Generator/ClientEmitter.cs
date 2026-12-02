@@ -43,6 +43,16 @@ internal sealed class ClientEmitter
         writer.Line();
         writer.Line("using System.Globalization;");
         writer.Line("using System.Net.Http;");
+        if (operations.Any(static item => item.Plan.Operation.Body?.Kind == BodyKind.Binary))
+        {
+            writer.Line("using System.Net.Http.Headers;");
+        }
+
+        if (operations.Any(static item => item.Plan.Operation.Body?.Kind is BodyKind.Text or BodyKind.Other))
+        {
+            writer.Line("using System.Text;");
+        }
+
         writer.Line("using System.Text.Json;");
         writer.Line();
         writer.Line("namespace YouTrack.DotNet;");
@@ -99,25 +109,55 @@ internal sealed class ClientEmitter
             ? endpoint
             : $"BuildPath({endpoint}, {string.Join(", ", pathArguments)})";
 
-        writer.Line($"var url = BuildUri({pathExpression}, {(plan.QueryParameters.Count > 0 ? "queryParameters" : "null")});");
-        writer.Line($"using var request = new HttpRequestMessage(HttpMethod.{HttpMethodName(plan.Operation.Verb)}, url);");
+        var queryArgument = plan.QueryParameters.Count > 0 ? "queryParameters" : "null";
+        var urlExpression = plan.QueryString is { } query
+            ? $"BuildUri({pathExpression}, {queryArgument}, {RawQueryExpression(query)})"
+            : $"BuildUri({pathExpression}, {queryArgument})";
+        writer.Line($"var url = {urlExpression};");
+        writer.Line($"using var request = new HttpRequestMessage({HttpMethodExpression(plan.Operation.Verb)}, url);");
 
-        if (plan.Operation.Body is { IsMultipart: true })
+        WriteHeaders(writer, plan);
+        WriteCookies(writer, plan);
+
+        if (plan.Operation.Body is { } body)
         {
-            writer.Line("var form = new MultipartFormDataContent();");
-            writer.Line($"form.Add(new StreamContent({plan.FileParameter}), \"files[0]\", {plan.FileNameParameter});");
-            writer.Line("request.Content = form;");
-        }
-        else if (plan.BodyName is not null)
-        {
-            writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-            writer.Line($"request.Content = JsonBody({plan.BodyName});");
+            switch (body.Kind)
+            {
+                case BodyKind.Multipart:
+                    writer.Line("var form = new MultipartFormDataContent();");
+                    writer.Line($"form.Add(new StreamContent({plan.FileParameter}), \"files[0]\", {plan.FileNameParameter});");
+                    writer.Line("request.Content = form;");
+                    break;
+                case BodyKind.Json:
+                case BodyKind.Form:
+                    writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+                    writer.Line(
+                        $"request.Content = {(body.Kind == BodyKind.Form ? "FormBody" : "JsonBody")}({plan.BodyName});");
+                    break;
+                case BodyKind.Binary:
+                    writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+                    writer.Line($"request.Content = new StreamContent({plan.BodyName});");
+                    writer.Line(
+                        $"request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(\"{Naming.Literal(body.ContentType)}\");");
+                    break;
+                default:
+                    writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+                    writer.Line(
+                        $"request.Content = new StringContent({plan.BodyName}, Encoding.UTF8, \"{Naming.Literal(body.ContentType)}\");");
+                    break;
+            }
         }
 
         switch (plan.Response.Kind)
         {
             case ResponseKind.Void:
                 writer.Line($"await SendAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                break;
+            case ResponseKind.Text:
+                writer.Line($"return await SendTextAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                break;
+            case ResponseKind.Binary:
+                writer.Line($"return await SendBytesAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Single:
                 writer.Line(plan.Response.Element == "JsonElement"
@@ -137,38 +177,152 @@ internal sealed class ClientEmitter
     private static void WriteQueryParameter(CodeWriter writer, ParameterInfo parameter, string name)
     {
         var queryName = Naming.Literal(parameter.Name);
+        var guard = Guard(parameter, name);
         switch (OperationPlan.QueryKindOf(parameter.Schema))
         {
             case OperationPlan.QueryKind.String:
-                writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}));");
+                writer.Line($"{guard}queryParameters.Add(new(\"{queryName}\", {name}));");
                 break;
             case OperationPlan.QueryKind.Boolean:
-                writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}.Value ? \"true\" : \"false\"));");
+                writer.Line(
+                    $"{guard}queryParameters.Add(new(\"{queryName}\", " +
+                    $"{(parameter.Required ? $"{name} ? \"true\" : \"false\"" : $"{name}.Value ? \"true\" : \"false\"")}));");
                 break;
             case OperationPlan.QueryKind.Integer:
             case OperationPlan.QueryKind.Long:
-                writer.Line($"if ({name} is not null) queryParameters.Add(new(\"{queryName}\", {name}.Value.ToString(CultureInfo.InvariantCulture)));");
+                writer.Line(
+                    $"{guard}queryParameters.Add(new(\"{queryName}\", " +
+                    $"{(parameter.Required ? $"{name}.ToString(CultureInfo.InvariantCulture)" : $"{name}.Value.ToString(CultureInfo.InvariantCulture)")}));");
                 break;
             case OperationPlan.QueryKind.StringArray:
-                writer.Line($"if ({name} is not null) foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", entry));");
-                break;
             case OperationPlan.QueryKind.BooleanArray:
-                writer.Line($"if ({name} is not null) foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", entry ? \"true\" : \"false\"));");
-                break;
             case OperationPlan.QueryKind.IntegerArray:
             case OperationPlan.QueryKind.LongArray:
-                writer.Line($"if ({name} is not null) foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", entry.ToString(CultureInfo.InvariantCulture)));");
+                if (!parameter.Explode && parameter.Style is "form" or "spaceDelimited" or "pipeDelimited")
+                {
+                    var separator = parameter.Style switch
+                    {
+                        "spaceDelimited" => " ",
+                        "pipeDelimited" => "|",
+                        _ => ",",
+                    };
+                    writer.Line(
+                        $"{guard}queryParameters.Add(new(\"{queryName}\", " +
+                        $"{ArrayValue(parameter, name, separator)}));");
+                }
+                else
+                {
+                    writer.Line($"{guard}foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", {ElementValue(parameter, "entry")}));");
+                }
+
                 break;
         }
     }
 
-    private static string HttpMethodName(string verb) => verb switch
+    private static void WriteHeaders(CodeWriter writer, OperationPlan plan)
     {
-        "get" => "Get",
-        "post" => "Post",
-        "put" => "Put",
-        "patch" => "Patch",
-        "delete" => "Delete",
-        _ => "Get",
+        foreach (var (parameter, name) in plan.HeaderParameters)
+        {
+            writer.Line(
+                $"{Guard(parameter, name)}request.Headers.TryAddWithoutValidation(" +
+                $"\"{Naming.Literal(parameter.Name)}\", {HeaderValue(parameter, name)});");
+        }
+    }
+
+    private static void WriteCookies(CodeWriter writer, OperationPlan plan)
+    {
+        if (plan.CookieParameters.Count == 0)
+        {
+            return;
+        }
+
+        writer.Line("var cookies = new List<string>();");
+        foreach (var (parameter, name) in plan.CookieParameters)
+        {
+            var cookieName = Naming.Literal(parameter.Name);
+            var kind = OperationPlan.QueryKindOf(parameter.Schema);
+            if (parameter.Explode && kind is OperationPlan.QueryKind.StringArray
+                or OperationPlan.QueryKind.BooleanArray
+                or OperationPlan.QueryKind.IntegerArray
+                or OperationPlan.QueryKind.LongArray)
+            {
+                writer.Line(
+                    $"{Guard(parameter, name)}foreach (var entry in {name}) " +
+                    $"cookies.Add(\"{cookieName}=\" + {ElementValue(parameter, "entry")});");
+            }
+            else
+            {
+                writer.Line(
+                    $"{Guard(parameter, name)}cookies.Add(\"{cookieName}=\" + " +
+                    $"{HeaderValue(parameter, name)});");
+            }
+        }
+
+        writer.Line("if (cookies.Count > 0) request.Headers.TryAddWithoutValidation(\"Cookie\", string.Join(\"; \", cookies));");
+    }
+
+    private static string Guard(ParameterInfo parameter, string name) =>
+        parameter.Required && OperationPlan.QueryKindOf(parameter.Schema) is
+            OperationPlan.QueryKind.Boolean
+            or OperationPlan.QueryKind.Integer
+            or OperationPlan.QueryKind.Long
+            ? string.Empty
+            : $"if ({name} is not null) ";
+
+    private static string HeaderValue(ParameterInfo parameter, string name) =>
+        OperationPlan.QueryKindOf(parameter.Schema) switch
+        {
+            OperationPlan.QueryKind.String => parameter.Required ? name : $"{name}!",
+            OperationPlan.QueryKind.Boolean =>
+                parameter.Required
+                    ? $"({name} ? \"true\" : \"false\")"
+                    : $"({name}.Value ? \"true\" : \"false\")",
+            OperationPlan.QueryKind.Integer or OperationPlan.QueryKind.Long =>
+                parameter.Required
+                    ? $"{name}.ToString(CultureInfo.InvariantCulture)"
+                    : $"{name}.Value.ToString(CultureInfo.InvariantCulture)",
+            _ => ArrayValue(parameter, name, ","),
+        };
+
+    private static string ElementValue(ParameterInfo parameter, string name) =>
+        OperationPlan.QueryKindOf(parameter.Schema) switch
+        {
+            OperationPlan.QueryKind.String => name,
+            OperationPlan.QueryKind.Boolean => $"({name} ? \"true\" : \"false\")",
+            OperationPlan.QueryKind.Integer or OperationPlan.QueryKind.Long =>
+                $"{name}.ToString(CultureInfo.InvariantCulture)",
+            _ => name,
+        };
+
+    private static string ArrayValue(ParameterInfo parameter, string name, string separator) =>
+        OperationPlan.QueryKindOf(parameter.Schema) switch
+        {
+            OperationPlan.QueryKind.StringArray => $"string.Join(\"{Naming.Literal(separator)}\", {name})",
+            OperationPlan.QueryKind.BooleanArray =>
+                $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static entry => entry ? \"true\" : \"false\"))",
+            _ => $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static entry => entry.ToString(CultureInfo.InvariantCulture)))",
+        };
+
+    private static string RawQueryExpression(
+        (ParameterInfo Parameter, string Name, string Type) query) =>
+        query.Type == "string?"
+            ? query.Name
+            : query.Parameter.ContentType is { } contentType &&
+                MediaTypes.KindOf(contentType) == BodyKind.Form
+                ? $"FormQueryString({query.Name})"
+                : $"JsonQueryString({query.Name})";
+
+    private static string HttpMethodExpression(string verb) => verb switch
+    {
+        "get" => "HttpMethod.Get",
+        "post" => "HttpMethod.Post",
+        "put" => "HttpMethod.Put",
+        "patch" => "HttpMethod.Patch",
+        "delete" => "HttpMethod.Delete",
+        "options" => "HttpMethod.Options",
+        "head" => "HttpMethod.Head",
+        "trace" => "HttpMethod.Trace",
+        "query" => "new HttpMethod(\"QUERY\")",
+        _ => $"new HttpMethod(\"{Naming.Literal(verb)}\")",
     };
 }

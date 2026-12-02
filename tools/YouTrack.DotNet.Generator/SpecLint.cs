@@ -71,6 +71,7 @@ internal static class SpecLint
         CheckRefs(document, "$", document, report, new HashSet<string>(StringComparer.Ordinal));
         CheckUnsupported(document, "$", report);
         CheckServers(document, report);
+        CheckWebhooks(document, report);
 
         if (fix)
         {
@@ -85,14 +86,14 @@ internal static class SpecLint
         if (StringValue(document["openapi"]) is not { Length: > 0 } version)
         {
             report.Error(StringValue(document["swagger"]) is { Length: > 0 } swagger
-                ? $"Swagger {swagger} documents are not supported; expected OpenAPI 3.0.x or 3.1.x"
-                : "missing 'openapi' version; expected OpenAPI 3.0.x or 3.1.x");
+                ? $"Swagger {swagger} documents are not supported; expected OpenAPI 3.0.x, 3.1.x or 3.2.x"
+                : "missing 'openapi' version; expected OpenAPI 3.0.x, 3.1.x or 3.2.x");
             return;
         }
 
-        if (!version.StartsWith("3.", StringComparison.Ordinal))
+        if (!SpecDocument.IsSupportedVersion(version))
         {
-            report.Error($"unsupported OpenAPI version '{version}'; expected 3.0.x or 3.1.x");
+            report.Error($"unsupported OpenAPI version '{version}'; expected OpenAPI 3.0.x, 3.1.x or 3.2.x");
         }
     }
 
@@ -141,15 +142,20 @@ internal static class SpecLint
             return;
         }
 
+        var allowsBoolean = SpecDocument.Dialect(document) is "3.1" or "3.2";
         var types = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var (name, node) in schemas)
         {
             if (node is not JsonObject)
             {
-                report.Error(node is JsonValue value && value.TryGetValue<bool>(out _)
-                    ? $"#/components/schemas/{name}: boolean schemas are not supported"
-                    : $"#/components/schemas/{name}: schema is not an object");
-                continue;
+                var boolean = node is JsonValue value && value.TryGetValue<bool>(out _);
+                if (!boolean || !allowsBoolean)
+                {
+                    report.Error(boolean
+                        ? $"#/components/schemas/{name}: boolean schemas are not supported by OpenAPI 3.0"
+                        : $"#/components/schemas/{name}: schema is not an object");
+                    continue;
+                }
             }
 
             var type = Naming.Pascal(name);
@@ -192,7 +198,14 @@ internal static class SpecLint
                 continue;
             }
 
-            CheckParameters(path, Parameters(item, path, report), report);
+            var pathParameters = Parameters(item, path, report);
+            CheckParameters(path, pathParameters, report);
+            CheckDuplicates(path, pathParameters, report);
+            if (item["servers"] is JsonArray { Count: > 0 })
+            {
+                report.Warning($"{path}: path-level servers are ignored; the root server is used");
+            }
+
             foreach (var (verb, operationNode) in item)
             {
                 if (!SpecLoader.Verbs.Contains(verb))
@@ -200,17 +213,63 @@ internal static class SpecLint
                     continue;
                 }
 
-                if (operationNode is not JsonObject operation)
+                CheckOperation(path, verb.ToLowerInvariant(), operationNode, pathParameters, report);
+            }
+
+            if (!item.TryGetPropertyValue("additionalOperations", out var additionalNode) ||
+                additionalNode is null)
+            {
+                continue;
+            }
+
+            if (additionalNode is not JsonObject additional)
+            {
+                report.Error($"{path}: additionalOperations is not an object");
+                continue;
+            }
+
+            foreach (var (method, operationNode) in additional)
+            {
+                if (SpecLoader.Verbs.Contains(method))
                 {
-                    report.Error($"{verb.ToUpperInvariant()} {path}: operation is not an object");
+                    report.Error(
+                        $"{path}: additionalOperations must not also define '{method}' through a fixed field");
                     continue;
                 }
 
-                var where = $"{verb.ToUpperInvariant()} {path}";
-                CheckParameters(where, Parameters(operation, where, report), report);
-                CheckResponses(where, operation, report);
-                CheckRequestBody(where, operation, report);
+                CheckOperation(path, method, operationNode, pathParameters, report);
             }
+        }
+    }
+
+    private static void CheckOperation(
+        string path,
+        string verb,
+        JsonNode? operationNode,
+        JsonArray? pathParameters,
+        LintReport report)
+    {
+        var where = $"{verb.ToUpperInvariant()} {path}";
+        if (operationNode is not JsonObject operation)
+        {
+            report.Error($"{where}: operation is not an object");
+            return;
+        }
+
+        var parameters = Parameters(operation, where, report);
+        CheckParameters(where, parameters, report);
+        CheckResponses(where, operation, report);
+        CheckRequestBody(where, operation, report);
+        CheckQueryStringConflict(where, pathParameters, parameters, report);
+
+        if (operation["callbacks"] is JsonObject { Count: > 0 })
+        {
+            report.Warning($"{where}: callbacks are not generated");
+        }
+
+        if (operation["servers"] is JsonArray { Count: > 0 })
+        {
+            report.Warning($"{where}: operation servers are ignored; the root server is used");
         }
     }
 
@@ -315,20 +374,114 @@ internal static class SpecLint
             }
 
             var name = StringValue(parameter["name"]) ?? "<unnamed>";
-            switch (StringValue(parameter["in"]))
+            var location = StringValue(parameter["in"]);
+            switch (location)
             {
-                case "header" or "cookie":
-                    report.Warning($"{where}: {StringValue(parameter["in"])} parameter '{name}' is ignored");
+                case "query" or "querystring" or "header" or "cookie" or "path":
                     break;
                 case "body" or "formData":
-                    report.Warning($"{where}: Swagger 2.0 '{StringValue(parameter["in"])}' parameter '{name}' is ignored");
+                    report.Warning($"{where}: Swagger 2.0 '{location}' parameter '{name}' is ignored");
                     break;
                 case null:
                     report.Error($"{where}: parameter '{name}' has no 'in'");
                     break;
+                default:
+                    report.Error($"{where}: parameter '{name}' has unsupported location '{location}'");
+                    break;
+            }
+
+            if (location == "header" &&
+                (name.Equals("Accept", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("Content-Type", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("Authorization", StringComparison.OrdinalIgnoreCase)))
+            {
+                report.Warning($"{where}: header parameter '{name}' is ignored; the transport sets it");
+            }
+
+            if (parameter.ContainsKey("content") && parameter.ContainsKey("schema"))
+            {
+                report.Error($"{where}: parameter '{name}' has both 'content' and 'schema'");
+            }
+
+            if (location == "querystring" && !parameter.ContainsKey("content"))
+            {
+                report.Error($"{where}: querystring parameter '{name}' requires 'content'");
+            }
+
+            if (!parameter.ContainsKey("content") && !parameter.ContainsKey("schema"))
+            {
+                report.Warning($"{where}: parameter '{name}' has neither 'schema' nor 'content'");
+            }
+
+            if (location == "path" &&
+                (!parameter.TryGetPropertyValue("required", out var requiredNode) ||
+                    requiredNode is not JsonValue requiredValue ||
+                    !requiredValue.TryGetValue<bool>(out var required) ||
+                    !required))
+            {
+                report.Error($"{where}: path parameter '{name}' must be required");
+            }
+
+            if (StringValue(parameter["style"]) == "deepObject")
+            {
+                report.Warning($"{where}: deepObject parameter '{name}' is not serialized");
             }
         }
     }
+
+    private static void CheckQueryStringConflict(
+        string where,
+        JsonArray? pathParameters,
+        JsonArray? operationParameters,
+        LintReport report)
+    {
+        var hasQuery = HasLocation(pathParameters, "query") || HasLocation(operationParameters, "query");
+        var queryStrings = CountLocation(pathParameters, "querystring") +
+            CountLocation(operationParameters, "querystring");
+
+        if (hasQuery && queryStrings > 0)
+        {
+            report.Error($"{where}: query and querystring parameters cannot be combined");
+        }
+
+        if (queryStrings > 1)
+        {
+            report.Error($"{where}: at most one querystring parameter is allowed");
+        }
+
+        CheckDuplicates(where, operationParameters, report);
+    }
+
+    private static void CheckDuplicates(string where, JsonArray? parameters, LintReport report)
+    {
+        if (parameters is null)
+        {
+            return;
+        }
+
+        var seen = new HashSet<(string Name, string Location)>();
+        foreach (var node in parameters)
+        {
+            if (node is not JsonObject parameter ||
+                StringValue(parameter["name"]) is not { } name ||
+                StringValue(parameter["in"]) is not { } location)
+            {
+                continue;
+            }
+
+            if (!seen.Add((name, location)))
+            {
+                report.Error($"{where}: duplicate {location} parameter '{name}'");
+            }
+        }
+    }
+
+    private static bool HasLocation(JsonArray? parameters, string location) =>
+        CountLocation(parameters, location) > 0;
+
+    private static int CountLocation(JsonArray? parameters, string location) =>
+        parameters?.Count(node => node is JsonObject parameter &&
+            StringValue(parameter["in"]) == location) ?? 0;
 
     private static void CheckRefs(
         JsonObject root,
@@ -473,10 +626,36 @@ internal static class SpecLint
             return;
         }
 
-        if (StringValue(server["url"]) is not { Length: > 0 } url ||
-            !Uri.TryCreate(url, UriKind.Absolute, out _))
+        if (StringValue(server["url"]) is not { Length: > 0 } declared)
         {
             report.Warning(missing);
+        }
+        else
+        {
+            var substituted = SpecLoader.SubstituteServerVariables(
+                declared,
+                JsonSerializer.SerializeToElement(server));
+            if (!Uri.TryCreate(substituted, UriKind.Absolute, out _) &&
+                !ResolvesAgainstSelf(document, substituted))
+            {
+                report.Warning(
+                    "servers[0].url is relative; it is resolved against an absolute $self, " +
+                    "otherwise the base URL falls back to https://youtrack.example.com/api/");
+            }
+        }
+    }
+
+    private static bool ResolvesAgainstSelf(JsonObject document, string url) =>
+        StringValue(document["$self"]) is { } self &&
+        Uri.TryCreate(self, UriKind.Absolute, out var documentUri) &&
+        Uri.TryCreate(documentUri, url, out var resolved) &&
+        resolved.IsAbsoluteUri;
+
+    private static void CheckWebhooks(JsonObject document, LintReport report)
+    {
+        if (document["webhooks"] is JsonObject { Count: > 0 })
+        {
+            report.Warning("webhooks are read but not generated as client operations");
         }
     }
 
@@ -488,7 +667,8 @@ internal static class SpecLint
     private static void ConvertNullable(JsonObject document, LintReport report)
     {
         if (StringValue(document["openapi"]) is not { } version ||
-            !version.StartsWith("3.1", StringComparison.Ordinal) ||
+            !(version.StartsWith("3.1", StringComparison.Ordinal) ||
+                version.StartsWith("3.2", StringComparison.Ordinal)) ||
             document["components"] is not JsonObject components ||
             components["schemas"] is not JsonObject schemas)
         {
