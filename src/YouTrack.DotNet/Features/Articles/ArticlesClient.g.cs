@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -18,7 +17,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles.</remarks>
-    public async Task<IReadOnlyList<Article>> GetArticlesAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Article>> GetArticlesAsync(
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         int? skip = null,
         int? top = null,
@@ -31,8 +30,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Articles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Article>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Article>)Array.Empty<Article>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Article>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Article>)Array.Empty<global::YouTrack.DotNet.Contracts.Article>();
     }
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
@@ -42,8 +41,8 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles.</remarks>
-    public async Task<Article> PostArticlesAsync(
-        Article body,
+    public async Task<global::YouTrack.DotNet.Contracts.Article> PostArticlesAsync(
+        global::YouTrack.DotNet.Contracts.Article body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
@@ -58,7 +57,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
@@ -66,7 +65,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}.</remarks>
-    public async Task<Article> GetArticlesByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Article> GetArticlesByIdAsync(
         string id,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -76,7 +75,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
@@ -86,9 +85,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}.</remarks>
-    public async Task<Article> PostArticlesByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Article> PostArticlesByIdAsync(
         string id,
-        Article body,
+        global::YouTrack.DotNet.Contracts.Article body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -101,7 +100,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
@@ -125,7 +124,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments.</remarks>
-    public async Task<IReadOnlyList<ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
         string id,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         int? skip = null,
@@ -139,8 +138,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<ArticleAttachment>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<ArticleAttachment>)Array.Empty<ArticleAttachment>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.ArticleAttachment>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.ArticleAttachment>)Array.Empty<global::YouTrack.DotNet.Contracts.ArticleAttachment>();
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
@@ -150,9 +149,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/attachments.</remarks>
-    public async Task<ArticleAttachment> PostArticlesByIdAttachmentsAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ArticleAttachment> PostArticlesByIdAttachmentsAsync(
         string id,
-        ArticleAttachment body,
+        global::YouTrack.DotNet.Contracts.ArticleAttachment body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         CancellationToken cancellationToken = default
@@ -165,7 +164,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<ArticleAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
@@ -174,7 +173,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    public async Task<ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
@@ -185,7 +184,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachmentsByArticleAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleAttachmentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<ArticleAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
@@ -195,10 +194,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    public async Task<ArticleAttachment> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ArticleAttachment> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
-        ArticleAttachment body,
+        global::YouTrack.DotNet.Contracts.ArticleAttachment body,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         CancellationToken cancellationToken = default
     )
@@ -209,7 +208,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<ArticleAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
@@ -235,7 +234,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles.</remarks>
-    public async Task<IReadOnlyList<Article>> GetArticlesByIdChildArticlesAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Article>> GetArticlesByIdChildArticlesAsync(
         string id,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         int? skip = null,
@@ -249,8 +248,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticles, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Article>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Article>)Array.Empty<Article>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Article>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Article>)Array.Empty<global::YouTrack.DotNet.Contracts.Article>();
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
@@ -260,9 +259,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/childArticles.</remarks>
-    public async Task<Article> PostArticlesByIdChildArticlesAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Article> PostArticlesByIdChildArticlesAsync(
         string id,
-        Article body,
+        global::YouTrack.DotNet.Contracts.Article body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -275,7 +274,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
@@ -284,7 +283,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles/{articleId}.</remarks>
-    public async Task<Article> GetArticlesByIdChildArticlesByArticleIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Article> GetArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
@@ -295,7 +294,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticlesByArticleId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
@@ -306,10 +305,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/childArticles/{articleId}.</remarks>
-    public async Task<Article> PostArticlesByIdChildArticlesByArticleIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Article> PostArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
-        Article body,
+        global::YouTrack.DotNet.Contracts.Article body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -322,7 +321,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
@@ -348,7 +347,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments.</remarks>
-    public async Task<IReadOnlyList<ArticleComment>> GetArticlesByIdCommentsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ArticleComment>> GetArticlesByIdCommentsAsync(
         string id,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         int? skip = null,
@@ -362,8 +361,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdComments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<ArticleComment>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<ArticleComment>)Array.Empty<ArticleComment>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.ArticleComment>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.ArticleComment>)Array.Empty<global::YouTrack.DotNet.Contracts.ArticleComment>();
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
@@ -374,9 +373,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments.</remarks>
-    public async Task<ArticleComment> PostArticlesByIdCommentsAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ArticleComment> PostArticlesByIdCommentsAsync(
         string id,
-        ArticleComment body,
+        global::YouTrack.DotNet.Contracts.ArticleComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -391,7 +390,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<ArticleComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
@@ -400,7 +399,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}.</remarks>
-    public async Task<ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -411,7 +410,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<ArticleComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
@@ -422,10 +421,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}.</remarks>
-    public async Task<ArticleComment> PostArticlesByIdCommentsByArticleCommentIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ArticleComment> PostArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
-        ArticleComment body,
+        global::YouTrack.DotNet.Contracts.ArticleComment body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -438,7 +437,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<ArticleComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
@@ -465,7 +464,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
-    public async Task<IReadOnlyList<Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
         string articleCommentId,
         string? fields = "$type,id",
@@ -480,8 +479,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactions, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Reaction>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Reaction>)Array.Empty<Reaction>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Reaction>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Reaction>)Array.Empty<global::YouTrack.DotNet.Contracts.Reaction>();
     }
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
@@ -491,10 +490,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
-    public async Task<Reaction> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Reaction> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
         string articleCommentId,
-        Reaction body,
+        global::YouTrack.DotNet.Contracts.Reaction body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -505,7 +504,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
@@ -515,7 +514,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
-    public async Task<Reaction> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Reaction> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
         string articleCommentId,
         string reactionId,
@@ -527,7 +526,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId), Uri.EscapeDataString(reactionId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
@@ -553,7 +552,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/parentArticle.</remarks>
-    public async Task<Article> GetArticlesByIdParentArticleAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Article> GetArticlesByIdParentArticleAsync(
         string id,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -563,7 +562,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdParentArticle, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
@@ -573,7 +572,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags.</remarks>
-    public async Task<IReadOnlyList<Tag>> GetArticlesByIdTagsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetArticlesByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -587,8 +586,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTags, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Tag>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Tag>)Array.Empty<Tag>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>)Array.Empty<global::YouTrack.DotNet.Contracts.Tag>();
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
@@ -597,9 +596,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/tags.</remarks>
-    public async Task<Tag> PostArticlesByIdTagsAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Tag> PostArticlesByIdTagsAsync(
         string id,
-        Tag body,
+        global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     )
@@ -610,7 +609,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
@@ -619,7 +618,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags/{tagId}.</remarks>
-    public async Task<Tag> GetArticlesByIdTagsByTagIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Tag> GetArticlesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -630,7 +629,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>

@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -18,8 +17,8 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands.</remarks>
-    public async Task<CommandList> PostCommandsAsync(
-        CommandList body,
+    public async Task<global::YouTrack.DotNet.Contracts.CommandList> PostCommandsAsync(
+        global::YouTrack.DotNet.Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,caret,commands($type,description,error,id),comment,id,issues($type,id,idReadable,numberInProject),query,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
         CancellationToken cancellationToken = default
@@ -32,7 +31,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<CommandList>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Lets you get suggestions for the currently entered command.</summary>
@@ -40,8 +39,8 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands/assist.</remarks>
-    public async Task<CommandList> PostCommandsAssistAsync(
-        CommandList body,
+    public async Task<global::YouTrack.DotNet.Contracts.CommandList> PostCommandsAssistAsync(
+        global::YouTrack.DotNet.Contracts.CommandList body,
         string? fields = "$type,caret,commands($type,description,error,id),comment,id,issues($type,id,idReadable,numberInProject),query,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
         CancellationToken cancellationToken = default
     )
@@ -52,6 +51,6 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<CommandList>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 }

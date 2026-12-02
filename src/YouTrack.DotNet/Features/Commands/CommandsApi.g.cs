@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -16,8 +15,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands.</remarks>
-    Task<CommandList> PostCommandsAsync(
-        CommandList body,
+    Task<global::YouTrack.DotNet.Contracts.CommandList> PostCommandsAsync(
+        global::YouTrack.DotNet.Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,caret,commands($type,description,error,id),comment,id,issues($type,id,idReadable,numberInProject),query,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
         CancellationToken cancellationToken = default
@@ -28,8 +27,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands/assist.</remarks>
-    Task<CommandList> PostCommandsAssistAsync(
-        CommandList body,
+    Task<global::YouTrack.DotNet.Contracts.CommandList> PostCommandsAssistAsync(
+        global::YouTrack.DotNet.Contracts.CommandList body,
         string? fields = "$type,caret,commands($type,description,error,id),comment,id,issues($type,id,idReadable,numberInProject),query,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
         CancellationToken cancellationToken = default
     );

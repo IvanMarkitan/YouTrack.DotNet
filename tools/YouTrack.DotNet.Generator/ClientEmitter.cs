@@ -44,7 +44,6 @@ internal sealed class ClientEmitter
         writer.Line("using System.Globalization;");
         writer.Line("using System.Net.Http;");
         writer.Line("using System.Text.Json;");
-        writer.Line("using YouTrack.DotNet.Contracts;");
         writer.Line();
         writer.Line("namespace YouTrack.DotNet;");
         writer.Line();
@@ -121,7 +120,9 @@ internal sealed class ClientEmitter
                 writer.Line($"await SendAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Single:
-                writer.Line($"return (await SendAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false)) ?? default!;");
+                writer.Line(plan.Response.Element == "JsonElement"
+                    ? $"return await SendAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);"
+                    : $"return (await SendAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false)) ?? default!;");
                 break;
             default:
                 writer.Line($"var result = await SendAsync<List<{plan.Response.Element}>>(request, {plan.CancellationToken}).ConfigureAwait(false);");

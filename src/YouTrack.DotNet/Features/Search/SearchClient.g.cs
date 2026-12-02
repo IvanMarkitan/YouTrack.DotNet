@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -17,8 +16,8 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /search/assist.</remarks>
-    public async Task<SearchSuggestions> PostSearchAssistAsync(
-        SearchSuggestions body,
+    public async Task<global::YouTrack.DotNet.Contracts.SearchSuggestions> PostSearchAssistAsync(
+        global::YouTrack.DotNet.Contracts.SearchSuggestions body,
         string? fields = "$type,id,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
         CancellationToken cancellationToken = default
     )
@@ -29,6 +28,6 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<SearchSuggestions>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.SearchSuggestions>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 }

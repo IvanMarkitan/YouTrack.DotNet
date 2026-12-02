@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -16,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /permissions.</remarks>
-    Task<IReadOnlyList<Permission>> GetPermissionsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Permission>> GetPermissionsAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,

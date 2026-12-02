@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -15,8 +14,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /search/assist.</remarks>
-    Task<SearchSuggestions> PostSearchAssistAsync(
-        SearchSuggestions body,
+    Task<global::YouTrack.DotNet.Contracts.SearchSuggestions> PostSearchAssistAsync(
+        global::YouTrack.DotNet.Contracts.SearchSuggestions body,
         string? fields = "$type,id,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
         CancellationToken cancellationToken = default
     );

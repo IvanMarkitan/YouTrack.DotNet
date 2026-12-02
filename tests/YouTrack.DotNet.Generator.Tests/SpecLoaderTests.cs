@@ -452,6 +452,96 @@ public sealed class SpecLoaderTests
         Assert.Contains("Task<JsonElement> GetXAsync(", client);
     }
 
+    [Fact]
+    public void Emit_QualifiesContractTypes()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Document" } } }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Document" } } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object", "properties": {} } } }
+            }
+            """);
+
+        Assert.Contains("Task<global::YouTrack.DotNet.Contracts.Document> PostDocumentsAsync(", client);
+        Assert.Contains("global::YouTrack.DotNet.Contracts.Document body", client);
+        Assert.Contains("SendAsync<global::YouTrack.DotNet.Contracts.Document>(request, cancellationToken)", client);
+        Assert.DoesNotContain("using YouTrack.DotNet.Contracts;", client);
+    }
+
+    [Fact]
+    public void Emit_RenamesAParameterThatClashesWithAnEmitterLocal()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "url", "in": "query", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("string? url2 = null", client);
+        Assert.Contains("""if (url2 is not null) queryParameters.Add(new("url", url2));""", client);
+    }
+
+    [Fact]
+    public void Emit_ReturnsJsonElementWithoutNullCoalescing()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/x": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "type": ["string", "integer"] } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("Task<JsonElement> GetXAsync(", client);
+        Assert.Contains("return await SendAsync<JsonElement>(request, cancellationToken).ConfigureAwait(false);", client);
+        Assert.DoesNotContain("?? default!", client);
+    }
+
     private static string EmitModel(string json, string schemaName)
     {
         var spec = Load(json);

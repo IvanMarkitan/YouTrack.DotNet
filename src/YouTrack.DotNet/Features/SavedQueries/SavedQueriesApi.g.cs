@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -16,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /savedQueries.</remarks>
-    Task<IReadOnlyList<SavedQuery>> GetSavedQueriesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.SavedQuery>> GetSavedQueriesAsync(
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
         int? top = null,
@@ -28,8 +27,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /savedQueries.</remarks>
-    Task<SavedQuery> PostSavedQueriesAsync(
-        SavedQuery body,
+    Task<global::YouTrack.DotNet.Contracts.SavedQuery> PostSavedQueriesAsync(
+        global::YouTrack.DotNet.Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         CancellationToken cancellationToken = default
     );
@@ -39,7 +38,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /savedQueries/{id}.</remarks>
-    Task<SavedQuery> GetSavedQueriesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.SavedQuery> GetSavedQueriesByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         CancellationToken cancellationToken = default
@@ -51,9 +50,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
-    Task<SavedQuery> PostSavedQueriesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.SavedQuery> PostSavedQueriesByIdAsync(
         string id,
-        SavedQuery body,
+        global::YouTrack.DotNet.Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         CancellationToken cancellationToken = default
     );

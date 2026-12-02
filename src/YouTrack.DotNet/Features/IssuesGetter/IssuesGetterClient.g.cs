@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -17,8 +16,8 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
-    public async Task<IssueCountResponse> PostIssuesGetterCountAsync(
-        IssueCountResponse body,
+    public async Task<global::YouTrack.DotNet.Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
+        global::YouTrack.DotNet.Contracts.IssueCountResponse body,
         string? fields = "$type,count,id",
         CancellationToken cancellationToken = default
     )
@@ -29,6 +28,6 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<IssueCountResponse>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueCountResponse>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 }

@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -20,7 +19,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues.</remarks>
-    public async Task<IReadOnlyList<Issue>> GetIssuesAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetIssuesAsync(
         string? query = null,
         string? customFields = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -37,8 +36,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Issues.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Issue>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Issue>)Array.Empty<Issue>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>)Array.Empty<global::YouTrack.DotNet.Contracts.Issue>();
     }
 
     /// <summary>Resource that provides access to issues.</summary>
@@ -48,8 +47,8 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues.</remarks>
-    public async Task<Issue> PostIssuesAsync(
-        Issue body,
+    public async Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesAsync(
+        global::YouTrack.DotNet.Contracts.Issue body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -64,7 +63,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Resource that provides access to issues.</summary>
@@ -72,7 +71,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
-    public async Task<Issue> GetIssuesByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Issue> GetIssuesByIdAsync(
         string id,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -82,7 +81,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Resource that provides access to issues.</summary>
@@ -92,9 +91,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}.</remarks>
-    public async Task<Issue> PostIssuesByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesByIdAsync(
         string id,
-        Issue body,
+        global::YouTrack.DotNet.Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -107,7 +106,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Resource that provides access to issues.</summary>
@@ -136,7 +135,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
-    public async Task<IReadOnlyList<ActivityItem>> GetIssuesByIdActivitiesAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ActivityItem>> GetIssuesByIdActivitiesAsync(
         string id,
         string? categories = null,
         bool? reverse = null,
@@ -160,8 +159,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdActivities, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<ActivityItem>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<ActivityItem>)Array.Empty<ActivityItem>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.ActivityItem>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.ActivityItem>)Array.Empty<global::YouTrack.DotNet.Contracts.ActivityItem>();
     }
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
@@ -170,7 +169,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities/{activityItemId}.</remarks>
-    public async Task<ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
         string activityItemId,
         string? fields = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp",
@@ -181,7 +180,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdActivitiesByActivityItemId, Uri.EscapeDataString(id), Uri.EscapeDataString(activityItemId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<ActivityItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ActivityItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource provides access to the issue activities wrapping it to the page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that allows continuing iteration over th...</summary>
@@ -196,7 +195,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
-    public async Task<ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
         string id,
         string? categories = null,
         bool? reverse = null,
@@ -220,7 +219,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdActivitiesPage, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
@@ -230,7 +229,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments.</remarks>
-    public async Task<IReadOnlyList<IssueAttachment>> GetIssuesByIdAttachmentsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueAttachment>> GetIssuesByIdAttachmentsAsync(
         string id,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         int? skip = null,
@@ -244,8 +243,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<IssueAttachment>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<IssueAttachment>)Array.Empty<IssueAttachment>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.IssueAttachment>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueAttachment>)Array.Empty<global::YouTrack.DotNet.Contracts.IssueAttachment>();
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
@@ -256,7 +255,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments.</remarks>
-    public async Task<IReadOnlyList<IssueAttachment>> PostIssuesByIdAttachmentsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueAttachment>> PostIssuesByIdAttachmentsAsync(
         string id,
         Stream file,
         string fileName,
@@ -273,8 +272,8 @@ public sealed partial class YouTrackClient
         var form = new MultipartFormDataContent();
         form.Add(new StreamContent(file), "files[0]", fileName);
         request.Content = form;
-        var result = await SendAsync<List<IssueAttachment>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<IssueAttachment>)Array.Empty<IssueAttachment>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.IssueAttachment>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueAttachment>)Array.Empty<global::YouTrack.DotNet.Contracts.IssueAttachment>();
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
@@ -283,7 +282,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    public async Task<IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
@@ -294,7 +293,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachmentsByIssueAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueAttachmentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<IssueAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
@@ -304,10 +303,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    public async Task<IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
-        IssueAttachment body,
+        global::YouTrack.DotNet.Contracts.IssueAttachment body,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         CancellationToken cancellationToken = default
     )
@@ -318,7 +317,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<IssueAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
@@ -344,7 +343,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
-    public async Task<IReadOnlyList<IssueComment>> GetIssuesByIdCommentsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueComment>> GetIssuesByIdCommentsAsync(
         string id,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         int? skip = null,
@@ -358,8 +357,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdComments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<IssueComment>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<IssueComment>)Array.Empty<IssueComment>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.IssueComment>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueComment>)Array.Empty<global::YouTrack.DotNet.Contracts.IssueComment>();
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
@@ -370,9 +369,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
-    public async Task<IssueComment> PostIssuesByIdCommentsAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueComment> PostIssuesByIdCommentsAsync(
         string id,
-        IssueComment body,
+        global::YouTrack.DotNet.Contracts.IssueComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -387,7 +386,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<IssueComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
@@ -396,7 +395,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
-    public async Task<IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -407,7 +406,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<IssueComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
@@ -418,10 +417,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}.</remarks>
-    public async Task<IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
-        IssueComment body,
+        global::YouTrack.DotNet.Contracts.IssueComment body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -434,7 +433,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<IssueComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
@@ -461,7 +460,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
-    public async Task<IReadOnlyList<Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
         string? fields = "$type,id",
@@ -476,8 +475,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactions, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Reaction>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Reaction>)Array.Empty<Reaction>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Reaction>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Reaction>)Array.Empty<global::YouTrack.DotNet.Contracts.Reaction>();
     }
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
@@ -487,10 +486,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
-    public async Task<Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
-        Reaction body,
+        global::YouTrack.DotNet.Contracts.Reaction body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -501,7 +500,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
@@ -511,7 +510,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
-    public async Task<Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
         string issueCommentId,
         string reactionId,
@@ -523,7 +522,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId), Uri.EscapeDataString(reactionId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
@@ -551,7 +550,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields.</remarks>
-    public async Task<IReadOnlyList<IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
         string id,
         string? fields = "$type,id,name,value($type,id,name)",
         int? skip = null,
@@ -565,8 +564,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCustomFields, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<IssueCustomField>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<IssueCustomField>)Array.Empty<IssueCustomField>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.IssueCustomField>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueCustomField>)Array.Empty<global::YouTrack.DotNet.Contracts.IssueCustomField>();
     }
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
@@ -575,7 +574,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
-    public async Task<IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
         string? fields = "$type,id,name,value($type,id,name)",
@@ -586,7 +585,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCustomFieldsByIssueCustomFieldId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCustomFieldId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<IssueCustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueCustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
@@ -597,10 +596,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
-    public async Task<IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
-        IssueCustomField body,
+        global::YouTrack.DotNet.Contracts.IssueCustomField body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id,name,value($type,id,name)",
         CancellationToken cancellationToken = default
@@ -613,7 +612,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<IssueCustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueCustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you read links of the issue.</summary>
@@ -623,7 +622,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links.</remarks>
-    public async Task<IReadOnlyList<IssueLink>> GetIssuesByIdLinksAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueLink>> GetIssuesByIdLinksAsync(
         string id,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
         int? skip = null,
@@ -637,8 +636,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdLinks, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<IssueLink>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<IssueLink>)Array.Empty<IssueLink>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.IssueLink>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueLink>)Array.Empty<global::YouTrack.DotNet.Contracts.IssueLink>();
     }
 
     /// <summary>This resource lets you read links of the issue.</summary>
@@ -647,7 +646,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}.</remarks>
-    public async Task<IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
         string id,
         string issueLinkId,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
@@ -658,7 +657,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdLinksByIssueLinkId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueLinkId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<IssueLink>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueLink>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
@@ -669,7 +668,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}/issues.</remarks>
-    public async Task<IReadOnlyList<Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -684,8 +683,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdLinksByIssueLinkIdIssues, Uri.EscapeDataString(id), Uri.EscapeDataString(issueLinkId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Issue>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Issue>)Array.Empty<Issue>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>)Array.Empty<global::YouTrack.DotNet.Contracts.Issue>();
     }
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
@@ -696,10 +695,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/links/{issueLinkId}/issues.</remarks>
-    public async Task<Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
-        Issue body,
+        global::YouTrack.DotNet.Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -712,7 +711,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
@@ -738,7 +737,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
-    public async Task<Project> GetIssuesByIdProjectAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Project> GetIssuesByIdProjectAsync(
         string id,
         string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
         CancellationToken cancellationToken = default
@@ -748,7 +747,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdProject, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Project>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Project>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you read the project where the issue belongs, and move the issue to another project.</summary>
@@ -758,9 +757,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
-    public async Task<Project> PostIssuesByIdProjectAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Project> PostIssuesByIdProjectAsync(
         string id,
-        Project body,
+        global::YouTrack.DotNet.Contracts.Project body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
         CancellationToken cancellationToken = default
@@ -773,7 +772,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Project>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Project>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with the sprints where the issue belongs.</summary>
@@ -783,7 +782,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/sprints.</remarks>
-    public async Task<IReadOnlyList<Sprint>> GetIssuesByIdSprintsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Sprint>> GetIssuesByIdSprintsAsync(
         string id,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
@@ -797,8 +796,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdSprints, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Sprint>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Sprint>)Array.Empty<Sprint>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Sprint>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Sprint>)Array.Empty<global::YouTrack.DotNet.Contracts.Sprint>();
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
@@ -808,7 +807,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags.</remarks>
-    public async Task<IReadOnlyList<Tag>> GetIssuesByIdTagsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetIssuesByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -822,8 +821,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTags, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Tag>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Tag>)Array.Empty<Tag>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>)Array.Empty<global::YouTrack.DotNet.Contracts.Tag>();
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
@@ -832,9 +831,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
-    public async Task<Tag> PostIssuesByIdTagsAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Tag> PostIssuesByIdTagsAsync(
         string id,
-        Tag body,
+        global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     )
@@ -845,7 +844,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
@@ -854,7 +853,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
-    public async Task<Tag> GetIssuesByIdTagsByTagIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Tag> GetIssuesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -865,7 +864,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
@@ -889,7 +888,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking.</remarks>
-    public async Task<IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
         string id,
         string? fields = "$type,enabled,id",
         CancellationToken cancellationToken = default
@@ -899,7 +898,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTracking, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<IssueTimeTracker>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueTimeTracker>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
@@ -909,7 +908,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
-    public async Task<IReadOnlyList<IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
         int? skip = null,
@@ -923,8 +922,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItems, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<IssueWorkItem>)Array.Empty<IssueWorkItem>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>)Array.Empty<global::YouTrack.DotNet.Contracts.IssueWorkItem>();
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
@@ -934,9 +933,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
-    public async Task<IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
-        IssueWorkItem body,
+        global::YouTrack.DotNet.Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
         CancellationToken cancellationToken = default
@@ -949,7 +948,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
@@ -958,7 +957,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    public async Task<IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
@@ -969,7 +968,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItemsByIssueWorkItemId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueWorkItemId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
@@ -980,10 +979,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    public async Task<IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
-        IssueWorkItem body,
+        global::YouTrack.DotNet.Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
         CancellationToken cancellationToken = default
@@ -996,7 +995,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
@@ -1022,7 +1021,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges.</remarks>
-    public async Task<IReadOnlyList<VcsChange>> GetIssuesByIdVcsChangesAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.VcsChange>> GetIssuesByIdVcsChangesAsync(
         string id,
         string? fields = "$type,id",
         int? skip = null,
@@ -1036,8 +1035,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChanges, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<VcsChange>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<VcsChange>)Array.Empty<VcsChange>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.VcsChange>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.VcsChange>)Array.Empty<global::YouTrack.DotNet.Contracts.VcsChange>();
     }
 
     /// <summary>Sends POST /issues/{id}/vcsChanges.</summary>
@@ -1047,9 +1046,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
-    public async Task<VcsChange> PostIssuesByIdVcsChangesAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.VcsChange> PostIssuesByIdVcsChangesAsync(
         string id,
-        VcsChange body,
+        global::YouTrack.DotNet.Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -1062,7 +1061,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<VcsChange>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Sends GET /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
@@ -1071,7 +1070,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    public async Task<VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
         string? fields = "$type,id",
@@ -1082,7 +1081,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChangesByVcsChangeId, Uri.EscapeDataString(id), Uri.EscapeDataString(vcsChangeId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<VcsChange>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Sends POST /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
@@ -1093,10 +1092,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    public async Task<VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
-        VcsChange body,
+        global::YouTrack.DotNet.Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -1109,7 +1108,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<VcsChange>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>

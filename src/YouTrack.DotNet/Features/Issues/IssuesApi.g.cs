@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -18,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues.</remarks>
-    Task<IReadOnlyList<Issue>> GetIssuesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetIssuesAsync(
         string? query = null,
         string? customFields = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -34,8 +33,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues.</remarks>
-    Task<Issue> PostIssuesAsync(
-        Issue body,
+    Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesAsync(
+        global::YouTrack.DotNet.Contracts.Issue body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -47,7 +46,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
-    Task<Issue> GetIssuesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Issue> GetIssuesByIdAsync(
         string id,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -60,9 +59,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}.</remarks>
-    Task<Issue> PostIssuesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesByIdAsync(
         string id,
-        Issue body,
+        global::YouTrack.DotNet.Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -89,7 +88,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
-    Task<IReadOnlyList<ActivityItem>> GetIssuesByIdActivitiesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ActivityItem>> GetIssuesByIdActivitiesAsync(
         string id,
         string? categories = null,
         bool? reverse = null,
@@ -108,7 +107,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities/{activityItemId}.</remarks>
-    Task<ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
         string activityItemId,
         string? fields = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp",
@@ -127,7 +126,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
-    Task<ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
+    Task<global::YouTrack.DotNet.Contracts.ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
         string id,
         string? categories = null,
         bool? reverse = null,
@@ -147,7 +146,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments.</remarks>
-    Task<IReadOnlyList<IssueAttachment>> GetIssuesByIdAttachmentsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueAttachment>> GetIssuesByIdAttachmentsAsync(
         string id,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         int? skip = null,
@@ -163,7 +162,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments.</remarks>
-    Task<IReadOnlyList<IssueAttachment>> PostIssuesByIdAttachmentsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueAttachment>> PostIssuesByIdAttachmentsAsync(
         string id,
         Stream file,
         string fileName,
@@ -178,7 +177,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    Task<IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
@@ -192,10 +191,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    Task<IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
-        IssueAttachment body,
+        global::YouTrack.DotNet.Contracts.IssueAttachment body,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         CancellationToken cancellationToken = default
     );
@@ -218,7 +217,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
-    Task<IReadOnlyList<IssueComment>> GetIssuesByIdCommentsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueComment>> GetIssuesByIdCommentsAsync(
         string id,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         int? skip = null,
@@ -234,9 +233,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
-    Task<IssueComment> PostIssuesByIdCommentsAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueComment> PostIssuesByIdCommentsAsync(
         string id,
-        IssueComment body,
+        global::YouTrack.DotNet.Contracts.IssueComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -249,7 +248,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
-    Task<IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -264,10 +263,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}.</remarks>
-    Task<IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
-        IssueComment body,
+        global::YouTrack.DotNet.Contracts.IssueComment body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -292,7 +291,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
-    Task<IReadOnlyList<Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
         string? fields = "$type,id",
@@ -308,10 +307,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
-    Task<Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
+    Task<global::YouTrack.DotNet.Contracts.Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
-        Reaction body,
+        global::YouTrack.DotNet.Contracts.Reaction body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
@@ -323,7 +322,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
-    Task<Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
         string issueCommentId,
         string reactionId,
@@ -351,7 +350,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields.</remarks>
-    Task<IReadOnlyList<IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
         string id,
         string? fields = "$type,id,name,value($type,id,name)",
         int? skip = null,
@@ -365,7 +364,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
-    Task<IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
         string? fields = "$type,id,name,value($type,id,name)",
@@ -380,10 +379,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
-    Task<IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
-        IssueCustomField body,
+        global::YouTrack.DotNet.Contracts.IssueCustomField body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id,name,value($type,id,name)",
         CancellationToken cancellationToken = default
@@ -396,7 +395,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links.</remarks>
-    Task<IReadOnlyList<IssueLink>> GetIssuesByIdLinksAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueLink>> GetIssuesByIdLinksAsync(
         string id,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
         int? skip = null,
@@ -410,7 +409,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}.</remarks>
-    Task<IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
         string id,
         string issueLinkId,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
@@ -425,7 +424,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}/issues.</remarks>
-    Task<IReadOnlyList<Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -442,10 +441,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/links/{issueLinkId}/issues.</remarks>
-    Task<Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
+    Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
-        Issue body,
+        global::YouTrack.DotNet.Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -469,7 +468,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
-    Task<Project> GetIssuesByIdProjectAsync(
+    Task<global::YouTrack.DotNet.Contracts.Project> GetIssuesByIdProjectAsync(
         string id,
         string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
         CancellationToken cancellationToken = default
@@ -482,9 +481,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
-    Task<Project> PostIssuesByIdProjectAsync(
+    Task<global::YouTrack.DotNet.Contracts.Project> PostIssuesByIdProjectAsync(
         string id,
-        Project body,
+        global::YouTrack.DotNet.Contracts.Project body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
         CancellationToken cancellationToken = default
@@ -497,7 +496,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/sprints.</remarks>
-    Task<IReadOnlyList<Sprint>> GetIssuesByIdSprintsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Sprint>> GetIssuesByIdSprintsAsync(
         string id,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
@@ -512,7 +511,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags.</remarks>
-    Task<IReadOnlyList<Tag>> GetIssuesByIdTagsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetIssuesByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -526,9 +525,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
-    Task<Tag> PostIssuesByIdTagsAsync(
+    Task<global::YouTrack.DotNet.Contracts.Tag> PostIssuesByIdTagsAsync(
         string id,
-        Tag body,
+        global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     );
@@ -539,7 +538,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
-    Task<Tag> GetIssuesByIdTagsByTagIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Tag> GetIssuesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -562,7 +561,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking.</remarks>
-    Task<IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
         string id,
         string? fields = "$type,enabled,id",
         CancellationToken cancellationToken = default
@@ -575,7 +574,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
-    Task<IReadOnlyList<IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
         int? skip = null,
@@ -590,9 +589,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
-    Task<IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
-        IssueWorkItem body,
+        global::YouTrack.DotNet.Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
         CancellationToken cancellationToken = default
@@ -604,7 +603,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    Task<IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
@@ -619,10 +618,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    Task<IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
-        IssueWorkItem body,
+        global::YouTrack.DotNet.Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
         CancellationToken cancellationToken = default
@@ -646,7 +645,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges.</remarks>
-    Task<IReadOnlyList<VcsChange>> GetIssuesByIdVcsChangesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.VcsChange>> GetIssuesByIdVcsChangesAsync(
         string id,
         string? fields = "$type,id",
         int? skip = null,
@@ -661,9 +660,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
-    Task<VcsChange> PostIssuesByIdVcsChangesAsync(
+    Task<global::YouTrack.DotNet.Contracts.VcsChange> PostIssuesByIdVcsChangesAsync(
         string id,
-        VcsChange body,
+        global::YouTrack.DotNet.Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -675,7 +674,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    Task<VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
         string? fields = "$type,id",
@@ -690,10 +689,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    Task<VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
-        VcsChange body,
+        global::YouTrack.DotNet.Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default

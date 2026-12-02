@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -27,7 +26,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems.</remarks>
-    Task<IReadOnlyList<IssueWorkItem>> GetWorkItemsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>> GetWorkItemsAsync(
         string? query = null,
         string? startDate = null,
         string? endDate = null,
@@ -50,7 +49,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
-    Task<IssueWorkItem> GetWorkItemsByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
         CancellationToken cancellationToken = default

@@ -38,7 +38,6 @@ internal sealed class InterfaceEmitter
         writer.Line("#nullable enable");
         writer.Line();
         writer.Line("using System.Text.Json;");
-        writer.Line("using YouTrack.DotNet.Contracts;");
         writer.Line();
         writer.Line("namespace YouTrack.DotNet;");
         writer.Line();

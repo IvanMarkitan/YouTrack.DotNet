@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -16,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /roles.</remarks>
-    Task<IReadOnlyList<Role>> GetRolesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Role>> GetRolesAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -28,8 +27,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /roles.</remarks>
-    Task<Role> PostRolesAsync(
-        Role body,
+    Task<global::YouTrack.DotNet.Contracts.Role> PostRolesAsync(
+        global::YouTrack.DotNet.Contracts.Role body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
@@ -39,7 +38,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /roles/{id}.</remarks>
-    Task<Role> GetRolesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Role> GetRolesByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -51,9 +50,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /roles/{id}.</remarks>
-    Task<Role> PostRolesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Role> PostRolesByIdAsync(
         string id,
-        Role body,
+        global::YouTrack.DotNet.Contracts.Role body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );

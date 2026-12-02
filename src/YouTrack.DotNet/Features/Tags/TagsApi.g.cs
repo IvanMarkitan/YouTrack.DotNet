@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -17,7 +16,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags.</remarks>
-    Task<IReadOnlyList<Tag>> GetTagsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetTagsAsync(
         string? query = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -30,8 +29,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags.</remarks>
-    Task<Tag> PostTagsAsync(
-        Tag body,
+    Task<global::YouTrack.DotNet.Contracts.Tag> PostTagsAsync(
+        global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     );
@@ -41,7 +40,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
-    Task<Tag> GetTagsByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Tag> GetTagsByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -53,9 +52,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags/{id}.</remarks>
-    Task<Tag> PostTagsByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Tag> PostTagsByIdAsync(
         string id,
-        Tag body,
+        global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     );
@@ -77,7 +76,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
-    Task<IReadOnlyList<Issue>> GetTagsByIdIssuesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetTagsByIdIssuesAsync(
         string id,
         string? customFields = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",

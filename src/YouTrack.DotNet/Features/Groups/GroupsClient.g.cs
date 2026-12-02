@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -19,7 +18,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups.</remarks>
-    public async Task<IReadOnlyList<UserGroup>> GetGroupsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.UserGroup>> GetGroupsAsync(
         string? query = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -34,8 +33,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Groups.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<UserGroup>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<UserGroup>)Array.Empty<UserGroup>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.UserGroup>)Array.Empty<global::YouTrack.DotNet.Contracts.UserGroup>();
     }
 
     /// <summary>Sends POST /groups.</summary>
@@ -43,8 +42,8 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups.</remarks>
-    public async Task<UserGroup> PostGroupsAsync(
-        UserGroup body,
+    public async Task<global::YouTrack.DotNet.Contracts.UserGroup> PostGroupsAsync(
+        global::YouTrack.DotNet.Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
     )
@@ -55,7 +54,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Sends GET /groups/{id}.</summary>
@@ -63,7 +62,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}.</remarks>
-    public async Task<UserGroup> GetGroupsByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.UserGroup> GetGroupsByIdAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
@@ -73,7 +72,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Sends POST /groups/{id}.</summary>
@@ -82,9 +81,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}.</remarks>
-    public async Task<UserGroup> PostGroupsByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.UserGroup> PostGroupsByIdAsync(
         string id,
-        UserGroup body,
+        global::YouTrack.DotNet.Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
     )
@@ -95,7 +94,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>Sends DELETE /groups/{id}.</summary>
@@ -119,7 +118,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/ownUsers.</remarks>
-    public async Task<IReadOnlyList<User>> GetGroupsByIdOwnUsersAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetGroupsByIdOwnUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -133,8 +132,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdOwnUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<User>)Array.Empty<User>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.User>)Array.Empty<global::YouTrack.DotNet.Contracts.User>();
     }
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>
@@ -144,10 +143,10 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}/ownUsers/{userId}.</remarks>
-    public async Task<User> PostGroupsByIdOwnUsersByUserIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.User> PostGroupsByIdOwnUsersByUserIdAsync(
         string id,
         string userId,
-        User body,
+        global::YouTrack.DotNet.Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     )
@@ -158,7 +157,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>The subgroups of the user group.</summary>
@@ -168,7 +167,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/subGroups.</remarks>
-    public async Task<IReadOnlyList<NestedGroup>> GetGroupsByIdSubGroupsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.NestedGroup>> GetGroupsByIdSubGroupsAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -182,8 +181,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdSubGroups, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<NestedGroup>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<NestedGroup>)Array.Empty<NestedGroup>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.NestedGroup>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.NestedGroup>)Array.Empty<global::YouTrack.DotNet.Contracts.NestedGroup>();
     }
 
     /// <summary>This resource lets you work with the users in the group.</summary>
@@ -193,7 +192,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/users.</remarks>
-    public async Task<IReadOnlyList<User>> GetGroupsByIdUsersAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetGroupsByIdUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -207,7 +206,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<User>)Array.Empty<User>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.User>)Array.Empty<global::YouTrack.DotNet.Contracts.User>();
     }
 }

@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -16,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles.</remarks>
-    Task<IReadOnlyList<Article>> GetArticlesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Article>> GetArticlesAsync(
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         int? skip = null,
         int? top = null,
@@ -30,8 +29,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles.</remarks>
-    Task<Article> PostArticlesAsync(
-        Article body,
+    Task<global::YouTrack.DotNet.Contracts.Article> PostArticlesAsync(
+        global::YouTrack.DotNet.Contracts.Article body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
@@ -43,7 +42,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}.</remarks>
-    Task<Article> GetArticlesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Article> GetArticlesByIdAsync(
         string id,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -56,9 +55,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}.</remarks>
-    Task<Article> PostArticlesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Article> PostArticlesByIdAsync(
         string id,
-        Article body,
+        global::YouTrack.DotNet.Contracts.Article body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -80,7 +79,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments.</remarks>
-    Task<IReadOnlyList<ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
         string id,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         int? skip = null,
@@ -95,9 +94,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/attachments.</remarks>
-    Task<ArticleAttachment> PostArticlesByIdAttachmentsAsync(
+    Task<global::YouTrack.DotNet.Contracts.ArticleAttachment> PostArticlesByIdAttachmentsAsync(
         string id,
-        ArticleAttachment body,
+        global::YouTrack.DotNet.Contracts.ArticleAttachment body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         CancellationToken cancellationToken = default
@@ -109,7 +108,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    Task<ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
@@ -123,10 +122,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    Task<ArticleAttachment> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.ArticleAttachment> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
-        ArticleAttachment body,
+        global::YouTrack.DotNet.Contracts.ArticleAttachment body,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
         CancellationToken cancellationToken = default
     );
@@ -149,7 +148,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles.</remarks>
-    Task<IReadOnlyList<Article>> GetArticlesByIdChildArticlesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Article>> GetArticlesByIdChildArticlesAsync(
         string id,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         int? skip = null,
@@ -164,9 +163,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/childArticles.</remarks>
-    Task<Article> PostArticlesByIdChildArticlesAsync(
+    Task<global::YouTrack.DotNet.Contracts.Article> PostArticlesByIdChildArticlesAsync(
         string id,
-        Article body,
+        global::YouTrack.DotNet.Contracts.Article body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -178,7 +177,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles/{articleId}.</remarks>
-    Task<Article> GetArticlesByIdChildArticlesByArticleIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Article> GetArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
@@ -193,10 +192,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/childArticles/{articleId}.</remarks>
-    Task<Article> PostArticlesByIdChildArticlesByArticleIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Article> PostArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
-        Article body,
+        global::YouTrack.DotNet.Contracts.Article body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -220,7 +219,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments.</remarks>
-    Task<IReadOnlyList<ArticleComment>> GetArticlesByIdCommentsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ArticleComment>> GetArticlesByIdCommentsAsync(
         string id,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         int? skip = null,
@@ -236,9 +235,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments.</remarks>
-    Task<ArticleComment> PostArticlesByIdCommentsAsync(
+    Task<global::YouTrack.DotNet.Contracts.ArticleComment> PostArticlesByIdCommentsAsync(
         string id,
-        ArticleComment body,
+        global::YouTrack.DotNet.Contracts.ArticleComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -251,7 +250,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}.</remarks>
-    Task<ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -266,10 +265,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}.</remarks>
-    Task<ArticleComment> PostArticlesByIdCommentsByArticleCommentIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.ArticleComment> PostArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
-        ArticleComment body,
+        global::YouTrack.DotNet.Contracts.ArticleComment body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
         CancellationToken cancellationToken = default
@@ -294,7 +293,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
-    Task<IReadOnlyList<Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
         string articleCommentId,
         string? fields = "$type,id",
@@ -310,10 +309,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
-    Task<Reaction> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
+    Task<global::YouTrack.DotNet.Contracts.Reaction> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
         string articleCommentId,
-        Reaction body,
+        global::YouTrack.DotNet.Contracts.Reaction body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
@@ -325,7 +324,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
-    Task<Reaction> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Reaction> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
         string articleCommentId,
         string reactionId,
@@ -351,7 +350,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/parentArticle.</remarks>
-    Task<Article> GetArticlesByIdParentArticleAsync(
+    Task<global::YouTrack.DotNet.Contracts.Article> GetArticlesByIdParentArticleAsync(
         string id,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -364,7 +363,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags.</remarks>
-    Task<IReadOnlyList<Tag>> GetArticlesByIdTagsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetArticlesByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -378,9 +377,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /articles/{id}/tags.</remarks>
-    Task<Tag> PostArticlesByIdTagsAsync(
+    Task<global::YouTrack.DotNet.Contracts.Tag> PostArticlesByIdTagsAsync(
         string id,
-        Tag body,
+        global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     );
@@ -391,7 +390,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags/{tagId}.</remarks>
-    Task<Tag> GetArticlesByIdTagsByTagIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Tag> GetArticlesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",

@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -17,7 +16,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /assignedRoles.</remarks>
-    Task<IReadOnlyList<AssignedRole>> GetAssignedRolesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.AssignedRole>> GetAssignedRolesAsync(
         string? query = null,
         string? fields = "$type,id",
         int? skip = null,
@@ -30,7 +29,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /assignedRoles/{id}.</remarks>
-    Task<AssignedRole> GetAssignedRolesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.AssignedRole> GetAssignedRolesByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -42,9 +41,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /assignedRoles/{id}.</remarks>
-    Task<AssignedRole> PostAssignedRolesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.AssignedRole> PostAssignedRolesByIdAsync(
         string id,
-        AssignedRole body,
+        global::YouTrack.DotNet.Contracts.AssignedRole body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );

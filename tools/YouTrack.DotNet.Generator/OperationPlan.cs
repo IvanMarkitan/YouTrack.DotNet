@@ -70,7 +70,11 @@ internal sealed class OperationPlan
     {
         var pathParameters = new List<(ParameterInfo Parameter, string Name)>();
         var queryParameters = new List<(ParameterInfo Parameter, string Name)>();
-        var used = new HashSet<string>(StringComparer.Ordinal) { "queryParameters" };
+        // The emitter declares these locals, so a parameter may not take the same name.
+        var used = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "queryParameters", "url", "request", "form", "result", "entry",
+        };
 
         foreach (var parameter in operation.PathParameters)
         {
@@ -273,7 +277,7 @@ internal sealed class OperationPlan
                 reference.ValueKind == JsonValueKind.String &&
                 typeName(reference.GetString()!) is { } named)
             {
-                return named;
+                return Contract(named);
             }
 
             if (SchemaTypes.Name(body.Schema) == "array" &&
@@ -283,7 +287,7 @@ internal sealed class OperationPlan
                 itemReference.ValueKind == JsonValueKind.String &&
                 typeName(itemReference.GetString()!) is { } element)
             {
-                return $"List<{element}>";
+                return $"List<{Contract(element)}>";
             }
         }
 
@@ -304,23 +308,28 @@ internal sealed class OperationPlan
             reference.ValueKind == JsonValueKind.String)
         {
             return typeName(reference.GetString()!) is { } named
-                ? new ResponseTypeInfo(ResponseKind.Single, named, $"Task<{named}>")
+                ? new ResponseTypeInfo(ResponseKind.Single, Contract(named), $"Task<{Contract(named)}>")
                 : new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
         }
 
         if (SchemaTypes.Name(schema.Value) == "array")
         {
-            var element = schema.Value.TryGetProperty("items", out var items) &&
+            var named = schema.Value.TryGetProperty("items", out var items) &&
                 items.ValueKind == JsonValueKind.Object &&
                 items.TryGetProperty("$ref", out var itemReference) &&
                 itemReference.ValueKind == JsonValueKind.String
-                ? typeName(itemReference.GetString()!) ?? "JsonElement"
-                : "JsonElement";
+                ? typeName(itemReference.GetString()!)
+                : null;
+            var element = named is null ? "JsonElement" : Contract(named);
             return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
         }
 
         return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
     }
+
+    /// <summary>The SDK files import the contracts namespace, so a model named after a BCL type
+    /// (a Stripe schema called <c>File</c>) would be ambiguous with it. Qualify model references.</summary>
+    private static string Contract(string name) => "global::YouTrack.DotNet.Contracts." + name;
 
     internal static string SchemaType(JsonElement schema) => SchemaTypes.Name(schema) ?? "string";
 

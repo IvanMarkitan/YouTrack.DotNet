@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -19,7 +18,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags.</remarks>
-    public async Task<IReadOnlyList<Tag>> GetTagsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetTagsAsync(
         string? query = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -34,8 +33,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Tags.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Tag>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Tag>)Array.Empty<Tag>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>)Array.Empty<global::YouTrack.DotNet.Contracts.Tag>();
     }
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
@@ -43,8 +42,8 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags.</remarks>
-    public async Task<Tag> PostTagsAsync(
-        Tag body,
+    public async Task<global::YouTrack.DotNet.Contracts.Tag> PostTagsAsync(
+        global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     )
@@ -55,7 +54,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
@@ -63,7 +62,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
-    public async Task<Tag> GetTagsByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Tag> GetTagsByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
@@ -73,7 +72,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Tags.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
@@ -82,9 +81,9 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags/{id}.</remarks>
-    public async Task<Tag> PostTagsByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.Tag> PostTagsByIdAsync(
         string id,
-        Tag body,
+        global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     )
@@ -95,7 +94,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
@@ -120,7 +119,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
-    public async Task<IReadOnlyList<Issue>> GetTagsByIdIssuesAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetTagsByIdIssuesAsync(
         string id,
         string? customFields = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
@@ -136,7 +135,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Tags.ByIdIssues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<Issue>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<Issue>)Array.Empty<Issue>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>)Array.Empty<global::YouTrack.DotNet.Contracts.Issue>();
     }
 }

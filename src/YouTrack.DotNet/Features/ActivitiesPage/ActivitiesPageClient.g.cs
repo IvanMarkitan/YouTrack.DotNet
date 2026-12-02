@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -24,7 +23,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /activitiesPage.</remarks>
-    public async Task<ActivityCursorPage> GetActivitiesPageAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.ActivityCursorPage> GetActivitiesPageAsync(
         string? categories = null,
         bool? reverse = null,
         string? start = null,
@@ -49,6 +48,6 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.ActivitiesPage.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 }

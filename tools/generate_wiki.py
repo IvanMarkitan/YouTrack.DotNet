@@ -135,6 +135,11 @@ def split_param(raw: str) -> tuple[str, str | None, str | None]:
     return name, type_name.strip(), default
 
 
+def display_type(value: str) -> str:
+    """The generated SDK qualifies contract types; pages show the short name."""
+    return value.replace("global::YouTrack.DotNet.Contracts.", "")
+
+
 def format_params(params: tuple[str, ...]) -> str:
     cells = []
     for raw in params:
@@ -143,9 +148,9 @@ def format_params(params: tuple[str, ...]) -> str:
             cells.append(f"`{name}`")
         elif name == "fields" and default is not None:
             # The selector is hundreds of characters; the page says so instead.
-            cells.append(f"`fields: {type_name} = <spec selector>`")
+            cells.append(f"`fields: {display_type(type_name)} = <spec selector>`")
         else:
-            cells.append(f"`{name}: {type_name}`")
+            cells.append(f"`{name}: {display_type(type_name)}`")
     return "<br>".join(cells) if cells else "—"
 
 
@@ -236,7 +241,7 @@ def build_group_page(group: str, operations: list[Operation]) -> str:
         params = format_params(operation.params)
         verb = operation.verb or "—"
         endpoint = f"`{verb} {operation.route}`" if operation.route else verb
-        result = "`void`" if operation.returns == "void" else f"`{operation.returns}`"
+        result = "`void`" if operation.returns == "void" else f"`{display_type(operation.returns)}`"
         lines.append(f"| `{operation.name}` | {endpoint} | {params} | {result} |")
 
     signature = " ".join(param for operation in operations for param in operation.params)

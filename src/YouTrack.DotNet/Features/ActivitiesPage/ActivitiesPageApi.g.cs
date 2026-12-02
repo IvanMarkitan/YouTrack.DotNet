@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -22,7 +21,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /activitiesPage.</remarks>
-    Task<ActivityCursorPage> GetActivitiesPageAsync(
+    Task<global::YouTrack.DotNet.Contracts.ActivityCursorPage> GetActivitiesPageAsync(
         string? categories = null,
         bool? reverse = null,
         string? start = null,

@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -15,8 +14,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
-    Task<IssueCountResponse> PostIssuesGetterCountAsync(
-        IssueCountResponse body,
+    Task<global::YouTrack.DotNet.Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
+        global::YouTrack.DotNet.Contracts.IssueCountResponse body,
         string? fields = "$type,count,id",
         CancellationToken cancellationToken = default
     );

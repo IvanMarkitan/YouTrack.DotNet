@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -16,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
-    Task<IReadOnlyList<IssueLinkType>> GetIssueLinkTypesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueLinkType>> GetIssueLinkTypesAsync(
         string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
         int? skip = null,
         int? top = null,
@@ -28,8 +27,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
-    Task<IssueLinkType> PostIssueLinkTypesAsync(
-        IssueLinkType body,
+    Task<global::YouTrack.DotNet.Contracts.IssueLinkType> PostIssueLinkTypesAsync(
+        global::YouTrack.DotNet.Contracts.IssueLinkType body,
         string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
         CancellationToken cancellationToken = default
     );
@@ -39,7 +38,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
-    Task<IssueLinkType> GetIssueLinkTypesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueLinkType> GetIssueLinkTypesByIdAsync(
         string id,
         string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
         CancellationToken cancellationToken = default
@@ -51,9 +50,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
-    Task<IssueLinkType> PostIssueLinkTypesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.IssueLinkType> PostIssueLinkTypesByIdAsync(
         string id,
-        IssueLinkType body,
+        global::YouTrack.DotNet.Contracts.IssueLinkType body,
         string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
         CancellationToken cancellationToken = default
     );

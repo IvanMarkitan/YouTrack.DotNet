@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -29,7 +28,7 @@ public sealed partial class YouTrackClient
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems.</remarks>
-    public async Task<IReadOnlyList<IssueWorkItem>> GetWorkItemsAsync(
+    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>> GetWorkItemsAsync(
         string? query = null,
         string? startDate = null,
         string? endDate = null,
@@ -64,8 +63,8 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.WorkItems.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<IssueWorkItem>)Array.Empty<IssueWorkItem>();
+        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>)Array.Empty<global::YouTrack.DotNet.Contracts.IssueWorkItem>();
     }
 
     /// <summary>Resource that provides access to work items.</summary>
@@ -73,7 +72,7 @@ public sealed partial class YouTrackClient
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
-    public async Task<IssueWorkItem> GetWorkItemsByIdAsync(
+    public async Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
         CancellationToken cancellationToken = default
@@ -83,6 +82,6 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.WorkItems.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 }

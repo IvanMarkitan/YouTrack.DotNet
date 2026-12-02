@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -16,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles.</remarks>
-    Task<IReadOnlyList<Agile>> GetAgilesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Agile>> GetAgilesAsync(
         string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
         int? skip = null,
         int? top = null,
@@ -29,8 +28,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles.</remarks>
-    Task<Agile> PostAgilesAsync(
-        Agile body,
+    Task<global::YouTrack.DotNet.Contracts.Agile> PostAgilesAsync(
+        global::YouTrack.DotNet.Contracts.Agile body,
         string? template = null,
         string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
         CancellationToken cancellationToken = default
@@ -41,7 +40,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
-    Task<Agile> GetAgilesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Agile> GetAgilesByIdAsync(
         string id,
         string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
         CancellationToken cancellationToken = default
@@ -53,9 +52,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
-    Task<Agile> PostAgilesByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Agile> PostAgilesByIdAsync(
         string id,
-        Agile body,
+        global::YouTrack.DotNet.Contracts.Agile body,
         string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
         CancellationToken cancellationToken = default
     );
@@ -76,7 +75,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints.</remarks>
-    Task<IReadOnlyList<Sprint>> GetAgilesByIdSprintsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Sprint>> GetAgilesByIdSprintsAsync(
         string id,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
@@ -91,9 +90,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
-    Task<Sprint> PostAgilesByIdSprintsAsync(
+    Task<global::YouTrack.DotNet.Contracts.Sprint> PostAgilesByIdSprintsAsync(
         string id,
-        Sprint body,
+        global::YouTrack.DotNet.Contracts.Sprint body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         CancellationToken cancellationToken = default
@@ -105,7 +104,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
-    Task<Sprint> GetAgilesByIdSprintsBySprintIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Sprint> GetAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
@@ -119,10 +118,10 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints/{sprintId}.</remarks>
-    Task<Sprint> PostAgilesByIdSprintsBySprintIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.Sprint> PostAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
-        Sprint body,
+        global::YouTrack.DotNet.Contracts.Sprint body,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         CancellationToken cancellationToken = default
     );

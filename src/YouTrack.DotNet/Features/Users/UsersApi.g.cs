@@ -4,7 +4,6 @@
 #nullable enable
 
 using System.Text.Json;
-using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -16,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users.</remarks>
-    Task<IReadOnlyList<User>> GetUsersAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetUsersAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
@@ -28,8 +27,8 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users.</remarks>
-    Task<User> PostUsersAsync(
-        User body,
+    Task<global::YouTrack.DotNet.Contracts.User> PostUsersAsync(
+        global::YouTrack.DotNet.Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     );
@@ -39,7 +38,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}.</remarks>
-    Task<User> GetUsersByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.User> GetUsersByIdAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
@@ -51,9 +50,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}.</remarks>
-    Task<User> PostUsersByIdAsync(
+    Task<global::YouTrack.DotNet.Contracts.User> PostUsersByIdAsync(
         string id,
-        User body,
+        global::YouTrack.DotNet.Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     );
@@ -63,7 +62,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
-    Task<GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
+    Task<global::YouTrack.DotNet.Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
         string? fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)",
         CancellationToken cancellationToken = default
@@ -75,9 +74,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/general.</remarks>
-    Task<GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
+    Task<global::YouTrack.DotNet.Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
-        GeneralUserProfile body,
+        global::YouTrack.DotNet.Contracts.GeneralUserProfile body,
         string? fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)",
         CancellationToken cancellationToken = default
     );
@@ -87,7 +86,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/notifications.</remarks>
-    Task<NotificationsUserProfile> GetUsersByIdProfilesNotificationsAsync(
+    Task<global::YouTrack.DotNet.Contracts.NotificationsUserProfile> GetUsersByIdProfilesNotificationsAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -99,9 +98,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/notifications.</remarks>
-    Task<NotificationsUserProfile> PostUsersByIdProfilesNotificationsAsync(
+    Task<global::YouTrack.DotNet.Contracts.NotificationsUserProfile> PostUsersByIdProfilesNotificationsAsync(
         string id,
-        NotificationsUserProfile body,
+        global::YouTrack.DotNet.Contracts.NotificationsUserProfile body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
@@ -111,7 +110,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/timetracking.</remarks>
-    Task<TimeTrackingUserProfile> GetUsersByIdProfilesTimetrackingAsync(
+    Task<global::YouTrack.DotNet.Contracts.TimeTrackingUserProfile> GetUsersByIdProfilesTimetrackingAsync(
         string id,
         string? fields = "$type,id,periodFormat($type,id)",
         CancellationToken cancellationToken = default
@@ -123,9 +122,9 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/timetracking.</remarks>
-    Task<TimeTrackingUserProfile> PostUsersByIdProfilesTimetrackingAsync(
+    Task<global::YouTrack.DotNet.Contracts.TimeTrackingUserProfile> PostUsersByIdProfilesTimetrackingAsync(
         string id,
-        TimeTrackingUserProfile body,
+        global::YouTrack.DotNet.Contracts.TimeTrackingUserProfile body,
         string? fields = "$type,id,periodFormat($type,id)",
         CancellationToken cancellationToken = default
     );
@@ -137,7 +136,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/savedQueries.</remarks>
-    Task<IReadOnlyList<SavedQuery>> GetUsersByIdSavedQueriesAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.SavedQuery>> GetUsersByIdSavedQueriesAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
@@ -152,7 +151,7 @@ public partial interface IYouTrackApi
     /// <param name="top">The <c>$top</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/tags.</remarks>
-    Task<IReadOnlyList<Tag>> GetUsersByIdTagsAsync(
+    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetUsersByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -164,7 +163,7 @@ public partial interface IYouTrackApi
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/me.</remarks>
-    Task<Me> GetUsersMeAsync(
+    Task<global::YouTrack.DotNet.Contracts.Me> GetUsersMeAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     );
