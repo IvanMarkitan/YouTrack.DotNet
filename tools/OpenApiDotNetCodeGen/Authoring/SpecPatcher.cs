@@ -1,0 +1,324 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace OpenApiDotNetCodeGen;
+
+/// <summary>Normalizes a YouTrack OpenAPI export before it is written to <c>specs/</c>.</summary>
+internal static class SpecPatcher
+{
+    private const string SchemaRefPrefix = "#/components/schemas/";
+
+    private static readonly Regex CredentialPattern = new("^perm-|=", RegexOptions.Compiled);
+
+    /// <summary>Counters for the fixes one patch run applied.</summary>
+    internal sealed record PatchCounts(
+        int SecurityFixed,
+        int CredentialsRemoved,
+        int DiscriminatorsFixed,
+        int RefSiblingsWrapped);
+
+    /// <summary>Applies the credential, discriminator and <c>$ref</c> fixes in place.</summary>
+    internal static PatchCounts Patch(JsonObject document, List<string> warnings)
+    {
+        var counts = new Counters();
+        ScrubSecurity(document, string.Empty, counts);
+        FixDiscriminators(document, counts, warnings);
+        WrapRefSiblings(document, string.Empty, counts, warnings);
+        return new PatchCounts(
+            counts.SecurityFixed,
+            counts.CredentialsRemoved,
+            counts.DiscriminatorsFixed,
+            counts.RefSiblingsWrapped);
+    }
+
+    /// <summary>Reports anything a patched document should no longer contain.</summary>
+    internal static IReadOnlyList<string> FindProblems(JsonObject document)
+    {
+        var problems = new List<string>();
+        FindCredentials(document, string.Empty, problems);
+
+        if (document["components"] is JsonObject components &&
+            components["schemas"] is JsonObject schemas)
+        {
+            foreach (var (name, node) in schemas)
+            {
+                if (node is not JsonObject schema ||
+                    schema["discriminator"] is not JsonObject discriminator ||
+                    StringValue(discriminator["propertyName"]) is not { Length: > 0 } property)
+                {
+                    continue;
+                }
+
+                if (schema["required"] is not JsonArray required || !Contains(required, property))
+                {
+                    problems.Add($"{name}: '{property}' missing from required");
+                }
+            }
+        }
+
+        FindRefSiblings(document, string.Empty, problems);
+        return problems;
+    }
+
+    private static void ScrubSecurity(JsonNode? node, string where, Counters counts)
+    {
+        switch (node)
+        {
+            case JsonObject item:
+                foreach (var key in item.Select(property => property.Key).ToList())
+                {
+                    if (key == "security" && item[key] is JsonArray requirements)
+                    {
+                        for (var index = 0; index < requirements.Count; index++)
+                        {
+                            if (requirements[index] is JsonObject requirement)
+                            {
+                                NormalizeRequirement(requirement, counts);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        ScrubSecurity(item[key], $"{where}/{key}", counts);
+                    }
+                }
+
+                break;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    ScrubSecurity(array[index], $"{where}[{index}]", counts);
+                }
+
+                break;
+        }
+    }
+
+    private static void NormalizeRequirement(JsonObject requirement, Counters counts)
+    {
+        foreach (var scheme in requirement.Select(property => property.Key).ToList())
+        {
+            if (requirement[scheme] is not JsonArray scopes)
+            {
+                counts.SecurityFixed++;
+                requirement[scheme] = new JsonArray();
+                continue;
+            }
+
+            var kept = new List<JsonNode?>();
+            foreach (var scope in scopes)
+            {
+                if (scope is JsonValue value &&
+                    value.TryGetValue<string>(out var text) &&
+                    !CredentialPattern.IsMatch(text))
+                {
+                    kept.Add(JsonValue.Create(text));
+                }
+            }
+
+            var removed = scopes.Count - kept.Count;
+            if (removed > 0)
+            {
+                counts.CredentialsRemoved += removed;
+                counts.SecurityFixed++;
+            }
+
+            requirement[scheme] = new JsonArray(kept.ToArray());
+        }
+    }
+
+    private static void FixDiscriminators(JsonObject document, Counters counts, List<string> warnings)
+    {
+        if (document["components"] is not JsonObject components ||
+            components["schemas"] is not JsonObject schemas)
+        {
+            return;
+        }
+
+        foreach (var (name, node) in schemas)
+        {
+            if (node is not JsonObject schema ||
+                schema["discriminator"] is not JsonObject discriminator)
+            {
+                continue;
+            }
+
+            var property = StringValue(discriminator["propertyName"]);
+            if (string.IsNullOrEmpty(property))
+            {
+                warnings.Add($"{name}: discriminator has no propertyName");
+                continue;
+            }
+
+            if (schema["properties"] is not JsonObject properties)
+            {
+                properties = new JsonObject();
+                schema["properties"] = properties;
+            }
+
+            if (!properties.ContainsKey(property))
+            {
+                properties[property] = new JsonObject { ["type"] = "string" };
+                warnings.Add($"{name}: added missing discriminator property '{property}'");
+            }
+
+            if (schema["required"] is not JsonArray required)
+            {
+                schema["required"] = new JsonArray(JsonValue.Create(property));
+                counts.DiscriminatorsFixed++;
+            }
+            else if (!Contains(required, property))
+            {
+                required.Add(JsonValue.Create(property));
+                counts.DiscriminatorsFixed++;
+            }
+        }
+    }
+
+    private static void WrapRefSiblings(
+        JsonNode? node,
+        string path,
+        Counters counts,
+        List<string> warnings)
+    {
+        switch (node)
+        {
+            case JsonObject item:
+                foreach (var key in item.Select(property => property.Key).ToList())
+                {
+                    WrapRefSiblings(item[key], $"{path}/{key}", counts, warnings);
+                }
+
+                if (StringValue(item["$ref"]) is not { } reference || item.Count == 1)
+                {
+                    return;
+                }
+
+                if (!reference.StartsWith(SchemaRefPrefix, StringComparison.Ordinal))
+                {
+                    warnings.Add($"{path}: left non-schema $ref with siblings untouched");
+                    return;
+                }
+
+                var siblings = item
+                    .Where(property => property.Key is not ("$ref" or "allOf"))
+                    .Select(property => (property.Key, property.Value))
+                    .ToList();
+                var existing = item["allOf"];
+
+                item.Clear();
+                var entries = new JsonArray(new JsonObject { ["$ref"] = reference });
+                if (existing is JsonArray allOf)
+                {
+                    while (allOf.Count > 0)
+                    {
+                        var entry = allOf[0];
+                        allOf.RemoveAt(0);
+                        entries.Add(entry);
+                    }
+                }
+
+                item["allOf"] = entries;
+                foreach (var (key, value) in siblings)
+                {
+                    item[key] = value;
+                }
+
+                if (existing is not null and not JsonArray)
+                {
+                    warnings.Add($"{path}: non-array allOf kept as sibling");
+                    item["allOf"] = existing;
+                }
+
+                counts.RefSiblingsWrapped++;
+                return;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    WrapRefSiblings(array[index], $"{path}[{index}]", counts, warnings);
+                }
+
+                return;
+        }
+    }
+
+    private static void FindCredentials(JsonNode? node, string where, List<string> problems)
+    {
+        switch (node)
+        {
+            case JsonObject item:
+                foreach (var (key, value) in item)
+                {
+                    if (key == "security" && value is JsonArray requirements)
+                    {
+                        foreach (var requirement in requirements.OfType<JsonObject>())
+                        {
+                            foreach (var (scheme, scopes) in requirement)
+                            {
+                                if (scopes is JsonArray array &&
+                                    array.Any(scope => StringValue(scope) is { } text && CredentialPattern.IsMatch(text)))
+                                {
+                                    problems.Add($"credential still present at {where}/security -> {scheme}");
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        FindCredentials(value, $"{where}/{key}", problems);
+                    }
+                }
+
+                return;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    FindCredentials(array[index], $"{where}[{index}]", problems);
+                }
+
+                return;
+        }
+    }
+
+    private static void FindRefSiblings(JsonNode? node, string path, List<string> problems)
+    {
+        switch (node)
+        {
+            case JsonObject item:
+                if (StringValue(item["$ref"]) is { } reference &&
+                    item.Count > 1 &&
+                    reference.StartsWith(SchemaRefPrefix, StringComparison.Ordinal))
+                {
+                    problems.Add($"$ref with siblings at {path}");
+                }
+
+                foreach (var (key, value) in item)
+                {
+                    FindRefSiblings(value, $"{path}/{key}", problems);
+                }
+
+                return;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    FindRefSiblings(array[index], $"{path}[{index}]", problems);
+                }
+
+                return;
+        }
+    }
+
+    private static string? StringValue(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    private static bool Contains(JsonArray array, string value) =>
+        array.Any(item => StringValue(item) == value);
+
+    private sealed class Counters
+    {
+        public int SecurityFixed;
+        public int CredentialsRemoved;
+        public int DiscriminatorsFixed;
+        public int RefSiblingsWrapped;
+    }
+}

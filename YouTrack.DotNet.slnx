@@ -3,8 +3,8 @@
   <Project Path="src/YouTrack.DotNet/YouTrack.DotNet.csproj" />
   <Project Path="samples/YouTrack.DotNet.Sample/YouTrack.DotNet.Sample.csproj" />
   <Project Path="tests/YouTrack.DotNet.Tests/YouTrack.DotNet.Tests.csproj" />
-  <Project Path="tests/YouTrack.DotNet.Generator.Tests/YouTrack.DotNet.Generator.Tests.csproj" />
+  <Project Path="tests/OpenApiDotNetCodeGen.Tests/OpenApiDotNetCodeGen.Tests.csproj" />
   <Project Path="tests/YouTrack.DotNet.Sample.Tests/YouTrack.DotNet.Sample.Tests.csproj" />
-  <Project Path="tools/YouTrack.DotNet.Generator/YouTrack.DotNet.Generator.csproj" />
-  <Project Path="tools/YouTrack.DotNet.Generator.Core/YouTrack.DotNet.Generator.Core.csproj" />
+  <Project Path="tools/OpenApiDotNetCodeGen/OpenApiDotNetCodeGen.csproj" />
+  <Project Path="tools/OpenApiDotNetCodeGen.Cli/OpenApiDotNetCodeGen.Cli.csproj" />
 </Solution>

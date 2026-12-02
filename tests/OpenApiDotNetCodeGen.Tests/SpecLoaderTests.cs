@@ -1,0 +1,591 @@
+namespace OpenApiDotNetCodeGen.Tests;
+
+/// <summary>Guards the OpenAPI reading rules: 3.1 type arrays, 3.1 <c>$ref</c> siblings and ref resolution.</summary>
+public sealed class SpecLoaderTests
+{
+    [Fact]
+    public void Load_Reads31TypeArraysAsNullable()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/schemas/Document" } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": {
+                      "isbn": { "type": ["string", "null"] },
+                      "pages": { "type": ["integer", "null"] },
+                      "released": { "type": ["boolean", "null"] },
+                      "related": { "type": ["array", "null"], "items": { "$ref": "#/components/schemas/Document" } }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        var document = spec.ByName["Document"];
+        Assert.True(document.Properties.Single(property => property.JsonName == "isbn").Nullable);
+        Assert.True(document.Properties.Single(property => property.JsonName == "related").Nullable);
+        Assert.Equal(
+            "array",
+            SchemaTypes.Name(document.Properties.Single(property => property.JsonName == "related").Schema));
+    }
+
+    [Fact]
+    public void Emit_Maps31TypeArraysToNullableTypes()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": {
+                      "isbn": { "type": ["string", "null"] },
+                      "pages": { "type": ["integer", "null"] },
+                      "released": { "type": ["boolean", "null"] },
+                      "related": { "type": ["array", "null"], "items": { "$ref": "#/components/schemas/Document" } }
+                    }
+                  }
+                }
+              }
+            }
+            """,
+            "Document");
+
+        Assert.Contains("public string? Isbn { get; set; }", model);
+        Assert.Contains("public int? Pages { get; set; }", model);
+        Assert.Contains("public bool? Released { get; set; }", model);
+        Assert.Contains("public List<Document>? Related { get; set; }", model);
+    }
+
+    [Fact]
+    public void Emit_FallsBackToJsonElementForATypeUnion()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "mixed": { "type": ["string", "integer"] } }
+                  }
+                }
+              }
+            }
+            """,
+            "Document");
+
+        Assert.Contains("public JsonElement? Mixed { get; set; }", model);
+    }
+
+    [Fact]
+    public void Emit_Keeps30NullableWorking()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.0.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "isbn": { "type": "string", "nullable": true } }
+                  }
+                }
+              }
+            }
+            """,
+            "Document");
+
+        Assert.Contains("public string? Isbn { get; set; }", model);
+    }
+
+    [Fact]
+    public void Load_ResolvesParameterRequestAndResponseRefs()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents/{documentId}": {
+                  "put": {
+                    "parameters": [
+                      { "$ref": "#/components/parameters/DocumentId" }
+                    ],
+                    "requestBody": { "$ref": "#/components/requestBodies/DocumentBody" },
+                    "responses": {
+                      "200": { "$ref": "#/components/responses/DocumentResponse" }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "parameters": {
+                  "DocumentId": { "name": "documentId", "in": "path", "required": true, "schema": { "type": "string" } }
+                },
+                "requestBodies": {
+                  "DocumentBody": {
+                    "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Document" } } }
+                  }
+                },
+                "responses": {
+                  "DocumentResponse": {
+                    "description": "ok",
+                    "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Document" } } }
+                  }
+                },
+                "schemas": { "Document": { "type": "object", "properties": {} } }
+              }
+            }
+            """);
+
+        Assert.Equal(["documentId"], spec.Operations[0].PathParameters.Select(parameter => parameter.Name));
+        Assert.Equal("application/json", spec.Operations[0].Body?.ContentType);
+        Assert.NotNull(spec.Operations[0].Response.Schema);
+    }
+
+    [Fact]
+    public void Load_ReadsA31RefSiblingAsABaseType()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Base": { "type": "object", "properties": { "id": { "type": "string" } } },
+                  "Document": {
+                    "$ref": "#/components/schemas/Base",
+                    "properties": { "title": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Equal("Base", spec.ByName["Document"].BaseName);
+        Assert.Single(spec.ByName["Document"].Properties);
+    }
+
+    [Fact]
+    public void Load_ToleratesADocumentWithoutPathsOrComponents()
+    {
+        var spec = Load("""{ "openapi": "3.1.0", "info": { "title": "Hooks", "version": "1.0" } }""");
+
+        Assert.Empty(spec.Schemas);
+        Assert.Empty(spec.Operations);
+    }
+
+    [Fact]
+    public void Emit_SendsArrayQueryParametersOneValuePerEntry()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "tags", "in": "query", "schema": { "type": ["array", "null"], "items": { "type": "string" } } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains("IReadOnlyList<string>? tags = null", client);
+        Assert.Contains(
+            """if (tags is not null) foreach (var entry in tags) queryParameters.Add(new("tags", entry));""",
+            client);
+    }
+
+    [Fact]
+    public void Load_ToleratesMalformedShapes()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": {},
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": { "a": 1 },
+                    "responses": []
+                  },
+                  "post": {
+                    "requestBody": { "content": { "application/json": null } },
+                    "responses": { "200": { "description": "ok" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "Foo": true } }
+            }
+            """);
+
+        Assert.Single(spec.Schemas);
+        Assert.Empty(spec.ByName["Foo"].Properties);
+        Assert.Equal(2, spec.Operations.Count);
+        Assert.Equal(Spec.FallbackBaseUrl, spec.DefaultBaseUrl);
+    }
+
+    [Fact]
+    public void Emit_WritesNumericEnumValuesAsText()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "level": { "type": "integer", "enum": [1, 2] } }
+                  }
+                }
+              }
+            }
+            """,
+            "Document");
+
+        Assert.Contains("/// <remarks>Allowed values: 1, 2.</remarks>", model);
+    }
+
+    private static Spec Load(string json)
+    {
+        var directory = Scratch();
+        try
+        {
+            var path = Path.Combine(directory, "openapi.json");
+            File.WriteAllText(path, json);
+            return SpecLoader.Load(path);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_MapsANonSchemaReferenceToJsonElement()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "parameters": {
+                  "Page": { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                },
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "page": { "$ref": "#/components/parameters/Page" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var model = EmitModel(spec, "Document");
+
+        Assert.Contains("public JsonElement? Page { get; set; }", model);
+        Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_MapsAnExternalReferenceToJsonElement()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "extra": { "$ref": "other.json#/Extra" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains("public JsonElement? Extra { get; set; }", EmitModel(spec, "Document"));
+        Assert.Contains("other.json#/Extra", spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_DoesNotInheritFromANonSchemaReference()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "parameters": {
+                  "Page": { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                },
+                "schemas": {
+                  "Document": {
+                    "$ref": "#/components/parameters/Page",
+                    "properties": { "title": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var model = EmitModel(spec, "Document");
+
+        Assert.Contains("public partial class Document\n{", model);
+        Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_CopiesPropertiesOfAdditionalAllOfBases()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Left": { "type": "object", "properties": { "left": { "type": "string" } } },
+                  "Right": { "type": "object", "properties": { "right": { "type": "string" } } },
+                  "Both": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Left" },
+                      { "$ref": "#/components/schemas/Right" }
+                    ]
+                  }
+                }
+              }
+            }
+            """,
+            "Both");
+
+        Assert.Contains("public partial class Both : Left", model);
+        Assert.Contains("public string? Right { get; set; }", model);
+        Assert.DoesNotContain("public string? Left { get; set; }", model);
+    }
+
+    [Fact]
+    public void Emit_UsesJsonElementForAResponseReferenceThatIsNotASchema()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/x": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/parameters/Page" } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "parameters": {
+                  "Page": { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                },
+                "schemas": {}
+              }
+            }
+            """);
+
+        Assert.Contains("Task<JsonElement> GetXAsync(", client);
+    }
+
+    [Fact]
+    public void Emit_QualifiesContractTypes()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Document" } } }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Document" } } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object", "properties": {} } } }
+            }
+            """);
+
+        Assert.Contains("Task<global::YouTrack.DotNet.Contracts.Document> PostDocumentsAsync(", client);
+        Assert.Contains("global::YouTrack.DotNet.Contracts.Document body", client);
+        Assert.Contains("SendAsync<global::YouTrack.DotNet.Contracts.Document>(request, cancellationToken)", client);
+        Assert.DoesNotContain("using YouTrack.DotNet.Contracts;", client);
+    }
+
+    [Fact]
+    public void Emit_RenamesAParameterThatClashesWithAnEmitterLocal()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "url", "in": "query", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("string? url2 = null", client);
+        Assert.Contains("""if (url2 is not null) queryParameters.Add(new("url", url2));""", client);
+    }
+
+    [Fact]
+    public void Emit_ReturnsJsonElementWithoutNullCoalescing()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/x": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "type": ["string", "integer"] } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("Task<JsonElement> GetXAsync(", client);
+        Assert.Contains("return await SendAsync<JsonElement>(request, cancellationToken).ConfigureAwait(false);", client);
+        Assert.DoesNotContain("?? default!", client);
+    }
+
+    private static string EmitModel(string json, string schemaName)
+    {
+        var spec = Load(json);
+        return EmitModel(spec, schemaName);
+    }
+
+    private static string EmitModel(Spec spec, string schemaName)
+    {
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory).Emit();
+            return File.ReadAllText(Directory.GetFiles(directory, $"{schemaName}.g.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static string EmitClient(string json)
+    {
+        var spec = Load(json);
+        var names = OperationNaming.Assign(spec.Operations);
+        var directory = Scratch();
+        try
+        {
+            new ApiSurfaceEmitter(directory).Emit();
+            new ClientEmitter(spec, directory, names).Emit();
+            return File.ReadAllText(Directory.GetFiles(directory, "*Client.g.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static string Scratch()
+    {
+        var directory = Path.Combine(
+            Path.GetTempPath(),
+            "youtrack-generator-tests",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+}

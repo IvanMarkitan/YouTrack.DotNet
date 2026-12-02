@@ -24,7 +24,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DESTINATION = ROOT / "tools" / "YouTrack.DotNet.Generator.Core" / "Schemas"
+DESTINATION = ROOT / "tools" / "OpenApiDotNetCodeGen" / "Schemas"
 
 SOURCES = {
     "3.0": "https://spec.openapis.org/oas/3.0/schema/2024-10-18",
@@ -50,7 +50,7 @@ def render(document: dict) -> str:
 
 
 def download(url: str) -> dict:
-    request = urllib.request.Request(url, headers={"User-Agent": "YouTrack.DotNet.Generator"})
+    request = urllib.request.Request(url, headers={"User-Agent": "OpenApiDotNetCodeGen"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.loads(response.read().decode("utf-8-sig"))
 

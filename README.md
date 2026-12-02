@@ -73,10 +73,10 @@ src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus on
 src/YouTrack.DotNet.Contracts/    domain-grouped generated models and the $type discriminator attribute
 samples/YouTrack.DotNet.Sample/   61-scenario console sample on the published package: Cli/ for the command line, Scenarios/ for the use cases
 tests/YouTrack.DotNet.Tests/      offline xUnit suite for the client, no server needed
-tests/YouTrack.DotNet.Generator.Tests/  generator conformance, lint, patcher and file-naming tests
+tests/OpenApiDotNetCodeGen.Tests/  generator conformance, lint, patcher and naming tests
 tests/YouTrack.DotNet.Sample.Tests/  the sample scenarios replayed against canned JSON, no server needed
-tools/YouTrack.DotNet.Generator/  the generator CLI that produces the checked-in sources
-tools/YouTrack.DotNet.Generator.Core/  the generator library: reader, lint, plans and emitters
+tools/OpenApiDotNetCodeGen/  the generator library: reader, lint, plans, emitters and schemas
+tools/OpenApiDotNetCodeGen.Cli/  the generator CLI that produces the checked-in sources
 tools/vendor_openapi_schemas.py   refreshes the official OpenAPI schemas it validates against
 tools/*.py                        wiki generator and the retained Kiota pipeline scripts
 specs/YouTrack_2026.3.json        the OpenAPI document the client is generated from
@@ -102,7 +102,7 @@ token is required.
 To pull a fresh export first, let the generator fetch and patch it:
 
 ```cmd
-dotnet run --project tools/YouTrack.DotNet.Generator -- refresh --url https://youtrack.example.com/api/openapi.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json
 ```
 
 It writes `specs/<platform>_<version>.json`, taking the platform from `info.title` and the version
@@ -113,7 +113,7 @@ the `specs` default.
 Then regenerate and refresh the wiki:
 
 ```cmd
-dotnet run --project tools/YouTrack.DotNet.Generator -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
 python tools/generate_wiki.py
 python tools/generate_wiki.py --check
 ```
@@ -131,7 +131,7 @@ locations (path, query, header, cookie and 3.2 `querystring`), the `query` metho
 To check a document against the official OpenAPI JSON Schema instead of generating:
 
 ```cmd
-dotnet run --project tools/YouTrack.DotNet.Generator -- validate specs/YouTrack_2026.3.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- validate specs/YouTrack_2026.3.json
 ```
 
 Pass `--validate` to the generation command to run that check first. The schemas are embedded from

@@ -27,8 +27,8 @@ samples/YouTrack.DotNet.Sample/
 └── Scenarios/                      61 use cases in 18 folders, plus ISampleScenario and ScenarioBase
 tests/YouTrack.DotNet.Tests/        offline xUnit suite for the client
 tests/YouTrack.DotNet.Sample.Tests/ the sample scenarios replayed against canned JSON
-tools/YouTrack.DotNet.Generator/    the generator CLI (net10.0 console app): arguments, output and exit codes
-tools/YouTrack.DotNet.Generator.Core/  the generator library: document reader, lint, plans, emitters and schemas
+tools/OpenApiDotNetCodeGen/       the generator library: reader, lint, plans, emitters and schemas
+tools/OpenApiDotNetCodeGen.Cli/   the generator CLI: arguments, output and exit codes
 tools/generate_wiki.py              rebuilds the reference pages under docs/wiki/
 docs/wiki/                          this documentation
 .github/                            CI workflow, issue and pull-request templates, contribution docs
@@ -81,12 +81,12 @@ generator (see [Regenerating](Regenerating)).
 
 ## The generator
 
-`tools/` holds the generator as two projects. `YouTrack.DotNet.Generator` is the command line: it
+`tools/` holds the generator as two projects. `OpenApiDotNetCodeGen.Cli` is the command line: it
 parses `generate`, `validate` and `refresh`, prints the findings and chooses the exit code.
-`YouTrack.DotNet.Generator.Core` is the library it calls, exposing `CodeGenerator.Generate`,
+`OpenApiDotNetCodeGen` is the library it calls, exposing `CodeGenerator.Generate`,
 `CodeGenerator.Validate` and `RefreshService.RefreshAsync` over these stages:
 
-| Core folder | Responsibility |
+| Library folder | Responsibility |
 | --- | --- |
 | `Documents/` | `SpecDocument` reads JSON or YAML, resolving YAML 1.2 core scalars, BOMs and duplicate keys; `SpecDocumentWriter` renders a document; `SpecSchemaValidator` evaluates the embedded official schema for the document's 3.0, 3.1 or 3.2 dialect; `JsonPointers` resolves local references |
 | `Spec/` | the in-memory model: `Spec`, `SchemaInfo`, `PropertyInfo`, `ParameterInfo`, `BodyInfo`, `ResponseInfo` and `OperationInfo`, one type per file; `SpecLoader` flattens paths, all methods and parameter locations and selects bodies, responses and discriminator maps; `MediaTypes` classifies and ranks JSON, `+json`, wildcard, form, multipart, text and binary representations |
@@ -94,12 +94,19 @@ parses `generate`, `validate` and `refresh`, prints the findings and chooses the
 | `Planning/` | `OperationPlan` turns one operation into the shared signature plan both the client and interface emitters use |
 | `Naming/` | `Naming` holds identifier, XML and literal helpers; `EndpointNaming` names routes; `OperationNaming` assigns the global method names; `ModelDomains` maps a schema to its model domain folder, with `Shared` for anything no rule recognizes |
 | `Emitting/` | `CodeWriter` handles indentation; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiSurface.g.cs`; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
-| `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact |
+| `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact; `CodeGenSettings` carries the namespace, class and attribute names into the emitters |
 | `Refresh/` | `RefreshService` downloads an export, lints and patches it, and writes `specs/<platform>_<version>.json` atomically |
 | `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |
 
-The CLI project adds only `Program.cs`, `CliOutput.cs` and `RefreshCommand.cs`. The library never
-writes to the console, so a test can assert on findings and counts instead of captured output.
+The CLI project adds only `Program.cs`, `GenerateArguments.cs`, `CliOutput.cs`, `Usage.cs` and
+`RefreshCommand.cs`. The library never writes to the console, so a test can assert on findings and
+counts instead of captured output.
+
+The defaults reproduce the YouTrack.DotNet SDK. `GenerationOptions` overrides `Namespace`,
+`ContractsNamespace`, `ClientClassName`, `ApiInterfaceName`, `DiscriminatorAttributeName`,
+`ServiceName`, `FallbackBaseUrl`, `FallbackModelDomain` and `ModelDomainSelector`; the CLI exposes
+all but the last two as `--namespace`, `--contracts-namespace`, `--client`, `--interface`,
+`--discriminator`, `--service` and `--base-url`.
 
 Output is deterministic: the same spec produces byte-identical files, so `git diff` after a
 regeneration is empty unless the spec or the generator changed.
