@@ -665,6 +665,75 @@ public sealed class SpecLoaderTests
             client);
     }
 
+    [Theory]
+    [InlineData("""{ "type": ["integer", "null"] }""")]
+    [InlineData("""{ "type": "integer", "nullable": true }""")]
+    public void Emit_KeepsARequiredParameterNullableWhenItsSchemaAllowsNull(string schema)
+    {
+        var client = EmitClient(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "limit", "in": "query", "required": true, "schema": {{schema}} },
+                      { "name": "opt", "in": "query", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains("int? limit,", client);
+        Assert.DoesNotContain("int limit", client);
+        Assert.Contains(
+            """if (limit is not null) queryParameters.Add(new("limit", limit.Value.ToString(CultureInfo.InvariantCulture)));""",
+            client);
+        Assert.Contains("string? opt = null", client);
+    }
+
+    [Fact]
+    public void Emit_GuardsARequiredNullableHeaderCookieAndArray()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "tags", "in": "query", "required": true, "schema": { "type": ["array", "null"], "items": { "type": "string" } } },
+                      { "name": "X-Count", "in": "header", "required": true, "schema": { "type": ["integer", "null"] } },
+                      { "name": "session", "in": "cookie", "required": true, "schema": { "type": ["boolean", "null"] } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains("IReadOnlyList<string>? tags,", client);
+        Assert.Contains("int? xCount,", client);
+        Assert.Contains("bool? session,", client);
+        Assert.Contains(
+            """if (tags is not null) foreach (var entry in tags) queryParameters.Add(new("tags", entry));""",
+            client);
+        Assert.Contains(
+            """if (xCount is not null) request.Headers.TryAddWithoutValidation("X-Count", xCount.Value.ToString(CultureInfo.InvariantCulture));""",
+            client);
+        Assert.Contains(
+            """if (session is not null) cookies.Add("session=" + (session.Value ? "true" : "false"));""",
+            client);
+    }
+
     [Fact]
     public void Load_ToleratesMalformedShapes()
     {

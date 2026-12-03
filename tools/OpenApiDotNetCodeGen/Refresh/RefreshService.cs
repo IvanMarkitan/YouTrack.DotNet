@@ -14,6 +14,12 @@ public static class RefreshService
         string? serverHost = null,
         string? redactScopes = null)
     {
+        var stage = RefreshFailure.Download;
+        var warnings = new List<string>();
+        var patch = new PatchSummary(0, 0, 0, 0);
+        IReadOnlyList<LintFinding> findings = [];
+        string? destination = null;
+
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(100) };
@@ -26,33 +32,45 @@ public static class RefreshService
                 return new RefreshResult
                 {
                     Status = RefreshStatus.Failed,
+                    Failure = stage,
                     Error = $"GET {url} failed: {(int)response.StatusCode} {response.ReasonPhrase}",
                 };
             }
 
+            stage = RefreshFailure.Read;
             var document = Parse(await response.Content.ReadAsByteArrayAsync());
 
             var lint = SpecLint.Analyze(document, fix: true);
+            findings = lint.Findings;
             if (lint.ErrorCount > 0)
             {
                 return new RefreshResult
                 {
                     Status = RefreshStatus.Rejected,
-                    LintFindings = lint.Findings,
+                    LintFindings = findings,
                 };
             }
 
-            var warnings = new List<string>();
+            stage = RefreshFailure.Patch;
             var counts = SpecPatcher.Patch(document, warnings, redactScopes);
+            patch = new PatchSummary(
+                counts.SecurityFixed,
+                counts.CredentialsRemoved,
+                counts.DiscriminatorsFixed,
+                counts.RefSiblingsWrapped);
             if (serverHost is not null)
             {
                 NormalizeServer(document, warnings, serverHost);
             }
 
-            var destination = Path.GetFullPath(Path.Combine(specsDirectory, FileName(document)));
+            stage = RefreshFailure.Name;
+            destination = Path.GetFullPath(Path.Combine(specsDirectory, FileName(document)));
+
+            stage = RefreshFailure.Write;
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             WriteAtomic(destination, SpecDocumentWriter.Render(document, crlf: true));
 
+            stage = RefreshFailure.Scan;
             var problems = SpecPatcher.FindProblems(document, redactScopes);
 
             return new RefreshResult
@@ -60,24 +78,45 @@ public static class RefreshService
                 Status = problems.Count == 0 ? RefreshStatus.Succeeded : RefreshStatus.Problems,
                 Destination = destination,
                 Description = Describe(document),
-                Patch = new PatchSummary(
-                    counts.SecurityFixed,
-                    counts.CredentialsRemoved,
-                    counts.DiscriminatorsFixed,
-                    counts.RefSiblingsWrapped),
+                Patch = patch,
                 Warnings = warnings,
                 Problems = problems,
-                LintFindings = lint.Findings,
+                LintFindings = findings,
             };
         }
         catch (Exception exception)
         {
-            return new RefreshResult
-            {
-                Status = RefreshStatus.Failed,
-                Error = $"refresh failed: {exception.Message}",
-            };
+            return Failed(stage, exception, destination, patch, warnings, findings);
         }
+    }
+
+    /// <summary>
+    /// Builds the result of a run that threw, keeping what the run had already gathered, so a failure
+    /// still reports the lint findings it saw and the repairs it computed. A write failure names the
+    /// file it could not replace, which <see cref="File.Move(string, string, bool)"/> does not.
+    /// </summary>
+    internal static RefreshResult Failed(
+        RefreshFailure failure,
+        Exception exception,
+        string? destination,
+        PatchSummary patch,
+        IReadOnlyList<string> warnings,
+        IReadOnlyList<LintFinding> findings)
+    {
+        var message = failure == RefreshFailure.Write && destination is not null
+            ? $"cannot write '{destination}': {exception.Message}"
+            : exception.Message;
+
+        return new RefreshResult
+        {
+            Status = RefreshStatus.Failed,
+            Failure = failure,
+            Error = $"refresh failed: {message}",
+            Destination = failure == RefreshFailure.Scan ? destination : null,
+            Patch = patch,
+            Warnings = warnings,
+            LintFindings = findings,
+        };
     }
 
     /// <summary>Names the file after the platform and the API version.</summary>

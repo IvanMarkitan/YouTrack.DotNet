@@ -575,6 +575,7 @@ internal static class SpecLoader
                 Required = entry.TryGetProperty("required", out var required) &&
                     required.ValueKind == JsonValueKind.True,
                 Schema = schema,
+                Nullable = SchemaTypes.Nullable(schema),
                 Description = Text(entry, "description"),
                 ContentType = contentType,
                 Style = style,
@@ -826,10 +827,7 @@ internal static class SpecLoader
                 Required = required.Contains(entry.Name),
                 ReadOnly = isObject && schema.TryGetProperty("readOnly", out var readOnly) &&
                     readOnly.ValueKind == JsonValueKind.True,
-                Nullable = isObject &&
-                    ((schema.TryGetProperty("nullable", out var nullable) &&
-                        nullable.ValueKind == JsonValueKind.True) ||
-                        SchemaTypes.AllowsNull(schema)),
+                Nullable = SchemaTypes.Nullable(schema),
                 Description = isObject ? Text(schema, "description") : null,
             });
         }

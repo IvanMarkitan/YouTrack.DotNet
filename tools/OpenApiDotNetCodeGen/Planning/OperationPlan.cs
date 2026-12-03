@@ -314,10 +314,11 @@ internal sealed class OperationPlan
         };
 
         // A default would make a required parameter optional, so it is dropped rather than emitted
-        // ahead of the other required parameters.
+        // ahead of the other required parameters. A document that allows a null value keeps the
+        // nullable type: the argument must still be supplied, but it may be null.
         if (parameter.Required)
         {
-            return $"{type.TrimEnd('?')} {name}";
+            return parameter.Nullable ? $"{type} {name}" : $"{type.TrimEnd('?')} {name}";
         }
 
         var defaultValue = kind == QueryKind.String ? StringDefault(parameter.Schema) : "null";
@@ -328,7 +329,9 @@ internal sealed class OperationPlan
     {
         if (query.Parameter.Required)
         {
-            return $"{query.Type.TrimEnd('?')} {query.Name}";
+            return query.Parameter.Nullable
+                ? $"{query.Type} {query.Name}"
+                : $"{query.Type.TrimEnd('?')} {query.Name}";
         }
 
         return $"{query.Type} {query.Name} = null";

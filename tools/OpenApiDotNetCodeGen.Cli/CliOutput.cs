@@ -57,6 +57,18 @@ internal static class CliOutput
         }
     }
 
+    /// <summary>Names the step a failed refresh stopped at, as the stable word a script can read.</summary>
+    public static string FailureWord(RefreshFailure failure) => failure switch
+    {
+        RefreshFailure.Download => "download",
+        RefreshFailure.Read => "read",
+        RefreshFailure.Patch => "patch",
+        RefreshFailure.Name => "name",
+        RefreshFailure.Write => "write",
+        RefreshFailure.Scan => "scan",
+        _ => "unknown",
+    };
+
     private static string Label(LintSeverity severity) => severity switch
     {
         LintSeverity.Error => "error:     ",

@@ -92,6 +92,17 @@ internal static class RefreshCommand
 
         if (result.Status == RefreshStatus.Failed)
         {
+            if (result.Destination is not null)
+            {
+                output.WriteLine($"spec:       {result.Destination}");
+            }
+
+            CliOutput.WritePatch(result.Patch, result.Warnings, output);
+            if (result.Failure != RefreshFailure.None)
+            {
+                error.WriteLine($"failed:     {CliOutput.FailureWord(result.Failure)}");
+            }
+
             error.WriteLine(result.Error);
             return 1;
         }

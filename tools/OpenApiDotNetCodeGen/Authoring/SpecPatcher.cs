@@ -59,7 +59,12 @@ internal static class SpecPatcher
             counts.RefSiblingsWrapped);
     }
 
-    /// <summary>Reports anything a patched document should no longer contain.</summary>
+    /// <summary>
+    /// Reports anything a patched document should no longer contain. The walk mirrors the three repairs
+    /// <see cref="Patch"/> makes but is written apart from them, so a repair that silently stops working
+    /// is named instead of passing as clean; a document lint accepted carries no shape the patch
+    /// declines, which is why a served document reports nothing and only a regression fills this list.
+    /// </summary>
     internal static IReadOnlyList<string> FindProblems(
         JsonObject document,
         string? redactScopes = null)

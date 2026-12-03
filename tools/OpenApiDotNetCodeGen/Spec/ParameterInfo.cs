@@ -12,6 +12,13 @@ internal sealed class ParameterInfo
 
     public required JsonElement Schema { get; init; }
 
+    /// <summary>
+    /// True when the parameter's own value may be null, in either spelling. A required parameter
+    /// still has no default, so the caller must decide; the type only stops claiming null is
+    /// impossible where the document allows it.
+    /// </summary>
+    public bool Nullable { get; init; }
+
     public string? Description { get; init; }
 
     /// <summary>The media type of a parameter described with <c>content</c>.</summary>

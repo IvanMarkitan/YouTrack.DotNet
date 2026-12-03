@@ -56,6 +56,9 @@ public sealed class SpecPatcherTests
         Assert.Equal("[]", schema["properties"]!.ToJsonString());
         Assert.False(schema.ContainsKey("required"));
         Assert.Contains("Base: properties is not an object; discriminator left as written", warnings);
+
+        // The scan still names the miss the patch declined; lint refuses this document before the patch.
+        Assert.Single(SpecPatcher.FindProblems(document));
     }
 
     [Fact]
@@ -84,6 +87,46 @@ public sealed class SpecPatcherTests
         Assert.Equal("\"name\"", schema["required"]!.ToJsonString());
         Assert.Equal("""{"name":{"type":"string"}}""", schema["properties"]!.ToJsonString());
         Assert.Contains("Base: required is not an array; discriminator left as written", warnings);
+
+        // The scan still names the miss the patch declined; lint refuses this document before the patch.
+        Assert.Single(SpecPatcher.FindProblems(document));
+    }
+
+    [Fact]
+    public void FindProblems_NamesEveryShapePatchRepairs()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "security": [ { "apiToken": [ "perm-abc123", "read" ] } ],
+              "components": {
+                "schemas": {
+                  "Base": {
+                    "discriminator": { "propertyName": "$type" },
+                    "properties": { "id": { "type": "string" } }
+                  },
+                  "Child": {
+                    "$ref": "#/components/schemas/Base",
+                    "description": "a $ref with a sibling"
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+
+        var before = SpecPatcher.FindProblems(document, "^perm-");
+
+        Assert.Equal(3, before.Count);
+        Assert.Contains("credential still present at /security -> apiToken", before);
+        Assert.Contains("Base: '$type' missing from required", before);
+        Assert.Contains("$ref with siblings at /components/schemas/Child", before);
+
+        var counts = SpecPatcher.Patch(document, new List<string>(), "^perm-");
+
+        Assert.Equal(1, counts.CredentialsRemoved);
+        Assert.Equal(1, counts.DiscriminatorsFixed);
+        Assert.Equal(1, counts.RefSiblingsWrapped);
+        Assert.Empty(SpecPatcher.FindProblems(document, "^perm-"));
     }
 
     [Fact]
@@ -548,6 +591,67 @@ public sealed class SpecPatcherTests
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    [Fact]
+    public void Failed_NamesTheFileAWriteCouldNotReplace()
+    {
+        var destination = Path.Combine("specs", "Probe_2026.3.json");
+
+        var result = RefreshService.Failed(
+            RefreshFailure.Write,
+            new UnauthorizedAccessException("Access to the path is denied."),
+            destination,
+            new PatchSummary(0, 0, 0, 0),
+            [],
+            []);
+
+        Assert.Equal(RefreshStatus.Failed, result.Status);
+        Assert.Equal(RefreshFailure.Write, result.Failure);
+        Assert.Equal(
+            $"refresh failed: cannot write '{destination}': Access to the path is denied.",
+            result.Error);
+        Assert.Null(result.Destination);
+    }
+
+    [Fact]
+    public void Failed_KeepsTheLintFindingsAndRepairsTheRunHadGathered()
+    {
+        var destination = Path.Combine("specs", "Probe_2026.3.json");
+        var finding = new LintFinding(LintSeverity.Warning, "servers[0].url is a template");
+
+        var result = RefreshService.Failed(
+            RefreshFailure.Scan,
+            new NullReferenceException("Object reference not set to an instance of an object."),
+            destination,
+            new PatchSummary(1, 2, 3, 4),
+            ["left alone"],
+            [finding]);
+
+        Assert.Equal(RefreshFailure.Scan, result.Failure);
+        Assert.Equal("refresh failed: Object reference not set to an instance of an object.", result.Error);
+        Assert.Equal(new PatchSummary(1, 2, 3, 4), result.Patch);
+        Assert.Equal(new[] { "left alone" }, result.Warnings);
+        Assert.Equal(new[] { finding }, result.LintFindings);
+        Assert.Equal(destination, result.Destination);
+    }
+
+    [Fact]
+    public void Failed_LeavesADownloadMessageAsTheExceptionWroteIt()
+    {
+        var result = RefreshService.Failed(
+            RefreshFailure.Download,
+            new HttpRequestException("No such host is known. (no-such-host.invalid:80)"),
+            null,
+            new PatchSummary(0, 0, 0, 0),
+            [],
+            []);
+
+        Assert.Equal(RefreshFailure.Download, result.Failure);
+        Assert.Equal(
+            "refresh failed: No such host is known. (no-such-host.invalid:80)",
+            result.Error);
+        Assert.Null(result.Destination);
     }
 
     [Fact]

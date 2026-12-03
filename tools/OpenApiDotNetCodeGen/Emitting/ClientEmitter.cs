@@ -179,13 +179,13 @@ internal sealed class ClientEmitter
             case OperationPlan.QueryKind.Boolean:
                 writer.Line(
                     $"{guard}queryParameters.Add(new(\"{queryName}\", " +
-                    $"{(parameter.Required ? $"{name} ? \"true\" : \"false\"" : $"{name}.Value ? \"true\" : \"false\"")}));");
+                    $"{(NonNullable(parameter) ? $"{name} ? \"true\" : \"false\"" : $"{name}.Value ? \"true\" : \"false\"")}));");
                 break;
             case OperationPlan.QueryKind.Integer:
             case OperationPlan.QueryKind.Long:
                 writer.Line(
                     $"{guard}queryParameters.Add(new(\"{queryName}\", " +
-                    $"{(parameter.Required ? $"{name}.ToString(CultureInfo.InvariantCulture)" : $"{name}.Value.ToString(CultureInfo.InvariantCulture)")}));");
+                    $"{(NonNullable(parameter) ? $"{name}.ToString(CultureInfo.InvariantCulture)" : $"{name}.Value.ToString(CultureInfo.InvariantCulture)")}));");
                 break;
             case OperationPlan.QueryKind.Json:
                 writer.Line($"{guard}queryParameters.Add(new(\"{queryName}\", JsonQueryString({name})));");
@@ -257,8 +257,16 @@ internal sealed class ClientEmitter
         writer.Line("if (cookies.Count > 0) request.Headers.TryAddWithoutValidation(\"Cookie\", string.Join(\"; \", cookies));");
     }
 
+    /// <summary>
+    /// A required parameter is unguarded only when its schema forbids null; a document that allows
+    /// null keeps the nullable type even though the argument has no default, so the value is sent
+    /// only when it is not null.
+    /// </summary>
+    private static bool NonNullable(ParameterInfo parameter) =>
+        parameter.Required && !parameter.Nullable;
+
     private static string Guard(ParameterInfo parameter, string name) =>
-        parameter.Required && OperationPlan.QueryKindOf(parameter.Schema) is
+        NonNullable(parameter) && OperationPlan.QueryKindOf(parameter.Schema) is
             OperationPlan.QueryKind.Boolean
             or OperationPlan.QueryKind.Integer
             or OperationPlan.QueryKind.Long
@@ -269,13 +277,13 @@ internal sealed class ClientEmitter
     private static string HeaderValue(ParameterInfo parameter, string name) =>
         OperationPlan.QueryKindOf(parameter.Schema) switch
         {
-            OperationPlan.QueryKind.String => parameter.Required ? name : $"{name}!",
+            OperationPlan.QueryKind.String => NonNullable(parameter) ? name : $"{name}!",
             OperationPlan.QueryKind.Boolean =>
-                parameter.Required
+                NonNullable(parameter)
                     ? $"({name} ? \"true\" : \"false\")"
                     : $"({name}.Value ? \"true\" : \"false\")",
             OperationPlan.QueryKind.Integer or OperationPlan.QueryKind.Long =>
-                parameter.Required
+                NonNullable(parameter)
                     ? $"{name}.ToString(CultureInfo.InvariantCulture)"
                     : $"{name}.Value.ToString(CultureInfo.InvariantCulture)",
             OperationPlan.QueryKind.Json => $"JsonQueryString({name})",

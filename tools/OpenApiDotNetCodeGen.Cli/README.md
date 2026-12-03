@@ -115,8 +115,14 @@ only when the run repaired or removed something, and `warning:` once per item; `
 `credentials removed:`, `discriminators fixed:`, `$ref siblings wrapped:`), and finally `problems:`
 with one indented `FAIL <problem>` line per problem.
 
-`lint:`, `schema:`, `fixed:`, `warning:` and the final counts go to stdout; `error:`, `aborted:`,
-`invalid:` and the usage text go to stderr.
+`lint:`, `schema:`, `fixed:`, `warning:` and the final counts go to stdout; `failed:`, `error:`,
+`aborted:`, `invalid:` and the usage text go to stderr.
+
+A failed `refresh` still prints what the run had already computed — the `lint:` line, `fixed:` and every
+`warning:` — then `failed: <stage>` and the `refresh failed: …` reason. The stage is one of `download`,
+`read`, `patch`, `name`, `write` or `scan`, so a script can tell a dropped connection from a defect in the
+generator without reading the message; a write failure names the file it could not replace, which the
+exception does not.
 
 | Mode | Exit codes |
 | --- | --- |

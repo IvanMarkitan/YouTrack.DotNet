@@ -83,6 +83,17 @@ internal static class SchemaTypes
         return names;
     }
 
+    /// <summary>
+    /// True when a schema's own value may be null, whether it is spelled as a 3.1 <c>type</c> array
+    /// naming <c>null</c> or as 3.0's <c>nullable</c> flag. A 3.1 document has the flag rewritten
+    /// before the loader reads it, but a 3.0 document keeps it, so both are read here.
+    /// </summary>
+    public static bool Nullable(JsonElement schema) =>
+        AllowsNull(schema) ||
+        (schema.ValueKind == JsonValueKind.Object &&
+            schema.TryGetProperty("nullable", out var flag) &&
+            flag.ValueKind == JsonValueKind.True);
+
     /// <summary>True when a 3.1 <c>type</c> array lists <c>null</c> next to the real type.</summary>
     public static bool AllowsNull(JsonElement schema) =>
         schema.ValueKind == JsonValueKind.Object &&

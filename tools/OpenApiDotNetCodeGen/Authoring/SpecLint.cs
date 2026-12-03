@@ -1127,6 +1127,11 @@ internal static class SpecLint
                 report.Error($"{where}: path parameter '{name}' must be required");
             }
 
+            if (location == "path" && AllowsNull(parameter["schema"]))
+            {
+                report.Warning($"{where}: path parameter '{name}' allows null; a route segment must carry a value");
+            }
+
             if (StringValue(parameter["style"]) == "deepObject")
             {
                 report.Warning($"{where}: deepObject parameter '{name}' is not serialized");
@@ -1135,6 +1140,17 @@ internal static class SpecLint
 
         return effective;
     }
+
+    /// <summary>
+    /// A schema may allow null as a 3.1 <c>type</c> array naming <c>null</c> or as 3.0's
+    /// <c>nullable</c> flag, and the checks run before <c>ConvertNullable</c>, so both are read.
+    /// </summary>
+    private static bool AllowsNull(JsonNode? schema) =>
+        schema is JsonObject item &&
+        ((item["type"] is JsonArray types && types.Any(static entry => StringValue(entry) == "null")) ||
+            (item["nullable"] is JsonValue flag &&
+                flag.TryGetValue<bool>(out var nullable) &&
+                nullable));
 
     /// <summary>
     /// A parameter is typed by its own <c>schema</c> or by the schema of the media type its

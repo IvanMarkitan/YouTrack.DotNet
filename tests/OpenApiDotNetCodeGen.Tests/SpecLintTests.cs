@@ -388,6 +388,65 @@ public sealed class SpecLintTests
         Assert.Empty(report.Findings);
     }
 
+    [Theory]
+    [InlineData("3.1.0", """{ "type": ["string", "null"] }""")]
+    [InlineData("3.0.3", """{ "type": "string", "nullable": true }""")]
+    public void Analyze_WarnsAboutANullablePathParameter(string version, string schema)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "{{version}}",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/docs/{id}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": {{schema}} }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(LintSeverity.Warning, finding.Severity);
+        Assert.Equal(
+            "GET /docs/{id}: path parameter 'id' allows null; a route segment must carry a value",
+            finding.Message);
+    }
+
+    [Fact]
+    public void Analyze_IsQuietAboutAPathParameterThatCannotBeNull()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/docs/{id}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
     [Fact]
     public void Analyze_WarnsWithoutAServerUrl()
     {
@@ -626,7 +685,17 @@ public sealed class SpecLintTests
         Assert.Equal(
             """["string","null"]""",
             document["components"]!["schemas"]!["A"]!["properties"]!["isbn"]!["type"]!.ToJsonString());
-        Assert.Empty(SpecLint.Analyze(document, fix: true).Findings);
+
+        // The repair is idempotent, and the nullable path parameter it produced is the one
+        // position whose nullability a route cannot carry, so the second pass warns about it.
+        var second = SpecLint.Analyze(document, fix: true);
+        Assert.Equal(0, second.ErrorCount);
+        Assert.Equal(0, second.FixedCount);
+        var warning = Assert.Single(second.Findings);
+        Assert.Equal(LintSeverity.Warning, warning.Severity);
+        Assert.Equal(
+            "GET /docs/{id}: path parameter 'id' allows null; a route segment must carry a value",
+            warning.Message);
     }
 
     [Theory]
