@@ -60,7 +60,7 @@ internal static class SpecLoader
                 CopyExtraBaseProperties(
                     spec,
                     schema,
-                    RefName(reference),
+                    reference,
                     new HashSet<string>(StringComparer.Ordinal));
             }
         }
@@ -286,22 +286,30 @@ internal static class SpecLoader
     private static void CopyExtraBaseProperties(
         Spec spec,
         SchemaInfo target,
-        string baseName,
+        string reference,
         HashSet<string> visited)
     {
-        if (!visited.Add(baseName) || !spec.ByName.TryGetValue(baseName, out var source))
+        if (!visited.Add(RefName(reference)))
         {
             return;
         }
 
-        if (source.BaseName is not null)
+        // The lookup a type position makes, so a further base that names no component schema is
+        // reported as untyped instead of dropping the properties it asked to inherit.
+        if (spec.SchemaOf(reference) is not { } source)
         {
-            CopyExtraBaseProperties(spec, target, source.BaseName, visited);
+            spec.TypeNameOf(reference);
+            return;
         }
 
-        foreach (var reference in source.ExtraBaseReferences)
+        if (source.BaseReference is not null)
         {
-            CopyExtraBaseProperties(spec, target, RefName(reference), visited);
+            CopyExtraBaseProperties(spec, target, source.BaseReference, visited);
+        }
+
+        foreach (var inherited in source.ExtraBaseReferences)
+        {
+            CopyExtraBaseProperties(spec, target, inherited, visited);
         }
 
         foreach (var property in source.Properties)

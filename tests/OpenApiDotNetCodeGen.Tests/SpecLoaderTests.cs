@@ -882,6 +882,82 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_ReportsAFurtherAllOfBaseThatIsNotASchema()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "parameters": {
+                  "Page": { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                },
+                "schemas": {
+                  "Base": { "type": "object", "properties": { "id": { "type": "string" } } },
+                  "Odd": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Base" },
+                      { "$ref": "#/components/parameters/Page" }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        // The loader reports it, before any emitter runs.
+        Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
+
+        var model = EmitModel(spec, "Odd");
+
+        Assert.Contains("public partial class Odd : Base", model);
+        Assert.DoesNotContain("Page", model);
+    }
+
+    [Fact]
+    public void Emit_ReportsATransitiveBaseThatIsNotASchemaAsItIsWritten()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "parameters": {
+                  "Page": { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                },
+                "schemas": {
+                  "Left": { "type": "object", "properties": { "left": { "type": "string" } } },
+                  "Side": {
+                    "$ref": "#/components/parameters/Page",
+                    "properties": { "side": { "type": "string" } }
+                  },
+                  "Both": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Left" },
+                      { "$ref": "#/components/schemas/Side" }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        // Both only names Side; Side's own base is what the copy walk reaches, and the reference
+        // it reports keeps the pointer it was written with.
+        Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
+        Assert.DoesNotContain("Page", spec.UntypedReferences);
+
+        var model = EmitModel(spec, "Both");
+
+        Assert.Contains("public partial class Both : Left", model);
+        Assert.Contains("public string? Side { get; set; }", model);
+    }
+
+    [Fact]
     public void Emit_CopiesThePropertiesOfASiblingBaseAfterTheWrap()
     {
         var spec = LoadPatched(

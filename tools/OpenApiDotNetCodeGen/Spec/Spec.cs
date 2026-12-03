@@ -15,15 +15,18 @@ internal sealed class Spec
     /// </summary>
     public string? DefaultBaseUrl { get; set; }
 
-    /// <summary>References that name no component schema, so the emitter had to fall back.</summary>
+    /// <summary>
+    /// References that name no component schema: a type position writes <c>JsonElement</c> for one,
+    /// and a further <c>allOf</c> base is reported instead of inheriting what it names.
+    /// </summary>
     public HashSet<string> UntypedReferences { get; } = new(StringComparer.Ordinal);
 
     /// <summary>
     /// The C# type a reference names, or <see langword="null"/> when it does not point at a
-    /// component schema that becomes a class. The caller then falls back to <c>JsonElement</c>; the
-    /// reference is remembered so the run can report it instead of emitting a type that does not
-    /// exist. A union schema that maps to <c>JsonElement</c> is not remembered: it does exist, it
-    /// simply has no class.
+    /// component schema that becomes a class. A caller that types a member then falls back to
+    /// <c>JsonElement</c>, and either way the reference is remembered so the run can report it
+    /// instead of emitting a type that does not exist. A union schema that maps to
+    /// <c>JsonElement</c> is not remembered: it does exist, it simply has no class.
     /// </summary>
     public string? TypeNameOf(string reference)
     {
