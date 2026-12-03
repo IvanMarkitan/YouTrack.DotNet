@@ -442,7 +442,11 @@ internal sealed class OperationPlan
         var schema = response.Schema;
         if (schema is null)
         {
-            return new ResponseTypeInfo(ResponseKind.Void, string.Empty, "Task");
+            // A selected JSON representation without a schema still declares a body, so it is
+            // carried as JsonElement; only a response that selected nothing is void.
+            return response.HasContent
+                ? new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>")
+                : new ResponseTypeInfo(ResponseKind.Void, string.Empty, "Task");
         }
 
         if (schema.Value.ValueKind != JsonValueKind.Object)

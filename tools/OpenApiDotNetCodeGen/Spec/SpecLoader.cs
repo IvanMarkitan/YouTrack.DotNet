@@ -710,6 +710,7 @@ internal static class SpecLoader
         return SelectMedia(content, root) is { } selected
             ? new ResponseInfo
             {
+                HasContent = true,
                 Schema = selected.Schema.ValueKind == JsonValueKind.Undefined ? null : selected.Schema,
                 ContentType = selected.MediaType,
             }

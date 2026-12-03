@@ -470,6 +470,47 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Load_KeepsASchemaLessRepresentationApartFromNoContent()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/schema-less": {
+                  "get": {
+                    "responses": {
+                      "200": { "description": "ok", "content": { "application/json": { } } }
+                    }
+                  }
+                },
+                "/empty": {
+                  "get": {
+                    "responses": {
+                      "200": { "description": "ok", "content": { } }
+                    }
+                  }
+                },
+                "/none": {
+                  "get": {
+                    "responses": {
+                      "204": { "description": "done" }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.Operations[0].Response.HasContent);
+        Assert.Null(spec.Operations[0].Response.Schema);
+        Assert.Equal("application/json", spec.Operations[0].Response.ContentType);
+        Assert.False(spec.Operations[1].Response.HasContent);
+        Assert.False(spec.Operations[2].Response.HasContent);
+    }
+
+    [Fact]
     public void Load_ResolvesAParameterRefIntoAnArray()
     {
         var spec = Load(

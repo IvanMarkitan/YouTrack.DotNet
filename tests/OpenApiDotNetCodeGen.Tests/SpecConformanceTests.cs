@@ -422,6 +422,63 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Emit_CarriesASchemaLessJsonResponseAsJsonElement()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/json": {
+                  "get": {
+                    "responses": {
+                      "200": { "description": "ok", "content": { "application/json": { } } }
+                    }
+                  }
+                },
+                "/vendored": {
+                  "get": {
+                    "responses": {
+                      "200": { "description": "ok", "content": { "application/vnd.documents+json": { } } }
+                    }
+                  }
+                },
+                "/text": {
+                  "get": {
+                    "responses": {
+                      "200": { "description": "ok", "content": { "text/plain": { } } }
+                    }
+                  }
+                },
+                "/empty": {
+                  "get": {
+                    "responses": {
+                      "200": { "description": "ok", "content": { } }
+                    }
+                  }
+                },
+                "/none": {
+                  "get": {
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("Task<JsonElement> GetJsonAsync(", client);
+        Assert.Contains("Task<JsonElement> GetVendoredAsync(", client);
+        Assert.Contains("SendAsync<JsonElement>(request", client);
+        Assert.Contains("Task<string> GetTextAsync(", client);
+        Assert.Contains("SendTextAsync(request", client);
+        Assert.Contains("Task GetEmptyAsync(", client);
+        Assert.Contains("Task GetNoneAsync(", client);
+        Assert.DoesNotContain("Task GetJsonAsync(", client);
+    }
+
+    [Fact]
     public void Wire_NamesOneConcreteTypeWithoutParameters()
     {
         Assert.Equal("application/vnd.api+json", MediaTypes.Wire("application/vnd.api+json; version=1"));
