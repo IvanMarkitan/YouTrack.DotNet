@@ -12,9 +12,23 @@ internal static class SpecPatcher
     private static readonly HashSet<string> PayloadKeys =
         new(StringComparer.Ordinal) { "example", "examples", "default", "enum", "const" };
 
-    /// <summary>Keys whose object maps arbitrary names to schemas, so every member is a schema.</summary>
+    /// <summary>
+    /// Keys whose object maps arbitrary names to schemas, so every member is a schema.
+    /// <c>schemas</c> is one: <c>components.schemas</c> accepts any name matching
+    /// <c>^[a-zA-Z0-9.\-_]+$</c>, so a schema may be called <c>example</c> or <c>x-internal</c>.
+    /// </summary>
     private static readonly HashSet<string> SchemaMapKeys =
-        new(StringComparer.Ordinal) { "properties", "patternProperties", "$defs", "definitions", "dependentSchemas" };
+        new(StringComparer.Ordinal)
+        {
+            "schemas", "properties", "patternProperties", "$defs", "definitions", "dependentSchemas",
+        };
+
+    /// <summary>
+    /// Whether a key is a specification extension. Its value is opaque — OpenAPI leaves both the shape
+    /// and the meaning to whoever defined the extension — so a <c>$ref</c> beside other keys inside one
+    /// is data to keep as written, not a reference to wrap, and the scan agrees with the patch.
+    /// </summary>
+    private static bool IsExtension(string key) => key.StartsWith("x-", StringComparison.Ordinal);
 
     /// <summary>Counters for the fixes one patch run applied.</summary>
     internal sealed record PatchCounts(
@@ -212,7 +226,7 @@ internal static class SpecPatcher
             case JsonObject item:
                 foreach (var (key, value) in item.ToList())
                 {
-                    if (!schemaNames && PayloadKeys.Contains(key))
+                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
@@ -341,7 +355,7 @@ internal static class SpecPatcher
 
                 foreach (var (key, value) in item)
                 {
-                    if (!schemaNames && PayloadKeys.Contains(key))
+                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }

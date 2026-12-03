@@ -718,6 +718,104 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_IsQuietAboutWhatAnExtensionHolds()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": {
+                "title": "X",
+                "version": "1",
+                "x-audience": { "oneOf": [{ "type": "string" }] }
+              },
+              "x-owner": { "anyOf": [{ "type": "string" }], "type": ["string", "integer"] },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "x-rate-limit": 100,
+                "/x": {
+                  "get": {
+                    "x-meta": { "$ref": "#/components/schemas/Missing" },
+                    "responses": {
+                      "204": { "description": "d" },
+                      "x-error": { "oneOf": [{ "type": "string" }] }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "x-boolean": true,
+                    "x-union": { "anyOf": [{ "type": "string" }] },
+                    "properties": { "id": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_StillLintsAPropertyNamedLikeAnExtension()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": { "x-legacy": { "$ref": "#/components/schemas/Missing" } }
+                  }
+                }
+              }
+            }
+            """));
+
+        var error = Assert.Single(report.Findings, finding => finding.Severity == LintSeverity.Error);
+        Assert.Contains("properties/x-legacy/$ref", error.Message);
+        Assert.Contains("#/components/schemas/Missing", error.Message);
+    }
+
+    [Fact]
+    public void Analyze_StillLintsASchemaNamedLikeAnExtensionOrAPayloadKey()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "example": {
+                    "type": "object",
+                    "properties": { "a": { "$ref": "#/components/schemas/MissingOne" } }
+                  },
+                  "x-legacy": {
+                    "type": "object",
+                    "properties": { "b": { "$ref": "#/components/schemas/MissingTwo" } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(2, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("/schemas/example/"));
+        Assert.Contains(report.Findings, finding => finding.Message.Contains("/schemas/x-legacy/"));
+    }
+
+    [Fact]
     public void Analyze_NamesTheKeyAReferenceIsWrittenOn()
     {
         var report = SpecLint.Analyze(Parse(

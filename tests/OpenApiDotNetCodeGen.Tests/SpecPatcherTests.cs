@@ -229,6 +229,79 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
+    public void Patch_LeavesARefInsideAnExtensionAlone()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "schemas": {
+                  "Issue": {
+                    "type": "object",
+                    "x-meta": { "$ref": "#/components/schemas/Issue", "note": "self" }
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+
+        var counts = SpecPatcher.Patch(document, new List<string>());
+
+        Assert.Equal(0, counts.RefSiblingsWrapped);
+        Assert.Equal(
+            """{"$ref":"#/components/schemas/Issue","note":"self"}""",
+            document["components"]!["schemas"]!["Issue"]!["x-meta"]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document));
+    }
+
+    [Fact]
+    public void Patch_StillWrapsARefBesideAPropertyNamedLikeAnExtension()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "schemas": {
+                  "Issue": { "type": "object" },
+                  "Event": {
+                    "type": "object",
+                    "properties": {
+                      "x-legacy": { "$ref": "#/components/schemas/Issue", "description": "Kept." }
+                    }
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+
+        var counts = SpecPatcher.Patch(document, new List<string>());
+
+        Assert.Equal(1, counts.RefSiblingsWrapped);
+        Assert.Equal(
+            """{"allOf":[{"$ref":"#/components/schemas/Issue"}],"description":"Kept."}""",
+            document["components"]!["schemas"]!["Event"]!["properties"]!["x-legacy"]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document));
+    }
+
+    [Fact]
+    public void Patch_StillRedactsAScopeInsideAnExtension()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "x-auth": { "security": [ { "apiToken": [ "secret-abc123", "read" ] } ] },
+              "components": { "schemas": {} }
+            }
+            """)!.AsObject();
+
+        var counts = SpecPatcher.Patch(document, new List<string>(), "^secret-");
+
+        Assert.Equal(1, counts.CredentialsRemoved);
+        Assert.Equal("""{"apiToken":["read"]}""", document["x-auth"]!["security"]![0]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document, "^secret-"));
+    }
+
+    [Fact]
     public void FileName_UsesPlatformAndApiVersion()
     {
         var document = JsonNode.Parse(

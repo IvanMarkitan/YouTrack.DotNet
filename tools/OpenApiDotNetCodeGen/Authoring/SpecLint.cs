@@ -15,9 +15,25 @@ internal static class SpecLint
     private static readonly HashSet<string> PayloadKeys =
         new(StringComparer.Ordinal) { "example", "examples", "default", "enum", "const" };
 
-    /// <summary>Keys whose object maps arbitrary names to schemas, so no member name is a keyword.</summary>
+    /// <summary>
+    /// Keys whose object maps arbitrary names to schemas, so no member name is a keyword.
+    /// <c>schemas</c> is one of them: <c>components.schemas</c> accepts any name matching
+    /// <c>^[a-zA-Z0-9.\-_]+$</c>, so a schema may be called <c>example</c> or <c>x-internal</c> and
+    /// that name is neither a payload key nor an extension.
+    /// </summary>
     private static readonly HashSet<string> SchemaMapKeys =
-        new(StringComparer.Ordinal) { "properties", "patternProperties", "$defs", "definitions", "dependentSchemas" };
+        new(StringComparer.Ordinal)
+        {
+            "schemas", "properties", "patternProperties", "$defs", "definitions", "dependentSchemas",
+        };
+
+    /// <summary>
+    /// Whether a key is a specification extension. OpenAPI lets an extension hold any JSON and leaves
+    /// its meaning to whoever defined it, so no pass reads one as OpenAPI: a <c>$ref</c>, <c>oneOf</c>
+    /// or <c>nullable</c> inside one is the extension's own data, not a reference, a union or a repair
+    /// site. Only a name map is exempt from the test, because there the key is a name.
+    /// </summary>
+    private static bool IsExtension(string key) => key.StartsWith("x-", StringComparison.Ordinal);
 
     /// <summary>
     /// Keys whose value the generator reads as a schema in its own right. <c>additionalProperties</c>
@@ -159,7 +175,7 @@ internal static class SpecLint
     }
 
     /// <summary>Finds the schema positions outside <c>components.schemas</c> and checks each one.</summary>
-    private static void WalkSchemas(JsonNode? node, string where, LintReport report)
+    private static void WalkSchemas(JsonNode? node, string where, LintReport report, bool schemaNames = false)
     {
         switch (node)
         {
@@ -167,8 +183,9 @@ internal static class SpecLint
                 foreach (var (key, child) in item)
                 {
                     // Callbacks and webhooks are warned about and not read, so a schema in them is not
-                    // a schema this generator loads.
-                    if (PayloadKeys.Contains(key) || key is "callbacks" or "webhooks")
+                    // a schema this generator loads; an extension is not read at all.
+                    if (!schemaNames &&
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
                     {
                         continue;
                     }
@@ -189,14 +206,14 @@ internal static class SpecLint
                         continue;
                     }
 
-                    WalkSchemas(child, $"{where}/{key}", report);
+                    WalkSchemas(child, $"{where}/{key}", report, !schemaNames && SchemaMapKeys.Contains(key));
                 }
 
                 break;
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    WalkSchemas(array[index], $"{where}[{index}]", report);
+                    WalkSchemas(array[index], $"{where}[{index}]", report, schemaNames);
                 }
 
                 break;
@@ -275,6 +292,12 @@ internal static class SpecLint
 
         foreach (var (path, node) in paths)
         {
+            // The Paths Object accepts extensions beside its paths.
+            if (IsExtension(path))
+            {
+                continue;
+            }
+
             if (node is not JsonObject item)
             {
                 report.Error($"{path}: path item is not an object");
@@ -443,6 +466,12 @@ internal static class SpecLint
 
         foreach (var (status, response) in responses)
         {
+            // A Responses Object accepts extensions beside its status codes.
+            if (IsExtension(status))
+            {
+                continue;
+            }
+
             if (response is not JsonObject item)
             {
                 report.Error($"{where}: response '{status}' is not an object");
@@ -669,7 +698,7 @@ internal static class SpecLint
             case JsonObject item:
                 foreach (var (key, value) in item.ToList())
                 {
-                    if (!schemaNames && PayloadKeys.Contains(key))
+                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
@@ -770,7 +799,7 @@ internal static class SpecLint
 
                 foreach (var (key, value) in item)
                 {
-                    if (!schemaNames && PayloadKeys.Contains(key))
+                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
@@ -1001,7 +1030,7 @@ internal static class SpecLint
         }
     }
 
-    private static void ConvertNullable(JsonNode? node, string where, LintReport report)
+    private static void ConvertNullable(JsonNode? node, string where, LintReport report, bool schemaNames = false)
     {
         switch (node)
         {
@@ -1020,19 +1049,19 @@ internal static class SpecLint
 
                 foreach (var (key, value) in item.ToList())
                 {
-                    if (key is "example" or "examples" or "default" or "enum" or "const")
+                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
 
-                    ConvertNullable(value, $"{where}/{key}", report);
+                    ConvertNullable(value, $"{where}/{key}", report, !schemaNames && SchemaMapKeys.Contains(key));
                 }
 
                 break;
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    ConvertNullable(array[index], $"{where}[{index}]", report);
+                    ConvertNullable(array[index], $"{where}[{index}]", report, schemaNames);
                 }
 
                 break;
