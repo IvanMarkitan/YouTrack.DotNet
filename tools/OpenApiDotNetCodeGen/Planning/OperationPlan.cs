@@ -301,12 +301,14 @@ internal sealed class OperationPlan
             _ => "string?",
         };
 
-        var defaultValue = kind == QueryKind.String ? StringDefault(parameter.Schema) : "null";
-        if (parameter.Required && defaultValue == "null")
+        // A default would make a required parameter optional, so it is dropped rather than emitted
+        // ahead of the other required parameters.
+        if (parameter.Required)
         {
             return $"{type.TrimEnd('?')} {name}";
         }
 
+        var defaultValue = kind == QueryKind.String ? StringDefault(parameter.Schema) : "null";
         return $"{type} {name} = {defaultValue}";
     }
 
@@ -325,7 +327,7 @@ internal sealed class OperationPlan
         if (schema.ValueKind == JsonValueKind.Object &&
             schema.TryGetProperty("default", out var value) &&
             value.ValueKind == JsonValueKind.String &&
-            value.GetString() is { Length: > 0 } text)
+            value.GetString() is { } text)
         {
             return $"\"{Naming.Literal(text)}\"";
         }

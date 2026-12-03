@@ -512,6 +512,32 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_EscapesAParameterNamedAwait()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/things": {
+                  "get": {
+                    "parameters": [
+                      { "name": "await", "in": "query", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("string? @await = null", client);
+        Assert.Contains("""if (@await is not null) queryParameters.Add(new("await", @await));""", client);
+    }
+
+    [Fact]
     public void Emit_ReturnsJsonElementWithoutNullCoalescing()
     {
         var client = EmitClient(

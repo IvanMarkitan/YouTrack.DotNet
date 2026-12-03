@@ -15,7 +15,7 @@ internal static class Naming
         "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw", "true",
         "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using", "virtual",
         "void", "volatile", "while", "record", "required", "init", "with", "yield", "var",
-        "dynamic", "nint", "nuint", "when", "and", "or", "not",
+        "dynamic", "nint", "nuint", "when", "and", "or", "not", "await",
     };
 
     /// <summary>Turns a JSON name into a PascalCase C# identifier.</summary>

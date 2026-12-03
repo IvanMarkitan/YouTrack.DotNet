@@ -431,6 +431,66 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Emit_DropsTheDefaultOfARequiredParameter()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "page", "in": "query", "schema": { "type": "integer" } },
+                      {
+                        "name": "filter",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "default": "open" }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("string filter,", client);
+        Assert.DoesNotContain("\"open\"", client);
+        Assert.True(
+            client.IndexOf("string filter,", StringComparison.Ordinal) <
+            client.IndexOf("int? page = null", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Emit_HonorsAnEmptyStringDefault()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "note", "in": "query", "schema": { "type": "string", "default": "" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("string? note = \"\"", client);
+    }
+
+    [Fact]
     public void Emit_SerializesDelimitedQueryArrays()
     {
         var client = EmitClient(
