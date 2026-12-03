@@ -131,6 +131,13 @@ internal sealed class GenerateArguments
             return Fail("expected <openapi.json|yaml> <sdk-directory> [contracts-directory].");
         }
 
+        // Path.GetFullPath rejects an empty or blank value with an ArgumentException, so a path is
+        // refused here where every other bad argument is.
+        if (positional.Exists(static value => string.IsNullOrWhiteSpace(value)))
+        {
+            return Fail("the spec, sdk and contracts paths must not be empty or whitespace.");
+        }
+
         SpecPath = positional[0];
         SdkDirectory = positional[1];
         ContractsDirectory = positional.Count == 3 ? positional[2] : null;
