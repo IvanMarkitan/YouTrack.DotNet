@@ -834,6 +834,59 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Validate_ReportsOneFindingPerLocationWithoutBranchNoise()
+    {
+        var malformed = SpecSchemaValidator.Validate(Parse(
+            """
+            {
+              "openapi": "3.0.1",
+              "info": { "title": "Ping", "version": "1" },
+              "paths": {
+                "/ping": {
+                  "get": {
+                    "parameters": [ { "name": "q", "in": "query" } ],
+                    "responses": { "200": { "description": "ok" } }
+                  }
+                }
+              }
+            }
+            """));
+
+        var parameter = Assert.Single(malformed);
+        Assert.Equal("#/paths/~1ping/get/parameters/0", parameter.Location);
+        Assert.StartsWith("oneOf: ", parameter.Message);
+
+        var duplicated = SpecSchemaValidator.Validate(Parse(
+            """
+            {
+              "openapi": "3.0.1",
+              "info": { "title": "Things", "version": "1" },
+              "paths": {
+                "/things": {
+                  "get": {
+                    "parameters": [
+                      { "name": "page", "in": "query", "schema": { "type": "integer" } },
+                      { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                    ],
+                    "responses": { "200": { "description": "ok" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "A": { "type": "object", "properties": { "id": { "type": "string" } } }
+                }
+              }
+            }
+            """));
+
+        var duplicate = Assert.Single(duplicated);
+        Assert.Equal("#/paths/~1things/get/parameters", duplicate.Location);
+        Assert.StartsWith("uniqueItems: ", duplicate.Message);
+        Assert.DoesNotContain(duplicated, finding => finding.Location.Contains("/components/schemas/A", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void SpecDocument_ReportsBothRepresentationsWhenNeitherParses()
     {
         var exception = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse("{ not json"));

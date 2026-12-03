@@ -16,10 +16,7 @@ public static class CodeGenerator
         {
             document = SpecDocument.Load(options.SpecPath);
         }
-        catch (Exception exception) when (exception is
-            IOException
-            or UnauthorizedAccessException
-            or InvalidOperationException)
+        catch (Exception exception)
         {
             return new GenerationResult
             {
@@ -68,6 +65,12 @@ public static class CodeGenerator
         LintReport? lint = null;
         var patch = new PatchSummary(0, 0, 0, 0);
 
+        // The document decides these before the swap, so a run that fails while swapping reports them.
+        var baseUrl = string.Empty;
+        var modelCount = 0;
+        var operationCount = 0;
+        IReadOnlyList<string> untypedReferences = [];
+
         try
         {
             lint = SpecLint.Analyze(document, fix: true, settings.FallbackBaseUrl);
@@ -92,9 +95,14 @@ public static class CodeGenerator
             using var fixedDocument = JsonDocument.Parse(document.ToJsonString());
             var spec = SpecLoader.Load(fixedDocument, settings.FallbackBaseUrl);
 
+            baseUrl = spec.DefaultBaseUrl;
+            modelCount = spec.Schemas.Count(static schema => !schema.MapsToJsonElement);
+            operationCount = spec.Operations.Count;
+
             // Emit beside the targets, then swap: a failure leaves the previous tree in place.
             OutputTree.Remove(modelsStaging);
             OutputTree.Remove(featuresStaging);
+            OutputTree.Remove(Path.Combine(options.SdkDirectory, "Generated"));
 
             new ModelEmitter(spec, modelsStaging, warnings, settings).Emit();
             new ApiSurfaceEmitter(featuresStaging, settings).Emit();
@@ -102,10 +110,12 @@ public static class CodeGenerator
             var names = OperationNaming.Assign(spec.Operations);
             new ClientEmitter(spec, featuresStaging, names, settings).Emit();
             new InterfaceEmitter(spec, featuresStaging, names, settings).Emit();
+            untypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList();
 
-            OutputTree.Replace(modelsStaging, modelsDirectory);
-            OutputTree.Replace(featuresStaging, featuresDirectory);
-            OutputTree.Remove(Path.Combine(options.SdkDirectory, "Generated"));
+            var kept = OutputTree.ReplaceAll(
+                (modelsStaging, modelsDirectory),
+                (featuresStaging, featuresDirectory));
+            warnings.AddRange(kept.Select(path => $"the previous tree is kept at '{path}'"));
 
             return new GenerationResult
             {
@@ -115,16 +125,16 @@ public static class CodeGenerator
                 LintFindings = lint.Findings,
                 Patch = patch,
                 Warnings = warnings,
-                UntypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList(),
-                BaseUrl = spec.DefaultBaseUrl,
-                ModelCount = spec.Schemas.Count(static schema => !schema.MapsToJsonElement),
-                OperationCount = spec.Operations.Count,
+                UntypedReferences = untypedReferences,
+                BaseUrl = baseUrl,
+                ModelCount = modelCount,
+                OperationCount = operationCount,
             };
         }
         catch (Exception exception)
         {
-            OutputTree.Remove(modelsStaging);
-            OutputTree.Remove(featuresStaging);
+            RemoveStaging(modelsStaging, warnings);
+            RemoveStaging(featuresStaging, warnings);
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
@@ -132,7 +142,24 @@ public static class CodeGenerator
                 LintFindings = lint?.Findings ?? [],
                 Patch = patch,
                 Warnings = warnings,
+                UntypedReferences = untypedReferences,
+                BaseUrl = baseUrl,
+                ModelCount = modelCount,
+                OperationCount = operationCount,
             };
+        }
+    }
+
+    /// <summary>A second failure while cleaning up must not replace the failure being reported.</summary>
+    private static void RemoveStaging(string path, List<string> warnings)
+    {
+        try
+        {
+            OutputTree.Remove(path);
+        }
+        catch (Exception exception)
+        {
+            warnings.Add($"could not delete the staging tree '{path}': {exception.Message}");
         }
     }
 
@@ -144,10 +171,7 @@ public static class CodeGenerator
         {
             document = SpecDocument.Load(specPath);
         }
-        catch (Exception exception) when (exception is
-            IOException
-            or UnauthorizedAccessException
-            or InvalidOperationException)
+        catch (Exception exception)
         {
             return new SpecValidationResult { Error = exception.Message };
         }

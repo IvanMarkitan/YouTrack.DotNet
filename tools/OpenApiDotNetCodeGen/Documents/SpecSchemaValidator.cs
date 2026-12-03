@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Json.Pointer;
 using Json.Schema;
 
 namespace OpenApiDotNetCodeGen;
@@ -14,8 +15,32 @@ public sealed record SchemaFinding(string Location, string Message);
 /// </summary>
 internal static class SpecSchemaValidator
 {
+    private const string Fallback = "the document does not match the official schema";
+
+    // The official schemas offer most objects as a union of the real shape and a $ref to one, so
+    // a branch that fails only by asking for "$ref" is an alternative the author did not take.
+    private const string MissingReference = "Required properties [\"$ref\"] are not present";
+
     private static readonly Dictionary<string, JsonSchema> Schemas = new(StringComparer.Ordinal);
     private static readonly object Gate = new();
+
+    // Keywords whose message repeats that a nested value failed. The nested value reports itself,
+    // and an ancestor line at the same place would be a second finding for one mistake.
+    private static readonly HashSet<string> Summaries = new(StringComparer.Ordinal)
+    {
+        "allOf", "properties", "items", "prefixItems", "patternProperties", "contains",
+        "dependentSchemas", "if", "$ref",
+    };
+
+    // One finding per location should carry the message a reader can act on, so `required` and
+    // `type` win over a keyword that describes a shape instead of the defect.
+    private static readonly string[] Rank =
+    [
+        "required", "type", "enum", "const", "uniqueItems", "pattern", "format",
+        "additionalProperties", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+        "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties",
+        "multipleOf", "dependentRequired",
+    ];
 
     /// <summary>The schema version a document is checked against, such as <c>3.2</c>.</summary>
     public static string? VersionOf(JsonObject document) => SpecDocument.Dialect(document);
@@ -34,7 +59,7 @@ internal static class SpecSchemaValidator
         using var json = JsonDocument.Parse(document.ToJsonString());
         var result = schema.Evaluate(json.RootElement, new EvaluationOptions
         {
-            OutputFormat = OutputFormat.List,
+            OutputFormat = OutputFormat.Hierarchical,
             RequireFormatValidation = false,
         });
 
@@ -43,39 +68,129 @@ internal static class SpecSchemaValidator
             return [];
         }
 
-        // The schema composes parameter and media type rules with anyOf, so a single mistake
-        // produces failures for every branch. Keep one message per location instead of the
-        // branch noise, and stop after enough findings to fix the document in passes.
-        var findings = new List<SchemaFinding>();
-        var seen = new HashSet<(string Location, string Message)>();
-        foreach (var detail in result.Details ?? [])
-        {
-            if (detail.IsValid || detail.Errors is null)
-            {
-                continue;
-            }
-
-            var pointer = detail.InstanceLocation.ToString();
-            var location = pointer.Length == 0 ? "#" : "#" + pointer;
-            foreach (var (keyword, message) in detail.Errors)
-            {
-                var text = $"{keyword}: {message}";
-                if (seen.Add((location, text)))
-                {
-                    findings.Add(new SchemaFinding(location, text));
-                }
-            }
-        }
-
+        var findings = Locations(Collect(result));
         if (findings.Count == 0)
         {
-            return [new SchemaFinding("#", "the document does not match the official schema")];
+            return [new SchemaFinding("#", Fallback)];
         }
 
-        // A failed anyOf reports its branches at the root as well as the real mistake deeper in
-        // the document. Once a specific location exists, the root alternatives only add noise.
+        // A failed union also reports its branches at the root. Once a specific location exists,
+        // the root alternatives only add noise.
         var specific = findings.Where(finding => finding.Location != "#").ToList();
         return specific.Count > 0 ? specific : findings;
+    }
+
+    /// <summary>
+    /// Turns one evaluation node into findings. A leaf speaks for itself, a failing union picks
+    /// the branch that blames the value it was given, and everything else descends.
+    /// </summary>
+    private static List<SchemaFinding> Collect(EvaluationResults node)
+    {
+        var findings = new List<SchemaFinding>();
+        if (node.IsValid)
+        {
+            return findings;
+        }
+
+        var location = Location(node.InstanceLocation);
+        if (node.Errors is not null && node.Errors.TryGetValue("not", out var not))
+        {
+            // A `not` reports the errors of a schema the value did match, so the message is
+            // inverted and its children describe the value that is not the one being complained
+            // about. The keyword itself is the finding.
+            findings.Add(new SchemaFinding(location, Message("not", not)));
+            return findings;
+        }
+
+        var own = Ranked(node);
+        var children = (node.Details ?? []).Where(child => !child.IsValid).ToList();
+        var branch = Branch(node);
+
+        if (children.Count == 0)
+        {
+            findings.Add(new SchemaFinding(location, own.Count > 0 ? own[0] : branch ?? Fallback));
+            return findings;
+        }
+
+        if (own.Count > 0)
+        {
+            findings.Add(new SchemaFinding(location, own[0]));
+        }
+        else if (branch is not null)
+        {
+            var nested = children.SelectMany(Collect).ToList();
+            if (nested.Exists(finding => finding.Location == location))
+            {
+                // The union failed because of the value it was handed, without a nested place to
+                // blame. Its own message is the finding; the branch messages are alternatives.
+                return [new SchemaFinding(location, branch)];
+            }
+
+            return nested;
+        }
+
+        foreach (var child in children)
+        {
+            findings.AddRange(Collect(child));
+        }
+
+        return findings;
+    }
+
+    /// <summary>The messages at this node worth reporting, most actionable first.</summary>
+    private static List<string> Ranked(EvaluationResults node)
+    {
+        if (node.Errors is null)
+        {
+            return [];
+        }
+
+        return node.Errors
+            .Where(error => !Summaries.Contains(error.Key) && !IsBranch(error.Key))
+            .Where(error => !(error.Key == "required" && error.Value == MissingReference))
+            .OrderBy(error => RankOf(error.Key))
+            .Select(error => Message(error.Key, error.Value))
+            .ToList();
+    }
+
+    /// <summary>The message of a union this node failed, or <see langword="null"/>.</summary>
+    private static string? Branch(EvaluationResults node)
+    {
+        if (node.Errors is null)
+        {
+            return null;
+        }
+
+        if (node.Errors.TryGetValue("oneOf", out var oneOf))
+        {
+            return Message("oneOf", oneOf);
+        }
+
+        return node.Errors.TryGetValue("anyOf", out var anyOf) ? Message("anyOf", anyOf) : null;
+    }
+
+    private static bool IsBranch(string keyword) =>
+        keyword is "oneOf" or "anyOf" or "not";
+
+    private static int RankOf(string keyword)
+    {
+        var rank = Array.IndexOf(Rank, keyword);
+        return rank < 0 ? int.MaxValue : rank;
+    }
+
+    private static string Message(string keyword, string message) => $"{keyword}: {message}";
+
+    private static string Location(JsonPointer pointer)
+    {
+        var text = pointer.ToString();
+        return text.Length == 0 ? "#" : "#" + text;
+    }
+
+    /// <summary>Keeps one finding per location, the first one, so a mistake is reported once.</summary>
+    private static List<SchemaFinding> Locations(List<SchemaFinding> findings)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        return findings.Where(finding => seen.Add(finding.Location)).ToList();
     }
 
     private static JsonSchema SchemaFor(string dialect)

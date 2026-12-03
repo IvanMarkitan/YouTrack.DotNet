@@ -109,6 +109,203 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_KeepsTheOldTreeWhenAGeneratedFileIsReadOnly()
+    {
+        var root = Scratch();
+        string? locked = null;
+        try
+        {
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+            var first = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root, ValidSpec),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+            Assert.Equal(GenerationStatus.Succeeded, first.Status);
+
+            var models = Path.Combine(contracts, "Models");
+            var model = Directory
+                .GetFiles(models, "*.g.cs", SearchOption.AllDirectories)
+                .Single();
+            var before = File.ReadAllText(model);
+            locked = model;
+            File.SetAttributes(model, FileAttributes.ReadOnly);
+
+            var second = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root, TwoModelSpec),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Failed, second.Status);
+            Assert.Contains("Document.g.cs", second.Error);
+            Assert.Contains("denied", second.Error, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal([model], Directory.GetFiles(models, "*.g.cs", SearchOption.AllDirectories));
+            Assert.Equal(before, File.ReadAllText(model));
+            Assert.False(Directory.Exists(models + ".tmp"));
+            Assert.False(Directory.Exists(models + ".old"));
+            Assert.False(Directory.Exists(Path.Combine(sdk, "Features") + ".tmp"));
+            Assert.False(Directory.Exists(Path.Combine(sdk, "Features") + ".old"));
+        }
+        finally
+        {
+            if (locked is not null && File.Exists(locked))
+            {
+                File.SetAttributes(locked, FileAttributes.Normal);
+            }
+
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ReportsTheDocumentFactsWhenTheSwapFails()
+    {
+        var root = Scratch();
+        string? locked = null;
+        try
+        {
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+            var options = new GenerationOptions
+            {
+                SpecPath = WriteSpec(root, PatchedSpec),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            };
+
+            var first = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Succeeded, first.Status);
+            Assert.Equal(3, first.ModelCount);
+            Assert.Equal(3, first.OperationCount);
+            Assert.Equal("https://example.test/api/", first.BaseUrl);
+            Assert.Equal(new PatchSummary(1, 1, 0, 0), first.Patch);
+            Assert.Equal(
+                ["#/components/examples/Note", "#/components/parameters/Limit"],
+                first.UntypedReferences);
+
+            locked = Directory
+                .GetFiles(Path.Combine(sdk, "Features"), "*.g.cs", SearchOption.AllDirectories)
+                .Single(path => path.EndsWith("DocumentsClient.g.cs", StringComparison.Ordinal));
+            File.SetAttributes(locked, FileAttributes.ReadOnly);
+
+            var second = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Failed, second.Status);
+            Assert.Contains("could not be generated:", second.Error);
+            Assert.Equal(3, second.ModelCount);
+            Assert.Equal(3, second.OperationCount);
+            Assert.Equal(first.BaseUrl, second.BaseUrl);
+            Assert.Equal(first.Patch, second.Patch);
+            Assert.Equal(first.UntypedReferences, second.UntypedReferences);
+            Assert.NotEmpty(second.Warnings);
+        }
+        finally
+        {
+            if (locked is not null && File.Exists(locked))
+            {
+                File.SetAttributes(locked, FileAttributes.Normal);
+            }
+
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_CommitsAnEmptyModelsTreeWhenTheDocumentHasNoSchemas()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+            var first = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root, ValidSpec),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+            Assert.Equal(GenerationStatus.Succeeded, first.Status);
+
+            var second = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root, NoSchemaSpec),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, second.Status);
+            Assert.Equal(0, second.ModelCount);
+            Assert.True(Directory.Exists(Path.Combine(contracts, "Models")));
+            Assert.Empty(Directory.GetFiles(
+                Path.Combine(contracts, "Models"),
+                "*.g.cs",
+                SearchOption.AllDirectories));
+            Assert.False(Directory.Exists(Path.Combine(contracts, "Models.old")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ReportsAFailureWhenTheStagingTreeCannotBeRemoved()
+    {
+        var root = Scratch();
+        var staging = Path.Combine(root, "contracts", "Models.tmp");
+        try
+        {
+            Directory.CreateDirectory(staging);
+            MakeUndeletable(staging);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root, ValidSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("could not be generated:", result.Error);
+            Assert.Contains("Access to the path", result.Error);
+            Assert.Contains(result.Warnings, warning =>
+                warning.Contains("staging tree") && warning.Contains("Models.tmp"));
+        }
+        finally
+        {
+            MakeDeletable(staging);
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ReportsAFailureForAnEmptySpecPath()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = string.Empty,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.False(string.IsNullOrWhiteSpace(result.Error));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_RejectsASchemaViolationBeforeWriting()
     {
         var root = Scratch();
@@ -158,6 +355,10 @@ public sealed class GenerationTests
             var missing = CodeGenerator.Validate(Path.Combine(root, "absent.json"));
             Assert.False(missing.Conforms);
             Assert.NotNull(missing.Error);
+
+            var empty = CodeGenerator.Validate(string.Empty);
+            Assert.False(empty.Conforms);
+            Assert.NotNull(empty.Error);
         }
         finally
         {
@@ -201,6 +402,197 @@ public sealed class GenerationTests
           }
         }
         """;
+
+    private const string TwoModelSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Probe", "version": "1.0" },
+          "servers": [ { "url": "https://example.test/api" } ],
+          "paths": {
+            "/documents": {
+              "get": {
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Document" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/others": {
+              "get": {
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Other" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "Document": {
+                "type": "object",
+                "properties": { "id": { "type": "string" } }
+              },
+              "Other": {
+                "type": "object",
+                "properties": { "id": { "type": "string" } }
+              }
+            }
+          }
+        }
+        """;
+
+    private const string NoSchemaSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Probe", "version": "1.0" },
+          "servers": [ { "url": "https://example.test/api" } ],
+          "paths": {
+            "/ping": {
+              "get": {
+                "responses": { "200": { "description": "ok" } }
+              }
+            }
+          },
+          "components": {}
+        }
+        """;
+
+    private const string PatchedSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Probe", "version": "1.0" },
+          "servers": [ { "url": "https://example.test/api" } ],
+          "security": [ { "Header": [ "perm-token", "read" ] } ],
+          "paths": {
+            "/documents": {
+              "get": {
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Document" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/others": {
+              "get": {
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Other" }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/thirds": {
+              "get": {
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Third" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "parameters": {
+              "Limit": { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+            },
+            "examples": {
+              "Note": { "value": "note" }
+            },
+            "schemas": {
+              "Document": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "note": { "$ref": "#/components/examples/Note" }
+                }
+              },
+              "Other": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "limit": { "$ref": "#/components/parameters/Limit" }
+                }
+              },
+              "Third": {
+                "type": "object",
+                "properties": { "id": { "type": "string" } }
+              }
+            }
+          }
+        }
+        """;
+
+    /// <summary>A tree that can be read but not deleted on either platform.</summary>
+    private static void MakeUndeletable(string directory)
+    {
+        var file = Path.Combine(directory, "locked.txt");
+        File.WriteAllText(file, "locked");
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        }
+    }
+
+    private static void MakeDeletable(string directory)
+    {
+        if (!Directory.Exists(directory))
+        {
+            return;
+        }
+
+        foreach (var file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(
+                directory,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
 
     private static string WriteSpec(string directory, string json)
     {
