@@ -56,7 +56,15 @@ internal static class Naming
         return Keywords.Contains(camel) ? "@" + camel : camel;
     }
 
-    public static string Property(string jsonName) => Pascal(jsonName);
+    /// <summary>
+    /// Turns a JSON member name into a C# property name. A member whose name carries the extension
+    /// prefix loses it, so <c>x-legacy-name</c> reads <c>LegacyName</c> rather than <c>XLegacyName</c>;
+    /// the wire name stays in the attribute and the emitter still separates a name that repeats.
+    /// </summary>
+    public static string Property(string jsonName) =>
+        jsonName.Length > 2 && jsonName.StartsWith("x-", StringComparison.Ordinal)
+            ? Pascal(jsonName[2..])
+            : Pascal(jsonName);
 
     public static string Xml(string? text)
     {

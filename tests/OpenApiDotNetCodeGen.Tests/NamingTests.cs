@@ -1,6 +1,6 @@
 namespace OpenApiDotNetCodeGen.Tests;
 
-/// <summary>Guards the identifier check the CLI applies to its naming options.</summary>
+/// <summary>Guards the naming helpers: the identifier check the CLI applies and the property-name rule.</summary>
 public sealed class NamingTests
 {
     [Theory]
@@ -22,6 +22,15 @@ public sealed class NamingTests
     [InlineData("@")]
     public void IsIdentifier_RejectsWhatCSharpCannotDeclare(string value) =>
         Assert.False(Naming.IsIdentifier(value));
+
+    [Theory]
+    [InlineData("x-legacy-name", "LegacyName")]
+    [InlineData("x-expansionResources", "ExpansionResources")]
+    [InlineData("legacy-name", "LegacyName")]
+    [InlineData("x-", "X")]
+    [InlineData("X-legacy", "XLegacy")]
+    public void Property_DropsTheExtensionPrefix(string jsonName, string expected) =>
+        Assert.Equal(expected, Naming.Property(jsonName));
 
     [Theory]
     [InlineData("Acme")]

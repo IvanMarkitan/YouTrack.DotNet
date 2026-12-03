@@ -236,6 +236,65 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_DropsTheExtensionPrefixFromAPropertyName()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": {
+                      "x-legacy-name": { "type": "string" },
+                      "x-expansionResources": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+            """,
+            "Document");
+
+        Assert.Contains("[JsonPropertyName(\"x-legacy-name\")]", model);
+        Assert.Contains("public string? LegacyName { get; set; }", model);
+        Assert.Contains("public string? ExpansionResources { get; set; }", model);
+        Assert.DoesNotContain("XLegacyName", model);
+    }
+
+    [Fact]
+    public void Emit_SeparatesAStrippedPropertyFromTheBareName()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": {
+                      "x-id": { "type": "string" },
+                      "id": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+            """,
+            "Document");
+
+        Assert.Contains("[JsonPropertyName(\"x-id\")]", model);
+        Assert.Contains("public string? Id { get; set; }", model);
+        Assert.Contains("public string? Id_ { get; set; }", model);
+    }
+
+    [Fact]
     public void Load_ResolvesParameterRequestAndResponseRefs()
     {
         var spec = Load(

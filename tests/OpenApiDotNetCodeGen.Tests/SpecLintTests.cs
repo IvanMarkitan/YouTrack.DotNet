@@ -403,6 +403,38 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_LeavesNullableInsideAnExtensionAlone()
+    {
+        var document = Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "x-legacy": { "type": "string", "nullable": true },
+                    "properties": { "id": { "type": "string", "nullable": true } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var report = SpecLint.Analyze(document, fix: true);
+
+        Assert.Equal(1, report.FixedCount);
+        Assert.Equal(
+            """{"type":"string","nullable":true}""",
+            document["components"]!["schemas"]!["A"]!["x-legacy"]!.ToJsonString());
+        var id = document["components"]!["schemas"]!["A"]!["properties"]!["id"]!.AsObject();
+        Assert.Equal("""["string","null"]""", id["type"]!.ToJsonString());
+    }
+
+    [Fact]
     public void Analyze_RepairsNullableBelowTheNodeItConverts()
     {
         var document = Parse(
