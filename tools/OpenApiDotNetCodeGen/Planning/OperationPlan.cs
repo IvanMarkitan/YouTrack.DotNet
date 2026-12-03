@@ -118,7 +118,7 @@ internal sealed class OperationPlan
         (ParameterInfo Parameter, string Name, string Type)? queryString = null;
         if (operation.QueryStringParameter is { } queryStringParameter)
         {
-            if (ReferenceOf(queryStringParameter.Schema) is { } reference)
+            if (SchemaTypes.Reference(queryStringParameter.Schema) is { } reference)
             {
                 typeName(reference);
             }
@@ -293,7 +293,7 @@ internal sealed class OperationPlan
 
     private string QueryParameter(ParameterInfo parameter, string name)
     {
-        if (ReferenceOf(parameter.Schema) is { } reference)
+        if (SchemaTypes.Reference(parameter.Schema) is { } reference)
         {
             // A parameter value is not a type name, so the lookup only records the reference.
             _typeName(reference);
@@ -370,7 +370,7 @@ internal sealed class OperationPlan
     {
         // The loader follows a parameter schema's $ref to the component schema it names, so a
         // reference still here names none: the value has no shape to read and is passed as JSON.
-        if (ReferenceOf(schema) is not null)
+        if (SchemaTypes.Reference(schema) is not null)
         {
             return QueryKind.Json;
         }
@@ -404,9 +404,8 @@ internal sealed class OperationPlan
     {
         if (body.Schema.ValueKind == JsonValueKind.Object)
         {
-            if (body.Schema.TryGetProperty("$ref", out var reference) &&
-                reference.ValueKind == JsonValueKind.String &&
-                typeName(reference.GetString()!) is { } named)
+            if (SchemaTypes.Reference(body.Schema) is { } reference &&
+                typeName(reference) is { } named)
             {
                 return Contract(named, settings);
             }
@@ -414,12 +413,10 @@ internal sealed class OperationPlan
             if (body.Kind == BodyKind.Json &&
                 SchemaTypes.Name(body.Schema) == "array" &&
                 body.Schema.TryGetProperty("items", out var items) &&
-                items.ValueKind == JsonValueKind.Object &&
-                items.TryGetProperty("$ref", out var itemReference) &&
-                itemReference.ValueKind == JsonValueKind.String &&
-                typeName(itemReference.GetString()!) is { } element)
+                SchemaTypes.Reference(items) is { } element &&
+                typeName(element) is { } elementName)
             {
-                return $"List<{Contract(element, settings)}>";
+                return $"List<{Contract(elementName, settings)}>";
             }
         }
 
@@ -454,23 +451,21 @@ internal sealed class OperationPlan
             return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
         }
 
-        if (schema.Value.TryGetProperty("$ref", out var reference) &&
-            reference.ValueKind == JsonValueKind.String)
+        if (SchemaTypes.Reference(schema.Value) is { } reference)
         {
-            return typeName(reference.GetString()!) is { } named
+            return typeName(reference) is { } named
                 ? new ResponseTypeInfo(ResponseKind.Single, Contract(named, settings), $"Task<{Contract(named, settings)}>")
                 : new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
         }
 
         if (SchemaTypes.Name(schema.Value) == "array")
         {
-            var named = schema.Value.TryGetProperty("items", out var items) &&
-                items.ValueKind == JsonValueKind.Object &&
-                items.TryGetProperty("$ref", out var itemReference) &&
-                itemReference.ValueKind == JsonValueKind.String
-                ? typeName(itemReference.GetString()!)
+            var named = schema.Value.TryGetProperty("items", out var items)
+                ? SchemaTypes.Reference(items)
                 : null;
-            var element = named is null ? "JsonElement" : Contract(named, settings);
+            var element = named is not null && typeName(named) is { } elementName
+                ? Contract(elementName, settings)
+                : "JsonElement";
             return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
         }
 
@@ -482,13 +477,6 @@ internal sealed class OperationPlan
     private static string Contract(string name, CodeGenSettings settings) => settings.Contract(name);
 
     internal static string SchemaType(JsonElement schema) => SchemaTypes.Name(schema) ?? "string";
-
-    private static string? ReferenceOf(JsonElement schema) =>
-        schema.ValueKind == JsonValueKind.Object &&
-        schema.TryGetProperty("$ref", out var reference) &&
-        reference.ValueKind == JsonValueKind.String
-            ? reference.GetString()
-            : null;
 
     private static string? Format(JsonElement schema) =>
         schema.ValueKind == JsonValueKind.Object &&

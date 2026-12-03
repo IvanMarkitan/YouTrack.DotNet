@@ -588,7 +588,8 @@ internal static class SpecLoader
     }
 
     /// <summary>
-    /// Follows a parameter schema's <c>$ref</c> to the component schema it names. A parameter is
+    /// Follows a parameter schema's <c>$ref</c> — or the one the sibling wrap moved into
+    /// <c>allOf[0]</c> — to the component schema it names. A parameter is
     /// typed, defaulted and serialized from its schema's shape and never from a type name, so the
     /// target is what matters here; unlike a property, a schema ref does not become a type name.
     /// A reference to anything but a single-shape component schema stays as written, so the
@@ -600,9 +601,7 @@ internal static class SpecLoader
         for (var depth = 0; depth < 8; depth++)
         {
             if (schema.ValueKind != JsonValueKind.Object ||
-                !schema.TryGetProperty("$ref", out var reference) ||
-                reference.ValueKind != JsonValueKind.String ||
-                reference.GetString() is not { } pointer ||
+                SchemaTypes.Reference(schema) is not { } pointer ||
                 !pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) ||
                 JsonPointers.Resolve(root, pointer) is not { } target ||
                 SchemaTypes.IsUnion(target))

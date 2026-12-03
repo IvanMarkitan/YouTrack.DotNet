@@ -1455,6 +1455,113 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_TypesARefBesideASiblingAsTheModelItNames()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/pets": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": {
+                            "$ref": "#/components/schemas/Pet",
+                            "description": "A pet to create"
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "$ref": "#/components/schemas/Pet",
+                              "description": "The pet that was created"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                          "$ref": "#/components/schemas/Count",
+                          "description": "how many to return"
+                        }
+                      }
+                    ],
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Pet",
+                                "description": "one pet"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/pets/clash": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "$ref": "#/components/schemas/Clash",
+                              "description": "One pet or another"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": { "name": { "type": "string" } }
+                  },
+                  "Count": { "type": "integer" },
+                  "Clash": { "oneOf": [ { "$ref": "#/components/schemas/Pet" } ] }
+                }
+              }
+            }
+            """);
+
+        var client = EmitClient(spec);
+
+        Assert.Contains("Task<global::Api.Contracts.Pet> PostPetsAsync(", client);
+        Assert.Contains("global::Api.Contracts.Pet body", client);
+        Assert.Contains("IReadOnlyList<global::Api.Contracts.Pet>> GetPetsAsync(", client);
+        Assert.Contains("int? limit = null", client);
+
+        // A union names no class, so a sibling beside its reference still yields JsonElement.
+        Assert.Contains("Task<JsonElement> GetPetsClashAsync(", client);
+        Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
     public void Emit_UsesJsonElementForAResponseReferenceThatIsNotASchema()
     {
         var client = EmitClient(

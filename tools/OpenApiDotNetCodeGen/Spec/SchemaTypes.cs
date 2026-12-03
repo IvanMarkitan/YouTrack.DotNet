@@ -92,6 +92,45 @@ internal static class SchemaTypes
             entry.ValueKind == JsonValueKind.String && entry.GetString() == "null");
 
     /// <summary>
+    /// The component schema a position names: its own <c>$ref</c>, otherwise the first <c>allOf</c>
+    /// part that carries one. The patch moves a <c>$ref</c> written beside other keywords into
+    /// <c>allOf[0]</c>, so a reader that looked only for the keyword at the position would stop
+    /// seeing the reference as soon as the document was made 3.0-conformant, and would type the
+    /// position as <c>JsonElement</c> where the same pointer without a sibling names the model.
+    /// </summary>
+    public static string? Reference(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        if (schema.TryGetProperty("$ref", out var reference) &&
+            reference.ValueKind == JsonValueKind.String)
+        {
+            return reference.GetString();
+        }
+
+        if (!schema.TryGetProperty("allOf", out var allOf) ||
+            allOf.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        foreach (var part in allOf.EnumerateArray())
+        {
+            if (part.ValueKind == JsonValueKind.Object &&
+                part.TryGetProperty("$ref", out var composed) &&
+                composed.ValueKind == JsonValueKind.String)
+            {
+                return composed.GetString();
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// True when the schema declares raw bytes: a string with <c>format: binary</c>. OpenAPI
     /// leaves the media type free for such a payload, so <c>image/png</c> and
     /// <c>application/pdf</c> describe bytes as much as <c>application/octet-stream</c> does.
