@@ -31,7 +31,7 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
 From the repository root:
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
 ```
 
 Arguments are `<openapi.json|yaml> [sdk-directory] [contracts-directory]`. Omit the SDK directory and
@@ -39,14 +39,26 @@ the run writes `<repository root>/src/<repository folder name>` with its contrac
 as `<repository folder name>.Contracts`; the repository root is the nearest ancestor of the working
 directory that holds a `.git` entry, and a run outside any repository refuses with exit 2. In this
 repository the root folder is still named `YouTrackApi`, so a bare run scaffolds `src/YouTrackApi`
-rather than the checked-in `src/YouTrack.DotNet`; the project and package names follow the folder
-while the namespace, client and other names keep their defaults. Passing both paths, as above, is
-how the checked-in pair is targeted. Run from outside the folders being replaced: Windows refuses to
-swap a directory that is the working directory, and the run then fails with
+rather than the checked-in `src/YouTrack.DotNet`; the project and package names follow the folder,
+while the product names are derived from the document. Passing both paths, as above, is how the
+checked-in pair is targeted. Run from outside the folders being replaced: Windows refuses to swap a
+directory that is the working directory, and the run then fails with
 `could not be generated: The process cannot access the file because it is being used by another process.`
 
+The generator carries no product names. Without `--namespace`, `--client`, `--interface`,
+`--discriminator` or `--service` it derives all five from `info.title`, dropping a version tail and
+words such as `API` or `REST`: `"YouTrack REST API"` yields `YouTrack`, `YouTrackClient`,
+`IYouTrackApi` and `YouTrackDiscriminator`, and the spec file name is used when the title is missing.
+The checked-in pair is generated with `--namespace YouTrack.DotNet` so the namespace stays dotted.
+
+`--model-domains` picks the model folder. `prefix`, the default, uses the leading word of the type
+name (`InvoiceLine` becomes `Models/Invoice/InvoiceLine.cs`); `flat` writes every model to the
+fallback folder; a JSON file lists ordered `exact`, `prefix`, `suffix` and `contains` rules tried
+against the C# type name. This repository keeps its 19-folder grouping in
+`specs/youtrack.model-domains.json`, so `src/` regenerates byte for byte.
+
 With an SDK path, the contracts directory defaults to a sibling folder named after the contracts
-namespace, which defaults to `YouTrack.DotNet.Contracts`. The document may be OpenAPI
+namespace, which defaults to `<namespace>.Contracts`. The document may be OpenAPI
 3.0.x, 3.1.x or 3.2.x and JSON or YAML. The loader reads 3.1 `type` arrays such as
 `["string", "null"]` as nullable properties, accepts `$ref` beside other schema keywords, and
 follows `$ref`s to `components/parameters`, `requestBodies`, `responses` and `pathItems`.
@@ -84,7 +96,7 @@ Two commands use the official OpenAPI JSON Schema, vendored under
 
 ```
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- validate specs/YouTrack_2026.3.json
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --validate
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --validate --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
 ```
 
 `validate` writes nothing and exits 0 when the document conforms, 2 otherwise, printing one line per
@@ -96,21 +108,33 @@ the draft-04 3.0 schema to 2020-12 so one validator reads all three.
 The check is opt-in because some real-world documents break a MUST while still generating useful
 code. Lint remains the default gate, and it now accepts 3.2 and the five parameter locations.
 
-## Naming another API
+## Another API
 
-The defaults emit the YouTrack.DotNet SDK, but every product-specific name is an option, so another
-OpenAPI document can produce a differently named client without editing the emitter:
+Nothing about YouTrack is built into the generator. With no naming options, `info.title` names the
+tree: a document titled `"Stripe REST API"` writes `namespace Stripe`, `StripeClient`, `IStripeApi`,
+`StripeDiscriminator` and `The typed Stripe REST operations`, and its models are grouped by the
+leading word of each type name. The spec file name is used when the title is missing.
+
+Every derived name is still an option, so a document can also be renamed as it is generated:
 
 ```
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --discriminator AcmeDiscriminator --service Acme
+```
+
+`--model-domains` replaces the folder policy: `prefix` (the default) uses the leading word of the
+type name, `flat` writes every model to the fallback folder set by `FallbackModelDomain`, and a path
+reads an ordered rule list — the shape `specs/youtrack.model-domains.json` uses:
+
+```json
+{ "rules": [ { "prefix": "Invoice", "folder": "Billing" }, { "exact": "PaymentIntent", "folder": "Payments" } ] }
 ```
 
 `--base-url` sets the fallback when the document has no absolute server. `--file-suffix` sets what is
 appended to every file stem: empty (the default) keeps `<stem>.cs`, `.g.cs` marks a file as generated,
 and any other extension replaces `.cs`. `tools/generate_wiki.py` scans `*.cs`, so any other extension
 hides the files from it. The library exposes the same values on
-`GenerationOptions`, plus `ModelDomainSelector` and `FallbackModelDomain` for callers that want a
-different model-folder policy. An omitted `--contracts-namespace` derives
+`GenerationOptions`, plus `ModelDomains`, `ModelDomainSelector` and `FallbackModelDomain` for callers
+that want a different model-folder policy. An omitted `--contracts-namespace` derives
 `<namespace>.Contracts`, and the contracts directory defaults to a sibling folder of that name.
 Generated files carry only `Generated by OpenApiDotNetCodeGen`, so the tool can be renamed without
 rewriting them.
@@ -144,7 +168,7 @@ Passing the values `src/` carries makes the scaffolded pair byte for byte the ch
 runtime files need no option and come out identical either way:
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --scaffold --package-version 0.1.6 --package-author IvanMarkitan --package-copyright-holder "Ivan Markitan" --package-url https://github.com/IvanMarkitan/YouTrack.DotNet --package-tags "youtrack;jetbrains" --package-license MIT --package-readme "..\..\docs\package-readme.md" --package-icon "..\..\docs\wiki\assets\icon-128.png" --package-description "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document." --package-contracts-description "Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document."
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --scaffold --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json --package-version 0.1.6 --package-author IvanMarkitan --package-copyright-holder "Ivan Markitan" --package-url https://github.com/IvanMarkitan/YouTrack.DotNet --package-tags "youtrack;jetbrains" --package-license MIT --package-readme "..\..\docs\package-readme.md" --package-icon "..\..\docs\wiki\assets\icon-128.png" --package-description "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document." --package-contracts-description "Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document."
 ```
 
 The scaffold step runs after the tree swap, so a run that fails to generate writes nothing.
@@ -225,7 +249,7 @@ The generator, not the generated files, is the place to change behaviour:
 | Symptom | File to edit |
 | --- | --- |
 | Wrong C# type for a schema shape | `ModelEmitter.MapType` |
-| Wrong model domain folder | `ModelDomains.Resolve` |
+| Wrong model domain folder | `specs/youtrack.model-domains.json`, or the `--model-domains` policy |
 | Missing or extra property | `ModelEmitter.WriteProperties` |
 | Wrong method name or parameter order | `OperationPlan` / `ClientEmitter` |
 | Wrong route constant or missing template | `ApiEndpointsEmitter` / `EndpointNaming` |

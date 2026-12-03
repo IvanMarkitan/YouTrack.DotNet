@@ -41,10 +41,30 @@ public static class CodeGenerator
             }
         }
 
-        CodeGenSettings settings;
+        SpecNames identity;
+        ModelDomainPolicy domains;
         try
         {
-            settings = CodeGenSettings.From(options);
+            identity = SpecIdentity.Resolve(options, document);
+            domains = ModelDomainPolicy.For(options.ModelDomains, options.FallbackModelDomain);
+        }
+        catch (InvalidOperationException exception)
+        {
+            return new GenerationResult
+            {
+                Status = GenerationStatus.Failed,
+                Error = exception.Message,
+            };
+        }
+
+        CodeGenSettings settings;
+        string contractsDirectory;
+        try
+        {
+            settings = CodeGenSettings.From(options, identity, domains);
+            contractsDirectory = Path.GetFullPath(
+                options.ContractsDirectory
+                    ?? Path.Combine(options.SdkDirectory, "..", settings.ContractsNamespace));
         }
         catch (ArgumentException exception)
         {
@@ -54,9 +74,6 @@ public static class CodeGenerator
                 Error = exception.Message,
             };
         }
-
-        var contractsDirectory = options.ContractsDirectory
-            ?? Path.Combine(options.SdkDirectory, "..", settings.ContractsNamespace);
         var modelsDirectory = Path.Combine(contractsDirectory, "Models");
         var featuresDirectory = Path.Combine(options.SdkDirectory, "Features");
         var modelsStaging = modelsDirectory + ".tmp";
@@ -146,6 +163,7 @@ public static class CodeGenerator
                 BaseUrl = baseUrl,
                 ModelCount = modelCount,
                 OperationCount = operationCount,
+                ContractsDirectory = contractsDirectory,
             };
         }
         catch (Exception exception)

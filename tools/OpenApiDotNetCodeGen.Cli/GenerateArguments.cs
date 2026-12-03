@@ -18,19 +18,21 @@ internal sealed class GenerateArguments
 
     public bool ValidateSchema { get; private set; }
 
-    public string Namespace { get; private set; } = "YouTrack.DotNet";
+    public string? Namespace { get; private set; }
 
     public string? ContractsNamespace { get; private set; }
 
-    public string ClientClassName { get; private set; } = "YouTrackClient";
+    public string? ClientClassName { get; private set; }
 
-    public string ApiInterfaceName { get; private set; } = "IYouTrackApi";
+    public string? ApiInterfaceName { get; private set; }
 
-    public string DiscriminatorAttributeName { get; private set; } = "YouTrackDiscriminator";
+    public string? DiscriminatorAttributeName { get; private set; }
 
-    public string ServiceName { get; private set; } = "YouTrack";
+    public string? ServiceName { get; private set; }
 
     public string FallbackBaseUrl { get; private set; } = "https://youtrack.example.com/api/";
+
+    public string? ModelDomains { get; private set; }
 
     public string FileSuffix { get; private set; } = GenerationOptions.DefaultFileSuffix;
 
@@ -57,8 +59,6 @@ internal sealed class GenerateArguments
     public string? PackageIcon { get; private set; }
 
     public string? Error { get; private set; }
-
-    public string ResolvedContractsNamespace => ContractsNamespace ?? Namespace + ".Contracts";
 
     public ParseOutcome Parse(string[] args)
     {
@@ -172,6 +172,14 @@ internal sealed class GenerateArguments
                     }
 
                     FileSuffix = suffix;
+                    break;
+                case "--model-domains":
+                    if (!Take(args, ref index, out var modelDomains))
+                    {
+                        return Fail("--model-domains needs a value: 'flat', 'prefix' or a rule file.");
+                    }
+
+                    ModelDomains = modelDomains;
                     break;
                 case "--scaffold":
                     Scaffold = true;
@@ -330,7 +338,7 @@ internal sealed class GenerateArguments
     public GenerationOptions ToOptions(
         string specPath,
         string sdkDirectory,
-        string contractsDirectory) => new()
+        string? contractsDirectory) => new()
         {
             SpecPath = specPath,
             SdkDirectory = sdkDirectory,
@@ -343,6 +351,7 @@ internal sealed class GenerateArguments
             DiscriminatorAttributeName = DiscriminatorAttributeName,
             ServiceName = ServiceName,
             FallbackBaseUrl = FallbackBaseUrl,
+            ModelDomains = ModelDomains,
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
             PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,

@@ -52,6 +52,12 @@ public sealed record GenerationResult
     public string BaseUrl { get; init; } = string.Empty;
 
     /// <summary>
+    /// The absolute contracts folder the run used; a caller that passed no
+    /// <see cref="GenerationOptions.ContractsDirectory"/> learns the derived path here.
+    /// </summary>
+    public string ContractsDirectory { get; init; } = string.Empty;
+
+    /// <summary>
     /// Model classes the run emits, or had staged when the swap failed; a union schema that maps to
     /// <c>JsonElement</c> emits none.
     /// </summary>

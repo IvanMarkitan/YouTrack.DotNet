@@ -40,28 +40,47 @@ public sealed record GenerationOptions
     /// <summary>Check the document against the official OpenAPI JSON Schema before linting.</summary>
     public bool ValidateAgainstOfficialSchema { get; init; }
 
-    /// <summary>The namespace of the emitted client and endpoint types.</summary>
-    public string Namespace { get; init; } = "YouTrack.DotNet";
+    /// <summary>
+    /// The namespace of the emitted client and endpoint types; derived from the document's
+    /// <c>info.title</c> when omitted.
+    /// </summary>
+    public string? Namespace { get; init; }
 
     /// <summary>The namespace of the emitted models; defaults to <c>&lt;Namespace&gt;.Contracts</c>.</summary>
     public string? ContractsNamespace { get; init; }
 
-    public string ClientClassName { get; init; } = "YouTrackClient";
+    /// <summary>The client class; derived from the service name when omitted.</summary>
+    public string? ClientClassName { get; init; }
 
-    public string ApiInterfaceName { get; init; } = "IYouTrackApi";
+    /// <summary>The API interface; derived from the service name when omitted.</summary>
+    public string? ApiInterfaceName { get; init; }
 
-    public string DiscriminatorAttributeName { get; init; } = "YouTrackDiscriminator";
+    /// <summary>The discriminator attribute; derived from the service name when omitted.</summary>
+    public string? DiscriminatorAttributeName { get; init; }
 
-    /// <summary>The product name used in generated documentation text.</summary>
-    public string ServiceName { get; init; } = "YouTrack";
+    /// <summary>
+    /// The product name used in generated documentation text; derived from the document's
+    /// <c>info.title</c> when omitted, with a version tail and words such as <c>API</c> dropped.
+    /// </summary>
+    public string? ServiceName { get; init; }
 
     /// <summary>Used when the document carries no absolute <c>servers[0].url</c>.</summary>
     public string FallbackBaseUrl { get; init; } = Spec.FallbackBaseUrl;
 
-    /// <summary>The model folder used when no rule recognizes a schema name.</summary>
+    /// <summary>The model folder a name no rule matches is written to.</summary>
     public string FallbackModelDomain { get; init; } = "Shared";
 
-    /// <summary>Maps a schema name to its model folder; defaults to the YouTrack domain rules.</summary>
+    /// <summary>
+    /// How a model picks its folder: <c>prefix</c> (the leading word of the type name, the
+    /// default), <c>flat</c> (every model in <see cref="FallbackModelDomain"/>), or the path of a
+    /// JSON rule list. A product's own grouping lives in that file, not in the generator.
+    /// </summary>
+    public string? ModelDomains { get; init; }
+
+    /// <summary>
+    /// Maps a type name to its model folder, replacing <see cref="ModelDomains"/>; a caller using
+    /// this supplies its own folders and gets no fallback warning.
+    /// </summary>
     public Func<string, string>? ModelDomainSelector { get; init; }
 
     /// <summary>

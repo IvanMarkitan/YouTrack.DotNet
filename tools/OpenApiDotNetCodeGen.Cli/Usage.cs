@@ -13,14 +13,22 @@ internal static class Usage
         contracts project beside it as <root folder name>.Contracts; the repository root is the
         nearest ancestor of the working directory that holds a .git entry.
 
+        Every product name defaults to the document: info.title with a version tail and words such as
+        API and REST dropped, so "Stripe REST API" yields Stripe, StripeClient and IStripeApi; the
+        spec file name is used when the title is missing. An option always wins.
+
         options for generation:
           --validate                     check the official OpenAPI JSON Schema first
-          --namespace <name>             emitted client namespace (default: YouTrack.DotNet)
+          --namespace <name>             emitted client namespace (default: from info.title)
           --contracts-namespace <name>   emitted model namespace (default: <namespace>.Contracts)
-          --client <name>                emitted client class (default: YouTrackClient)
-          --interface <name>             emitted interface (default: IYouTrackApi)
-          --discriminator <name>         emitted attribute (default: YouTrackDiscriminator)
-          --service <name>               product name in generated docs (default: YouTrack)
+          --client <name>                emitted client class (default: <Service>Client)
+          --interface <name>             emitted interface (default: I<Service>Api)
+          --discriminator <name>         emitted attribute (default: <Service>Discriminator)
+          --service <name>               product name in generated docs (default: from info.title)
+          --model-domains <policy>       model folder policy: 'prefix' (default, the leading word of
+                                         the type name), 'flat' (every model in the fallback folder),
+                                         or a JSON file with an ordered "rules" array of
+                                         { "prefix|suffix|contains|exact": name, "folder": folder }
           --base-url <url>               fallback server when the document has none
                                          (default: https://youtrack.example.com/api/)
           --file-suffix <suffix>         file name tail (default: none, so <stem>.cs; .g.cs marks)

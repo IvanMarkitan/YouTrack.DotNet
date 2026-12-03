@@ -16,7 +16,7 @@ run. The document may be JSON or YAML, and may be OpenAPI 3.0.x, 3.1.x or 3.2.x.
 ## Generate
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
 ```
 
 The three positionals are the document, the SDK directory and the contracts directory. Give only the
@@ -25,15 +25,21 @@ holds a `.git` entry — and writes into `<root>/src/<root folder name>` with
 `<root folder name>.Contracts` beside it. Give the SDK directory alone and the contracts directory
 defaults to a folder named after the contracts namespace next to it.
 
+Nothing about YouTrack is built in: without a naming option the five names come from `info.title`,
+so the command above passes `--namespace` only to keep the namespace dotted, and `--model-domains`
+points at this repository's 19-folder rule file. A document titled `"Stripe REST API"` needs no
+options at all and writes `StripeClient` and `IStripeApi`.
+
 | Option | What it does |
 | --- | --- |
 | `--validate` | Check the official OpenAPI JSON Schema before linting. |
-| `--namespace <name>` | Namespace of the client and endpoint types (default `YouTrack.DotNet`). |
+| `--namespace <name>` | Namespace of the client and endpoint types (default: `info.title`). |
 | `--contracts-namespace <name>` | Namespace of the models (default `<namespace>.Contracts`). |
-| `--client <name>` | Emitted client class (default `YouTrackClient`). |
-| `--interface <name>` | Emitted interface (default `IYouTrackApi`). |
-| `--discriminator <name>` | Emitted discriminator attribute (default `YouTrackDiscriminator`). |
-| `--service <name>` | Product name in the generated documentation (default `YouTrack`). |
+| `--client <name>` | Emitted client class (default `<Service>Client`). |
+| `--interface <name>` | Emitted interface (default `I<Service>Api`). |
+| `--discriminator <name>` | Emitted discriminator attribute (default `<Service>Discriminator`). |
+| `--service <name>` | Product name in the generated documentation (default: `info.title`). |
+| `--model-domains <policy>` | `prefix` (default, the leading word of the type name), `flat` (every model in the fallback folder), or a JSON rule file. |
 | `--base-url <url>` | Fallback server when the document has none (default `https://youtrack.example.com/api/`). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair and runtime a tree lacks, keeping what already exists. |
@@ -125,14 +131,16 @@ Refresh the checked-in spec and regenerate everything:
 
 ```cmd
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
 ```
 
 Generate a standalone client from a foreign document, with its own names and project files:
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Contracts --namespace Acme.Api --client AcmeClient --interface IAcmeApi --discriminator AcmeDiscriminator --service Acme --scaffold
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Contracts --scaffold
 ```
+
+`info.title` names that client, so no naming option is needed; `--namespace` and the rest override it.
 
 `src/` is generated output: never edit it by hand. Change the document or the generator and regenerate,
 then run `python tools/generate_wiki.py` so the reference pages follow. See

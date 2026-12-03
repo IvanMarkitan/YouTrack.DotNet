@@ -201,7 +201,7 @@ public sealed class SpecLoaderTests
 
         var pet = EmitModel(spec, "Pet");
         Assert.Contains("public partial class Pet", pet);
-        Assert.Contains("[YouTrackDiscriminator(", pet);
+        Assert.Contains("[ApiDiscriminator(", pet);
         Assert.Contains("typeof(Cat)", pet);
 
         var cat = EmitModel(spec, "Cat");
@@ -811,10 +811,10 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<global::YouTrack.DotNet.Contracts.Document> PostDocumentsAsync(", client);
-        Assert.Contains("global::YouTrack.DotNet.Contracts.Document body", client);
-        Assert.Contains("SendAsync<global::YouTrack.DotNet.Contracts.Document>(request, cancellationToken)", client);
-        Assert.DoesNotContain("using YouTrack.DotNet.Contracts;", client);
+        Assert.Contains("Task<global::Api.Contracts.Document> PostDocumentsAsync(", client);
+        Assert.Contains("global::Api.Contracts.Document body", client);
+        Assert.Contains("SendAsync<global::Api.Contracts.Document>(request, cancellationToken)", client);
+        Assert.DoesNotContain("using Api.Contracts;", client);
     }
 
     [Fact]
@@ -1001,7 +1001,7 @@ public sealed class SpecLoaderTests
 
             Assert.Contains(
                 "/// <summary>The typed R&amp;D REST operations implemented by " +
-                "<see cref=\"YouTrackClient\"/>.</summary>",
+                "<see cref=\"ApiClient\"/>.</summary>",
                 Read(directory, "Shared", "ApiSurface.cs"));
         }
         finally

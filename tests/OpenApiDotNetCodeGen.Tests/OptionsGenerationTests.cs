@@ -153,6 +153,277 @@ public sealed class OptionsGenerationTests
         }
     }
 
+    [Fact]
+    public void Generate_DerivesEveryNameFromTheDocument()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "acme.json", TitledSpec),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal("https://acme.test/api/", result.BaseUrl);
+
+            var client = File.ReadAllText(
+                Path.Combine(sdk, "Features", "Documents", "DocumentsClient.cs"));
+            Assert.Contains("namespace Acme;", client);
+            Assert.Contains("public sealed partial class AcmeClient", client);
+            var surface = File.ReadAllText(Path.Combine(sdk, "Features", "Shared", "ApiSurface.cs"));
+            Assert.Contains("public partial interface IAcmeApi", surface);
+            Assert.Contains("The typed Acme REST operations", surface);
+            Assert.True(Directory.Exists(Path.Combine(contracts, "Models", "Document")));
+
+            foreach (var file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
+            {
+                Assert.DoesNotContain("YouTrack", File.ReadAllText(file), StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_UsesTheSpecFileStemWhenTheTitleIsMissing()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "acme.json", UntitledSpec),
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Contains(
+                "namespace Acme;",
+                File.ReadAllText(Path.Combine(sdk, "Features", "Documents", "DocumentsClient.cs")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_GroupsModelsByTheLeadingWordOfTheirName()
+    {
+        var root = Scratch();
+        try
+        {
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Invoice", "InvoiceLine.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Invoice", "InvoiceSettings.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Payment", "PaymentIntent.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Misc", "MiscThing.cs")));
+            Assert.DoesNotContain(
+                result.Warnings,
+                warning => warning.Contains("no model domain", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ReadsAModelDomainRuleFile()
+    {
+        var root = Scratch();
+        try
+        {
+            var contracts = Path.Combine(root, "contracts");
+            var rules = Path.Combine(root, "domains.json");
+            File.WriteAllText(
+                rules,
+                """
+                {
+                  "rules": [
+                    { "prefix": "Invoice", "folder": "Billing" },
+                    { "exact": "PaymentIntent", "folder": "Payments" }
+                  ]
+                }
+                """);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+                ModelDomains = rules,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Billing", "InvoiceLine.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Billing", "InvoiceSettings.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Payments", "PaymentIntent.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Shared", "MiscThing.cs")));
+            Assert.Contains(
+                result.Warnings,
+                warning => warning.Contains(
+                    "no model domain for misc_thing; writing it to Shared.",
+                    StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesEveryModelToTheConfiguredFallback()
+    {
+        var root = Scratch();
+        try
+        {
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+                ModelDomains = ModelDomainPolicy.Flat,
+                FallbackModelDomain = "Entities",
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(
+                4,
+                Directory.GetFiles(Path.Combine(contracts, "Models", "Entities")).Length);
+            Assert.False(Directory.Exists(Path.Combine(contracts, "Models", "Shared")));
+            Assert.DoesNotContain(
+                result.Warnings,
+                warning => warning.Contains("no model domain", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("{ \"rules\": [ { \"folder\": \"Billing\" } ] }", "exactly one of")]
+    [InlineData("[ ]", "rules")]
+    [InlineData("{ not json", "is not JSON")]
+    public void Generate_RejectsAModelDomainRuleFileItCannotUse(string content, string expected)
+    {
+        var root = Scratch();
+        try
+        {
+            var rules = Path.Combine(root, "domains.json");
+            File.WriteAllText(rules, content);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                ModelDomains = rules,
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains(expected, result.Error, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_RejectsAModelDomainPathThatCannotBeRead()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                ModelDomains = "\0bad",
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("cannot be read", result.Error, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private const string TitledSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Acme REST API", "version": "1.0" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
+          "paths": {
+            "/documents": { "get": { "responses": { "204": { "description": "done" } } } }
+          },
+          "components": {
+            "schemas": { "Document": { "type": "object", "properties": { "id": { "type": "string" } } } }
+          }
+        }
+        """;
+
+    private const string UntitledSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "version": "1.0" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
+          "paths": {
+            "/documents": { "get": { "responses": { "204": { "description": "done" } } } }
+          },
+          "components": { "schemas": { "Document": { "type": "object" } } }
+        }
+        """;
+
+    private const string LedgerSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Ledger", "version": "1.0" },
+          "servers": [ { "url": "https://ledger.test/api/" } ],
+          "paths": {},
+          "components": {
+            "schemas": {
+              "invoice_line": { "type": "object", "properties": { "amount": { "type": "integer" } } },
+              "invoice_settings": { "type": "object" },
+              "payment_intent": { "type": "object" },
+              "misc_thing": { "type": "object" }
+            }
+          }
+        }
+        """;
+
     private const string Spec =
         """
         {
@@ -202,6 +473,13 @@ public sealed class OptionsGenerationTests
     {
         var path = Path.Combine(directory, "openapi.json");
         File.WriteAllText(path, Spec);
+        return path;
+    }
+
+    private static string WriteNamedSpec(string directory, string name, string content)
+    {
+        var path = Path.Combine(directory, name);
+        File.WriteAllText(path, content);
         return path;
     }
 

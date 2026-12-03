@@ -73,11 +73,9 @@ internal sealed class ModelEmitter
         WriteProperties(writer, schema, name, polymorphic);
         writer.Close();
         var domain = _settings.ModelDomain(name);
-        if (domain == _settings.FallbackModelDomain &&
-            _settings.ModelDomain == ModelDomains.Resolve)
+        if (_settings.ModelDomainMissed?.Invoke(name) == true)
         {
-            _warnings?.Add(
-                $"no model domain for {schema.Name}; writing it to {_settings.FallbackModelDomain}.");
+            _warnings?.Add($"no model domain for {schema.Name}; writing it to {domain}.");
         }
 
         GeneratedFile.Write(

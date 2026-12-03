@@ -160,7 +160,7 @@ public sealed class ScaffoldTests
                 "<PackageProjectUrl>TODO: project URL</PackageProjectUrl>",
                 contractsProject);
 
-            var client = File.ReadAllText(Path.Combine(sdk, "YouTrackClient.cs"));
+            var client = File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs"));
             Assert.Contains("DefaultBaseUrl = new(\"https://youtrack.example.com/api/\");", client);
             Assert.DoesNotContain("\r\n", client, StringComparison.Ordinal);
             Assert.False(client.EndsWith('\n'));

@@ -25,15 +25,15 @@ switch (arguments.Parse(args))
 
 var specPath = Path.GetFullPath(arguments.SpecPath!);
 string sdkDirectory;
-string contractsDirectory;
+string? contractsDirectory;
 
 if (arguments.SdkDirectory is { } sdkArgument)
 {
     sdkDirectory = Path.GetFullPath(sdkArgument);
-    contractsDirectory = Path.GetFullPath(
-        arguments.ContractsDirectory is { } explicitContracts
-            ? explicitContracts
-            : Path.Combine(sdkDirectory, "..", arguments.ResolvedContractsNamespace));
+    // A missing contracts path is derived by the library, which knows the resolved namespace.
+    contractsDirectory = arguments.ContractsDirectory is { } explicitContracts
+        ? Path.GetFullPath(explicitContracts)
+        : null;
 }
 else
 {
@@ -95,7 +95,7 @@ var featuresDirectory = Path.Combine(sdkDirectory, "Features");
 Console.WriteLine($"spec:       {specPath}");
 Console.WriteLine($"base url:   {result.BaseUrl}");
 Console.WriteLine($"sdk:        {sdkDirectory}");
-Console.WriteLine($"contracts:  {contractsDirectory}");
+Console.WriteLine($"contracts:  {result.ContractsDirectory}");
 Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
 Console.WriteLine($"operations: {result.OperationCount}");

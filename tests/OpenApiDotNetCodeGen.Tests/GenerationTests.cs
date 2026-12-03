@@ -27,7 +27,8 @@ public sealed class GenerationTests
             Assert.DoesNotContain(
                 result.LintFindings,
                 finding => finding.Severity == LintSeverity.Error);
-            Assert.Contains(result.Warnings, warning => warning.Contains("no model domain for Document"));
+            Assert.DoesNotContain(result.Warnings, warning => warning.Contains("no model domain"));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Document", "Document.cs")));
             Assert.NotEmpty(Directory.GetFiles(
                 Path.Combine(contracts, "Models"),
                 "*.cs",
@@ -170,11 +171,14 @@ public sealed class GenerationTests
         {
             var sdk = Path.Combine(root, "sdk");
             var contracts = Path.Combine(root, "contracts");
+            var rules = Path.Combine(root, "domains.json");
+            File.WriteAllText(rules, """{ "rules": [ { "prefix": "Nothing", "folder": "Nothing" } ] }""");
             var options = new GenerationOptions
             {
                 SpecPath = WriteSpec(root, PatchedSpec),
                 SdkDirectory = sdk,
                 ContractsDirectory = contracts,
+                ModelDomains = rules,
             };
 
             var first = CodeGenerator.Generate(options);
