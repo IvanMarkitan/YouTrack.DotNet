@@ -449,13 +449,13 @@ internal static class SpecLoader
             string? contentType = null;
             if (entry.TryGetProperty("schema", out var declared))
             {
-                schema = declared;
+                schema = ResolveShape(declared, root);
             }
             else if (entry.TryGetProperty("content", out var content) &&
                 content.ValueKind == JsonValueKind.Object)
             {
                 var selected = SelectMedia(content, root);
-                schema = selected?.Schema ?? default;
+                schema = selected is { } media ? ResolveShape(media.Schema, root) : default;
                 contentType = selected?.MediaType;
             }
             else
@@ -486,6 +486,35 @@ internal static class SpecLoader
         }
 
         return parameters;
+    }
+
+    /// <summary>
+    /// Follows a parameter schema's <c>$ref</c> to the component schema it names. A parameter is
+    /// typed, defaulted and serialized from its schema's shape and never from a type name, so the
+    /// target is what matters here; unlike a property, a schema ref does not become a type name.
+    /// A reference to anything but a single-shape component schema stays as written, so the
+    /// emitter can carry the value as <c>JsonElement</c> — reported when the reference names
+    /// nothing at all, and silent when it names a union, which no class can represent either.
+    /// </summary>
+    private static JsonElement ResolveShape(JsonElement schema, JsonElement root)
+    {
+        for (var depth = 0; depth < 8; depth++)
+        {
+            if (schema.ValueKind != JsonValueKind.Object ||
+                !schema.TryGetProperty("$ref", out var reference) ||
+                reference.ValueKind != JsonValueKind.String ||
+                reference.GetString() is not { } pointer ||
+                !pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) ||
+                JsonPointers.Resolve(root, pointer) is not { } target ||
+                SchemaTypes.IsUnion(target))
+            {
+                return schema;
+            }
+
+            schema = target;
+        }
+
+        return schema;
     }
 
     /// <summary>

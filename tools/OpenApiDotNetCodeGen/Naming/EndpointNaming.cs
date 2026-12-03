@@ -20,11 +20,28 @@ internal static class EndpointNaming
         return first is null || first.StartsWith('{') ? string.Empty : first;
     }
 
+    /// <summary>
+    /// The part of <paramref name="template"/> that follows <paramref name="baseSegment"/>, or
+    /// <see langword="null"/> when the route spells that first segment differently and has to
+    /// stand alone.
+    /// </summary>
+    public static string? Remainder(string template, string baseSegment)
+    {
+        if (baseSegment.Length == 0 || template.Length <= baseSegment.Length)
+        {
+            return null;
+        }
+
+        return template.StartsWith(baseSegment, StringComparison.Ordinal) && template[baseSegment.Length] == '/'
+            ? template[baseSegment.Length..]
+            : null;
+    }
+
     /// <summary>Turns a path into a constant name such as <c>ByIdAttachments</c>.</summary>
-    public static string Constant(OperationInfo operation, string group)
+    public static string Constant(OperationInfo operation, string group, string baseSegment)
     {
         var segments = Route(operation.Path).Split('/');
-        var start = group == RootGroup ? 0 : 1;
+        var start = group == RootGroup || segments[0] != baseSegment ? 0 : 1;
         if (segments.Length <= start)
         {
             return "Base";
@@ -51,10 +68,12 @@ internal static class EndpointNaming
         IEnumerable<OperationInfo> operations,
         string group)
     {
+        var list = operations as IList<OperationInfo> ?? operations.ToList();
+        var baseSegment = list.Count == 0 ? string.Empty : BaseSegment(list[0]);
         var result = new List<(string Path, string Name)>();
         var used = new HashSet<string>(StringComparer.Ordinal) { "Base" };
 
-        foreach (var operation in operations)
+        foreach (var operation in list)
         {
             var path = Route(operation.Path);
             if (result.Any(item => item.Path == path))
@@ -62,11 +81,18 @@ internal static class EndpointNaming
                 continue;
             }
 
-            var name = Constant(operation, group);
-            if (name == "Base")
+            var name = Constant(operation, group, baseSegment);
+            if (name == "Base" && path == baseSegment)
             {
                 result.Add((path, "Base"));
                 continue;
+            }
+
+            if (name == group)
+            {
+                // A member may not be named like its enclosing type, so the group's own name falls
+                // back to the numbered Base scheme.
+                name = "Base";
             }
 
             var unique = name;

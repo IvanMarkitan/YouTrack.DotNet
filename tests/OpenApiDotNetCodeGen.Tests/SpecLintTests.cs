@@ -585,6 +585,118 @@ public sealed class SpecLintTests
                 finding.Message == "$/paths//x/get/$ref: $ref is not a string");
     }
 
+    [Fact]
+    public void Analyze_RejectsBooleanSchemasAtEveryPositionA30DocumentReads()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": {
+                      "anything": true,
+                      "nothing": false,
+                      "list": { "type": "array", "items": true },
+                      "composed": { "allOf": [true] }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(
+            new[]
+            {
+                "#/components/schemas/Document/properties/anything: boolean schemas are not supported by OpenAPI 3.0",
+                "#/components/schemas/Document/properties/nothing: boolean schemas are not supported by OpenAPI 3.0",
+                "#/components/schemas/Document/properties/list/items: boolean schemas are not supported by OpenAPI 3.0",
+                "#/components/schemas/Document/properties/composed/allOf[0]: boolean schemas are not supported by OpenAPI 3.0",
+            },
+            report.Findings
+                .Where(finding => finding.Severity == LintSeverity.Error)
+                .Select(finding => finding.Message));
+    }
+
+    [Fact]
+    public void Analyze_RejectsBooleanParameterAndBodySchemasInA30Document()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "flag", "in": "query", "schema": true }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  },
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": false } }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "headers": { "X-Rate": { "schema": true } },
+                        "content": { "application/json": { "schema": true } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(
+            new[]
+            {
+                "#/paths//x/get/parameters[0]/schema: boolean schemas are not supported by OpenAPI 3.0",
+                "#/paths//x/post/requestBody/content/application/json/schema: boolean schemas are not supported by OpenAPI 3.0",
+                "#/paths//x/post/responses/200/headers/X-Rate/schema: boolean schemas are not supported by OpenAPI 3.0",
+                "#/paths//x/post/responses/200/content/application/json/schema: boolean schemas are not supported by OpenAPI 3.0",
+            },
+            report.Findings
+                .Where(finding => finding.Severity == LintSeverity.Error)
+                .Select(finding => finding.Message));
+    }
+
+    [Fact]
+    public void Analyze_AcceptsBooleanAdditionalPropertiesInA30Document()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": { "id": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
     [Theory]
     [InlineData(
         """{"openapi":"3.0.3","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":{"Foo":true}}}""",

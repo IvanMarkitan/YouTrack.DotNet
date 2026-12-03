@@ -541,7 +541,19 @@ public sealed class SpecConformanceTests
                   "info": { "title": "X", "version": "1" },
                   "servers": [{ "url": "https://example.test/v1" }],
                   "paths": {},
-                  "components": { "schemas": { "Anything": true } }
+                  "components": {
+                    "schemas": {
+                      "Anything": true,
+                      "Document": {
+                        "type": "object",
+                        "properties": {
+                          "anything": true,
+                          "list": { "type": "array", "items": false },
+                          "composed": { "allOf": [true] }
+                        }
+                      }
+                    }
+                  }
                 }
                 """));
 

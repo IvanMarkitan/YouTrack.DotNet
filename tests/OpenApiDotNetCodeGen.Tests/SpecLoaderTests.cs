@@ -458,6 +458,97 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_MapsAParameterReferenceToJsonElement()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/y": {
+                  "get": {
+                    "parameters": [
+                      { "name": "filter", "in": "query", "schema": { "$ref": "#/components/parameters/Page" } },
+                      {
+                        "name": "limit",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "$ref": "#/components/parameters/Count" }
+                      },
+                      { "name": "X-Trace", "in": "header", "schema": { "$ref": "other.json#/Extra" } },
+                      { "name": "session", "in": "cookie", "schema": { "$ref": "#/components/parameters/Page" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "parameters": {
+                  "Page": { "name": "page", "in": "query", "schema": { "type": "integer" } },
+                  "Count": { "name": "count", "in": "query", "schema": { "type": "integer" } }
+                }
+              }
+            }
+            """);
+
+        var client = EmitClient(spec);
+
+        Assert.Contains("JsonElement limit,", client);
+        Assert.Contains("JsonElement? filter = null", client);
+        Assert.Contains("JsonElement? xTrace = null", client);
+        Assert.Contains("JsonElement? session = null", client);
+        Assert.Contains("queryParameters.Add(new(\"limit\", JsonQueryString(limit)));", client);
+        Assert.Contains("if (filter is not null) queryParameters.Add(new(\"filter\", JsonQueryString(filter)));", client);
+        Assert.Contains("TryAddWithoutValidation(\"X-Trace\", JsonQueryString(xTrace));", client);
+        Assert.Contains("cookies.Add(\"session=\" + JsonQueryString(session));", client);
+        Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
+        Assert.Contains("other.json#/Extra", spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_TypesAParameterFromTheSchemaItReferences()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/y": {
+                  "post": {
+                    "parameters": [
+                      { "name": "flag", "in": "query", "schema": { "$ref": "#/components/schemas/Enabled" } },
+                      { "name": "ids", "in": "query", "schema": { "$ref": "#/components/schemas/Ids" } },
+                      { "name": "chain", "in": "query", "schema": { "$ref": "#/components/schemas/Chain" } },
+                      { "name": "either", "in": "query", "schema": { "$ref": "#/components/schemas/Either" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Enabled": { "type": "boolean" },
+                  "Ids": { "type": "array", "items": { "type": "string" } },
+                  "Count": { "type": "integer" },
+                  "Chain": { "$ref": "#/components/schemas/Count" },
+                  "Either": { "type": ["string", "integer"] }
+                }
+              }
+            }
+            """);
+
+        var client = EmitClient(spec);
+
+        Assert.Contains("bool? flag = null", client);
+        Assert.Contains("IReadOnlyList<string>? ids = null", client);
+        Assert.Contains("int? chain = null", client);
+        Assert.Contains("JsonElement? either = null", client);
+        Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
     public void Emit_DoesNotInheritFromANonSchemaReference()
     {
         var spec = Load(
@@ -728,6 +819,119 @@ public sealed class SpecLoaderTests
         Assert.DoesNotContain("?? default!", client);
     }
 
+    [Fact]
+    public void Emit_KeepsACaseVariantPathOnItsOwnRoute()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/user_group": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                },
+                "/userGroup": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                },
+                "/issues/{id}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/Issues/{id}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/issues/issues": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        var directory = Scratch();
+        try
+        {
+            new ApiSurfaceEmitter(directory).Emit();
+            new ApiEndpointsEmitter(spec, directory).Emit();
+            new ClientEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
+
+            var userGroup = Read(directory, "UserGroup", "UserGroupEndpoints.g.cs");
+            Assert.Contains("""public const string Base = "user_group";""", userGroup);
+            Assert.Contains("""public const string Base2 = "userGroup";""", userGroup);
+
+            var issues = Read(directory, "Issues", "IssuesEndpoints.g.cs");
+            Assert.Contains("""public const string ById = Base + "/{id}";""", issues);
+            Assert.Contains("""public const string IssuesById = "Issues/{id}";""", issues);
+            Assert.Contains("""public const string Base2 = Base + "/issues";""", issues);
+
+            var client = Read(directory, "UserGroup", "UserGroupClient.g.cs");
+            Assert.Contains("BuildUri(ApiEndpoints.UserGroup.Base2, null)", client);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_EscapesAPathSegmentAndTheServiceNameInComments()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/alpha/things": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                },
+                "/beta&co/items": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        var settings = CodeGenSettings.Default with { ServiceName = "R&D" };
+        var directory = Scratch();
+        try
+        {
+            new ApiEndpointsEmitter(spec, directory, settings).Emit();
+            new ApiSurfaceEmitter(directory, settings).Emit();
+
+            var endpoints = Read(directory, "BetaCo", "BetaCoEndpoints.g.cs");
+            Assert.Contains("/// <summary>Routes under <c>/beta&amp;co</c>.</summary>", endpoints);
+            Assert.Contains(
+                "/// <summary>Prefix shared by every route under <c>/beta&amp;co</c>.</summary>",
+                endpoints);
+            Assert.Contains("/// <summary>Route template <c>beta&amp;co/items</c>.</summary>", endpoints);
+            Assert.DoesNotContain("beta&co</c>", endpoints);
+
+            Assert.Contains(
+                "/// <summary>The typed R&amp;D REST operations implemented by " +
+                "<see cref=\"YouTrackClient\"/>.</summary>",
+                Read(directory, "Shared", "ApiSurface.g.cs"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static string Read(string directory, string folder, string fileName) =>
+        File.ReadAllText(Path.Combine(directory, folder, fileName));
+
     private static string EmitModel(string json, string schemaName)
     {
         var spec = Load(json);
@@ -748,9 +952,10 @@ public sealed class SpecLoaderTests
         }
     }
 
-    private static string EmitClient(string json)
+    private static string EmitClient(string json) => EmitClient(Load(json));
+
+    private static string EmitClient(Spec spec)
     {
-        var spec = Load(json);
         var names = OperationNaming.Assign(spec.Operations);
         var directory = Scratch();
         try

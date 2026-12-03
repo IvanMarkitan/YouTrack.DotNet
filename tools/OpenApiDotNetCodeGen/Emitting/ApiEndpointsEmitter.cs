@@ -44,7 +44,7 @@ internal sealed class ApiEndpointsEmitter
         var baseSegment = EndpointNaming.BaseSegment(operations[0]);
         writer.Line(baseSegment.Length == 0
             ? "/// <summary>Routes that do not start with a resource segment.</summary>"
-            : $"/// <summary>Routes under <c>/{baseSegment}</c>.</summary>");
+            : $"/// <summary>Routes under <c>/{Naming.Xml(baseSegment)}</c>.</summary>");
         writer.Open($"public static class {group}");
         writer.Line(baseSegment.Length == 0
             ? "/// <summary>Empty prefix; the routes below are absolute.</summary>"
@@ -59,9 +59,10 @@ internal sealed class ApiEndpointsEmitter
             }
 
             var template = EndpointNaming.Route(path);
-            var value = baseSegment.Length == 0
+            var remainder = EndpointNaming.Remainder(template, baseSegment);
+            var value = remainder is null
                 ? $"\"{Naming.Literal(template)}\""
-                : $"Base + \"{Naming.Literal(template[baseSegment.Length..])}\"";
+                : $"Base + \"{Naming.Literal(remainder)}\"";
             writer.Line($"/// <summary>Route template <c>{Naming.Xml(template)}</c>.</summary>");
             writer.Line($"public const string {name} = {value};");
         }

@@ -118,6 +118,11 @@ internal sealed class OperationPlan
         (ParameterInfo Parameter, string Name, string Type)? queryString = null;
         if (operation.QueryStringParameter is { } queryStringParameter)
         {
+            if (ReferenceOf(queryStringParameter.Schema) is { } reference)
+            {
+                typeName(reference);
+            }
+
             var type = SchemaTypes.Name(queryStringParameter.Schema) == "string" ||
                 queryStringParameter.Schema.ValueKind == JsonValueKind.Undefined
                     ? "string?"
@@ -286,8 +291,14 @@ internal sealed class OperationPlan
         return builder.ToString();
     }
 
-    private static string QueryParameter(ParameterInfo parameter, string name)
+    private string QueryParameter(ParameterInfo parameter, string name)
     {
+        if (ReferenceOf(parameter.Schema) is { } reference)
+        {
+            // A parameter value is not a type name, so the lookup only records the reference.
+            _typeName(reference);
+        }
+
         var kind = QueryKindOf(parameter.Schema);
         var type = kind switch
         {
@@ -298,6 +309,7 @@ internal sealed class OperationPlan
             QueryKind.BooleanArray => "IReadOnlyList<bool>?",
             QueryKind.IntegerArray => "IReadOnlyList<int>?",
             QueryKind.LongArray => "IReadOnlyList<long>?",
+            QueryKind.Json => "JsonElement?",
             _ => "string?",
         };
 
@@ -349,10 +361,20 @@ internal sealed class OperationPlan
         BooleanArray,
         IntegerArray,
         LongArray,
+
+        /// <summary>A reference that names no component schema, carried as <c>JsonElement</c>.</summary>
+        Json,
     }
 
     internal static QueryKind QueryKindOf(JsonElement schema)
     {
+        // The loader follows a parameter schema's $ref to the component schema it names, so a
+        // reference still here names none: the value has no shape to read and is passed as JSON.
+        if (ReferenceOf(schema) is not null)
+        {
+            return QueryKind.Json;
+        }
+
         if (SchemaType(schema) == "array")
         {
             var items = schema.ValueKind == JsonValueKind.Object &&
@@ -456,6 +478,13 @@ internal sealed class OperationPlan
     private static string Contract(string name, CodeGenSettings settings) => settings.Contract(name);
 
     internal static string SchemaType(JsonElement schema) => SchemaTypes.Name(schema) ?? "string";
+
+    private static string? ReferenceOf(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object &&
+        schema.TryGetProperty("$ref", out var reference) &&
+        reference.ValueKind == JsonValueKind.String
+            ? reference.GetString()
+            : null;
 
     private static string? Format(JsonElement schema) =>
         schema.ValueKind == JsonValueKind.Object &&

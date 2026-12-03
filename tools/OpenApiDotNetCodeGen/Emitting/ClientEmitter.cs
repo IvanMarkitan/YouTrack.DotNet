@@ -200,6 +200,9 @@ internal sealed class ClientEmitter
                     $"{guard}queryParameters.Add(new(\"{queryName}\", " +
                     $"{(parameter.Required ? $"{name}.ToString(CultureInfo.InvariantCulture)" : $"{name}.Value.ToString(CultureInfo.InvariantCulture)")}));");
                 break;
+            case OperationPlan.QueryKind.Json:
+                writer.Line($"{guard}queryParameters.Add(new(\"{queryName}\", JsonQueryString({name})));");
+                break;
             case OperationPlan.QueryKind.StringArray:
             case OperationPlan.QueryKind.BooleanArray:
             case OperationPlan.QueryKind.IntegerArray:
@@ -272,6 +275,7 @@ internal sealed class ClientEmitter
             OperationPlan.QueryKind.Boolean
             or OperationPlan.QueryKind.Integer
             or OperationPlan.QueryKind.Long
+            or OperationPlan.QueryKind.Json
             ? string.Empty
             : $"if ({name} is not null) ";
 
@@ -287,6 +291,7 @@ internal sealed class ClientEmitter
                 parameter.Required
                     ? $"{name}.ToString(CultureInfo.InvariantCulture)"
                     : $"{name}.Value.ToString(CultureInfo.InvariantCulture)",
+            OperationPlan.QueryKind.Json => $"JsonQueryString({name})",
             _ => ArrayValue(parameter, name, ","),
         };
 

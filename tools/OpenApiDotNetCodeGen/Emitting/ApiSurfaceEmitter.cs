@@ -31,7 +31,7 @@ internal sealed class ApiSurfaceEmitter
         writer.Line("}");
         writer.Line();
         writer.Line(
-            $"/// <summary>The typed {_settings.ServiceName} REST operations implemented by " +
+            $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations implemented by " +
             $"<see cref=\"{_settings.ClientClassName}\"/>.</summary>");
         writer.Line($"public partial interface {_settings.ApiInterfaceName}");
         writer.Line("{");

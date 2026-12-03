@@ -19,6 +19,13 @@ internal static class SpecLint
     private static readonly HashSet<string> SchemaMapKeys =
         new(StringComparer.Ordinal) { "properties", "patternProperties", "$defs", "definitions", "dependentSchemas" };
 
+    /// <summary>
+    /// Keys whose value the generator reads as a schema in its own right. <c>additionalProperties</c>
+    /// is absent on purpose: OpenAPI 3.0 accepts a boolean there, and the loader never reads it.
+    /// </summary>
+    private static readonly HashSet<string> SchemaChildKeys =
+        new(StringComparer.Ordinal) { "items", "not", "allOf", "anyOf", "oneOf" };
+
     public static LintReport Analyze(
         JsonObject document,
         bool fix = false,
@@ -30,6 +37,7 @@ internal static class SpecLint
         CheckVersion(document, report);
         CheckInfo(document, report);
         CheckSchemas(document, report);
+        CheckBooleanSchemas(document, report);
         CheckPaths(document, report);
         CheckComponentBodies(document, report);
         CheckRefs(document, "$", document, report, new HashSet<string>(StringComparer.Ordinal));
@@ -106,22 +114,16 @@ internal static class SpecLint
             return;
         }
 
-        var allowsBoolean = SpecDocument.Dialect(document) is "3.1" or "3.2";
         var types = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var (name, node) in schemas)
         {
-            if (node is not JsonObject)
+            if (node is not JsonObject && !IsBoolean(node))
             {
-                var boolean = node is JsonValue value && value.TryGetValue<bool>(out _);
-                if (!boolean || !allowsBoolean)
-                {
-                    report.Error(boolean
-                        ? $"#/components/schemas/{name}: boolean schemas are not supported by OpenAPI 3.0"
-                        : $"#/components/schemas/{name}: schema is not an object");
-                    continue;
-                }
+                report.Error($"#/components/schemas/{name}: schema is not an object");
+                continue;
             }
 
+            // A boolean root is reported by CheckBooleanSchemas when the dialect does not allow it.
             var type = Naming.Pascal(name);
             if (!types.TryGetValue(type, out var owners))
             {
@@ -139,6 +141,121 @@ internal static class SpecLint
             }
         }
     }
+
+    /// <summary>
+    /// A boolean schema is legal only from OpenAPI 3.1 on. A 3.0 document that reaches one where the
+    /// generator reads a schema is reported, so a root, a <c>properties</c> member, an <c>items</c>
+    /// value, an <c>allOf</c> part and a parameter or media-type <c>schema</c> all behave alike.
+    /// </summary>
+    private static void CheckBooleanSchemas(JsonObject document, LintReport report)
+    {
+        if (SpecDocument.Dialect(document) != "3.0")
+        {
+            return;
+        }
+
+        WalkSchemas(document, "#", report);
+    }
+
+    /// <summary>Finds the schema positions outside <c>components.schemas</c> and checks each one.</summary>
+    private static void WalkSchemas(JsonNode? node, string where, LintReport report)
+    {
+        switch (node)
+        {
+            case JsonObject item:
+                foreach (var (key, child) in item)
+                {
+                    // Callbacks and webhooks are warned about and not read, so a schema in them is not
+                    // a schema this generator loads.
+                    if (PayloadKeys.Contains(key) || key is "callbacks" or "webhooks")
+                    {
+                        continue;
+                    }
+
+                    if (key == "schema")
+                    {
+                        CheckBooleanSchema(child, $"{where}/schema", report);
+                        continue;
+                    }
+
+                    if (key == "schemas" && where == "#/components" && child is JsonObject schemas)
+                    {
+                        foreach (var (name, schema) in schemas)
+                        {
+                            CheckBooleanSchema(schema, $"{where}/schemas/{name}", report);
+                        }
+
+                        continue;
+                    }
+
+                    WalkSchemas(child, $"{where}/{key}", report);
+                }
+
+                break;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    WalkSchemas(array[index], $"{where}[{index}]", report);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reports a boolean where a schema belongs and descends into the schemas the loader reads
+    /// through <c>properties</c>, <c>items</c> and the composition keywords.
+    /// </summary>
+    private static void CheckBooleanSchema(JsonNode? node, string where, LintReport report)
+    {
+        if (IsBoolean(node))
+        {
+            report.Error($"{where}: boolean schemas are not supported by OpenAPI 3.0");
+            return;
+        }
+
+        switch (node)
+        {
+            case JsonObject schema:
+                foreach (var (key, child) in schema)
+                {
+                    if (PayloadKeys.Contains(key))
+                    {
+                        continue;
+                    }
+
+                    if (SchemaMapKeys.Contains(key))
+                    {
+                        if (child is JsonObject members)
+                        {
+                            foreach (var (name, member) in members)
+                            {
+                                CheckBooleanSchema(member, $"{where}/{key}/{name}", report);
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    if (SchemaChildKeys.Contains(key))
+                    {
+                        CheckBooleanSchema(child, $"{where}/{key}", report);
+                    }
+                }
+
+                break;
+            case JsonArray parts:
+                for (var index = 0; index < parts.Count; index++)
+                {
+                    CheckBooleanSchema(parts[index], $"{where}[{index}]", report);
+                }
+
+                break;
+        }
+    }
+
+    private static bool IsBoolean(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<bool>(out _);
 
     private static void CheckPaths(JsonObject document, LintReport report)
     {
