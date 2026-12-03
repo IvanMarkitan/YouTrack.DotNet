@@ -483,8 +483,8 @@ internal static class ProjectScaffolder
                 return builder.ToString();
             }
 
-            private static HttpContent JsonBody<T>(T body) =>
-                new StringContent(JsonSerializer.Serialize(body, SerializerOptions), Encoding.UTF8, "application/json");
+            private static HttpContent JsonBody<T>(T body, string contentType = "application/json") =>
+                new StringContent(JsonSerializer.Serialize(body, SerializerOptions), Encoding.UTF8, contentType);
 
             private static HttpContent FormBody<T>(T body) =>
                 new FormUrlEncodedContent(FormEntries(JsonSerializer.SerializeToElement(body, SerializerOptions)));

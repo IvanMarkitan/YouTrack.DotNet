@@ -117,21 +117,26 @@ internal sealed class ClientEmitter
                     writer.Line("request.Content = form;");
                     break;
                 case BodyKind.Json:
+                    writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+                    var json = MediaTypes.Wire(body.ContentType);
+                    writer.Line(json == "application/json"
+                        ? $"request.Content = JsonBody({plan.BodyName});"
+                        : $"request.Content = JsonBody({plan.BodyName}, \"{Naming.Literal(json)}\");");
+                    break;
                 case BodyKind.Form:
                     writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-                    writer.Line(
-                        $"request.Content = {(body.Kind == BodyKind.Form ? "FormBody" : "JsonBody")}({plan.BodyName});");
+                    writer.Line($"request.Content = FormBody({plan.BodyName});");
                     break;
                 case BodyKind.Binary:
                     writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
                     writer.Line($"request.Content = new StreamContent({plan.BodyName});");
                     writer.Line(
-                        $"request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(\"{Naming.Literal(body.ContentType)}\");");
+                        $"request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(\"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
                     break;
                 default:
                     writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
                     writer.Line(
-                        $"request.Content = new StringContent({plan.BodyName}, Encoding.UTF8, \"{Naming.Literal(body.ContentType)}\");");
+                        $"request.Content = new StringContent({plan.BodyName}, Encoding.UTF8, \"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
                     break;
             }
         }

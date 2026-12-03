@@ -685,6 +685,96 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_SendsTheMediaTypeABodyDeclares()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/vendor": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/vnd.api+json; version=1": {
+                              "schema": { "$ref": "#/components/schemas/Doc" }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/text": {
+                      "post": {
+                        "requestBody": {
+                          "content": { "text/plain; charset=utf-8": { "schema": { "type": "string" } } }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/anything": {
+                      "post": {
+                        "requestBody": {
+                          "content": { "*/*": { "schema": { "$ref": "#/components/schemas/Doc" } } }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/plain": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": { "Doc": { "type": "object" } } }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(4, result.OperationCount);
+
+            var vendor = File.ReadAllText(Path.Combine(sdk, "Features", "Vendor", "VendorClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("request.Content = JsonBody(body, \"application/vnd.api+json\");", vendor);
+
+            var text = File.ReadAllText(Path.Combine(sdk, "Features", "Text", "TextClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("request.Content = new StringContent(body, Encoding.UTF8, \"text/plain\");", text);
+
+            foreach (var group in new[] { "Anything", "Plain" })
+            {
+                var client = File.ReadAllText(Path.Combine(sdk, "Features", group, $"{group}Client.cs"))
+                    .Replace("\r\n", "\n");
+                Assert.Contains("request.Content = JsonBody(body);", client);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Validate_ReportsTheSchemaFamilyAndMissingFiles()
     {
         var root = Scratch();

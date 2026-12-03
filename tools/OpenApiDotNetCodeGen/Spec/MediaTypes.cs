@@ -113,4 +113,27 @@ internal static class MediaTypes
 
         return 8;
     }
+
+    /// <summary>
+    /// The media type to write on the wire: the bare type, since a <c>Content-Type</c> names one
+    /// type and the transport writes the charset of the bytes it produces, or, for a wildcard
+    /// that a <c>Content-Type</c> cannot carry, the concrete type the emitter writes for the kind.
+    /// </summary>
+    public static string Wire(string mediaType)
+    {
+        var bare = Bare(mediaType);
+        if (!bare.Contains('*'))
+        {
+            return bare;
+        }
+
+        return KindOf(mediaType) switch
+        {
+            BodyKind.Json => "application/json",
+            BodyKind.Form => "application/x-www-form-urlencoded",
+            BodyKind.Multipart => "multipart/form-data",
+            BodyKind.Text => "text/plain",
+            _ => "application/octet-stream",
+        };
+    }
 }

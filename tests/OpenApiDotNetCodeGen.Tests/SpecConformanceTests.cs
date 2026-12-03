@@ -422,6 +422,128 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Wire_NamesOneConcreteTypeWithoutParameters()
+    {
+        Assert.Equal("application/vnd.api+json", MediaTypes.Wire("application/vnd.api+json; version=1"));
+        Assert.Equal("application/json", MediaTypes.Wire("Application/JSON; charset=utf-8"));
+        Assert.Equal("text/plain", MediaTypes.Wire("text/plain; charset=utf-8"));
+        Assert.Equal("application/json", MediaTypes.Wire("*/*"));
+        Assert.Equal("application/json", MediaTypes.Wire("application/*+json"));
+        Assert.Equal("text/plain", MediaTypes.Wire("text/*"));
+        Assert.Equal("multipart/form-data", MediaTypes.Wire("multipart/*"));
+        Assert.Equal("application/octet-stream", MediaTypes.Wire("application/*"));
+    }
+
+    [Fact]
+    public void Emit_SendsTheMediaTypeOfAVendorJsonBody()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/vnd.api+json; version=1": {
+                          "schema": { "$ref": "#/components/schemas/Document" }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object" } } }
+            }
+            """);
+
+        Assert.Contains("request.Content = JsonBody(body, \"application/vnd.api+json\");", client);
+    }
+
+    [Fact]
+    public void Emit_WritesAParameterisedOrWildcardJsonBodyAsPlainJson()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/typed": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json; charset=utf-8": {
+                          "schema": { "$ref": "#/components/schemas/Document" }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/anything": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "*/*": { "schema": { "$ref": "#/components/schemas/Document" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object" } } }
+            }
+            """);
+
+        Assert.Equal(2, client.Split("request.Content = JsonBody(body);").Length - 1);
+        Assert.DoesNotContain("*/*", client);
+        Assert.DoesNotContain("application/json; charset", client);
+    }
+
+    [Fact]
+    public void Emit_DropsTheParametersOfATextBody()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/text": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/plain; charset=utf-8": { "schema": { "type": "string" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/xml": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/xml; charset=utf-8": { "schema": { "type": "string" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("request.Content = new StringContent(body, Encoding.UTF8, \"text/plain\");", client);
+        Assert.Contains("request.Content = new StringContent(body, Encoding.UTF8, \"application/xml\");", client);
+        Assert.DoesNotContain("; charset", client);
+    }
+
+    [Fact]
     public void Load_ResolvesAPathItemReference()
     {
         var spec = LoadJson(
