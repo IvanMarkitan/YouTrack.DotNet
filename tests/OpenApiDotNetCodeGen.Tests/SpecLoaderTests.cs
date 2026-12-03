@@ -109,6 +109,94 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_MapsAUnionSchemaWithoutDescendantsToJsonElement()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Whole": { "oneOf": [{ "type": "string" }] },
+                  "Mixed": {
+                    "type": "object",
+                    "properties": { "id": { "type": "string" } },
+                    "oneOf": [{ "type": "string" }]
+                  },
+                  "Val": { "type": ["string", "integer"] },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "whole": { "$ref": "#/components/schemas/Whole" },
+                      "mixed": { "$ref": "#/components/schemas/Mixed" },
+                      "val": { "$ref": "#/components/schemas/Val" }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Whole"].MapsToJsonElement);
+        Assert.True(spec.ByName["Mixed"].MapsToJsonElement);
+        Assert.True(spec.ByName["Val"].MapsToJsonElement);
+        Assert.False(spec.ByName["Holder"].MapsToJsonElement);
+
+        var holder = EmitModel(spec, "Holder");
+        Assert.Contains("public JsonElement? Whole { get; set; }", holder);
+        Assert.Contains("public JsonElement? Mixed { get; set; }", holder);
+        Assert.Contains("public JsonElement? Val { get; set; }", holder);
+        Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_KeepsADiscriminatedUnionBaseAsAModel()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "petType" },
+                    "oneOf": [{ "$ref": "#/components/schemas/Cat" }]
+                  },
+                  "Cat": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Pet" },
+                      { "type": "object", "properties": { "chases": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": { "pet": { "$ref": "#/components/schemas/Pet" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.False(spec.ByName["Pet"].MapsToJsonElement);
+
+        var pet = EmitModel(spec, "Pet");
+        Assert.Contains("public partial class Pet", pet);
+        Assert.Contains("[YouTrackDiscriminator(", pet);
+        Assert.Contains("typeof(Cat)", pet);
+
+        var cat = EmitModel(spec, "Cat");
+        Assert.Contains("public partial class Cat : Pet", cat);
+
+        var holder = EmitModel(spec, "Holder");
+        Assert.Contains("public Pet? Pet { get; set; }", holder);
+    }
+
+    [Fact]
     public void Emit_Keeps30NullableWorking()
     {
         var model = EmitModel(

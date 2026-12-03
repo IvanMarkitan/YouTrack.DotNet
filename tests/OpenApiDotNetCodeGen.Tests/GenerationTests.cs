@@ -44,6 +44,71 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WritesNoClassForAUnionSchema()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/wrappers": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/Wrapper" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Whole": { "oneOf": [ { "type": "string" } ] },
+                      "Wrapper": {
+                        "type": "object",
+                        "properties": { "item": { "$ref": "#/components/schemas/Whole" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(1, result.ModelCount);
+            Assert.Contains(result.LintFindings, finding =>
+                finding.Message == "$/components/schemas/Whole: oneOf maps to JsonElement");
+            Assert.Empty(result.UntypedReferences);
+
+            var models = Path.Combine(contracts, "Models");
+            Assert.Single(Directory.GetFiles(models, "*.g.cs", SearchOption.AllDirectories));
+            var wrapper = File.ReadAllText(
+                Directory.GetFiles(models, "Wrapper.g.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public JsonElement? Item { get; set; }", wrapper);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_RejectsASchemaViolationBeforeWriting()
     {
         var root = Scratch();

@@ -51,6 +51,38 @@ internal static class SchemaTypes
         return only;
     }
 
+    /// <summary>
+    /// True when the schema is a union rather than one shape: it carries <c>oneOf</c> or
+    /// <c>anyOf</c>, or its <c>type</c> array names more than one non-null type. Matches the
+    /// constructs <see cref="SpecLint"/> reports as mapping to <c>JsonElement</c>.
+    /// </summary>
+    public static bool IsUnion(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object &&
+        (schema.TryGetProperty("oneOf", out _) ||
+            schema.TryGetProperty("anyOf", out _) ||
+            DistinctNames(schema).Count > 1);
+
+    private static HashSet<string> DistinctNames(JsonElement schema)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        if (!schema.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.Array)
+        {
+            return names;
+        }
+
+        foreach (var entry in type.EnumerateArray())
+        {
+            if (entry.ValueKind == JsonValueKind.String &&
+                entry.GetString() is { } name &&
+                name != "null")
+            {
+                names.Add(name);
+            }
+        }
+
+        return names;
+    }
+
     /// <summary>True when a 3.1 <c>type</c> array lists <c>null</c> next to the real type.</summary>
     public static bool AllowsNull(JsonElement schema) =>
         schema.ValueKind == JsonValueKind.Object &&

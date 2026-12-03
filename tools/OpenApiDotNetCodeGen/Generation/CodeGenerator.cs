@@ -117,7 +117,7 @@ public static class CodeGenerator
                 Warnings = warnings,
                 UntypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList(),
                 BaseUrl = spec.DefaultBaseUrl,
-                ModelCount = spec.Schemas.Count,
+                ModelCount = spec.Schemas.Count(static schema => !schema.MapsToJsonElement),
                 OperationCount = spec.Operations.Count,
             };
         }

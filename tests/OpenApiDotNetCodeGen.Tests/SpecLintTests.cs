@@ -251,6 +251,104 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_RepairsNullableBelowTheNodeItConverts()
+    {
+        var document = Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Outer": {
+                    "type": "object",
+                    "nullable": true,
+                    "properties": {
+                      "inner": { "type": "string", "nullable": true },
+                      "rows": { "type": "array", "items": { "type": "integer", "nullable": true } }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        var report = SpecLint.Analyze(document, fix: true);
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Equal(3, report.FixedCount);
+        Assert.Equal(
+            """["object","null"]""",
+            document["components"]!["schemas"]!["Outer"]!["type"]!.ToJsonString());
+        var properties = document["components"]!["schemas"]!["Outer"]!["properties"]!.AsObject();
+        Assert.Equal("""["string","null"]""", properties["inner"]!["type"]!.ToJsonString());
+        Assert.Equal(
+            """["integer","null"]""",
+            properties["rows"]!["items"]!["type"]!.ToJsonString());
+        Assert.Empty(SpecLint.Analyze(document, fix: true).Findings);
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutAUnionModelThatBecomesJsonElement()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Whole": { "oneOf": [{ "type": "string" }] },
+                  "Val": { "type": ["string", "integer"] }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(report.Findings, finding =>
+            finding.Message == "$/components/schemas/Whole: oneOf maps to JsonElement");
+        Assert.Contains(report.Findings, finding =>
+            finding.Message.Contains("$/components/schemas/Val: type union [string, integer]"));
+    }
+
+    [Fact]
+    public void Analyze_IsQuietAboutTheUnionOfADiscriminatedBase()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "petType" },
+                    "oneOf": [{ "$ref": "#/components/schemas/Cat" }]
+                  },
+                  "Cat": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Pet" },
+                      { "type": "object", "properties": { "chases": { "type": "boolean" } } }
+                    ]
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("oneOf"));
+    }
+
+    [Fact]
     public void Analyze_LeavesNullableAloneInA30Document()
     {
         var document = Parse(

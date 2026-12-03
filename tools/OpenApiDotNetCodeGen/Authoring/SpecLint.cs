@@ -24,7 +24,7 @@ internal static class SpecLint
         CheckSchemas(document, report);
         CheckPaths(document, report);
         CheckRefs(document, "$", document, report, new HashSet<string>(StringComparer.Ordinal));
-        CheckUnsupported(document, "$", report);
+        CheckUnsupported(document, "$", report, ModelBases(document));
         CheckServers(document, report, fallback);
         CheckWebhooks(document, report);
 
@@ -503,22 +503,29 @@ internal static class SpecLint
         }
     }
 
-    private static void CheckUnsupported(JsonNode? node, string where, LintReport report)
+    private static void CheckUnsupported(
+        JsonNode? node,
+        string where,
+        LintReport report,
+        HashSet<string> modelBases)
     {
         switch (node)
         {
             case JsonObject item:
-                if (item.ContainsKey("oneOf"))
+                // A union that some schema derives from is the base of a hierarchy: the class is
+                // written for it, so the union is represented and nothing maps to JsonElement.
+                var unionMapsToJsonElement = !modelBases.Contains(where);
+                if (unionMapsToJsonElement && item.ContainsKey("oneOf"))
                 {
                     report.Warning($"{where}: oneOf maps to JsonElement");
                 }
 
-                if (item.ContainsKey("anyOf"))
+                if (unionMapsToJsonElement && item.ContainsKey("anyOf"))
                 {
                     report.Warning($"{where}: anyOf maps to JsonElement");
                 }
 
-                if (item["type"] is JsonArray types)
+                if (unionMapsToJsonElement && item["type"] is JsonArray types)
                 {
                     var names = types
                         .Select(static type => type is JsonValue value && value.TryGetValue<string>(out var name)
@@ -539,18 +546,81 @@ internal static class SpecLint
                         continue;
                     }
 
-                    CheckUnsupported(value, $"{where}/{key}", report);
+                    CheckUnsupported(value, $"{where}/{key}", report, modelBases);
                 }
 
                 break;
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    CheckUnsupported(array[index], $"{where}[{index}]", report);
+                    CheckUnsupported(array[index], $"{where}[{index}]", report, modelBases);
                 }
 
                 break;
         }
+    }
+
+    /// <summary>
+    /// The pointers of the <c>components.schemas</c> entries that another schema names as its first
+    /// <c>allOf</c> base: the polymorphic roots. Their class is written and their subtypes are
+    /// listed, so a union beside them describes a hierarchy rather than an unrepresentable payload.
+    /// </summary>
+    private static HashSet<string> ModelBases(JsonObject document)
+    {
+        var pointers = new HashSet<string>(StringComparer.Ordinal);
+        if (document["components"] is not JsonObject components ||
+            components["schemas"] is not JsonObject schemas)
+        {
+            return pointers;
+        }
+
+        foreach (var (_, node) in schemas)
+        {
+            if (node is JsonObject schema && FirstBaseReference(schema) is { } reference)
+            {
+                pointers.Add($"$/components/schemas/{SpecLoader.RefName(reference)}");
+            }
+        }
+
+        return pointers;
+    }
+
+    /// <summary>
+    /// The reference the loader would take as the schema's base: its own <c>$ref</c>, otherwise the
+    /// first one found in <c>allOf</c> order, descending a part's own <c>allOf</c> first — the rule
+    /// <see cref="SpecLoader"/> applies in <c>ReadSchema</c> and <c>ReadAllOfPart</c>.
+    /// </summary>
+    private static string? FirstBaseReference(JsonObject schema)
+    {
+        if (StringValue(schema["$ref"]) is { } own)
+        {
+            return own;
+        }
+
+        if (schema["allOf"] is not JsonArray parts)
+        {
+            return null;
+        }
+
+        foreach (var part in parts)
+        {
+            if (part is not JsonObject item)
+            {
+                continue;
+            }
+
+            if (StringValue(item["$ref"]) is { } composed)
+            {
+                return composed;
+            }
+
+            if (item["allOf"] is JsonArray && FirstBaseReference(item) is { } nested)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     private static void CheckServers(JsonObject document, LintReport report, string fallbackBaseUrl)
@@ -618,7 +688,8 @@ internal static class SpecLint
     /// <summary>
     /// JSON Schema 2020-12 dropped <c>nullable</c>, so a 3.1 document still carrying it describes
     /// the opposite of what its author meant. Where the sibling <c>type</c> is a plain string the
-    /// two spellings can be exchanged without guessing.
+    /// two spellings can be exchanged without guessing, and the walk continues below a converted
+    /// schema so a nullable child of a nullable object is repaired too.
     /// </summary>
     private static void ConvertNullable(JsonObject document, LintReport report)
     {
@@ -652,7 +723,6 @@ internal static class SpecLint
                     item.Remove("nullable");
                     item["type"] = new JsonArray(JsonValue.Create(type), JsonValue.Create("null"));
                     report.Fixed($"{where}: nullable rewritten as type [{type}, null]");
-                    return;
                 }
 
                 foreach (var (key, value) in item.ToList())

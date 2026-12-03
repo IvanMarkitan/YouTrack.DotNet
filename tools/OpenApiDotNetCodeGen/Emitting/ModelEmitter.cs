@@ -39,7 +39,10 @@ internal sealed class ModelEmitter
     {
         foreach (var schema in _spec.Schemas)
         {
-            Write(schema);
+            if (!schema.MapsToJsonElement)
+            {
+                Write(schema);
+            }
         }
     }
 

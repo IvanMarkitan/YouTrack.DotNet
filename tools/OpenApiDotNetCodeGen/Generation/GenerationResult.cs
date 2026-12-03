@@ -45,6 +45,7 @@ public sealed record GenerationResult
 
     public string BaseUrl { get; init; } = string.Empty;
 
+    /// <summary>Model classes written; a union schema that maps to <c>JsonElement</c> writes none.</summary>
     public int ModelCount { get; init; }
 
     public int OperationCount { get; init; }

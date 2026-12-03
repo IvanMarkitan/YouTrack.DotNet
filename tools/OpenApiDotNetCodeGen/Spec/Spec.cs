@@ -18,9 +18,11 @@ internal sealed class Spec
     public HashSet<string> UntypedReferences { get; } = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The C# type a reference names, or <see langword="null"/> when it does not point at an
-    /// existing component schema. The caller then falls back to <c>JsonElement</c>; the reference is
-    /// remembered so the run can report it instead of emitting a type that does not exist.
+    /// The C# type a reference names, or <see langword="null"/> when it does not point at a
+    /// component schema that becomes a class. The caller then falls back to <c>JsonElement</c>; the
+    /// reference is remembered so the run can report it instead of emitting a type that does not
+    /// exist. A union schema that maps to <c>JsonElement</c> is not remembered: it does exist, it
+    /// simply has no class.
     /// </summary>
     public string? TypeNameOf(string reference)
     {
@@ -30,9 +32,9 @@ internal sealed class Spec
             var name = reference[prefix.Length..]
                 .Replace("~1", "/", StringComparison.Ordinal)
                 .Replace("~0", "~", StringComparison.Ordinal);
-            if (ByName.ContainsKey(name))
+            if (ByName.TryGetValue(name, out var schema))
             {
-                return Naming.Pascal(name);
+                return schema.MapsToJsonElement ? null : Naming.Pascal(name);
             }
         }
 
