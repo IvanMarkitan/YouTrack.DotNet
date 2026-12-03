@@ -890,27 +890,80 @@ internal static class SpecLint
         if (StringValue(server["url"]) is not { Length: > 0 } declared)
         {
             report.Warning(missing);
+            return;
         }
-        else
+
+        // OpenAPI requires a string default for every server variable, and the loader replaces
+        // nothing else, so a hole in an otherwise absolute URL would reach the caller.
+        if (UnfilledDefault(declared, server) is { } defect)
         {
-            var substituted = SpecLoader.SubstituteServerVariables(
-                declared,
-                JsonSerializer.SerializeToElement(server));
-            if (!Uri.TryCreate(substituted, UriKind.Absolute, out _) &&
-                !ResolvesAgainstSelf(document, substituted))
-            {
-                report.Warning(
-                    "servers[0].url is relative; it is resolved against an absolute $self, " +
-                    $"otherwise the base URL falls back to {fallbackBaseUrl}");
-            }
+            report.Error(defect);
+            return;
         }
+
+        var substituted = SpecLoader.SubstituteServerVariables(
+            declared,
+            JsonSerializer.SerializeToElement(server));
+
+        // Only a default that itself spells another {variable} gets this far.
+        if (substituted.IndexOf('{') >= 0 || substituted.IndexOf('}') >= 0)
+        {
+            report.Error("servers[0].url still carries a template variable after substitution");
+            return;
+        }
+
+        if (SpecLoader.IsHttpUrl(substituted, out _) ||
+            ResolvesAgainstSelf(document, substituted))
+        {
+            return;
+        }
+
+        report.Warning(
+            Uri.TryCreate(substituted, UriKind.Absolute, out _)
+                ? $"servers[0].url is not an http or https URL; the base URL falls back to {fallbackBaseUrl}"
+                : "servers[0].url is relative; it is resolved against an absolute $self, " +
+                  $"otherwise the base URL falls back to {fallbackBaseUrl}");
+    }
+
+    /// <summary>
+    /// Names the first <c>{variable}</c> the substitution cannot fill, whether the variable is
+    /// undeclared, carries no <c>default</c>, or carries one that is not a string.
+    /// </summary>
+    private static string? UnfilledDefault(string url, JsonObject server)
+    {
+        var variables = server["variables"] as JsonObject;
+
+        for (var start = url.IndexOf('{'); start >= 0; start = url.IndexOf('{', start))
+        {
+            var end = url.IndexOf('}', start + 1);
+            if (end < 0)
+            {
+                return null;
+            }
+
+            var name = url[(start + 1)..end];
+            var variable = variables?[name] as JsonObject;
+            if (variable?["default"] is not { } value)
+            {
+                return $"servers[0].variables.{name}.default is missing";
+            }
+
+            if (StringValue(value) is null)
+            {
+                return $"servers[0].variables.{name}.default is not a string";
+            }
+
+            start = end;
+        }
+
+        return null;
     }
 
     private static bool ResolvesAgainstSelf(JsonObject document, string url) =>
         StringValue(document["$self"]) is { } self &&
         Uri.TryCreate(self, UriKind.Absolute, out var documentUri) &&
         Uri.TryCreate(documentUri, url, out var resolved) &&
-        resolved.IsAbsoluteUri;
+        SpecLoader.IsHttp(resolved);
 
     private static void CheckWebhooks(JsonObject document, LintReport report)
     {

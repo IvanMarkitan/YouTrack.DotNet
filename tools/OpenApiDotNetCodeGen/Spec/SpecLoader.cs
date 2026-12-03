@@ -93,7 +93,15 @@ internal static class SpecLoader
 
         url = SubstituteServerVariables(url, servers[0]);
 
-        if (Uri.TryCreate(url, UriKind.Absolute, out _))
+        // A variable with no string default leaves a hole no caller can fill.
+        if (url.IndexOf('{') >= 0 || url.IndexOf('}') >= 0)
+        {
+            return fallbackBaseUrl;
+        }
+
+        // The client sends HTTP, so only http and https are usable: anything else, including the
+        // file:// URI Windows parses "//host/path" into, is resolved like a relative reference.
+        if (IsHttpUrl(url, out _))
         {
             return url.EndsWith('/') ? url : url + "/";
         }
@@ -103,7 +111,7 @@ internal static class SpecLoader
         if (Text(root, "$self") is { } self &&
             Uri.TryCreate(self, UriKind.Absolute, out var documentUri) &&
             Uri.TryCreate(documentUri, url, out var resolved) &&
-            resolved.IsAbsoluteUri)
+            IsHttp(resolved))
         {
             var text = resolved.ToString();
             return text.EndsWith('/') ? text : text + "/";
@@ -111,6 +119,12 @@ internal static class SpecLoader
 
         return fallbackBaseUrl;
     }
+
+    internal static bool IsHttpUrl(string url, out Uri? absolute) =>
+        Uri.TryCreate(url, UriKind.Absolute, out absolute) && IsHttp(absolute);
+
+    internal static bool IsHttp(Uri uri) =>
+        uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps;
 
     internal static string SubstituteServerVariables(string url, JsonElement server)
     {

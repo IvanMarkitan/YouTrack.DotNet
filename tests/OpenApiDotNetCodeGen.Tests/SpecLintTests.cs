@@ -328,6 +328,49 @@ public sealed class SpecLintTests
         Assert.Contains(report.Findings, finding => finding.Message.Contains("no absolute servers[0].url"));
     }
 
+    [Theory]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"urn:foo"}],"paths":{},"components":{"schemas":{}}}""",
+        LintSeverity.Warning,
+        "servers[0].url is not an http or https URL")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://{host}/api"}],"paths":{},"components":{"schemas":{}}}""",
+        LintSeverity.Error,
+        "servers[0].variables.host.default is missing")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://{host}/api/{version}","variables":{"host":{"default":"api.example.com"},"version":{"enum":["v1","v2"]}}}],"paths":{},"components":{"schemas":{}}}""",
+        LintSeverity.Error,
+        "servers[0].variables.version.default is missing")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://api.example.com:{port}/v2","variables":{"port":{"default":8080}}}],"paths":{},"components":{"schemas":{}}}""",
+        LintSeverity.Error,
+        "servers[0].variables.port.default is not a string")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://{host}/api","variables":{"host":{"default":"{base}"}}}],"paths":{},"components":{"schemas":{}}}""",
+        LintSeverity.Error,
+        "servers[0].url still carries a template variable after substitution")]
+    public void Analyze_ReportsAServerUrlItCannotUse(string json, LintSeverity severity, string expected)
+    {
+        var report = SpecLint.Analyze(Parse(json));
+
+        Assert.Equal(severity == LintSeverity.Error ? 1 : 0, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Severity == severity && finding.Message.Contains(expected));
+    }
+
+    [Fact]
+    public void Analyze_AcceptsAServerUrlItCanUse()
+    {
+        var substituted = SpecLint.Analyze(Parse(
+            """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://{host}/{base}","variables":{"host":{"default":"api.example.com"},"base":{"default":"v2"}}}],"paths":{},"components":{"schemas":{}}}"""));
+        var protocolRelative = SpecLint.Analyze(Parse(
+            """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"$self":"https://api.example.com/v1/openapi.json","servers":[{"url":"//api.example.com/v2"}],"paths":{},"components":{"schemas":{}}}"""));
+
+        Assert.DoesNotContain(substituted.Findings, finding => finding.Message.Contains("servers"));
+        Assert.DoesNotContain(protocolRelative.Findings, finding => finding.Message.Contains("servers"));
+    }
+
     [Fact]
     public void Analyze_RepairsNullableInA31Document()
     {

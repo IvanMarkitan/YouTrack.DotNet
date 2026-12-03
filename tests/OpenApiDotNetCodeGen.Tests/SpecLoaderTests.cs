@@ -404,6 +404,41 @@ public sealed class SpecLoaderTests
         Assert.Equal(Spec.FallbackBaseUrl, spec.DefaultBaseUrl);
     }
 
+    [Theory]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"urn:foo"}],"paths":{}}""")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://{host}/api"}],"paths":{}}""")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://{host}/api/{version}","variables":{"host":{"default":"api.example.com"},"version":{"enum":["v1"]}}}],"paths":{}}""")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://api.example.com:{port}/v2","variables":{"port":{"default":8080}}}],"paths":{}}""")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://{host}/api","variables":{"host":{"default":"{base}"}}}],"paths":{}}""")]
+    public void Load_FallsBackWhenTheServerUrlCannotBeUsed(string json)
+    {
+        var spec = Load(json);
+
+        Assert.Equal(Spec.FallbackBaseUrl, spec.DefaultBaseUrl);
+    }
+
+    [Fact]
+    public void Load_ResolvesAProtocolRelativeServerAgainstSelf()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "$self": "https://api.example.com/v1/openapi.json",
+              "servers": [{ "url": "//api.example.com/v2" }],
+              "paths": {}
+            }
+            """);
+
+        Assert.Equal("https://api.example.com/v2/", spec.DefaultBaseUrl);
+    }
+
     [Fact]
     public void Emit_WritesNumericEnumValuesAsText()
     {
