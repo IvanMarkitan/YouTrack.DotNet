@@ -1222,5 +1222,314 @@ public sealed class SpecLintTests
         Assert.Empty(report.Findings);
     }
 
+    [Theory]
+    [InlineData("5")]
+    [InlineData("true")]
+    [InlineData("null")]
+    [InlineData("[\"string\", 5]")]
+    [InlineData("{}")]
+    public void Analyze_ReportsATypeThatIsNotAStringOrAnArrayOfStrings(string type)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": { "value": { "type": {{type}} } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "#/components/schemas/A/properties/value/type is not a string or an array of strings");
+    }
+
+    [Fact]
+    public void Analyze_AcceptsATypeNameOrAnArrayOfThem()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": {
+                      "one": { "type": "string" },
+                      "two": { "type": ["string", "null"] },
+                      "three": { "type": [] }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_AcceptsATypeArrayInA30Document()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": { "type": "object", "properties": { "a": { "type": ["string", "null"] } } }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Theory]
+    [InlineData("\"string\"")]
+    [InlineData("5")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public void Analyze_ReportsAnItemsThatIsNotASchema(string items)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "array",
+                    "items": {{items}}
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/schemas/A/items is not a schema object");
+    }
+
+    [Fact]
+    public void Analyze_AcceptsABooleanItemsInA31Document()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": { "schemas": { "A": { "type": "array", "items": true } } }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Theory]
+    [InlineData("5")]
+    [InlineData("\"string\"")]
+    [InlineData("null")]
+    [InlineData("[]")]
+    public void Analyze_ReportsASchemaKeywordThatIsNotASchema(string schema)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [{ "name": "q", "in": "query", "schema": {{schema}} }],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/paths//x/get/parameters[0]/schema is not a schema object");
+    }
+
+    [Fact]
+    public void Analyze_ChecksAMediaTypeSchemaAndAComponentParameterSchema()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "parameters": [{ "$ref": "#/components/parameters/P" }],
+                    "requestBody": {
+                      "content": { "application/json": { "schema": 5 } }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": "text" } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "parameters": { "P": { "name": "p", "in": "query", "schema": [] } },
+                "schemas": {}
+              }
+            }
+            """));
+
+        Assert.Equal(3, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "#/paths//x/post/requestBody/content/application/json/schema is not a schema object");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "#/paths//x/post/responses/200/content/application/json/schema is not a schema object");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/parameters/P/schema is not a schema object");
+    }
+
+    [Fact]
+    public void Analyze_ChecksASchemaBelowTheNodeItEnters()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": {
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": { "cell": { "type": 5 } }
+                        }
+                      }
+                    },
+                    "allOf": [{ "properties": { "part": { "items": "string" } } }]
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(2, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "#/components/schemas/A/properties/rows/items/properties/cell/type is not a string or an array of strings");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "#/components/schemas/A/allOf[0]/properties/part/items is not a schema object");
+    }
+
+    [Fact]
+    public void Analyze_LeavesAPayloadAndANameMapAlone()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "example": { "type": 5, "items": "string" },
+                    "default": { "type": 5 },
+                    "x-internal": { "type": 5 },
+                    "properties": { "value": { "type": "string" } }
+                  },
+                  "B": {
+                    "type": "object",
+                    "properties": {
+                      "type": { "type": "string" },
+                      "items": { "type": "integer" },
+                      "schema": { "type": "boolean" }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_StillAcceptsABooleanSchemaInA31Document()
+    {
+        var report = SpecLint.Analyze(
+            Parse(
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "X", "version": "1" },
+                  "servers": [{ "url": "https://x.test/v1" }],
+                  "paths": {
+                    "/x": {
+                      "get": {
+                        "parameters": [{ "name": "q", "in": "query", "schema": true }],
+                        "responses": { "204": { "description": "d" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": { "Foo": true } }
+                }
+                """),
+            fix: true);
+
+        Assert.Empty(report.Findings);
+    }
+
     private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();
 }

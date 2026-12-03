@@ -53,6 +53,7 @@ internal static class SpecLint
         CheckInfo(document, report);
         CheckSchemas(document, report);
         CheckBooleanSchemas(document, report);
+        CheckSchemaKeywords(document, report);
         CheckNullableFlags(document, "#", report);
         CheckPaths(document, report);
         CheckComponentBodies(document, report);
@@ -322,6 +323,170 @@ internal static class SpecLint
 
     private static bool IsBoolean(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue<bool>(out _);
+
+    /// <summary>
+    /// A schema keyword whose value the loader cannot read is reported rather than read as absent:
+    /// a <c>type</c> that is not a string or an array of strings becomes <c>JsonElement</c>, an
+    /// <c>items</c> that is not a schema becomes <c>List&lt;JsonElement&gt;</c>, and a
+    /// <c>schema</c> at a parameter, body or response that is not an object leaves nothing to type.
+    /// The walk reaches the positions <see cref="WalkSchemas"/> does, in every dialect; a boolean
+    /// stays a legal 3.1 schema and a 3.0 error of its own.
+    /// </summary>
+    private static void CheckSchemaKeywords(JsonObject document, LintReport report) =>
+        WalkSchemaKeywords(document, "#", report);
+
+    /// <summary>Finds the schema positions outside <c>components.schemas</c> and checks each one.</summary>
+    private static void WalkSchemaKeywords(
+        JsonNode? node,
+        string where,
+        LintReport report,
+        bool schemaNames = false)
+    {
+        switch (node)
+        {
+            case JsonObject item:
+                foreach (var (key, child) in item)
+                {
+                    // Callbacks and webhooks are warned about and not read, so a schema in them is not
+                    // one this generator loads; an extension and a payload are data.
+                    if (!schemaNames &&
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
+                    {
+                        continue;
+                    }
+
+                    if (!schemaNames && key == "schema")
+                    {
+                        if (child is JsonObject || IsBoolean(child))
+                        {
+                            CheckSchemaKeyword(child, $"{where}/schema", report);
+                        }
+                        else
+                        {
+                            report.Error($"{where}/schema is not a schema object");
+                        }
+
+                        continue;
+                    }
+
+                    if (!schemaNames &&
+                        key == "schemas" &&
+                        where == "#/components" &&
+                        child is JsonObject schemas)
+                    {
+                        // A member that is not a schema at all is reported by CheckSchemas.
+                        foreach (var (name, schema) in schemas)
+                        {
+                            if (schema is JsonObject || IsBoolean(schema))
+                            {
+                                CheckSchemaKeyword(schema, $"{where}/schemas/{name}", report);
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    WalkSchemaKeywords(
+                        child,
+                        $"{where}/{key}",
+                        report,
+                        !schemaNames && SchemaMapKeys.Contains(key));
+                }
+
+                break;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    WalkSchemaKeywords(array[index], $"{where}[{index}]", report, schemaNames);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Checks one schema's own keywords and descends through the name maps and composition keywords
+    /// the loader reads. A payload is data and a member of a name map is a name, as everywhere else.
+    /// </summary>
+    private static void CheckSchemaKeyword(JsonNode? node, string where, LintReport report)
+    {
+        if (node is not JsonObject schema)
+        {
+            return;
+        }
+
+        if (schema.TryGetPropertyValue("type", out var type) && !IsTypeName(type))
+        {
+            report.Error($"{where}/type is not a string or an array of strings");
+        }
+
+        if (schema.TryGetPropertyValue("items", out var items) &&
+            items is not JsonObject &&
+            !IsBoolean(items))
+        {
+            report.Error($"{where}/items is not a schema object");
+        }
+
+        foreach (var (key, child) in schema)
+        {
+            if (PayloadKeys.Contains(key))
+            {
+                continue;
+            }
+
+            if (SchemaMapKeys.Contains(key))
+            {
+                if (child is JsonObject members)
+                {
+                    foreach (var (name, member) in members)
+                    {
+                        if (member is JsonObject || IsBoolean(member))
+                        {
+                            CheckSchemaKeyword(member, $"{where}/{key}/{name}", report);
+                        }
+                    }
+                }
+
+                continue;
+            }
+
+            if (SchemaChildKeys.Contains(key))
+            {
+                CheckSchemaPart(child, $"{where}/{key}", report);
+            }
+        }
+    }
+
+    /// <summary>Descends into one composition keyword's value: a schema or an array of them.</summary>
+    private static void CheckSchemaPart(JsonNode? part, string where, LintReport report)
+    {
+        if (part is JsonObject || IsBoolean(part))
+        {
+            CheckSchemaKeyword(part, where, report);
+            return;
+        }
+
+        if (part is JsonArray parts)
+        {
+            for (var index = 0; index < parts.Count; index++)
+            {
+                if (parts[index] is JsonObject || IsBoolean(parts[index]))
+                {
+                    CheckSchemaKeyword(parts[index], $"{where}[{index}]", report);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A <c>type</c> is one type name or, from 3.1 on, an array of them. A number, a boolean, a null
+    /// or an array holding anything but strings is a value the loader cannot read.
+    /// </summary>
+    private static bool IsTypeName(JsonNode? type) =>
+        type is JsonValue scalar
+            ? scalar.GetValueKind() == JsonValueKind.String
+            : type is JsonArray names &&
+                names.All(name => name is JsonValue entry && entry.GetValueKind() == JsonValueKind.String);
 
     private static void CheckPaths(JsonObject document, LintReport report)
     {
