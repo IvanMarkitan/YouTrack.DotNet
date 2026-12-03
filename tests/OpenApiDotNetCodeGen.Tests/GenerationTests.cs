@@ -623,6 +623,68 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WarnsAboutAParameterContentThatHoldsNoSchema()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/docs": {
+                      "get": {
+                        "parameters": [
+                          { "name": "emptyc", "in": "query", "content": {} },
+                          { "name": "noschema", "in": "query", "content": { "application/json": {} } },
+                          { "name": "q", "in": "query", "schema": { "type": "string" } }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": { "Doc": { "type": "object" } } }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(1, result.OperationCount);
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "GET /docs: parameter 'emptyc' has 'content' but no schema to read");
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "GET /docs: parameter 'noschema' has 'content' but no schema to read");
+
+            // Nothing is typed by either map, so both values stay the untyped fallback.
+            var docs = File.ReadAllText(Path.Combine(sdk, "Features", "Docs", "DocsClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains(
+                "GetDocsAsync(\n        string? emptyc = null,\n        string? noschema = null,",
+                docs);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Validate_ReportsTheSchemaFamilyAndMissingFiles()
     {
         var root = Scratch();

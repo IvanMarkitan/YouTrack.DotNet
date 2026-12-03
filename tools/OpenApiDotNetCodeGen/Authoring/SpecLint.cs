@@ -945,9 +945,9 @@ internal static class SpecLint
                 report.Error($"{where}: querystring parameter '{name}' requires 'content'");
             }
 
-            if (!parameter.ContainsKey("content") && !parameter.ContainsKey("schema"))
+            if (!parameter.ContainsKey("schema"))
             {
-                report.Warning($"{where}: parameter '{name}' has neither 'schema' nor 'content'");
+                CheckParameterContent(where, name, parameter, document, report);
             }
 
             if (location == "path" &&
@@ -966,6 +966,77 @@ internal static class SpecLint
         }
 
         return effective;
+    }
+
+    /// <summary>
+    /// A parameter is typed by its own <c>schema</c> or by the schema of the media type its
+    /// <c>content</c> selects; the loader skips a media type that is not an object, so a map that
+    /// offers no schema types nothing and the client declares <c>string?</c> with no content type.
+    /// A parameter with neither key is the same absence said out loud.
+    /// </summary>
+    private static void CheckParameterContent(
+        string where,
+        string name,
+        JsonObject parameter,
+        JsonObject document,
+        LintReport report)
+    {
+        if (parameter["content"] is not JsonObject map)
+        {
+            if (parameter.ContainsKey("content") && parameter["content"] is not null)
+            {
+                report.Error($"{where}: parameter '{name}' content is not an object");
+            }
+            else
+            {
+                report.Warning($"{where}: parameter '{name}' has neither 'schema' nor 'content'");
+            }
+
+            return;
+        }
+
+        var typed = false;
+        foreach (var (mediaType, media) in map)
+        {
+            if (MediaTarget(document, media) is not { } entry)
+            {
+                report.Error($"{where}: parameter '{name}' media type '{mediaType}' is not an object");
+                continue;
+            }
+
+            typed |= entry.ContainsKey("schema");
+        }
+
+        if (!typed)
+        {
+            report.Warning($"{where}: parameter '{name}' has 'content' but no schema to read");
+        }
+    }
+
+    /// <summary>
+    /// The media type an entry describes, following a local <c>$ref</c> the way the loader's
+    /// <c>SelectMedia</c> does, or <see langword="null"/> when the entry is not an object.
+    /// </summary>
+    private static JsonObject? MediaTarget(JsonObject document, JsonNode? media)
+    {
+        var current = media;
+        for (var depth = 0; depth < 8; depth++)
+        {
+            if (current is not JsonObject entry)
+            {
+                return null;
+            }
+
+            if (StringValue(entry["$ref"]) is not { } reference ||
+                JsonPointers.Resolve(document, reference) is not { } target)
+            {
+                return entry;
+            }
+
+            current = target;
+        }
+
+        return current as JsonObject;
     }
 
     /// <summary>

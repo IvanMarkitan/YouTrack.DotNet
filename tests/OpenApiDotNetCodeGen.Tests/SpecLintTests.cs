@@ -2049,5 +2049,81 @@ public sealed class SpecLintTests
         Assert.Empty(report.Findings);
     }
 
+    [Theory]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[{"name":"q","in":"query","content":{}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[{"name":"q","in":"query","content":{"application/json":{}}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[{"name":"q","in":"query","content":{"application/json":{"description":"no schema"}}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""")]
+    public void Analyze_WarnsAboutAParameterContentThatHoldsNoSchema(string json)
+    {
+        var report = SpecLint.Analyze(Parse(json));
+
+        Assert.Equal(0, report.ErrorCount);
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(LintSeverity.Warning, finding.Severity);
+        Assert.Equal("GET /x: parameter 'q' has 'content' but no schema to read", finding.Message);
+    }
+
+    [Theory]
+    [InlineData("[]", "GET /x: parameter 'q' content is not an object")]
+    [InlineData(
+        """{"application/json":null}""",
+        "GET /x: parameter 'q' media type 'application/json' is not an object")]
+    public void Analyze_ReportsParameterContentTheLoaderCannotRead(string content, string expected)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [{ "name": "q", "in": "query", "content": {{content}} }],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message == expected);
+    }
+
+    [Fact]
+    public void Analyze_IsQuietAboutParameterContentThatHoldsASchema()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "q", "in": "query", "content": { "application/json": { "schema": { "type": "string" } } } },
+                      { "name": "r", "in": "query", "content": { "text/plain": { "$ref": "#/components/x-media" } } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "x-media": { "schema": { "type": "integer" } }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
     private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();
 }
