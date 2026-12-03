@@ -10,6 +10,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="OpenApiDotNetCodeGen.Cli" />
         <InternalsVisibleTo Include="OpenApiDotNetCodeGen.Tests" />
     </ItemGroup>
 

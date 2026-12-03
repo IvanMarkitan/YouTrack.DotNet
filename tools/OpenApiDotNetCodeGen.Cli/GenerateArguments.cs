@@ -57,12 +57,23 @@ internal sealed class GenerateArguments
                         return Fail("--namespace needs a value.");
                     }
 
+                    if (!Naming.IsNamespace(ns))
+                    {
+                        return Fail("--namespace must be a dotted C# namespace, for example Acme.Sdk.");
+                    }
+
                     Namespace = ns;
                     break;
                 case "--contracts-namespace":
                     if (!Take(args, ref index, out var contracts))
                     {
                         return Fail("--contracts-namespace needs a value.");
+                    }
+
+                    if (!Naming.IsNamespace(contracts))
+                    {
+                        return Fail(
+                            "--contracts-namespace must be a dotted C# namespace, for example Acme.Sdk.Models.");
                     }
 
                     ContractsNamespace = contracts;
@@ -73,12 +84,22 @@ internal sealed class GenerateArguments
                         return Fail("--client needs a value.");
                     }
 
+                    if (!Naming.IsIdentifier(client))
+                    {
+                        return Fail("--client must be a C# identifier, for example AcmeClient.");
+                    }
+
                     ClientClassName = client;
                     break;
                 case "--interface":
                     if (!Take(args, ref index, out var api))
                     {
                         return Fail("--interface needs a value.");
+                    }
+
+                    if (!Naming.IsIdentifier(api))
+                    {
+                        return Fail("--interface must be a C# identifier, for example IAcmeApi.");
                     }
 
                     ApiInterfaceName = api;
@@ -89,6 +110,11 @@ internal sealed class GenerateArguments
                         return Fail("--discriminator needs a value.");
                     }
 
+                    if (!Naming.IsIdentifier(discriminator))
+                    {
+                        return Fail("--discriminator must be a C# identifier, for example AcmeDiscriminator.");
+                    }
+
                     DiscriminatorAttributeName = discriminator;
                     break;
                 case "--service":
@@ -97,12 +123,22 @@ internal sealed class GenerateArguments
                         return Fail("--service needs a value.");
                     }
 
+                    if (string.IsNullOrWhiteSpace(service))
+                    {
+                        return Fail("--service must not be empty or whitespace.");
+                    }
+
                     ServiceName = service;
                     break;
                 case "--base-url":
                     if (!Take(args, ref index, out var baseUrl))
                     {
                         return Fail("--base-url needs a value.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(baseUrl))
+                    {
+                        return Fail("--base-url must not be empty or whitespace.");
                     }
 
                     FallbackBaseUrl = baseUrl;
@@ -181,7 +217,9 @@ internal sealed class GenerateArguments
 
     private static bool Take(string[] args, ref int index, out string value)
     {
-        if (index + 1 >= args.Length)
+        // An option that follows is a missing value, not a name: "--client --nope" must not
+        // declare a class called "--nope".
+        if (index + 1 >= args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal))
         {
             value = string.Empty;
             return false;

@@ -88,4 +88,22 @@ internal static class Naming
         .Replace("\"", "\\\"")
         .Replace("\r", "\\r")
         .Replace("\n", "\\n");
+
+    /// <summary>True when a naming option supplies one identifier C# can declare as written.</summary>
+    internal static bool IsIdentifier(string value)
+    {
+        var escaped = value.StartsWith('@');
+        var name = escaped ? value[1..] : value;
+        if (name.Length == 0 || (!escaped && Keywords.Contains(name)))
+        {
+            return false;
+        }
+
+        return (char.IsLetter(name[0]) || name[0] == '_') &&
+               name.Skip(1).All(static character => char.IsLetterOrDigit(character) || character == '_');
+    }
+
+    /// <summary>True when a naming option supplies a dotted namespace whose every part is an identifier.</summary>
+    internal static bool IsNamespace(string value) =>
+        value.Split('.').All(IsIdentifier);
 }
