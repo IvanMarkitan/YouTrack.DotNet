@@ -431,7 +431,7 @@ internal sealed class OperationPlan
         Func<string, string?> typeName,
         CodeGenSettings settings)
     {
-        switch (MediaTypes.KindOf(response.ContentType))
+        switch (MediaTypes.KindOf(response.ContentType, response.Schema ?? default))
         {
             case BodyKind.Binary:
                 return new ResponseTypeInfo(ResponseKind.Binary, "byte[]", "Task<byte[]>");

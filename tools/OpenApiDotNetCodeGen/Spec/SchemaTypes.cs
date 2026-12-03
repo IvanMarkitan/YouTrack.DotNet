@@ -90,4 +90,24 @@ internal static class SchemaTypes
         type.ValueKind == JsonValueKind.Array &&
         type.EnumerateArray().Any(static entry =>
             entry.ValueKind == JsonValueKind.String && entry.GetString() == "null");
+
+    /// <summary>
+    /// True when the schema declares raw bytes: a string with <c>format: binary</c>. OpenAPI
+    /// leaves the media type free for such a payload, so <c>image/png</c> and
+    /// <c>application/pdf</c> describe bytes as much as <c>application/octet-stream</c> does.
+    /// <c>format: byte</c> is base64 text rather than raw bytes, and a schema of another type
+    /// cannot be binary.
+    /// </summary>
+    public static bool IsBinary(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object ||
+            !schema.TryGetProperty("format", out var format) ||
+            format.ValueKind != JsonValueKind.String ||
+            format.GetString() != "binary")
+        {
+            return false;
+        }
+
+        return Name(schema) is null or "string";
+    }
 }

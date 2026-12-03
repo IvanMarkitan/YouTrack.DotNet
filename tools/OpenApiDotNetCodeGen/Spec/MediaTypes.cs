@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>How a request or response body is written on the wire.</summary>
@@ -61,6 +63,20 @@ internal static class MediaTypes
         }
 
         return BodyKind.Other;
+    }
+
+    /// <summary>
+    /// Classifies a representation, letting the schema say the payload is raw bytes. OpenAPI
+    /// leaves the media type free for a <c>format: binary</c> string, so <c>image/png</c> is as
+    /// binary as <c>application/octet-stream</c>. A JSON, form or multipart representation keeps
+    /// its own kind, since those write the bytes through their own syntax.
+    /// </summary>
+    public static BodyKind KindOf(string mediaType, JsonElement schema)
+    {
+        var kind = KindOf(mediaType);
+        return kind is BodyKind.Text or BodyKind.Other && SchemaTypes.IsBinary(schema)
+            ? BodyKind.Binary
+            : kind;
     }
 
     /// <summary>

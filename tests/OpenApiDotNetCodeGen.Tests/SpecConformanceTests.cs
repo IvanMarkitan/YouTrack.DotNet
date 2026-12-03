@@ -422,6 +422,90 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Emit_UsesBinaryForAFormattedPayloadUnderAnyMediaType()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/upload-png": {
+                  "post": {
+                    "requestBody": {
+                      "required": true,
+                      "content": { "image/png": { "schema": { "type": "string", "format": "binary" } } }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/upload-pdf": {
+                  "post": {
+                    "requestBody": {
+                      "required": true,
+                      "content": { "application/pdf": { "schema": { "type": "string", "format": "binary" } } }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/upload-json": {
+                  "post": {
+                    "requestBody": {
+                      "required": true,
+                      "content": { "application/json": { "schema": { "type": "string", "format": "binary" } } }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/download-png": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "the image",
+                        "content": { "image/png": { "schema": { "type": "string", "format": "binary" } } }
+                      }
+                    }
+                  }
+                },
+                "/download-pdf": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "the document",
+                        "content": { "application/pdf": { "schema": { "type": "string", "format": "binary" } } }
+                      }
+                    }
+                  }
+                },
+                "/note": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "the note",
+                        "content": { "text/plain": { "schema": { "type": "string" } } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("Stream body,", client);
+        Assert.Contains("request.Content = new StreamContent(body);", client);
+        Assert.Contains("MediaTypeHeaderValue.Parse(\"image/png\")", client);
+        Assert.Contains("MediaTypeHeaderValue.Parse(\"application/pdf\")", client);
+        Assert.Contains("Task<byte[]> GetDownloadPngAsync(", client);
+        Assert.Contains("Task<byte[]> GetDownloadPdfAsync(", client);
+        Assert.Contains("SendBytesAsync(request", client);
+        Assert.Contains("JsonElement body,", client);
+        Assert.Contains("JsonBody(body)", client);
+        Assert.Contains("Task<string> GetNoteAsync(", client);
+        Assert.DoesNotContain("StringContent(body, Encoding.UTF8, \"image/png\")", client);
+    }
+
+    [Fact]
     public void Emit_CarriesASchemaLessJsonResponseAsJsonElement()
     {
         var client = EmitClient(

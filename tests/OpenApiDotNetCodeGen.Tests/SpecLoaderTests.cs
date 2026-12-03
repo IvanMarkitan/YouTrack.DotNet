@@ -511,6 +511,68 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Load_ReadsABinarySchemaUnderANonOctetMediaType()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/upload-png": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "image/png": { "schema": { "type": "string", "format": "binary" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/upload-pdf": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/pdf": { "schema": { "type": "string", "format": "binary" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/upload-text": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/plain": { "schema": { "type": "string" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/upload-json": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": { "schema": { "type": "string", "format": "binary" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        BodyKind? KindOf(string path) =>
+            spec.Operations.Single(operation => operation.Path == path).Body?.Kind;
+
+        Assert.Equal(BodyKind.Binary, KindOf("/upload-png"));
+        Assert.Equal(BodyKind.Binary, KindOf("/upload-pdf"));
+        Assert.Equal(BodyKind.Text, KindOf("/upload-text"));
+        Assert.Equal(BodyKind.Json, KindOf("/upload-json"));
+    }
+
+    [Fact]
     public void Load_ResolvesAParameterRefIntoAnArray()
     {
         var spec = Load(

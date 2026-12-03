@@ -8,7 +8,7 @@ internal sealed class BodyInfo
 
     public required JsonElement Schema { get; init; }
 
-    public BodyKind Kind => MediaTypes.KindOf(ContentType);
+    public BodyKind Kind => MediaTypes.KindOf(ContentType, Schema);
 
     public bool IsMultipart => Kind == BodyKind.Multipart;
 }
