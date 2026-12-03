@@ -218,8 +218,8 @@ internal sealed class GenerateArguments
     private static bool Take(string[] args, ref int index, out string value)
     {
         // An option that follows is a missing value, not a name: "--client --nope" must not
-        // declare a class called "--nope".
-        if (index + 1 >= args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal))
+        // declare a class called "--nope", and "--service -h" must not name a product "-h".
+        if (index + 1 >= args.Length || IsOption(args[index + 1]))
         {
             value = string.Empty;
             return false;
@@ -228,4 +228,7 @@ internal sealed class GenerateArguments
         value = args[++index];
         return true;
     }
+
+    private static bool IsOption(string token) =>
+        token.StartsWith("--", StringComparison.Ordinal) || token == "-h";
 }
