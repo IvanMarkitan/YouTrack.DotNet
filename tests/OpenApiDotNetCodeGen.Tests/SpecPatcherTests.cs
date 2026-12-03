@@ -526,6 +526,31 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
+    public void WriteAtomic_DropsTheTemporaryCopyWhenTheDestinationCannotBeReplaced()
+    {
+        var root = Path.Combine(
+            Path.GetTempPath(),
+            "youtrack-generator-tests",
+            Guid.NewGuid().ToString("N"));
+        var destination = Path.Combine(root, "Probe_2026.3.json");
+        Directory.CreateDirectory(destination);
+        File.WriteAllText(Path.Combine(destination, "kept.txt"), "previous spec");
+
+        try
+        {
+            var failure = Record.Exception(() => RefreshService.WriteAtomic(destination, "new spec"));
+
+            Assert.IsAssignableFrom<SystemException>(failure);
+            Assert.Equal("previous spec", File.ReadAllText(Path.Combine(destination, "kept.txt")));
+            Assert.Empty(Directory.GetFiles(root));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Patch_LeavesARefInsideAnExtensionAlone()
     {
         var document = JsonNode.Parse(
@@ -605,6 +630,40 @@ public sealed class SpecPatcherTests
             """{"info":{"title":"YouTrack REST API","version":"2026.3"}}""")!.AsObject();
 
         Assert.Equal("YouTrack_2026.3.json", RefreshService.FileName(document));
+    }
+
+    [Fact]
+    public void FileName_DropsCharactersWindowsReservesAndUnixAllows()
+    {
+        var document = JsonNode.Parse(
+            """{"info":{"title":"You:Track/API 2","version":"2026.3/beta"}}""")!.AsObject();
+
+        Assert.Equal("YouTrackAPI_2026.3beta.json", RefreshService.FileName(document));
+    }
+
+    [Theory]
+    [InlineData(':')]
+    [InlineData('*')]
+    [InlineData('?')]
+    [InlineData('"')]
+    [InlineData('<')]
+    [InlineData('>')]
+    [InlineData('|')]
+    [InlineData('\\')]
+    [InlineData('/')]
+    [InlineData('\u0001')]
+    public void FileName_RemovesEveryCharacterAFixedRuleReserves(char reserved)
+    {
+        var document = new JsonObject
+        {
+            ["info"] = new JsonObject
+            {
+                ["title"] = $"a{reserved}b",
+                ["version"] = "1",
+            },
+        };
+
+        Assert.Equal("ab_1.json", RefreshService.FileName(document));
     }
 
     [Fact]

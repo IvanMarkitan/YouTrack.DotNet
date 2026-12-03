@@ -154,9 +154,7 @@ internal sealed class ModelDomainPolicy
             }
 
             if (Text(entry["folder"]) is not { Length: > 0 } folder ||
-                folder.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                folder.Contains('/') ||
-                folder.Contains('\\'))
+                FileNameRules.ContainsReserved(folder))
             {
                 throw new InvalidOperationException(
                     $"model domains: '{path}' rule {position} needs a 'folder' with no path characters.");

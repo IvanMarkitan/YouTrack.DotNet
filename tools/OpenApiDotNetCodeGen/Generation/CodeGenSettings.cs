@@ -71,9 +71,7 @@ internal sealed record CodeGenSettings(
                 $"the file suffix must be empty or an extension such as '.g.cs': '{value}'.", nameof(suffix));
         }
 
-        if (value.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-            value.Contains('/') ||
-            value.Contains('\\'))
+        if (FileNameRules.ContainsReserved(value))
         {
             throw new ArgumentException(
                 $"the file suffix cannot contain path characters: '{value}'.", nameof(suffix));

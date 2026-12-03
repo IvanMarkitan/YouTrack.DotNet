@@ -324,9 +324,7 @@ internal sealed class GenerateArguments
         if (FileSuffix.Length > 0 &&
             (FileSuffix[0] != '.' ||
              FileSuffix.Length == 1 ||
-             FileSuffix.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-             FileSuffix.Contains('/') ||
-             FileSuffix.Contains('\\')))
+             FileNameRules.ContainsReserved(FileSuffix)))
         {
             return Fail(
                 "--file-suffix must be empty or an extension such as '.g.cs', with no path characters.");

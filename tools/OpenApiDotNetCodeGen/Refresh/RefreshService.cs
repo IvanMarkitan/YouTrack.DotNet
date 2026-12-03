@@ -167,11 +167,32 @@ public static class RefreshService
         return true;
     }
 
-    private static void WriteAtomic(string destination, string text)
+    /// <summary>
+    /// Writes through a sibling and a move, and takes the sibling out again when either step fails, so a
+    /// refresh that cannot replace the spec leaves the previous file and nothing else behind.
+    /// </summary>
+    internal static void WriteAtomic(string destination, string text)
     {
         var temporary = destination + ".tmp";
-        File.WriteAllText(temporary, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        File.Move(temporary, destination, overwrite: true);
+        try
+        {
+            File.WriteAllText(temporary, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            File.Move(temporary, destination, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                File.Delete(temporary);
+            }
+            catch (Exception)
+            {
+                // The write failure is what the caller reports; a sibling that cannot be removed either
+                // must not replace it with a second exception.
+            }
+
+            throw;
+        }
     }
 
     private static JsonObject Parse(byte[] bytes)
@@ -193,13 +214,13 @@ public static class RefreshService
         return $"{StringValue(info["title"])} {StringValue(info["version"])}".Trim();
     }
 
+    /// <summary>Drops every character no host's file system accepts and refuses an empty result.</summary>
     private static string Sanitize(string value)
     {
-        var invalid = Path.GetInvalidFileNameChars();
         var builder = new StringBuilder(value.Length);
         foreach (var character in value)
         {
-            if (Array.IndexOf(invalid, character) < 0)
+            if (!FileNameRules.IsReserved(character))
             {
                 builder.Append(character);
             }
