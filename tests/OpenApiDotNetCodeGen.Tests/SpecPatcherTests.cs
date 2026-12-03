@@ -182,6 +182,64 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
+    public void Patch_KeepsAScopeThatIsNotAStringAndCountsOnlyTheCredential()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "security": [ { "permanentToken": [ 5, null, "secret-abc123", "read" ] } ],
+              "components": { "schemas": {} }
+            }
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        var counts = SpecPatcher.Patch(document, warnings, "^secret-");
+
+        Assert.Equal(1, counts.CredentialsRemoved);
+        Assert.Equal(1, counts.SecurityFixed);
+        Assert.Equal(
+            """{"permanentToken":[5,null,"read"]}""",
+            document["security"]![0]!.ToJsonString());
+        Assert.Equal(
+            "/security[0]/permanentToken: a scope entry is not a string; left as written",
+            Assert.Single(warnings));
+        Assert.Empty(SpecPatcher.FindProblems(document, "^secret-"));
+    }
+
+    [Theory]
+    [InlineData("5")]
+    [InlineData("null")]
+    [InlineData("true")]
+    [InlineData("{}")]
+    [InlineData("[]")]
+    public void Patch_LeavesEveryScopeEntryThatIsNotAStringAsWritten(string entry)
+    {
+        var document = JsonNode.Parse(
+            $$"""
+            {
+              "paths": {
+                "/pets": {
+                  "get": { "security": [ { "oauth": [ {{entry}}, "read" ] } ] }
+                }
+              }
+            }
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        var counts = SpecPatcher.Patch(document, warnings);
+
+        Assert.Equal(0, counts.CredentialsRemoved);
+        Assert.Equal(0, counts.SecurityFixed);
+        Assert.Equal(
+            $$"""{"oauth":[{{entry}},"read"]}""",
+            document["paths"]!["/pets"]!["get"]!["security"]![0]!.ToJsonString());
+        Assert.Equal(
+            "/paths//pets/get/security[0]/oauth: a scope entry is not a string; left as written",
+            Assert.Single(warnings));
+        Assert.Equal(new SpecPatcher.PatchCounts(0, 0, 0, 0), SpecPatcher.Patch(document, new List<string>()));
+    }
+
+    [Fact]
     public void Patch_WrapsRefSiblingsInAllOf()
     {
         var document = JsonNode.Parse(

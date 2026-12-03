@@ -49,7 +49,7 @@ internal static class SpecPatcher
     {
         var redaction = Redaction(redactScopes);
         var counts = new Counters();
-        ScrubSecurity(document, string.Empty, counts, redaction);
+        ScrubSecurity(document, string.Empty, counts, warnings, redaction);
         FixDiscriminators(document, counts, warnings);
         WrapRefSiblings(document, string.Empty, counts, warnings);
         return new PatchCounts(
@@ -94,7 +94,12 @@ internal static class SpecPatcher
     private static Regex? Redaction(string? pattern) =>
         string.IsNullOrWhiteSpace(pattern) ? null : new Regex(pattern, RegexOptions.Compiled);
 
-    private static void ScrubSecurity(JsonNode? node, string where, Counters counts, Regex? redaction)
+    private static void ScrubSecurity(
+        JsonNode? node,
+        string where,
+        Counters counts,
+        List<string> warnings,
+        Regex? redaction)
     {
         switch (node)
         {
@@ -103,11 +108,11 @@ internal static class SpecPatcher
                 {
                     if (key == "security")
                     {
-                        ScrubSecurityBlock(item, key, counts, redaction);
+                        ScrubSecurityBlock(item, key, where, counts, warnings, redaction);
                     }
                     else
                     {
-                        ScrubSecurity(item[key], $"{where}/{key}", counts, redaction);
+                        ScrubSecurity(item[key], $"{where}/{key}", counts, warnings, redaction);
                     }
                 }
 
@@ -115,7 +120,7 @@ internal static class SpecPatcher
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    ScrubSecurity(array[index], $"{where}[{index}]", counts, redaction);
+                    ScrubSecurity(array[index], $"{where}[{index}]", counts, warnings, redaction);
                 }
 
                 break;
@@ -131,7 +136,9 @@ internal static class SpecPatcher
     private static void ScrubSecurityBlock(
         JsonObject item,
         string key,
+        string where,
         Counters counts,
+        List<string> warnings,
         Regex? redaction)
     {
         if (item[key] is JsonObject single)
@@ -149,14 +156,26 @@ internal static class SpecPatcher
         {
             if (requirements[index] is JsonObject requirement)
             {
-                NormalizeRequirement(requirement, counts, redaction);
+                NormalizeRequirement(
+                    requirement,
+                    $"{where}/{key}[{index}]",
+                    counts,
+                    warnings,
+                    redaction);
             }
         }
     }
 
+    /// <summary>
+    /// Removes the scopes the caller's pattern names. A scope that is not a string is not a scope any
+    /// pattern can name, and dropping it would rewrite a hand-edited list, so it stays as written and
+    /// is reported: the removed count then covers only the credentials the scrub actually took out.
+    /// </summary>
     private static void NormalizeRequirement(
         JsonObject requirement,
+        string where,
         Counters counts,
+        List<string> warnings,
         Regex? redaction)
     {
         foreach (var scheme in requirement.Select(property => property.Key).ToList())
@@ -169,23 +188,35 @@ internal static class SpecPatcher
             }
 
             var kept = new List<JsonNode?>();
+            var removed = 0;
+            var malformed = 0;
             foreach (var scope in scopes)
             {
-                // A scope that is not a string is not OpenAPI, and one the caller's pattern names is
-                // a credential the product wants out of the document.
-                if (scope is JsonValue value &&
-                    value.TryGetValue<string>(out var text) &&
-                    (redaction is null || !redaction.IsMatch(text)))
+                if (scope is not JsonValue value || !value.TryGetValue<string>(out var text))
                 {
-                    kept.Add(JsonValue.Create(text));
+                    kept.Add(scope?.DeepClone());
+                    malformed++;
+                    continue;
                 }
+
+                if (redaction is not null && redaction.IsMatch(text))
+                {
+                    removed++;
+                    continue;
+                }
+
+                kept.Add(JsonValue.Create(text));
             }
 
-            var removed = scopes.Count - kept.Count;
             if (removed > 0)
             {
                 counts.CredentialsRemoved += removed;
                 counts.SecurityFixed++;
+            }
+
+            if (malformed > 0)
+            {
+                warnings.Add($"{where}/{scheme}: a scope entry is not a string; left as written");
             }
 
             requirement[scheme] = new JsonArray(kept.ToArray());
