@@ -148,6 +148,53 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Load_FollowsAPathItemRefChainLongerThanEightHops()
+    {
+        var pathItems = new JsonObject();
+        for (var index = 1; index < 9; index++)
+        {
+            pathItems[$"P{index}"] = new JsonObject
+            {
+                ["$ref"] = $"#/components/pathItems/P{index + 1}",
+            };
+        }
+
+        pathItems["P9"] = new JsonObject
+        {
+            ["get"] = new JsonObject
+            {
+                ["summary"] = "Nine hops",
+                ["responses"] = new JsonObject
+                {
+                    ["204"] = new JsonObject { ["description"] = "done" },
+                },
+            },
+        };
+
+        var document = new JsonObject
+        {
+            ["openapi"] = "3.1.0",
+            ["info"] = new JsonObject { ["title"] = "Documents", ["version"] = "1.0" },
+            ["servers"] = new JsonArray { new JsonObject { ["url"] = "https://example.test/api" } },
+            ["paths"] = new JsonObject
+            {
+                ["/a"] = new JsonObject { ["$ref"] = "#/components/pathItems/P1" },
+            },
+            ["components"] = new JsonObject
+            {
+                ["schemas"] = new JsonObject(),
+                ["pathItems"] = pathItems,
+            },
+        };
+
+        var spec = LoadJson(document.ToJsonString());
+
+        var operation = Assert.Single(spec.Operations);
+        Assert.Equal(("/a", "get"), (operation.Path, operation.Verb));
+        Assert.Equal("Nine hops", operation.Summary);
+    }
+
+    [Fact]
     public void Load_ReadsHeaderCookieAndQueryStringParameters()
     {
         var spec = LoadJson(

@@ -516,6 +516,113 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_RefusesAPathItemRefChainThatLoops()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/document": { "$ref": "#/paths/~1document" }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.LintFailed, result.Status);
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "/document: path item $ref chain loops at '#/paths/~1document'");
+            Assert.False(Directory.Exists(sdk));
+            Assert.False(Directory.Exists(contracts));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WarnsAboutAPathParameterTheRouteCannotUse()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/docs/{id}": {
+                      "parameters": [
+                        { "name": "other", "in": "path", "required": true, "schema": { "type": "string" } }
+                      ],
+                      "get": { "responses": { "204": { "description": "done" } } }
+                    },
+                    "/pages/{Id}": {
+                      "get": {
+                        "parameters": [
+                          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": { "Doc": { "type": "object" } } }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(2, result.OperationCount);
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "/docs/{id}: path parameter 'other' matches no placeholder segment in the path");
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "GET /pages/{Id}: path parameter 'id' matches no placeholder segment in the path; 'Id' differs only in case");
+
+            // The route is still served: the placeholder becomes the parameter it always was.
+            var docs = File.ReadAllText(Path.Combine(sdk, "Features", "Docs", "DocsClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("GetDocsByIdAsync(\n        string id,", docs);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Validate_ReportsTheSchemaFamilyAndMissingFiles()
     {
         var root = Scratch();

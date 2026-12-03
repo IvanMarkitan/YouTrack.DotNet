@@ -552,6 +552,9 @@ internal static class SpecLint
             return;
         }
 
+        // Members of one cycle reach it through different paths, so the set of pointers a walk
+        // followed names the cycle itself; the first walk reports it and the rest stay quiet.
+        var reportedLoops = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (path, node) in paths)
         {
             // The Paths Object accepts extensions beside its paths.
@@ -566,7 +569,10 @@ internal static class SpecLint
                 continue;
             }
 
+            CheckPathItemRef(path, item, document, report, reportedLoops);
+
             var effectivePathParameters = CheckParameters(path, Parameters(item, path, report), document, report);
+            CheckPathParameterNames(path, path, effectivePathParameters, report);
             CheckDuplicates(path, effectivePathParameters, report);
             if (item["servers"] is { } pathServers)
             {
@@ -634,6 +640,55 @@ internal static class SpecLint
         }
     }
 
+    /// <summary>
+    /// Follows a path item's <c>$ref</c> chain the way the loader does. A chain that returns to a
+    /// pointer it already followed, or that ends at something other than a Path Item Object, leaves
+    /// the path with no operation at all, so both are named instead of quietly dropping the path.
+    /// <paramref name="reportedLoops"/> holds the cycles already reported by another path.
+    /// </summary>
+    private static void CheckPathItemRef(
+        string path,
+        JsonObject item,
+        JsonObject document,
+        LintReport report,
+        HashSet<string> reportedLoops)
+    {
+        var followed = new HashSet<string>(StringComparer.Ordinal);
+        var current = item;
+        while (current["$ref"] is { } node)
+        {
+            // A $ref CheckRefs cannot read or resolve is already reported there.
+            if (StringValue(node) is not { } reference || !JsonPointers.IsLocal(reference))
+            {
+                return;
+            }
+
+            if (!followed.Add(reference))
+            {
+                var cycle = string.Join(",", followed.Order(StringComparer.Ordinal));
+                if (reportedLoops.Add(cycle))
+                {
+                    report.Error($"{path}: path item $ref chain loops at '{reference}'");
+                }
+
+                return;
+            }
+
+            if (JsonPointers.Resolve(document, reference) is not { } target)
+            {
+                return;
+            }
+
+            if (target is not JsonObject targetItem)
+            {
+                report.Error($"{path}: path item $ref '{reference}' does not name an object");
+                return;
+            }
+
+            current = targetItem;
+        }
+    }
+
     private static void CheckOperation(
         string path,
         string verb,
@@ -650,6 +705,7 @@ internal static class SpecLint
         }
 
         var effectiveParameters = CheckParameters(where, Parameters(operation, where, report), document, report);
+        CheckPathParameterNames(where, path, effectiveParameters, report);
         CheckResponses(where, operation, report);
         CheckRequestBody(where, operation, report);
         CheckQueryStringConflict(where, pathParameters, effectiveParameters, report);
@@ -910,6 +966,39 @@ internal static class SpecLint
         }
 
         return effective;
+    }
+
+    /// <summary>
+    /// A path parameter is a member of the route, so the loader fills a placeholder whose segment is
+    /// exactly <c>{name}</c> and synthesizes a string for the rest; a declaration naming anything else
+    /// is dropped. Template names are case-sensitive, so a near miss is named rather than matched.
+    /// </summary>
+    private static void CheckPathParameterNames(
+        string where,
+        string path,
+        List<JsonObject> parameters,
+        LintReport report)
+    {
+        var placeholders = path
+            .Split('/', StringSplitOptions.RemoveEmptyEntries)
+            .Where(static segment => segment.Length >= 3 && segment[0] == '{' && segment[^1] == '}')
+            .Select(static segment => segment[1..^1])
+            .ToList();
+
+        foreach (var parameter in parameters)
+        {
+            if (StringValue(parameter["in"]) != "path" ||
+                StringValue(parameter["name"]) is not { } name ||
+                placeholders.Contains(name, StringComparer.Ordinal))
+            {
+                continue;
+            }
+
+            var near = placeholders.FirstOrDefault(
+                placeholder => placeholder.Equals(name, StringComparison.OrdinalIgnoreCase));
+            var hint = near is null ? "" : $"; '{near}' differs only in case";
+            report.Warning($"{where}: path parameter '{name}' matches no placeholder segment in the path{hint}");
+        }
     }
 
     /// <summary>

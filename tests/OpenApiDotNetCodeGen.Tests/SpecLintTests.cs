@@ -319,6 +319,75 @@ public sealed class SpecLintTests
         Assert.Contains(report.Findings, finding => finding.Message == "GET /x: parameter 'q' has neither 'schema' nor 'content'");
     }
 
+    [Theory]
+    [InlineData(
+        "/docs/{id}",
+        """{ "parameters": [{ "name": "other", "in": "path", "required": true, "schema": { "type": "string" } }], "get": { "responses": { "204": { "description": "d" } } } }""",
+        "/docs/{id}: path parameter 'other' matches no placeholder segment in the path")]
+    [InlineData(
+        "/docs/{Id}",
+        """{ "get": { "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "204": { "description": "d" } } } }""",
+        "GET /docs/{Id}: path parameter 'id' matches no placeholder segment in the path; 'Id' differs only in case")]
+    [InlineData(
+        "/docs/{id}.json",
+        """{ "get": { "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "204": { "description": "d" } } } }""",
+        "GET /docs/{id}.json: path parameter 'id' matches no placeholder segment in the path")]
+    public void Analyze_ReportsAPathParameterTheRouteCannotUse(string path, string item, string expected)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": { "{{path}}": {{item}} },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(LintSeverity.Warning, finding.Severity);
+        Assert.Equal(expected, finding.Message);
+    }
+
+    [Fact]
+    public void Analyze_IsQuietAboutAPathParameterThatNamesAPlaceholder()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/docs/{id}": {
+                  "parameters": [
+                    { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                  ],
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/docs/{id}/pages/{page}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "page", "in": "path", "required": true, "schema": { "type": "integer" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
     [Fact]
     public void Analyze_WarnsWithoutAServerUrl()
     {
@@ -1350,6 +1419,75 @@ public sealed class SpecLintTests
                 }
               },
               "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Theory]
+    [InlineData("""{ "/a": { "$ref": "#/paths/~1a" } }""", "#/paths/~1a")]
+    [InlineData("""{ "/a": { "$ref": "#/paths/~1b" }, "/b": { "$ref": "#/paths/~1a" } }""", "#/paths/~1b")]
+    public void Analyze_ReportsAPathItemRefChainThatLoops(string paths, string looped)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {{paths}},
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == $"/a: path item $ref chain loops at '{looped}'");
+    }
+
+    [Fact]
+    public void Analyze_ReportsAPathItemRefWhoseTargetIsNotAnObject()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/a": { "$ref": "#/info/title" }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "/a: path item $ref '#/info/title' does not name an object");
+    }
+
+    [Fact]
+    public void Analyze_IsQuietAboutAPathItemRefChain()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/a": { "$ref": "#/components/pathItems/One" }
+              },
+              "components": {
+                "schemas": {},
+                "pathItems": {
+                  "One": { "$ref": "#/components/pathItems/Two" },
+                  "Two": { "get": { "responses": { "204": { "description": "d" } } } }
+                }
+              }
             }
             """));
 

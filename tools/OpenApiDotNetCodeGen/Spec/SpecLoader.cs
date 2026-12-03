@@ -440,22 +440,23 @@ internal static class SpecLoader
 
     /// <summary>
     /// Follows a Path Item Object's <c>$ref</c>. Local fields win over the referenced ones, which
-    /// the specification leaves undefined; choosing the local value keeps the document's voice.
+    /// the specification leaves undefined; choosing the local value keeps the document's voice. A
+    /// chain is as long as the document has distinct pointers, so the walk is bounded by a pointer
+    /// it has already followed rather than by a hop count; lint reports both a cycle and a target
+    /// that is not an object, so stopping there is a reporting step rather than a silent one.
     /// </summary>
     private static JsonElement ResolvePathItem(JsonElement item, JsonElement root)
     {
         var current = item;
-        for (var depth = 0; depth < 8; depth++)
+        var followed = new HashSet<string>(StringComparer.Ordinal);
+        while (
+            current.ValueKind == JsonValueKind.Object &&
+            current.TryGetProperty("$ref", out var reference) &&
+            reference.ValueKind == JsonValueKind.String &&
+            reference.GetString() is { } pointer &&
+            followed.Add(pointer) &&
+            JsonPointers.Resolve(root, pointer) is { ValueKind: JsonValueKind.Object } target)
         {
-            if (current.ValueKind != JsonValueKind.Object ||
-                !current.TryGetProperty("$ref", out var reference) ||
-                reference.ValueKind != JsonValueKind.String ||
-                reference.GetString() is not { } pointer ||
-                JsonPointers.Resolve(root, pointer) is not { ValueKind: JsonValueKind.Object } target)
-            {
-                return current;
-            }
-
             var merged = new JsonObject();
             foreach (var property in target.EnumerateObject())
             {
