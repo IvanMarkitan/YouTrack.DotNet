@@ -427,6 +427,25 @@ internal static class SpecLint
             report.Error($"{where}/items is not a schema object");
         }
 
+        // The loader reads a discriminator only as an object, a properties only as a map and a required
+        // only as an array of strings, so any other shape would drop the polymorphism or the member
+        // with nothing printed.
+        if (schema.TryGetPropertyValue("discriminator", out var discriminator) &&
+            discriminator is not JsonObject)
+        {
+            report.Error($"{where}/discriminator is not an object");
+        }
+
+        if (schema.TryGetPropertyValue("properties", out var properties) && properties is not JsonObject)
+        {
+            report.Error($"{where}/properties is not an object");
+        }
+
+        if (schema.TryGetPropertyValue("required", out var required) && !IsNameList(required))
+        {
+            report.Error($"{where}/required is not an array of strings");
+        }
+
         foreach (var (key, child) in schema)
         {
             if (PayloadKeys.Contains(key))
@@ -487,6 +506,14 @@ internal static class SpecLint
             ? scalar.GetValueKind() == JsonValueKind.String
             : type is JsonArray names &&
                 names.All(name => name is JsonValue entry && entry.GetValueKind() == JsonValueKind.String);
+
+    /// <summary>
+    /// A <c>required</c> value is a list of property names, so every entry must be a string: the loader
+    /// skips anything else, which would silently emit the property as optional.
+    /// </summary>
+    private static bool IsNameList(JsonNode? value) =>
+        value is JsonArray names &&
+        names.All(name => name is JsonValue entry && entry.GetValueKind() == JsonValueKind.String);
 
     private static void CheckPaths(JsonObject document, LintReport report)
     {

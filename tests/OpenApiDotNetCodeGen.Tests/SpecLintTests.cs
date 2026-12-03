@@ -1335,6 +1335,128 @@ public sealed class SpecLintTests
             finding => finding.Message == "#/components/schemas/A/items is not a schema object");
     }
 
+    [Theory]
+    [InlineData("\"petType\"")]
+    [InlineData("5")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public void Analyze_ReportsADiscriminatorThatIsNotAnObject(string discriminator)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": { "petType": { "type": "string" } },
+                    "discriminator": {{discriminator}}
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/schemas/Pet/discriminator is not an object");
+    }
+
+    [Theory]
+    [InlineData("properties", "[]")]
+    [InlineData("properties", "\"petType\"")]
+    [InlineData("required", "\"petType\"")]
+    [InlineData("required", "[5]")]
+    [InlineData("required", "null")]
+    public void Analyze_ReportsAContainerTheLoaderCannotRead(string keyword, string value)
+    {
+        var expected = keyword == "properties"
+            ? $"{keyword} is not an object"
+            : $"{keyword} is not an array of strings";
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "{{keyword}}": {{value}}
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == $"#/components/schemas/Pet/{expected}");
+    }
+
+    [Fact]
+    public void Analyze_ChecksASchemaOutsideComponentsForTheSameShapes()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "q", "in": "query", "schema": { "type": "string", "discriminator": "kind" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/paths//x/get/parameters[0]/schema/discriminator is not an object");
+    }
+
+    [Fact]
+    public void Analyze_AcceptsAWellFormedDiscriminatorAndContainers()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": { "petType": { "type": "string" } },
+                    "required": ["petType"],
+                    "discriminator": { "propertyName": "petType" }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
     [Fact]
     public void Analyze_AcceptsABooleanItemsInA31Document()
     {

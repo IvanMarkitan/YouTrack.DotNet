@@ -32,6 +32,61 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
+    public void Patch_LeavesAPropertiesContainerOfTheWrongShapeAsWritten()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "schemas": {
+                  "Base": {
+                    "discriminator": { "propertyName": "$type" },
+                    "properties": []
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+
+        var warnings = new List<string>();
+        var counts = SpecPatcher.Patch(document, warnings);
+
+        Assert.Equal(0, counts.DiscriminatorsFixed);
+        var schema = document["components"]!["schemas"]!["Base"]!.AsObject();
+        Assert.Equal("[]", schema["properties"]!.ToJsonString());
+        Assert.False(schema.ContainsKey("required"));
+        Assert.Contains("Base: properties is not an object; discriminator left as written", warnings);
+    }
+
+    [Fact]
+    public void Patch_LeavesARequiredContainerOfTheWrongShapeAsWritten()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "schemas": {
+                  "Base": {
+                    "discriminator": { "propertyName": "$type" },
+                    "properties": { "name": { "type": "string" } },
+                    "required": "name"
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+
+        var warnings = new List<string>();
+        var counts = SpecPatcher.Patch(document, warnings);
+
+        Assert.Equal(0, counts.DiscriminatorsFixed);
+        var schema = document["components"]!["schemas"]!["Base"]!.AsObject();
+        Assert.Equal("\"name\"", schema["required"]!.ToJsonString());
+        Assert.Equal("""{"name":{"type":"string"}}""", schema["properties"]!.ToJsonString());
+        Assert.Contains("Base: required is not an array; discriminator left as written", warnings);
+    }
+
+    [Fact]
     public void Patch_RemovesTheScopesTheCallersPatternNames()
     {
         var document = JsonNode.Parse(
@@ -66,6 +121,64 @@ public sealed class SpecPatcherTests
         Assert.Equal(0, counts.CredentialsRemoved);
         Assert.Equal("""{"apiToken":["secret-abc123","read"]}""", document["security"]![0]!.ToJsonString());
         Assert.Empty(SpecPatcher.FindProblems(document));
+    }
+
+    [Fact]
+    public void Patch_WrapsASingleRequirementWrittenWithoutTheArray()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "security": { "permanentToken": [ "perm-abc123", "read" ] },
+              "components": { "schemas": {} }
+            }
+            """)!.AsObject();
+
+        var counts = SpecPatcher.Patch(document, new List<string>(), "^perm-");
+
+        Assert.Equal(2, counts.SecurityFixed);
+        Assert.Equal(1, counts.CredentialsRemoved);
+        Assert.Equal("""[{"permanentToken":["read"]}]""", document["security"]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document, "^perm-"));
+    }
+
+    [Fact]
+    public void FindProblems_ReportsACredentialInASecurityBlockThatIsNotAnArray()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "paths": {
+                "/docs": {
+                  "get": { "security": { "permanentToken": [ "perm-abc123" ] } }
+                }
+              }
+            }
+            """)!.AsObject();
+
+        var problems = SpecPatcher.FindProblems(document, "^perm-");
+
+        Assert.Equal(
+            "credential still present at /paths//docs/get/security -> permanentToken",
+            Assert.Single(problems));
+    }
+
+    [Fact]
+    public void Patch_LeavesASecurityValueThatNamesNoScopesAlone()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "security": "perm-abc123",
+              "components": { "schemas": {} }
+            }
+            """)!.AsObject();
+
+        var counts = SpecPatcher.Patch(document, new List<string>(), "^perm-");
+
+        Assert.Equal(0, counts.SecurityFixed);
+        Assert.Equal(0, counts.CredentialsRemoved);
+        Assert.Equal("\"perm-abc123\"", document["security"]!.ToJsonString());
     }
 
     [Fact]

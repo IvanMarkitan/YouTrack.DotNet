@@ -101,15 +101,9 @@ internal static class SpecPatcher
             case JsonObject item:
                 foreach (var key in item.Select(property => property.Key).ToList())
                 {
-                    if (key == "security" && item[key] is JsonArray requirements)
+                    if (key == "security")
                     {
-                        for (var index = 0; index < requirements.Count; index++)
-                        {
-                            if (requirements[index] is JsonObject requirement)
-                            {
-                                NormalizeRequirement(requirement, counts, redaction);
-                            }
-                        }
+                        ScrubSecurityBlock(item, key, counts, redaction);
                     }
                     else
                     {
@@ -125,6 +119,38 @@ internal static class SpecPatcher
                 }
 
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Normalizes one <c>security</c> value. OpenAPI requires an array of requirement objects, so an
+    /// object written in its place is the single requirement unwrapped — it still carries scopes, and a
+    /// credential inside it must be scrubbed rather than skipped because the container is the wrong kind.
+    /// A scalar is left as written because it names no scopes.
+    /// </summary>
+    private static void ScrubSecurityBlock(
+        JsonObject item,
+        string key,
+        Counters counts,
+        Regex? redaction)
+    {
+        if (item[key] is JsonObject single)
+        {
+            item[key] = new JsonArray(single.DeepClone());
+            counts.SecurityFixed++;
+        }
+
+        if (item[key] is not JsonArray requirements)
+        {
+            return;
+        }
+
+        for (var index = 0; index < requirements.Count; index++)
+        {
+            if (requirements[index] is JsonObject requirement)
+            {
+                NormalizeRequirement(requirement, counts, redaction);
+            }
         }
     }
 
@@ -166,6 +192,11 @@ internal static class SpecPatcher
         }
     }
 
+    /// <summary>
+    /// Adds the discriminator property to <c>properties</c> and to <c>required</c>. A container of the
+    /// wrong kind is left as written: replacing it would drop what the author put there, and lint
+    /// reports the shape before this pass runs.
+    /// </summary>
     private static void FixDiscriminators(JsonObject document, Counters counts, List<string> warnings)
     {
         if (document["components"] is not JsonObject components ||
@@ -186,6 +217,18 @@ internal static class SpecPatcher
             if (string.IsNullOrEmpty(property))
             {
                 warnings.Add($"{name}: discriminator has no propertyName");
+                continue;
+            }
+
+            if (schema.ContainsKey("properties") && schema["properties"] is not JsonObject)
+            {
+                warnings.Add($"{name}: properties is not an object; discriminator left as written");
+                continue;
+            }
+
+            if (schema.ContainsKey("required") && schema["required"] is not JsonArray)
+            {
+                warnings.Add($"{name}: required is not an array; discriminator left as written");
                 continue;
             }
 
@@ -304,26 +347,13 @@ internal static class SpecPatcher
             case JsonObject item:
                 foreach (var (key, value) in item)
                 {
-                    if (key == "security" && value is JsonArray requirements)
+                    if (key == "security")
                     {
-                        foreach (var requirement in requirements.OfType<JsonObject>())
-                        {
-                            foreach (var (scheme, scopes) in requirement)
-                            {
-                                if (redaction is not null &&
-                                    scopes is JsonArray array &&
-                                    array.Any(scope =>
-                                        StringValue(scope) is { } text && redaction.IsMatch(text)))
-                                {
-                                    problems.Add($"credential still present at {where}/security -> {scheme}");
-                                }
-                            }
-                        }
+                        FindSecurityCredentials(value, where, problems, redaction);
+                        continue;
                     }
-                    else
-                    {
-                        FindCredentials(value, $"{where}/{key}", problems, redaction);
-                    }
+
+                    FindCredentials(value, $"{where}/{key}", problems, redaction);
                 }
 
                 return;
@@ -334,6 +364,38 @@ internal static class SpecPatcher
                 }
 
                 return;
+        }
+    }
+
+    /// <summary>
+    /// Reports a scope the caller's pattern names in a <c>security</c> value, whether it is the array the
+    /// specification requires or the single requirement object the patch wraps.
+    /// </summary>
+    private static void FindSecurityCredentials(
+        JsonNode? value,
+        string where,
+        List<string> problems,
+        Regex? redaction)
+    {
+        if (redaction is null)
+        {
+            return;
+        }
+
+        IEnumerable<JsonObject> requirements = value switch
+        {
+            JsonArray array => array.OfType<JsonObject>(),
+            JsonObject single => [single],
+            _ => [],
+        };
+
+        foreach (var (scheme, scopes) in requirements.SelectMany(requirement => requirement))
+        {
+            if (scopes is JsonArray array &&
+                array.Any(scope => StringValue(scope) is { } text && redaction.IsMatch(text)))
+            {
+                problems.Add($"credential still present at {where}/security -> {scheme}");
+            }
         }
     }
 
