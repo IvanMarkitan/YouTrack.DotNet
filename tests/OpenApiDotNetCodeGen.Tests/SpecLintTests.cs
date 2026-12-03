@@ -210,6 +210,63 @@ public sealed class SpecLintTests
         Assert.Contains(report.Findings, finding => finding.Message.Contains("'Authorization' is ignored"));
     }
 
+    [Theory]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[1],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "GET /x: parameter is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[{"name":"q","schema":{"type":"string"}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "GET /x: parameter 'q' has no 'in'")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[{"name":"q","in":"query-string","schema":{"type":"string"}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "GET /x: parameter 'q' has unsupported location 'query-string'")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x/{id}":{"get":{"parameters":[{"name":"id","in":"path","schema":{"type":"string"}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "GET /x/{id}: path parameter 'id' must be required")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[{"name":"q","in":"query","content":{"application/json":{"schema":{"type":"string"}}},"schema":{"type":"string"}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "GET /x: parameter 'q' has both 'content' and 'schema'")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[{"name":"q","in":"querystring","schema":{"type":"string"}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "GET /x: querystring parameter 'q' requires 'content'")]
+    public void Analyze_ReportsParameterShapesThatWouldBreakTheLoader(string json, string expected)
+    {
+        var report = SpecLint.Analyze(Parse(json));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message.Contains(expected));
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutTheParametersItWillNotSerialize()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "filter", "in": "query", "style": "deepObject", "schema": { "type": "object" } },
+                      { "name": "q", "in": "query" }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Equal(2, report.Findings.Count(finding => finding.Severity == LintSeverity.Warning));
+        Assert.Contains(report.Findings, finding => finding.Message == "GET /x: deepObject parameter 'filter' is not serialized");
+        Assert.Contains(report.Findings, finding => finding.Message == "GET /x: parameter 'q' has neither 'schema' nor 'content'");
+    }
+
     [Fact]
     public void Analyze_WarnsWithoutAServerUrl()
     {
