@@ -313,7 +313,8 @@ internal sealed class ModelEmitter
     private static string? AllowedValues(JsonElement schema) =>
         schema.ValueKind == JsonValueKind.Object &&
         schema.TryGetProperty("enum", out var allowed) &&
-        allowed.ValueKind == JsonValueKind.Array
+        allowed.ValueKind == JsonValueKind.Array &&
+        allowed.GetArrayLength() > 0
             ? "Allowed values: " + string.Join(", ", allowed.EnumerateArray()
                 .Select(static value => value.ValueKind == JsonValueKind.String
                     ? value.GetString()

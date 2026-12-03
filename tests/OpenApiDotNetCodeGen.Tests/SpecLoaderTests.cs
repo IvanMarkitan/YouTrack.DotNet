@@ -662,6 +662,30 @@ public sealed class SpecLoaderTests
         Assert.Contains("/// <remarks>Allowed values: 1, 2.</remarks>", model);
     }
 
+    [Fact]
+    public void Emit_WritesNoAllowedValuesForAnEmptyEnum()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "level": { "type": "string", "enum": [] } }
+                  }
+                }
+              }
+            }
+            """,
+            "Document");
+
+        Assert.DoesNotContain("Allowed values", model);
+    }
+
     private static Spec Load(string json)
     {
         var directory = Scratch();

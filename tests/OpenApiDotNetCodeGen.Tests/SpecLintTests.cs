@@ -897,6 +897,34 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_LeavesPropertiesNamedAfterSchemaKeywordsAlone()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Link": {
+                    "type": "object",
+                    "properties": {
+                      "readOnly": { "type": "boolean", "readOnly": true },
+                      "enum": { "type": "string", "enum": ["a"] },
+                      "type": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
     public void Analyze_IsQuietAboutWhatAnExtensionHolds()
     {
         var report = SpecLint.Analyze(Parse(
@@ -1402,6 +1430,122 @@ public sealed class SpecLintTests
             finding => finding.Message == $"#/components/schemas/Pet/{expected}");
     }
 
+    [Theory]
+    [InlineData("\"true\"")]
+    [InlineData("1")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public void Analyze_ReportsAReadOnlyThatIsNotABoolean(string readOnly)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": { "id": { "type": "string", "readOnly": {{readOnly}} } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/schemas/Pet/properties/id/readOnly is not a boolean");
+    }
+
+    [Theory]
+    [InlineData("\"open,closed\"")]
+    [InlineData("5")]
+    [InlineData("{}")]
+    [InlineData("null")]
+    public void Analyze_ReportsAnEnumThatIsNotAnArray(string values)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": { "state": { "type": "string", "enum": {{values}} } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/schemas/Pet/properties/state/enum is not an array");
+    }
+
+    [Theory]
+    [InlineData("[\"string\", \"string\"]")]
+    [InlineData("[\"null\", \"string\", \"string\"]")]
+    public void Analyze_IsQuietAboutARepeatedTypeName(string type)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": { "state": { "type": {{type}} } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_NamesEachTypeInAUnionOnce()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": { "state": { "type": ["string", "string", "integer"] } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.Findings.Count(static finding => finding.Severity == LintSeverity.Warning));
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "$/components/schemas/Pet/properties/state: type union [string, integer] maps to JsonElement");
+    }
+
     [Fact]
     public void Analyze_ChecksASchemaOutsideComponentsForTheSameShapes()
     {
@@ -1415,7 +1559,9 @@ public sealed class SpecLintTests
                 "/x": {
                   "get": {
                     "parameters": [
-                      { "name": "q", "in": "query", "schema": { "type": "string", "discriminator": "kind" } }
+                      { "name": "q", "in": "query", "schema": { "type": "string", "discriminator": "kind" } },
+                      { "name": "r", "in": "query", "schema": { "type": "string", "readOnly": "true" } },
+                      { "name": "s", "in": "query", "schema": { "enum": "open" } }
                     ],
                     "responses": { "204": { "description": "d" } }
                   }
@@ -1425,10 +1571,16 @@ public sealed class SpecLintTests
             }
             """));
 
-        Assert.Equal(1, report.ErrorCount);
+        Assert.Equal(3, report.ErrorCount);
         Assert.Contains(
             report.Findings,
             finding => finding.Message == "#/paths//x/get/parameters[0]/schema/discriminator is not an object");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/paths//x/get/parameters[1]/schema/readOnly is not a boolean");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/paths//x/get/parameters[2]/schema/enum is not an array");
     }
 
     [Fact]

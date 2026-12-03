@@ -427,8 +427,9 @@ internal static class SpecLint
             report.Error($"{where}/items is not a schema object");
         }
 
-        // The loader reads a discriminator only as an object, a properties only as a map and a required
-        // only as an array of strings, so any other shape would drop the polymorphism or the member
+        // The loader reads a discriminator only as an object, a properties only as a map, a required
+        // only as an array of strings, a readOnly only as a boolean and an enum only as an array, so
+        // any other shape would drop the polymorphism, the member, the remark or the allowed values
         // with nothing printed.
         if (schema.TryGetPropertyValue("discriminator", out var discriminator) &&
             discriminator is not JsonObject)
@@ -444,6 +445,16 @@ internal static class SpecLint
         if (schema.TryGetPropertyValue("required", out var required) && !IsNameList(required))
         {
             report.Error($"{where}/required is not an array of strings");
+        }
+
+        if (schema.TryGetPropertyValue("readOnly", out var readOnly) && !IsBoolean(readOnly))
+        {
+            report.Error($"{where}/readOnly is not a boolean");
+        }
+
+        if (schema.TryGetPropertyValue("enum", out var allowed) && allowed is not JsonArray)
+        {
+            report.Error($"{where}/enum is not an array");
         }
 
         foreach (var (key, child) in schema)
@@ -1045,11 +1056,13 @@ internal static class SpecLint
 
                     if (unionMapsToJsonElement && item["type"] is JsonArray types)
                     {
+                        // A repeated name is still one type: the loader reads the set, so it is not a union.
                         var names = types
                             .Select(static type => type is JsonValue value && value.TryGetValue<string>(out var name)
                                 ? name
                                 : null)
                             .Where(static name => name is not null and not "null")
+                            .Distinct(StringComparer.Ordinal)
                             .ToList();
                         if (names.Count > 1)
                         {
