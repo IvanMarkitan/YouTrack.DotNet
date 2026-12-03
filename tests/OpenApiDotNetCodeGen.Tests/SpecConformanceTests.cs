@@ -925,11 +925,35 @@ public sealed class SpecConformanceTests
             text: !!str 200
             integer: !!int "0x10"
             real: !!float "1.5"
+            yes: !!bool TRUE
+            off: !!bool False
+            nothing: !!null
+            tilde: !!null ~
             """);
 
         Assert.Equal("200", document["text"]!.GetValue<string>());
         Assert.Equal(16L, document["integer"]!.GetValue<long>());
         Assert.Equal(1.5, document["real"]!.GetValue<double>());
+        Assert.True(document["yes"]!.GetValue<bool>());
+        Assert.False(document["off"]!.GetValue<bool>());
+        Assert.Null(document["nothing"]);
+        Assert.Null(document["tilde"]);
+    }
+
+    [Theory]
+    [InlineData("int", "abc")]
+    [InlineData("int", "1.5")]
+    [InlineData("float", "x")]
+    [InlineData("bool", "no")]
+    [InlineData("bool", "tRuE")]
+    [InlineData("null", "nothing")]
+    public void SpecDocument_RejectsAnExplicitTagWhoseValueDoesNotFit(string tag, string value)
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            SpecDocument.Parse($"example: !!{tag} {value}\n"));
+
+        Assert.Contains("not valid YAML", exception.Message);
+        Assert.Contains($"!!{tag} tag does not accept the value '{value}'", exception.Message);
     }
 
     [Fact]

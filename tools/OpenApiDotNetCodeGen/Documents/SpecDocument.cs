@@ -148,19 +148,22 @@ internal static class SpecDocument
             case "str":
                 return JsonValue.Create(value);
             case "null":
-                return null;
+                return IsNull(value) ? null : throw InvalidTag("null", value);
             case "bool":
-                return bool.TryParse(value, out var flag)
-                    ? JsonValue.Create(flag)
-                    : JsonValue.Create(value);
+                return value switch
+                {
+                    "true" or "True" or "TRUE" => JsonValue.Create(true),
+                    "false" or "False" or "FALSE" => JsonValue.Create(false),
+                    _ => throw InvalidTag("bool", value),
+                };
             case "int":
                 return TryInteger(value, out var taggedInteger)
                     ? JsonValue.Create(taggedInteger)
-                    : JsonValue.Create(value);
+                    : throw InvalidTag("int", value);
             case "float":
                 return TryFloat(value, out var taggedReal)
                     ? JsonValue.Create(taggedReal)
-                    : JsonValue.Create(value);
+                    : throw InvalidTag("float", value);
         }
 
         if (scalar.Style != ScalarStyle.Plain)
@@ -168,8 +171,7 @@ internal static class SpecDocument
             return JsonValue.Create(value);
         }
 
-        if (value.Length == 0 || value == "~" ||
-            value.Equals("null", StringComparison.OrdinalIgnoreCase))
+        if (IsNull(value))
         {
             return null;
         }
@@ -206,6 +208,19 @@ internal static class SpecDocument
             ? text[prefix.Length..]
             : null;
     }
+
+    /// <summary>
+    /// An explicit core tag fixes the type of its scalar, so a value the tag cannot represent is a
+    /// document error rather than a string that silently contradicts the tag.
+    /// </summary>
+    private static InvalidOperationException InvalidTag(string tag, string value) =>
+        new($"the YAML !!{tag} tag does not accept the value '{value}'.");
+
+    /// <summary>The YAML 1.2 core <c>null</c>: the empty scalar, <c>~</c> or a spelling of <c>null</c>.</summary>
+    private static bool IsNull(string value) =>
+        value.Length == 0 ||
+        value == "~" ||
+        value.Equals("null", StringComparison.OrdinalIgnoreCase);
 
     private static bool TryInteger(string value, out long result)
     {
