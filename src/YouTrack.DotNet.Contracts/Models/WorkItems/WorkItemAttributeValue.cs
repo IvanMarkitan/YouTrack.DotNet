@@ -10,6 +10,19 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a value of a work item attribute.</summary>
 public partial class WorkItemAttributeValue
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>autoAttach</c> field.</summary>
+    [JsonPropertyName("autoAttach")]
+    public bool? AutoAttach { get; set; }
+
+    /// <summary>The <c>description</c> field.</summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -19,21 +32,8 @@ public partial class WorkItemAttributeValue
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
-    /// <summary>The <c>description</c> field.</summary>
-    [JsonPropertyName("description")]
-    public string? Description { get; set; }
-
-    /// <summary>The <c>autoAttach</c> field.</summary>
-    [JsonPropertyName("autoAttach")]
-    public bool? AutoAttach { get; set; }
-
     /// <summary>The <c>prototype</c> field.</summary>
     [JsonPropertyName("prototype")]
     public WorkItemAttributePrototype? Prototype { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

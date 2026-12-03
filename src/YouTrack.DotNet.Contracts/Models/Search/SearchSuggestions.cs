@@ -11,14 +11,23 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>SearchSuggestions</c> schema.</summary>
 public partial class SearchSuggestions
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>caret</c> field.</summary>
     [JsonPropertyName("caret")]
     public int? Caret { get; set; }
+
+    /// <summary>The <c>folders</c> field.</summary>
+    [JsonPropertyName("folders")]
+    public List<IssueFolder>? Folders { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>ignoreUnresolvedSetting</c> field.</summary>
     [JsonPropertyName("ignoreUnresolvedSetting")]
@@ -32,14 +41,5 @@ public partial class SearchSuggestions
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("suggestions")]
     public List<Suggestion>? Suggestions { get; set; }
-
-    /// <summary>The <c>folders</c> field.</summary>
-    [JsonPropertyName("folders")]
-    public List<IssueFolder>? Folders { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

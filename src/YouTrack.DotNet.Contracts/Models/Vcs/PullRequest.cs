@@ -10,25 +10,45 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>PullRequest</c> schema.</summary>
 public partial class PullRequest
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
     public User? Author { get; set; }
 
-    /// <summary>The <c>userNotFoundReason</c> field.</summary>
+    /// <summary>The <c>branch</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("userNotFoundReason")]
-    public int? UserNotFoundReason { get; set; }
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>The <c>date</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("date")]
+    public long? Date { get; set; }
+
+    /// <summary>The <c>fetched</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("fetched")]
+    public long? Fetched { get; set; }
+
+    /// <summary>The <c>files</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("files")]
+    public int? Files { get; set; }
 
     /// <summary>The <c>hubUserNotFoundReason</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hubUserNotFoundReason")]
     public int? HubUserNotFoundReason { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>idExternal</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -40,15 +60,25 @@ public partial class PullRequest
     [JsonPropertyName("idReadable")]
     public string? IdReadable { get; set; }
 
-    /// <summary>The <c>date</c> field.</summary>
+    /// <summary>The <c>issue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("date")]
-    public long? Date { get; set; }
+    [JsonPropertyName("issue")]
+    public Issue? Issue { get; set; }
 
-    /// <summary>The <c>fetched</c> field.</summary>
+    /// <summary>The <c>processor</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("fetched")]
-    public long? Fetched { get; set; }
+    [JsonPropertyName("processor")]
+    public ChangesProcessor? Processor { get; set; }
+
+    /// <summary>The <c>text</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
+
+    /// <summary>The <c>textPreview</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("textPreview")]
+    public string? TextPreview { get; set; }
 
     /// <summary>The <c>title</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -65,39 +95,9 @@ public partial class PullRequest
     [JsonPropertyName("url")]
     public string? Url { get; set; }
 
-    /// <summary>The <c>text</c> field.</summary>
+    /// <summary>The <c>userNotFoundReason</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("text")]
-    public string? Text { get; set; }
-
-    /// <summary>The <c>textPreview</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("textPreview")]
-    public string? TextPreview { get; set; }
-
-    /// <summary>The <c>branch</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("branch")]
-    public string? Branch { get; set; }
-
-    /// <summary>The <c>files</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("files")]
-    public int? Files { get; set; }
-
-    /// <summary>The <c>issue</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("issue")]
-    public Issue? Issue { get; set; }
-
-    /// <summary>The <c>processor</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("processor")]
-    public ChangesProcessor? Processor { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("userNotFoundReason")]
+    public int? UserNotFoundReason { get; set; }
 
 }

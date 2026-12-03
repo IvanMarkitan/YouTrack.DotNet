@@ -10,6 +10,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a transition from one value to another for a custom field that is managed by a state-machine rule in workflow.</summary>
 public partial class Event
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -19,10 +24,5 @@ public partial class Event
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
     public string? Presentation { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

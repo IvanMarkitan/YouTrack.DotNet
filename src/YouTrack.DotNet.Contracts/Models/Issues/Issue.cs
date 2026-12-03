@@ -11,10 +11,10 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>Issue</c> schema.</summary>
 public partial class Issue
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>attachments</c> field.</summary>
     [JsonPropertyName("attachments")]
@@ -52,6 +52,11 @@ public partial class Issue
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("externalIssue")]
     public ExternalIssue? ExternalIssue { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>idReadable</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -143,10 +148,5 @@ public partial class Issue
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("wikifiedDescription")]
     public string? WikifiedDescription { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

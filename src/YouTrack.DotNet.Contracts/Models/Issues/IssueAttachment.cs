@@ -10,68 +10,88 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>IssueAttachment</c> schema.</summary>
 public partial class IssueAttachment
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    /// <summary>The <c>name</c> field.</summary>
-    [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
     public User? Author { get; set; }
 
-    /// <summary>The <c>created</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("created")]
-    public long? Created { get; set; }
-
-    /// <summary>The <c>updated</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("updated")]
-    public long? Updated { get; set; }
-
-    /// <summary>The <c>size</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("size")]
-    public long? Size { get; set; }
-
-    /// <summary>The <c>extension</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("extension")]
-    public string? Extension { get; set; }
+    /// <summary>The <c>base64Content</c> field.</summary>
+    [JsonPropertyName("base64Content")]
+    public string? Base64Content { get; set; }
 
     /// <summary>The <c>charset</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("charset")]
     public string? Charset { get; set; }
 
-    /// <summary>The <c>mimeType</c> field.</summary>
+    /// <summary>The <c>comment</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("mimeType")]
-    public string? MimeType { get; set; }
+    [JsonPropertyName("comment")]
+    public IssueComment? Comment { get; set; }
 
-    /// <summary>The <c>metaData</c> field.</summary>
+    /// <summary>The <c>created</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("metaData")]
-    public string? MetaData { get; set; }
+    [JsonPropertyName("created")]
+    public long? Created { get; set; }
 
     /// <summary>The <c>draft</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
 
+    /// <summary>The <c>extension</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("extension")]
+    public string? Extension { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>issue</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("issue")]
+    public Issue? Issue { get; set; }
+
+    /// <summary>The <c>metaData</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("metaData")]
+    public string? MetaData { get; set; }
+
+    /// <summary>The <c>mimeType</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("mimeType")]
+    public string? MimeType { get; set; }
+
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
     /// <summary>The <c>removed</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("removed")]
     public bool? Removed { get; set; }
 
-    /// <summary>The <c>base64Content</c> field.</summary>
-    [JsonPropertyName("base64Content")]
-    public string? Base64Content { get; set; }
+    /// <summary>The <c>size</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("size")]
+    public long? Size { get; set; }
+
+    /// <summary>The <c>thumbnailURL</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("thumbnailURL")]
+    public string? ThumbnailURL { get; set; }
+
+    /// <summary>The <c>updated</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("updated")]
+    public long? Updated { get; set; }
 
     /// <summary>The <c>url</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -81,25 +101,5 @@ public partial class IssueAttachment
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public Visibility? Visibility { get; set; }
-
-    /// <summary>The <c>issue</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("issue")]
-    public Issue? Issue { get; set; }
-
-    /// <summary>The <c>comment</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("comment")]
-    public IssueComment? Comment { get; set; }
-
-    /// <summary>The <c>thumbnailURL</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("thumbnailURL")]
-    public string? ThumbnailURL { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

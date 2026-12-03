@@ -62,6 +62,20 @@ public sealed partial class YouTrackClient
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}.</remarks>
+    public async Task DeleteArticlesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ById, Uri.EscapeDataString(id)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}.</remarks>
@@ -101,20 +115,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}.</remarks>
-    public async Task DeleteArticlesByIdAsync(
-        string id,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ById, Uri.EscapeDataString(id)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
@@ -170,6 +170,22 @@ public sealed partial class YouTrackClient
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/attachments/{articleAttachmentId}.</remarks>
+    public async Task DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+        string id,
+        string articleAttachmentId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachmentsByArticleAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleAttachmentId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments/{articleAttachmentId}.</remarks>
@@ -209,22 +225,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with attachments in a specific article.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    public async Task DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
-        string id,
-        string articleAttachmentId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachmentsByArticleAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleAttachmentId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
@@ -280,6 +280,22 @@ public sealed partial class YouTrackClient
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="articleId">The <c>articleId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/childArticles/{articleId}.</remarks>
+    public async Task DeleteArticlesByIdChildArticlesByArticleIdAsync(
+        string id,
+        string articleId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticlesByArticleId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles/{articleId}.</remarks>
@@ -322,22 +338,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Article>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/childArticles/{articleId}.</remarks>
-    public async Task DeleteArticlesByIdChildArticlesByArticleIdAsync(
-        string id,
-        string articleId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticlesByArticleId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with comments to an article.</summary>
@@ -396,6 +396,22 @@ public sealed partial class YouTrackClient
     /// <summary>This resource lets you work with comments to an article.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}.</remarks>
+    public async Task DeleteArticlesByIdCommentsByArticleCommentIdAsync(
+        string id,
+        string articleCommentId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}.</remarks>
@@ -438,22 +454,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with comments to an article.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}.</remarks>
-    public async Task DeleteArticlesByIdCommentsByArticleCommentIdAsync(
-        string id,
-        string articleCommentId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
@@ -511,6 +511,24 @@ public sealed partial class YouTrackClient
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
     /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
+    public async Task DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
+        string id,
+        string articleCommentId,
+        string reactionId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId), Uri.EscapeDataString(reactionId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
@@ -527,24 +545,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId), Uri.EscapeDataString(reactionId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with reactions to an article comment.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
-    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
-    public async Task DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
-        string id,
-        string articleCommentId,
-        string reactionId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId), Uri.EscapeDataString(reactionId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you get the parent article of the current one.</summary>
@@ -615,6 +615,22 @@ public sealed partial class YouTrackClient
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/tags/{tagId}.</remarks>
+    public async Task DeleteArticlesByIdTagsByTagIdAsync(
+        string id,
+        string tagId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags/{tagId}.</remarks>
@@ -630,21 +646,5 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/tags/{tagId}.</remarks>
-    public async Task DeleteArticlesByIdTagsByTagIdAsync(
-        string id,
-        string tagId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 }

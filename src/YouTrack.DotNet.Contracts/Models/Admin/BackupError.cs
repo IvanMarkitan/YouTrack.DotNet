@@ -10,10 +10,10 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents an error that appeared during the backup.</summary>
 public partial class BackupError
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>date</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -25,9 +25,9 @@ public partial class BackupError
     [JsonPropertyName("errorMessage")]
     public string? ErrorMessage { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
 }

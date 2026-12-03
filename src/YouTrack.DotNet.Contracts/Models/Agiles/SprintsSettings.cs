@@ -10,14 +10,10 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Describes sprints configuration.</summary>
 public partial class SprintsSettings
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    /// <summary>The <c>isExplicit</c> field.</summary>
-    [JsonPropertyName("isExplicit")]
-    public bool? IsExplicit { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>cardOnSeveralSprints</c> field.</summary>
     [JsonPropertyName("cardOnSeveralSprints")]
@@ -35,17 +31,21 @@ public partial class SprintsSettings
     [JsonPropertyName("explicitQuery")]
     public string? ExplicitQuery { get; set; }
 
-    /// <summary>The <c>sprintSyncField</c> field.</summary>
-    [JsonPropertyName("sprintSyncField")]
-    public CustomField? SprintSyncField { get; set; }
-
     /// <summary>The <c>hideSubtasksOfCards</c> field.</summary>
     [JsonPropertyName("hideSubtasksOfCards")]
     public bool? HideSubtasksOfCards { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>isExplicit</c> field.</summary>
+    [JsonPropertyName("isExplicit")]
+    public bool? IsExplicit { get; set; }
+
+    /// <summary>The <c>sprintSyncField</c> field.</summary>
+    [JsonPropertyName("sprintSyncField")]
+    public CustomField? SprintSyncField { get; set; }
 
 }

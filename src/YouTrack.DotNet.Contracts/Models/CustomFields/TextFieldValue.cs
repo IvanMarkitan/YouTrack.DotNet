@@ -10,24 +10,24 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a value of the text field. Returns both source and rendered text.</summary>
 public partial class TextFieldValue
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
-    /// <summary>The <c>text</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("text")]
-    public string? Text { get; set; }
 
     /// <summary>The <c>markdownText</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("markdownText")]
     public string? MarkdownText { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
+    /// <summary>The <c>text</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
 
 }

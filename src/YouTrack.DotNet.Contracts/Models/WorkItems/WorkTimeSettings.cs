@@ -11,6 +11,21 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>WorkTimeSettings</c> schema.</summary>
 public partial class WorkTimeSettings
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>daysAWeek</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("daysAWeek")]
+    public int? DaysAWeek { get; set; }
+
+    /// <summary>The <c>firstDayOfWeek</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("firstDayOfWeek")]
+    public int? FirstDayOfWeek { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -23,20 +38,5 @@ public partial class WorkTimeSettings
     /// <summary>The <c>workDays</c> field.</summary>
     [JsonPropertyName("workDays")]
     public List<int>? WorkDays { get; set; }
-
-    /// <summary>The <c>firstDayOfWeek</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("firstDayOfWeek")]
-    public int? FirstDayOfWeek { get; set; }
-
-    /// <summary>The <c>daysAWeek</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("daysAWeek")]
-    public int? DaysAWeek { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

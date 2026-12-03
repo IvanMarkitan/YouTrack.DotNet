@@ -11,28 +11,28 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents users that have voted for the issue or its duplicates.</summary>
 public partial class IssueVoters
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    /// <summary>The <c>hasVote</c> field.</summary>
-    [JsonPropertyName("hasVote")]
-    public bool? HasVote { get; set; }
-
-    /// <summary>The <c>original</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("original")]
-    public List<User>? Original { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>duplicate</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("duplicate")]
     public List<DuplicateVote>? Duplicate { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
+    /// <summary>The <c>hasVote</c> field.</summary>
+    [JsonPropertyName("hasVote")]
+    public bool? HasVote { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>original</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("original")]
+    public List<User>? Original { get; set; }
 
 }

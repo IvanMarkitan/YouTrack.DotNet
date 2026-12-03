@@ -11,6 +11,16 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>GlobalTimeTrackingSettings</c> schema.</summary>
 public partial class GlobalTimeTrackingSettings
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>attributePrototypes</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("attributePrototypes")]
+    public List<WorkItemAttributePrototype>? AttributePrototypes { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -25,15 +35,5 @@ public partial class GlobalTimeTrackingSettings
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("workTimeSettings")]
     public WorkTimeSettings? WorkTimeSettings { get; set; }
-
-    /// <summary>The <c>attributePrototypes</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("attributePrototypes")]
-    public List<WorkItemAttributePrototype>? AttributePrototypes { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

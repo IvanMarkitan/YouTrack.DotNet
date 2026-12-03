@@ -11,32 +11,6 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a user group in YouTrack that either has a parent or subgroups.</summary>
 public partial class NestedGroup : UserGroup
 {
-    /// <summary>The <c>parentGroup</c> field.</summary>
-    [JsonPropertyName("parentGroup")]
-    public NestedGroup? ParentGroup { get; set; }
-
-    /// <summary>The <c>subGroups</c> field.</summary>
-    [JsonPropertyName("subGroups")]
-    public NestedGroup? SubGroups { get; set; }
-
-    /// <summary>The <c>ownUsers</c> field.</summary>
-    [JsonPropertyName("ownUsers")]
-    public User? OwnUsers { get; set; }
-
-    /// <summary>The <c>requireTwoFactorAuthentication</c> field.</summary>
-    [JsonPropertyName("requireTwoFactorAuthentication")]
-    public bool? RequireTwoFactorAuthentication { get; set; }
-
-    /// <summary>The <c>viewers</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("viewers")]
-    public JsonElement? Viewers { get; set; }
-
-    /// <summary>The <c>updaters</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("updaters")]
-    public JsonElement? Updaters { get; set; }
-
     /// <summary>The <c>autoJoin</c> field.</summary>
     [JsonPropertyName("autoJoin")]
     public bool? AutoJoin { get; set; }
@@ -44,5 +18,31 @@ public partial class NestedGroup : UserGroup
     /// <summary>The <c>autoJoinDomain</c> field.</summary>
     [JsonPropertyName("autoJoinDomain")]
     public string? AutoJoinDomain { get; set; }
+
+    /// <summary>The <c>ownUsers</c> field.</summary>
+    [JsonPropertyName("ownUsers")]
+    public User? OwnUsers { get; set; }
+
+    /// <summary>The <c>parentGroup</c> field.</summary>
+    [JsonPropertyName("parentGroup")]
+    public NestedGroup? ParentGroup { get; set; }
+
+    /// <summary>The <c>requireTwoFactorAuthentication</c> field.</summary>
+    [JsonPropertyName("requireTwoFactorAuthentication")]
+    public bool? RequireTwoFactorAuthentication { get; set; }
+
+    /// <summary>The <c>subGroups</c> field.</summary>
+    [JsonPropertyName("subGroups")]
+    public NestedGroup? SubGroups { get; set; }
+
+    /// <summary>The <c>updaters</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("updaters")]
+    public JsonElement? Updaters { get; set; }
+
+    /// <summary>The <c>viewers</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("viewers")]
+    public JsonElement? Viewers { get; set; }
 
 }

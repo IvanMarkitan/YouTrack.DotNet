@@ -11,49 +11,49 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>DatabaseBackupSettings</c> schema.</summary>
 public partial class DatabaseBackupSettings
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    /// <summary>The <c>location</c> field.</summary>
-    [JsonPropertyName("location")]
-    public string? Location { get; set; }
-
-    /// <summary>The <c>filesToKeep</c> field.</summary>
-    [JsonPropertyName("filesToKeep")]
-    public int? FilesToKeep { get; set; }
-
-    /// <summary>The <c>cronExpression</c> field.</summary>
-    [JsonPropertyName("cronExpression")]
-    public string? CronExpression { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>archiveFormat</c> field.</summary>
     /// <remarks>Allowed values: TAR_GZ, ZIP.</remarks>
     [JsonPropertyName("archiveFormat")]
     public string? ArchiveFormat { get; set; }
 
-    /// <summary>The <c>isOn</c> field.</summary>
-    [JsonPropertyName("isOn")]
-    public bool? IsOn { get; set; }
-
     /// <summary>The <c>availableDiskSpace</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("availableDiskSpace")]
     public long? AvailableDiskSpace { get; set; }
-
-    /// <summary>The <c>notifiedUsers</c> field.</summary>
-    [JsonPropertyName("notifiedUsers")]
-    public List<User>? NotifiedUsers { get; set; }
 
     /// <summary>The <c>backupStatus</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("backupStatus")]
     public BackupStatus? BackupStatus { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
+    /// <summary>The <c>cronExpression</c> field.</summary>
+    [JsonPropertyName("cronExpression")]
+    public string? CronExpression { get; set; }
+
+    /// <summary>The <c>filesToKeep</c> field.</summary>
+    [JsonPropertyName("filesToKeep")]
+    public int? FilesToKeep { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>isOn</c> field.</summary>
+    [JsonPropertyName("isOn")]
+    public bool? IsOn { get; set; }
+
+    /// <summary>The <c>location</c> field.</summary>
+    [JsonPropertyName("location")]
+    public string? Location { get; set; }
+
+    /// <summary>The <c>notifiedUsers</c> field.</summary>
+    [JsonPropertyName("notifiedUsers")]
+    public List<User>? NotifiedUsers { get; set; }
 
 }

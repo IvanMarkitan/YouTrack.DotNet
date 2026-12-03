@@ -11,35 +11,32 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>Sprint</c> schema.</summary>
 public partial class Sprint
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>agile</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("agile")]
     public Agile? Agile { get; set; }
 
-    /// <summary>The <c>name</c> field.</summary>
-    [JsonPropertyName("name")]
-    public string? Name { get; set; }
-
-    /// <summary>The <c>goal</c> field.</summary>
-    [JsonPropertyName("goal")]
-    public string? Goal { get; set; }
-
-    /// <summary>The <c>start</c> field.</summary>
-    [JsonPropertyName("start")]
-    public long? Start { get; set; }
+    /// <summary>The <c>archived</c> field.</summary>
+    [JsonPropertyName("archived")]
+    public bool? Archived { get; set; }
 
     /// <summary>The <c>finish</c> field.</summary>
     [JsonPropertyName("finish")]
     public long? Finish { get; set; }
 
-    /// <summary>The <c>archived</c> field.</summary>
-    [JsonPropertyName("archived")]
-    public bool? Archived { get; set; }
+    /// <summary>The <c>goal</c> field.</summary>
+    [JsonPropertyName("goal")]
+    public string? Goal { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>isDefault</c> field.</summary>
     [JsonPropertyName("isDefault")]
@@ -49,18 +46,21 @@ public partial class Sprint
     [JsonPropertyName("issues")]
     public List<Issue>? Issues { get; set; }
 
-    /// <summary>The <c>unresolvedIssuesCount</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("unresolvedIssuesCount")]
-    public int? UnresolvedIssuesCount { get; set; }
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
 
     /// <summary>The <c>previousSprint</c> field.</summary>
     [JsonPropertyName("previousSprint")]
     public Sprint? PreviousSprint { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
+    /// <summary>The <c>start</c> field.</summary>
+    [JsonPropertyName("start")]
+    public long? Start { get; set; }
+
+    /// <summary>The <c>unresolvedIssuesCount</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("unresolvedIssuesCount")]
+    public int? UnresolvedIssuesCount { get; set; }
 
 }

@@ -10,40 +10,65 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents query suggestion.</summary>
 public partial class Suggestion
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
-    /// <summary>The <c>completionStart</c> field.</summary>
+    /// <summary>The <c>auxiliaryIcon</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("completionStart")]
-    public int? CompletionStart { get; set; }
-
-    /// <summary>The <c>completionEnd</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("completionEnd")]
-    public int? CompletionEnd { get; set; }
-
-    /// <summary>The <c>matchingStart</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("matchingStart")]
-    public int? MatchingStart { get; set; }
-
-    /// <summary>The <c>matchingEnd</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("matchingEnd")]
-    public int? MatchingEnd { get; set; }
+    [JsonPropertyName("auxiliaryIcon")]
+    public string? AuxiliaryIcon { get; set; }
 
     /// <summary>The <c>caret</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("caret")]
     public int? Caret { get; set; }
 
+    /// <summary>The <c>className</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("className")]
+    public string? ClassName { get; set; }
+
+    /// <summary>The <c>completionEnd</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("completionEnd")]
+    public int? CompletionEnd { get; set; }
+
+    /// <summary>The <c>completionStart</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("completionStart")]
+    public int? CompletionStart { get; set; }
+
     /// <summary>The <c>description</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("description")]
     public string? Description { get; set; }
+
+    /// <summary>The <c>group</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("group")]
+    public string? Group { get; set; }
+
+    /// <summary>The <c>icon</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("icon")]
+    public string? Icon { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>matchingEnd</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("matchingEnd")]
+    public int? MatchingEnd { get; set; }
+
+    /// <summary>The <c>matchingStart</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("matchingStart")]
+    public int? MatchingStart { get; set; }
 
     /// <summary>The <c>option</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -59,30 +84,5 @@ public partial class Suggestion
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("suffix")]
     public string? Suffix { get; set; }
-
-    /// <summary>The <c>group</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("group")]
-    public string? Group { get; set; }
-
-    /// <summary>The <c>icon</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("icon")]
-    public string? Icon { get; set; }
-
-    /// <summary>The <c>auxiliaryIcon</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("auxiliaryIcon")]
-    public string? AuxiliaryIcon { get; set; }
-
-    /// <summary>The <c>className</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("className")]
-    public string? ClassName { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

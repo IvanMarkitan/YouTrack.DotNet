@@ -10,15 +10,30 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>GlobalSettings</c> schema.</summary>
 public partial class GlobalSettings
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>appearanceSettings</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("appearanceSettings")]
+    public AppearanceSettings? AppearanceSettings { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
-    /// <summary>The <c>systemSettings</c> field.</summary>
+    /// <summary>The <c>license</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("systemSettings")]
-    public SystemSettings? SystemSettings { get; set; }
+    [JsonPropertyName("license")]
+    public License? License { get; set; }
+
+    /// <summary>The <c>localeSettings</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("localeSettings")]
+    public LocaleSettings? LocaleSettings { get; set; }
 
     /// <summary>The <c>notificationSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -30,24 +45,9 @@ public partial class GlobalSettings
     [JsonPropertyName("restSettings")]
     public RestCorsSettings? RestSettings { get; set; }
 
-    /// <summary>The <c>appearanceSettings</c> field.</summary>
+    /// <summary>The <c>systemSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("appearanceSettings")]
-    public AppearanceSettings? AppearanceSettings { get; set; }
-
-    /// <summary>The <c>localeSettings</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("localeSettings")]
-    public LocaleSettings? LocaleSettings { get; set; }
-
-    /// <summary>The <c>license</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("license")]
-    public License? License { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("systemSettings")]
+    public SystemSettings? SystemSettings { get; set; }
 
 }

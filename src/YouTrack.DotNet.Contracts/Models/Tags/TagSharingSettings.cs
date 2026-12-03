@@ -11,6 +11,11 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Stores users and groups that have access to a tag.</summary>
 public partial class TagSharingSettings
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -23,10 +28,5 @@ public partial class TagSharingSettings
     /// <summary>The <c>permittedUsers</c> field.</summary>
     [JsonPropertyName("permittedUsers")]
     public List<User>? PermittedUsers { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

@@ -12,6 +12,16 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "AllUsersGroup", typeof(AllUsersGroup), "NestedGroup", typeof(NestedGroup), "ProjectTeam", typeof(ProjectTeam), "RegisteredUsersGroup", typeof(RegisteredUsersGroup))]
 public partial class UserGroup
 {
+    /// <summary>The <c>allUsersGroup</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("allUsersGroup")]
+    public bool? AllUsersGroup { get; set; }
+
+    /// <summary>The <c>icon</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("icon")]
+    public string? Icon { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -26,24 +36,14 @@ public partial class UserGroup
     [JsonPropertyName("ringId")]
     public string? RingId { get; set; }
 
-    /// <summary>The <c>usersCount</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("usersCount")]
-    public long? UsersCount { get; set; }
-
-    /// <summary>The <c>icon</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("icon")]
-    public string? Icon { get; set; }
-
-    /// <summary>The <c>allUsersGroup</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("allUsersGroup")]
-    public bool? AllUsersGroup { get; set; }
-
     /// <summary>The <c>users</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("users")]
     public List<User>? Users { get; set; }
+
+    /// <summary>The <c>usersCount</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("usersCount")]
+    public long? UsersCount { get; set; }
 
 }

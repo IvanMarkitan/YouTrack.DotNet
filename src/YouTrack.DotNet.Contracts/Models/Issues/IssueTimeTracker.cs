@@ -11,6 +11,16 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>IssueTimeTracker</c> schema.</summary>
 public partial class IssueTimeTracker
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>enabled</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("enabled")]
+    public bool? Enabled { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -19,15 +29,5 @@ public partial class IssueTimeTracker
     /// <summary>The <c>workItems</c> field.</summary>
     [JsonPropertyName("workItems")]
     public List<IssueWorkItem>? WorkItems { get; set; }
-
-    /// <summary>The <c>enabled</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("enabled")]
-    public bool? Enabled { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

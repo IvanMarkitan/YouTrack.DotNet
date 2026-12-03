@@ -15,12 +15,12 @@ public partial class FieldBasedCondition : CustomFieldCondition
     [JsonPropertyName("field")]
     public BundleProjectCustomField? Field { get; set; }
 
-    /// <summary>The <c>values</c> field.</summary>
-    [JsonPropertyName("values")]
-    public List<BundleElement>? Values { get; set; }
-
     /// <summary>The <c>showForNullValue</c> field.</summary>
     [JsonPropertyName("showForNullValue")]
     public bool? ShowForNullValue { get; set; }
+
+    /// <summary>The <c>values</c> field.</summary>
+    [JsonPropertyName("values")]
+    public List<BundleElement>? Values { get; set; }
 
 }

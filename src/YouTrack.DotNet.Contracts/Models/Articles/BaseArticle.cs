@@ -12,11 +12,6 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "Article", typeof(Article))]
 public partial class BaseArticle
 {
-    /// <summary>The <c>id</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
     /// <summary>The <c>attachments</c> field.</summary>
     [JsonPropertyName("attachments")]
     public List<ArticleAttachment>? Attachments { get; set; }
@@ -24,6 +19,11 @@ public partial class BaseArticle
     /// <summary>The <c>content</c> field.</summary>
     [JsonPropertyName("content")]
     public string? Content { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>reporter</c> field.</summary>
     [JsonPropertyName("reporter")]

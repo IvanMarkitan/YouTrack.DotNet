@@ -24,6 +24,15 @@ public partial interface IYouTrackApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>Sends DELETE /assignedRoles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /assignedRoles/{id}.</remarks>
+    Task DeleteAssignedRolesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Sends GET /assignedRoles/{id}.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
@@ -45,15 +54,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.AssignedRole body,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>Sends DELETE /assignedRoles/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /assignedRoles/{id}.</remarks>
-    Task DeleteAssignedRolesByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 }

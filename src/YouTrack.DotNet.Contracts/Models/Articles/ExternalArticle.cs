@@ -10,10 +10,20 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>For an article that was imported from another service, this entity represents the reference to the article in the external system.</summary>
 public partial class ExternalArticle
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
+
+    /// <summary>The <c>key</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("key")]
+    public string? Key { get; set; }
 
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -24,15 +34,5 @@ public partial class ExternalArticle
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
-
-    /// <summary>The <c>key</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("key")]
-    public string? Key { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

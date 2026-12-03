@@ -11,22 +11,15 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents the project-related settings of a work item attribute.</summary>
 public partial class WorkItemProjectAttribute
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
-    /// <summary>The <c>timeTrackingSettings</c> field.</summary>
-    [JsonPropertyName("timeTrackingSettings")]
-    public ProjectTimeTrackingSettings? TimeTrackingSettings { get; set; }
-
-    /// <summary>The <c>prototype</c> field.</summary>
-    [JsonPropertyName("prototype")]
-    public WorkItemAttributePrototype? Prototype { get; set; }
-
-    /// <summary>The <c>values</c> field.</summary>
-    [JsonPropertyName("values")]
-    public List<WorkItemAttributeValue>? Values { get; set; }
 
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -37,9 +30,16 @@ public partial class WorkItemProjectAttribute
     [JsonPropertyName("ordinal")]
     public int? Ordinal { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    /// <summary>The <c>prototype</c> field.</summary>
+    [JsonPropertyName("prototype")]
+    public WorkItemAttributePrototype? Prototype { get; set; }
+
+    /// <summary>The <c>timeTrackingSettings</c> field.</summary>
+    [JsonPropertyName("timeTrackingSettings")]
+    public ProjectTimeTrackingSettings? TimeTrackingSettings { get; set; }
+
+    /// <summary>The <c>values</c> field.</summary>
+    [JsonPropertyName("values")]
+    public List<WorkItemAttributeValue>? Values { get; set; }
 
 }

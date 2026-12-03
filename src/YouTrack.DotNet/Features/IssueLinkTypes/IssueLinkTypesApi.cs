@@ -35,6 +35,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with issue link types.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issueLinkTypes/{id}.</remarks>
+    Task DeleteIssueLinkTypesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource provides operations with issue link types.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
@@ -54,15 +63,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.IssueLinkType body,
         string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource provides operations with issue link types.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issueLinkTypes/{id}.</remarks>
-    Task DeleteIssueLinkTypesByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 }

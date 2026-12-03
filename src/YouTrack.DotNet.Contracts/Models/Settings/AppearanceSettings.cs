@@ -10,27 +10,27 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>AppearanceSettings</c> schema.</summary>
 public partial class AppearanceSettings
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    /// <summary>The <c>timeZone</c> field.</summary>
-    [JsonPropertyName("timeZone")]
-    public TimeZoneDescriptor? TimeZone { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>dateFieldFormat</c> field.</summary>
     [JsonPropertyName("dateFieldFormat")]
     public DateFormatDescriptor? DateFieldFormat { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>logo</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("logo")]
     public Logo? Logo { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    /// <summary>The <c>timeZone</c> field.</summary>
+    [JsonPropertyName("timeZone")]
+    public TimeZoneDescriptor? TimeZone { get; set; }
 
 }

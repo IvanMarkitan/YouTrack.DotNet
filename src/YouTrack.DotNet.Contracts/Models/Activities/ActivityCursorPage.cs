@@ -11,10 +11,10 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>ActivityCursorPage</c> schema.</summary>
 public partial class ActivityCursorPage
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>activities</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -41,14 +41,14 @@ public partial class ActivityCursorPage
     [JsonPropertyName("hasBefore")]
     public bool? HasBefore { get; set; }
 
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
     /// <summary>The <c>reverse</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("reverse")]
     public bool? Reverse { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

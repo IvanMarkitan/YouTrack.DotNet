@@ -11,6 +11,28 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "BuildBundleElement", typeof(BuildBundleElement), "LocalizableBundleElement", typeof(LocalizableBundleElement), "OwnedBundleElement", typeof(OwnedBundleElement), "VersionBundleElement", typeof(VersionBundleElement), "EnumBundleElement", typeof(EnumBundleElement), "StateBundleElement", typeof(StateBundleElement))]
 public partial class BundleElement
 {
+    /// <summary>The <c>archived</c> field.</summary>
+    [JsonPropertyName("archived")]
+    public bool? Archived { get; set; }
+
+    /// <summary>The <c>bundle</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("bundle")]
+    public Bundle? Bundle { get; set; }
+
+    /// <summary>The <c>color</c> field.</summary>
+    [JsonPropertyName("color")]
+    public FieldStyle? Color { get; set; }
+
+    /// <summary>The <c>description</c> field.</summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>The <c>hasRunningJob</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("hasRunningJob")]
+    public bool? HasRunningJob { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -20,30 +42,8 @@ public partial class BundleElement
     [JsonPropertyName("name")]
     public string? Name { get; set; }
 
-    /// <summary>The <c>bundle</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("bundle")]
-    public Bundle? Bundle { get; set; }
-
-    /// <summary>The <c>description</c> field.</summary>
-    [JsonPropertyName("description")]
-    public string? Description { get; set; }
-
-    /// <summary>The <c>archived</c> field.</summary>
-    [JsonPropertyName("archived")]
-    public bool? Archived { get; set; }
-
     /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
     public int? Ordinal { get; set; }
-
-    /// <summary>The <c>color</c> field.</summary>
-    [JsonPropertyName("color")]
-    public FieldStyle? Color { get; set; }
-
-    /// <summary>The <c>hasRunningJob</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("hasRunningJob")]
-    public bool? HasRunningJob { get; set; }
 
 }

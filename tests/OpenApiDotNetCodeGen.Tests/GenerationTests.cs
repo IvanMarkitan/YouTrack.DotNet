@@ -931,6 +931,48 @@ public sealed class GenerationTests
         }
     }
 
+    [Fact]
+    public void Generate_IsIdenticalForAReorderedDocument()
+    {
+        var root = Scratch();
+        try
+        {
+            var first = Path.Combine(root, "first.json");
+            var second = Path.Combine(root, "second.json");
+            File.WriteAllText(first, ReorderedSpec);
+            File.WriteAllText(second, ReorderedSpecTwin);
+
+            var sdkFirst = Path.Combine(root, "sdk-first");
+            var contractsFirst = Path.Combine(root, "contracts-first");
+            var sdkSecond = Path.Combine(root, "sdk-second");
+            var contractsSecond = Path.Combine(root, "contracts-second");
+
+            var left = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = first,
+                SdkDirectory = sdkFirst,
+                ContractsDirectory = contractsFirst,
+            });
+            var right = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = second,
+                SdkDirectory = sdkSecond,
+                ContractsDirectory = contractsSecond,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, left.Status);
+            Assert.Equal(GenerationStatus.Succeeded, right.Status);
+            Assert.Equal(left.ModelCount, right.ModelCount);
+            Assert.Equal(left.OperationCount, right.OperationCount);
+            AssertTreesMatch(sdkFirst, sdkSecond);
+            AssertTreesMatch(contractsFirst, contractsSecond);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private const string ValidSpec =
         """
         {
@@ -962,6 +1004,157 @@ public sealed class GenerationTests
               "Document": {
                 "type": "object",
                 "properties": { "id": { "type": "string" } }
+              }
+            }
+          }
+        }
+        """;
+
+    private const string ReorderedSpec =
+        """
+        {
+          "openapi": "3.0.3",
+          "info": { "title": "Scratch", "version": "1.0" },
+          "servers": [ { "url": "https://example.test/api" } ],
+          "paths": {
+            "/notes": {
+              "get": {
+                "summary": "List notes",
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Note" }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "post": {
+                "summary": "Create a note",
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": { "schema": { "$ref": "#/components/schemas/Note" } }
+                  }
+                },
+                "responses": { "204": { "description": "created" } }
+              }
+            },
+            "/notes/{id}": {
+              "get": {
+                "summary": "Read a note",
+                "parameters": [
+                  { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": { "schema": { "$ref": "#/components/schemas/Note" } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "Note": {
+                "type": "object",
+                "required": [ "title" ],
+                "properties": {
+                  "title": { "type": "string" },
+                  "body": { "type": "string" },
+                  "created": { "type": "string", "format": "date-time" }
+                }
+              },
+              "Tag": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "colour": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+        """;
+
+    /// <summary>The same document as <see cref="ReorderedSpec"/> with every map written backwards.</summary>
+    private const string ReorderedSpecTwin =
+        """
+        {
+          "openapi": "3.0.3",
+          "info": { "title": "Scratch", "version": "1.0" },
+          "servers": [ { "url": "https://example.test/api" } ],
+          "paths": {
+            "/notes/{id}": {
+              "get": {
+                "summary": "Read a note",
+                "parameters": [
+                  { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": { "schema": { "$ref": "#/components/schemas/Note" } }
+                    }
+                  }
+                }
+              }
+            },
+            "/notes": {
+              "post": {
+                "summary": "Create a note",
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": { "schema": { "$ref": "#/components/schemas/Note" } }
+                  }
+                },
+                "responses": { "204": { "description": "created" } }
+              },
+              "get": {
+                "summary": "List notes",
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Note" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "Tag": {
+                "type": "object",
+                "properties": {
+                  "colour": { "type": "string" },
+                  "name": { "type": "string" }
+                }
+              },
+              "Note": {
+                "type": "object",
+                "required": [ "title" ],
+                "properties": {
+                  "created": { "type": "string", "format": "date-time" },
+                  "body": { "type": "string" },
+                  "title": { "type": "string" }
+                }
               }
             }
           }
@@ -1228,6 +1421,26 @@ public sealed class GenerationTests
         File.WriteAllText(path, json);
         return path;
     }
+
+    private static void AssertTreesMatch(string expectedRoot, string actualRoot)
+    {
+        var expected = Tree(expectedRoot);
+        var actual = Tree(actualRoot);
+        Assert.Equal(
+            expected.Keys.OrderBy(static key => key, StringComparer.Ordinal),
+            actual.Keys.OrderBy(static key => key, StringComparer.Ordinal));
+        foreach (var (name, text) in expected)
+        {
+            Assert.True(actual[name] == text, $"{name} differs");
+        }
+    }
+
+    private static Dictionary<string, string> Tree(string root) =>
+        Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
+            .ToDictionary(
+                path => Path.GetRelativePath(root, path).Replace('\\', '/'),
+                File.ReadAllText,
+                StringComparer.Ordinal);
 
     private static string Scratch()
     {

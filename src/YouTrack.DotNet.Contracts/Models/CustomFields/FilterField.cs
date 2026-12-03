@@ -16,14 +16,14 @@ public partial class FilterField
     [JsonPropertyName("id")]
     public string? Id { get; set; }
 
-    /// <summary>The <c>presentation</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("presentation")]
-    public string? Presentation { get; set; }
-
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
+
+    /// <summary>The <c>presentation</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("presentation")]
+    public string? Presentation { get; set; }
 
 }

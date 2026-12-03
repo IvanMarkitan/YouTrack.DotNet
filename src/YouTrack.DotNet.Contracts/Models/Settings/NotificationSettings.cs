@@ -10,19 +10,19 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>NotificationSettings</c> schema.</summary>
 public partial class NotificationSettings
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>emailSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("emailSettings")]
     public EmailSettings? EmailSettings { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
 }

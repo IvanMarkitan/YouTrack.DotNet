@@ -54,6 +54,22 @@ public sealed partial class YouTrackClient
         return (await SendAsync<global::YouTrack.DotNet.Contracts.User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
+    /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP GET /users/me.</remarks>
+    public async Task<global::YouTrack.DotNet.Contracts.Me> GetUsersMeAsync(
+        string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        CancellationToken cancellationToken = default
+    )
+    {
+        var queryParameters = new List<KeyValuePair<string, string?>>();
+        if (fields is not null) queryParameters.Add(new("fields", fields));
+        var url = BuildUri(ApiEndpoints.Users.Me, queryParameters);
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        return (await SendAsync<global::YouTrack.DotNet.Contracts.Me>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+    }
+
     /// <summary>Sends GET /users/{id}.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
@@ -262,21 +278,5 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>)Array.Empty<global::YouTrack.DotNet.Contracts.Tag>();
-    }
-
-    /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP GET /users/me.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Me> GetUsersMeAsync(
-        string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
-        CancellationToken cancellationToken = default
-    )
-    {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
-        if (fields is not null) queryParameters.Add(new("fields", fields));
-        var url = BuildUri(ApiEndpoints.Users.Me, queryParameters);
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Me>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 }

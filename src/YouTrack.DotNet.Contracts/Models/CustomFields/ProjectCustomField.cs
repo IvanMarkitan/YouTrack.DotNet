@@ -11,44 +11,44 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "BundleProjectCustomField", typeof(BundleProjectCustomField), "GroupProjectCustomField", typeof(GroupProjectCustomField), "PeriodProjectCustomField", typeof(PeriodProjectCustomField), "SimpleProjectCustomField", typeof(SimpleProjectCustomField), "BuildProjectCustomField", typeof(BuildProjectCustomField), "EnumProjectCustomField", typeof(EnumProjectCustomField), "OwnedProjectCustomField", typeof(OwnedProjectCustomField), "StateProjectCustomField", typeof(StateProjectCustomField), "UserProjectCustomField", typeof(UserProjectCustomField), "VersionProjectCustomField", typeof(VersionProjectCustomField), "TextProjectCustomField", typeof(TextProjectCustomField))]
 public partial class ProjectCustomField
 {
-    /// <summary>The <c>id</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    /// <summary>The <c>canBeEmpty</c> field.</summary>
+    [JsonPropertyName("canBeEmpty")]
+    public bool? CanBeEmpty { get; set; }
+
+    /// <summary>The <c>condition</c> field.</summary>
+    [JsonPropertyName("condition")]
+    public CustomFieldCondition? Condition { get; set; }
+
+    /// <summary>The <c>emptyFieldText</c> field.</summary>
+    [JsonPropertyName("emptyFieldText")]
+    public string? EmptyFieldText { get; set; }
 
     /// <summary>The <c>field</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("field")]
     public CustomField? Field { get; set; }
 
-    /// <summary>The <c>project</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("project")]
-    public Project? Project { get; set; }
-
-    /// <summary>The <c>canBeEmpty</c> field.</summary>
-    [JsonPropertyName("canBeEmpty")]
-    public bool? CanBeEmpty { get; set; }
-
-    /// <summary>The <c>emptyFieldText</c> field.</summary>
-    [JsonPropertyName("emptyFieldText")]
-    public string? EmptyFieldText { get; set; }
-
-    /// <summary>The <c>ordinal</c> field.</summary>
-    [JsonPropertyName("ordinal")]
-    public int? Ordinal { get; set; }
-
-    /// <summary>The <c>isPublic</c> field.</summary>
-    [JsonPropertyName("isPublic")]
-    public bool? IsPublic { get; set; }
-
     /// <summary>The <c>hasRunningJob</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasRunningJob")]
     public bool? HasRunningJob { get; set; }
 
-    /// <summary>The <c>condition</c> field.</summary>
-    [JsonPropertyName("condition")]
-    public CustomFieldCondition? Condition { get; set; }
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>isPublic</c> field.</summary>
+    [JsonPropertyName("isPublic")]
+    public bool? IsPublic { get; set; }
+
+    /// <summary>The <c>ordinal</c> field.</summary>
+    [JsonPropertyName("ordinal")]
+    public int? Ordinal { get; set; }
+
+    /// <summary>The <c>project</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("project")]
+    public Project? Project { get; set; }
 
 }

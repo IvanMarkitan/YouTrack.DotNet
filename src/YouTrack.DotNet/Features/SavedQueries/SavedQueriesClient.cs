@@ -56,6 +56,20 @@ public sealed partial class YouTrackClient
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /savedQueries/{id}.</remarks>
+    public async Task DeleteSavedQueriesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.SavedQueries.ById, Uri.EscapeDataString(id)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /savedQueries/{id}.</remarks>
@@ -92,19 +106,5 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /savedQueries/{id}.</remarks>
-    public async Task DeleteSavedQueriesByIdAsync(
-        string id,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.SavedQueries.ById, Uri.EscapeDataString(id)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 }

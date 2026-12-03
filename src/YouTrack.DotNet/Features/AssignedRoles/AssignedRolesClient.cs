@@ -37,6 +37,20 @@ public sealed partial class YouTrackClient
         return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.AssignedRole>)Array.Empty<global::YouTrack.DotNet.Contracts.AssignedRole>();
     }
 
+    /// <summary>Sends DELETE /assignedRoles/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /assignedRoles/{id}.</remarks>
+    public async Task DeleteAssignedRolesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.AssignedRoles.ById, Uri.EscapeDataString(id)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Sends GET /assignedRoles/{id}.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
@@ -75,19 +89,5 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.AssignedRole>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>Sends DELETE /assignedRoles/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /assignedRoles/{id}.</remarks>
-    public async Task DeleteAssignedRolesByIdAsync(
-        string id,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.AssignedRoles.ById, Uri.EscapeDataString(id)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 }

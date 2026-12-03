@@ -59,6 +59,20 @@ public sealed partial class YouTrackClient
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /tags/{id}.</remarks>
+    public async Task DeleteTagsByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Tags.ById, Uri.EscapeDataString(id)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
@@ -95,20 +109,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /tags/{id}.</remarks>
-    public async Task DeleteTagsByIdAsync(
-        string id,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Tags.ById, Uri.EscapeDataString(id)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>&amp;lt;p&amp;gt;This resource lets you get a list of issues that the specific tag is added to.&amp;lt;/p&amp;gt;&amp;lt;list&amp;gt;&amp;lt;li&amp;gt;The default issue sorting is `sort by: updated desc`.&amp;lt;/li&amp;gt;&amp;lt;li&amp;gt;If you don't provide the `$top` parameter, the...</summary>

@@ -10,6 +10,15 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents WIP limits for particular column. If they are not satisfied, the column will be highlighted in UI.</summary>
 public partial class WIPLimit
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>column</c> field.</summary>
+    [JsonPropertyName("column")]
+    public AgileColumn? Column { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -22,14 +31,5 @@ public partial class WIPLimit
     /// <summary>The <c>min</c> field.</summary>
     [JsonPropertyName("min")]
     public int? Min { get; set; }
-
-    /// <summary>The <c>column</c> field.</summary>
-    [JsonPropertyName("column")]
-    public AgileColumn? Column { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

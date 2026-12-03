@@ -11,33 +11,33 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>IssueLink</c> schema.</summary>
 public partial class IssueLink
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>direction</c> field.</summary>
     /// <remarks>Read-only. Allowed values: OUTWARD, INWARD, BOTH.</remarks>
     [JsonPropertyName("direction")]
     public string? Direction { get; set; }
 
-    /// <summary>The <c>linkType</c> field.</summary>
+    /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("linkType")]
-    public IssueLinkType? LinkType { get; set; }
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>issues</c> field.</summary>
     [JsonPropertyName("issues")]
     public List<Issue>? Issues { get; set; }
 
+    /// <summary>The <c>linkType</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("linkType")]
+    public IssueLinkType? LinkType { get; set; }
+
     /// <summary>The <c>trimmedIssues</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("trimmedIssues")]
     public List<Issue>? TrimmedIssues { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

@@ -10,15 +10,20 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a group of settings of a user profile in YouTrack.</summary>
 public partial class UserProfiles
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>general</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("general")]
     public GeneralUserProfile? General { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>notifications</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -29,10 +34,5 @@ public partial class UserProfiles
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("timetracking")]
     public TimeTrackingUserProfile? Timetracking { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

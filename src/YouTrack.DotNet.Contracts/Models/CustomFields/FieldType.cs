@@ -10,14 +10,14 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>FieldType</c> schema.</summary>
 public partial class FieldType
 {
-    /// <summary>The <c>id</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
     public string Type { get; set; } = default!;
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
 }

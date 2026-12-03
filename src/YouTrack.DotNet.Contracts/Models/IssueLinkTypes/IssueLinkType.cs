@@ -10,51 +10,51 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>IssueLinkType</c> schema.</summary>
 public partial class IssueLinkType
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
-    /// <summary>The <c>name</c> field.</summary>
-    [JsonPropertyName("name")]
-    public string? Name { get; set; }
-
-    /// <summary>The <c>localizedName</c> field.</summary>
-    [JsonPropertyName("localizedName")]
-    public string? LocalizedName { get; set; }
-
-    /// <summary>The <c>sourceToTarget</c> field.</summary>
-    [JsonPropertyName("sourceToTarget")]
-    public string? SourceToTarget { get; set; }
-
-    /// <summary>The <c>localizedSourceToTarget</c> field.</summary>
-    [JsonPropertyName("localizedSourceToTarget")]
-    public string? LocalizedSourceToTarget { get; set; }
-
-    /// <summary>The <c>targetToSource</c> field.</summary>
-    [JsonPropertyName("targetToSource")]
-    public string? TargetToSource { get; set; }
-
-    /// <summary>The <c>localizedTargetToSource</c> field.</summary>
-    [JsonPropertyName("localizedTargetToSource")]
-    public string? LocalizedTargetToSource { get; set; }
+    /// <summary>The <c>aggregation</c> field.</summary>
+    [JsonPropertyName("aggregation")]
+    public bool? Aggregation { get; set; }
 
     /// <summary>The <c>directed</c> field.</summary>
     [JsonPropertyName("directed")]
     public bool? Directed { get; set; }
 
-    /// <summary>The <c>aggregation</c> field.</summary>
-    [JsonPropertyName("aggregation")]
-    public bool? Aggregation { get; set; }
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>localizedName</c> field.</summary>
+    [JsonPropertyName("localizedName")]
+    public string? LocalizedName { get; set; }
+
+    /// <summary>The <c>localizedSourceToTarget</c> field.</summary>
+    [JsonPropertyName("localizedSourceToTarget")]
+    public string? LocalizedSourceToTarget { get; set; }
+
+    /// <summary>The <c>localizedTargetToSource</c> field.</summary>
+    [JsonPropertyName("localizedTargetToSource")]
+    public string? LocalizedTargetToSource { get; set; }
+
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
 
     /// <summary>The <c>readOnly</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("readOnly")]
     public bool? ReadOnly { get; set; }
 
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    /// <summary>The <c>sourceToTarget</c> field.</summary>
+    [JsonPropertyName("sourceToTarget")]
+    public string? SourceToTarget { get; set; }
+
+    /// <summary>The <c>targetToSource</c> field.</summary>
+    [JsonPropertyName("targetToSource")]
+    public string? TargetToSource { get; set; }
 
 }

@@ -11,10 +11,10 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>IssueComment</c> schema.</summary>
 public partial class IssueComment
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>attachments</c> field.</summary>
     [JsonPropertyName("attachments")]
@@ -33,6 +33,11 @@ public partial class IssueComment
     /// <summary>The <c>deleted</c> field.</summary>
     [JsonPropertyName("deleted")]
     public bool? Deleted { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>issue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -64,10 +69,5 @@ public partial class IssueComment
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public Visibility? Visibility { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

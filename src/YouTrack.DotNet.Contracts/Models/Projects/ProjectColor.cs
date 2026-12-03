@@ -10,6 +10,16 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents color setting for one project on the board.</summary>
 public partial class ProjectColor
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>color</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("color")]
+    public FieldStyle? Color { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -19,15 +29,5 @@ public partial class ProjectColor
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("project")]
     public Project? Project { get; set; }
-
-    /// <summary>The <c>color</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("color")]
-    public FieldStyle? Color { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

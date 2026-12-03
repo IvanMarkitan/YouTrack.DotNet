@@ -11,10 +11,10 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>ArticleComment</c> schema.</summary>
 public partial class ArticleComment
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>article</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -34,6 +34,11 @@ public partial class ArticleComment
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("created")]
     public long? Created { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
 
     /// <summary>The <c>pinned</c> field.</summary>
     [JsonPropertyName("pinned")]
@@ -55,10 +60,5 @@ public partial class ArticleComment
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public Visibility? Visibility { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

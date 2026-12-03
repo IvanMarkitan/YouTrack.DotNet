@@ -33,6 +33,15 @@ public partial interface IYouTrackApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
+    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP GET /users/me.</remarks>
+    Task<global::YouTrack.DotNet.Contracts.Me> GetUsersMeAsync(
+        string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Sends GET /users/{id}.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
@@ -156,15 +165,6 @@ public partial interface IYouTrackApi
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
         int? top = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP GET /users/me.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Me> GetUsersMeAsync(
-        string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     );
 }

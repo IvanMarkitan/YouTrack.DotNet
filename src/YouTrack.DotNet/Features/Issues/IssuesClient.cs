@@ -68,6 +68,20 @@ public sealed partial class YouTrackClient
 
     /// <summary>Resource that provides access to issues.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}.</remarks>
+    public async Task DeleteIssuesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ById, Uri.EscapeDataString(id)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Resource that provides access to issues.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
@@ -107,20 +121,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>Resource that provides access to issues.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}.</remarks>
-    public async Task DeleteIssuesByIdAsync(
-        string id,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ById, Uri.EscapeDataString(id)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
@@ -279,6 +279,22 @@ public sealed partial class YouTrackClient
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
+    public async Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+        string id,
+        string issueAttachmentId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachmentsByIssueAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueAttachmentId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
@@ -318,22 +334,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    public async Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
-        string id,
-        string issueAttachmentId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachmentsByIssueAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueAttachmentId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
@@ -392,6 +392,22 @@ public sealed partial class YouTrackClient
     /// <summary>This resource lets you work with comments of an issue.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
+    public async Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
+        string id,
+        string issueCommentId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
@@ -434,22 +450,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
-    public async Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
-        string id,
-        string issueCommentId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
@@ -507,6 +507,24 @@ public sealed partial class YouTrackClient
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
     /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
+    public async Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
+        string id,
+        string issueCommentId,
+        string reactionId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId), Uri.EscapeDataString(reactionId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
@@ -523,24 +541,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId), Uri.EscapeDataString(reactionId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with reactions to an issue comment.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
-    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
-    public async Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
-        string id,
-        string issueCommentId,
-        string reactionId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId), Uri.EscapeDataString(reactionId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
@@ -850,6 +850,22 @@ public sealed partial class YouTrackClient
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
+    public async Task DeleteIssuesByIdTagsByTagIdAsync(
+        string id,
+        string tagId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
@@ -865,22 +881,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Tag>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
-    public async Task DeleteIssuesByIdTagsByTagIdAsync(
-        string id,
-        string tagId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This sub-resource lets you read work items of an issue and time tracking status in the issue's project.</summary>
@@ -954,6 +954,22 @@ public sealed partial class YouTrackClient
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
+    public async Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+        string id,
+        string issueWorkItemId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItemsByIssueWorkItemId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueWorkItemId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with work items in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
@@ -996,22 +1012,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    public async Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
-        string id,
-        string issueWorkItemId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItemsByIssueWorkItemId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueWorkItemId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Sends GET /issues/{id}/vcsChanges.</summary>
@@ -1064,6 +1064,22 @@ public sealed partial class YouTrackClient
         return (await SendAsync<global::YouTrack.DotNet.Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
+    /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
+    public async Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
+        string id,
+        string vcsChangeId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChangesByVcsChangeId, Uri.EscapeDataString(id), Uri.EscapeDataString(vcsChangeId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Sends GET /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
@@ -1109,21 +1125,5 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    public async Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
-        string id,
-        string vcsChangeId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChangesByVcsChangeId, Uri.EscapeDataString(id), Uri.EscapeDataString(vcsChangeId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 }

@@ -11,10 +11,14 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>ProjectTimeTrackingSettings</c> schema.</summary>
 public partial class ProjectTimeTrackingSettings
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>attributes</c> field.</summary>
+    [JsonPropertyName("attributes")]
+    public List<WorkItemProjectAttribute>? Attributes { get; set; }
 
     /// <summary>The <c>enabled</c> field.</summary>
     [JsonPropertyName("enabled")]
@@ -24,6 +28,16 @@ public partial class ProjectTimeTrackingSettings
     [JsonPropertyName("estimate")]
     public ProjectCustomField? Estimate { get; set; }
 
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>project</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("project")]
+    public Project? Project { get; set; }
+
     /// <summary>The <c>timeSpent</c> field.</summary>
     [JsonPropertyName("timeSpent")]
     public ProjectCustomField? TimeSpent { get; set; }
@@ -31,19 +45,5 @@ public partial class ProjectTimeTrackingSettings
     /// <summary>The <c>workItemTypes</c> field.</summary>
     [JsonPropertyName("workItemTypes")]
     public List<WorkItemType>? WorkItemTypes { get; set; }
-
-    /// <summary>The <c>project</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("project")]
-    public Project? Project { get; set; }
-
-    /// <summary>The <c>attributes</c> field.</summary>
-    [JsonPropertyName("attributes")]
-    public List<WorkItemProjectAttribute>? Attributes { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

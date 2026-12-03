@@ -39,6 +39,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}.</remarks>
+    Task DeleteArticlesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}.</remarks>
@@ -60,15 +69,6 @@ public partial interface IYouTrackApi
         global::YouTrack.DotNet.Contracts.Article body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}.</remarks>
-    Task DeleteArticlesByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -105,6 +105,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/attachments/{articleAttachmentId}.</remarks>
+    Task DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+        string id,
+        string articleAttachmentId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with attachments in a specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/attachments/{articleAttachmentId}.</remarks>
@@ -127,17 +138,6 @@ public partial interface IYouTrackApi
         string articleAttachmentId,
         global::YouTrack.DotNet.Contracts.ArticleAttachment body,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with attachments in a specific article.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="articleAttachmentId">The <c>articleAttachmentId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    Task DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
-        string id,
-        string articleAttachmentId,
         CancellationToken cancellationToken = default
     );
 
@@ -174,6 +174,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="articleId">The <c>articleId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/childArticles/{articleId}.</remarks>
+    Task DeleteArticlesByIdChildArticlesByArticleIdAsync(
+        string id,
+        string articleId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/childArticles/{articleId}.</remarks>
@@ -198,17 +209,6 @@ public partial interface IYouTrackApi
         global::YouTrack.DotNet.Contracts.Article body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="articleId">The <c>articleId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/childArticles/{articleId}.</remarks>
-    Task DeleteArticlesByIdChildArticlesByArticleIdAsync(
-        string id,
-        string articleId,
         CancellationToken cancellationToken = default
     );
 
@@ -247,6 +247,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with comments to an article.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}.</remarks>
+    Task DeleteArticlesByIdCommentsByArticleCommentIdAsync(
+        string id,
+        string articleCommentId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with comments to an article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}.</remarks>
@@ -271,17 +282,6 @@ public partial interface IYouTrackApi
         global::YouTrack.DotNet.Contracts.ArticleComment body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with comments to an article.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}.</remarks>
-    Task DeleteArticlesByIdCommentsByArticleCommentIdAsync(
-        string id,
-        string articleCommentId,
         CancellationToken cancellationToken = default
     );
 
@@ -321,6 +321,19 @@ public partial interface IYouTrackApi
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
     /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
+    Task DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
+        string id,
+        string articleCommentId,
+        string reactionId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with reactions to an article comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
@@ -329,19 +342,6 @@ public partial interface IYouTrackApi
         string articleCommentId,
         string reactionId,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with reactions to an article comment.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="articleCommentId">The <c>articleCommentId</c> path parameter.</param>
-    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
-    Task DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
-        string id,
-        string articleCommentId,
-        string reactionId,
         CancellationToken cancellationToken = default
     );
 
@@ -387,6 +387,17 @@ public partial interface IYouTrackApi
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /articles/{id}/tags/{tagId}.</remarks>
+    Task DeleteArticlesByIdTagsByTagIdAsync(
+        string id,
+        string tagId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles/{id}/tags/{tagId}.</remarks>
@@ -394,17 +405,6 @@ public partial interface IYouTrackApi
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /articles/{id}/tags/{tagId}.</remarks>
-    Task DeleteArticlesByIdTagsByTagIdAsync(
-        string id,
-        string tagId,
         CancellationToken cancellationToken = default
     );
 }

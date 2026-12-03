@@ -12,21 +12,21 @@ namespace YouTrack.DotNet.Contracts;
 [YouTrackDiscriminator("$type", "IssueTag", typeof(IssueTag))]
 public partial class Tag : WatchFolder
 {
-    /// <summary>The <c>issues</c> field.</summary>
-    [JsonPropertyName("issues")]
-    public List<Issue>? Issues { get; set; }
-
     /// <summary>The <c>color</c> field.</summary>
     [JsonPropertyName("color")]
     public FieldStyle? Color { get; set; }
 
-    /// <summary>The <c>untagOnResolve</c> field.</summary>
-    [JsonPropertyName("untagOnResolve")]
-    public bool? UntagOnResolve { get; set; }
+    /// <summary>The <c>issues</c> field.</summary>
+    [JsonPropertyName("issues")]
+    public List<Issue>? Issues { get; set; }
 
     /// <summary>The <c>tagSharingSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("tagSharingSettings")]
     public TagSharingSettings? TagSharingSettings { get; set; }
+
+    /// <summary>The <c>untagOnResolve</c> field.</summary>
+    [JsonPropertyName("untagOnResolve")]
+    public bool? UntagOnResolve { get; set; }
 
 }

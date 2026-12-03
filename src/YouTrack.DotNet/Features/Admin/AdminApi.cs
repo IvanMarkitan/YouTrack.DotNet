@@ -35,6 +35,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with sets of builds.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource provides operations with sets of builds.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}.</remarks>
@@ -54,15 +63,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.BuildBundle body,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource provides operations with sets of builds.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -97,6 +97,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
+        string id,
+        string buildBundleElementId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
@@ -119,17 +130,6 @@ public partial interface IYouTrackApi
         string buildBundleElementId,
         global::YouTrack.DotNet.Contracts.BuildBundleElement body,
         string? fields = "$type,assembleDate,color($type,background,foreground,id),id,name,ordinal",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
-        string id,
-        string buildBundleElementId,
         CancellationToken cancellationToken = default
     );
 
@@ -159,6 +159,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}.</remarks>
@@ -178,15 +187,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.EnumBundle body,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -221,6 +221,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
+        string id,
+        string enumBundleElementId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
@@ -243,17 +254,6 @@ public partial interface IYouTrackApi
         string enumBundleElementId,
         global::YouTrack.DotNet.Contracts.EnumBundleElement body,
         string? fields = "$type,color($type,background,foreground,id),id,localizedName,name,ordinal",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
-        string id,
-        string enumBundleElementId,
         CancellationToken cancellationToken = default
     );
 
@@ -283,6 +283,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource provides operations with owned field bundles.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
@@ -302,15 +311,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.OwnedBundle body,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource provides operations with owned field bundles.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -345,6 +345,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
+        string id,
+        string ownedBundleElementId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
@@ -367,17 +378,6 @@ public partial interface IYouTrackApi
         string ownedBundleElementId,
         global::YouTrack.DotNet.Contracts.OwnedBundleElement body,
         string? fields = "$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
-        string id,
-        string ownedBundleElementId,
         CancellationToken cancellationToken = default
     );
 
@@ -407,6 +407,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}.</remarks>
@@ -426,15 +435,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.StateBundle body,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -469,6 +469,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
+        string id,
+        string stateBundleElementId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
@@ -491,17 +502,6 @@ public partial interface IYouTrackApi
         string stateBundleElementId,
         global::YouTrack.DotNet.Contracts.StateBundleElement body,
         string? fields = "$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
-        string id,
-        string stateBundleElementId,
         CancellationToken cancellationToken = default
     );
 
@@ -531,6 +531,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}.</remarks>
@@ -550,15 +559,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.UserBundle body,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -608,6 +608,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
+        string id,
+        string userGroupId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
@@ -615,17 +626,6 @@ public partial interface IYouTrackApi
         string id,
         string userGroupId,
         string? fields = "$type,allUsersGroup,id,name,ringId",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
-        string id,
-        string userGroupId,
         CancellationToken cancellationToken = default
     );
 
@@ -660,6 +660,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
+        string id,
+        string userId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="userId">The <c>userId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
@@ -667,17 +678,6 @@ public partial interface IYouTrackApi
         string id,
         string userId,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userId">The <c>userId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
-        string id,
-        string userId,
         CancellationToken cancellationToken = default
     );
 
@@ -707,6 +707,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}.</remarks>
@@ -726,15 +735,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.VersionBundle body,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -769,6 +769,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
+    Task DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
+        string id,
+        string versionBundleElementId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
@@ -791,17 +802,6 @@ public partial interface IYouTrackApi
         string versionBundleElementId,
         global::YouTrack.DotNet.Contracts.VersionBundleElement body,
         string? fields = "$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
-    Task DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
-        string id,
-        string versionBundleElementId,
         CancellationToken cancellationToken = default
     );
 
@@ -831,6 +831,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/customFieldSettings/customFields/{id}.</remarks>
+    Task DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
@@ -850,15 +859,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.CustomField body,
         string? fields = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/customFieldSettings/customFields/{id}.</remarks>
-    Task DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -1133,6 +1133,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/organizations/{id}.</remarks>
+    Task DeleteAdminOrganizationsByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with organizations in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/organizations/{id}.</remarks>
@@ -1152,15 +1161,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.Organization body,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with organizations in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/organizations/{id}.</remarks>
-    Task DeleteAdminOrganizationsByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -1192,6 +1192,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides access to projects.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/projects/{id}.</remarks>
+    Task DeleteAdminProjectsByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource provides access to projects.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
@@ -1211,15 +1220,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.Project body,
         string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource provides access to projects.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/projects/{id}.</remarks>
-    Task DeleteAdminProjectsByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -1269,6 +1269,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
+    Task DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
+        string id,
+        string projectCustomFieldId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
@@ -1291,17 +1302,6 @@ public partial interface IYouTrackApi
         string projectCustomFieldId,
         global::YouTrack.DotNet.Contracts.ProjectCustomField body,
         string? fields = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
-    Task DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
-        string id,
-        string projectCustomFieldId,
         CancellationToken cancellationToken = default
     );
 
@@ -1340,6 +1340,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with issues within the particular project.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/projects/{id}/issues/{issueId}.</remarks>
+    Task DeleteAdminProjectsByIdIssuesByIssueIdAsync(
+        string id,
+        string issueId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with issues within the particular project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/issues/{issueId}.</remarks>
@@ -1364,17 +1375,6 @@ public partial interface IYouTrackApi
         global::YouTrack.DotNet.Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/projects/{id}/issues/{issueId}.</remarks>
-    Task DeleteAdminProjectsByIdIssuesByIssueIdAsync(
-        string id,
-        string issueId,
         CancellationToken cancellationToken = default
     );
 
@@ -1550,6 +1550,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you configure work item types of the project.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
+    Task DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+        string id,
+        string workItemTypeId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you configure work item types of the project.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
@@ -1557,17 +1568,6 @@ public partial interface IYouTrackApi
         string id,
         string workItemTypeId,
         string? fields = "$type,autoAttached,id,name",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you configure work item types of the project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    Task DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
-        string id,
-        string workItemTypeId,
         CancellationToken cancellationToken = default
     );
 
@@ -1615,6 +1615,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
     /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
+    Task DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+        string workItemTypeId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you read, update, and delete types of work items.</summary>
+    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
@@ -1634,15 +1643,6 @@ public partial interface IYouTrackApi
         string workItemTypeId,
         global::YouTrack.DotNet.Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you read, update, and delete types of work items.</summary>
-    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    Task DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
-        string workItemTypeId,
         CancellationToken cancellationToken = default
     );
 

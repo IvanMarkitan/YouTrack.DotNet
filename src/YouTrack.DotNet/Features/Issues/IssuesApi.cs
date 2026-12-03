@@ -43,6 +43,15 @@ public partial interface IYouTrackApi
 
     /// <summary>Resource that provides access to issues.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}.</remarks>
+    Task DeleteIssuesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>Resource that provides access to issues.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
@@ -64,15 +73,6 @@ public partial interface IYouTrackApi
         global::YouTrack.DotNet.Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>Resource that provides access to issues.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}.</remarks>
-    Task DeleteIssuesByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -174,6 +174,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
+    Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+        string id,
+        string issueAttachmentId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with attachments in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
@@ -196,17 +207,6 @@ public partial interface IYouTrackApi
         string issueAttachmentId,
         global::YouTrack.DotNet.Contracts.IssueAttachment body,
         string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
-        string id,
-        string issueAttachmentId,
         CancellationToken cancellationToken = default
     );
 
@@ -245,6 +245,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with comments of an issue.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
+    Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
+        string id,
+        string issueCommentId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with comments of an issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
@@ -269,17 +280,6 @@ public partial interface IYouTrackApi
         global::YouTrack.DotNet.Contracts.IssueComment body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
-    Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
-        string id,
-        string issueCommentId,
         CancellationToken cancellationToken = default
     );
 
@@ -319,6 +319,19 @@ public partial interface IYouTrackApi
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
     /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
+    Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
+        string id,
+        string issueCommentId,
+        string reactionId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with reactions to an issue comment.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
@@ -327,19 +340,6 @@ public partial interface IYouTrackApi
         string issueCommentId,
         string reactionId,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with reactions to an issue comment.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
-    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
-    Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
-        string id,
-        string issueCommentId,
-        string reactionId,
         CancellationToken cancellationToken = default
     );
 
@@ -535,6 +535,17 @@ public partial interface IYouTrackApi
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
+    Task DeleteIssuesByIdTagsByTagIdAsync(
+        string id,
+        string tagId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
@@ -542,17 +553,6 @@ public partial interface IYouTrackApi
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
-    Task DeleteIssuesByIdTagsByTagIdAsync(
-        string id,
-        string tagId,
         CancellationToken cancellationToken = default
     );
 
@@ -600,6 +600,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
+    Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+        string id,
+        string issueWorkItemId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with work items in the specific issue.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
@@ -624,17 +635,6 @@ public partial interface IYouTrackApi
         global::YouTrack.DotNet.Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
-        string id,
-        string issueWorkItemId,
         CancellationToken cancellationToken = default
     );
 
@@ -668,6 +668,17 @@ public partial interface IYouTrackApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
+    Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
+        string id,
+        string vcsChangeId,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Sends GET /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
@@ -695,17 +706,6 @@ public partial interface IYouTrackApi
         global::YouTrack.DotNet.Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
-        string id,
-        string vcsChangeId,
         CancellationToken cancellationToken = default
     );
 }

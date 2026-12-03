@@ -57,6 +57,20 @@ public sealed partial class YouTrackClient
         return (await SendAsync<global::YouTrack.DotNet.Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
     }
 
+    /// <summary>Sends DELETE /groups/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /groups/{id}.</remarks>
+    public async Task DeleteGroupsByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Groups.ById, Uri.EscapeDataString(id)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Sends GET /groups/{id}.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
@@ -95,20 +109,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>Sends DELETE /groups/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /groups/{id}.</remarks>
-    public async Task DeleteGroupsByIdAsync(
-        string id,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Groups.ById, Uri.EscapeDataString(id)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>

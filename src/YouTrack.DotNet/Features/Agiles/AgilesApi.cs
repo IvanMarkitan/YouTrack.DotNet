@@ -37,6 +37,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
+    Task DeleteAgilesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
@@ -56,15 +65,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.Agile body,
         string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
-    Task DeleteAgilesByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
@@ -101,6 +101,17 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
+    Task DeleteAgilesByIdSprintsBySprintIdAsync(
+        string id,
+        string sprintId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
@@ -123,17 +134,6 @@ public partial interface IYouTrackApi
         string sprintId,
         global::YouTrack.DotNet.Contracts.Sprint body,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
-    Task DeleteAgilesByIdSprintsBySprintIdAsync(
-        string id,
-        string sprintId,
         CancellationToken cancellationToken = default
     );
 }

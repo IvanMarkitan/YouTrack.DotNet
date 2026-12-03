@@ -59,6 +59,20 @@ public sealed partial class YouTrackClient
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
+    public async Task DeleteAgilesByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
@@ -95,20 +109,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Agile>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
-    public async Task DeleteAgilesByIdAsync(
-        string id,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
@@ -164,6 +164,22 @@ public sealed partial class YouTrackClient
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
+    public async Task DeleteAgilesByIdSprintsBySprintIdAsync(
+        string id,
+        string sprintId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), null);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
@@ -203,21 +219,5 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         return (await SendAsync<global::YouTrack.DotNet.Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
-    }
-
-    /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
-    public async Task DeleteAgilesByIdSprintsBySprintIdAsync(
-        string id,
-        string sprintId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), null);
-        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 }

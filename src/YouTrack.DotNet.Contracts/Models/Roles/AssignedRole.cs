@@ -11,6 +11,16 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>AssignedRole</c> schema.</summary>
 public partial class AssignedRole
 {
+    /// <summary>The <c>$type</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>The <c>holder</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("holder")]
+    public JsonElement? Holder { get; set; }
+
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
@@ -23,15 +33,5 @@ public partial class AssignedRole
     /// <summary>The <c>scope</c> field.</summary>
     [JsonPropertyName("scope")]
     public AccessScope? Scope { get; set; }
-
-    /// <summary>The <c>holder</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("holder")]
-    public JsonElement? Holder { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

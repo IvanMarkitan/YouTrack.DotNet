@@ -11,13 +11,13 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Swimlane settings for the case, when each swimlane is represented by an issue and contains this issue's subtasks.</summary>
 public partial class IssueBasedSwimlaneSettings : SwimlaneSettings
 {
-    /// <summary>The <c>field</c> field.</summary>
-    [JsonPropertyName("field")]
-    public FilterField? Field { get; set; }
-
     /// <summary>The <c>defaultCardType</c> field.</summary>
     [JsonPropertyName("defaultCardType")]
     public SwimlaneValue? DefaultCardType { get; set; }
+
+    /// <summary>The <c>field</c> field.</summary>
+    [JsonPropertyName("field")]
+    public FilterField? Field { get; set; }
 
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]

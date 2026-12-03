@@ -10,22 +10,22 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Model for the <c>Reaction</c> schema.</summary>
 public partial class Reaction
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>author</c> field.</summary>
     [JsonPropertyName("author")]
     public User? Author { get; set; }
 
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
     /// <summary>The <c>reaction</c> field.</summary>
     [JsonPropertyName("reaction")]
     public string? Reaction_ { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

@@ -50,8 +50,10 @@ public sealed class SpecConformanceTests
         Assert.Single(spec.Operations);
         var document = spec.ByName["Document"];
         Assert.Contains("pages", document.Required);
-        Assert.Equal("integer", SchemaTypes.Name(document.Properties[0].Schema));
-        Assert.Equal("boolean", SchemaTypes.Name(document.Properties[1].Schema));
+        Assert.Equal("integer", SchemaTypes.Name(
+            document.Properties.Single(property => property.JsonName == "pages").Schema));
+        Assert.Equal("boolean", SchemaTypes.Name(
+            document.Properties.Single(property => property.JsonName == "active").Schema));
     }
 
     [Fact]
@@ -116,9 +118,13 @@ public sealed class SpecConformanceTests
         var names = OperationNaming.Assign(spec.Operations);
         var client = EmitClient(spec);
 
-        Assert.Equal(["get", "query", "COPY"], spec.Operations.Select(operation => operation.Verb));
-        Assert.Equal("QueryDocumentsAsync", names[spec.Operations[1]]);
-        Assert.Equal("CopyDocumentsAsync", names[spec.Operations[2]]);
+        Assert.Equal(["COPY", "get", "query"], spec.Operations.Select(operation => operation.Verb));
+        Assert.Equal(
+            "QueryDocumentsAsync",
+            names[spec.Operations.Single(operation => operation.Verb == "query")]);
+        Assert.Equal(
+            "CopyDocumentsAsync",
+            names[spec.Operations.Single(operation => operation.Verb == "COPY")]);
         Assert.Contains("new HttpMethod(\"QUERY\")", client);
         Assert.Contains("new HttpMethod(\"COPY\")", client);
     }

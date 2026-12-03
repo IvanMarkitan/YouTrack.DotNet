@@ -503,11 +503,12 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.True(spec.Operations[0].Response.HasContent);
-        Assert.Null(spec.Operations[0].Response.Schema);
-        Assert.Equal("application/json", spec.Operations[0].Response.ContentType);
-        Assert.False(spec.Operations[1].Response.HasContent);
-        Assert.False(spec.Operations[2].Response.HasContent);
+        var schemaLess = spec.Operations.Single(operation => operation.Path == "/schema-less");
+        Assert.True(schemaLess.Response.HasContent);
+        Assert.Null(schemaLess.Response.Schema);
+        Assert.Equal("application/json", schemaLess.Response.ContentType);
+        Assert.False(spec.Operations.Single(operation => operation.Path == "/empty").Response.HasContent);
+        Assert.False(spec.Operations.Single(operation => operation.Path == "/none").Response.HasContent);
     }
 
     [Fact]
@@ -1650,13 +1651,13 @@ public sealed class SpecLoaderTests
             new ClientEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
 
             var userGroup = Read(directory, "UserGroup", "UserGroupEndpoints.cs");
-            Assert.Contains("""public const string Base = "user_group";""", userGroup);
-            Assert.Contains("""public const string Base2 = "userGroup";""", userGroup);
+            Assert.Contains("""public const string Base = "userGroup";""", userGroup);
+            Assert.Contains("""public const string Base2 = "user_group";""", userGroup);
 
             var issues = Read(directory, "Issues", "IssuesEndpoints.cs");
             Assert.Contains("""public const string ById = Base + "/{id}";""", issues);
-            Assert.Contains("""public const string IssuesById = "Issues/{id}";""", issues);
-            Assert.Contains("""public const string Base2 = Base + "/issues";""", issues);
+            Assert.Contains("""public const string IssuesById = "issues/{id}";""", issues);
+            Assert.Contains("""public const string IssuesIssues = "issues/issues";""", issues);
 
             var client = Read(directory, "UserGroup", "UserGroupClient.cs");
             Assert.Contains("BuildUri(ApiEndpoints.UserGroup.Base2, null)", client);

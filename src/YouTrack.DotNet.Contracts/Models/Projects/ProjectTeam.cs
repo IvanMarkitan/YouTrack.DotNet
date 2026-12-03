@@ -11,17 +11,17 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>User group representing all members of the project team.</summary>
 public partial class ProjectTeam : UserGroup
 {
-    /// <summary>The <c>project</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("project")]
-    public Project? Project { get; set; }
+    /// <summary>The <c>groups</c> field.</summary>
+    [JsonPropertyName("groups")]
+    public List<UserGroup>? Groups { get; set; }
 
     /// <summary>The <c>ownUsers</c> field.</summary>
     [JsonPropertyName("ownUsers")]
     public List<User>? OwnUsers { get; set; }
 
-    /// <summary>The <c>groups</c> field.</summary>
-    [JsonPropertyName("groups")]
-    public List<UserGroup>? Groups { get; set; }
+    /// <summary>The <c>project</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("project")]
+    public Project? Project { get; set; }
 
 }

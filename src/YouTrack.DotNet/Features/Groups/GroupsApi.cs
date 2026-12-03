@@ -35,6 +35,15 @@ public partial interface IYouTrackApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>Sends DELETE /groups/{id}.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /groups/{id}.</remarks>
+    Task DeleteGroupsByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Sends GET /groups/{id}.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
@@ -56,15 +65,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>Sends DELETE /groups/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /groups/{id}.</remarks>
-    Task DeleteGroupsByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 

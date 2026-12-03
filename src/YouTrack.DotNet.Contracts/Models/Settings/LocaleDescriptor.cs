@@ -10,33 +10,33 @@ namespace YouTrack.DotNet.Contracts;
 /// <summary>Represents a language locale that is used in UI.</summary>
 public partial class LocaleDescriptor
 {
-    /// <summary>The <c>id</c> field.</summary>
+    /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    /// <summary>The <c>locale</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("locale")]
-    public string? Locale { get; set; }
-
-    /// <summary>The <c>language</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("language")]
-    public string? Language { get; set; }
+    [JsonPropertyName("$type")]
+    public string Type { get; set; } = default!;
 
     /// <summary>The <c>community</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("community")]
     public bool? Community { get; set; }
 
+    /// <summary>The <c>id</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>The <c>language</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("language")]
+    public string? Language { get; set; }
+
+    /// <summary>The <c>locale</c> field.</summary>
+    /// <remarks>Read-only.</remarks>
+    [JsonPropertyName("locale")]
+    public string? Locale { get; set; }
+
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
-
-    /// <summary>The <c>$type</c> field.</summary>
-    /// <remarks>Read-only.</remarks>
-    [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
 
 }

@@ -12,6 +12,8 @@ public static partial class ApiEndpoints
     {
         /// <summary>Prefix shared by every route under <c>/users</c>.</summary>
         public const string Base = "users";
+        /// <summary>Route template <c>users/me</c>.</summary>
+        public const string Me = Base + "/me";
         /// <summary>Route template <c>users/{id}</c>.</summary>
         public const string ById = Base + "/{id}";
         /// <summary>Route template <c>users/{id}/profiles/general</c>.</summary>
@@ -24,7 +26,5 @@ public static partial class ApiEndpoints
         public const string ByIdSavedQueries = Base + "/{id}/savedQueries";
         /// <summary>Route template <c>users/{id}/tags</c>.</summary>
         public const string ByIdTags = Base + "/{id}/tags";
-        /// <summary>Route template <c>users/me</c>.</summary>
-        public const string Me = Base + "/me";
     }
 }

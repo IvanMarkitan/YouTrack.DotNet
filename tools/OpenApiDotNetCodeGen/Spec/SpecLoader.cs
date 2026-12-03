@@ -98,6 +98,25 @@ internal static class SpecLoader
             }
         }
 
+        // A re-export that lists the same schemas, properties and paths in another order is the same
+        // document, so every collection is put in one canonical order before any pass reads it:
+        // otherwise the members move about and bury the real change in churn. Ordering here rather
+        // than in an emitter keeps the names assigned downstream stable too — a duplicate method
+        // suffix and a discriminator value shared by two schemas both used to go to whichever
+        // entry came first.
+        spec.Schemas.Sort(static (left, right) => string.CompareOrdinal(left.Name, right.Name));
+        foreach (var schema in spec.Schemas)
+        {
+            schema.Properties.Sort(static (left, right) =>
+                string.CompareOrdinal(left.JsonName, right.JsonName));
+        }
+
+        spec.Operations.Sort(static (left, right) =>
+        {
+            var byPath = string.CompareOrdinal(left.Path, right.Path);
+            return byPath != 0 ? byPath : string.CompareOrdinal(left.Verb, right.Verb);
+        });
+
         return spec;
     }
 

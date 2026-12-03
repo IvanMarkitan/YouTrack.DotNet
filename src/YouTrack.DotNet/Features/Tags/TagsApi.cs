@@ -37,6 +37,15 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <remarks>HTTP DELETE /tags/{id}.</remarks>
+    Task DeleteTagsByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="fields">The <c>fields</c> query parameter.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
@@ -56,15 +65,6 @@ public partial interface IYouTrackApi
         string id,
         global::YouTrack.DotNet.Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <remarks>HTTP DELETE /tags/{id}.</remarks>
-    Task DeleteTagsByIdAsync(
-        string id,
         CancellationToken cancellationToken = default
     );
 
