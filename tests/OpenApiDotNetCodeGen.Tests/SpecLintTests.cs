@@ -475,6 +475,153 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_RepairsNullableOutsideComponentsSchemas()
+    {
+        var document = Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/docs/{id}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "nullable": true } },
+                      { "name": "q", "in": "query", "schema": { "type": "integer", "nullable": true } },
+                      { "$ref": "#/components/parameters/P" }
+                    ],
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": { "type": "string", "nullable": true } } }
+                      }
+                    }
+                  },
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "type": "string", "nullable": true } } }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "parameters": {
+                  "P": { "name": "p", "in": "query", "schema": { "type": "string", "nullable": true } }
+                },
+                "schemas": {
+                  "A": { "type": "object", "properties": { "isbn": { "type": "string", "nullable": true } } }
+                }
+              }
+            }
+            """);
+
+        var report = SpecLint.Analyze(document, fix: true);
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Equal(6, report.FixedCount);
+        var get = document["paths"]!["/docs/{id}"]!["get"]!;
+        Assert.Equal("""["string","null"]""", get["parameters"]![0]!["schema"]!["type"]!.ToJsonString());
+        Assert.Equal("""["integer","null"]""", get["parameters"]![1]!["schema"]!["type"]!.ToJsonString());
+        Assert.Equal(
+            """["string","null"]""",
+            get["responses"]!["200"]!["content"]!["application/json"]!["schema"]!["type"]!.ToJsonString());
+        var post = document["paths"]!["/docs/{id}"]!["post"]!;
+        Assert.Equal(
+            """["string","null"]""",
+            post["requestBody"]!["content"]!["application/json"]!["schema"]!["type"]!.ToJsonString());
+        Assert.Equal(
+            """["string","null"]""",
+            document["components"]!["parameters"]!["P"]!["schema"]!["type"]!.ToJsonString());
+        Assert.Equal(
+            """["string","null"]""",
+            document["components"]!["schemas"]!["A"]!["properties"]!["isbn"]!["type"]!.ToJsonString());
+        Assert.Empty(SpecLint.Analyze(document, fix: true).Findings);
+    }
+
+    [Theory]
+    [InlineData("\"true\"")]
+    [InlineData("1")]
+    [InlineData("null")]
+    [InlineData("[]")]
+    public void Analyze_ReportsANullableFlagThatIsNotABoolean(string flag)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": { "type": "object", "properties": { "isbn": { "type": "string", "nullable": {{flag}} } } }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/schemas/A/properties/isbn/nullable is not a boolean");
+    }
+
+    [Fact]
+    public void Analyze_LeavesNullableItCannotRewriteAlone()
+    {
+        var document = Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/docs": {
+                  "get": {
+                    "parameters": [
+                      { "name": "off", "in": "query", "schema": { "type": "string", "nullable": false } },
+                      { "name": "remote", "in": "query", "schema": { "$ref": "#/components/schemas/Model", "nullable": true } },
+                      { "name": "listed", "in": "query", "schema": { "type": ["string", "null"], "nullable": true } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "nullable": { "type": "string" },
+                  "Model": {
+                    "type": "object",
+                    "properties": {
+                      "nullable": { "type": "string" },
+                      "noted": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": { "type": "string", "nullable": "true" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        var report = SpecLint.Analyze(document, fix: true);
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Equal(1, report.FixedCount);
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("nullable", StringComparison.Ordinal) &&
+            !finding.Message.Contains("nullable rewritten", StringComparison.Ordinal));
+        Assert.False(document["components"]!["schemas"]!["Model"]!["properties"]!["noted"]!
+            .AsObject().ContainsKey("nullable"));
+        Assert.Equal(
+            """{"type":"string","nullable":"true"}""",
+            document["components"]!["schemas"]!["Model"]!["properties"]!["noted"]!["example"]!.ToJsonString());
+    }
+
+    [Fact]
     public void Analyze_WarnsAboutAUnionModelThatBecomesJsonElement()
     {
         var report = SpecLint.Analyze(Parse(

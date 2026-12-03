@@ -53,6 +53,7 @@ internal static class SpecLint
         CheckInfo(document, report);
         CheckSchemas(document, report);
         CheckBooleanSchemas(document, report);
+        CheckNullableFlags(document, "#", report);
         CheckPaths(document, report);
         CheckComponentBodies(document, report);
         CheckRefs(document, "$", document, report, new HashSet<string>(StringComparer.Ordinal));
@@ -266,6 +267,53 @@ internal static class SpecLint
                 for (var index = 0; index < parts.Count; index++)
                 {
                     CheckBooleanSchema(parts[index], $"{where}[{index}]", report);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>
+    /// <c>nullable</c> is a boolean flag in a 3.0 document and an unknown annotation from 3.1 on, so a
+    /// string, a number or a null where the flag belongs is a shape error rather than a value to read
+    /// as absent: the loader would emit a non-nullable member and print nothing. A map of schema names
+    /// is exempt, because there <c>nullable</c> is the name of a property or a schema, not a keyword.
+    /// </summary>
+    private static void CheckNullableFlags(
+        JsonNode? node,
+        string where,
+        LintReport report,
+        bool schemaNames = false)
+    {
+        switch (node)
+        {
+            case JsonObject item:
+                if (!schemaNames &&
+                    item.TryGetPropertyValue("nullable", out var flag) &&
+                    (flag is null || !IsBoolean(flag)))
+                {
+                    report.Error($"{where}/nullable is not a boolean");
+                }
+
+                foreach (var (key, value) in item)
+                {
+                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
+                    {
+                        continue;
+                    }
+
+                    CheckNullableFlags(
+                        value,
+                        $"{where}/{key}",
+                        report,
+                        !schemaNames && SchemaMapKeys.Contains(key));
+                }
+
+                break;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    CheckNullableFlags(array[index], $"{where}[{index}]", report, schemaNames);
                 }
 
                 break;
@@ -1041,23 +1089,20 @@ internal static class SpecLint
     /// JSON Schema 2020-12 dropped <c>nullable</c>, so a 3.1 document still carrying it describes
     /// the opposite of what its author meant. Where the sibling <c>type</c> is a plain string the
     /// two spellings can be exchanged without guessing, and the walk continues below a converted
-    /// schema so a nullable child of a nullable object is repaired too.
+    /// schema so a nullable child of a nullable object is repaired too. It starts at the document
+    /// rather than at <c>components.schemas</c>: a parameter, a request body and an inline response
+    /// carry the same keyword, and a component-only walk left those for the loader to read as written.
     /// </summary>
     private static void ConvertNullable(JsonObject document, LintReport report)
     {
         if (StringValue(document["openapi"]) is not { } version ||
             !(version.StartsWith("3.1", StringComparison.Ordinal) ||
-                version.StartsWith("3.2", StringComparison.Ordinal)) ||
-            document["components"] is not JsonObject components ||
-            components["schemas"] is not JsonObject schemas)
+                version.StartsWith("3.2", StringComparison.Ordinal)))
         {
             return;
         }
 
-        foreach (var (name, schema) in schemas)
-        {
-            ConvertNullable(schema, $"#/components/schemas/{name}", report);
-        }
+        ConvertNullable(document, "#", report);
     }
 
     private static void ConvertNullable(JsonNode? node, string where, LintReport report, bool schemaNames = false)
@@ -1065,7 +1110,8 @@ internal static class SpecLint
         switch (node)
         {
             case JsonObject item:
-                if (item["nullable"] is JsonValue flag &&
+                if (!schemaNames &&
+                    item["nullable"] is JsonValue flag &&
                     flag.TryGetValue<bool>(out var nullable) &&
                     nullable &&
                     item["type"] is JsonValue typeValue &&
@@ -1079,7 +1125,12 @@ internal static class SpecLint
 
                 foreach (var (key, value) in item.ToList())
                 {
-                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
+                    // Callbacks and webhooks are warned about and never generated, so a nullable in
+                    // one is not a repair the run could honour; an extension and a payload are data.
+                    if (!schemaNames &&
+                        (PayloadKeys.Contains(key) ||
+                            IsExtension(key) ||
+                            key is "callbacks" or "webhooks"))
                     {
                         continue;
                     }
