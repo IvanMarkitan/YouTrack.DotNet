@@ -37,9 +37,6 @@ jobs:
       - name: Test
         run: dotnet test YouTrack.DotNet.slnx --no-build -c Release -p:UseProjectReference=true
 
-      - name: Build generator
-        run: dotnet build tools/YouTrack.DotNet.Generator/YouTrack.DotNet.Generator.csproj -c Release
-
       - name: Check generated wiki
         run: python tools/generate_wiki.py --check
 

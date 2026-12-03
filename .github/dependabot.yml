@@ -6,7 +6,10 @@ updates:
       - "/src/YouTrack.DotNet.Contracts"
       - "/samples/YouTrack.DotNet.Sample"
       - "/tests/YouTrack.DotNet.Tests"
-      - "/tools/YouTrack.DotNet.Generator"
+      - "/tests/YouTrack.DotNet.Sample.Tests"
+      - "/tests/OpenApiDotNetCodeGen.Tests"
+      - "/tools/OpenApiDotNetCodeGen"
+      - "/tools/OpenApiDotNetCodeGen.Cli"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

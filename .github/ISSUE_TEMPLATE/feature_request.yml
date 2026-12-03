@@ -37,4 +37,4 @@ body:
     attributes:
       label: Generated code
       options:
-        - label: This request may change the generator output, so the checked-in `.g.cs` files would change too.
+        - label: This request may change the generator output, so the checked-in generated files would change too.
