@@ -632,4 +632,53 @@ public sealed class SpecPatcherTests
 
         Assert.Empty(warnings);
     }
+
+    [Fact]
+    public void NormalizeServer_LeavesUserInformationAndWarns()
+    {
+        var document = JsonNode.Parse(
+            """{"servers":[{"url":"https://user:secret@internal.example/api"}]}""")!.AsObject();
+        var warnings = new List<string>();
+
+        Assert.False(RefreshService.NormalizeServer(document, warnings, "public.example"));
+
+        Assert.Equal(
+            "https://user:secret@internal.example/api",
+            document["servers"]![0]!["url"]!.GetValue<string>());
+        Assert.Contains(warnings, warning => warning.Contains("user information"));
+    }
+
+    [Theory]
+    [InlineData("ftp://internal.example/api")]
+    [InlineData("https://{host}/api")]
+    [InlineData("/api")]
+    [InlineData("not a url")]
+    public void NormalizeServer_WarnsWhenItCannotRewriteTheUrl(string url)
+    {
+        var document = JsonNode.Parse(
+            $$"""{"servers":[{"url":"{{url}}"}]}""")!.AsObject();
+        var warnings = new List<string>();
+
+        Assert.False(RefreshService.NormalizeServer(document, warnings, "public.example"));
+
+        Assert.Equal(url, document["servers"]![0]!["url"]!.GetValue<string>());
+        Assert.Single(warnings);
+    }
+
+    [Fact]
+    public void NormalizeServer_LeavesATemplateHostToItsVariableDefault()
+    {
+        var document = JsonNode.Parse(
+            """
+            {"servers":[{"url":"https://{host}:8443/api","variables":{"host":{"default":"internal.example"}}}]}
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        Assert.False(RefreshService.NormalizeServer(document, warnings, "public.example"));
+
+        Assert.Equal(
+            "internal.example",
+            document["servers"]![0]!["variables"]!["host"]!["default"]!.GetValue<string>());
+        Assert.Contains(warnings, warning => warning.Contains("variables.<name>.default"));
+    }
 }

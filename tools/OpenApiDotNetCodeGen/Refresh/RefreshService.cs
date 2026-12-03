@@ -100,7 +100,11 @@ public static class RefreshService
         return $"{Sanitize(platform)}_{Sanitize(version)}.json";
     }
 
-    /// <summary>Rewrites the export's server host so the checked-in spec stays installation-neutral.</summary>
+    /// <summary>
+    /// Rewrites the export's server host so the checked-in spec stays installation-neutral. A URL the
+    /// rewrite cannot read is left as written and named in <paramref name="warnings"/>, so a refresh that
+    /// keeps an installation host is never mistaken for one that had none to keep.
+    /// </summary>
     internal static bool NormalizeServer(
         JsonObject document,
         List<string> warnings,
@@ -108,10 +112,30 @@ public static class RefreshService
     {
         if (document["servers"] is not JsonArray { Count: > 0 } servers ||
             servers[0] is not JsonObject server ||
-            StringValue(server["url"]) is not { Length: > 0 } address ||
-            !Uri.TryCreate(address, UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            StringValue(server["url"]) is not { Length: > 0 } address)
         {
+            return false;
+        }
+
+        // A templated authority never parses, and its host usually lives in a variable default, so
+        // the variable, not the URL, is what would have to be rewritten.
+        if (address.Contains('{', StringComparison.Ordinal) ||
+            address.Contains('}', StringComparison.Ordinal))
+        {
+            warnings.Add(
+                "servers[0].url is a template; left untouched, so a variables.<name>.default may still name the export host");
+            return false;
+        }
+
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri))
+        {
+            warnings.Add($"servers[0].url '{address}' is not an absolute URL; left untouched");
+            return false;
+        }
+
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+        {
+            warnings.Add($"servers[0].url uses the '{uri.Scheme}' scheme; left untouched");
             return false;
         }
 
