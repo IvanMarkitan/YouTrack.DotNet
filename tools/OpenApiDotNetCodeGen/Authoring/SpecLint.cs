@@ -1218,6 +1218,14 @@ internal static class SpecLint
         if (SpecLoader.IsHttpUrl(substituted, out _) ||
             ResolvesAgainstSelf(document, substituted))
         {
+            // A base URL is combined with an operation path, so a query or fragment cannot survive:
+            // the loader keeps the host and path and says so rather than dropping the rest silently.
+            if (DroppedServerUrlTail(substituted) is { } tail)
+            {
+                report.Warning(
+                    $"servers[0].url carries {tail}; the base URL keeps the host and path only");
+            }
+
             return;
         }
 
@@ -1231,6 +1239,24 @@ internal static class SpecLint
                       "otherwise the client is generated without a default base URL"
                     : "servers[0].url is relative; it is resolved against an absolute $self, " +
                       $"otherwise the base URL falls back to {baseUrl}");
+    }
+
+    /// <summary>
+    /// Names the query and fragment a usable server URL carries, if any: neither survives a base
+    /// URL that an operation path is appended to.
+    /// </summary>
+    private static string? DroppedServerUrlTail(string url)
+    {
+        var query = url.IndexOf('?') >= 0;
+        var fragment = url.IndexOf('#') >= 0;
+
+        return (query, fragment) switch
+        {
+            (true, true) => "a query and a fragment",
+            (true, false) => "a query",
+            (false, true) => "a fragment",
+            _ => null,
+        };
     }
 
     /// <summary>

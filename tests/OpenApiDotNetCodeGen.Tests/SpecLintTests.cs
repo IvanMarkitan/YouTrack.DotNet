@@ -371,6 +371,26 @@ public sealed class SpecLintTests
         Assert.DoesNotContain(protocolRelative.Findings, finding => finding.Message.Contains("servers"));
     }
 
+    [Theory]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://api.example.com/v2?x=1"}],"paths":{},"components":{"schemas":{}}}""",
+        "carries a query; the base URL keeps the host and path only")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://api.example.com/v2#top"}],"paths":{},"components":{"schemas":{}}}""",
+        "carries a fragment; the base URL keeps the host and path only")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://api.example.com/v2?x=1#top"}],"paths":{},"components":{"schemas":{}}}""",
+        "carries a query and a fragment; the base URL keeps the host and path only")]
+    public void Analyze_WarnsAboutAQueryOrFragmentInTheServerUrl(string json, string expected)
+    {
+        var report = SpecLint.Analyze(Parse(json));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Severity == LintSeverity.Warning && finding.Message.Contains(expected));
+    }
+
     [Fact]
     public void Analyze_RepairsNullableInA31Document()
     {

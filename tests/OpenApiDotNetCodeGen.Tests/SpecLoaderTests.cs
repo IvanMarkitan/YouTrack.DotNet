@@ -638,6 +638,46 @@ public sealed class SpecLoaderTests
         Assert.Equal("https://api.example.com/v2/", spec.DefaultBaseUrl);
     }
 
+    [Theory]
+    [InlineData("https://api.example.com/v2?x=1", "https://api.example.com/v2/")]
+    [InlineData("https://api.example.com/v2#top", "https://api.example.com/v2/")]
+    [InlineData("https://api.example.com/v2?x=1#top", "https://api.example.com/v2/")]
+    [InlineData("https://api.example.com?x=1", "https://api.example.com/")]
+    [InlineData("https://api.example.com/v2/?x=1", "https://api.example.com/v2/")]
+    public void Load_PutsTheTrailingSlashOnThePathOfAServerUrlWithAQueryOrFragment(
+        string url,
+        string expected)
+    {
+        var spec = Load(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "{{url}}" }],
+              "paths": {}
+            }
+            """);
+
+        Assert.Equal(expected, spec.DefaultBaseUrl);
+    }
+
+    [Fact]
+    public void Load_PutsTheTrailingSlashOnThePathOfAResolvedServerUrlWithAQuery()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "$self": "https://api.example.com/v1/openapi.json",
+              "servers": [{ "url": "/v2?x=1" }],
+              "paths": {}
+            }
+            """);
+
+        Assert.Equal("https://api.example.com/v2/", spec.DefaultBaseUrl);
+    }
+
     [Fact]
     public void Emit_WritesNumericEnumValuesAsText()
     {
@@ -955,6 +995,267 @@ public sealed class SpecLoaderTests
 
         Assert.Contains("public partial class Both : Left", model);
         Assert.Contains("public string? Side { get; set; }", model);
+    }
+
+    [Fact]
+    public void Emit_ReportsADiscriminatorBaseReachedOnlyAsAFurtherAllOfBase()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Root": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "$type" },
+                    "properties": { "id": { "type": "string" } }
+                  },
+                  "Other": {
+                    "type": "object",
+                    "properties": { "other": { "type": "string" } }
+                  },
+                  "Sub": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Other" },
+                      { "$ref": "#/components/schemas/Root" }
+                    ],
+                    "properties": { "own": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var warnings = new List<string>();
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory, warnings).Emit();
+
+            // A C# class cannot take the second base, so the edge Root → Sub is what the run has to
+            // say out loud; the class shape itself stays what single inheritance allows.
+            Assert.Contains(
+                "Sub: further allOf base Root carries a discriminator, but a C# class has one base; "
+                + "Root gets no subtype for Sub.",
+                warnings);
+
+            var root = File.ReadAllText(
+                Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
+            var sub = File.ReadAllText(
+                Directory.GetFiles(directory, "Sub.cs", SearchOption.AllDirectories).Single());
+            Assert.DoesNotContain("[ApiDiscriminator(", root);
+            Assert.Contains("public partial class Sub : Other", sub);
+            Assert.Contains("public string Type { get; set; } = default!;", sub);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_KeepsSilentWhenTheFurtherBaseBringsNoDiscriminator()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Root": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "$type" },
+                    "properties": { "id": { "type": "string" } }
+                  },
+                  "Mid": {
+                    "allOf": [{ "$ref": "#/components/schemas/Root" }],
+                    "properties": { "mid": { "type": "string" } }
+                  },
+                  "Other": {
+                    "type": "object",
+                    "properties": { "other": { "type": "string" } }
+                  },
+                  "Base": {
+                    "type": "object",
+                    "properties": { "base": { "type": "string" } }
+                  },
+                  "Plain": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Other" },
+                      { "$ref": "#/components/schemas/Base" }
+                    ]
+                  },
+                  "Reached": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Mid" },
+                      { "$ref": "#/components/schemas/Root" }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        var warnings = new List<string>();
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory, warnings).Emit();
+
+            // Mid is Root's C# base for Reached, so the extra Root base loses nothing; Plain names no
+            // discriminator base at all.
+            Assert.True(warnings.Count == 0, string.Join("; ", warnings));
+
+            var root = File.ReadAllText(
+                Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains(
+                "[ApiDiscriminator(\"$type\", \"Mid\", typeof(Mid), \"Reached\", typeof(Reached))]",
+                root);
+            Assert.DoesNotContain("public string Type", root);
+
+            var reached = File.ReadAllText(
+                Directory.GetFiles(directory, "Reached.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public partial class Reached : Mid", reached);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_NamesTheValueItSubstitutesForADuplicateDiscriminatorValue()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Root": {
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "$type",
+                      "mapping": { "pet": "#/components/schemas/Cat" }
+                    },
+                    "properties": { "id": { "type": "string" } }
+                  },
+                  "Cat": {
+                    "allOf": [{ "$ref": "#/components/schemas/Root" }],
+                    "properties": { "meow": { "type": "string" } }
+                  },
+                  "pet": {
+                    "allOf": [{ "$ref": "#/components/schemas/Root" }],
+                    "properties": { "hiss": { "type": "string" } }
+                  },
+                  "pet_2": {
+                    "allOf": [{ "$ref": "#/components/schemas/Root" }],
+                    "properties": { "purr": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var warnings = new List<string>();
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory, warnings).Emit();
+
+            // Both the schema name and its first suffix are already spoken for, so the message names
+            // the second suffix the attribute actually carries, and the attribute keeps one value
+            // per subtype.
+            Assert.Equal(
+                new[]
+                {
+                    "duplicate discriminator value 'pet' under Root; using 'pet_2' instead.",
+                    "duplicate discriminator value 'pet_2' under Root; using 'pet_2_2' instead.",
+                },
+                warnings);
+
+            var root = File.ReadAllText(
+                Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains(
+                "[ApiDiscriminator(\"$type\", \"pet\", typeof(Cat), \"pet_2\", typeof(Pet), "
+                + "\"pet_2_2\", typeof(Pet2))]",
+                root);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_KeepsTheSchemaNameInADuplicateDiscriminatorValueWarningWhenItIsFree()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Root": {
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "$type",
+                      "mapping": { "pet": "#/components/schemas/Cat" }
+                    },
+                    "properties": { "id": { "type": "string" } }
+                  },
+                  "Cat": {
+                    "allOf": [{ "$ref": "#/components/schemas/Root" }],
+                    "properties": { "meow": { "type": "string" } }
+                  },
+                  "Mid": {
+                    "allOf": [{ "$ref": "#/components/schemas/Root" }],
+                    "discriminator": {
+                      "propertyName": "kind",
+                      "mapping": { "pet": "#/components/schemas/Dog" }
+                    },
+                    "properties": { "mid": { "type": "string" } }
+                  },
+                  "Dog": {
+                    "allOf": [{ "$ref": "#/components/schemas/Mid" }],
+                    "properties": { "bark": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var warnings = new List<string>();
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory, warnings).Emit();
+
+            // Dog's schema name is free, so the fallback is the name itself and the message names it.
+            Assert.Equal(
+                new[] { "duplicate discriminator value 'pet' under Root; using 'Dog' instead." },
+                warnings);
+
+            var root = File.ReadAllText(
+                Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains(
+                "[ApiDiscriminator(\"$type\", \"pet\", typeof(Cat), \"Mid\", typeof(Mid), "
+                + "\"Dog\", typeof(Dog))]",
+                root);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]

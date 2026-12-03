@@ -103,7 +103,7 @@ internal static class SpecLoader
         // file:// URI Windows parses "//host/path" into, is resolved like a relative reference.
         if (IsHttpUrl(url, out _))
         {
-            return url.EndsWith('/') ? url : url + "/";
+            return AsBaseUrl(url);
         }
 
         // A relative server URL is resolved against the document's base URI: $self when it is
@@ -113,11 +113,21 @@ internal static class SpecLoader
             Uri.TryCreate(documentUri, url, out var resolved) &&
             IsHttp(resolved))
         {
-            var text = resolved.ToString();
-            return text.EndsWith('/') ? text : text + "/";
+            return AsBaseUrl(resolved.ToString());
         }
 
         return fallbackBaseUrl;
+    }
+
+    /// <summary>
+    /// The base URL a caller can combine with an operation path: the trailing slash belongs to the
+    /// path, and a query or fragment has nowhere to go once a path is appended, so both are dropped.
+    /// </summary>
+    private static string AsBaseUrl(string url)
+    {
+        var cut = url.IndexOfAny('?', '#');
+        var path = cut < 0 ? url : url[..cut];
+        return path.EndsWith('/') ? path : path + "/";
     }
 
     internal static bool IsHttpUrl(string url, out Uri? absolute) =>

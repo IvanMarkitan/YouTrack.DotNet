@@ -55,6 +55,7 @@ internal sealed class ModelEmitter
 
         var discriminator = EffectiveDiscriminator(schema);
         var polymorphic = discriminator is not null && schema.Children.Count > 0;
+        WarnAboutFurtherDiscriminatorBases(schema);
         if (polymorphic)
         {
             var entries = new List<string> { $"\"{Naming.Literal(discriminator!)}\"" };
@@ -168,6 +169,79 @@ internal sealed class ModelEmitter
         return names;
     }
 
+    /// <summary>
+    /// Reports a discriminator base that arrives only as a further <c>allOf</c> base. A C# class has
+    /// one base, so the subtype cannot join that hierarchy and would silently stay outside it.
+    /// </summary>
+    private void WarnAboutFurtherDiscriminatorBases(SchemaInfo schema)
+    {
+        if (_warnings is null || schema.ExtraBaseReferences.Count == 0)
+        {
+            return;
+        }
+
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var reported = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var reference in schema.ExtraBaseReferences)
+        {
+            if (_spec.SchemaOf(reference) is { } source)
+            {
+                WarnAboutFurtherBase(schema, source, visited, reported);
+            }
+        }
+    }
+
+    private void WarnAboutFurtherBase(
+        SchemaInfo owner,
+        SchemaInfo source,
+        HashSet<string> visited,
+        HashSet<string> reported)
+    {
+        if (!visited.Add(source.Name))
+        {
+            return;
+        }
+
+        if (source.DiscriminatorProperty is not null &&
+            !DerivesFrom(owner, source.Name) &&
+            reported.Add(source.Name))
+        {
+            _warnings?.Add(
+                $"{owner.Name}: further allOf base {source.Name} carries a discriminator, but a C# " +
+                $"class has one base; {source.Name} gets no subtype for {owner.Name}.");
+        }
+
+        if (source.BaseReference is not null && _spec.SchemaOf(source.BaseReference) is { } parent)
+        {
+            WarnAboutFurtherBase(owner, parent, visited, reported);
+        }
+
+        foreach (var inherited in source.ExtraBaseReferences)
+        {
+            if (_spec.SchemaOf(inherited) is { } further)
+            {
+                WarnAboutFurtherBase(owner, further, visited, reported);
+            }
+        }
+    }
+
+    /// <summary>True when <paramref name="name"/> is one of the C# bases of <paramref name="schema"/>.</summary>
+    private bool DerivesFrom(SchemaInfo schema, string name)
+    {
+        var current = schema.BaseName;
+        while (current is not null && _spec.ByName.TryGetValue(current, out var parent))
+        {
+            if (string.Equals(parent.Name, name, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            current = parent.BaseName;
+        }
+
+        return false;
+    }
+
     private string? EffectiveDiscriminator(SchemaInfo schema)
     {
         var current = schema;
@@ -195,9 +269,15 @@ internal sealed class ModelEmitter
             var value = _discriminatorValues.GetValueOrDefault(descendant, descendant);
             if (!used.Add(value))
             {
+                var assigned = descendant;
+                for (var suffix = 2; !used.Add(assigned); suffix++)
+                {
+                    assigned = $"{descendant}_{suffix}";
+                }
+
                 _warnings?.Add(
-                    $"duplicate discriminator value '{value}' under {root.Name}; using '{descendant}' instead.");
-                value = used.Add(descendant) ? descendant : descendant + "_2";
+                    $"duplicate discriminator value '{value}' under {root.Name}; using '{assigned}' instead.");
+                value = assigned;
             }
 
             yield return (type, value);
