@@ -99,20 +99,27 @@ internal static class SpecPatcher
         string where,
         Counters counts,
         List<string> warnings,
-        Regex? redaction)
+        Regex? redaction,
+        bool schemaNames = false)
     {
         switch (node)
         {
             case JsonObject item:
                 foreach (var key in item.Select(property => property.Key).ToList())
                 {
-                    if (key == "security")
+                    if (!schemaNames && key == "security")
                     {
                         ScrubSecurityBlock(item, key, where, counts, warnings, redaction);
                     }
-                    else
+                    else if (schemaNames || !PayloadKeys.Contains(key))
                     {
-                        ScrubSecurity(item[key], $"{where}/{key}", counts, warnings, redaction);
+                        ScrubSecurity(
+                            item[key],
+                            $"{where}/{key}",
+                            counts,
+                            warnings,
+                            redaction,
+                            !schemaNames && SchemaMapKeys.Contains(key));
                     }
                 }
 
@@ -120,7 +127,13 @@ internal static class SpecPatcher
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    ScrubSecurity(array[index], $"{where}[{index}]", counts, warnings, redaction);
+                    ScrubSecurity(
+                        array[index],
+                        $"{where}[{index}]",
+                        counts,
+                        warnings,
+                        redaction,
+                        schemaNames);
                 }
 
                 break;
@@ -371,27 +384,38 @@ internal static class SpecPatcher
         JsonNode? node,
         string where,
         List<string> problems,
-        Regex? redaction)
+        Regex? redaction,
+        bool schemaNames = false)
     {
         switch (node)
         {
             case JsonObject item:
                 foreach (var (key, value) in item)
                 {
-                    if (key == "security")
+                    if (!schemaNames && key == "security")
                     {
                         FindSecurityCredentials(value, where, problems, redaction);
                         continue;
                     }
 
-                    FindCredentials(value, $"{where}/{key}", problems, redaction);
+                    if (!schemaNames && PayloadKeys.Contains(key))
+                    {
+                        continue;
+                    }
+
+                    FindCredentials(
+                        value,
+                        $"{where}/{key}",
+                        problems,
+                        redaction,
+                        !schemaNames && SchemaMapKeys.Contains(key));
                 }
 
                 return;
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    FindCredentials(array[index], $"{where}[{index}]", problems, redaction);
+                    FindCredentials(array[index], $"{where}[{index}]", problems, redaction, schemaNames);
                 }
 
                 return;

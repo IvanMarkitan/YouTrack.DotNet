@@ -240,6 +240,132 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
+    public void Patch_LeavesASecurityShapedPayloadAsWritten()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "security": [ { "permanentToken": [ "perm-abc123", "read" ] } ],
+              "paths": {
+                "/docs": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "examples": {
+                              "one": { "value": { "security": [ { "oauth": [ "=y" ] } ] } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Annotated": {
+                    "type": "object",
+                    "example": { "security": [ { "permanentToken": [ "perm-abc123" ] } ] },
+                    "default": { "security": [ { "oauth": [ "=y" ] } ] }
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        Assert.Equal(
+            "credential still present at /security -> permanentToken",
+            Assert.Single(SpecPatcher.FindProblems(document, "^[=p]")));
+
+        var counts = SpecPatcher.Patch(document, warnings, "^[=p]");
+
+        Assert.Equal(1, counts.CredentialsRemoved);
+        Assert.Equal(1, counts.SecurityFixed);
+        Assert.Equal("""[{"permanentToken":["read"]}]""", document["security"]!.ToJsonString());
+        Assert.Equal(
+            """{"security":[{"permanentToken":["perm-abc123"]}]}""",
+            document["components"]!["schemas"]!["Annotated"]!["example"]!.ToJsonString());
+        Assert.Equal(
+            """{"security":[{"oauth":["=y"]}]}""",
+            document["components"]!["schemas"]!["Annotated"]!["default"]!.ToJsonString());
+        Assert.Equal(
+            """{"one":{"value":{"security":[{"oauth":["=y"]}]}}}""",
+            document["paths"]!["/docs"]!["get"]!["responses"]!["200"]!["content"]!["application/json"]!["examples"]!
+                .ToJsonString());
+        Assert.Empty(warnings);
+        Assert.Empty(SpecPatcher.FindProblems(document, "^[=p]"));
+        Assert.Equal(new SpecPatcher.PatchCounts(0, 0, 0, 0), SpecPatcher.Patch(document, new List<string>()));
+    }
+
+    [Theory]
+    [InlineData("example", """{ "security": [ { "oauth": [ "secret-abc123" ] } ] }""")]
+    [InlineData("examples", """{ "one": { "value": { "security": [ { "oauth": [ "secret-abc123" ] } ] } } }""")]
+    [InlineData("default", """{ "security": [ { "oauth": [ "secret-abc123" ] } ] }""")]
+    [InlineData("enum", """[ { "security": [ { "oauth": [ "secret-abc123" ] } ] } ]""")]
+    [InlineData("const", """{ "security": [ { "oauth": [ "secret-abc123" ] } ] }""")]
+    public void Patch_LeavesEverySecurityShapedPayloadAsWritten(string key, string payload)
+    {
+        var document = JsonNode.Parse(
+            $$"""
+            {
+              "components": {
+                "schemas": {
+                  "Annotated": { "type": "object", "{{key}}": {{payload}} }
+                }
+              }
+            }
+            """)!.AsObject();
+
+        var counts = SpecPatcher.Patch(document, new List<string>(), "^secret-");
+
+        Assert.Equal(0, counts.CredentialsRemoved);
+        Assert.Equal(0, counts.SecurityFixed);
+        Assert.True(JsonNode.DeepEquals(
+            JsonNode.Parse(payload),
+            document["components"]!["schemas"]!["Annotated"]![key]));
+        Assert.Empty(SpecPatcher.FindProblems(document, "^secret-"));
+    }
+
+    [Fact]
+    public void Patch_LeavesASchemaAndAPropertyNamedSecurityAlone()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "schemas": {
+                  "security": {
+                    "type": "object",
+                    "properties": { "note": { "type": "string" } }
+                  },
+                  "Doc": {
+                    "type": "object",
+                    "properties": { "security": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        var counts = SpecPatcher.Patch(document, warnings, "^[=p]");
+
+        Assert.Equal(new SpecPatcher.PatchCounts(0, 0, 0, 0), counts);
+        Assert.Empty(warnings);
+        Assert.Equal(
+            """{"type":"object","properties":{"note":{"type":"string"}}}""",
+            document["components"]!["schemas"]!["security"]!.ToJsonString());
+        Assert.Equal(
+            """{"type":"object","properties":{"security":{"type":"string"}}}""",
+            document["components"]!["schemas"]!["Doc"]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document, "^[=p]"));
+    }
+
+    [Fact]
     public void Patch_WrapsRefSiblingsInAllOf()
     {
         var document = JsonNode.Parse(
