@@ -343,14 +343,99 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_KeepsTheRootServerWhenCallbacksWebhooksAndServersAppear()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root, IgnoredConstructsSpec);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(1, result.ModelCount);
+            Assert.Equal(1, result.OperationCount);
+            Assert.Equal("https://root.example/api/", result.BaseUrl);
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Severity == LintSeverity.Error);
+            Assert.Equal(
+                4,
+                result.LintFindings.Count(finding => finding.Severity == LintSeverity.Warning));
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message == "webhooks are read but not generated as client operations");
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message == "/items: path-level servers are ignored; the root server is used");
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message == "GET /items: operation servers are ignored; the root server is used");
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message == "GET /items: callbacks are not generated");
+
+            var features = Directory.GetFiles(
+                Path.Combine(sdk, "Features"),
+                "*.g.cs",
+                SearchOption.AllDirectories);
+            Assert.NotEmpty(features);
+            Assert.All(features, path =>
+            {
+                var text = File.ReadAllText(path);
+                Assert.DoesNotContain("root.example", text);
+                Assert.DoesNotContain("path.example", text);
+                Assert.DoesNotContain("op.example", text);
+            });
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Validate_ReportsTheSchemaFamilyAndMissingFiles()
     {
         var root = Scratch();
         try
         {
-            var valid = CodeGenerator.Validate(WriteSpec(root, ValidSpec));
+            var specPath = WriteSpec(root, ValidSpec);
+            var filesBefore = Directory
+                .GetFiles(root, "*", SearchOption.AllDirectories)
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToArray();
+
+            var valid = CodeGenerator.Validate(specPath);
             Assert.True(valid.Conforms);
             Assert.Equal("3.0", valid.Version);
+            Assert.Equal(
+                filesBefore,
+                Directory
+                    .GetFiles(root, "*", SearchOption.AllDirectories)
+                    .OrderBy(path => path, StringComparer.Ordinal));
+
+            // The official schema does not resolve references, so this document conforms under
+            // validate and only lint refuses it.
+            var danglingPath = WriteSpec(root, DanglingRefSpec);
+            Assert.True(CodeGenerator.Validate(danglingPath).Conforms);
+            var refused = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = danglingPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+            Assert.Equal(GenerationStatus.LintFailed, refused.Status);
+            Assert.Contains(
+                refused.LintFindings,
+                finding => finding.Message.Contains("does not resolve"));
 
             var missing = CodeGenerator.Validate(Path.Combine(root, "absent.json"));
             Assert.False(missing.Conforms);
@@ -395,6 +480,68 @@ public sealed class GenerationTests
           "components": {
             "schemas": {
               "Document": {
+                "type": "object",
+                "properties": { "id": { "type": "string" } }
+              }
+            }
+          }
+        }
+        """;
+
+    private const string DanglingRefSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Probe", "version": "1.0" },
+          "servers": [ { "url": "https://example.test/api" } ],
+          "paths": {
+            "/things": {
+              "get": {
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Missing" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "A": { "type": "object" }
+            }
+          }
+        }
+        """;
+
+    private const string IgnoredConstructsSpec =
+        """
+        {
+          "openapi": "3.1.0",
+          "info": { "title": "Items", "version": "1.0" },
+          "servers": [ { "url": "https://root.example/api" } ],
+          "webhooks": {
+            "/hook": {
+              "post": { "responses": { "204": { "description": "ok" } } }
+            }
+          },
+          "paths": {
+            "/items": {
+              "servers": [ { "url": "https://path.example/api" } ],
+              "get": {
+                "servers": [ { "url": "https://op.example/api" } ],
+                "callbacks": { "onEvent": {} },
+                "responses": { "204": { "description": "ok" } }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "Item": {
                 "type": "object",
                 "properties": { "id": { "type": "string" } }
               }

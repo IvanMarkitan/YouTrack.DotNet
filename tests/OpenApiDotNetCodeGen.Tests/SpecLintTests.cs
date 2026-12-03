@@ -722,6 +722,21 @@ public sealed class SpecLintTests
     [InlineData(
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":{},"requestBodies":"nope"}}""",
         "components.requestBodies is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":[],"components":{"schemas":{}}}""",
+        "paths is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":[]},"components":{"schemas":{}}}""",
+        "/x: path item is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":"nope"}},"components":{"schemas":{}}}""",
+        "GET /x: operation is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"additionalOperations":[]}},"components":{"schemas":{}}}""",
+        "/x: additionalOperations is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"responses":{"204":{"description":"d"}}},"additionalOperations":{"GET":{"responses":{"204":{"description":"d"}}}}}},"components":{"schemas":{}}}""",
+        "/x: additionalOperations must not also define 'GET' through a fixed field")]
     public void Analyze_ReportsShapesThatWouldBreakTheLoader(string json, string expected)
     {
         var report = SpecLint.Analyze(Parse(json));
