@@ -1028,12 +1028,51 @@ public sealed class SpecLintTests
     [InlineData(
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"responses":{"204":{"description":"d"}}},"additionalOperations":{"GET":{"responses":{"204":{"description":"d"}}}}}},"components":{"schemas":{}}}""",
         "/x: additionalOperations must not also define 'GET' through a fixed field")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"webhooks":[],"paths":{},"components":{"schemas":{}}}""",
+        "webhooks is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"servers":{},"get":{"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "/x: servers is not an array")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"servers":5,"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "GET /x: servers is not an array")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"callbacks":[],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""",
+        "GET /x: callbacks is not an object")]
     public void Analyze_ReportsShapesThatWouldBreakTheLoader(string json, string expected)
     {
         var report = SpecLint.Analyze(Parse(json));
 
         Assert.Equal(1, report.ErrorCount);
         Assert.Contains(report.Findings, finding => finding.Message.Contains(expected));
+    }
+
+    [Fact]
+    public void Analyze_IsQuietAboutEmptyCallbacksWebhooksAndServers()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "webhooks": {},
+              "paths": {
+                "/x": {
+                  "servers": [],
+                  "get": {
+                    "servers": [],
+                    "callbacks": {},
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
     }
 
     private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();

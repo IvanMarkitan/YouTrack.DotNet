@@ -306,9 +306,16 @@ internal static class SpecLint
 
             var effectivePathParameters = CheckParameters(path, Parameters(item, path, report), document, report);
             CheckDuplicates(path, effectivePathParameters, report);
-            if (item["servers"] is JsonArray { Count: > 0 })
+            if (item["servers"] is { } pathServers)
             {
-                report.Warning($"{path}: path-level servers are ignored; the root server is used");
+                if (pathServers is JsonArray { Count: > 0 })
+                {
+                    report.Warning($"{path}: path-level servers are ignored; the root server is used");
+                }
+                else if (pathServers is not JsonArray)
+                {
+                    report.Error($"{path}: servers is not an array");
+                }
             }
 
             foreach (var (verb, operationNode) in item)
@@ -367,14 +374,28 @@ internal static class SpecLint
         CheckRequestBody(where, operation, report);
         CheckQueryStringConflict(where, pathParameters, effectiveParameters, report);
 
-        if (operation["callbacks"] is JsonObject { Count: > 0 })
+        if (operation["callbacks"] is { } callbacks)
         {
-            report.Warning($"{where}: callbacks are not generated");
+            if (callbacks is JsonObject { Count: > 0 })
+            {
+                report.Warning($"{where}: callbacks are not generated");
+            }
+            else if (callbacks is not JsonObject)
+            {
+                report.Error($"{where}: callbacks is not an object");
+            }
         }
 
-        if (operation["servers"] is JsonArray { Count: > 0 })
+        if (operation["servers"] is { } operationServers)
         {
-            report.Warning($"{where}: operation servers are ignored; the root server is used");
+            if (operationServers is JsonArray { Count: > 0 })
+            {
+                report.Warning($"{where}: operation servers are ignored; the root server is used");
+            }
+            else if (operationServers is not JsonArray)
+            {
+                report.Error($"{where}: servers is not an array");
+            }
         }
     }
 
@@ -1001,9 +1022,18 @@ internal static class SpecLint
 
     private static void CheckWebhooks(JsonObject document, LintReport report)
     {
-        if (document["webhooks"] is JsonObject { Count: > 0 })
+        if (document["webhooks"] is not { } webhooks)
+        {
+            return;
+        }
+
+        if (webhooks is JsonObject { Count: > 0 })
         {
             report.Warning("webhooks are read but not generated as client operations");
+        }
+        else if (webhooks is not JsonObject)
+        {
+            report.Error("webhooks is not an object");
         }
     }
 
