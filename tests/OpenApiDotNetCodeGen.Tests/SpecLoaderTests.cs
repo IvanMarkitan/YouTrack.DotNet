@@ -52,6 +52,21 @@ public sealed class SpecLoaderTests
             SchemaTypes.Name(document.Properties.Single(property => property.JsonName == "related").Schema));
     }
 
+    [Theory]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":null}""")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":null}""")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":null}}""")]
+    public void Load_ReadsANullContainerAsAbsent(string json)
+    {
+        var spec = Load(json);
+
+        Assert.Empty(spec.Schemas);
+        Assert.Empty(spec.Operations);
+    }
+
     [Fact]
     public void Emit_Maps31TypeArraysToNullableTypes()
     {
@@ -264,6 +279,37 @@ public sealed class SpecLoaderTests
         Assert.Equal(["documentId"], spec.Operations[0].PathParameters.Select(parameter => parameter.Name));
         Assert.Equal("application/json", spec.Operations[0].Body?.ContentType);
         Assert.NotNull(spec.Operations[0].Response.Schema);
+    }
+
+    [Fact]
+    public void Load_ResolvesAParameterRefIntoAnArray()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "q", "in": "query", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "200": { "description": "ok" } }
+                  },
+                  "post": {
+                    "parameters": [
+                      { "$ref": "#/paths/~1documents/get/parameters/0" }
+                    ],
+                    "responses": { "200": { "description": "ok" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var post = Assert.Single(spec.Operations, operation => operation.Verb == "post");
+        Assert.Equal(["q"], post.QueryParameters.Select(parameter => parameter.Name));
     }
 
     [Fact]

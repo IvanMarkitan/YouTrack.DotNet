@@ -90,25 +90,27 @@ internal static class SpecLint
 
     private static void CheckSchemas(JsonObject document, LintReport report)
     {
-        if (!document.TryGetPropertyValue("components", out var componentsNode) || componentsNode is null)
+        if (!document.ContainsKey("components"))
         {
             report.Warning("no components.schemas; no models to generate");
             return;
         }
 
-        if (componentsNode is not JsonObject components)
+        // A present null is a shape error rather than an absent block: the loader dereferences
+        // this key, so the two readings would differ in outcome.
+        if (document["components"] is not JsonObject components)
         {
             report.Error("components is not an object");
             return;
         }
 
-        if (!components.TryGetPropertyValue("schemas", out var schemasNode) || schemasNode is null)
+        if (!components.ContainsKey("schemas"))
         {
             report.Warning("no components.schemas; no models to generate");
             return;
         }
 
-        if (schemasNode is not JsonObject schemas)
+        if (components["schemas"] is not JsonObject schemas)
         {
             report.Error("components.schemas is not an object");
             return;
@@ -259,13 +261,14 @@ internal static class SpecLint
 
     private static void CheckPaths(JsonObject document, LintReport report)
     {
-        if (!document.TryGetPropertyValue("paths", out var pathsNode) || pathsNode is null)
+        if (!document.ContainsKey("paths"))
         {
             report.Warning("no paths block; no operations to generate");
             return;
         }
 
-        if (pathsNode is not JsonObject paths)
+        // As with components, a present null is a shape error, not an absent block.
+        if (document["paths"] is not JsonObject paths)
         {
             report.Error("paths is not an object");
             return;

@@ -25,7 +25,9 @@ internal static class SpecLoader
         spec.DefaultBaseUrl = ReadBaseUrl(root, fallbackBaseUrl ?? Spec.FallbackBaseUrl);
 
         if (root.TryGetProperty("components", out var components) &&
-            components.TryGetProperty("schemas", out var schemas))
+            components.ValueKind == JsonValueKind.Object &&
+            components.TryGetProperty("schemas", out var schemas) &&
+            schemas.ValueKind == JsonValueKind.Object)
         {
             foreach (var entry in schemas.EnumerateObject())
             {
@@ -63,7 +65,8 @@ internal static class SpecLoader
             }
         }
 
-        if (root.TryGetProperty("paths", out var paths))
+        if (root.TryGetProperty("paths", out var paths) &&
+            paths.ValueKind == JsonValueKind.Object)
         {
             foreach (var entry in paths.EnumerateObject())
             {

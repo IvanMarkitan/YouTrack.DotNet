@@ -84,6 +84,58 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_ResolvesAPointerIntoAnArray()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/p": { "get": { "parameters": [
+                  { "name": "q", "in": "query", "schema": { "type": "string" } }
+                ] } },
+                "/c": { "get": { "parameters": [
+                  { "$ref": "#/paths/~1p/get/parameters/0" }
+                ] } }
+              },
+              "components": { "schemas": { "Thing": { "type": "object", "properties": {} } } }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Theory]
+    [InlineData("#/paths/~1p/get/parameters/1")]
+    [InlineData("#/paths/~1p/get/parameters/01")]
+    [InlineData("#/paths/~1p/get/parameters/-")]
+    [InlineData("#/paths/~1p/get/parameters/x")]
+    [InlineData("#/paths/~1p/get/parameters/0/name/0")]
+    public void Analyze_RejectsAPointerThatNamesNoArrayElement(string reference)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/p": { "get": { "parameters": [
+                  { "name": "q", "in": "query", "schema": { "type": "string" } }
+                ] } },
+                "/c": { "get": { "parameters": [ { "$ref": "{{reference}}" } ] } }
+              },
+              "components": { "schemas": { "Thing": { "type": "object", "properties": {} } } }
+            }
+            """));
+
+        var error = Assert.Single(report.Findings, finding => finding.Severity == LintSeverity.Error);
+        Assert.Contains($"$ref '{reference}' does not resolve", error.Message);
+    }
+
+    [Fact]
     public void Analyze_WarnsAboutAnExternalRef()
     {
         var report = SpecLint.Analyze(Parse(
@@ -782,6 +834,15 @@ public sealed class SpecLintTests
     [InlineData(
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":[],"components":{"schemas":{}}}""",
         "paths is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":null,"components":{"schemas":{}}}""",
+        "paths is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":null}""",
+        "components is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":null}}""",
+        "components.schemas is not an object")]
     [InlineData(
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":[]},"components":{"schemas":{}}}""",
         "/x: path item is not an object")]
