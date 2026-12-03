@@ -706,8 +706,8 @@ internal static class SpecLint
 
         var effectiveParameters = CheckParameters(where, Parameters(operation, where, report), document, report);
         CheckPathParameterNames(where, path, effectiveParameters, report);
-        CheckResponses(where, operation, report);
-        CheckRequestBody(where, operation, report);
+        CheckResponses(where, operation, document, report);
+        CheckRequestBody(where, operation, document, report);
         CheckQueryStringConflict(where, pathParameters, effectiveParameters, report);
 
         if (operation["callbacks"] is { } callbacks)
@@ -780,7 +780,11 @@ internal static class SpecLint
                         continue;
                     }
 
-                    CheckMediaMap(where, response, report);
+                    var (target, nested) = RefTarget(document, response, where, "responses", report);
+                    if (target is not null && !nested)
+                    {
+                        CheckResponseObject(where, target, report);
+                    }
                 }
             }
         }
@@ -802,13 +806,17 @@ internal static class SpecLint
                         continue;
                     }
 
-                    CheckMediaMap(where, body, report);
+                    CheckRequestBodyObject(where, body, report);
                 }
             }
         }
     }
 
-    private static void CheckResponses(string where, JsonObject operation, LintReport report)
+    private static void CheckResponses(
+        string where,
+        JsonObject operation,
+        JsonObject document,
+        LintReport report)
     {
         if (!operation.TryGetPropertyValue("responses", out var node) || node is null)
         {
@@ -835,13 +843,29 @@ internal static class SpecLint
                 continue;
             }
 
-            CheckMediaMap($"{where} response {status}", item, report);
+            // A reference to a component response is checked at the component, so following it here
+            // would report the same malformed media map twice.
+            if (NamesComponentEntry(item, "responses"))
+            {
+                continue;
+            }
+
+            var site = $"{where} response {status}";
+            var (target, _) = RefTarget(document, item, site, "responses", report);
+            if (target is not null)
+            {
+                CheckResponseObject(site, target, report);
+            }
         }
     }
 
-    private static void CheckRequestBody(string where, JsonObject operation, LintReport report)
+    private static void CheckRequestBody(
+        string where,
+        JsonObject operation,
+        JsonObject document,
+        LintReport report)
     {
-        if (!operation.TryGetPropertyValue("requestBody", out var node) || node is null)
+        if (!operation.TryGetPropertyValue("requestBody", out var node))
         {
             return;
         }
@@ -852,8 +876,152 @@ internal static class SpecLint
             return;
         }
 
-        CheckMediaMap($"{where} requestBody", body, report);
+        if (NamesComponentEntry(body, "requestBodies"))
+        {
+            return;
+        }
+
+        var site = $"{where} requestBody";
+        var (target, _) = RefTarget(document, body, site, "requestBodies", report);
+        if (target is not null)
+        {
+            CheckRequestBodyObject(site, target, report);
+        }
     }
+
+    /// <summary>
+    /// A Request Body Object carries a <c>content</c> map, so a body written without one — and a
+    /// <c>$ref</c> naming a schema, which has none — is an error rather than a client method that
+    /// silently takes no body at all.
+    /// </summary>
+    private static void CheckRequestBodyObject(string where, JsonObject body, LintReport report)
+    {
+        if (body["content"] is null)
+        {
+            report.Error($"{where}: content is missing");
+            return;
+        }
+
+        CheckMediaMap(where, body, report);
+    }
+
+    /// <summary>
+    /// A Response Object is recognised by its required <c>description</c>, a field the loader never
+    /// reads: an object without one is not a response, and the operation would come out as
+    /// <c>Task</c> with nothing said about it. The specification requires the field, so the check
+    /// applies to a response written inline as well as to one reached through a <c>$ref</c>.
+    /// </summary>
+    private static void CheckResponseObject(string where, JsonObject response, LintReport report)
+    {
+        if (response["description"] is null)
+        {
+            report.Error($"{where}: description is missing");
+        }
+
+        CheckMediaMap(where, response, report);
+    }
+
+    /// <summary>
+    /// Follows the <c>$ref</c> a request body or a response is written as, the way the loader's
+    /// <c>Resolve</c> does, and answers the object at the end of the chain. The second member says
+    /// whether the chain ended at a <c>components.&lt;kind&gt;</c> entry, which
+    /// <see cref="CheckComponentBodies"/> has already shape-checked. A pointer into another
+    /// <c>components</c> folder is reported here, because a schema, a parameter or a path item is not
+    /// the object the position requires; a chain that loops, that does not close within the loader's
+    /// eight hops, or that ends at something other than an object is reported too, since the loader
+    /// would drop the body or the response body without a word. A dangling or external pointer is
+    /// left to <see cref="CheckRefs"/>.
+    /// </summary>
+    private static (JsonObject? Target, bool ComponentEntry) RefTarget(
+        JsonObject document,
+        JsonObject entry,
+        string where,
+        string kind,
+        LintReport report)
+    {
+        var current = entry;
+        var componentEntry = false;
+        var followed = new HashSet<string>(StringComparer.Ordinal);
+        while (current.ContainsKey("$ref"))
+        {
+            if (StringValue(current["$ref"]) is not { } reference || !JsonPointers.IsLocal(reference))
+            {
+                return (null, false);
+            }
+
+            if (ComponentFolder(reference) is { } folder && folder != kind)
+            {
+                report.Error(
+                    $"{where}: $ref '{reference}' names {ComponentNoun(folder)}, not {ComponentNoun(kind)}");
+                return (null, false);
+            }
+
+            if (!followed.Add(reference))
+            {
+                report.Error($"{where}: $ref chain loops at '{reference}'");
+                return (null, false);
+            }
+
+            if (followed.Count > 8)
+            {
+                report.Error($"{where}: $ref chain does not close within eight hops");
+                return (null, false);
+            }
+
+            if (JsonPointers.Resolve(document, reference) is not { } resolved)
+            {
+                return (null, false);
+            }
+
+            if (resolved is not JsonObject target)
+            {
+                report.Error($"{where}: $ref '{reference}' does not name an object");
+                return (null, false);
+            }
+
+            current = target;
+            componentEntry = ComponentFolder(reference) == kind;
+        }
+
+        return (current, componentEntry);
+    }
+
+    /// <summary>
+    /// The <c>components</c> folder a local pointer names, such as <c>schemas</c>, or
+    /// <see langword="null"/> when it names no entry inside <c>components</c>.
+    /// </summary>
+    private static string? ComponentFolder(string reference)
+    {
+        const string prefix = "#/components/";
+        if (!reference.StartsWith(prefix, StringComparison.Ordinal) || reference.Length == prefix.Length)
+        {
+            return null;
+        }
+
+        var rest = reference[prefix.Length..];
+        var slash = rest.IndexOf('/');
+        return slash < 0 ? null : rest[..slash];
+    }
+
+    /// <summary>Names a <c>components</c> folder the way a message reads it: <c>a schema</c>.</summary>
+    private static string ComponentNoun(string folder) => folder switch
+    {
+        "schemas" => "a schema",
+        "responses" => "a response",
+        "requestBodies" => "a request body",
+        "parameters" => "a parameter",
+        "examples" => "an example",
+        "headers" => "a header",
+        "securitySchemes" => "a security scheme",
+        "links" => "a link",
+        "callbacks" => "a callback",
+        "pathItems" => "a path item",
+        _ => "a component of another kind",
+    };
+
+    /// <summary>Whether a body or a response is written as a reference to its own component map.</summary>
+    private static bool NamesComponentEntry(JsonObject entry, string kind) =>
+        StringValue(entry["$ref"]) is { } reference && ComponentFolder(reference) == kind;
 
     private static void CheckMediaMap(string where, JsonObject owner, LintReport report)
     {

@@ -928,6 +928,236 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_ReportsARefThatNamesAnotherComponentKind()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "requestBody": { "$ref": "#/components/schemas/Doc" },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/y": {
+                  "get": {
+                    "responses": { "200": { "$ref": "#/components/requestBodies/Payload" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "Doc": { "type": "object" } },
+                "requestBodies": {
+                  "Payload": {
+                    "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(2, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "POST /x requestBody: $ref '#/components/schemas/Doc' names a schema, not a request body");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "GET /y response 200: $ref '#/components/requestBodies/Payload' names a request body, "
+                + "not a response");
+    }
+
+    [Theory]
+    [InlineData("\"application/json\"", "content is not an object")]
+    [InlineData("{ \"application/json\": null }", "media type 'application/json' is not an object")]
+    public void Analyze_FollowsABodyAndAResponseRefToTheMediaMapItNames(string content, string expected)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "requestBody": { "$ref": "#/x-bodies/Target" },
+                    "responses": { "200": { "$ref": "#/x-responses/Target" } }
+                  }
+                }
+              },
+              "x-bodies": { "Target": { "content": {{content}} } },
+              "x-responses": { "Target": { "description": "d", "content": {{content}} } }
+            }
+            """));
+
+        Assert.Equal(2, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message == $"POST /x requestBody: {expected}");
+        Assert.Contains(report.Findings, finding => finding.Message == $"POST /x response 200: {expected}");
+    }
+
+    [Fact]
+    public void Analyze_ReportsABodyWithoutContentAndAResponseWithoutDescription()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "requestBody": { "$ref": "#/x-bodies/Empty" },
+                    "responses": { "200": { "$ref": "#/x-responses/Empty" } }
+                  }
+                }
+              },
+              "x-bodies": { "Empty": { "description": "no content" } },
+              "x-responses": { "Empty": {} },
+              "components": {
+                "requestBodies": { "Empty": { "description": "no content" } },
+                "responses": { "Empty": {} }
+              }
+            }
+            """));
+
+        Assert.Equal(4, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message == "POST /x requestBody: content is missing");
+        Assert.Contains(report.Findings, finding => finding.Message == "#/components/requestBodies/Empty: content is missing");
+        Assert.Contains(report.Findings, finding => finding.Message == "POST /x response 200: description is missing");
+        Assert.Contains(report.Findings, finding => finding.Message == "#/components/responses/Empty: description is missing");
+    }
+
+    [Fact]
+    public void Analyze_ReportsARequestBodyWrittenAsNull()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": { "requestBody": null, "responses": { "204": { "description": "done" } } }
+                },
+                "/y": {
+                  "post": { "responses": { "204": { "description": "done" } } }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal("POST /x: requestBody is not an object", finding.Message);
+    }
+
+    [Theory]
+    [InlineData(8, 0)]
+    [InlineData(9, 1)]
+    public void Analyze_FollowsARequestBodyChainForEightHops(int references, int errors)
+    {
+        var document = Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "requestBody": { "$ref": "#/x-bodies/Hop1" },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+        var bodies = Chain("x-bodies", references);
+        document["x-bodies"] = bodies;
+
+        var report = SpecLint.Analyze(document);
+
+        Assert.Equal(errors, report.ErrorCount);
+        if (errors > 0)
+        {
+            Assert.Contains(
+                report.Findings,
+                finding => finding.Message ==
+                    "POST /x requestBody: $ref chain does not close within eight hops");
+        }
+    }
+
+    [Fact]
+    public void Analyze_ReportsARequestBodyChainThatLoops()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "requestBody": { "$ref": "#/x-bodies/Hop1" },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "x-bodies": {
+                "Hop1": { "$ref": "#/x-bodies/Hop2" },
+                "Hop2": { "$ref": "#/x-bodies/Hop1" }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal("POST /x requestBody: $ref chain loops at '#/x-bodies/Hop1'", finding.Message);
+    }
+
+    [Fact]
+    public void Analyze_ChecksAMalformedComponentBodyOnce()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "requestBody": { "$ref": "#/components/requestBodies/Payload" },
+                    "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+                  }
+                }
+              },
+              "components": {
+                "requestBodies": { "Payload": { "content": "application/json" } },
+                "responses": { "Ok": { "description": "d", "content": [] } }
+              }
+            }
+            """));
+
+        Assert.Equal(2, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/requestBodies/Payload: content is not an object");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/responses/Ok: content is not an object");
+    }
+
+    [Fact]
     public void Analyze_LeavesAPropertyNamedRefAlone()
     {
         var report = SpecLint.Analyze(Parse(
@@ -2123,6 +2353,36 @@ public sealed class SpecLintTests
             """));
 
         Assert.Empty(report.Findings);
+    }
+
+    /// <summary>
+    /// A body reached through <paramref name="references"/> <c>$ref</c>s counted from the use site:
+    /// the operation's own reference, one per intermediate hop, and the object at the end.
+    /// </summary>
+    private static JsonObject Chain(string folder, int references)
+    {
+        var map = new JsonObject
+        {
+            ["Body"] = new JsonObject
+            {
+                ["description"] = "d",
+                ["content"] = new JsonObject
+                {
+                    ["text/plain"] = new JsonObject
+                    {
+                        ["schema"] = new JsonObject { ["type"] = "string" },
+                    },
+                },
+            },
+        };
+
+        for (var hop = references - 1; hop >= 1; hop--)
+        {
+            var next = hop == references - 1 ? "Body" : $"Hop{hop + 1}";
+            map[$"Hop{hop}"] = new JsonObject { ["$ref"] = $"#/{folder}/{next}" };
+        }
+
+        return map;
     }
 
     private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();

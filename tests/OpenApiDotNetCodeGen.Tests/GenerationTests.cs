@@ -775,6 +775,113 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_ReadsABodyAndAResponseThroughARef()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/ref": {
+                      "post": {
+                        "requestBody": { "$ref": "#/components/requestBodies/Payload" },
+                        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+                      }
+                    },
+                    "/eight": {
+                      "post": {
+                        "requestBody": { "$ref": "#/x-bodies/Hop1" },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/inline": {
+                      "post": {
+                        "requestBody": { "$ref": "#/x-bodies/Inline" },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } },
+                    "requestBodies": {
+                      "Payload": {
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "Ok": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                        }
+                      }
+                    }
+                  },
+                  "x-bodies": {
+                    "Hop1": { "$ref": "#/x-bodies/Hop2" },
+                    "Hop2": { "$ref": "#/x-bodies/Hop3" },
+                    "Hop3": { "$ref": "#/x-bodies/Hop4" },
+                    "Hop4": { "$ref": "#/x-bodies/Hop5" },
+                    "Hop5": { "$ref": "#/x-bodies/Hop6" },
+                    "Hop6": { "$ref": "#/x-bodies/Hop7" },
+                    "Hop7": { "$ref": "#/x-bodies/Body" },
+                    "Body": {
+                      "content": { "text/plain": { "schema": { "type": "string" } } }
+                    },
+                    "Inline": {
+                      "content": {
+                        "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(3, result.OperationCount);
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Doc", "Doc.cs")));
+
+            var reference = File.ReadAllText(Path.Combine(sdk, "Features", "Ref", "RefClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains(".Contracts.Doc> PostRefAsync(", reference);
+            Assert.Contains("Contracts.Doc body,", reference);
+            Assert.Contains("request.Content = JsonBody(body);", reference);
+
+            var eight = File.ReadAllText(Path.Combine(sdk, "Features", "Eight", "EightClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("string body,", eight);
+            Assert.Contains(
+                "request.Content = new StringContent(body, Encoding.UTF8, \"text/plain\");",
+                eight);
+
+            var inline = File.ReadAllText(Path.Combine(sdk, "Features", "Inline", "InlineClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("Contracts.Doc body,", inline);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Validate_ReportsTheSchemaFamilyAndMissingFiles()
     {
         var root = Scratch();
