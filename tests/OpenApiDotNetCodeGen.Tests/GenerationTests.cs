@@ -468,6 +468,54 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_RefusesAnAdditionalOperationThatIsNotAMethodToken()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.2.1",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/documents": {
+                      "get": { "responses": { "204": { "description": "done" } } },
+                      "additionalOperations": {
+                        "CO PY": { "responses": { "204": { "description": "done" } } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.LintFailed, result.Status);
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "/documents: additionalOperations key 'CO PY' is not an HTTP method token");
+            Assert.False(Directory.Exists(sdk));
+            Assert.False(Directory.Exists(contracts));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Validate_ReportsTheSchemaFamilyAndMissingFiles()
     {
         var root = Scratch();

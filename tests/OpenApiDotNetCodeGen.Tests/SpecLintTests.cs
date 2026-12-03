@@ -1271,6 +1271,92 @@ public sealed class SpecLintTests
     }
 
     [Theory]
+    [InlineData("CO PY")]
+    [InlineData("CO/PY")]
+    [InlineData("")]
+    [InlineData("BRÜCKE")]
+    public void Analyze_ReportsAnAdditionalOperationKeyThatIsNotAMethodToken(string method)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "additionalOperations": {
+                    "{{method}}": { "responses": { "204": { "description": "d" } } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                $"/x: additionalOperations key '{method}' is not an HTTP method token");
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutAMethodWrittenBesideTheFixedVerbs()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": { "responses": { "204": { "description": "d" } } },
+                  "connect": { "responses": { "204": { "description": "d" } } }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        var warning = Assert.Single(report.Findings);
+        Assert.Equal(
+            "/x: 'connect' is not a path item field; a method without a fixed field belongs inside additionalOperations",
+            warning.Message);
+    }
+
+    [Fact]
+    public void Analyze_IsQuietAboutTheFieldsAPathItemHolds()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "summary": "One path",
+                  "description": "One path",
+                  "servers": [],
+                  "parameters": [],
+                  "x-trace": { "note": "kept" },
+                  "get": { "responses": { "204": { "description": "d" } } },
+                  "additionalOperations": {
+                    "M-SEARCH": { "responses": { "204": { "description": "d" } } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Theory]
     [InlineData("5")]
     [InlineData("true")]
     [InlineData("null")]

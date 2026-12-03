@@ -526,6 +526,17 @@ internal static class SpecLint
         value is JsonArray names &&
         names.All(name => name is JsonValue entry && entry.GetValueKind() == JsonValueKind.String);
 
+    /// <summary>
+    /// The fields a Path Item Object has besides the methods, which are checked as their own set.
+    /// OpenAPI 3.2 gives a method with no fixed field a place in <c>additionalOperations</c>, so a
+    /// key outside both sets is a field the loader does not read.
+    /// </summary>
+    private static readonly HashSet<string> PathItemFields =
+        new(StringComparer.Ordinal)
+        {
+            "$ref", "summary", "description", "servers", "parameters", "additionalOperations",
+        };
+
     private static void CheckPaths(JsonObject document, LintReport report)
     {
         if (!document.ContainsKey("paths"))
@@ -573,6 +584,15 @@ internal static class SpecLint
             {
                 if (!SpecLoader.Verbs.Contains(verb))
                 {
+                    // A path item holds only its fixed fields, the methods among them, and
+                    // additionalOperations for a method that has no fixed field. Anything else is
+                    // not read, so a key carrying an operation is named rather than dropped.
+                    if (!PathItemFields.Contains(verb) && !IsExtension(verb))
+                    {
+                        report.Warning(
+                            $"{path}: '{verb}' is not a path item field; a method without a fixed field belongs inside additionalOperations");
+                    }
+
                     continue;
                 }
 
@@ -597,6 +617,15 @@ internal static class SpecLint
                 {
                     report.Error(
                         $"{path}: additionalOperations must not also define '{method}' through a fixed field");
+                    continue;
+                }
+
+                // The key is sent as the method, and HttpMethod refuses a token it cannot carry,
+                // so an operation generated from one would throw on its first call.
+                if (!SpecLoader.IsMethodToken(method))
+                {
+                    report.Error(
+                        $"{path}: additionalOperations key '{method}' is not an HTTP method token");
                     continue;
                 }
 

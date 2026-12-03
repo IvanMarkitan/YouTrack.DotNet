@@ -124,6 +124,30 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Load_ReadsAnAdditionalOperationWhoseKeyIsATokenButNoKnownVerb()
+    {
+        var spec = LoadJson(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "servers": [{ "url": "https://example.test/api" }],
+              "paths": {
+                "/documents": {
+                  "additionalOperations": {
+                    "M-SEARCH": { "responses": { "204": { "description": "done" } } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Equal(["M-SEARCH"], spec.Operations.Select(operation => operation.Verb));
+        Assert.Contains("new HttpMethod(\"M-SEARCH\")", EmitClient(spec));
+    }
+
+    [Fact]
     public void Load_ReadsHeaderCookieAndQueryStringParameters()
     {
         var spec = LoadJson(
