@@ -602,6 +602,181 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Analyze_RejectsQueryAndQueryStringSuppliedByRef()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "page", "in": "query", "schema": { "type": "integer" } },
+                      { "$ref": "#/components/parameters/Filter" }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "parameters": {
+                  "Filter": { "$ref": "#/components/parameters/RealFilter" },
+                  "RealFilter": {
+                    "name": "filter",
+                    "in": "querystring",
+                    "content": {
+                      "application/x-www-form-urlencoded": { "schema": { "type": "object" } }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Severity == LintSeverity.Error &&
+                finding.Message.Contains("query and querystring parameters cannot be combined"));
+    }
+
+    [Fact]
+    public void Analyze_FindsDuplicatesThroughARef()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "$ref": "#/components/parameters/Page" },
+                      { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "parameters": {
+                  "Page": { "name": "page", "in": "query", "schema": { "type": "integer" } }
+                }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Severity == LintSeverity.Error &&
+                finding.Message.Contains("duplicate query parameter 'page'"));
+    }
+
+    [Fact]
+    public void Analyze_LeavesAnExternalParameterRefAlone()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [{ "$ref": "other.yaml#/components/parameters/Page" }],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.DoesNotContain(report.Findings, finding => finding.Severity == LintSeverity.Error);
+    }
+
+    [Fact]
+    public void Analyze_ChecksAReferencedParameterItself()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x/{id}": {
+                  "get": {
+                    "parameters": [{ "$ref": "#/components/parameters/Id" }],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "parameters": {
+                  "Id": { "name": "id", "in": "path", "schema": { "type": "string" } }
+                }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Severity == LintSeverity.Error &&
+                finding.Message.Contains("path parameter 'id' must be required"));
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutSwaggerParameters()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "parameters": [
+                      { "name": "payload", "in": "body", "schema": { "type": "string" } },
+                      { "name": "note", "in": "formData", "type": "string" },
+                      { "$ref": "#/components/parameters/RefBody" }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "parameters": {
+                  "RefBody": { "name": "other", "in": "body", "schema": { "type": "string" } }
+                }
+              }
+            }
+            """));
+
+        Assert.DoesNotContain(report.Findings, finding => finding.Severity == LintSeverity.Error);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message.Contains("Swagger 2.0 'body' parameter 'payload' is ignored"));
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message.Contains("Swagger 2.0 'formData' parameter 'note' is ignored"));
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message.Contains("Swagger 2.0 'body' parameter 'other' is ignored"));
+    }
+
+    [Fact]
     public void Validate_AcceptsTheCheckedInSpec()
     {
         var path = Path.Combine(RepositoryRoot(), "specs", "YouTrack_2026.3.json");

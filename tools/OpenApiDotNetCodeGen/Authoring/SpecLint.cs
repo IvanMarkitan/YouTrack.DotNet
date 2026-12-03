@@ -153,9 +153,8 @@ internal static class SpecLint
                 continue;
             }
 
-            var pathParameters = Parameters(item, path, report);
-            CheckParameters(path, pathParameters, report);
-            CheckDuplicates(path, pathParameters, report);
+            var effectivePathParameters = CheckParameters(path, Parameters(item, path, report), document, report);
+            CheckDuplicates(path, effectivePathParameters, report);
             if (item["servers"] is JsonArray { Count: > 0 })
             {
                 report.Warning($"{path}: path-level servers are ignored; the root server is used");
@@ -168,7 +167,7 @@ internal static class SpecLint
                     continue;
                 }
 
-                CheckOperation(path, verb.ToLowerInvariant(), operationNode, pathParameters, report);
+                CheckOperation(path, verb.ToLowerInvariant(), operationNode, effectivePathParameters, document, report);
             }
 
             if (!item.TryGetPropertyValue("additionalOperations", out var additionalNode) ||
@@ -192,7 +191,7 @@ internal static class SpecLint
                     continue;
                 }
 
-                CheckOperation(path, method, operationNode, pathParameters, report);
+                CheckOperation(path, method, operationNode, effectivePathParameters, document, report);
             }
         }
     }
@@ -201,7 +200,8 @@ internal static class SpecLint
         string path,
         string verb,
         JsonNode? operationNode,
-        JsonArray? pathParameters,
+        List<JsonObject> pathParameters,
+        JsonObject document,
         LintReport report)
     {
         var where = $"{verb.ToUpperInvariant()} {path}";
@@ -211,11 +211,10 @@ internal static class SpecLint
             return;
         }
 
-        var parameters = Parameters(operation, where, report);
-        CheckParameters(where, parameters, report);
+        var effectiveParameters = CheckParameters(where, Parameters(operation, where, report), document, report);
         CheckResponses(where, operation, report);
         CheckRequestBody(where, operation, report);
-        CheckQueryStringConflict(where, pathParameters, parameters, report);
+        CheckQueryStringConflict(where, pathParameters, effectiveParameters, report);
 
         if (operation["callbacks"] is JsonObject { Count: > 0 })
         {
@@ -308,26 +307,36 @@ internal static class SpecLint
         }
     }
 
-    private static void CheckParameters(string where, JsonArray? parameters, LintReport report)
+    /// <summary>
+    /// Checks each parameter and returns the ones it could read, with a local <c>$ref</c> replaced by
+    /// the parameter it names, so the conflict and duplicate checks see what the loader will emit.
+    /// </summary>
+    private static List<JsonObject> CheckParameters(
+        string where,
+        JsonArray? parameters,
+        JsonObject document,
+        LintReport report)
     {
+        var effective = new List<JsonObject>();
         if (parameters is null)
         {
-            return;
+            return effective;
         }
 
         foreach (var node in parameters)
         {
-            if (node is not JsonObject parameter)
+            if (node is not JsonObject entry)
             {
                 report.Error($"{where}: parameter is not an object");
                 continue;
             }
 
-            if (parameter.ContainsKey("$ref"))
+            if (ParameterTarget(document, entry) is not { } parameter)
             {
                 continue;
             }
 
+            effective.Add(parameter);
             var name = StringValue(parameter["name"]) ?? "<unnamed>";
             var location = StringValue(parameter["in"]);
             switch (location)
@@ -382,12 +391,41 @@ internal static class SpecLint
                 report.Warning($"{where}: deepObject parameter '{name}' is not serialized");
             }
         }
+
+        return effective;
+    }
+
+    /// <summary>
+    /// The parameter an entry describes, following a local <c>$ref</c> the way the loader does, or
+    /// <see langword="null"/> when the entry names a reference that is not local or does not resolve;
+    /// <c>CheckRefs</c> reports those.
+    /// </summary>
+    private static JsonObject? ParameterTarget(JsonObject document, JsonObject parameter)
+    {
+        var current = parameter;
+        for (var depth = 0; depth < 8; depth++)
+        {
+            if (!current.ContainsKey("$ref"))
+            {
+                return current;
+            }
+
+            if (StringValue(current["$ref"]) is not { } reference ||
+                JsonPointers.Resolve(document, reference) is not JsonObject target)
+            {
+                return null;
+            }
+
+            current = target;
+        }
+
+        return null;
     }
 
     private static void CheckQueryStringConflict(
         string where,
-        JsonArray? pathParameters,
-        JsonArray? operationParameters,
+        List<JsonObject> pathParameters,
+        List<JsonObject> operationParameters,
         LintReport report)
     {
         var hasQuery = HasLocation(pathParameters, "query") || HasLocation(operationParameters, "query");
@@ -407,18 +445,12 @@ internal static class SpecLint
         CheckDuplicates(where, operationParameters, report);
     }
 
-    private static void CheckDuplicates(string where, JsonArray? parameters, LintReport report)
+    private static void CheckDuplicates(string where, List<JsonObject> parameters, LintReport report)
     {
-        if (parameters is null)
-        {
-            return;
-        }
-
         var seen = new HashSet<(string Name, string Location)>();
-        foreach (var node in parameters)
+        foreach (var parameter in parameters)
         {
-            if (node is not JsonObject parameter ||
-                StringValue(parameter["name"]) is not { } name ||
+            if (StringValue(parameter["name"]) is not { } name ||
                 StringValue(parameter["in"]) is not { } location)
             {
                 continue;
@@ -431,12 +463,11 @@ internal static class SpecLint
         }
     }
 
-    private static bool HasLocation(JsonArray? parameters, string location) =>
+    private static bool HasLocation(List<JsonObject> parameters, string location) =>
         CountLocation(parameters, location) > 0;
 
-    private static int CountLocation(JsonArray? parameters, string location) =>
-        parameters?.Count(node => node is JsonObject parameter &&
-            StringValue(parameter["in"]) == location) ?? 0;
+    private static int CountLocation(List<JsonObject> parameters, string location) =>
+        parameters.Count(parameter => StringValue(parameter["in"]) == location);
 
     private static void CheckRefs(
         JsonObject root,
