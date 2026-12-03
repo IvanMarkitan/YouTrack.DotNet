@@ -189,8 +189,8 @@ def read_operations(path: Path) -> list[Operation]:
 
 def read_models(directory: Path) -> list[Model]:
     models = []
-    for path in source_files(directory, "*.g.cs"):
-        name = path.name[: -len(".g.cs")]
+    for path in source_files(directory, "*.cs"):
+        name = path.stem
         base = ""
         derived = 0
         for line in read_text(path).splitlines():
@@ -300,7 +300,7 @@ def build_models_page(models: list[Model]) -> str:
         "",
         f"All **{len(models)}** schemas of the OpenAPI document are emitted as `public partial class` "
         "declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type "
-        "(`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.g.cs`), grouped into domain folders. "
+        "(`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.cs`), grouped into domain folders. "
         "Properties are `get; set;` and carry `[JsonPropertyName]`, "
         "so wire names such as `idReadable` or `$type` do not depend on a naming policy.",
         "",
@@ -350,15 +350,15 @@ def build_pages(client: Path, contracts: Path) -> tuple[dict[str, str], dict[str
             raise SystemExit(f"error: not a directory: {directory}")
 
     groups: dict[str, list[Operation]] = {}
-    for path in source_files(features, "*Client.g.cs"):
-        group = path.name[: -len("Client.g.cs")]
+    for path in source_files(features, "*Client.cs"):
+        group = path.name[: -len("Client.cs")]
         groups[group] = read_operations(path)
     if not groups:
-        raise SystemExit(f"error: no *Client.g.cs files under {features}")
+        raise SystemExit(f"error: no *Client.cs files under {features}")
 
     models = read_models(models_directory)
     if not models:
-        raise SystemExit(f"error: no *.g.cs files under {models_directory}")
+        raise SystemExit(f"error: no *.cs files under {models_directory}")
 
     pages = {
         f"API-{group}.md": build_group_page(group, operations)

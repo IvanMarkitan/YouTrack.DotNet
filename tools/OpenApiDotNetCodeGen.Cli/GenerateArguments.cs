@@ -34,6 +34,28 @@ internal sealed class GenerateArguments
 
     public string FileSuffix { get; private set; } = GenerationOptions.DefaultFileSuffix;
 
+    public bool Scaffold { get; private set; }
+
+    public string? PackageVersion { get; private set; }
+
+    public string? PackageAuthor { get; private set; }
+
+    public string? PackageCopyrightHolder { get; private set; }
+
+    public string? PackageUrl { get; private set; }
+
+    public string? PackageTags { get; private set; }
+
+    public string? PackageLicense { get; private set; }
+
+    public string? PackageDescription { get; private set; }
+
+    public string? PackageContractsDescription { get; private set; }
+
+    public string? PackageReadme { get; private set; }
+
+    public string? PackageIcon { get; private set; }
+
     public string? Error { get; private set; }
 
     public string ResolvedContractsNamespace => ContractsNamespace ?? Namespace + ".Contracts";
@@ -151,6 +173,119 @@ internal sealed class GenerateArguments
 
                     FileSuffix = suffix;
                     break;
+                case "--scaffold":
+                    Scaffold = true;
+                    break;
+                case "--package-version":
+                    if (!Take(args, ref index, out var packageVersion))
+                    {
+                        return Fail("--package-version needs a value.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(packageVersion))
+                    {
+                        return Fail("--package-version must not be empty or whitespace.");
+                    }
+
+                    PackageVersion = packageVersion;
+                    break;
+                case "--package-author":
+                    if (!Take(args, ref index, out var packageAuthor))
+                    {
+                        return Fail("--package-author needs a value.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(packageAuthor))
+                    {
+                        return Fail("--package-author must not be empty or whitespace.");
+                    }
+
+                    PackageAuthor = packageAuthor;
+                    break;
+                case "--package-copyright-holder":
+                    if (!Take(args, ref index, out var packageHolder))
+                    {
+                        return Fail("--package-copyright-holder needs a value.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(packageHolder))
+                    {
+                        return Fail("--package-copyright-holder must not be empty or whitespace.");
+                    }
+
+                    PackageCopyrightHolder = packageHolder;
+                    break;
+                case "--package-url":
+                    if (!Take(args, ref index, out var packageUrl))
+                    {
+                        return Fail("--package-url needs a value.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(packageUrl))
+                    {
+                        return Fail("--package-url must not be empty or whitespace.");
+                    }
+
+                    PackageUrl = packageUrl;
+                    break;
+                case "--package-tags":
+                    if (!Take(args, ref index, out var packageTags))
+                    {
+                        return Fail("--package-tags needs a value; use \"\" for no shared tags.");
+                    }
+
+                    PackageTags = packageTags;
+                    break;
+                case "--package-license":
+                    if (!Take(args, ref index, out var packageLicense))
+                    {
+                        return Fail("--package-license needs a value; use \"\" for no license.");
+                    }
+
+                    PackageLicense = packageLicense;
+                    break;
+                case "--package-description":
+                    if (!Take(args, ref index, out var packageDescription))
+                    {
+                        return Fail("--package-description needs a value.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(packageDescription))
+                    {
+                        return Fail("--package-description must not be empty or whitespace.");
+                    }
+
+                    PackageDescription = packageDescription;
+                    break;
+                case "--package-contracts-description":
+                    if (!Take(args, ref index, out var contractsDescription))
+                    {
+                        return Fail("--package-contracts-description needs a value.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(contractsDescription))
+                    {
+                        return Fail("--package-contracts-description must not be empty or whitespace.");
+                    }
+
+                    PackageContractsDescription = contractsDescription;
+                    break;
+                case "--package-readme":
+                    if (!Take(args, ref index, out var packageReadme))
+                    {
+                        return Fail("--package-readme needs a value; use \"\" to pack no readme.");
+                    }
+
+                    PackageReadme = packageReadme;
+                    break;
+                case "--package-icon":
+                    if (!Take(args, ref index, out var packageIcon))
+                    {
+                        return Fail("--package-icon needs a value; use \"\" to pack no icon.");
+                    }
+
+                    PackageIcon = packageIcon;
+                    break;
                 default:
                     if (args[index].StartsWith("--", StringComparison.Ordinal))
                     {
@@ -162,9 +297,9 @@ internal sealed class GenerateArguments
             }
         }
 
-        if (positional.Count is < 2 or > 3)
+        if (positional.Count is < 1 or > 3)
         {
-            return Fail("expected <openapi.json|yaml> <sdk-directory> [contracts-directory].");
+            return Fail("expected <openapi.json|yaml> [sdk-directory] [contracts-directory].");
         }
 
         // Path.GetFullPath rejects an empty or blank value with an ArgumentException, so a path is
@@ -175,16 +310,18 @@ internal sealed class GenerateArguments
         }
 
         SpecPath = positional[0];
-        SdkDirectory = positional[1];
+        SdkDirectory = positional.Count >= 2 ? positional[1] : null;
         ContractsDirectory = positional.Count == 3 ? positional[2] : null;
 
         if (FileSuffix.Length > 0 &&
-            (!FileSuffix.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ||
+            (FileSuffix[0] != '.' ||
+             FileSuffix.Length == 1 ||
              FileSuffix.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
              FileSuffix.Contains('/') ||
              FileSuffix.Contains('\\')))
         {
-            return Fail("--file-suffix must be empty or end with '.cs' and contain no path characters.");
+            return Fail(
+                "--file-suffix must be empty or an extension such as '.g.cs', with no path characters.");
         }
 
         return ParseOutcome.Valid;
@@ -207,6 +344,17 @@ internal sealed class GenerateArguments
             ServiceName = ServiceName,
             FallbackBaseUrl = FallbackBaseUrl,
             FileSuffix = FileSuffix,
+            Scaffold = Scaffold,
+            PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,
+            PackageAuthor = PackageAuthor ?? GenerationOptions.DefaultPackageAuthor,
+            PackageCopyrightHolder = PackageCopyrightHolder ?? GenerationOptions.DefaultPackageCopyrightHolder,
+            PackageUrl = PackageUrl ?? GenerationOptions.DefaultPackageUrl,
+            PackageTags = PackageTags ?? GenerationOptions.DefaultPackageTags,
+            PackageLicense = PackageLicense ?? GenerationOptions.DefaultPackageLicense,
+            PackageDescription = PackageDescription,
+            PackageContractsDescription = PackageContractsDescription,
+            PackageReadme = PackageReadme ?? GenerationOptions.DefaultPackageReadme,
+            PackageIcon = PackageIcon ?? GenerationOptions.DefaultPackageIcon,
         };
 
     private ParseOutcome Fail(string message)

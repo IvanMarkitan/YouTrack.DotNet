@@ -30,11 +30,11 @@ public sealed class GenerationTests
             Assert.Contains(result.Warnings, warning => warning.Contains("no model domain for Document"));
             Assert.NotEmpty(Directory.GetFiles(
                 Path.Combine(contracts, "Models"),
-                "*.g.cs",
+                "*.cs",
                 SearchOption.AllDirectories));
             Assert.NotEmpty(Directory.GetFiles(
                 Path.Combine(sdk, "Features"),
-                "*.g.cs",
+                "*.cs",
                 SearchOption.AllDirectories));
         }
         finally
@@ -97,9 +97,9 @@ public sealed class GenerationTests
             Assert.Empty(result.UntypedReferences);
 
             var models = Path.Combine(contracts, "Models");
-            Assert.Single(Directory.GetFiles(models, "*.g.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories));
             var wrapper = File.ReadAllText(
-                Directory.GetFiles(models, "Wrapper.g.cs", SearchOption.AllDirectories).Single());
+                Directory.GetFiles(models, "Wrapper.cs", SearchOption.AllDirectories).Single());
             Assert.Contains("public JsonElement? Item { get; set; }", wrapper);
         }
         finally
@@ -127,7 +127,7 @@ public sealed class GenerationTests
 
             var models = Path.Combine(contracts, "Models");
             var model = Directory
-                .GetFiles(models, "*.g.cs", SearchOption.AllDirectories)
+                .GetFiles(models, "*.cs", SearchOption.AllDirectories)
                 .Single();
             var before = File.ReadAllText(model);
             locked = model;
@@ -141,9 +141,9 @@ public sealed class GenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, second.Status);
-            Assert.Contains("Document.g.cs", second.Error);
+            Assert.Contains("Document.cs", second.Error);
             Assert.Contains("denied", second.Error, StringComparison.OrdinalIgnoreCase);
-            Assert.Equal([model], Directory.GetFiles(models, "*.g.cs", SearchOption.AllDirectories));
+            Assert.Equal([model], Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories));
             Assert.Equal(before, File.ReadAllText(model));
             Assert.False(Directory.Exists(models + ".tmp"));
             Assert.False(Directory.Exists(models + ".old"));
@@ -189,8 +189,8 @@ public sealed class GenerationTests
                 first.UntypedReferences);
 
             locked = Directory
-                .GetFiles(Path.Combine(sdk, "Features"), "*.g.cs", SearchOption.AllDirectories)
-                .Single(path => path.EndsWith("DocumentsClient.g.cs", StringComparison.Ordinal));
+                .GetFiles(Path.Combine(sdk, "Features"), "*.cs", SearchOption.AllDirectories)
+                .Single(path => path.EndsWith("DocumentsClient.cs", StringComparison.Ordinal));
             File.SetAttributes(locked, FileAttributes.ReadOnly);
 
             var second = CodeGenerator.Generate(options);
@@ -243,7 +243,7 @@ public sealed class GenerationTests
             Assert.True(Directory.Exists(Path.Combine(contracts, "Models")));
             Assert.Empty(Directory.GetFiles(
                 Path.Combine(contracts, "Models"),
-                "*.g.cs",
+                "*.cs",
                 SearchOption.AllDirectories));
             Assert.False(Directory.Exists(Path.Combine(contracts, "Models.old")));
         }
@@ -384,7 +384,7 @@ public sealed class GenerationTests
 
             var features = Directory.GetFiles(
                 Path.Combine(sdk, "Features"),
-                "*.g.cs",
+                "*.cs",
                 SearchOption.AllDirectories);
             Assert.NotEmpty(features);
             Assert.All(features, path =>

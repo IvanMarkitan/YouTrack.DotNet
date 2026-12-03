@@ -85,7 +85,7 @@ docs/wiki/                        user documentation and the generated API refer
 ```
 
 Generated sources are committed, so a spec change shows up as a reviewable diff. Never edit a
-`.g.cs` file by hand — see [Regenerating](docs/wiki/Regenerating.md).
+generated `.cs` file by hand — see [Regenerating](docs/wiki/Regenerating.md).
 
 ## Build and test
 

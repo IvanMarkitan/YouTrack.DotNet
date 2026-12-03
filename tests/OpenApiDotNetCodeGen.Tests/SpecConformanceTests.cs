@@ -1006,7 +1006,7 @@ public sealed class SpecConformanceTests
             new ClientEmitter(spec, directory, names).Emit();
             return string.Join(
                 Environment.NewLine,
-                Directory.GetFiles(directory, "*Client.g.cs", SearchOption.AllDirectories)
+                Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories)
                     .OrderBy(path => path, StringComparer.Ordinal)
                     .Select(File.ReadAllText));
         }

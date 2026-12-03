@@ -24,11 +24,34 @@ switch (arguments.Parse(args))
 }
 
 var specPath = Path.GetFullPath(arguments.SpecPath!);
-var sdkDirectory = Path.GetFullPath(arguments.SdkDirectory!);
-var contractsDirectory = Path.GetFullPath(
-    arguments.ContractsDirectory is { } explicitContracts
-        ? explicitContracts
-        : Path.Combine(sdkDirectory, "..", arguments.ResolvedContractsNamespace));
+string sdkDirectory;
+string contractsDirectory;
+
+if (arguments.SdkDirectory is { } sdkArgument)
+{
+    sdkDirectory = Path.GetFullPath(sdkArgument);
+    contractsDirectory = Path.GetFullPath(
+        arguments.ContractsDirectory is { } explicitContracts
+            ? explicitContracts
+            : Path.Combine(sdkDirectory, "..", arguments.ResolvedContractsNamespace));
+}
+else
+{
+    // No SDK path: name the project after the repository folder and write it under src/, the
+    // layout this repository uses, so a bare run needs only the document.
+    if (RepositoryRoot() is not { } root)
+    {
+        Console.Error.WriteLine(
+            "no sdk directory was given and no .git entry was found above " +
+            $"'{Directory.GetCurrentDirectory()}'.");
+        Console.Error.WriteLine(Usage.Text);
+        return 2;
+    }
+
+    var project = Path.GetFileName(root);
+    sdkDirectory = Path.Combine(root, "src", project);
+    contractsDirectory = Path.Combine(root, "src", project + ".Contracts");
+}
 
 var result = CodeGenerator.Generate(
     arguments.ToOptions(specPath, sdkDirectory, contractsDirectory));
@@ -76,7 +99,32 @@ Console.WriteLine($"contracts:  {contractsDirectory}");
 Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
 Console.WriteLine($"operations: {result.OperationCount}");
+
+if (result.ScaffoldedFiles.Count > 0 || result.KeptScaffoldFiles.Count > 0)
+{
+    Console.WriteLine(
+        $"scaffold:   wrote {result.ScaffoldedFiles.Count} file(s), " +
+        $"kept {result.KeptScaffoldFiles.Count}");
+}
+
 return 0;
+
+/// <summary>The nearest ancestor of the working directory that holds a <c>.git</c> entry.</summary>
+static string? RepositoryRoot()
+{
+    for (var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
+         directory is not null;
+         directory = directory.Parent)
+    {
+        if (Directory.Exists(Path.Combine(directory.FullName, ".git")) ||
+            File.Exists(Path.Combine(directory.FullName, ".git")))
+        {
+            return directory.FullName;
+        }
+    }
+
+    return null;
+}
 
 static int Validate(string[] args)
 {

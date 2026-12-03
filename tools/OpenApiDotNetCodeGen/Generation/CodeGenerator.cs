@@ -117,6 +117,21 @@ public static class CodeGenerator
                 (featuresStaging, featuresDirectory));
             warnings.AddRange(kept.Select(path => $"the previous tree is kept at '{path}'"));
 
+            var scaffolded = new List<string>();
+            var keptScaffold = new List<string>();
+            if (options.Scaffold)
+            {
+                ProjectScaffolder.Write(
+                    settings,
+                    options,
+                    options.SdkDirectory,
+                    contractsDirectory,
+                    baseUrl,
+                    scaffolded,
+                    keptScaffold,
+                    warnings);
+            }
+
             return new GenerationResult
             {
                 Status = GenerationStatus.Succeeded,
@@ -126,6 +141,8 @@ public static class CodeGenerator
                 Patch = patch,
                 Warnings = warnings,
                 UntypedReferences = untypedReferences,
+                ScaffoldedFiles = scaffolded,
+                KeptScaffoldFiles = keptScaffold,
                 BaseUrl = baseUrl,
                 ModelCount = modelCount,
                 OperationCount = operationCount,

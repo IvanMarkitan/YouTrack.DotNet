@@ -52,7 +52,10 @@ internal sealed record CodeGenSettings(
     internal string FileName(string stem) =>
         FileSuffix.Length == 0 ? stem + ".cs" : stem + FileSuffix;
 
-    /// <summary>An empty suffix emits plain <c>.cs</c> files; anything else must end with <c>.cs</c>.</summary>
+    /// <summary>
+    /// An empty suffix emits plain <c>.cs</c> files; anything else is appended to the stem as given,
+    /// so <c>.g.cs</c> marks a file as generated and <c>.json</c> replaces the extension.
+    /// </summary>
     internal static string NormalizeFileSuffix(string? suffix)
     {
         var value = (suffix ?? string.Empty).Trim();
@@ -61,10 +64,10 @@ internal sealed record CodeGenSettings(
             return string.Empty;
         }
 
-        if (!value.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+        if (value[0] != '.' || value.Length == 1)
         {
             throw new ArgumentException(
-                $"the file suffix must be empty or end with '.cs': '{value}'.", nameof(suffix));
+                $"the file suffix must be empty or an extension such as '.g.cs': '{value}'.", nameof(suffix));
         }
 
         if (value.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||

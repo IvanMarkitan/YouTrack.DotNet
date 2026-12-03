@@ -3,8 +3,32 @@ namespace OpenApiDotNetCodeGen;
 /// <summary>Everything a generation run needs; the library reads and writes only these paths.</summary>
 public sealed record GenerationOptions
 {
-    /// <summary>The marker the generated files carry by default: <c>IssuesClient.g.cs</c>.</summary>
-    public const string DefaultFileSuffix = ".g.cs";
+    /// <summary>The marker generated files carry by default: none, so a slice reads <c>IssuesClient.cs</c>.</summary>
+    public const string DefaultFileSuffix = "";
+
+    /// <summary>
+    /// The package values a scaffold writes when the author supplies none: obvious placeholders, so
+    /// a generated package never claims a version, author, license or URL it was not given. Every
+    /// package property is still written, so a scaffolded csproj has the same shape as a hand-made
+    /// one; the placeholders make <c>dotnet pack</c> fail until they are replaced.
+    /// </summary>
+    public const string DefaultPackageVersion = "0.0.0";
+
+    public const string DefaultPackageAuthor = "TODO: author";
+
+    public const string DefaultPackageCopyrightHolder = "TODO: copyright holder";
+
+    public const string DefaultPackageUrl = "TODO: project URL";
+
+    public const string DefaultPackageTags = "TODO: package tags";
+
+    public const string DefaultPackageLicense = "TODO: license";
+
+    /// <summary>The readme a scaffold packs; drop the file beside the csproj.</summary>
+    public const string DefaultPackageReadme = "README.md";
+
+    /// <summary>The icon a scaffold packs; drop the file beside the csproj.</summary>
+    public const string DefaultPackageIcon = "icon-128.png";
 
     public required string SpecPath { get; init; }
 
@@ -41,8 +65,63 @@ public sealed record GenerationOptions
     public Func<string, string>? ModelDomainSelector { get; init; }
 
     /// <summary>
-    /// Appended to every generated file stem. The default marks the files as generated; an empty
-    /// value writes plain <c>.cs</c> names.
+    /// The tail appended to every generated file stem. Empty (the default) writes <c><stem>.cs</c>,
+    /// <c>.g.cs</c> marks a file as generated, and any other extension replaces <c>.cs</c>.
     /// </summary>
     public string FileSuffix { get; init; } = DefaultFileSuffix;
+
+    /// <summary>
+    /// Writes the two csproj files and the hand-written runtime beside the generated trees, the way
+    /// the checked-in projects are laid out. Existing files are kept.
+    /// </summary>
+    public bool Scaffold { get; init; }
+
+    /// <summary>The version both scaffolded projects declare; <c>0.0.0</c> until the author supplies one.</summary>
+    public string PackageVersion { get; init; } = DefaultPackageVersion;
+
+    /// <summary>The author both scaffolded projects declare; a TODO placeholder until supplied.</summary>
+    public string PackageAuthor { get; init; } = DefaultPackageAuthor;
+
+    /// <summary>The copyright holder the scaffold names; it need not be the author handle.</summary>
+    public string PackageCopyrightHolder { get; init; } = DefaultPackageCopyrightHolder;
+
+    /// <summary>
+    /// The project and repository URL; a TODO placeholder until the author supplies one, and an
+    /// explicit empty string leaves both properties out.
+    /// </summary>
+    public string PackageUrl { get; init; } = DefaultPackageUrl;
+
+    /// <summary>
+    /// Tags both scaffolded projects start with; a placeholder until the author supplies them, and
+    /// an explicit empty string leaves the property out.
+    /// </summary>
+    public string PackageTags { get; init; } = DefaultPackageTags;
+
+    /// <summary>
+    /// An SPDX license expression; a TODO placeholder until the author supplies one, and an
+    /// explicit empty string leaves the property out.
+    /// </summary>
+    public string PackageLicense { get; init; } = DefaultPackageLicense;
+
+    /// <summary>
+    /// The description the SDK package declares. Left null, the scaffold writes
+    /// <c>TODO: describe the &lt;project name&gt; package.</c> rather than inventing a product
+    /// description.
+    /// </summary>
+    public string? PackageDescription { get; init; }
+
+    /// <summary>The description the contracts package declares; null behaves as above.</summary>
+    public string? PackageContractsDescription { get; init; }
+
+    /// <summary>
+    /// The packed readme path, relative to the project; the pack always names it README.md, and an
+    /// explicit empty string packs no readme.
+    /// </summary>
+    public string PackageReadme { get; init; } = DefaultPackageReadme;
+
+    /// <summary>
+    /// The packed icon path, relative to the project; the pack always names it icon-128.png, and an
+    /// explicit empty string packs no icon.
+    /// </summary>
+    public string PackageIcon { get; init; } = DefaultPackageIcon;
 }

@@ -1,0 +1,232 @@
+namespace OpenApiDotNetCodeGen.Tests;
+
+/// <summary>Guards the scaffold pass that turns a generated tree into a buildable project pair.</summary>
+public sealed class ScaffoldTests
+{
+    [Fact]
+    public void Generate_ScaffoldsTheProjectPairAndTheRuntime()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var contracts = Path.Combine(root, "Acme.Contracts");
+            var options = new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                DiscriminatorAttributeName = "AcmeDiscriminator",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+                PackageVersion = "2.3.4",
+                PackageAuthor = "AcmeTeam",
+                PackageCopyrightHolder = "Acme Team",
+                PackageUrl = "https://example.test/acme",
+                PackageTags = "acme;client",
+                PackageLicense = "Apache-2.0",
+                PackageDescription = "Typed client for the Acme API.",
+                PackageContractsDescription = "Models for the Acme client.",
+                PackageReadme = string.Empty,
+                PackageIcon = string.Empty,
+            };
+
+            var result = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(7, result.ScaffoldedFiles.Count);
+            Assert.Empty(result.KeptScaffoldFiles);
+            Assert.DoesNotContain(
+                result.Warnings,
+                warning => warning.Contains("scaffold", StringComparison.OrdinalIgnoreCase));
+
+            var sdkProject = File.ReadAllText(Path.Combine(sdk, "Acme.Sdk.csproj"));
+            Assert.Contains("<AssemblyName>Acme.Sdk</AssemblyName>", sdkProject);
+            Assert.Contains("<RootNamespace>Acme.Sdk</RootNamespace>", sdkProject);
+            Assert.Contains("<PackageId>Acme.Sdk</PackageId>", sdkProject);
+            Assert.Contains("<Version>2.3.4</Version>", sdkProject);
+            Assert.Contains("<Authors>AcmeTeam</Authors>", sdkProject);
+            Assert.Contains("<Description>Typed client for the Acme API.</Description>", sdkProject);
+            Assert.Contains("<PackageTags>acme;client;rest;api;httpclient</PackageTags>", sdkProject);
+            Assert.Contains("<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>", sdkProject);
+            Assert.Contains(
+                "<PackageProjectUrl>https://example.test/acme</PackageProjectUrl>",
+                sdkProject);
+            Assert.Contains(
+                "<ProjectReference Include=\"..\\Acme.Contracts\\Acme.Contracts.csproj\" />",
+                sdkProject);
+            Assert.Contains("Microsoft.Extensions.Http", sdkProject);
+            Assert.Contains(
+                $"Copyright (c) {DateTime.UtcNow.Year} Acme Team",
+                sdkProject);
+            Assert.DoesNotContain("<PackageReadmeFile>", sdkProject);
+            Assert.DoesNotContain("<PackageIcon>", sdkProject);
+            Assert.DoesNotContain("<None Include", sdkProject);
+
+            var contractsProject = File.ReadAllText(Path.Combine(contracts, "Acme.Contracts.csproj"));
+            Assert.Contains(
+                "<Description>Models for the Acme client.</Description>",
+                contractsProject);
+            Assert.Contains("<PackageId>Acme.Contracts</PackageId>", contractsProject);
+            Assert.Contains("<PackageTags>acme;client;contracts;models</PackageTags>", contractsProject);
+            Assert.DoesNotContain("<ProjectReference", contractsProject);
+            Assert.DoesNotContain("Microsoft.Extensions.Http", contractsProject);
+
+            var client = File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs"));
+            Assert.Contains("namespace Acme.Sdk;", client);
+            Assert.Contains("public sealed partial class AcmeClient : IAcmeApi, IDisposable", client);
+            Assert.Contains("DefaultBaseUrl = new(\"https://acme.test/api/\");", client);
+            Assert.DoesNotContain("YouTrack", client, StringComparison.Ordinal);
+
+            Assert.True(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
+            Assert.True(File.Exists(Path.Combine(sdk, "AcmeDiscriminator.cs")));
+            Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "AcmeDiscriminatorAttribute.cs")));
+
+            var again = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Succeeded, again.Status);
+            Assert.Empty(again.ScaffoldedFiles);
+            Assert.Equal(7, again.KeptScaffoldFiles.Count);
+            Assert.Equal(client, File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ScaffoldsPlaceholderPackageMetadata()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "YouTrack.DotNet");
+            var contracts = Path.Combine(root, "YouTrack.DotNet.Contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var sdkProject = File.ReadAllText(Path.Combine(sdk, "YouTrack.DotNet.csproj"));
+            Assert.Contains("<PackageId>YouTrack.DotNet</PackageId>", sdkProject);
+            Assert.Contains("<Version>0.0.0</Version>", sdkProject);
+            Assert.Contains("<Authors>TODO: author</Authors>", sdkProject);
+            Assert.Contains(
+                "<Description>TODO: describe the YouTrack.DotNet package.</Description>",
+                sdkProject);
+            Assert.Contains(
+                $"Copyright (c) {DateTime.UtcNow.Year} TODO: copyright holder",
+                sdkProject);
+            Assert.Contains("<PackageTags>TODO: package tags</PackageTags>", sdkProject);
+            Assert.Contains("<PackageLicenseExpression>TODO: license</PackageLicenseExpression>", sdkProject);
+            Assert.Contains("<PackageReadmeFile>README.md</PackageReadmeFile>", sdkProject);
+            Assert.Contains("<PackageIcon>icon-128.png</PackageIcon>", sdkProject);
+            Assert.Contains("<PackageProjectUrl>TODO: project URL</PackageProjectUrl>", sdkProject);
+            Assert.Contains("<RepositoryUrl>TODO: project URL</RepositoryUrl>", sdkProject);
+            Assert.Contains("<RepositoryType>git</RepositoryType>", sdkProject);
+            Assert.Contains(
+                "<None Include=\"README.md\" Pack=\"true\" PackagePath=\"README.md\" />",
+                sdkProject);
+            Assert.Contains(
+                "<None Include=\"icon-128.png\" Pack=\"true\" PackagePath=\"\\\" />",
+                sdkProject);
+
+            var contractsProject = File.ReadAllText(
+                Path.Combine(contracts, "YouTrack.DotNet.Contracts.csproj"));
+            Assert.Contains("<PackageId>YouTrack.DotNet.Contracts</PackageId>", contractsProject);
+            Assert.Contains("<Version>0.0.0</Version>", contractsProject);
+            Assert.Contains("<Authors>TODO: author</Authors>", contractsProject);
+            Assert.Contains(
+                "<Description>TODO: describe the YouTrack.DotNet.Contracts package.</Description>",
+                contractsProject);
+            Assert.Contains("<PackageTags>TODO: package tags</PackageTags>", contractsProject);
+            Assert.Contains(
+                "<PackageLicenseExpression>TODO: license</PackageLicenseExpression>",
+                contractsProject);
+            Assert.Contains(
+                "<PackageProjectUrl>TODO: project URL</PackageProjectUrl>",
+                contractsProject);
+
+            var client = File.ReadAllText(Path.Combine(sdk, "YouTrackClient.cs"));
+            Assert.Contains("DefaultBaseUrl = new(\"https://youtrack.example.com/api/\");", client);
+            Assert.DoesNotContain("\r\n", client, StringComparison.Ordinal);
+            Assert.False(client.EndsWith('\n'));
+            Assert.EndsWith("</Project>\n", File.ReadAllText(Path.Combine(sdk, "YouTrack.DotNet.csproj")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private const string Spec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Acme", "version": "2026.3" },
+          "paths": {
+            "/documents": {
+              "get": {
+                "summary": "List documents",
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Doc" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "Document": {
+                "type": "object",
+                "properties": { "id": { "type": "string" } }
+              },
+              "Doc": {
+                "type": "object",
+                "allOf": [ { "$ref": "#/components/schemas/Document" } ],
+                "properties": { "name": { "type": "string" } }
+              }
+            }
+          }
+        }
+        """;
+
+    private static string WriteSpec(string directory)
+    {
+        var path = Path.Combine(directory, "openapi.json");
+        File.WriteAllText(path, Spec);
+        return path;
+    }
+
+    private static string Scratch()
+    {
+        var directory = Path.Combine(
+            Path.GetTempPath(),
+            "openaidotnetcodegen-tests",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+}

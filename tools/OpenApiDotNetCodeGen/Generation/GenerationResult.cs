@@ -43,6 +43,12 @@ public sealed record GenerationResult
     /// <summary>References that named no component schema and became <c>JsonElement</c>.</summary>
     public IReadOnlyList<string> UntypedReferences { get; init; } = [];
 
+    /// <summary>Project and runtime files the scaffold pass wrote; empty without <c>--scaffold</c>.</summary>
+    public IReadOnlyList<string> ScaffoldedFiles { get; init; } = [];
+
+    /// <summary>Scaffold files that already existed and were left untouched.</summary>
+    public IReadOnlyList<string> KeptScaffoldFiles { get; init; } = [];
+
     public string BaseUrl { get; init; } = string.Empty;
 
     /// <summary>

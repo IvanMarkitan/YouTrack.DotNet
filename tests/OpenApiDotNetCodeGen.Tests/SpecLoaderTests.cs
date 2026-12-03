@@ -865,16 +865,16 @@ public sealed class SpecLoaderTests
             new ApiEndpointsEmitter(spec, directory).Emit();
             new ClientEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
 
-            var userGroup = Read(directory, "UserGroup", "UserGroupEndpoints.g.cs");
+            var userGroup = Read(directory, "UserGroup", "UserGroupEndpoints.cs");
             Assert.Contains("""public const string Base = "user_group";""", userGroup);
             Assert.Contains("""public const string Base2 = "userGroup";""", userGroup);
 
-            var issues = Read(directory, "Issues", "IssuesEndpoints.g.cs");
+            var issues = Read(directory, "Issues", "IssuesEndpoints.cs");
             Assert.Contains("""public const string ById = Base + "/{id}";""", issues);
             Assert.Contains("""public const string IssuesById = "Issues/{id}";""", issues);
             Assert.Contains("""public const string Base2 = Base + "/issues";""", issues);
 
-            var client = Read(directory, "UserGroup", "UserGroupClient.g.cs");
+            var client = Read(directory, "UserGroup", "UserGroupClient.cs");
             Assert.Contains("BuildUri(ApiEndpoints.UserGroup.Base2, null)", client);
         }
         finally
@@ -910,7 +910,7 @@ public sealed class SpecLoaderTests
             new ApiEndpointsEmitter(spec, directory, settings).Emit();
             new ApiSurfaceEmitter(directory, settings).Emit();
 
-            var endpoints = Read(directory, "BetaCo", "BetaCoEndpoints.g.cs");
+            var endpoints = Read(directory, "BetaCo", "BetaCoEndpoints.cs");
             Assert.Contains("/// <summary>Routes under <c>/beta&amp;co</c>.</summary>", endpoints);
             Assert.Contains(
                 "/// <summary>Prefix shared by every route under <c>/beta&amp;co</c>.</summary>",
@@ -921,7 +921,7 @@ public sealed class SpecLoaderTests
             Assert.Contains(
                 "/// <summary>The typed R&amp;D REST operations implemented by " +
                 "<see cref=\"YouTrackClient\"/>.</summary>",
-                Read(directory, "Shared", "ApiSurface.g.cs"));
+                Read(directory, "Shared", "ApiSurface.cs"));
         }
         finally
         {
@@ -966,24 +966,24 @@ public sealed class SpecLoaderTests
             new InterfaceEmitter(spec, directory, names).Emit();
             new ClientEmitter(spec, directory, names).Emit();
 
-            Assert.Empty(Imports(Read(directory, "Shared", "Empty.g.cs")));
+            Assert.Empty(Imports(Read(directory, "Shared", "Empty.cs")));
 
             Assert.Equal(
                 new[] { "System.Text.Json.Serialization" },
-                Imports(Read(directory, "Shared", "Plain.g.cs")));
+                Imports(Read(directory, "Shared", "Plain.cs")));
 
             Assert.Equal(
                 new[] { "System.Collections.Generic", "System.Text.Json.Serialization" },
-                Imports(Read(directory, "Shared", "Pack.g.cs")));
+                Imports(Read(directory, "Shared", "Pack.cs")));
 
             Assert.Equal(
                 new[] { "System.Text.Json", "System.Text.Json.Serialization" },
-                Imports(Read(directory, "Shared", "Loose.g.cs")));
+                Imports(Read(directory, "Shared", "Loose.cs")));
 
-            Assert.Equal(new[] { "System.Net.Http" }, Imports(Read(directory, "Things", "ThingsClient.g.cs")));
-            Assert.Empty(Imports(Read(directory, "Things", "ThingsApi.g.cs")));
-            Assert.Empty(Imports(Read(directory, "Things", "ThingsEndpoints.g.cs")));
-            Assert.Empty(Imports(Read(directory, "Shared", "ApiSurface.g.cs")));
+            Assert.Equal(new[] { "System.Net.Http" }, Imports(Read(directory, "Things", "ThingsClient.cs")));
+            Assert.Empty(Imports(Read(directory, "Things", "ThingsApi.cs")));
+            Assert.Empty(Imports(Read(directory, "Things", "ThingsEndpoints.cs")));
+            Assert.Empty(Imports(Read(directory, "Shared", "ApiSurface.cs")));
         }
         finally
         {
@@ -1013,7 +1013,7 @@ public sealed class SpecLoaderTests
         try
         {
             new ModelEmitter(spec, directory).Emit();
-            return File.ReadAllText(Directory.GetFiles(directory, $"{schemaName}.g.cs", SearchOption.AllDirectories).Single());
+            return File.ReadAllText(Directory.GetFiles(directory, $"{schemaName}.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {
@@ -1031,7 +1031,7 @@ public sealed class SpecLoaderTests
         {
             new ApiSurfaceEmitter(directory).Emit();
             new ClientEmitter(spec, directory, names).Emit();
-            return File.ReadAllText(Directory.GetFiles(directory, "*Client.g.cs", SearchOption.AllDirectories).Single());
+            return File.ReadAllText(Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {

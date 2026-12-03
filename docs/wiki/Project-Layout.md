@@ -15,11 +15,11 @@ src/
     ├── YouTrackDiscriminator.cs       hand-written $type converter and serializer options
     ├── YouTrackServiceCollectionExtensions.cs   hand-written AddYouTrackApi registration
     └── Features/                      one vertical slice per resource group
-        ├── Shared/ApiSurface.g.cs     the partial ApiEndpoints and IYouTrackApi declarations
+        ├── Shared/ApiSurface.cs       the partial ApiEndpoints and IYouTrackApi declarations
         └── <Group>/                   18 slices, e.g. Issues/, Users/, Articles/
-            ├── <Group>Client.g.cs     the group's methods on partial YouTrackClient
-            ├── <Group>Endpoints.g.cs  the group's nested ApiEndpoints class
-            └── <Group>Api.g.cs        the group's members on partial IYouTrackApi
+            ├── <Group>Client.cs       the group's methods on partial YouTrackClient
+            ├── <Group>Endpoints.cs    the group's nested ApiEndpoints class
+            └── <Group>Api.cs          the group's members on partial IYouTrackApi
 samples/YouTrack.DotNet.Sample/
 ├── YouTrack.DotNet.Sample.csproj  package reference by default; UseProjectReference builds against src/
 ├── Program.cs                      entry point; with no arguments it runs the selection written there
@@ -45,11 +45,11 @@ the shared kernel — the hand-written HTTP plumbing and the shared model contra
 
 | Path | Owner | Notes |
 | --- | --- | --- |
-| `src/YouTrack.DotNet.Contracts/Models/<Domain>/*.g.cs` | generator | one folder per domain; deleted and rewritten on every run |
-| `src/YouTrack.DotNet/Features/Shared/ApiSurface.g.cs` | generator | the partial `ApiEndpoints` and `IYouTrackApi` declarations every slice extends |
-| `src/YouTrack.DotNet/Features/<Group>/<Group>Client.g.cs` | generator | the slice's methods on `partial YouTrackClient` |
-| `src/YouTrack.DotNet/Features/<Group>/<Group>Endpoints.g.cs` | generator | the slice's nested `ApiEndpoints` class |
-| `src/YouTrack.DotNet/Features/<Group>/<Group>Api.g.cs` | generator | the slice's members on `partial IYouTrackApi` |
+| `src/YouTrack.DotNet.Contracts/Models/<Domain>/*.cs` | generator | one folder per domain; deleted and rewritten on every run |
+| `src/YouTrack.DotNet/Features/Shared/ApiSurface.cs` | generator | the partial `ApiEndpoints` and `IYouTrackApi` declarations every slice extends |
+| `src/YouTrack.DotNet/Features/<Group>/<Group>Client.cs` | generator | the slice's methods on `partial YouTrackClient` |
+| `src/YouTrack.DotNet/Features/<Group>/<Group>Endpoints.cs` | generator | the slice's nested `ApiEndpoints` class |
+| `src/YouTrack.DotNet/Features/<Group>/<Group>Api.cs` | generator | the slice's members on `partial IYouTrackApi` |
 | `src/YouTrack.DotNet.Contracts/YouTrackDiscriminatorAttribute.cs` | hand | the `$type` attribute the models carry |
 | `src/YouTrack.DotNet/YouTrackClient.cs` | hand | base URL, bearer header, URI and query building, JSON, error mapping |
 | `src/YouTrack.DotNet/YouTrackApiException.cs` | hand | status code, request URI, raw body |
@@ -58,7 +58,7 @@ the shared kernel — the hand-written HTTP plumbing and the shared model contra
 | `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj` | hand | target framework, nullable, implicit usings |
 | `src/YouTrack.DotNet/YouTrack.DotNet.csproj` | hand | Contracts reference, `Microsoft.Extensions.Http` |
 
-Never edit a `.g.cs` file: the next generation deletes it. If the output is wrong, fix the
+Never edit a generated `.cs` file: the next generation deletes it. If the output is wrong, fix the
 generator (see [Regenerating](Regenerating)).
 
 ## What is in the client's hand-written half
@@ -93,7 +93,7 @@ parses `generate`, `validate` and `refresh`, prints the findings and chooses the
 | `Authoring/` | `SpecLint` checks a document, `LintReport` collects its findings, and `SpecPatcher` applies the in-memory repairs before modelling |
 | `Planning/` | `OperationPlan` turns one operation into the shared signature plan both the client and interface emitters use |
 | `Naming/` | `Naming` holds identifier, XML and literal helpers; `EndpointNaming` names routes; `OperationNaming` assigns the global method names; `ModelDomains` maps a schema to its model domain folder, with `Shared` for anything no rule recognizes |
-| `Emitting/` | `CodeWriter` handles indentation; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiSurface.g.cs`; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
+| `Emitting/` | `CodeWriter` handles indentation; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiSurface.cs`; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
 | `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact; `CodeGenSettings` carries the namespace, class and attribute names into the emitters |
 | `Refresh/` | `RefreshService` downloads an export, lints and patches it, and writes `specs/<platform>_<version>.json` atomically |
 | `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |
@@ -106,8 +106,8 @@ The defaults reproduce the YouTrack.DotNet SDK. `GenerationOptions` overrides `N
 `ContractsNamespace`, `ClientClassName`, `ApiInterfaceName`, `DiscriminatorAttributeName`,
 `ServiceName`, `FallbackBaseUrl`, `FallbackModelDomain`, `FileSuffix` and `ModelDomainSelector`; the
 CLI exposes all but the last two as `--namespace`, `--contracts-namespace`, `--client`, `--interface`,
-`--discriminator`, `--service`, `--base-url` and `--file-suffix`. `FileSuffix` defaults to `.g.cs`;
-an empty value writes plain `.cs` names.
+`--discriminator`, `--service`, `--base-url` and `--file-suffix`. `FileSuffix` defaults to empty, so
+files keep plain `.cs` names; `.g.cs` marks them as generated and any other extension replaces `.cs`.
 
 Output is deterministic: the same spec produces byte-identical files, so `git diff` after a
 regeneration is empty unless the spec or the generator changed.

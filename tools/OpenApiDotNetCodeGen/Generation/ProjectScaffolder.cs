@@ -1,0 +1,786 @@
+using System.Globalization;
+using System.Text;
+
+namespace OpenApiDotNetCodeGen;
+
+/// <summary>
+/// Writes the project files a generated tree needs but the emitters never produce: the two csproj
+/// files, the HTTP runtime, the serializer options and the discriminator attribute. Package values
+/// the author did not supply stay placeholders or are left out. Existing files are kept, so a second
+/// run never overwrites hand edits.
+/// </summary>
+internal static class ProjectScaffolder
+{
+    /// <summary>The framework the generated projects target, matching the generator's own.</summary>
+    private const string TargetFramework = "net10.0";
+
+    /// <summary>
+    /// Adds the missing scaffold files under <paramref name="sdkDirectory"/> and
+    /// <paramref name="contractsDirectory"/>; reports what it wrote and what it kept.
+    /// </summary>
+    public static void Write(
+        CodeGenSettings settings,
+        GenerationOptions options,
+        string sdkDirectory,
+        string contractsDirectory,
+        string baseUrl,
+        List<string> written,
+        List<string> kept,
+        List<string> warnings)
+    {
+        var sdkProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(sdkDirectory));
+        var contractsProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(contractsDirectory));
+        var package = PackageBlock.From(options, sdkProject, contractsProject);
+
+        // The checked-in runtime files carry no trailing newline while the csproj files do, so the
+        // scaffolded copies match them byte for byte and a regeneration leaves no git diff.
+        var files = new (string Path, string Text, bool EndsWithNewline)[]
+        {
+            (
+                Path.Combine(contractsDirectory, contractsProject + ".csproj"),
+                ProjectFile(
+                    contractsProject,
+                    settings.ContractsNamespace,
+                    package.ContractsDescription,
+                    package.TaggedWith("contracts;models"),
+                    referencedProject: null,
+                    package),
+                true),
+            (
+                Path.Combine(contractsDirectory, settings.DiscriminatorAttributeName + "Attribute.cs"),
+                Fill(Attribute, settings, sdkProject, contractsProject),
+                false),
+            (
+                Path.Combine(sdkDirectory, sdkProject + ".csproj"),
+                ProjectFile(
+                    sdkProject,
+                    settings.Namespace,
+                    package.ClientDescription,
+                    package.TaggedWith("rest;api;httpclient"),
+                    contractsProject,
+                    package),
+                true),
+            (
+                Path.Combine(sdkDirectory, settings.ClientClassName + ".cs"),
+                Fill(Client, settings, sdkProject, contractsProject)
+                    .Replace("{{baseUrl}}", Literal(ClientBaseUrl(baseUrl)), StringComparison.Ordinal),
+                false),
+            (
+                Path.Combine(sdkDirectory, settings.ServiceName + "ApiException.cs"),
+                Fill(ApiException, settings, sdkProject, contractsProject),
+                false),
+            (
+                Path.Combine(sdkDirectory, settings.ServiceName + "Discriminator.cs"),
+                Fill(Discriminator, settings, sdkProject, contractsProject),
+                false),
+            (
+                Path.Combine(sdkDirectory, settings.ServiceName + "ServiceCollectionExtensions.cs"),
+                Fill(ServiceCollectionExtensions, settings, sdkProject, contractsProject),
+                false),
+        };
+
+        foreach (var (path, text, endsWithNewline) in files)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    kept.Add(path);
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                var normalized = text
+                    .Replace("\r\n", "\n", StringComparison.Ordinal)
+                    .TrimEnd('\n');
+
+                File.WriteAllText(
+                    path,
+                    endsWithNewline ? normalized + "\n" : normalized,
+                    new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                written.Add(path);
+            }
+            catch (Exception exception)
+            {
+                warnings.Add($"could not scaffold '{path}': {exception.Message}");
+            }
+        }
+    }
+
+    /// <summary>Escapes a value for a C# string literal, since a server URL may carry quotes or slashes.</summary>
+    private static string Literal(string value) =>
+        value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The API root the client names. A document may spell the default port out
+    /// (<c>https://host:443/api/</c>); the URI form drops it, which is how the checked-in client reads.
+    /// </summary>
+    private static string ClientBaseUrl(string baseUrl)
+    {
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri))
+        {
+            return baseUrl;
+        }
+
+        var text = uri.AbsoluteUri;
+        return text.EndsWith('/') ? text : text + "/";
+    }
+
+    /// <summary>Escapes a value for XML element text; a project name or tag may carry <c>&amp;</c>.</summary>
+    private static string Xml(string value) =>
+        value
+            .Replace("&", "&amp;", StringComparison.Ordinal)
+            .Replace("<", "&lt;", StringComparison.Ordinal)
+            .Replace(">", "&gt;", StringComparison.Ordinal);
+
+    private static string Fill(string template, CodeGenSettings settings, string sdkProject, string contractsProject) =>
+        template
+            .Replace("{{sdkNamespace}}", settings.Namespace, StringComparison.Ordinal)
+            .Replace("{{contractsNamespace}}", settings.ContractsNamespace, StringComparison.Ordinal)
+            .Replace("{{client}}", settings.ClientClassName, StringComparison.Ordinal)
+            .Replace("{{interface}}", settings.ApiInterfaceName, StringComparison.Ordinal)
+            .Replace("{{attribute}}", settings.DiscriminatorAttributeName, StringComparison.Ordinal)
+            .Replace("{{service}}", settings.ServiceName, StringComparison.Ordinal)
+            .Replace("{{targetFramework}}", TargetFramework, StringComparison.Ordinal)
+            .Replace("{{sdkProject}}", sdkProject, StringComparison.Ordinal)
+            .Replace("{{contractsProject}}", contractsProject, StringComparison.Ordinal);
+
+    /// <summary>
+    /// The project file both scaffolded csproj files share: the build properties, the package block
+    /// and, for the client, the contracts reference and the HTTP package. Every package property is
+    /// written, with the author's value or a placeholder, never this repository's own.
+    /// </summary>
+    private static string ProjectFile(
+        string projectName,
+        string rootNamespace,
+        string description,
+        string tags,
+        string? referencedProject,
+        PackageBlock package)
+    {
+        var lines = new List<string>
+        {
+            "<Project Sdk=\"Microsoft.NET.Sdk\">",
+            string.Empty,
+            "    <PropertyGroup>",
+            $"        <TargetFramework>{TargetFramework}</TargetFramework>",
+            $"        <AssemblyName>{Xml(projectName)}</AssemblyName>",
+            $"        <RootNamespace>{Xml(rootNamespace)}</RootNamespace>",
+            "        <Nullable>enable</Nullable>",
+            "        <ImplicitUsings>enable</ImplicitUsings>",
+            "        <GenerateDocumentationFile>true</GenerateDocumentationFile>",
+            "    </PropertyGroup>",
+            string.Empty,
+            "    <PropertyGroup>",
+            $"        <PackageId>{Xml(projectName)}</PackageId>",
+            $"        <Version>{Xml(package.Version)}</Version>",
+            $"        <Authors>{Xml(package.Author)}</Authors>",
+            $"        <Description>{Xml(description)}</Description>",
+        };
+
+        if (tags.Length > 0)
+        {
+            lines.Add($"        <PackageTags>{Xml(tags)}</PackageTags>");
+        }
+
+        if (package.License.Length > 0)
+        {
+            lines.Add($"        <PackageLicenseExpression>{Xml(package.License)}</PackageLicenseExpression>");
+        }
+
+        if (package.Readme.Length > 0)
+        {
+            lines.Add("        <PackageReadmeFile>README.md</PackageReadmeFile>");
+        }
+
+        if (package.Icon.Length > 0)
+        {
+            lines.Add("        <PackageIcon>icon-128.png</PackageIcon>");
+        }
+
+        if (package.Url.Length > 0)
+        {
+            lines.Add($"        <PackageProjectUrl>{Xml(package.Url)}</PackageProjectUrl>");
+            lines.Add($"        <RepositoryUrl>{Xml(package.Url)}</RepositoryUrl>");
+            lines.Add("        <RepositoryType>git</RepositoryType>");
+        }
+
+        lines.Add($"        <Copyright>{Xml(package.Copyright)}</Copyright>");
+        lines.Add("    </PropertyGroup>");
+        lines.Add(string.Empty);
+
+        if (package.Readme.Length > 0 || package.Icon.Length > 0)
+        {
+            lines.Add("    <ItemGroup>");
+            if (package.Readme.Length > 0)
+            {
+                lines.Add(
+                    $"        <None Include=\"{Xml(package.Readme)}\" Pack=\"true\" PackagePath=\"README.md\" />");
+            }
+
+            if (package.Icon.Length > 0)
+            {
+                lines.Add(
+                    $"        <None Include=\"{Xml(package.Icon)}\" Pack=\"true\" PackagePath=\"\\\" />");
+            }
+
+            lines.Add("    </ItemGroup>");
+            lines.Add(string.Empty);
+        }
+
+        if (referencedProject is not null)
+        {
+            lines.Add("    <ItemGroup>");
+            lines.Add(
+                $"        <ProjectReference Include=\"..\\{Xml(referencedProject)}\\{Xml(referencedProject)}.csproj\" />");
+            lines.Add("    </ItemGroup>");
+            lines.Add(string.Empty);
+            lines.Add("    <ItemGroup>");
+            lines.Add("        <PackageReference Include=\"Microsoft.Extensions.Http\" Version=\"11.0.0\" />");
+            lines.Add("    </ItemGroup>");
+            lines.Add(string.Empty);
+        }
+
+        lines.Add("</Project>");
+        return string.Join("\n", lines) + "\n";
+    }
+
+    /// <summary>The package values both csproj files declare, derived from the run and its project names.</summary>
+    private sealed record PackageBlock(
+        string Version,
+        string Author,
+        string Url,
+        string Tags,
+        string License,
+        string Readme,
+        string Icon,
+        string Copyright,
+        string ClientDescription,
+        string ContractsDescription)
+    {
+        public static PackageBlock From(
+            GenerationOptions options,
+            string sdkProject,
+            string contractsProject)
+        {
+            var year = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
+
+            return new PackageBlock(
+                options.PackageVersion,
+                options.PackageAuthor,
+                options.PackageUrl,
+                options.PackageTags.Trim(' ', ';'),
+                options.PackageLicense.Trim(),
+                options.PackageReadme,
+                options.PackageIcon,
+                $"Copyright (c) {year} {options.PackageCopyrightHolder}",
+                options.PackageDescription ?? $"TODO: describe the {sdkProject} package.",
+                options.PackageContractsDescription ?? $"TODO: describe the {contractsProject} package.");
+        }
+
+        /// <summary>
+        /// Joins the author's tags with ones only this kind of project carries; the placeholder is
+        /// left alone rather than given a tail it would have to carry.
+        /// </summary>
+        public string TaggedWith(string tail) =>
+            Tags.Length == 0 || Tags == GenerationOptions.DefaultPackageTags
+                ? Tags
+                : Tags + ";" + tail;
+    }
+
+    private const string Attribute = """
+        namespace {{contractsNamespace}};
+
+        /// <summary>
+        /// Marks a model that {{service}} discriminates with a type property such as
+        /// <c>$type</c>. Unlike <see cref="System.Text.Json.Serialization.JsonPolymorphicAttribute"/>,
+        /// the converter does not require the discriminator to be the first JSON property and
+        /// falls back to the declared type when it is missing.
+        /// </summary>
+        [AttributeUsage(AttributeTargets.Class, Inherited = false)]
+        public sealed class {{attribute}}Attribute : Attribute
+        {
+            /// <summary>Creates the mapping from discriminator values to CLR types.</summary>
+            /// <param name="propertyName">JSON property that carries the type name, usually <c>$type</c>.</param>
+            /// <param name="entries">Alternating discriminator values and <see cref="Type"/> objects.</param>
+            /// <remarks>
+            /// A trailing value without a type, or a pair whose first element is not a string, is ignored.
+            /// The map is ordinal and case-sensitive, matching the schema names {{service}} sends.
+            /// </remarks>
+            public {{attribute}}Attribute(string propertyName, params object[] entries)
+            {
+                PropertyName = propertyName;
+                for (var index = 0; index + 1 < entries.Length; index += 2)
+                {
+                    if (entries[index] is string value && entries[index + 1] is Type type)
+                    {
+                        Types[value] = type;
+                    }
+                }
+            }
+
+            /// <summary>JSON property that carries the type name.</summary>
+            public string PropertyName { get; }
+
+            /// <summary>Discriminator value to CLR type map.</summary>
+            public Dictionary<string, Type> Types { get; } = new(StringComparer.Ordinal);
+        }
+        """;
+
+    private const string Client = """
+        using System.Globalization;
+        using System.Net.Http.Headers;
+        using System.Text;
+        using System.Text.Json;
+        using System.Text.Json.Serialization;
+
+        namespace {{sdkNamespace}};
+
+        /// <summary>
+        /// Hand-written HTTP plumbing for the generated {{service}} REST client. The typed
+        /// operations live in the <c>Features</c> folder and extend this partial class.
+        /// </summary>
+        /// <remarks>
+        /// An instance is safe for concurrent calls and keeps no per-request state. It owns an
+        /// <see cref="HttpClient"/> only when it was constructed with a base URL and token; wrapping an
+        /// existing client leaves ownership and the <c>Authorization</c> header to the caller.
+        /// </remarks>
+        public sealed partial class {{client}} : {{interface}}, IDisposable
+        {
+            /// <summary>The API root published by the OpenAPI document.</summary>
+            /// <remarks>
+            /// A placeholder from the spec, not a working installation. Pass the API root of your own
+            /// server to the constructor.
+            /// </remarks>
+            public static readonly Uri DefaultBaseUrl = new("{{baseUrl}}");
+
+            private static readonly JsonSerializerOptions SerializerOptions = {{service}}Json.Options;
+
+            private readonly HttpClient _httpClient;
+            private readonly bool _disposeHttpClient;
+            private readonly Uri _baseUri;
+
+            /// <summary>
+            /// Wraps an existing <see cref="HttpClient"/>, using its base address when one
+            /// is set and <see cref="DefaultBaseUrl"/> otherwise. The client is not disposed
+            /// by this instance.
+            /// </summary>
+            /// <param name="httpClient">The client whose connection pool and handler chain are reused.</param>
+            /// <exception cref="ArgumentNullException">
+            /// <paramref name="httpClient"/> is <see langword="null"/>.
+            /// </exception>
+            /// <remarks>
+            /// The <c>Authorization</c> header is not added or copied: configure it on
+            /// <paramref name="httpClient"/> before calling this constructor. The base address is
+            /// normalized to end with <c>/</c>; relative routes are resolved against it.
+            /// </remarks>
+            public {{client}}(HttpClient httpClient)
+                : this(httpClient, disposeHttpClient: false)
+            {
+            }
+
+            /// <summary>
+            /// Creates a client for a {{service}} installation that authenticates every request
+            /// with a permanent token.
+            /// </summary>
+            /// <param name="baseUrl">
+            /// The API root, for example <c>https://host/api</c>. A trailing slash is optional.
+            /// </param>
+            /// <param name="permanentToken">A {{service}} permanent token, sent as a bearer token.</param>
+            /// <exception cref="ArgumentNullException">
+            /// <paramref name="baseUrl"/> or <paramref name="permanentToken"/> is <see langword="null"/>.
+            /// </exception>
+            /// <exception cref="ArgumentException">
+            /// <paramref name="baseUrl"/> or <paramref name="permanentToken"/> is empty or whitespace.
+            /// </exception>
+            /// <exception cref="UriFormatException">
+            /// <paramref name="baseUrl"/> is not a valid absolute URI.
+            /// </exception>
+            /// <remarks>
+            /// This constructor creates and owns the <see cref="HttpClient"/>, so disposing the client also
+            /// disposes the connection pool. The base URL must include the deployment path (<c>/api</c>);
+            /// it is not appended for you.
+            /// </remarks>
+            public {{client}}(string baseUrl, string permanentToken)
+                : this(new HttpClient(), disposeHttpClient: true)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(baseUrl);
+                ArgumentException.ThrowIfNullOrWhiteSpace(permanentToken);
+
+                _baseUri = NormalizeBaseUri(new Uri(baseUrl, UriKind.Absolute));
+                _httpClient.BaseAddress = _baseUri;
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", permanentToken);
+            }
+
+            private {{client}}(HttpClient httpClient, bool disposeHttpClient)
+            {
+                ArgumentNullException.ThrowIfNull(httpClient);
+
+                _httpClient = httpClient;
+                _disposeHttpClient = disposeHttpClient;
+                _baseUri = httpClient.BaseAddress is { } address ? NormalizeBaseUri(address) : DefaultBaseUrl;
+            }
+
+            private static Uri NormalizeBaseUri(Uri uri) =>
+                uri.AbsoluteUri.EndsWith('/') ? uri : new Uri(uri.AbsoluteUri + "/");
+
+            private Uri BuildUri(
+                string relativePath,
+                List<KeyValuePair<string, string?>>? query = null,
+                string? rawQuery = null)
+            {
+                var builder = new StringBuilder(relativePath);
+                if (!string.IsNullOrEmpty(rawQuery))
+                {
+                    builder.Append('?').Append(rawQuery);
+                }
+                else if (query is { Count: > 0 })
+                {
+                    builder.Append('?');
+                    for (var index = 0; index < query.Count; index++)
+                    {
+                        if (index > 0)
+                        {
+                            builder.Append('&');
+                        }
+
+                        builder.Append(Uri.EscapeDataString(query[index].Key));
+                        builder.Append('=');
+                        builder.Append(Uri.EscapeDataString(query[index].Value ?? string.Empty));
+                    }
+                }
+
+                return new Uri(_baseUri, builder.ToString());
+            }
+
+            /// <summary>
+            /// Fills the <c>{name}</c> placeholders of an <see cref="ApiEndpoints"/> template with
+            /// already-escaped path values, in the order the placeholders appear.
+            /// </summary>
+            private static string BuildPath(string template, params string[] values)
+            {
+                var builder = new StringBuilder(template.Length);
+                var value = 0;
+
+                for (var index = 0; index < template.Length; index++)
+                {
+                    if (template[index] != '{')
+                    {
+                        builder.Append(template[index]);
+                        continue;
+                    }
+
+                    var end = template.IndexOf('}', index + 1);
+                    if (end < 0 || value >= values.Length)
+                    {
+                        throw new FormatException($"Route template '{template}' has an unmatched or unbound placeholder.");
+                    }
+
+                    builder.Append(values[value++]);
+                    index = end;
+                }
+
+                return builder.ToString();
+            }
+
+            private static HttpContent JsonBody<T>(T body) =>
+                new StringContent(JsonSerializer.Serialize(body, SerializerOptions), Encoding.UTF8, "application/json");
+
+            private static HttpContent FormBody<T>(T body) =>
+                new FormUrlEncodedContent(FormEntries(JsonSerializer.SerializeToElement(body, SerializerOptions)));
+
+            private static IEnumerable<KeyValuePair<string, string>> FormEntries(JsonElement element)
+            {
+                if (element.ValueKind != JsonValueKind.Object)
+                {
+                    yield break;
+                }
+
+                foreach (var property in element.EnumerateObject())
+                {
+                    if (property.Value.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var item in property.Value.EnumerateArray())
+                        {
+                            yield return new KeyValuePair<string, string>(property.Name, FormValue(item));
+                        }
+                    }
+                    else
+                    {
+                        yield return new KeyValuePair<string, string>(property.Name, FormValue(property.Value));
+                    }
+                }
+            }
+
+            private static string FormValue(JsonElement value) => value.ValueKind switch
+            {
+                JsonValueKind.String => value.GetString() ?? string.Empty,
+                JsonValueKind.True => "true",
+                JsonValueKind.False => "false",
+                JsonValueKind.Null or JsonValueKind.Undefined => string.Empty,
+                _ => value.GetRawText(),
+            };
+
+            /// <summary>Builds an <c>application/x-www-form-urlencoded</c> query string.</summary>
+            private static string? FormQueryString(JsonElement? value) =>
+                value is { } element && element.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+                    ? string.Join(
+                        '&',
+                        FormEntries(element).Select(entry =>
+                            Uri.EscapeDataString(entry.Key) + "=" +
+                            Uri.EscapeDataString(entry.Value).Replace("%20", "+", StringComparison.Ordinal)))
+                    : null;
+
+            /// <summary>Builds a query string from a JSON value.</summary>
+            private static string? JsonQueryString(JsonElement? value) =>
+                value is { } element && element.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+                    ? element.ValueKind == JsonValueKind.String
+                        ? element.GetString()
+                        : Uri.EscapeDataString(element.GetRawText())
+                    : null;
+
+            private async Task<T?> SendAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                var payload = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
+                return string.IsNullOrWhiteSpace(payload) ? default : JsonSerializer.Deserialize<T>(payload, SerializerOptions);
+            }
+
+            private async Task SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+                _ = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
+
+            private async Task<string> SendTextAsync(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken) =>
+                await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
+
+            private async Task<byte[]> SendBytesAsync(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                using var response = await _httpClient
+                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    .ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                    throw new {{service}}ApiException(response.StatusCode, request.RequestUri, payload);
+                }
+
+                return await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            private async Task<string> ExecuteAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                using var response = await _httpClient
+                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    .ConfigureAwait(false);
+                var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new {{service}}ApiException(response.StatusCode, request.RequestUri, payload);
+                }
+
+                return payload;
+            }
+
+            /// <summary>
+            /// Disposes the underlying <see cref="HttpClient"/> when this instance created it. A wrapped
+            /// client is left open for its owner.
+            /// </summary>
+            public void Dispose()
+            {
+                if (_disposeHttpClient)
+                {
+                    _httpClient.Dispose();
+                }
+            }
+        }
+        """;
+
+    private const string ApiException = """
+        using System.Net;
+
+        namespace {{sdkNamespace}};
+
+        /// <summary>Thrown when {{service}} answers with a non-success status code.</summary>
+        /// <remarks>
+        /// The message is a one-line summary; <see cref="ResponseBody"/> carries {{service}}'s own error
+        /// payload, usually <c>{"error":"...","error_description":"..."}</c>. The client does not retry or
+        /// translate status codes, so the exception is the only failure signal.
+        /// </remarks>
+        public sealed class {{service}}ApiException : Exception
+        {
+            /// <summary>Creates the exception for a failed API response.</summary>
+            /// <param name="statusCode">The HTTP status code returned by the server.</param>
+            /// <param name="requestUri">The full request URI, when known.</param>
+            /// <param name="responseBody">The raw response body, which usually carries the error message.</param>
+            public {{service}}ApiException(HttpStatusCode statusCode, Uri? requestUri, string responseBody)
+                : base($"{{service}} returned {(int)statusCode} ({statusCode}) for {requestUri}.")
+            {
+                StatusCode = statusCode;
+                RequestUri = requestUri;
+                ResponseBody = responseBody;
+            }
+
+            /// <summary>The HTTP status code returned by the server.</summary>
+            public HttpStatusCode StatusCode { get; }
+
+            /// <summary>The request URI that failed, when known.</summary>
+            public Uri? RequestUri { get; }
+
+            /// <summary>The raw response body, which usually carries {{service}}'s error message.</summary>
+            public string ResponseBody { get; }
+        }
+        """;
+
+    private const string Discriminator = """
+        using System.Reflection;
+        using System.Text.Json;
+        using System.Text.Json.Serialization;
+        using {{contractsNamespace}};
+
+        namespace {{sdkNamespace}};
+
+        /// <summary>Serializer settings shared by the generated client.</summary>
+        internal static class {{service}}Json
+        {
+            internal static readonly JsonSerializerOptions Options = Create(discriminating: true);
+
+            /// <summary>Same settings without the discriminating converter, used to avoid recursion.</summary>
+            internal static readonly JsonSerializerOptions Fallback = Create(discriminating: false);
+
+            private static JsonSerializerOptions Create(bool discriminating)
+            {
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                    ReadCommentHandling = JsonCommentHandling.Skip,
+                    AllowTrailingCommas = true,
+                };
+
+                if (discriminating)
+                {
+                    options.Converters.Add(new {{service}}DiscriminatorConverterFactory());
+                }
+
+                return options;
+            }
+        }
+
+        internal sealed class {{service}}DiscriminatorConverterFactory : JsonConverterFactory
+        {
+            public override bool CanConvert(Type typeToConvert) =>
+                typeToConvert.GetCustomAttribute<{{attribute}}Attribute>(inherit: false) is not null;
+
+            public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
+                (JsonConverter)Activator.CreateInstance(
+                    typeof(Converter<>).MakeGenericType(typeToConvert),
+                    typeToConvert.GetCustomAttribute<{{attribute}}Attribute>(inherit: false))!;
+
+            private sealed class Converter<T> : JsonConverter<T>
+                where T : class
+            {
+                private readonly string _propertyName;
+                private readonly Dictionary<string, Type> _types;
+                private readonly Dictionary<Type, string> _values;
+
+                public Converter({{attribute}}Attribute attribute)
+                {
+                    _propertyName = attribute.PropertyName;
+                    _types = attribute.Types;
+                    _values = attribute.Types
+                        .GroupBy(static pair => pair.Value)
+                        .ToDictionary(static group => group.Key, static group => group.First().Key);
+                }
+
+                public override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+                {
+                    using var document = JsonDocument.ParseValue(ref reader);
+                    var element = document.RootElement;
+                    var target = typeof(T);
+
+                    if (element.ValueKind == JsonValueKind.Object &&
+                        element.TryGetProperty(_propertyName, out var discriminator) &&
+                        discriminator.ValueKind == JsonValueKind.String &&
+                        discriminator.GetString() is { } value &&
+                        _types.TryGetValue(value, out var mapped))
+                    {
+                        target = mapped;
+                    }
+
+                    var settings = target == typeof(T) ? {{service}}Json.Fallback : options;
+                    return (T?)element.Deserialize(target, settings);
+                }
+
+                public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
+                {
+                    var actual = value.GetType();
+                    var settings = actual == typeof(T) ? {{service}}Json.Fallback : options;
+                    var element = JsonSerializer.SerializeToElement(value, actual, settings);
+
+                    writer.WriteStartObject();
+                    writer.WriteString(_propertyName, _values.TryGetValue(actual, out var discriminant) ? discriminant : actual.Name);
+                    foreach (var property in element.EnumerateObject())
+                    {
+                        if (!property.NameEquals(_propertyName))
+                        {
+                            property.WriteTo(writer);
+                        }
+                    }
+
+                    writer.WriteEndObject();
+                }
+            }
+        }
+        """;
+
+    private const string ServiceCollectionExtensions = """
+        using System.Net.Http.Headers;
+        using Microsoft.Extensions.DependencyInjection;
+
+        namespace {{sdkNamespace}};
+
+        /// <summary>Registers the {{service}} client with dependency injection.</summary>
+        public static class {{service}}ServiceCollectionExtensions
+        {
+            /// <summary>
+            /// Registers <see cref="{{interface}}"/> as a typed <see cref="HttpClient"/> that targets
+            /// <paramref name="baseAddress"/> and sends <paramref name="permanentToken"/> as a bearer token.
+            /// </summary>
+            /// <param name="services">The service collection to add the client to.</param>
+            /// <param name="baseAddress">The API root, for example <c>https://host/api</c>.</param>
+            /// <param name="permanentToken">A {{service}} permanent token.</param>
+            /// <returns>The builder, so the primary handler of the client can be configured further.</returns>
+            /// <exception cref="ArgumentNullException">
+            /// <paramref name="services"/>, <paramref name="baseAddress"/> or
+            /// <paramref name="permanentToken"/> is <see langword="null"/>.
+            /// </exception>
+            /// <exception cref="ArgumentException">
+            /// <paramref name="permanentToken"/> is empty or whitespace.
+            /// </exception>
+            /// <remarks>
+            /// Registers <see cref="{{interface}}"/> with a typed <see cref="HttpClient"/> whose base address
+            /// is set verbatim; the client normalizes it later and does not append <c>/api</c>. The client
+            /// resolves to a transient, so do not capture it in a singleton.
+            /// </remarks>
+            public static IHttpClientBuilder Add{{service}}Api(
+                this IServiceCollection services,
+                Uri baseAddress,
+                string permanentToken)
+            {
+                ArgumentNullException.ThrowIfNull(services);
+                ArgumentNullException.ThrowIfNull(baseAddress);
+                ArgumentException.ThrowIfNullOrWhiteSpace(permanentToken);
+
+                return services.AddHttpClient<{{interface}}, {{client}}>(client =>
+                {
+                    client.BaseAddress = baseAddress;
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", permanentToken);
+                });
+            }
+        }
+        """;
+}
