@@ -205,10 +205,30 @@ internal static class SpecLoader
             }
         }
 
+        var isUnion = SchemaTypes.IsUnion(value);
+
+        // A root that declares one scalar shape carries no member a class could hold, and a JSON
+        // string cannot deserialize into an empty class; a root enum with no type is just as
+        // scalar. The shape is what a reference is typed and remarked from instead.
+        var scalarName = SchemaTypes.Name(value);
+        var scalarRoot = properties.Count == 0 &&
+            baseReference is null &&
+            extraBaseReferences.Count == 0 &&
+            discriminatorProperty is null &&
+            !isUnion &&
+            (scalarName is "string" or "integer" or "number" or "boolean" or "array" ||
+                (scalarName is null &&
+                    value.TryGetProperty("enum", out var rootEnum) &&
+                    rootEnum.ValueKind == JsonValueKind.Array));
+
         return new SchemaInfo
         {
             Name = name,
-            IsUnion = SchemaTypes.IsUnion(value),
+            IsUnion = isUnion,
+            IsScalarRoot = scalarRoot,
+            ReadOnly = value.TryGetProperty("readOnly", out var readOnly) &&
+                readOnly.ValueKind == JsonValueKind.True,
+            Shape = value,
             Description = Text(value, "description"),
             BaseName = baseReference is null ? null : RefName(baseReference),
             BaseReference = baseReference,

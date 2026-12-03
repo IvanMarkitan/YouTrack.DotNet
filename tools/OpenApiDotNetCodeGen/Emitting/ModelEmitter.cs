@@ -39,7 +39,7 @@ internal sealed class ModelEmitter
     {
         foreach (var schema in _spec.Schemas)
         {
-            if (!schema.MapsToJsonElement)
+            if (!schema.MapsToJsonElement && !schema.IsScalarRoot)
             {
                 Write(schema);
             }
@@ -121,20 +121,23 @@ internal sealed class ModelEmitter
                 ? $"/// <summary>The <c>{Naming.Xml(property.JsonName)}</c> field.</summary>"
                 : $"/// <summary>{Naming.Summary(property.Description)}</summary>");
 
+            // A $ref carries nothing of its own, so the value it names keeps its own read-only
+            // flag and allowed values: the component root is where a document usually says them.
+            var referenced = ReferenceOf(property.Schema) is { } reference
+                ? _spec.SchemaOf(reference)
+                : null;
+
             var remarks = new List<string>();
-            if (property.ReadOnly)
+            if (property.ReadOnly || referenced?.ReadOnly == true)
             {
                 remarks.Add("Read-only.");
             }
 
-            if (property.Schema.ValueKind == JsonValueKind.Object &&
-                property.Schema.TryGetProperty("enum", out var allowed) &&
-                allowed.ValueKind == JsonValueKind.Array)
+            var allowed = AllowedValues(property.Schema) ??
+                (referenced is null ? null : AllowedValues(referenced.Shape));
+            if (allowed is not null)
             {
-                remarks.Add("Allowed values: " + string.Join(", ", allowed.EnumerateArray()
-                    .Select(static value => value.ValueKind == JsonValueKind.String
-                        ? value.GetString()
-                        : value.GetRawText())) + ".");
+                remarks.Add(allowed);
             }
 
             if (remarks.Count > 0)
@@ -226,7 +229,7 @@ internal sealed class ModelEmitter
         return result;
     }
 
-    private CsType MapType(JsonElement schema)
+    private CsType MapType(JsonElement schema, HashSet<string>? resolving = null)
     {
         if (schema.ValueKind != JsonValueKind.Object)
         {
@@ -234,9 +237,29 @@ internal sealed class ModelEmitter
         }
 
         if (schema.TryGetProperty("$ref", out var reference) &&
-            reference.ValueKind == JsonValueKind.String)
+            reference.ValueKind == JsonValueKind.String &&
+            reference.GetString() is { } target)
         {
-            return _spec.TypeNameOf(reference.GetString()!) is { } referenced
+            // A scalar root writes no class, so the reference is typed from the shape it names.
+            if (_spec.SchemaOf(target) is { IsScalarRoot: true } scalar)
+            {
+                resolving ??= new HashSet<string>(StringComparer.Ordinal);
+                if (resolving.Add(scalar.Name))
+                {
+                    try
+                    {
+                        return MapType(scalar.Shape, resolving);
+                    }
+                    finally
+                    {
+                        resolving.Remove(scalar.Name);
+                    }
+                }
+
+                return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
+            }
+
+            return _spec.TypeNameOf(target) is { } referenced
                 ? new CsType(referenced, IsReference: true, AlwaysNullable: false)
                 : new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
         }
@@ -262,7 +285,7 @@ internal sealed class ModelEmitter
         {
             case "array":
                 var item = schema.TryGetProperty("items", out var items)
-                    ? MapType(items)
+                    ? MapType(items, resolving)
                     : new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
                 var itemName = item.AlwaysNullable ? item.Name + "?" : item.Name;
                 return new CsType($"List<{itemName}>", IsReference: true, AlwaysNullable: false);
@@ -279,6 +302,23 @@ internal sealed class ModelEmitter
                 return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
         }
     }
+
+    private static string? ReferenceOf(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object &&
+        schema.TryGetProperty("$ref", out var reference) &&
+        reference.ValueKind == JsonValueKind.String
+            ? reference.GetString()
+            : null;
+
+    private static string? AllowedValues(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object &&
+        schema.TryGetProperty("enum", out var allowed) &&
+        allowed.ValueKind == JsonValueKind.Array
+            ? "Allowed values: " + string.Join(", ", allowed.EnumerateArray()
+                .Select(static value => value.ValueKind == JsonValueKind.String
+                    ? value.GetString()
+                    : value.GetRawText())) + "."
+            : null;
 
     private static string TypeName(string schemaName) => Naming.Pascal(schemaName);
 }

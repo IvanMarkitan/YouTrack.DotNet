@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace OpenApiDotNetCodeGen;
 
 internal sealed class SchemaInfo
@@ -13,6 +15,18 @@ internal sealed class SchemaInfo
     /// A union some schema derives from is the polymorphic base of a hierarchy and keeps its class.
     /// </summary>
     public bool MapsToJsonElement { get; set; }
+
+    /// <summary>
+    /// True when the root declares one scalar shape and carries no member a class could hold, so
+    /// no class is written and a reference is typed from <see cref="Shape"/> instead.
+    /// </summary>
+    public bool IsScalarRoot { get; init; }
+
+    /// <summary>True when the schema itself is read-only rather than one of its properties.</summary>
+    public bool ReadOnly { get; init; }
+
+    /// <summary>The schema object as written, kept so a reference to it can be typed and remarked.</summary>
+    public JsonElement Shape { get; init; }
 
     public string? Description { get; init; }
 

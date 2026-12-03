@@ -120,7 +120,7 @@ public static class CodeGenerator
             // The placeholder is only for reporting and for relative routes; a package must not ship it.
             var placeholder = spec.DefaultBaseUrl is null && options.FallbackBaseUrl is null;
             baseUrl = spec.DefaultBaseUrl ?? fallbackBaseUrl;
-            modelCount = spec.Schemas.Count(static schema => !schema.MapsToJsonElement);
+            modelCount = spec.Schemas.Count(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot);
             operationCount = spec.Operations.Count;
 
             // The scaffolded client carries a DefaultBaseUrl constant, so it needs a real URL.

@@ -27,20 +27,28 @@ internal sealed class Spec
     /// </summary>
     public string? TypeNameOf(string reference)
     {
-        const string prefix = "#/components/schemas/";
-        if (reference.StartsWith(prefix, StringComparison.Ordinal))
+        if (SchemaOf(reference) is { } schema)
         {
-            var name = reference[prefix.Length..]
-                .Replace("~1", "/", StringComparison.Ordinal)
-                .Replace("~0", "~", StringComparison.Ordinal);
-            if (ByName.TryGetValue(name, out var schema))
-            {
-                return schema.MapsToJsonElement ? null : Naming.Pascal(name);
-            }
+            return schema.MapsToJsonElement || schema.IsScalarRoot ? null : Naming.Pascal(schema.Name);
         }
 
         UntypedReferences.Add(reference);
         return null;
+    }
+
+    /// <summary>The component schema a local reference names, or <see langword="null"/> when it names none.</summary>
+    public SchemaInfo? SchemaOf(string reference)
+    {
+        const string prefix = "#/components/schemas/";
+        if (!reference.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var name = reference[prefix.Length..]
+            .Replace("~1", "/", StringComparison.Ordinal)
+            .Replace("~0", "~", StringComparison.Ordinal);
+        return ByName.GetValueOrDefault(name);
     }
 
     public List<SchemaInfo> Schemas { get; } = [];

@@ -110,6 +110,68 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WritesNoClassForAScalarRoot()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/statuses": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/Status" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Status": { "type": "string", "enum": ["open", "closed"] },
+                      "Edge": {
+                        "type": "object",
+                        "properties": { "status": { "$ref": "#/components/schemas/Status" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(1, result.ModelCount);
+            Assert.Empty(result.UntypedReferences);
+
+            var models = Path.Combine(contracts, "Models");
+            var model = Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories).Single();
+            Assert.EndsWith("Edge.cs", model, StringComparison.Ordinal);
+            Assert.Contains("public string? Status { get; set; }", File.ReadAllText(model));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_KeepsTheOldTreeWhenAGeneratedFileIsReadOnly()
     {
         var root = Scratch();

@@ -212,6 +212,135 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_TypesAScalarRootByItsShapeAndRemarksItsValues()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Edges", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Status": { "type": "string", "enum": ["open", "closed"] },
+                  "Priority": { "type": "integer" },
+                  "Edge": {
+                    "type": "object",
+                    "required": ["status"],
+                    "properties": {
+                      "status": { "$ref": "#/components/schemas/Status" },
+                      "priority": { "$ref": "#/components/schemas/Priority" },
+                      "states": { "type": "array", "items": { "$ref": "#/components/schemas/Status" } }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Status"].IsScalarRoot);
+        Assert.True(spec.ByName["Priority"].IsScalarRoot);
+        Assert.False(spec.ByName["Edge"].IsScalarRoot);
+        Assert.Null(spec.TypeNameOf("#/components/schemas/Status"));
+        Assert.Empty(spec.UntypedReferences);
+
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory).Emit();
+            var edge = File.ReadAllText(
+                Directory.GetFiles(directory, "Edge.cs", SearchOption.AllDirectories).Single());
+
+            Assert.Contains("/// <remarks>Allowed values: open, closed.</remarks>", edge);
+            Assert.Contains("public string Status { get; set; } = default!;", edge);
+            Assert.Contains("public int? Priority { get; set; }", edge);
+            Assert.Contains("public List<string>? States { get; set; }", edge);
+            Assert.Empty(Directory.GetFiles(directory, "Status.cs", SearchOption.AllDirectories));
+            Assert.Empty(Directory.GetFiles(directory, "Priority.cs", SearchOption.AllDirectories));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_TypesAnArrayOrAnEnumOnlyRootByItsShape()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Shapes", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Tags": { "type": "array", "items": { "type": "string" } },
+                  "Level": { "enum": ["low", "high"] },
+                  "Loop": { "type": "array", "items": { "$ref": "#/components/schemas/Loop" } },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "tags": { "$ref": "#/components/schemas/Tags" },
+                      "level": { "$ref": "#/components/schemas/Level" },
+                      "loop": { "$ref": "#/components/schemas/Loop" }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Tags"].IsScalarRoot);
+        Assert.True(spec.ByName["Level"].IsScalarRoot);
+        Assert.True(spec.ByName["Loop"].IsScalarRoot);
+
+        var holder = EmitModel(spec, "Holder");
+        Assert.Contains("public List<string>? Tags { get; set; }", holder);
+        Assert.Contains("/// <remarks>Allowed values: low, high.</remarks>", holder);
+        Assert.Contains("public JsonElement? Level { get; set; }", holder);
+        Assert.Contains("public List<JsonElement?>? Loop { get; set; }", holder);
+        Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_RemarksAReferenceToAReadOnlyRootAsReadOnly()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Locks", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Locked": {
+                    "type": "object",
+                    "readOnly": true,
+                    "properties": { "stamp": { "type": "string" } }
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "lock": { "$ref": "#/components/schemas/Locked" },
+                      "own": { "type": "string", "readOnly": true }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Locked"].ReadOnly);
+        Assert.False(spec.ByName["Holder"].ReadOnly);
+
+        var holder = EmitModel(spec, "Holder");
+        Assert.Contains("public Locked? Lock { get; set; }", holder);
+        Assert.Contains("public string? Own { get; set; }", holder);
+        Assert.Equal(2, holder.Split("/// <remarks>Read-only.</remarks>").Length - 1);
+    }
+
+    [Fact]
     public void Emit_Keeps30NullableWorking()
     {
         var model = EmitModel(
