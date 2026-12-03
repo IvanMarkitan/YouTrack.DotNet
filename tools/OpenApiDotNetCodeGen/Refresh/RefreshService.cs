@@ -8,12 +8,11 @@ namespace OpenApiDotNetCodeGen;
 /// <summary>Downloads a raw export, patches it and writes it to the specs directory.</summary>
 public static class RefreshService
 {
-    private const string DefaultServerHost = "youtrack.example.com";
-
     public static async Task<RefreshResult> RefreshAsync(
         string url,
         string specsDirectory,
-        string serverHost = DefaultServerHost)
+        string? serverHost = null,
+        string? redactScopes = null)
     {
         try
         {
@@ -44,14 +43,17 @@ public static class RefreshService
             }
 
             var warnings = new List<string>();
-            var counts = SpecPatcher.Patch(document, warnings);
-            NormalizeServer(document, warnings, serverHost);
+            var counts = SpecPatcher.Patch(document, warnings, redactScopes);
+            if (serverHost is not null)
+            {
+                NormalizeServer(document, warnings, serverHost);
+            }
 
             var destination = Path.GetFullPath(Path.Combine(specsDirectory, FileName(document)));
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             WriteAtomic(destination, SpecDocumentWriter.Render(document, crlf: true));
 
-            var problems = SpecPatcher.FindProblems(document);
+            var problems = SpecPatcher.FindProblems(document, redactScopes);
 
             return new RefreshResult
             {
@@ -102,7 +104,7 @@ public static class RefreshService
     internal static bool NormalizeServer(
         JsonObject document,
         List<string> warnings,
-        string serverHost = DefaultServerHost)
+        string serverHost)
     {
         if (document["servers"] is not JsonArray { Count: > 0 } servers ||
             servers[0] is not JsonObject server ||

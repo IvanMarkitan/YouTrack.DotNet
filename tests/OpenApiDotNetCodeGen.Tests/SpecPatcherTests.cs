@@ -32,21 +32,39 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
-    public void Patch_ScrubsCredentialsFromSecurity()
+    public void Patch_RemovesTheScopesTheCallersPatternNames()
     {
         var document = JsonNode.Parse(
             """
             {
-              "security": [ { "permanentToken": [ "perm-abc123", "read" ] } ],
+              "security": [ { "apiToken": [ "secret-abc123", "read" ] } ],
+              "components": { "schemas": {} }
+            }
+            """)!.AsObject();
+
+        var counts = SpecPatcher.Patch(document, new List<string>(), "^secret-");
+
+        Assert.Equal(1, counts.CredentialsRemoved);
+        Assert.Equal(1, counts.SecurityFixed);
+        Assert.Equal("""{"apiToken":["read"]}""", document["security"]![0]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document, "^secret-"));
+    }
+
+    [Fact]
+    public void Patch_KeepsEveryScopeWhenNoPatternIsGiven()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "security": [ { "apiToken": [ "secret-abc123", "read" ] } ],
               "components": { "schemas": {} }
             }
             """)!.AsObject();
 
         var counts = SpecPatcher.Patch(document, new List<string>());
 
-        Assert.Equal(1, counts.CredentialsRemoved);
-        Assert.Equal(1, counts.SecurityFixed);
-        Assert.Equal("""{"permanentToken":["read"]}""", document["security"]![0]!.ToJsonString());
+        Assert.Equal(0, counts.CredentialsRemoved);
+        Assert.Equal("""{"apiToken":["secret-abc123","read"]}""", document["security"]![0]!.ToJsonString());
         Assert.Empty(SpecPatcher.FindProblems(document));
     }
 
@@ -223,13 +241,13 @@ public sealed class SpecPatcherTests
     public void NormalizeServer_ReplacesOnlyTheHost()
     {
         var document = JsonNode.Parse(
-            """{"servers":[{"url":"https://youtrack.internal.example:443/api"}]}""")!.AsObject();
+            """{"servers":[{"url":"https://internal.example:443/api"}]}""")!.AsObject();
         var warnings = new List<string>();
 
-        Assert.True(RefreshService.NormalizeServer(document, warnings));
+        Assert.True(RefreshService.NormalizeServer(document, warnings, "public.example"));
 
         Assert.Equal(
-            "https://youtrack.example.com:443/api",
+            "https://public.example:443/api",
             document["servers"]![0]!["url"]!.GetValue<string>());
         Assert.Empty(warnings);
     }
@@ -240,7 +258,7 @@ public sealed class SpecPatcherTests
         var document = JsonNode.Parse("""{"servers":[]}""")!.AsObject();
         var warnings = new List<string>();
 
-        Assert.False(RefreshService.NormalizeServer(document, warnings));
+        Assert.False(RefreshService.NormalizeServer(document, warnings, "public.example"));
 
         Assert.Empty(warnings);
     }

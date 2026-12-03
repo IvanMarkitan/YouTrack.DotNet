@@ -11,7 +11,6 @@ internal sealed record CodeGenSettings(
     string ApiInterfaceName,
     string DiscriminatorAttributeName,
     string ServiceName,
-    string FallbackBaseUrl,
     Func<string, string> ModelDomain,
     Func<string, bool>? ModelDomainMissed,
     string FileSuffix)
@@ -29,7 +28,6 @@ internal sealed record CodeGenSettings(
         "IApi",
         "ApiDiscriminator",
         "Api",
-        Spec.FallbackBaseUrl,
         static _ => "Shared",
         null,
         GenerationOptions.DefaultFileSuffix);
@@ -44,7 +42,6 @@ internal sealed record CodeGenSettings(
         names.ApiInterfaceName,
         names.DiscriminatorAttributeName,
         names.ServiceName,
-        options.FallbackBaseUrl,
         options.ModelDomainSelector ?? domains.Resolve,
         options.ModelDomainSelector is null ? domains.FallsBack : null,
         NormalizeFileSuffix(options.FileSuffix));

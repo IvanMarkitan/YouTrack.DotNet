@@ -3,12 +3,10 @@ using System.Text.RegularExpressions;
 
 namespace OpenApiDotNetCodeGen;
 
-/// <summary>Normalizes a YouTrack OpenAPI export before it is written to <c>specs/</c>.</summary>
+/// <summary>Normalizes an OpenAPI document in memory: security shapes, discriminators, `$ref` siblings.</summary>
 internal static class SpecPatcher
 {
     private const string SchemaRefPrefix = "#/components/schemas/";
-
-    private static readonly Regex CredentialPattern = new("^perm-|=", RegexOptions.Compiled);
 
     /// <summary>Keys whose values are literal payloads, so a <c>$ref</c> inside them is data.</summary>
     private static readonly HashSet<string> PayloadKeys =
@@ -25,11 +23,19 @@ internal static class SpecPatcher
         int DiscriminatorsFixed,
         int RefSiblingsWrapped);
 
-    /// <summary>Applies the credential, discriminator and <c>$ref</c> fixes in place.</summary>
-    internal static PatchCounts Patch(JsonObject document, List<string> warnings)
+    /// <summary>
+    /// Applies the security-shape, discriminator and <c>$ref</c> fixes in place. A scope value is
+    /// removed only when <paramref name="redactScopes"/> matches it, so the pattern that recognizes
+    /// a token stays with the product that issued it.
+    /// </summary>
+    internal static PatchCounts Patch(
+        JsonObject document,
+        List<string> warnings,
+        string? redactScopes = null)
     {
+        var redaction = Redaction(redactScopes);
         var counts = new Counters();
-        ScrubSecurity(document, string.Empty, counts);
+        ScrubSecurity(document, string.Empty, counts, redaction);
         FixDiscriminators(document, counts, warnings);
         WrapRefSiblings(document, string.Empty, counts, warnings);
         return new PatchCounts(
@@ -40,10 +46,12 @@ internal static class SpecPatcher
     }
 
     /// <summary>Reports anything a patched document should no longer contain.</summary>
-    internal static IReadOnlyList<string> FindProblems(JsonObject document)
+    internal static IReadOnlyList<string> FindProblems(
+        JsonObject document,
+        string? redactScopes = null)
     {
         var problems = new List<string>();
-        FindCredentials(document, string.Empty, problems);
+        FindCredentials(document, string.Empty, problems, Redaction(redactScopes));
 
         if (document["components"] is JsonObject components &&
             components["schemas"] is JsonObject schemas)
@@ -68,7 +76,11 @@ internal static class SpecPatcher
         return problems;
     }
 
-    private static void ScrubSecurity(JsonNode? node, string where, Counters counts)
+    /// <summary>Compiles the caller's scope pattern; null or blank removes nothing.</summary>
+    private static Regex? Redaction(string? pattern) =>
+        string.IsNullOrWhiteSpace(pattern) ? null : new Regex(pattern, RegexOptions.Compiled);
+
+    private static void ScrubSecurity(JsonNode? node, string where, Counters counts, Regex? redaction)
     {
         switch (node)
         {
@@ -81,13 +93,13 @@ internal static class SpecPatcher
                         {
                             if (requirements[index] is JsonObject requirement)
                             {
-                                NormalizeRequirement(requirement, counts);
+                                NormalizeRequirement(requirement, counts, redaction);
                             }
                         }
                     }
                     else
                     {
-                        ScrubSecurity(item[key], $"{where}/{key}", counts);
+                        ScrubSecurity(item[key], $"{where}/{key}", counts, redaction);
                     }
                 }
 
@@ -95,14 +107,17 @@ internal static class SpecPatcher
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    ScrubSecurity(array[index], $"{where}[{index}]", counts);
+                    ScrubSecurity(array[index], $"{where}[{index}]", counts, redaction);
                 }
 
                 break;
         }
     }
 
-    private static void NormalizeRequirement(JsonObject requirement, Counters counts)
+    private static void NormalizeRequirement(
+        JsonObject requirement,
+        Counters counts,
+        Regex? redaction)
     {
         foreach (var scheme in requirement.Select(property => property.Key).ToList())
         {
@@ -116,9 +131,11 @@ internal static class SpecPatcher
             var kept = new List<JsonNode?>();
             foreach (var scope in scopes)
             {
+                // A scope that is not a string is not OpenAPI, and one the caller's pattern names is
+                // a credential the product wants out of the document.
                 if (scope is JsonValue value &&
                     value.TryGetValue<string>(out var text) &&
-                    !CredentialPattern.IsMatch(text))
+                    (redaction is null || !redaction.IsMatch(text)))
                 {
                     kept.Add(JsonValue.Create(text));
                 }
@@ -262,7 +279,11 @@ internal static class SpecPatcher
         }
     }
 
-    private static void FindCredentials(JsonNode? node, string where, List<string> problems)
+    private static void FindCredentials(
+        JsonNode? node,
+        string where,
+        List<string> problems,
+        Regex? redaction)
     {
         switch (node)
         {
@@ -275,8 +296,10 @@ internal static class SpecPatcher
                         {
                             foreach (var (scheme, scopes) in requirement)
                             {
-                                if (scopes is JsonArray array &&
-                                    array.Any(scope => StringValue(scope) is { } text && CredentialPattern.IsMatch(text)))
+                                if (redaction is not null &&
+                                    scopes is JsonArray array &&
+                                    array.Any(scope =>
+                                        StringValue(scope) is { } text && redaction.IsMatch(text)))
                                 {
                                     problems.Add($"credential still present at {where}/security -> {scheme}");
                                 }
@@ -285,7 +308,7 @@ internal static class SpecPatcher
                     }
                     else
                     {
-                        FindCredentials(value, $"{where}/{key}", problems);
+                        FindCredentials(value, $"{where}/{key}", problems, redaction);
                     }
                 }
 
@@ -293,7 +316,7 @@ internal static class SpecPatcher
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    FindCredentials(array[index], $"{where}[{index}]", problems);
+                    FindCredentials(array[index], $"{where}[{index}]", problems, redaction);
                 }
 
                 return;

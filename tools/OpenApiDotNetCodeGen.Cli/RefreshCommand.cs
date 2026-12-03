@@ -6,6 +6,8 @@ internal static class RefreshCommand
     internal static async Task<int> RunAsync(string[] args, TextWriter output, TextWriter error)
     {
         string? url = null;
+        string? rewriteHost = null;
+        string? redactScopes = null;
         var specsDirectory = "specs";
 
         for (var index = 0; index < args.Length; index++)
@@ -30,6 +32,24 @@ internal static class RefreshCommand
 
                     specsDirectory = args[index];
                     break;
+                case "--rewrite-host":
+                    if (++index >= args.Length)
+                    {
+                        error.WriteLine("--rewrite-host needs a value.");
+                        return 2;
+                    }
+
+                    rewriteHost = args[index];
+                    break;
+                case "--redact-scopes":
+                    if (++index >= args.Length)
+                    {
+                        error.WriteLine("--redact-scopes needs a value.");
+                        return 2;
+                    }
+
+                    redactScopes = args[index];
+                    break;
                 case "-h" or "--help":
                     output.WriteLine(Usage.Text);
                     return 0;
@@ -40,15 +60,26 @@ internal static class RefreshCommand
             }
         }
 
-        url ??= Environment.GetEnvironmentVariable("YOUTRACK_URL");
+        url ??= Environment.GetEnvironmentVariable("OPENAPI_URL");
         if (string.IsNullOrWhiteSpace(url))
         {
-            error.WriteLine("refresh needs --url <openapi-url> or the YOUTRACK_URL variable.");
+            error.WriteLine("refresh needs --url <openapi-url> or the OPENAPI_URL variable.");
             error.WriteLine(Usage.Text);
             return 2;
         }
 
-        var result = await RefreshService.RefreshAsync(url, specsDirectory);
+        if (rewriteHost is not null &&
+            (rewriteHost.Contains("://", StringComparison.Ordinal) ||
+             rewriteHost.Contains('/') ||
+             rewriteHost.Contains('\\') ||
+             string.IsNullOrWhiteSpace(rewriteHost)))
+        {
+            error.WriteLine("--rewrite-host takes a host[:port], not a URL.");
+            error.WriteLine(Usage.Text);
+            return 2;
+        }
+
+        var result = await RefreshService.RefreshAsync(url, specsDirectory, rewriteHost, redactScopes);
 
         CliOutput.WriteLint(result.LintFindings, output);
 

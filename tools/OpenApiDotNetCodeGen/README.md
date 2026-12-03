@@ -54,10 +54,10 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
    applied: errors stop the run, warnings are printed and generation continues, and a 3.1 document
    that still spells nullability as 3.0's `nullable` is repaired. Anything that would need another
    file — a dangling or external `$ref`, a Swagger 2.0 document — is reported instead of rewritten.
-   `Authoring/SpecPatcher` then scrubs credentials from `security`, adds `$type` to a discriminator's
-   `required` and wraps `$ref` siblings in `allOf`; these are the three repairs
-   `tools/patch_openapi.py` used to write to disk, now applied to the in-memory copy so the file on
-   disk is never touched.
+   `Authoring/SpecPatcher` then normalizes a security requirement's shape, adds `$type` to a
+   discriminator's `required`, wraps `$ref` siblings in `allOf`, and removes a scope only when the
+   caller's redaction pattern names it; these are the repairs `tools/patch_openapi.py` used to write to
+   disk, now applied to the in-memory copy so the file on disk is never touched.
 4. **Read the API.** `Spec/` turns the document into schemas, operations, parameters — all five
    locations, including 3.2's `querystring` — bodies, media types and responses.
 5. **Plan.** `Planning/OperationPlan` holds everything one operation needs, so the client class and
@@ -97,10 +97,10 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
 | --- | --- |
 | `CodeGenerator.Generate(GenerationOptions)` | Runs the whole pipeline and returns a `GenerationResult`. |
 | `CodeGenerator.Validate(path)` | Checks a document against the official schema and writes nothing. |
-| `GenerationOptions` | The paths, the schema check, every emitted name, the file suffix and the scaffold package values. |
+| `GenerationOptions` | The paths, the schema check, the names and model-domain policy, the base URL, the file suffix and the scaffold package values. |
 | `GenerationResult`, `GenerationStatus` | The outcome: status, findings, patch counts, warnings, untyped references, base URL and the model and operation counts. |
 | `PatchSummary`, `LintFinding`, `SchemaFinding` | The findings the CLI prints, as records. |
-| `RefreshService.RefreshAsync(url, specsDirectory)` | Downloads a raw export, patches it and writes `specs/<platform>_<version>.json`. |
+| `RefreshService.RefreshAsync(url, specsDirectory, serverHost?, redactScopes?)` | Downloads a raw export, patches it and writes `specs/<platform>_<version>.json`; a host rewrites `servers[0].url` and a pattern removes the security scopes it matches. |
 
 Everything else is internal. `InternalsVisibleTo` grants the CLI and `OpenApiDotNetCodeGen.Tests`
 access, which is how the tests reach `SpecLint`, `SpecPatcher` and `OutputTree` directly.

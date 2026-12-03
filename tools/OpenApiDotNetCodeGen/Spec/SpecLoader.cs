@@ -22,7 +22,7 @@ internal static class SpecLoader
         var root = document.RootElement;
         var spec = new Spec(document);
 
-        spec.DefaultBaseUrl = ReadBaseUrl(root, fallbackBaseUrl ?? Spec.FallbackBaseUrl);
+        spec.DefaultBaseUrl = ReadBaseUrl(root, fallbackBaseUrl);
 
         if (root.TryGetProperty("components", out var components) &&
             components.ValueKind == JsonValueKind.Object &&
@@ -77,7 +77,7 @@ internal static class SpecLoader
         return spec;
     }
 
-    private static string ReadBaseUrl(JsonElement root, string fallbackBaseUrl)
+    private static string? ReadBaseUrl(JsonElement root, string? fallbackBaseUrl)
     {
         if (!root.TryGetProperty("servers", out var servers) ||
             servers.ValueKind != JsonValueKind.Array ||

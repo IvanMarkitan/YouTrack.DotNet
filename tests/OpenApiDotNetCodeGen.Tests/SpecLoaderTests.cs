@@ -401,7 +401,7 @@ public sealed class SpecLoaderTests
         Assert.Single(spec.Schemas);
         Assert.Empty(spec.ByName["Foo"].Properties);
         Assert.Equal(2, spec.Operations.Count);
-        Assert.Equal(Spec.FallbackBaseUrl, spec.DefaultBaseUrl);
+        Assert.Null(spec.DefaultBaseUrl);
     }
 
     [Theory]
@@ -415,11 +415,22 @@ public sealed class SpecLoaderTests
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://api.example.com:{port}/v2","variables":{"port":{"default":8080}}}],"paths":{}}""")]
     [InlineData(
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://{host}/api","variables":{"host":{"default":"{base}"}}}],"paths":{}}""")]
-    public void Load_FallsBackWhenTheServerUrlCannotBeUsed(string json)
+    public void Load_LeavesTheBaseUrlUnsetWhenTheServerUrlCannotBeUsed(string json)
     {
         var spec = Load(json);
 
-        Assert.Equal(Spec.FallbackBaseUrl, spec.DefaultBaseUrl);
+        Assert.Null(spec.DefaultBaseUrl);
+    }
+
+    [Fact]
+    public void Load_UsesTheFallbackOnlyWhenTheDocumentSuppliesNone()
+    {
+        var spec = SpecLoader.Load(
+            JsonDocument.Parse(
+                """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"paths":{}}"""),
+            "https://fallback.example/api/");
+
+        Assert.Equal("https://fallback.example/api/", spec.DefaultBaseUrl);
     }
 
     [Fact]

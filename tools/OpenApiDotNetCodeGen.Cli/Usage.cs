@@ -29,8 +29,9 @@ internal static class Usage
                                          the type name), 'flat' (every model in the fallback folder),
                                          or a JSON file with an ordered "rules" array of
                                          { "prefix|suffix|contains|exact": name, "folder": folder }
-          --base-url <url>               fallback server when the document has none
-                                         (default: https://youtrack.example.com/api/)
+          --base-url <url>               base URL used when the document has none; a scaffold needs a
+                                         real one
+                                         (default: https://<service>.example.com/api/)
           --file-suffix <suffix>         file name tail (default: none, so <stem>.cs; .g.cs marks)
           --scaffold                     write the csproj pair and runtime when missing
 
@@ -55,9 +56,13 @@ internal static class Usage
 
         validate reports whether the document conforms to the official schema and writes nothing.
 
-        refresh downloads a raw YouTrack export, patches it and writes
+        refresh downloads a raw OpenAPI export, patches it and writes
         <specs>/<platform>_<version>.json:
-          --url    OpenAPI export URL (default: the YOUTRACK_URL variable)
-          --specs  destination directory (default: specs)
+          --url            OpenAPI export URL (default: the OPENAPI_URL variable)
+          --specs          destination directory (default: specs)
+          --rewrite-host   host[:port] written into servers[0].url so a checked-in spec stays
+                           installation-neutral (default: keep the export's own host)
+          --redact-scopes  regex matching security scopes to remove, such as a token the export
+                           carries (default: keep every scope)
         """;
 }

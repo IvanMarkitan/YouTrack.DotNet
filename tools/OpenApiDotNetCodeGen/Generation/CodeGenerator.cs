@@ -57,6 +57,11 @@ public static class CodeGenerator
             };
         }
 
+        // A document without a server still gets a base URL to report and to generate against: the
+        // caller's value, or a reserved example.com host named after the service.
+        var fallbackBaseUrl =
+            options.FallbackBaseUrl ?? SpecIdentity.PlaceholderBaseUrl(identity.ServiceName);
+
         CodeGenSettings settings;
         string contractsDirectory;
         try
@@ -83,14 +88,14 @@ public static class CodeGenerator
         var patch = new PatchSummary(0, 0, 0, 0);
 
         // The document decides these before the swap, so a run that fails while swapping reports them.
-        var baseUrl = string.Empty;
+        string? baseUrl = null;
         var modelCount = 0;
         var operationCount = 0;
         IReadOnlyList<string> untypedReferences = [];
 
         try
         {
-            lint = SpecLint.Analyze(document, fix: true, settings.FallbackBaseUrl);
+            lint = SpecLint.Analyze(document, fix: true, fallbackBaseUrl);
             if (lint.ErrorCount > 0)
             {
                 return new GenerationResult
@@ -110,11 +115,28 @@ public static class CodeGenerator
                 counts.RefSiblingsWrapped);
 
             using var fixedDocument = JsonDocument.Parse(document.ToJsonString());
-            var spec = SpecLoader.Load(fixedDocument, settings.FallbackBaseUrl);
+            var spec = SpecLoader.Load(fixedDocument, options.FallbackBaseUrl);
 
-            baseUrl = spec.DefaultBaseUrl;
+            // The placeholder is only for reporting and for relative routes; a package must not ship it.
+            var placeholder = spec.DefaultBaseUrl is null && options.FallbackBaseUrl is null;
+            baseUrl = spec.DefaultBaseUrl ?? fallbackBaseUrl;
             modelCount = spec.Schemas.Count(static schema => !schema.MapsToJsonElement);
             operationCount = spec.Operations.Count;
+
+            // The scaffolded client carries a DefaultBaseUrl constant, so it needs a real URL.
+            if (options.Scaffold && placeholder)
+            {
+                return new GenerationResult
+                {
+                    Status = GenerationStatus.Failed,
+                    Error = "the document has no absolute servers[0].url and no base URL was given; " +
+                            "a scaffolded client needs a real one.",
+                    LintFindings = lint.Findings,
+                    Patch = patch,
+                    ModelCount = modelCount,
+                    OperationCount = operationCount,
+                };
+            }
 
             // Emit beside the targets, then swap: a failure leaves the previous tree in place.
             OutputTree.Remove(modelsStaging);
@@ -143,7 +165,7 @@ public static class CodeGenerator
                     options,
                     options.SdkDirectory,
                     contractsDirectory,
-                    baseUrl,
+                    baseUrl!,
                     scaffolded,
                     keptScaffold,
                     warnings);
@@ -160,7 +182,7 @@ public static class CodeGenerator
                 UntypedReferences = untypedReferences,
                 ScaffoldedFiles = scaffolded,
                 KeptScaffoldFiles = keptScaffold,
-                BaseUrl = baseUrl,
+                BaseUrl = baseUrl ?? string.Empty,
                 ModelCount = modelCount,
                 OperationCount = operationCount,
                 ContractsDirectory = contractsDirectory,
@@ -178,7 +200,7 @@ public static class CodeGenerator
                 Patch = patch,
                 Warnings = warnings,
                 UntypedReferences = untypedReferences,
-                BaseUrl = baseUrl,
+                BaseUrl = baseUrl ?? string.Empty,
                 ModelCount = modelCount,
                 OperationCount = operationCount,
             };

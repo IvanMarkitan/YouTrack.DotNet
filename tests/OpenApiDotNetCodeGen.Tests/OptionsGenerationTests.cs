@@ -378,6 +378,86 @@ public sealed class OptionsGenerationTests
         }
     }
 
+    [Fact]
+    public void Generate_DerivesAPlaceholderBaseUrlFromTheServiceName()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "acme.json", BareSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal("https://acme.example.com/api/", result.BaseUrl);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_PrefersTheGivenBaseUrlOverThePlaceholder()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "acme.json", BareSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                FallbackBaseUrl = "https://chosen.test/api/",
+            });
+
+            Assert.Equal("https://chosen.test/api/", result.BaseUrl);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_RefusesToScaffoldWithThePlaceholder()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "acme.json", BareSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("needs a real one", result.Error, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("Acme", "https://acme.example.com/api/")]
+    [InlineData("A_C.M.E", "https://a-c-m-e.example.com/api/")]
+    [InlineData("", "https://api.example.com/api/")]
+    [InlineData("Acme---Corp", "https://acme-corp.example.com/api/")]
+    public void PlaceholderBaseUrl_UsesAReservedHostNamedAfterTheService(
+        string service,
+        string expected)
+    {
+        Assert.Equal(expected, SpecIdentity.PlaceholderBaseUrl(service));
+    }
+
     private const string TitledSpec =
         """
         {
@@ -399,6 +479,18 @@ public sealed class OptionsGenerationTests
           "openapi": "3.0.1",
           "info": { "version": "1.0" },
           "servers": [ { "url": "https://acme.test/api/" } ],
+          "paths": {
+            "/documents": { "get": { "responses": { "204": { "description": "done" } } } }
+          },
+          "components": { "schemas": { "Document": { "type": "object" } } }
+        }
+        """;
+
+    private const string BareSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Acme", "version": "1.0" },
           "paths": {
             "/documents": { "get": { "responses": { "204": { "description": "done" } } } }
           },

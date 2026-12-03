@@ -161,7 +161,7 @@ public sealed class ScaffoldTests
                 contractsProject);
 
             var client = File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs"));
-            Assert.Contains("DefaultBaseUrl = new(\"https://youtrack.example.com/api/\");", client);
+            Assert.Contains("DefaultBaseUrl = new(\"https://acme.test/api/\");", client);
             Assert.DoesNotContain("\r\n", client, StringComparison.Ordinal);
             Assert.False(client.EndsWith('\n'));
             Assert.EndsWith("</Project>\n", File.ReadAllText(Path.Combine(sdk, "YouTrack.DotNet.csproj")));
@@ -177,6 +177,7 @@ public sealed class ScaffoldTests
         {
           "openapi": "3.0.1",
           "info": { "title": "Acme", "version": "2026.3" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
           "paths": {
             "/documents": {
               "get": {

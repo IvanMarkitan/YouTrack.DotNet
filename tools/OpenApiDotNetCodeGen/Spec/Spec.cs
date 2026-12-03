@@ -4,15 +4,16 @@ namespace OpenApiDotNetCodeGen;
 
 internal sealed class Spec
 {
-    /// <summary>Used when the document carries no absolute <c>servers[0].url</c>.</summary>
-    public const string FallbackBaseUrl = "https://youtrack.example.com/api/";
-
     public Spec(JsonDocument document) => Document = document;
 
     /// <summary>Kept alive because every model keeps a reference into it.</summary>
     public JsonDocument Document { get; }
 
-    public string DefaultBaseUrl { get; set; } = FallbackBaseUrl;
+    /// <summary>
+    /// The base URL the document supplies, or <see langword="null"/> when it supplies none and the
+    /// caller gave no fallback; the run then emits relative routes with no default base URL.
+    /// </summary>
+    public string? DefaultBaseUrl { get; set; }
 
     /// <summary>References that name no component schema, so the emitter had to fall back.</summary>
     public HashSet<string> UntypedReferences { get; } = new(StringComparer.Ordinal);

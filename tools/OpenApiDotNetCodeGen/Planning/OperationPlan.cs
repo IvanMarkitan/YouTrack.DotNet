@@ -17,7 +17,7 @@ internal readonly record struct ResponseTypeInfo(ResponseKind Kind, string Eleme
 
 /// <summary>
 /// Everything needed to emit one operation, shared by the client partial class and the
-/// <c>IYouTrackApi</c> interface so both always describe the same signature.
+/// <c>I&lt;Service&gt;Api</c> interface so both always describe the same signature.
 /// </summary>
 internal sealed class OperationPlan
 {

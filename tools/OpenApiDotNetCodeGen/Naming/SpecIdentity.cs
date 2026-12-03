@@ -51,6 +51,36 @@ internal static class SpecIdentity
         return Words(title) ?? Words(Path.GetFileNameWithoutExtension(specPath)) ?? "Api";
     }
 
+    /// <summary>
+    /// The reserved <c>example.com</c> base URL a document without a server falls back to, named after
+    /// the service so the placeholder is recognisable: <c>Stripe</c> gives
+    /// <c>https://stripe.example.com/api/</c>. RFC 2606 reserves the domain, so it never resolves.
+    /// </summary>
+    public static string PlaceholderBaseUrl(string serviceName)
+    {
+        var label = new StringBuilder();
+        foreach (var character in serviceName)
+        {
+            var lower = char.ToLowerInvariant(character);
+            if (lower is >= 'a' and <= 'z' or >= '0' and <= '9')
+            {
+                label.Append(lower);
+            }
+            else if (label.Length > 0 && label[^1] != '-')
+            {
+                label.Append('-');
+            }
+        }
+
+        var host = label.ToString().Trim('-');
+        if (host.Length > 63)
+        {
+            host = host[..63].TrimEnd('-');
+        }
+
+        return $"https://{(host.Length == 0 ? "api" : host)}.example.com/api/";
+    }
+
     private static string? Words(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))

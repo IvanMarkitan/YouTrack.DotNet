@@ -64,8 +64,11 @@ public sealed record GenerationOptions
     /// </summary>
     public string? ServiceName { get; init; }
 
-    /// <summary>Used when the document carries no absolute <c>servers[0].url</c>.</summary>
-    public string FallbackBaseUrl { get; init; } = Spec.FallbackBaseUrl;
+    /// <summary>
+    /// The base URL to use when the document supplies none. Left null, the client is generated with
+    /// no default base URL; a scaffolded client needs one, so the run fails instead of inventing it.
+    /// </summary>
+    public string? FallbackBaseUrl { get; init; }
 
     /// <summary>The model folder a name no rule matches is written to.</summary>
     public string FallbackModelDomain { get; init; } = "Shared";

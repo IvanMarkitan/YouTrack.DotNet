@@ -187,7 +187,7 @@ public sealed class GenerationTests
             Assert.Equal(3, first.ModelCount);
             Assert.Equal(3, first.OperationCount);
             Assert.Equal("https://example.test/api/", first.BaseUrl);
-            Assert.Equal(new PatchSummary(1, 1, 0, 0), first.Patch);
+            Assert.Equal(new PatchSummary(0, 0, 0, 1), first.Patch);
             Assert.Equal(
                 ["#/components/examples/Note", "#/components/parameters/Limit"],
                 first.UntypedReferences);
@@ -701,7 +701,8 @@ public sealed class GenerationTests
                 "type": "object",
                 "properties": {
                   "id": { "type": "string" },
-                  "limit": { "$ref": "#/components/parameters/Limit" }
+                  "limit": { "$ref": "#/components/parameters/Limit" },
+                  "related": { "$ref": "#/components/schemas/Third", "description": "related" }
                 }
               },
               "Third": {

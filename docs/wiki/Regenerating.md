@@ -6,20 +6,23 @@ changes, not after a failed build.
 
 ## Refreshing the spec
 
-`refresh` downloads a raw export, applies the same three fixes as `tools/patch_openapi.py`
-(credential scrub, `$type` added to `required`, `$ref` siblings wrapped in `allOf`) and writes the
-result to `specs/<platform>_<version>.json`:
+`refresh` downloads a raw export, normalizes it in memory and writes the result to
+`specs/<platform>_<version>.json`. The repairs are generic — a security requirement's shape, a
+discriminator property added to `required`, and `$ref` siblings wrapped in `allOf` — while the two
+facts of this installation travel on the command line:
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm-|="
 ```
 
-- The URL falls back to the `YOUTRACK_URL` variable; `--specs <directory>` overrides the `specs`
+- The URL falls back to the `OPENAPI_URL` variable; `--specs <directory>` overrides the `specs`
   default.
+- `--rewrite-host <host[:port]>` replaces the authority of `servers[0].url` so the checked-in spec
+  never carries the real installation; without it the export keeps its own host.
+- `--redact-scopes <regex>` removes the security scopes it matches, such as the permanent token an
+  export can carry; without it every scope is kept.
 - The file name combines the first word of `info.title` with `info.version`, so a 2026.3 server
   writes `YouTrack_2026.3.json`.
-- `servers[0].url` is rewritten to `https://youtrack.example.com`, keeping the scheme, port and
-  path, so the checked-in spec never carries the real installation.
 - The export is fetched anonymously, and a UTF-8 BOM is dropped if the server sends one.
 - The run prints the patch counters and ends with `problems: 0`; it exits 1 when the document still
   fails a check, and 2 when the lint rejects it before anything is written.
@@ -129,9 +132,11 @@ reads an ordered rule list — the shape `specs/youtrack.model-domains.json` use
 { "rules": [ { "prefix": "Invoice", "folder": "Billing" }, { "exact": "PaymentIntent", "folder": "Payments" } ] }
 ```
 
-`--base-url` sets the fallback when the document has no absolute server. `--file-suffix` sets what is
-appended to every file stem: empty (the default) keeps `<stem>.cs`, `.g.cs` marks a file as generated,
-and any other extension replaces `.cs`. `tools/generate_wiki.py` scans `*.cs`, so any other extension
+`--base-url` supplies the base URL a document without `servers` lacks. Without it the run falls back to
+`https://<service>.example.com/api/` — `example.com` is reserved by RFC 2606, so the placeholder never
+resolves — and `--scaffold` still refuses, because a placeholder must not ship as a package default.
+`--file-suffix` sets what is appended to every file stem: empty (the default) keeps `<stem>.cs`, `.g.cs`
+marks a file as generated, and any other extension replaces `.cs`. `tools/generate_wiki.py` scans `*.cs`, so any other extension
 hides the files from it. The library exposes the same values on
 `GenerationOptions`, plus `ModelDomains`, `ModelDomainSelector` and `FallbackModelDomain` for callers
 that want a different model-folder policy. An omitted `--contracts-namespace` derives

@@ -40,7 +40,7 @@ options at all and writes `StripeClient` and `IStripeApi`.
 | `--discriminator <name>` | Emitted discriminator attribute (default `<Service>Discriminator`). |
 | `--service <name>` | Product name in the generated documentation (default: `info.title`). |
 | `--model-domains <policy>` | `prefix` (default, the leading word of the type name), `flat` (every model in the fallback folder), or a JSON rule file. |
-| `--base-url <url>` | Fallback server when the document has none (default `https://youtrack.example.com/api/`). |
+| `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair and runtime a tree lacks, keeping what already exists. |
 
@@ -77,14 +77,16 @@ be read — is printed to stderr and exits `2`.
 ## Refresh
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm-|="
 ```
 
-Downloads a raw YouTrack export, patches it and writes `<specs>/<platform>_<version>.json`, taking the
+Downloads a raw OpenAPI export, patches it and writes `<specs>/<platform>_<version>.json`, taking the
 platform from `info.title` and the version from `info.version`. `--url` falls back to the
-`YOUTRACK_URL` variable and `--specs` defaults to `specs`. The export's `servers[0].url` has its host
-rewritten to `youtrack.example.com`, so the checked-in spec stays installation-neutral; a relative
-address, or one carrying user information, is left alone with a warning.
+`OPENAPI_URL` variable and `--specs` defaults to `specs`. `--rewrite-host <host[:port]>` replaces the
+authority of `servers[0].url`, so a checked-in spec stays installation-neutral while a run without it
+keeps the export's own host; a relative address, or one carrying user information, is left alone with
+a warning. `--redact-scopes <regex>` drops the security scopes it matches, such as a permanent token
+an export carries, and without it every scope is kept.
 
 The patched document is then scanned again, and every problem the scan still finds is printed as a
 `FAIL <problem>` line under a `problems:` count. Any problem makes the run exit `1` even though the
@@ -130,7 +132,7 @@ previous tree in place.
 Refresh the checked-in spec and regenerate everything:
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm-|="
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
 ```
 

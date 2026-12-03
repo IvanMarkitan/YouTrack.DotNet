@@ -30,7 +30,7 @@ internal sealed class GenerateArguments
 
     public string? ServiceName { get; private set; }
 
-    public string FallbackBaseUrl { get; private set; } = "https://youtrack.example.com/api/";
+    public string? FallbackBaseUrl { get; private set; }
 
     public string? ModelDomains { get; private set; }
 

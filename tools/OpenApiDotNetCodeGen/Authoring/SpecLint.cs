@@ -32,7 +32,6 @@ internal static class SpecLint
         string? fallbackBaseUrl = null)
     {
         var report = new LintReport();
-        var fallback = fallbackBaseUrl ?? Spec.FallbackBaseUrl;
 
         CheckVersion(document, report);
         CheckInfo(document, report);
@@ -42,7 +41,7 @@ internal static class SpecLint
         CheckComponentBodies(document, report);
         CheckRefs(document, "$", document, report, new HashSet<string>(StringComparer.Ordinal));
         CheckUnsupported(document, "$", report, ModelBases(document));
-        CheckServers(document, report, fallback);
+        CheckServers(document, report, fallbackBaseUrl);
         CheckWebhooks(document, report);
 
         if (fix)
@@ -858,10 +857,11 @@ internal static class SpecLint
         return null;
     }
 
-    private static void CheckServers(JsonObject document, LintReport report, string fallbackBaseUrl)
+    private static void CheckServers(JsonObject document, LintReport report, string? baseUrl)
     {
-        var missing =
-            $"no absolute servers[0].url; the base URL falls back to {fallbackBaseUrl}";
+        var missing = baseUrl is null
+            ? "no absolute servers[0].url; the client is generated without a default base URL"
+            : $"no absolute servers[0].url; the base URL falls back to {baseUrl}";
 
         if (!document.TryGetPropertyValue("servers", out var node) || node is null)
         {
@@ -920,9 +920,14 @@ internal static class SpecLint
 
         report.Warning(
             Uri.TryCreate(substituted, UriKind.Absolute, out _)
-                ? $"servers[0].url is not an http or https URL; the base URL falls back to {fallbackBaseUrl}"
-                : "servers[0].url is relative; it is resolved against an absolute $self, " +
-                  $"otherwise the base URL falls back to {fallbackBaseUrl}");
+                ? baseUrl is null
+                    ? "servers[0].url is not an http or https URL; the client is generated without a default base URL"
+                    : $"servers[0].url is not an http or https URL; the base URL falls back to {baseUrl}"
+                : baseUrl is null
+                    ? "servers[0].url is relative; it is resolved against an absolute $self, " +
+                      "otherwise the client is generated without a default base URL"
+                    : "servers[0].url is relative; it is resolved against an absolute $self, " +
+                      $"otherwise the base URL falls back to {baseUrl}");
     }
 
     /// <summary>
