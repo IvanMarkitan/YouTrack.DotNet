@@ -17,3 +17,6 @@ __pycache__/
 # Local agent state, backups and temp files
 .qwen/
 .qwen-dev/
+
+# Internal generator roadmap, kept beside the code and out of the repository
+tools/OpenApiDotNetCodeGen/FEATURES.md
