@@ -410,6 +410,181 @@ public sealed class SpecLintTests
         Assert.Empty(report.Findings);
     }
 
+    [Fact]
+    public void Analyze_ChecksTheMediaMapInsideAComponentResponse()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": { "responses": { "200": { "$ref": "#/components/responses/Ok" } } }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "responses": { "Ok": { "description": "ok", "content": [] } }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message.Contains("#/components/responses/Ok: content is not an object"));
+    }
+
+    [Fact]
+    public void Analyze_ChecksTheMediaTypesInsideAComponentRequestBody()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "requestBody": { "$ref": "#/components/requestBodies/Payload" },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "requestBodies": {
+                  "Payload": { "content": { "application/json": null } }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message.Contains(
+                "#/components/requestBodies/Payload: media type 'application/json' is not an object"));
+    }
+
+    [Fact]
+    public void Analyze_IsQuietForAWellFormedComponentBody()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "post": {
+                    "requestBody": { "$ref": "#/components/requestBodies/Payload" },
+                    "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "A": { "type": "object" } },
+                "responses": {
+                  "Ok": {
+                    "description": "ok",
+                    "content": { "application/json": { "schema": { "$ref": "#/components/schemas/A" } } }
+                  }
+                },
+                "requestBodies": {
+                  "Payload": {
+                    "content": { "application/json": { "schema": { "$ref": "#/components/schemas/A" } } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_LeavesAPropertyNamedRefAlone()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": {
+                      "$ref": { "type": "string" },
+                      "b": { "$ref": "#/components/schemas/B" }
+                    }
+                  },
+                  "B": { "type": "object" }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_LeavesPropertiesNamedAfterUnionKeywordsAlone()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": {
+                    "type": "object",
+                    "properties": {
+                      "oneOf": { "type": "string" },
+                      "anyOf": { "type": "string" }
+                    },
+                    "oneOf": [{ "$ref": "#/components/schemas/B" }]
+                  },
+                  "B": { "type": "object", "properties": { "id": { "type": "string" } } }
+                }
+              }
+            }
+            """));
+
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("A/properties"));
+        Assert.Contains(report.Findings, finding => finding.Message == "$/components/schemas/A: oneOf maps to JsonElement");
+    }
+
+    [Fact]
+    public void Analyze_NamesTheKeyAReferenceIsWrittenOn()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": { "/x": { "get": { "$ref": 5 } } },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Severity == LintSeverity.Error &&
+                finding.Message == "$/paths//x/get/$ref: $ref is not a string");
+    }
+
     [Theory]
     [InlineData(
         """{"openapi":"3.0.3","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":{"Foo":true}}}""",
@@ -429,6 +604,12 @@ public sealed class SpecLintTests
     [InlineData(
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"post":{"requestBody":[],"responses":{"200":{"description":"ok"}}}}},"components":{"schemas":{}}}""",
         "requestBody is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":{},"responses":[]}}""",
+        "components.responses is not an object")]
+    [InlineData(
+        """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{},"components":{"schemas":{},"requestBodies":"nope"}}""",
+        "components.requestBodies is not an object")]
     public void Analyze_ReportsShapesThatWouldBreakTheLoader(string json, string expected)
     {
         var report = SpecLint.Analyze(Parse(json));

@@ -11,6 +11,14 @@ namespace OpenApiDotNetCodeGen;
 /// </summary>
 internal static class SpecLint
 {
+    /// <summary>Keys whose values are literal payloads, so a <c>$ref</c> inside them is data.</summary>
+    private static readonly HashSet<string> PayloadKeys =
+        new(StringComparer.Ordinal) { "example", "examples", "default", "enum", "const" };
+
+    /// <summary>Keys whose object maps arbitrary names to schemas, so no member name is a keyword.</summary>
+    private static readonly HashSet<string> SchemaMapKeys =
+        new(StringComparer.Ordinal) { "properties", "patternProperties", "$defs", "definitions", "dependentSchemas" };
+
     public static LintReport Analyze(
         JsonObject document,
         bool fix = false,
@@ -23,6 +31,7 @@ internal static class SpecLint
         CheckInfo(document, report);
         CheckSchemas(document, report);
         CheckPaths(document, report);
+        CheckComponentBodies(document, report);
         CheckRefs(document, "$", document, report, new HashSet<string>(StringComparer.Ordinal));
         CheckUnsupported(document, "$", report, ModelBases(document));
         CheckServers(document, report, fallback);
@@ -243,6 +252,63 @@ internal static class SpecLint
         return null;
     }
 
+    /// <summary>
+    /// Checks the reusable responses and request bodies a local <c>$ref</c> can inline. The loader
+    /// resolves them at the use site, so a malformed media map here would drop the declared body
+    /// with nothing left for the operation's own check to see.
+    /// </summary>
+    private static void CheckComponentBodies(JsonObject document, LintReport report)
+    {
+        if (document["components"] is not JsonObject components)
+        {
+            return;
+        }
+
+        if (components.TryGetPropertyValue("responses", out var responsesNode) && responsesNode is not null)
+        {
+            if (responsesNode is not JsonObject responses)
+            {
+                report.Error("components.responses is not an object");
+            }
+            else
+            {
+                foreach (var (name, node) in responses)
+                {
+                    var where = $"#/components/responses/{name}";
+                    if (node is not JsonObject response)
+                    {
+                        report.Error($"{where}: response is not an object");
+                        continue;
+                    }
+
+                    CheckMediaMap(where, response, report);
+                }
+            }
+        }
+
+        if (components.TryGetPropertyValue("requestBodies", out var bodiesNode) && bodiesNode is not null)
+        {
+            if (bodiesNode is not JsonObject bodies)
+            {
+                report.Error("components.requestBodies is not an object");
+            }
+            else
+            {
+                foreach (var (name, node) in bodies)
+                {
+                    var where = $"#/components/requestBodies/{name}";
+                    if (node is not JsonObject body)
+                    {
+                        report.Error($"{where}: requestBody is not an object");
+                        continue;
+                    }
+
+                    CheckMediaMap(where, body, report);
+                }
+            }
+        }
+    }
+
     private static void CheckResponses(string where, JsonObject operation, LintReport report)
     {
         if (!operation.TryGetPropertyValue("responses", out var node) || node is null)
@@ -264,10 +330,7 @@ internal static class SpecLint
                 continue;
             }
 
-            if (item.TryGetPropertyValue("content", out var content) && content is not null)
-            {
-                CheckContent($"{where} response {status}", content, report);
-            }
+            CheckMediaMap($"{where} response {status}", item, report);
         }
     }
 
@@ -284,9 +347,14 @@ internal static class SpecLint
             return;
         }
 
-        if (body.TryGetPropertyValue("content", out var content) && content is not null)
+        CheckMediaMap($"{where} requestBody", body, report);
+    }
+
+    private static void CheckMediaMap(string where, JsonObject owner, LintReport report)
+    {
+        if (owner.TryGetPropertyValue("content", out var content) && content is not null)
         {
-            CheckContent($"{where} requestBody", content, report);
+            CheckContent(where, content, report);
         }
     }
 
@@ -474,32 +542,39 @@ internal static class SpecLint
         string where,
         JsonNode? node,
         LintReport report,
-        HashSet<string> reported)
+        HashSet<string> reported,
+        bool schemaNames = false)
     {
         switch (node)
         {
             case JsonObject item:
                 foreach (var (key, value) in item.ToList())
                 {
-                    if (key is "example" or "examples" or "default" or "enum" or "const")
+                    if (!schemaNames && PayloadKeys.Contains(key))
                     {
                         continue;
                     }
 
-                    if (key == "$ref")
+                    if (!schemaNames && key == "$ref")
                     {
-                        CheckRef(root, where, value, report, reported);
+                        CheckRef(root, $"{where}/$ref", value, report, reported);
                         continue;
                     }
 
-                    CheckRefs(root, $"{where}/{key}", value, report, reported);
+                    CheckRefs(
+                        root,
+                        $"{where}/{key}",
+                        value,
+                        report,
+                        reported,
+                        !schemaNames && SchemaMapKeys.Contains(key));
                 }
 
                 break;
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    CheckRefs(root, $"{where}[{index}]", array[index], report, reported);
+                    CheckRefs(root, $"{where}[{index}]", array[index], report, reported, schemaNames);
                 }
 
                 break;
@@ -538,53 +613,62 @@ internal static class SpecLint
         JsonNode? node,
         string where,
         LintReport report,
-        HashSet<string> modelBases)
+        HashSet<string> modelBases,
+        bool schemaNames = false)
     {
         switch (node)
         {
             case JsonObject item:
-                // A union that some schema derives from is the base of a hierarchy: the class is
-                // written for it, so the union is represented and nothing maps to JsonElement.
-                var unionMapsToJsonElement = !modelBases.Contains(where);
-                if (unionMapsToJsonElement && item.ContainsKey("oneOf"))
+                if (!schemaNames)
                 {
-                    report.Warning($"{where}: oneOf maps to JsonElement");
-                }
-
-                if (unionMapsToJsonElement && item.ContainsKey("anyOf"))
-                {
-                    report.Warning($"{where}: anyOf maps to JsonElement");
-                }
-
-                if (unionMapsToJsonElement && item["type"] is JsonArray types)
-                {
-                    var names = types
-                        .Select(static type => type is JsonValue value && value.TryGetValue<string>(out var name)
-                            ? name
-                            : null)
-                        .Where(static name => name is not null and not "null")
-                        .ToList();
-                    if (names.Count > 1)
+                    // A union that some schema derives from is the base of a hierarchy: the class is
+                    // written for it, so the union is represented and nothing maps to JsonElement.
+                    var unionMapsToJsonElement = !modelBases.Contains(where);
+                    if (unionMapsToJsonElement && item.ContainsKey("oneOf"))
                     {
-                        report.Warning($"{where}: type union [{string.Join(", ", names)}] maps to JsonElement");
+                        report.Warning($"{where}: oneOf maps to JsonElement");
+                    }
+
+                    if (unionMapsToJsonElement && item.ContainsKey("anyOf"))
+                    {
+                        report.Warning($"{where}: anyOf maps to JsonElement");
+                    }
+
+                    if (unionMapsToJsonElement && item["type"] is JsonArray types)
+                    {
+                        var names = types
+                            .Select(static type => type is JsonValue value && value.TryGetValue<string>(out var name)
+                                ? name
+                                : null)
+                            .Where(static name => name is not null and not "null")
+                            .ToList();
+                        if (names.Count > 1)
+                        {
+                            report.Warning($"{where}: type union [{string.Join(", ", names)}] maps to JsonElement");
+                        }
                     }
                 }
 
                 foreach (var (key, value) in item)
                 {
-                    if (key is "example" or "examples" or "default" or "enum" or "const")
+                    if (!schemaNames && PayloadKeys.Contains(key))
                     {
                         continue;
                     }
 
-                    CheckUnsupported(value, $"{where}/{key}", report, modelBases);
+                    CheckUnsupported(
+                        value,
+                        $"{where}/{key}",
+                        report,
+                        modelBases,
+                        !schemaNames && SchemaMapKeys.Contains(key));
                 }
 
                 break;
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    CheckUnsupported(array[index], $"{where}[{index}]", report, modelBases);
+                    CheckUnsupported(array[index], $"{where}[{index}]", report, modelBases, schemaNames);
                 }
 
                 break;
