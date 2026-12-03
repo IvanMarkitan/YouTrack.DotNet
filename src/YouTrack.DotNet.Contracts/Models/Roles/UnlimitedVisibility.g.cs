@@ -3,10 +3,6 @@
 // </auto-generated>
 #nullable enable
 
-using System.Collections.Generic;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents unlimited visibility. When access to an entity is not restricted, the visibility attribute of this entity has the type `UnlimitedVisibility`. Entities of this type do not have any attributes.</summary>

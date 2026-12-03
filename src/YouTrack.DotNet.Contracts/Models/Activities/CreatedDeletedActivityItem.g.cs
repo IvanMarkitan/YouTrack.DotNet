@@ -3,10 +3,6 @@
 // </auto-generated>
 #nullable enable
 
-using System.Collections.Generic;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an action when an entity is created or deleted in an issue. For example, a new comment is created in the issue.</summary>

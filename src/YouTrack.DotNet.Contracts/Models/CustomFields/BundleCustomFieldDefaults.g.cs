@@ -3,10 +3,6 @@
 // </auto-generated>
 #nullable enable
 
-using System.Collections.Generic;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents custom field default settings for enumerated fields.</summary>

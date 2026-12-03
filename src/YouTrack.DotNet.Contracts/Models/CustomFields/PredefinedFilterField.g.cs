@@ -3,10 +3,6 @@
 // </auto-generated>
 #nullable enable
 
-using System.Collections.Generic;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a predefined field of the issue. Predefined fields are always present in an issue and |cannot be customized in a project. For example, `project`, `created`, |`updated`, `tags`, and so on.</summary>

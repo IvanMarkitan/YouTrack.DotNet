@@ -3,7 +3,7 @@
 // </auto-generated>
 #nullable enable
 
-using System.Text.Json;
+using System.Collections.Generic;
 
 namespace YouTrack.DotNet;
 

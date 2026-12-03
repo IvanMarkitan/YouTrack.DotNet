@@ -35,6 +35,9 @@ internal sealed class CodeWriter
 
     public void Outdent() => _indent--;
 
+    /// <summary>Appends already-formatted text, such as one writer's completed body.</summary>
+    public void Append(string text) => _builder.Append(text);
+
     public void Write(string path)
     {
         var directory = Path.GetDirectoryName(path);

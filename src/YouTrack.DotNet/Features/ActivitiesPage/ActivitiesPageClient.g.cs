@@ -3,9 +3,8 @@
 // </auto-generated>
 #nullable enable
 
-using System.Globalization;
+using System.Collections.Generic;
 using System.Net.Http;
-using System.Text.Json;
 
 namespace YouTrack.DotNet;
 

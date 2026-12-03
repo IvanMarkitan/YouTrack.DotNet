@@ -3,8 +3,6 @@
 // </auto-generated>
 #nullable enable
 
-using System.Text.Json;
-
 namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi

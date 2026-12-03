@@ -929,6 +929,75 @@ public sealed class SpecLoaderTests
         }
     }
 
+    [Fact]
+    public void Emit_ImportsOnlyWhatTheFileNames()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/things": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Empty": { "type": "object", "properties": {} },
+                  "Plain": { "type": "object", "properties": { "name": { "type": "string" } } },
+                  "Pack": {
+                    "type": "object",
+                    "properties": { "tags": { "type": "array", "items": { "type": "string" } } }
+                  },
+                  "Loose": { "type": "object", "properties": { "value": {} } }
+                }
+              }
+            }
+            """);
+
+        var names = OperationNaming.Assign(spec.Operations);
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory).Emit();
+            new ApiSurfaceEmitter(directory).Emit();
+            new ApiEndpointsEmitter(spec, directory).Emit();
+            new InterfaceEmitter(spec, directory, names).Emit();
+            new ClientEmitter(spec, directory, names).Emit();
+
+            Assert.Empty(Imports(Read(directory, "Shared", "Empty.g.cs")));
+
+            Assert.Equal(
+                new[] { "System.Text.Json.Serialization" },
+                Imports(Read(directory, "Shared", "Plain.g.cs")));
+
+            Assert.Equal(
+                new[] { "System.Collections.Generic", "System.Text.Json.Serialization" },
+                Imports(Read(directory, "Shared", "Pack.g.cs")));
+
+            Assert.Equal(
+                new[] { "System.Text.Json", "System.Text.Json.Serialization" },
+                Imports(Read(directory, "Shared", "Loose.g.cs")));
+
+            Assert.Equal(new[] { "System.Net.Http" }, Imports(Read(directory, "Things", "ThingsClient.g.cs")));
+            Assert.Empty(Imports(Read(directory, "Things", "ThingsApi.g.cs")));
+            Assert.Empty(Imports(Read(directory, "Things", "ThingsEndpoints.g.cs")));
+            Assert.Empty(Imports(Read(directory, "Shared", "ApiSurface.g.cs")));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static string[] Imports(string text) => text
+        .Split('\n')
+        .Select(static line => line.TrimEnd('\r'))
+        .Where(static line => line.StartsWith("using ", StringComparison.Ordinal))
+        .Select(static line => line["using ".Length..^1])
+        .ToArray();
+
     private static string Read(string directory, string folder, string fileName) =>
         File.ReadAllText(Path.Combine(directory, folder, fileName));
 
