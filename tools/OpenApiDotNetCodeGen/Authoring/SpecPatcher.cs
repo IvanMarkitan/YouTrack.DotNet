@@ -10,6 +10,14 @@ internal static class SpecPatcher
 
     private static readonly Regex CredentialPattern = new("^perm-|=", RegexOptions.Compiled);
 
+    /// <summary>Keys whose values are literal payloads, so a <c>$ref</c> inside them is data.</summary>
+    private static readonly HashSet<string> PayloadKeys =
+        new(StringComparer.Ordinal) { "example", "examples", "default", "enum", "const" };
+
+    /// <summary>Keys whose object maps arbitrary names to schemas, so every member is a schema.</summary>
+    private static readonly HashSet<string> SchemaMapKeys =
+        new(StringComparer.Ordinal) { "properties", "patternProperties", "$defs", "definitions", "dependentSchemas" };
+
     /// <summary>Counters for the fixes one patch run applied.</summary>
     internal sealed record PatchCounts(
         int SecurityFixed,
@@ -179,14 +187,25 @@ internal static class SpecPatcher
         JsonNode? node,
         string path,
         Counters counts,
-        List<string> warnings)
+        List<string> warnings,
+        bool schemaNames = false)
     {
         switch (node)
         {
             case JsonObject item:
-                foreach (var key in item.Select(property => property.Key).ToList())
+                foreach (var (key, value) in item.ToList())
                 {
-                    WrapRefSiblings(item[key], $"{path}/{key}", counts, warnings);
+                    if (!schemaNames && PayloadKeys.Contains(key))
+                    {
+                        continue;
+                    }
+
+                    WrapRefSiblings(
+                        value,
+                        $"{path}/{key}",
+                        counts,
+                        warnings,
+                        !schemaNames && SchemaMapKeys.Contains(key));
                 }
 
                 if (StringValue(item["$ref"]) is not { } reference || item.Count == 1)
@@ -224,10 +243,11 @@ internal static class SpecPatcher
                     item[key] = value;
                 }
 
+                // allOf must be an array of schemas, so a non-array value is not a composition to
+                // fold in; dropping it is what keeps the reference, which is the part that matters.
                 if (existing is not null and not JsonArray)
                 {
-                    warnings.Add($"{path}: non-array allOf kept as sibling");
-                    item["allOf"] = existing;
+                    warnings.Add($"{path}: non-array allOf dropped to wrap the $ref");
                 }
 
                 counts.RefSiblingsWrapped++;
@@ -235,7 +255,7 @@ internal static class SpecPatcher
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    WrapRefSiblings(array[index], $"{path}[{index}]", counts, warnings);
+                    WrapRefSiblings(array[index], $"{path}[{index}]", counts, warnings, schemaNames);
                 }
 
                 return;
@@ -280,7 +300,11 @@ internal static class SpecPatcher
         }
     }
 
-    private static void FindRefSiblings(JsonNode? node, string path, List<string> problems)
+    private static void FindRefSiblings(
+        JsonNode? node,
+        string path,
+        List<string> problems,
+        bool schemaNames = false)
     {
         switch (node)
         {
@@ -294,14 +318,23 @@ internal static class SpecPatcher
 
                 foreach (var (key, value) in item)
                 {
-                    FindRefSiblings(value, $"{path}/{key}", problems);
+                    if (!schemaNames && PayloadKeys.Contains(key))
+                    {
+                        continue;
+                    }
+
+                    FindRefSiblings(
+                        value,
+                        $"{path}/{key}",
+                        problems,
+                        !schemaNames && SchemaMapKeys.Contains(key));
                 }
 
                 return;
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    FindRefSiblings(array[index], $"{path}[{index}]", problems);
+                    FindRefSiblings(array[index], $"{path}[{index}]", problems, schemaNames);
                 }
 
                 return;

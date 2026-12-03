@@ -128,7 +128,6 @@ internal static class SpecLoader
     {
         var required = new HashSet<string>(StringComparer.Ordinal);
         var properties = new List<PropertyInfo>();
-        string? baseName = null;
         string? baseReference = null;
         var extraBaseReferences = new List<string>();
 
@@ -147,37 +146,13 @@ internal static class SpecLoader
             ownReference.GetString() is { } ownTarget)
         {
             baseReference = ownTarget;
-            baseName = RefName(ownTarget);
         }
 
         if (value.TryGetProperty("allOf", out var allOf) && allOf.ValueKind == JsonValueKind.Array)
         {
             foreach (var part in allOf.EnumerateArray())
             {
-                if (part.ValueKind != JsonValueKind.Object)
-                {
-                    continue;
-                }
-
-                if (part.TryGetProperty("$ref", out var reference) &&
-                    reference.ValueKind == JsonValueKind.String)
-                {
-                    var composed = reference.GetString()!;
-                    if (baseReference is null)
-                    {
-                        baseReference = composed;
-                        baseName = RefName(composed);
-                    }
-                    else if (composed != baseReference && !extraBaseReferences.Contains(composed))
-                    {
-                        extraBaseReferences.Add(composed);
-                    }
-
-                    continue;
-                }
-
-                ReadRequired(part, required);
-                ReadProperties(part, required, properties);
+                ReadAllOfPart(part, ref baseReference, extraBaseReferences, required, properties);
             }
         }
 
@@ -210,7 +185,7 @@ internal static class SpecLoader
         {
             Name = name,
             Description = Text(value, "description"),
-            BaseName = baseName,
+            BaseName = baseReference is null ? null : RefName(baseReference),
             BaseReference = baseReference,
             ExtraBaseReferences = extraBaseReferences,
             DiscriminatorProperty = discriminatorProperty,
@@ -218,6 +193,49 @@ internal static class SpecLoader
             Required = required,
             DiscriminatorMapping = mapping,
         };
+    }
+
+    /// <summary>
+    /// Reads one <c>allOf</c> part as a schema in its own right: its keywords apply alongside the
+    /// reference it carries, and a part composed by an <c>allOf</c> of its own contributes that
+    /// base too, which is the shape the <c>$ref</c>-sibling wrap produces.
+    /// </summary>
+    private static void ReadAllOfPart(
+        JsonElement part,
+        ref string? baseReference,
+        List<string> extraBaseReferences,
+        HashSet<string> required,
+        List<PropertyInfo> properties)
+    {
+        if (part.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        ReadRequired(part, required);
+        ReadProperties(part, required, properties);
+
+        if (part.TryGetProperty("$ref", out var reference) &&
+            reference.ValueKind == JsonValueKind.String &&
+            reference.GetString() is { } composed)
+        {
+            if (baseReference is null)
+            {
+                baseReference = composed;
+            }
+            else if (composed != baseReference && !extraBaseReferences.Contains(composed))
+            {
+                extraBaseReferences.Add(composed);
+            }
+        }
+
+        if (part.TryGetProperty("allOf", out var nested) && nested.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var entry in nested.EnumerateArray())
+            {
+                ReadAllOfPart(entry, ref baseReference, extraBaseReferences, required, properties);
+            }
+        }
     }
 
     private static void CopyExtraBaseProperties(

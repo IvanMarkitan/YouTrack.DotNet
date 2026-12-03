@@ -1,5 +1,8 @@
 namespace OpenApiDotNetCodeGen.Tests;
 
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
 /// <summary>Guards the OpenAPI reading rules: 3.1 type arrays, 3.1 <c>$ref</c> siblings and ref resolution.</summary>
 public sealed class SpecLoaderTests
 {
@@ -306,6 +309,13 @@ public sealed class SpecLoaderTests
         }
     }
 
+    private static Spec LoadPatched(string json)
+    {
+        var document = JsonNode.Parse(json)!.AsObject();
+        SpecPatcher.Patch(document, new List<string>());
+        return SpecLoader.Load(JsonDocument.Parse(document.ToJsonString()));
+    }
+
     [Fact]
     public void Emit_MapsANonSchemaReferenceToJsonElement()
     {
@@ -386,6 +396,68 @@ public sealed class SpecLoaderTests
 
         Assert.Contains("public partial class Document\n{", model);
         Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_CopiesThePropertiesOfASiblingBaseAfterTheWrap()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Root": { "type": "object", "properties": { "id": { "type": "string" } } },
+                  "Side2": {
+                    "type": "object",
+                    "properties": { "side2": { "type": "string" } },
+                    "required": [ "side2" ]
+                  },
+                  "Multi": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Root" },
+                      { "$ref": "#/components/schemas/Side2", "description": "second base" }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        var model = EmitModel(spec, "Multi");
+
+        Assert.Equal(["#/components/schemas/Side2"], spec.ByName["Multi"].ExtraBaseReferences);
+        Assert.Contains("public partial class Multi : Root", model);
+        Assert.Contains("public string Side2 { get; set; } = default!;", model);
+    }
+
+    [Fact]
+    public void Emit_KeepsTheBaseAndTheOwnPropertiesAfterTheWrap()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Base": { "type": "object", "properties": { "id": { "type": "string" } } },
+                  "Part": {
+                    "$ref": "#/components/schemas/Base",
+                    "properties": { "extra": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var model = EmitModel(spec, "Part");
+
+        Assert.Contains("public partial class Part : Base", model);
+        Assert.Contains("public string? Extra { get; set; }", model);
     }
 
     [Fact]

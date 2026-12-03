@@ -79,6 +79,95 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
+    public void Patch_KeepsTheReferenceBesideANonArrayAllOf()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "schemas": {
+                  "Issue": {
+                    "properties": {
+                      "project": {
+                        "$ref": "#/components/schemas/Project",
+                        "allOf": "nonsense",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        var counts = SpecPatcher.Patch(document, warnings);
+
+        Assert.Equal(1, counts.RefSiblingsWrapped);
+        Assert.Contains(warnings, warning => warning.Contains("non-array allOf", StringComparison.Ordinal));
+        var property = document["components"]!["schemas"]!["Issue"]!["properties"]!["project"]!.AsObject();
+        Assert.Equal(
+            """{"allOf":[{"$ref":"#/components/schemas/Project"}],"nullable":true}""",
+            property.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document));
+    }
+
+    [Fact]
+    public void Patch_LeavesARefShapedExampleUntouched()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "schemas": {
+                  "Issue": {
+                    "example": { "$ref": "#/components/schemas/Project", "note": "sample" },
+                    "default": { "$ref": "#/components/schemas/Project" },
+                    "properties": { "id": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+        var before = SpecDocumentWriter.Render(document, crlf: false);
+        var warnings = new List<string>();
+
+        var counts = SpecPatcher.Patch(document, warnings);
+
+        Assert.Equal(new SpecPatcher.PatchCounts(0, 0, 0, 0), counts);
+        Assert.Empty(warnings);
+        Assert.Equal(before, SpecDocumentWriter.Render(document, crlf: false));
+        Assert.Empty(SpecPatcher.FindProblems(document));
+    }
+
+    [Fact]
+    public void Patch_WrapsARefOnAPropertyNamedExample()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "schemas": {
+                  "Issue": {
+                    "properties": {
+                      "example": { "$ref": "#/components/schemas/Project", "description": "sample" }
+                    }
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+
+        var counts = SpecPatcher.Patch(document, new List<string>());
+
+        Assert.Equal(1, counts.RefSiblingsWrapped);
+        var property = document["components"]!["schemas"]!["Issue"]!["properties"]!["example"]!.AsObject();
+        Assert.Equal(
+            """{"allOf":[{"$ref":"#/components/schemas/Project"}],"description":"sample"}""",
+            property.ToJsonString());
+    }
+
+    [Fact]
     public void Patch_IsIdempotent()
     {
         var document = JsonNode.Parse(
