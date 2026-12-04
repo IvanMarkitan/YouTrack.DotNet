@@ -1440,6 +1440,15 @@ public sealed class SpecConformanceTests
         Assert.Contains("Duplicate", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void SpecDocument_ReportsTheLineOfAYamlDocumentItCannotRead()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            SpecDocument.Parse("example: |+\n" + new string(' ', 12) + "\nnext: 1\n"));
+
+        Assert.Contains("not valid YAML at line 3, column 1", exception.Message);
+    }
+
     private const string OperationsDocument =
         """
         {

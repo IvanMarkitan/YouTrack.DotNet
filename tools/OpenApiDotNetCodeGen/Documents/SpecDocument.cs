@@ -71,11 +71,14 @@ internal static class SpecDocument
         }
         catch (Exception exception) when (exception is YamlException or InvalidOperationException)
         {
+            var where = exception is YamlException { Start.Line: > 0 } marked
+                ? $" at line {marked.Start.Line}, column {marked.Start.Column}"
+                : string.Empty;
             throw new InvalidOperationException(
                 jsonError is null
-                    ? $"the document is not valid YAML: {exception.Message}"
+                    ? $"the document is not valid YAML{where}: {exception.Message}"
                     : $"the document is neither valid JSON nor valid YAML: {jsonError.Message}; " +
-                      $"YAML: {exception.Message}",
+                      $"YAML{where}: {exception.Message}",
                 exception);
         }
     }
