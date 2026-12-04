@@ -75,8 +75,10 @@ public sealed class OptionsGenerationTests
         try
         {
             var specPath = WriteSpec(root);
-            var api = Path.Combine(root, "AcmeApi");
-            var sdk = Path.Combine(root, "AcmeSdk");
+            var container = Path.Combine(root, "AcmeApi");
+            var api = Path.Combine(container, "Acme.Api");
+            var sdk = Path.Combine(container, "Acme.Sdk");
+            var consumer = Path.Combine(container, "Acme.Consumer");
 
             var result = CodeGenerator.Generate(new GenerationOptions
             {
@@ -95,7 +97,8 @@ public sealed class OptionsGenerationTests
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
             Assert.Equal(api, result.ApiDirectory);
             Assert.Equal(sdk, result.SdkDirectory);
-            Assert.Equal(Path.Combine(root, "AcmeContracts"), result.ContractsDirectory);
+            Assert.Equal(Path.Combine(container, "Acme.Contracts"), result.ContractsDirectory);
+            Assert.Equal(consumer, result.ConsumerDirectory);
 
             // The interface, its shared surface and the route constants live in Api. Its doc comment
             // cannot cref the client, which is one assembly away.
@@ -114,16 +117,25 @@ public sealed class OptionsGenerationTests
             Assert.Contains("global::Acme.Contracts.Doc", client);
             Assert.Empty(Directory.GetFiles(sdk, "*Api.cs", SearchOption.AllDirectories));
 
-            var apiProject = File.ReadAllText(Path.Combine(api, "AcmeApi.csproj"));
-            Assert.Contains("..\\AcmeContracts\\AcmeContracts.csproj", apiProject);
+            var apiProject = File.ReadAllText(Path.Combine(api, "Acme.Api.csproj"));
+            Assert.Contains("..\\Acme.Contracts\\Acme.Contracts.csproj", apiProject);
             Assert.DoesNotContain("Microsoft.Extensions.Http", apiProject);
 
-            var sdkProject = File.ReadAllText(Path.Combine(sdk, "AcmeSdk.csproj"));
-            Assert.Contains("..\\AcmeApi\\AcmeApi.csproj", sdkProject);
-            Assert.Contains("..\\AcmeContracts\\AcmeContracts.csproj", sdkProject);
+            var sdkProject = File.ReadAllText(Path.Combine(sdk, "Acme.Sdk.csproj"));
+            Assert.Contains("..\\Acme.Api\\Acme.Api.csproj", sdkProject);
+            Assert.Contains("..\\Acme.Contracts\\Acme.Contracts.csproj", sdkProject);
             Assert.Contains("Microsoft.Extensions.Http", sdkProject);
 
-            Assert.Equal(9, result.ScaffoldedFiles.Count);
+            // The consumer is a runnable app that references the Sdk and takes both values from the
+            // environment, so the document's placeholder host is never called.
+            var consumerProject = File.ReadAllText(Path.Combine(consumer, "Acme.Consumer.csproj"));
+            Assert.Contains("..\\Acme.Sdk\\Acme.Sdk.csproj", consumerProject);
+            Assert.Contains("<OutputType>Exe</OutputType>", consumerProject);
+            var program = File.ReadAllText(Path.Combine(consumer, "Program.cs"));
+            Assert.Contains("ACME_URL", program);
+            Assert.Contains("new AcmeClient(address, token)", program);
+
+            Assert.Equal(11, result.ScaffoldedFiles.Count);
         }
         finally
         {

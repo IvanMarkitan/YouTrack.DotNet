@@ -91,6 +91,7 @@ public static class CodeGenerator
         CodeGenSettings settings;
         string sdkDirectory;
         string? apiDirectory = null;
+        string? consumerDirectory = null;
         string contractsDirectory;
         try
         {
@@ -98,12 +99,15 @@ public static class CodeGenerator
             sdkDirectory = options.SdkDirectory;
             if (options.SplitProjects)
             {
-                // The sdk path is the root here: each project is named after the service, so the
-                // three folders read <name>Api, <name>Sdk and <name>Contracts.
-                var root = Path.GetFullPath(options.SdkDirectory);
-                apiDirectory = Path.Combine(root, identity.ServiceName + "Api");
-                sdkDirectory = Path.Combine(root, identity.ServiceName + "Sdk");
-                contractsDirectory = Path.Combine(root, identity.ServiceName + "Contracts");
+                // The sdk path is the root: <name>Api is the folder that holds the projects, so the
+                // tree reads <root>/<name>Api/<name>.Api and its siblings.
+                var container = Path.Combine(
+                    Path.GetFullPath(options.SdkDirectory),
+                    identity.ServiceName + "Api");
+                apiDirectory = Path.Combine(container, identity.ServiceName + ".Api");
+                sdkDirectory = Path.Combine(container, identity.ServiceName + ".Sdk");
+                contractsDirectory = Path.Combine(container, identity.ServiceName + ".Contracts");
+                consumerDirectory = Path.Combine(container, identity.ServiceName + ".Consumer");
             }
             else
             {
@@ -265,6 +269,7 @@ public static class CodeGenerator
                     sdkDirectory,
                     apiDirectory,
                     contractsDirectory,
+                    consumerDirectory,
                     baseUrl!,
                     scaffolded,
                     keptScaffold,
@@ -288,6 +293,7 @@ public static class CodeGenerator
                 ContractsDirectory = contractsDirectory,
                 SdkDirectory = sdkDirectory,
                 ApiDirectory = apiDirectory,
+                ConsumerDirectory = consumerDirectory,
                 ModelDomainsFile = modelDomainsFile,
                 ModelDomainRuleCount = modelDomainRuleCount,
                 ModelDomainsPolicy = modelDomainsPolicy,

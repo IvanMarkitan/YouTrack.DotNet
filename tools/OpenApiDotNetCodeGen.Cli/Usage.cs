@@ -45,8 +45,9 @@ internal static class Usage
                                          (default: https://<service>.example.com/api/)
           --file-suffix <suffix>         file name tail (default: none, so <stem>.cs; .g.cs marks)
           --scaffold                     write the csproj pair and runtime when missing
-          --split-projects               treat sdk-directory as the root and write <name>Api,
-                                         <name>Sdk and <name>Contracts
+          --split-projects               write <name>Api/<name>.Api, <name>.Sdk and
+                                         <name>.Contracts under the sdk directory, plus a
+                                         <name>.Consumer project when scaffolding
 
         package options apply to --scaffold only; every package property is written, and a value the author
         leaves out becomes a placeholder that keeps the package from packing until it is replaced:

@@ -38,11 +38,12 @@ public sealed record GenerationOptions
     public string? ContractsDirectory { get; init; }
 
     /// <summary>
-    /// Treats <see cref="SdkDirectory"/> as the root and writes three projects named after the
-    /// service: <c>&lt;name&gt;Api</c> for the interfaces, endpoint constants and shared surface,
-    /// <c>&lt;name&gt;Sdk</c> for the client and its runtime, and <c>&lt;name&gt;Contracts</c> for the
-    /// models. The namespaces do not move, so only project and package names differ from the
-    /// two-tree layout.
+    /// Treats <see cref="SdkDirectory"/> as the root and writes a <c>&lt;name&gt;Api</c> folder that
+    /// holds three projects named with dots: <c>&lt;name&gt;.Api</c> for the interfaces, endpoint
+    /// constants and shared surface, <c>&lt;name&gt;.Sdk</c> for the client and its runtime, and
+    /// <c>&lt;name&gt;.Contracts</c> for the models. A scaffolded run also writes
+    /// <c>&lt;name&gt;.Consumer</c> there. The namespaces do not move, so only project and package
+    /// names differ from the two-tree layout.
     /// </summary>
     public bool SplitProjects { get; init; }
 

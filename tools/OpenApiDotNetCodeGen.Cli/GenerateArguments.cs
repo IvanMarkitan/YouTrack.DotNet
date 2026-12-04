@@ -413,7 +413,8 @@ internal sealed class GenerateArguments
         if (SplitProjects && SdkDirectory is null)
         {
             return Fail(
-                "--split-projects needs an sdk directory to hold <name>Api, <name>Sdk and <name>Contracts.");
+                "--split-projects needs an sdk directory to hold <name>Api/<name>.Api, <name>.Sdk, " +
+                "<name>.Contracts and <name>.Consumer.");
         }
 
         return ParseOutcome.Valid;

@@ -86,7 +86,8 @@ public sealed class GenerateArgumentsTests
 
         Assert.Equal(ParseOutcome.Invalid, outcome);
         Assert.Equal(
-            "--split-projects needs an sdk directory to hold <name>Api, <name>Sdk and <name>Contracts.",
+            "--split-projects needs an sdk directory to hold <name>Api/<name>.Api, <name>.Sdk, " +
+            "<name>.Contracts and <name>.Consumer.",
             arguments.Error);
     }
 

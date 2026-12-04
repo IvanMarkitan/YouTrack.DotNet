@@ -47,23 +47,35 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair and runtime a tree lacks, keeping what already exists. |
-| `--split-projects` | Treat the sdk directory as a root and write `<name>Api`, `<name>Sdk` and `<name>Contracts`, named after the service. |
+| `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service. |
 
 ### Three projects instead of two
 
-`--split-projects` reads the sdk path as a root and names the projects from the service — the same
-`info.title` word the client uses — so a run over `github.json` writes `GitHubV3Api`, `GitHubV3Sdk`
-and `GitHubV3Contracts`:
+`--split-projects` reads the sdk path as a root, creates a `<name>Api` folder there and writes the
+projects inside it with dotted names — the same `info.title` word the client uses, so a run over
+`github.json` writes:
+
+```
+out\GitHubV3Api\
+    GitHubV3.Api\
+    GitHubV3.Sdk\
+    GitHubV3.Contracts\
+    GitHubV3.Consumer\     (only with --scaffold)
+```
 
 | Project | Holds |
 | --- | --- |
-| `<name>Api` | `Features/<Group>/<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiSurface.cs` and `ApiResponse.cs` |
-| `<name>Sdk` | `Features/<Group>/<Group>Client.cs`, the client class, the exception, the serializer options and the DI extension |
-| `<name>Contracts` | `Models/<Domain>/` and the discriminator attribute |
+| `<name>.Api` | `Features/<Group>/<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiSurface.cs` and `ApiResponse.cs` |
+| `<name>.Sdk` | `Features/<Group>/<Group>Client.cs`, the client class, the exception, the serializer options and the DI extension |
+| `<name>.Contracts` | `Models/<Domain>/` and the discriminator attribute |
+| `<name>.Consumer` | a console `Program.cs` that builds the client and prints its type and base address |
 
-`Api` references `Contracts`, and `Sdk` references both, so the reference graph only ever points one
-way. Namespaces do not move: `Api` and `Sdk` still declare the service namespace and `Contracts`
-still declares `<namespace>.Contracts`, so a consumer's `using` lines are the same in either layout.
+`Api` references `Contracts`, `Sdk` references both, and the consumer references `Sdk`, so the
+reference graph only ever points one way. Namespaces do not move: `Api` and `Sdk` still declare the
+service namespace and `Contracts` still declares `<namespace>.Contracts`, so a consumer's `using`
+lines are the same in either layout. The consumer takes its installation from `<SERVICE>_URL` and
+`<SERVICE>_TOKEN`, so the placeholder host in the document is never called.
+
 Without the flag the run writes the two trees it always has, and no contracts directory may be given
 with it — the three folder names come from the service, not from an argument.
 

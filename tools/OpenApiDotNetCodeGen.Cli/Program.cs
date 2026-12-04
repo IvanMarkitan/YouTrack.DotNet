@@ -101,6 +101,11 @@ if (result.ApiDirectory is { } apiDirectory)
 
 Console.WriteLine($"sdk:        {result.SdkDirectory}");
 Console.WriteLine($"contracts:  {result.ContractsDirectory}");
+if (result.ConsumerDirectory is { } consumerDirectory)
+{
+    Console.WriteLine($"consumer:   {consumerDirectory}");
+}
+
 Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
 Console.WriteLine($"operations: {result.OperationCount}");

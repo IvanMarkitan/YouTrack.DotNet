@@ -24,6 +24,7 @@ internal static class ProjectScaffolder
         string sdkDirectory,
         string? apiDirectory,
         string contractsDirectory,
+        string? consumerDirectory,
         string baseUrl,
         List<string> written,
         List<string> kept,
@@ -109,6 +110,22 @@ internal static class ProjectScaffolder
                 Fill(ServiceCollectionExtensions, settings, sdkProject, contractsProject),
                 false),
         });
+
+        if (consumerDirectory is not null)
+        {
+            // A consumer is a runnable app rather than a package, so it references the Sdk and carries
+            // no package block of its own; the scaffold never overwrites one that exists.
+            var consumerProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(consumerDirectory));
+            files.Add((
+                Path.Combine(consumerDirectory, consumerProject + ".csproj"),
+                ConsumerProjectFile(consumerProject, settings.Namespace, sdkProject),
+                true));
+            files.Add((
+                Path.Combine(consumerDirectory, "Program.cs"),
+                Fill(ConsumerProgram, settings, sdkProject, contractsProject)
+                    .Replace("{{envPrefix}}", EnvPrefix(settings.ServiceName), StringComparison.Ordinal),
+                false));
+        }
 
         foreach (var (path, text, endsWithNewline) in files)
         {
@@ -284,6 +301,32 @@ internal static class ProjectScaffolder
         lines.Add("</Project>");
         return string.Join("\n", lines) + "\n";
     }
+
+    /// <summary>A console app that references the Sdk, so the tree opens with something runnable.</summary>
+    private static string ConsumerProjectFile(string projectName, string rootNamespace, string sdkProject) => $"""
+        <Project Sdk="Microsoft.NET.Sdk">
+
+            <PropertyGroup>
+                <OutputType>Exe</OutputType>
+                <TargetFramework>net10.0</TargetFramework>
+                <Nullable>enable</Nullable>
+                <ImplicitUsings>enable</ImplicitUsings>
+                <RootNamespace>{Xml(rootNamespace)}</RootNamespace>
+            </PropertyGroup>
+
+            <ItemGroup>
+                <ProjectReference Include="..\{Xml(sdkProject)}\{Xml(sdkProject)}.csproj" />
+            </ItemGroup>
+
+        </Project>
+
+        """;
+
+    /// <summary>The installation and token come from the environment, never from the document.</summary>
+    private static string EnvPrefix(string serviceName) =>
+        new(serviceName
+            .Select(letter => char.IsLetterOrDigit(letter) ? char.ToUpperInvariant(letter) : '_')
+            .ToArray());
 
     /// <summary>The package values both csproj files declare, derived from the run and its project names.</summary>
     private sealed record PackageBlock(
@@ -775,6 +818,26 @@ internal static class ProjectScaffolder
                 }
             }
         }
+        """;
+
+    private const string ConsumerProgram = """
+        using {{sdkNamespace}};
+
+        // The installation and its token come from the environment: the document's own base URL is a
+        // placeholder, so nothing here points at a real server by accident.
+        var address = Environment.GetEnvironmentVariable("{{envPrefix}}_URL");
+        var token = Environment.GetEnvironmentVariable("{{envPrefix}}_TOKEN");
+        if (string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(token))
+        {
+            Console.Error.WriteLine("set {{envPrefix}}_URL and {{envPrefix}}_TOKEN to run the consumer.");
+            return 1;
+        }
+
+        using var client = new {{client}}(address, token);
+        Console.WriteLine($"client:   {client.GetType().Name}");
+        Console.WriteLine($"base url: {address}");
+        Console.WriteLine("The typed operations live on the client; add the calls this consumer needs.");
+        return 0;
         """;
 
     private const string ApiResponse = """

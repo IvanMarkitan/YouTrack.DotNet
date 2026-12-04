@@ -67,6 +67,12 @@ public sealed record GenerationResult
     public string? ApiDirectory { get; init; }
 
     /// <summary>
+    /// The console consumer a split run scaffolds, or null when no scaffold ran or the layout is the
+    /// two-tree one; it references the Sdk project and is never regenerated.
+    /// </summary>
+    public string? ConsumerDirectory { get; init; }
+
+    /// <summary>
     /// Model classes the run emits, or had staged when the swap failed; a union schema that maps to
     /// <c>JsonElement</c> emits none.
     /// </summary>

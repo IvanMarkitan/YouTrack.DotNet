@@ -241,8 +241,8 @@ no property and no line to the generated tree.
 `generate` writes sources only. `--scaffold` also writes the files a fresh pair needs, and only the
 ones that are missing: both `csproj` files with their package block, `<Client>.cs`, `ApiResponse.cs`,
 `<Service>ApiException.cs`, `<Service>Discriminator.cs`, `<Service>ServiceCollectionExtensions.cs`
-and the contracts `<Discriminator>Attribute.cs` — eight files in all, nine when the run also splits
-the pair into three projects.
+and the contracts `<Discriminator>Attribute.cs` — eight files in all, eleven when the run also splits
+the pair into three projects and writes their consumer.
 
 ```
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --discriminator AcmeDiscriminator --service Acme --package-tags acme --scaffold
@@ -273,25 +273,35 @@ The scaffold step runs after the tree swap, so a run that fails to generate writ
 
 ### Three projects instead of two
 
-`--split-projects` reads the sdk argument as a root and names three projects after the service —
-the same word `info.title` gives the client — so a run over `github.json` writes `GitHubV3Api`,
-`GitHubV3Sdk` and `GitHubV3Contracts`:
+`--split-projects` reads the sdk argument as a root, creates a `<name>Api` folder there and writes the
+projects inside it with dotted names — the same word `info.title` gives the client — so a run over
+`github.json` writes:
 
 ```
+out\GitHubV3Api\
+    GitHubV3.Api\
+    GitHubV3.Sdk\
+    GitHubV3.Contracts\
+    GitHubV3.Consumer\     (only with --scaffold)
+```
+
+```cmd
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold --split-projects
 ```
 
 | Project | Holds |
 | --- | --- |
-| `<name>Api` | the `<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiSurface.cs` and `ApiResponse.cs` |
-| `<name>Sdk` | the `<Group>Client.cs` slices, the client class, the exception, the serializer options and the DI extension |
-| `<name>Contracts` | `Models/<Domain>/` and the discriminator attribute |
+| `<name>.Api` | the `<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiSurface.cs` and `ApiResponse.cs` |
+| `<name>.Sdk` | the `<Group>Client.cs` slices, the client class, the exception, the serializer options and the DI extension |
+| `<name>.Contracts` | `Models/<Domain>/` and the discriminator attribute |
+| `<name>.Consumer` | a console `Program.cs` that builds the client from `<SERVICE>_URL` and `<SERVICE>_TOKEN` |
 
-`Api` references `Contracts` and `Sdk` references both, so the arrow never points back at the client.
-Namespaces stay where they are — `Api` and `Sdk` declare the service namespace, `Contracts` declares
-`<namespace>.Contracts` — so a consumer's `using` lines do not change between the two layouts. No
-contracts directory may be passed with the flag, and the flag needs the root, because all three folder
-names come from the service rather than an argument. The checked-in pair here is generated without it.
+`Api` references `Contracts`, `Sdk` references both and the consumer references `Sdk`, so the arrow
+never points back at the client. Namespaces stay where they are — `Api` and `Sdk` declare the service
+namespace, `Contracts` declares `<namespace>.Contracts` — so a consumer's `using` lines do not change
+between the two layouts. No contracts directory may be passed with the flag, and the flag needs the
+root, because all three folder names come from the service rather than an argument. The checked-in
+pair here is generated without it.
 
 ## What a run does and does not touch
 
