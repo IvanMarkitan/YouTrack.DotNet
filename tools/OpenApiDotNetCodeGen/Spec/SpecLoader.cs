@@ -272,7 +272,7 @@ internal static class SpecLoader
         // model registered for the first use is the one every later use is typed as.
         if (spec.ByPointer.TryGetValue(pointer, out var registered))
         {
-            capture?.Invoke(registered.Name);
+            capture?.Invoke(Naming.Pascal(registered.Name));
             return;
         }
 
@@ -301,7 +301,7 @@ internal static class SpecLoader
         spec.Schemas.Add(model);
         spec.ByName[name] = model;
         spec.ByPointer[pointer] = model;
-        capture?.Invoke(name);
+        capture?.Invoke(Naming.Pascal(name));
         WalkPositions(spec, model, schema, pointer, Naming.Pascal(name));
     }
 

@@ -582,9 +582,11 @@ internal sealed class ClientEmitter
     private static string ElementValue(ParameterInfo parameter, string name) =>
         OperationPlan.QueryKindOf(parameter.Schema) switch
         {
-            OperationPlan.QueryKind.String => name,
-            OperationPlan.QueryKind.Boolean => $"({name} ? \"true\" : \"false\")",
-            OperationPlan.QueryKind.Integer or OperationPlan.QueryKind.Long =>
+            OperationPlan.QueryKind.String or OperationPlan.QueryKind.StringArray => name,
+            OperationPlan.QueryKind.Boolean or OperationPlan.QueryKind.BooleanArray =>
+                $"({name} ? \"true\" : \"false\")",
+            OperationPlan.QueryKind.Integer or OperationPlan.QueryKind.Long
+                or OperationPlan.QueryKind.IntegerArray or OperationPlan.QueryKind.LongArray =>
                 $"{name}.ToString(CultureInfo.InvariantCulture)",
             _ => name,
         };

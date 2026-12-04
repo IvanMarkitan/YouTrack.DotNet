@@ -1456,6 +1456,40 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_TextsArrayQueryParametersByTheirItemType()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "ids", "in": "query", "schema": { "type": "array", "items": { "type": "integer" } } },
+                      { "name": "limits", "in": "query", "schema": { "type": "array", "items": { "type": "integer", "format": "int64" } } },
+                      { "name": "flags", "in": "query", "schema": { "type": "array", "items": { "type": "boolean" } } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains(
+            """if (ids is not null) foreach (var entry in ids) queryParameters.Add(new("ids", entry.ToString(CultureInfo.InvariantCulture)));""",
+            client);
+        Assert.Contains(
+            """if (limits is not null) foreach (var entry in limits) queryParameters.Add(new("limits", entry.ToString(CultureInfo.InvariantCulture)));""",
+            client);
+        Assert.Contains(
+            """if (flags is not null) foreach (var entry in flags) queryParameters.Add(new("flags", (entry ? "true" : "false")));""",
+            client);
+    }
+
+    [Fact]
     public void Emit_WritesADeepObjectQueryParameterAsOnePairPerEntry()
     {
         var client = EmitClient(
@@ -2849,6 +2883,50 @@ public sealed class SpecLoaderTests
 
         // An allOf whose part names a component is that component, so its base is kept.
         Assert.Contains("global::Api.Contracts.Base body", EmitApi(spec, "ComposedBase"));
+    }
+
+    [Fact]
+    public void Emit_NamesAnInlineModelByTheClassItWrites()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Digit", "version": "1" },
+              "paths": {
+                "/things/{id}/0": {
+                  "put": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": { "type": "object", "properties": { "name": { "type": "string" } } }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": { "type": "object", "properties": { "code": { "type": "string" } } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // The method keeps the underscore so a digit cannot start its name, while the class drops it:
+        // the signature has to spell the type the model emitter writes, or the tree does not compile.
+        var api = EmitApi(spec, "Things");
+        Assert.Contains("global::Api.Contracts.PutThingsById0Body body", api);
+        Assert.Contains("Task<global::Api.Contracts.PutThingsById0Response> PutThingsById_0Async(", api);
     }
 
     [Fact]
