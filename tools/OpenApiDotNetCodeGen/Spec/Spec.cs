@@ -51,7 +51,10 @@ internal sealed class Spec
     /// the generated converter already reads the discriminator property and builds the subtype,
     /// so the value is representable and nothing maps to <c>JsonElement</c>. A union of inline
     /// schemas, of schemas in unrelated hierarchies, or of a hierarchy whose base carries no
-    /// discriminator cannot be told apart on the wire and stays <c>JsonElement</c>.
+    /// discriminator cannot be told apart on the wire and stays <c>JsonElement</c>. A member that
+    /// names a reference this loader does not resolve is remembered like any other untyped
+    /// reference, so a <c>$defs</c> container the walk never read is reported rather than silently
+    /// mapping the whole union to raw JSON.
     /// </summary>
     public SchemaInfo? UnionBase(JsonElement union)
     {
@@ -73,12 +76,19 @@ internal sealed class Spec
         }
 
         List<SchemaInfo>? common = null;
+        var unresolved = 0;
         foreach (var member in members.EnumerateArray())
         {
-            if (SchemaTypes.Reference(member) is not { } reference ||
-                SchemaOf(reference) is not { } target)
+            if (SchemaTypes.Reference(member) is not { } reference)
             {
                 return null;
+            }
+
+            if (SchemaOf(reference) is not { } target)
+            {
+                UntypedReferences.Add(reference);
+                unresolved++;
+                continue;
             }
 
             var candidates = Lineage(target)
@@ -91,6 +101,11 @@ internal sealed class Spec
             {
                 return null;
             }
+        }
+
+        if (unresolved > 0)
+        {
+            return null;
         }
 
         // The common ancestors form one chain, so the nearest is the most specific base that still

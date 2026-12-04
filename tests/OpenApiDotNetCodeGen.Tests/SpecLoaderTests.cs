@@ -336,6 +336,62 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_ReportsAUnionMemberTheLoaderCannotResolve()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Unions", "version": "1.0" },
+              "paths": {},
+              "$defs": {
+                "Base": {
+                  "type": "object",
+                  "discriminator": { "propertyName": "kind" },
+                  "required": ["kind"],
+                  "properties": { "kind": { "type": "string" } }
+                },
+                "A": {
+                  "allOf": [
+                    { "$ref": "#/$defs/Base" },
+                    { "type": "object", "properties": { "a": { "type": "string" } } }
+                  ]
+                },
+                "B": {
+                  "allOf": [
+                    { "$ref": "#/$defs/Base" },
+                    { "type": "object", "properties": { "b": { "type": "string" } } }
+                  ]
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Doc": {
+                    "type": "object",
+                    "properties": {
+                      "tagged": {
+                        "oneOf": [
+                          { "$ref": "#/$defs/A" },
+                          { "$ref": "#/$defs/B" }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A document-root $defs is a container the model walk never reads, so neither member names
+        // a class: the union stays raw JSON, and each member has to be reported like any other
+        // reference that names no component schema.
+        var doc = EmitModel(spec, "Doc");
+        Assert.Contains("public JsonElement? Tagged { get; set; }", doc);
+        Assert.Contains("#/$defs/A", spec.UntypedReferences);
+        Assert.Contains("#/$defs/B", spec.UntypedReferences);
+    }
+
+    [Fact]
     public void Emit_TypesAScalarRootByItsShapeAndRemarksItsValues()
     {
         var spec = Load(
