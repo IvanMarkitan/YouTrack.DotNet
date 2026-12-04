@@ -60,10 +60,12 @@ public static class CodeGenerator
 
         SpecNames identity;
         ModelDomainPolicy domains;
+        string? modelDomainsFile = null;
         try
         {
             identity = SpecIdentity.Resolve(options, document);
             domains = ModelDomainPolicy.For(options.ModelDomains, options.FallbackModelDomain);
+            modelDomainsFile = ValidateModelDomainsOutput(options);
         }
         catch (InvalidOperationException exception)
         {
@@ -140,6 +142,25 @@ public static class CodeGenerator
             modelCount = spec.Schemas.Count(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot);
             operationCount = spec.Operations.Count;
 
+            // A strict run refuses the fallback the warning would report, before anything is written.
+            if (options.StrictModelDomains && options.ModelDomainSelector is null &&
+                UnmatchedModelDomains(spec, domains) is { Count: > 0 } unmatched)
+            {
+                return new GenerationResult
+                {
+                    Status = GenerationStatus.Failed,
+                    Error =
+                        $"strict model domains: {unmatched.Count} model(s) match no rule and would be " +
+                        $"written to '{domains.Fallback}': {string.Join(", ", unmatched.Take(10))}" +
+                        (unmatched.Count > 10 ? $" and {unmatched.Count - 10} more" : string.Empty) +
+                        ". Add a rule or drop --strict-model-domains.",
+                    LintFindings = lint.Findings,
+                    Patch = patch,
+                    ModelCount = modelCount,
+                    OperationCount = operationCount,
+                };
+            }
+
             // The scaffolded client carries a DefaultBaseUrl constant, so it needs a real URL.
             if (options.Scaffold && placeholder)
             {
@@ -168,6 +189,16 @@ public static class CodeGenerator
             new ClientEmitter(spec, featuresStaging, names, settings, security).Emit();
             new InterfaceEmitter(spec, featuresStaging, names, settings).Emit();
             untypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList();
+
+            // Written from the staged tree, so a rule file only ever describes a layout that then
+            // replaces the target: a failed write leaves the previous tree in place.
+            var modelDomainRuleCount = 0;
+            if (modelDomainsFile is not null)
+            {
+                var rules = ModelDomainFile.Read(modelsStaging, settings.FileSuffix);
+                ModelDomainFile.Write(modelDomainsFile, rules);
+                modelDomainRuleCount = rules.Count;
+            }
 
             var kept = OutputTree.ReplaceAll(
                 (modelsStaging, modelsDirectory),
@@ -204,6 +235,8 @@ public static class CodeGenerator
                 ModelCount = modelCount,
                 OperationCount = operationCount,
                 ContractsDirectory = contractsDirectory,
+                ModelDomainsFile = modelDomainsFile,
+                ModelDomainRuleCount = modelDomainRuleCount,
             };
         }
         catch (Exception exception)
@@ -236,6 +269,57 @@ public static class CodeGenerator
         {
             warnings.Add($"could not delete the staging tree '{path}': {exception.Message}");
         }
+    }
+
+    /// <summary>The schema name of every emitted model no rule matches, in document order.</summary>
+    private static List<string> UnmatchedModelDomains(Spec spec, ModelDomainPolicy domains) =>
+        spec.Schemas
+            .Where(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot)
+            .Where(schema => domains.FallsBack(Naming.Pascal(schema.Name)))
+            .Select(static schema => schema.Name)
+            .ToList();
+
+    /// <summary>
+    /// Resolves the rule file to write, refusing a directory and the file the run reads: overwriting
+    /// the policy mid-run would write one layout and read that file as a rule list on the next run.
+    /// </summary>
+    private static string? ValidateModelDomainsOutput(GenerationOptions options)
+    {
+        if (options.WriteModelDomains is not { } path)
+        {
+            return null;
+        }
+
+        string full;
+        try
+        {
+            full = Path.GetFullPath(path);
+        }
+        catch (Exception exception)
+            when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            throw new InvalidOperationException(
+                $"model domains: '{path}' is not a usable path: {exception.Message}", exception);
+        }
+
+        if (Directory.Exists(full))
+        {
+            throw new InvalidOperationException(
+                $"model domains: '{path}' is a directory; name the file to write.");
+        }
+
+        if (options.ModelDomains is { } policy && File.Exists(policy) &&
+            Path.GetFullPath(policy).Equals(
+                full,
+                OperatingSystem.IsWindows()
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"model domains: '{path}' is the rule file this run reads; name another file to write.");
+        }
+
+        return full;
     }
 
     /// <summary>Checks a document against the official schema without writing anything.</summary>

@@ -65,5 +65,14 @@ public sealed record GenerationResult
 
     public int OperationCount { get; init; }
 
+    /// <summary>
+    /// The absolute rule file the run wrote, or null when none was asked for; its rules reproduce
+    /// the folders the run emitted.
+    /// </summary>
+    public string? ModelDomainsFile { get; init; }
+
+    /// <summary>The exact rules in <see cref="ModelDomainsFile"/>; zero when there is no file.</summary>
+    public int ModelDomainRuleCount { get; init; }
+
     public bool Succeeded => Status == GenerationStatus.Succeeded;
 }

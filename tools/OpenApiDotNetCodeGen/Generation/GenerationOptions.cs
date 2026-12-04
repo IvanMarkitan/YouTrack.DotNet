@@ -70,8 +70,11 @@ public sealed record GenerationOptions
     /// </summary>
     public string? FallbackBaseUrl { get; init; }
 
+    /// <summary>The folder a model no rule matches is written to when the author names none.</summary>
+    public const string DefaultFallbackModelDomain = "Shared";
+
     /// <summary>The model folder a name no rule matches is written to.</summary>
-    public string FallbackModelDomain { get; init; } = "Shared";
+    public string FallbackModelDomain { get; init; } = DefaultFallbackModelDomain;
 
     /// <summary>
     /// How a model picks its folder: <c>prefix</c> (the leading word of the type name, the
@@ -85,6 +88,18 @@ public sealed record GenerationOptions
     /// this supplies its own folders and gets no fallback warning.
     /// </summary>
     public Func<string, string>? ModelDomainSelector { get; init; }
+
+    /// <summary>
+    /// Writes the layout a successful run emitted as a rule file of one <c>exact</c> rule per model,
+    /// the shape <see cref="ModelDomains"/> reads back. The file is not rewritten unless this is set.
+    /// </summary>
+    public string? WriteModelDomains { get; init; }
+
+    /// <summary>
+    /// Fails instead of warning when a rule file matches no rule for a model. A policy with no
+    /// rules, such as <c>prefix</c>, matches every name and never fails this way.
+    /// </summary>
+    public bool StrictModelDomains { get; init; }
 
     /// <summary>
     /// The tail appended to every generated file stem. Empty (the default) writes <c><stem>.cs</c>,

@@ -34,6 +34,12 @@ internal sealed class GenerateArguments
 
     public string? ModelDomains { get; private set; }
 
+    public string? FallbackModelDomain { get; private set; }
+
+    public string? WriteModelDomains { get; private set; }
+
+    public bool StrictModelDomains { get; private set; }
+
     public string FileSuffix { get; private set; } = GenerationOptions.DefaultFileSuffix;
 
     public bool Scaffold { get; private set; }
@@ -180,6 +186,32 @@ internal sealed class GenerateArguments
                     }
 
                     ModelDomains = modelDomains;
+                    break;
+                case "--fallback-model-domain":
+                    if (!Take(args, ref index, out var fallbackModelDomain) ||
+                        string.IsNullOrWhiteSpace(fallbackModelDomain))
+                    {
+                        return Fail("--fallback-model-domain needs a folder name.");
+                    }
+
+                    if (FileNameRules.ContainsReserved(fallbackModelDomain))
+                    {
+                        return Fail("--fallback-model-domain must be a folder name with no path characters.");
+                    }
+
+                    FallbackModelDomain = fallbackModelDomain;
+                    break;
+                case "--write-model-domains":
+                    if (!Take(args, ref index, out var writeModelDomains) ||
+                        string.IsNullOrWhiteSpace(writeModelDomains))
+                    {
+                        return Fail("--write-model-domains needs a file path.");
+                    }
+
+                    WriteModelDomains = writeModelDomains;
+                    break;
+                case "--strict-model-domains":
+                    StrictModelDomains = true;
                     break;
                 case "--scaffold":
                     Scaffold = true;
@@ -350,6 +382,9 @@ internal sealed class GenerateArguments
             ServiceName = ServiceName,
             FallbackBaseUrl = FallbackBaseUrl,
             ModelDomains = ModelDomains,
+            FallbackModelDomain = FallbackModelDomain ?? GenerationOptions.DefaultFallbackModelDomain,
+            WriteModelDomains = WriteModelDomains,
+            StrictModelDomains = StrictModelDomains,
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
             PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,

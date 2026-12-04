@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace OpenApiDotNetCodeGen.Tests;
 
 /// <summary>Guards the naming knobs that make the generator reusable for another API.</summary>
@@ -370,6 +372,174 @@ public sealed class OptionsGenerationTests
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
             Assert.Contains("cannot be read", result.Error, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesTheEmittedLayoutAsARuleFileItReadsBack()
+    {
+        var root = Scratch();
+        try
+        {
+            var rules = Path.Combine(root, "domains.json");
+            File.WriteAllText(
+                rules,
+                """
+                {
+                  "rules": [
+                    { "prefix": "Invoice", "folder": "Billing" },
+                    { "exact": "PaymentIntent", "folder": "Payments" }
+                  ]
+                }
+                """);
+            var written = Path.Combine(root, "written.json");
+            var specPath = WriteNamedSpec(root, "ledger.json", LedgerSpec);
+
+            var first = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                ModelDomains = rules,
+                WriteModelDomains = written,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, first.Status);
+            Assert.Equal(written, first.ModelDomainsFile);
+            Assert.Equal(4, first.ModelDomainRuleCount);
+
+            var text = File.ReadAllText(written);
+            Assert.EndsWith("\r\n", text, StringComparison.Ordinal);
+            using var json = JsonDocument.Parse(text);
+            var pairs = json.RootElement.GetProperty("rules").EnumerateArray()
+                .Select(rule => (
+                    rule.GetProperty("exact").GetString()!,
+                    rule.GetProperty("folder").GetString()!))
+                .ToList();
+            Assert.Equal(
+                new[]
+                {
+                    ("InvoiceLine", "Billing"),
+                    ("InvoiceSettings", "Billing"),
+                    ("MiscThing", "Shared"),
+                    ("PaymentIntent", "Payments"),
+                },
+                pairs);
+
+            var contracts = Path.Combine(root, "again");
+            var second = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk2"),
+                ContractsDirectory = contracts,
+                ModelDomains = written,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, second.Status);
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Billing", "InvoiceLine.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Billing", "InvoiceSettings.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Payments", "PaymentIntent.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Shared", "MiscThing.cs")));
+            Assert.DoesNotContain(
+                second.Warnings,
+                warning => warning.Contains("no model domain", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_StrictModelDomainsFailOnAnUnmatchedName()
+    {
+        var root = Scratch();
+        try
+        {
+            var rules = Path.Combine(root, "domains.json");
+            File.WriteAllText(
+                rules,
+                """{ "rules": [ { "prefix": "Invoice", "folder": "Billing" } ] }""");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                ModelDomains = rules,
+                FallbackModelDomain = "Other",
+                StrictModelDomains = true,
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("strict model domains", result.Error, StringComparison.Ordinal);
+            Assert.Contains("payment_intent", result.Error, StringComparison.Ordinal);
+            Assert.Contains("misc_thing", result.Error, StringComparison.Ordinal);
+            Assert.Contains("'Other'", result.Error, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+            Assert.False(Directory.Exists(Path.Combine(root, "contracts")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_RefusesToWriteTheRuleFileItReads()
+    {
+        var root = Scratch();
+        try
+        {
+            var rules = Path.Combine(root, "domains.json");
+            const string Content = """{ "rules": [ { "prefix": "Invoice", "folder": "Billing" } ] }""";
+            File.WriteAllText(rules, Content);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                ModelDomains = rules,
+                WriteModelDomains = rules,
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("is the rule file this run reads", result.Error, StringComparison.Ordinal);
+            Assert.Equal(Content, File.ReadAllText(rules));
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_RefusesToWriteModelDomainsIntoADirectory()
+    {
+        var root = Scratch();
+        try
+        {
+            var target = Path.Combine(root, "domains");
+            Directory.CreateDirectory(target);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                ModelDomains = ModelDomainPolicy.Flat,
+                WriteModelDomains = target,
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("is a directory", result.Error, StringComparison.Ordinal);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally

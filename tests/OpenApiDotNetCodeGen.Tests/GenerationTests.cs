@@ -45,6 +45,54 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_GroupsByTheFirstTagAndSkipsTheVersionSegment()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/customers": {
+                      "get": {
+                        "tags": [ "Clients" ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/v1/reports": {
+                      "get": { "responses": { "204": { "description": "done" } } }
+                    }
+                  },
+                  "components": { "schemas": { "Customer": { "type": "object" } } }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.True(File.Exists(Path.Combine(sdk, "Features", "Clients", "ClientsClient.cs")));
+            Assert.True(File.Exists(Path.Combine(sdk, "Features", "Reports", "ReportsClient.cs")));
+            Assert.False(Directory.Exists(Path.Combine(sdk, "Features", "Customers")));
+            Assert.False(Directory.Exists(Path.Combine(sdk, "Features", "V1")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesNoClassForAUnionSchema()
     {
         var root = Scratch();

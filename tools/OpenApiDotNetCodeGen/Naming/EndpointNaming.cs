@@ -8,10 +8,68 @@ internal static class EndpointNaming
 {
     public const string RootGroup = "Root";
 
+    /// <summary>
+    /// Segments that say where the API lives rather than what it serves: <c>/api/v1/pets</c> and
+    /// <c>/v2/pets</c> both serve pets, so the group is <c>Pets</c>, not <c>V1</c> or <c>Api</c>.
+    /// </summary>
+    private static readonly HashSet<string> ContainerSegments =
+        new(StringComparer.OrdinalIgnoreCase) { "api", "rest" };
+
     public static string Group(OperationInfo operation)
     {
-        var first = Route(operation.Path).Split('/').FirstOrDefault();
-        return first is null || first.StartsWith('{') ? RootGroup : Naming.Pascal(first);
+        // A declared tag says what the operation serves, whatever its path spells.
+        var tag = operation.Tags.FirstOrDefault(static tag => !string.IsNullOrWhiteSpace(tag));
+        if (tag is not null)
+        {
+            return Naming.Pascal(tag);
+        }
+
+        foreach (var segment in Route(operation.Path).Split('/'))
+        {
+            if (segment.StartsWith('{'))
+            {
+                return RootGroup;
+            }
+
+            if (IsVersionSegment(segment) || ContainerSegments.Contains(segment))
+            {
+                continue;
+            }
+
+            return Naming.Pascal(segment);
+        }
+
+        return RootGroup;
+    }
+
+    /// <summary><c>v1</c>, <c>V2</c> and <c>v1.0</c> number the API, not a resource.</summary>
+    private static bool IsVersionSegment(string segment)
+    {
+        if (segment.Length < 2 || (segment[0] != 'v' && segment[0] != 'V') ||
+            !char.IsDigit(segment[1]))
+        {
+            return false;
+        }
+
+        var digits = 1;
+        for (var index = 2; index < segment.Length; index++)
+        {
+            if (char.IsDigit(segment[index]))
+            {
+                digits++;
+                continue;
+            }
+
+            if (segment[index] == '.' && digits > 0)
+            {
+                digits = 0;
+                continue;
+            }
+
+            return false;
+        }
+
+        return digits > 0;
     }
 
     public static string BaseSegment(OperationInfo operation)

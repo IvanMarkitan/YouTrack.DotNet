@@ -40,6 +40,9 @@ options at all and writes `StripeClient` and `IStripeApi`.
 | `--discriminator <name>` | Emitted discriminator attribute (default `<Service>Discriminator`). |
 | `--service <name>` | Product name in the generated documentation (default: `info.title`). |
 | `--model-domains <policy>` | `prefix` (default, the leading word of the type name), `flat` (every model in the fallback folder), or a JSON rule file. |
+| `--fallback-model-domain <folder>` | Folder an unmatched model goes to (default `Shared`). |
+| `--write-model-domains <path>` | Write the layout the run emitted as an exact rule file that `--model-domains` reads back. |
+| `--strict-model-domains` | Fail, naming the first ten unmatched models, instead of warning about the fallback. |
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair and runtime a tree lacks, keeping what already exists. |

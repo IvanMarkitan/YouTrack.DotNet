@@ -816,6 +816,7 @@ internal static class SpecLoader
                 Text(operation, "summary") ?? Text(operation, "description") ?? pathDescription),
             Deprecated = operation.TryGetProperty("deprecated", out var deprecated) &&
                 deprecated.ValueKind == JsonValueKind.True,
+            Tags = ReadTags(operation),
             Body = ReadBody(operation, root, path, verb),
             Response = ReadResponse(operation, root, path, verb),
             Security = ReadSecurity(operation, root),
@@ -828,6 +829,31 @@ internal static class SpecLoader
         model.QueryStringParameter = merged.FirstOrDefault(static p => p.In == "querystring");
 
         spec.Operations.Add(model);
+    }
+
+    /// <summary>
+    /// The operation's tag names, in the order the document writes them. A tag is free text, so a
+    /// blank one names no group; the standard leaves a malformed entry undefined and it is dropped.
+    /// </summary>
+    private static List<string> ReadTags(JsonElement operation)
+    {
+        var tags = new List<string>();
+        if (!operation.TryGetProperty("tags", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            return tags;
+        }
+
+        foreach (var entry in value.EnumerateArray())
+        {
+            if (entry.ValueKind == JsonValueKind.String &&
+                entry.GetString() is { } tag &&
+                !string.IsNullOrWhiteSpace(tag))
+            {
+                tags.Add(tag);
+            }
+        }
+
+        return tags;
     }
 
     /// <summary>

@@ -9,6 +9,9 @@ internal sealed class OperationInfo
 
     public string? Summary { get; init; }
 
+    /// <summary>The operation's <c>tags</c> in document order; the first names its feature group.</summary>
+    public List<string> Tags { get; init; } = [];
+
     /// <summary>True when the operation itself is marked <c>deprecated</c>.</summary>
     public bool Deprecated { get; init; }
 

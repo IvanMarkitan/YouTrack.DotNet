@@ -29,6 +29,11 @@ internal static class Usage
                                          the type name), 'flat' (every model in the fallback folder),
                                          or a JSON file with an ordered "rules" array of
                                          { "prefix|suffix|contains|exact": name, "folder": folder }
+          --fallback-model-domain <folder>
+                                         folder a model no rule matches goes to (default: Shared)
+          --write-model-domains <path>   write the layout the run emitted as an exact rule file,
+                                         which --model-domains reads back
+          --strict-model-domains         fail instead of warning when no rule matches a model
           --base-url <url>               base URL used when the document has none; a scaffold needs a
                                          real one
                                          (default: https://<service>.example.com/api/)

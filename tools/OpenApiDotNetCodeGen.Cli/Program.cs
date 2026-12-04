@@ -100,6 +100,11 @@ Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
 Console.WriteLine($"operations: {result.OperationCount}");
 
+if (result.ModelDomainsFile is { } modelDomainsFile)
+{
+    Console.WriteLine($"domains:    {result.ModelDomainRuleCount} rule(s) in {modelDomainsFile}");
+}
+
 if (result.ScaffoldedFiles.Count > 0 || result.KeptScaffoldFiles.Count > 0)
 {
     Console.WriteLine(
