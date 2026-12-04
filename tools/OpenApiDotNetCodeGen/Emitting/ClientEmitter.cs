@@ -60,12 +60,18 @@ internal sealed class ClientEmitter
         GeneratedFile.Write(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Client")),
-            _settings.Namespace);
+            _settings.Namespace,
+            operations.Any(item => Deprecation.OperationNamesDeprecatedModel(_spec, item.Plan.Operation)));
     }
 
     private static void WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)
     {
         plan.WriteDocumentation(writer);
+
+        if (plan.Operation.Deprecated)
+        {
+            writer.Line(Deprecation.Attribute);
+        }
 
         writer.Line($"public async {plan.Response.Signature} {plan.MethodName}(");
         writer.Indent();

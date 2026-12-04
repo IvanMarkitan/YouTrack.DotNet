@@ -13,7 +13,7 @@ internal static class GeneratedFile
     /// </summary>
     private static readonly (string Namespace, string[] Markers)[] Imports =
     {
-        ("System.Collections.Generic", new[] { "List<" }),
+        ("System.Collections.Generic", new[] { "List<", "Dictionary<" }),
         ("System.Globalization", new[] { "CultureInfo" }),
         ("System.Net.Http", new[] { "HttpRequestMessage", "HttpMethod.", "StringContent", "StreamContent", "MultipartFormDataContent" }),
         ("System.Net.Http.Headers", new[] { "MediaTypeHeaderValue" }),
@@ -38,7 +38,11 @@ internal static class GeneratedFile
     }
 
     /// <summary>Writes <paramref name="body"/> under the header and namespace at <paramref name="path"/>.</summary>
-    public static void Write(CodeWriter body, string path, string targetNamespace)
+    public static void Write(
+        CodeWriter body,
+        string path,
+        string targetNamespace,
+        bool namesObsoleteModel = false)
     {
         var text = body.ToString();
         var imports = Required(text);
@@ -47,6 +51,13 @@ internal static class GeneratedFile
         writer.Line(CodeGenSettings.Header);
         writer.Line("// </auto-generated>");
         writer.Line("#nullable enable");
+        if (namesObsoleteModel)
+        {
+            // The document deprecates the model, so the generator's own use of it would warn in
+            // the consumer's build; a caller still sees the warning when it names the type.
+            writer.Line("#pragma warning disable CS0618");
+        }
+
         writer.Line();
         foreach (var import in imports)
         {

@@ -78,7 +78,16 @@ The 3.2 constructs that change generated code are read too:
 - media type selection, preferring `application/json`, then a `+json` suffix, a wildcard, form data,
   multipart, text and binary. JSON, form, text, binary and multipart bodies are written; text and
   binary responses return `string` and `byte[]`;
-- server variables and an absolute `$self`, used to resolve a relative `servers[0].url`.
+- server variables and an absolute `$self`, used to resolve a relative `servers[0].url`;
+- a map (`type: object` with `additionalProperties`), typed `Dictionary<string, T>` from its value
+  schema at a property, an `items` element and a component root. A bare `additionalProperties: true`
+  has no value schema, so it stays `JsonElement`, as does a map whose root is written as a request
+  body or a response;
+- `deprecated: true` on a schema, a property or an operation, written as
+  `[Obsolete("Deprecated by the OpenAPI document.")]` on the generated class, property, interface
+  method and client method; a property that references a deprecated schema is marked too, and a
+  file that names a deprecated model carries `#pragma warning disable CS0618` so the generated tree
+  still builds warning-free.
 
 YAML is read with the YAML 1.2 core schema, so quote string scalars that look like numbers
 (`version: "1.0"`); merge keys (`<<`) are not part of 1.2 and are not expanded. Array query
@@ -228,7 +237,8 @@ repaired in memory:
   `servers` being replaced by the root server, a `deepObject` parameter, a header parameter named
   `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
   a `$ref` that does not name a component schema or a `$defs` member of one (an external file, a
-  parameter, a container written outside a component schema root) being emitted as `JsonElement`, and
+  parameter, a container written outside a component schema root) becoming `JsonElement` in a type
+  position and dropping the parameter, request body, response or path item it stands for, and
   a document without `info`, `paths`, `components.schemas` or an absolute
   `servers[0].url`. The checked-in export reports none.
 - **Fixes** are reported as `fixed:` lines: a 3.1 document using `nullable` gets `type: [x, "null"]`,

@@ -56,12 +56,18 @@ internal sealed class InterfaceEmitter
         GeneratedFile.Write(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Api")),
-            _settings.Namespace);
+            _settings.Namespace,
+            operations.Any(operation => Deprecation.OperationNamesDeprecatedModel(_spec, operation)));
     }
 
     private static void WriteOperation(CodeWriter writer, OperationPlan plan)
     {
         plan.WriteDocumentation(writer);
+        if (plan.Operation.Deprecated)
+        {
+            writer.Line(Deprecation.Attribute);
+        }
+
         writer.Line($"{plan.Response.Signature} {plan.MethodName}(");
         writer.Indent();
         var signature = plan.ParameterLines();

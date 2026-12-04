@@ -68,6 +68,11 @@ internal sealed class ModelEmitter
             writer.Line($"[{_settings.DiscriminatorAttributeName}({string.Join(", ", entries)})]");
         }
 
+        if (schema.Deprecated)
+        {
+            writer.Line(Deprecation.Attribute);
+        }
+
         var name = TypeName(schema.Name);
         var baseName = schema.BaseReference is null ? null : _spec.TypeNameOf(schema.BaseReference);
         writer.Open(baseName is null ? $"public partial class {name}" : $"public partial class {name} : {baseName}");
@@ -82,8 +87,20 @@ internal sealed class ModelEmitter
         GeneratedFile.Write(
             writer,
             Path.Combine(_directory, domain, _settings.FileName(name)),
-            _settings.ContractsNamespace);
+            _settings.ContractsNamespace,
+            NamesObsoleteModel(schema, polymorphic));
     }
+
+    /// <summary>
+    /// True when the file names a type the document deprecates: its own class, a base it derives
+    /// from, a descendant its discriminator attribute names, or a property typed with one.
+    /// </summary>
+    private bool NamesObsoleteModel(SchemaInfo schema, bool polymorphic) =>
+        schema.Deprecated ||
+        (schema.BaseReference is { } baseReference && _spec.SchemaOf(baseReference)?.Deprecated == true) ||
+        (polymorphic && Descendants(schema).Any(descendant =>
+            _spec.ByName.GetValueOrDefault(descendant)?.Deprecated == true)) ||
+        schema.Properties.Any(property => Deprecation.NamesDeprecatedModel(_spec, property.Schema));
 
     private void WriteProperties(CodeWriter writer, SchemaInfo schema, string className, bool polymorphic)
     {
@@ -144,6 +161,11 @@ internal sealed class ModelEmitter
             if (remarks.Count > 0)
             {
                 writer.Line($"/// <remarks>{Naming.Xml(string.Join(' ', remarks))}</remarks>");
+            }
+
+            if (property.Deprecated || referenced?.Deprecated == true)
+            {
+                writer.Line(Deprecation.Attribute);
             }
 
             writer.Line($"[JsonPropertyName(\"{Naming.Literal(property.JsonName)}\")]");
@@ -376,6 +398,18 @@ internal sealed class ModelEmitter
                     : new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
                 var itemName = item.AlwaysNullable ? item.Name + "?" : item.Name;
                 return new CsType($"List<{itemName}>", IsReference: true, AlwaysNullable: false);
+            case "object":
+                // `additionalProperties` names the members of a map; a bare `true` has no value
+                // schema, so nothing is left to type them with.
+                if (schema.TryGetProperty("additionalProperties", out var additional) &&
+                    additional.ValueKind == JsonValueKind.Object)
+                {
+                    var mapped = MapType(additional, resolving);
+                    var mappedName = mapped.AlwaysNullable ? mapped.Name + "?" : mapped.Name;
+                    return new CsType($"Dictionary<string, {mappedName}>", IsReference: true, AlwaysNullable: false);
+                }
+
+                return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
             case "string":
                 return new CsType("string", IsReference: true, AlwaysNullable: false);
             case "boolean":

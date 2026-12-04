@@ -18,13 +18,16 @@ internal sealed class SchemaInfo
     public bool MapsToJsonElement { get; set; }
 
     /// <summary>
-    /// True when the root declares one scalar shape and carries no member a class could hold, so
+    /// True when the root declares one shape a class cannot carry, a scalar, an array or a map, so
     /// no class is written and a reference is typed from <see cref="Shape"/> instead.
     /// </summary>
     public bool IsScalarRoot { get; init; }
 
     /// <summary>True when the schema itself is read-only rather than one of its properties.</summary>
     public bool ReadOnly { get; init; }
+
+    /// <summary>True when the schema itself is marked <c>deprecated</c>, so its class is obsolete.</summary>
+    public bool Deprecated { get; init; }
 
     /// <summary>The schema object as written, kept so a reference to it can be typed and remarked.</summary>
     public JsonElement Shape { get; init; }

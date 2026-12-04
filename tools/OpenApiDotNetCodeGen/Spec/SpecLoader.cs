@@ -117,6 +117,11 @@ internal static class SpecLoader
         // after that order is fixed and before the model list is sorted.
         RegisterInlineModels(spec);
 
+        // An inline model is read after the first pass, so a base or a mapping target it names is
+        // exchanged here too; every earlier pointer was already settled, so the call is a no-op
+        // for them.
+        ResolvePointers(spec);
+
         spec.Schemas.Sort(static (left, right) => string.CompareOrdinal(left.Name, right.Name));
         foreach (var schema in spec.Schemas)
         {
@@ -180,22 +185,23 @@ internal static class SpecLoader
     /// <summary>
     /// A base or a discriminator target written as a pointer into a <c>$defs</c> container names a
     /// model registered under a name of its own, so the pointer is exchanged for that name before
-    /// the lineage passes read <see cref="SchemaInfo.BaseName"/>. A pointer that names nothing is
-    /// left as the reference wrote it, because the type position reports it.
+    /// the lineage passes read <see cref="SchemaInfo.BaseName"/>. Only a model this document
+    /// registers is one: a pointer that names nothing, such as an external file or a URL, keeps no
+    /// name, because its tail could equal an unrelated local schema and make that class the base, or
+    /// give a local subtype the discriminator value written for another document's schema.
     /// </summary>
     private static void ResolvePointers(Spec spec)
     {
         foreach (var schema in spec.Schemas)
         {
-            if (schema.BaseReference is { } baseReference &&
-                spec.SchemaOf(baseReference) is { } baseSchema)
+            if (schema.BaseReference is { } baseReference)
             {
-                schema.BaseName = baseSchema.Name;
+                schema.BaseName = spec.SchemaOf(baseReference)?.Name;
             }
 
             foreach (var (value, target) in schema.DiscriminatorMapping.ToList())
             {
-                schema.DiscriminatorMapping[value] = spec.SchemaOf(target)?.Name ?? RefName(target);
+                schema.DiscriminatorMapping[value] = spec.SchemaOf(target)?.Name ?? target;
             }
         }
     }
@@ -424,16 +430,28 @@ internal static class SpecLoader
         // A root that declares one scalar shape carries no member a class could hold, and a JSON
         // string cannot deserialize into an empty class; a root enum with no type is just as
         // scalar. The shape is what a reference is typed and remarked from instead.
+        //
+        // A map is the same case for another shape: `additionalProperties` names its members,
+        // so a class with no property would drop every one of them on the way in and out.
         var scalarName = SchemaTypes.Name(value);
-        var scalarRoot = properties.Count == 0 &&
+        var mapRoot = properties.Count == 0 &&
             baseReference is null &&
             extraBaseReferences.Count == 0 &&
             discriminatorProperty is null &&
             !isUnion &&
-            (scalarName is "string" or "integer" or "number" or "boolean" or "array" ||
-                (scalarName is null &&
-                    value.TryGetProperty("enum", out var rootEnum) &&
-                    rootEnum.ValueKind == JsonValueKind.Array));
+            scalarName is null or "object" &&
+            value.TryGetProperty("additionalProperties", out var additional) &&
+            (additional.ValueKind == JsonValueKind.Object || additional.ValueKind == JsonValueKind.True);
+        var scalarRoot = mapRoot ||
+            (properties.Count == 0 &&
+                baseReference is null &&
+                extraBaseReferences.Count == 0 &&
+                discriminatorProperty is null &&
+                !isUnion &&
+                (scalarName is "string" or "integer" or "number" or "boolean" or "array" ||
+                    (scalarName is null &&
+                        value.TryGetProperty("enum", out var rootEnum) &&
+                        rootEnum.ValueKind == JsonValueKind.Array)));
 
         return new SchemaInfo
         {
@@ -442,9 +460,13 @@ internal static class SpecLoader
             IsScalarRoot = scalarRoot,
             ReadOnly = value.TryGetProperty("readOnly", out var readOnly) &&
                 readOnly.ValueKind == JsonValueKind.True,
+            Deprecated = value.TryGetProperty("deprecated", out var deprecated) &&
+                deprecated.ValueKind == JsonValueKind.True,
             Shape = value,
             Description = Text(value, "description"),
-            BaseName = baseReference is null ? null : RefName(baseReference),
+            // Settled by ResolvePointers once every model is registered: a reference's tail is
+            // not a model name when it names another document's schema.
+            BaseName = null,
             BaseReference = baseReference,
             ExtraBaseReferences = extraBaseReferences,
             DiscriminatorProperty = discriminatorProperty,
@@ -599,6 +621,8 @@ internal static class SpecLoader
             Verb = verb,
             Summary = Naming.Summary(
                 Text(operation, "summary") ?? Text(operation, "description") ?? pathDescription),
+            Deprecated = operation.TryGetProperty("deprecated", out var deprecated) &&
+                deprecated.ValueKind == JsonValueKind.True,
             Body = ReadBody(operation, root),
             Response = ReadResponse(operation, root),
         };
@@ -990,6 +1014,8 @@ internal static class SpecLoader
                 Required = required.Contains(entry.Name),
                 ReadOnly = isObject && schema.TryGetProperty("readOnly", out var readOnly) &&
                     readOnly.ValueKind == JsonValueKind.True,
+                Deprecated = isObject && schema.TryGetProperty("deprecated", out var deprecated) &&
+                    deprecated.ValueKind == JsonValueKind.True,
                 Nullable = SchemaTypes.Nullable(schema),
                 Description = isObject ? Text(schema, "description") : null,
             });

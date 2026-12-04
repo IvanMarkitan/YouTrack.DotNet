@@ -9,6 +9,9 @@ internal sealed class OperationInfo
 
     public string? Summary { get; init; }
 
+    /// <summary>True when the operation itself is marked <c>deprecated</c>.</summary>
+    public bool Deprecated { get; init; }
+
     public List<ParameterInfo> PathParameters { get; } = [];
 
     public List<ParameterInfo> QueryParameters { get; } = [];

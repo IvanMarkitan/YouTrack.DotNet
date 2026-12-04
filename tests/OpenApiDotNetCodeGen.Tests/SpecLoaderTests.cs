@@ -428,6 +428,196 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_TypesAMapRootAndAnInlineMapByItsValueSchema()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Maps", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": { "type": "object", "properties": { "name": { "type": "string" } } },
+                  "Labels": { "type": "object", "additionalProperties": { "type": "string" } },
+                  "Pets": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/Pet" } },
+                  "Open": { "type": "object", "additionalProperties": true },
+                  "Loop": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/Loop" } },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "labels": { "$ref": "#/components/schemas/Labels" },
+                      "inline": { "type": "object", "additionalProperties": { "type": "number" } },
+                      "pets": { "$ref": "#/components/schemas/Pets" },
+                      "open": { "$ref": "#/components/schemas/Open" },
+                      "loop": { "$ref": "#/components/schemas/Loop" },
+                      "rows": {
+                        "type": "array",
+                        "items": { "type": "object", "additionalProperties": { "type": "boolean" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Labels"].IsScalarRoot);
+        Assert.True(spec.ByName["Pets"].IsScalarRoot);
+        Assert.True(spec.ByName["Open"].IsScalarRoot);
+        Assert.True(spec.ByName["Loop"].IsScalarRoot);
+        Assert.False(spec.ByName["Holder"].IsScalarRoot);
+        Assert.Null(spec.TypeNameOf("#/components/schemas/Labels"));
+        Assert.Empty(spec.UntypedReferences);
+
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory).Emit();
+            var holder = File.ReadAllText(
+                Directory.GetFiles(directory, "Holder.cs", SearchOption.AllDirectories).Single());
+
+            Assert.Contains("using System.Collections.Generic;", holder);
+            Assert.Contains("public Dictionary<string, string>? Labels { get; set; }", holder);
+            Assert.Contains("public Dictionary<string, double>? Inline { get; set; }", holder);
+            Assert.Contains("public Dictionary<string, Pet>? Pets { get; set; }", holder);
+            Assert.Contains("public JsonElement? Open { get; set; }", holder);
+            Assert.Contains("public Dictionary<string, JsonElement?>? Loop { get; set; }", holder);
+            Assert.Contains("public List<Dictionary<string, bool>>? Rows { get; set; }", holder);
+            Assert.Empty(Directory.GetFiles(directory, "Labels.cs", SearchOption.AllDirectories));
+            Assert.Empty(Directory.GetFiles(directory, "Pets.cs", SearchOption.AllDirectories));
+            Assert.Empty(Directory.GetFiles(directory, "Open.cs", SearchOption.AllDirectories));
+            Assert.Empty(Directory.GetFiles(directory, "Loop.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(directory, "Pet.cs", SearchOption.AllDirectories));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_KeepsAMapWithFixedPropertiesAsAClass()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Maps", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Mixed": {
+                    "type": "object",
+                    "properties": { "id": { "type": "string" } },
+                    "additionalProperties": { "type": "number" }
+                  },
+                  "Closed": { "type": "object", "additionalProperties": false }
+                }
+              }
+            }
+            """);
+
+        Assert.False(spec.ByName["Mixed"].IsScalarRoot);
+        Assert.False(spec.ByName["Closed"].IsScalarRoot);
+
+        var mixed = EmitModel(spec, "Mixed");
+        Assert.Contains("public partial class Mixed", mixed);
+        Assert.Contains("public string? Id { get; set; }", mixed);
+        Assert.DoesNotContain("Dictionary<", mixed);
+    }
+
+    [Fact]
+    public void Emit_MarksDeprecatedSchemasPropertiesAndOperationsObsolete()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Deprecations", "version": "1.0" },
+              "paths": {
+                "/things": {
+                  "get": {
+                    "deprecated": true,
+                    "responses": { "204": { "description": "done" } }
+                  },
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": {
+                            "type": "object",
+                            "deprecated": true,
+                            "properties": { "id": { "type": "string" } }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Legacy": {
+                    "type": "object",
+                    "deprecated": true,
+                    "properties": { "value": { "type": "string" } }
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "legacy": { "$ref": "#/components/schemas/Legacy" },
+                      "own": { "type": "string", "deprecated": true },
+                      "live": { "type": "string" }
+                    }
+                  },
+                  "Live": {
+                    "type": "object",
+                    "properties": { "name": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        const string obsolete = "[Obsolete(\"Deprecated by the OpenAPI document.\")]";
+
+        Assert.True(spec.ByName["Legacy"].Deprecated);
+        Assert.False(spec.ByName["Holder"].Deprecated);
+        Assert.True(spec.ByName["PostThingsBody"].Deprecated);
+        Assert.True(spec.Operations.Single(static operation => operation.Verb == "get").Deprecated);
+        Assert.False(spec.Operations.Single(static operation => operation.Verb == "post").Deprecated);
+
+        var legacy = EmitModel(spec, "Legacy");
+        Assert.Contains("#pragma warning disable CS0618", legacy);
+        Assert.Contains($"{obsolete}\npublic partial class Legacy", legacy);
+
+        var holder = EmitModel(spec, "Holder");
+        Assert.Contains("#pragma warning disable CS0618", holder);
+        Assert.Equal(2, holder.Split(obsolete).Length - 1);
+        Assert.Contains($"{obsolete}\n    [JsonPropertyName(\"legacy\")]\n    public Legacy? Legacy", holder);
+        Assert.Contains($"{obsolete}\n    [JsonPropertyName(\"own\")]\n    public string? Own", holder);
+        Assert.Contains("[JsonPropertyName(\"live\")]\n    public string? Live", holder);
+        Assert.DoesNotContain("#pragma warning disable CS0618", EmitModel(spec, "Live"));
+
+        var body = EmitModel(spec, "PostThingsBody");
+        Assert.Contains("#pragma warning disable CS0618", body);
+        Assert.Contains($"{obsolete}\npublic partial class PostThingsBody", body);
+
+        var client = EmitClient(spec);
+        Assert.Contains("#pragma warning disable CS0618", client);
+        Assert.Equal(1, client.Split(obsolete).Length - 1);
+        Assert.Contains($"{obsolete}\n    public async Task GetThingsAsync(", client);
+        Assert.Contains("public async Task PostThingsAsync(", client);
+
+        var api = EmitApi(spec, "Things");
+        Assert.Contains("#pragma warning disable CS0618", api);
+        Assert.Equal(1, api.Split(obsolete).Length - 1);
+        Assert.Contains($"{obsolete}\n    Task GetThingsAsync(", api);
+    }
+
+    [Fact]
     public void Emit_RemarksAReferenceToAReadOnlyRootAsReadOnly()
     {
         var spec = Load(
@@ -2170,6 +2360,105 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_KeepsAnExternalBaseOutOfTheHierarchy()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "kind" },
+                    "properties": { "kind": { "type": "string" } }
+                  },
+                  "Cat": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Pet" },
+                      { "type": "object", "properties": { "whiskers": { "type": "integer" } } }
+                    ]
+                  },
+                  "Dog": {
+                    "allOf": [
+                      { "$ref": "other.yaml#/components/schemas/Pet" },
+                      {
+                        "type": "object",
+                        "properties": { "name": { "type": "string" }, "bark": { "type": "string" } }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        // The reference's tail is a component name here, but the class it names is in another
+        // document: the model joins no hierarchy and keeps the property it declares.
+        var pet = EmitModel(spec, "Pet");
+        Assert.Contains("typeof(Cat)", pet);
+        Assert.DoesNotContain("typeof(Dog)", pet);
+
+        var dog = EmitModel(spec, "Dog");
+        Assert.Contains("public partial class Dog", dog);
+        Assert.DoesNotContain("class Dog : Pet", dog);
+        Assert.Contains("public string? Name { get; set; }", dog);
+        Assert.Contains("other.yaml#/components/schemas/Pet", spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_KeepsALocalSubtypeValueWhenAMappingNamesAnotherDocument()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "kind",
+                      "mapping": {
+                        "cat": "#/components/schemas/Cat",
+                        "feathers": "other.yaml#/components/schemas/Bird"
+                      }
+                    },
+                    "properties": { "kind": { "type": "string" } }
+                  },
+                  "Cat": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Pet" },
+                      { "type": "object", "properties": { "whiskers": { "type": "integer" } } }
+                    ]
+                  },
+                  "Bird": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Pet" },
+                      { "type": "object", "properties": { "wing": { "type": "number" } } }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        // "feathers" belongs to another document's Bird, so the local Bird keeps the value its
+        // name gives it instead of being relabelled.
+        Assert.Equal(
+            "other.yaml#/components/schemas/Bird",
+            spec.ByName["Pet"].DiscriminatorMapping["feathers"]);
+
+        var pet = EmitModel(spec, "Pet");
+        Assert.Contains("\"Bird\", typeof(Bird)", pet);
+        Assert.DoesNotContain("feathers", pet);
+    }
+
+    [Fact]
     public void Emit_UsesJsonElementForAResponseReferenceThatIsNotASchema()
     {
         var client = EmitClient(
@@ -2532,6 +2821,21 @@ public sealed class SpecLoaderTests
             new ApiSurfaceEmitter(directory).Emit();
             new ClientEmitter(spec, directory, names).Emit();
             return File.ReadAllText(Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static string EmitApi(Spec spec, string group)
+    {
+        var directory = Scratch();
+        try
+        {
+            new InterfaceEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
+            return File.ReadAllText(
+                Directory.GetFiles(directory, $"{group}Api.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {
