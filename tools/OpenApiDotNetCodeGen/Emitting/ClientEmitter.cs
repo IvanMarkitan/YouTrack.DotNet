@@ -119,7 +119,8 @@ internal sealed class ClientEmitter
             {
                 case BodyKind.Multipart:
                     writer.Line("var form = new MultipartFormDataContent();");
-                    writer.Line($"form.Add(new StreamContent({plan.FileParameter}), \"files[0]\", {plan.FileNameParameter});");
+                    writer.Line(
+                        $"form.Add(new StreamContent({plan.FileParameter}), \"{Naming.Literal(plan.FilePartName!)}\", {plan.FileNameParameter});");
                     writer.Line("request.Content = form;");
                     break;
                 case BodyKind.Json:

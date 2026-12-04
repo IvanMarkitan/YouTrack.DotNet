@@ -32,6 +32,7 @@ internal sealed class OperationPlan
         string? bodyName,
         string? fileParameter,
         string? fileNameParameter,
+        string? filePartName,
         string cancellationToken,
         ResponseTypeInfo response,
         Func<string, string?> typeName,
@@ -48,6 +49,7 @@ internal sealed class OperationPlan
         BodyName = bodyName;
         FileParameter = fileParameter;
         FileNameParameter = fileNameParameter;
+        FilePartName = filePartName;
         CancellationToken = cancellationToken;
         Response = response;
         _typeName = typeName;
@@ -81,6 +83,13 @@ internal sealed class OperationPlan
     public string? FileParameter { get; }
 
     public string? FileNameParameter { get; }
+
+    /// <summary>
+    /// The name the single multipart part is written under: the binary property's name when the
+    /// schema declares exactly one, and <c>files[0]</c> otherwise. A part the schema does not name
+    /// cannot be guessed, so the fallback keeps the request valid and lint reports the loss.
+    /// </summary>
+    public string? FilePartName { get; }
 
     public string CancellationToken { get; }
 
@@ -145,10 +154,12 @@ internal sealed class OperationPlan
 
         string? fileParameter = null;
         string? fileNameParameter = null;
-        if (operation.Body is { IsMultipart: true })
+        string? filePartName = null;
+        if (operation.Body is { IsMultipart: true } multipart)
         {
             fileParameter = Unique("file", used);
             fileNameParameter = Unique("fileName", used);
+            filePartName = MultipartPartName(multipart.Schema);
         }
 
         return new OperationPlan(
@@ -162,6 +173,7 @@ internal sealed class OperationPlan
             bodyName,
             fileParameter,
             fileNameParameter,
+            filePartName,
             Unique("cancellationToken", used),
             ResponseType(operation.Response, typeName, unionType, settings),
             typeName,
@@ -455,6 +467,29 @@ internal sealed class OperationPlan
         SchemaTypes.Reference(items) is { } reference
             ? typeName(reference)
             : unionType(items);
+
+    /// <summary>
+    /// The name a multipart body's one part is written under. A schema describing exactly one
+    /// <c>format: binary</c> property names it, and <c>files[0]</c> stands in for every other
+    /// shape — a schema with several parts, a part that is not binary, no schema at all, or one
+    /// written as a reference the loader does not follow here.
+    /// </summary>
+    private static string MultipartPartName(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object ||
+            !schema.TryGetProperty("properties", out var properties) ||
+            properties.ValueKind != JsonValueKind.Object)
+        {
+            return FallbackPartName;
+        }
+
+        var names = properties.EnumerateObject().ToList();
+        return names.Count == 1 && SchemaTypes.IsBinary(names[0].Value)
+            ? names[0].Name
+            : FallbackPartName;
+    }
+
+    private const string FallbackPartName = "files[0]";
 
     private static ResponseTypeInfo ResponseType(
         ResponseInfo response,

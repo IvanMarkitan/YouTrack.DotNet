@@ -581,7 +581,8 @@ internal static class SpecLint
             {
                 if (pathServers is JsonArray { Count: > 0 })
                 {
-                    report.Warning($"{path}: path-level servers are ignored; the root server is used");
+                    report.Warning(
+                        $"{path}: path-level servers are ignored; only the document's servers[0].url is read");
                 }
                 else if (pathServers is not JsonArray)
                 {
@@ -767,7 +768,8 @@ internal static class SpecLint
         {
             if (operationServers is JsonArray { Count: > 0 })
             {
-                report.Warning($"{where}: operation servers are ignored; the root server is used");
+                report.Warning(
+                    $"{where}: operation servers are ignored; only the document's servers[0].url is read");
             }
             else if (operationServers is not JsonArray)
             {
@@ -919,6 +921,14 @@ internal static class SpecLint
 
         if (NamesComponentEntry(body, "requestBodies"))
         {
+            // The component pass shape-checks this entry; only a per-operation pass can say what
+            // the method will send for it.
+            if (StringValue(body["$ref"]) is { } reference &&
+                JsonPointers.Resolve(document, reference) is JsonObject component)
+            {
+                CheckMultipartBody(where, component, report);
+            }
+
             return;
         }
 
@@ -927,6 +937,7 @@ internal static class SpecLint
         if (target is not null)
         {
             CheckRequestBodyObject(site, target, report);
+            CheckMultipartBody(where, target, report);
         }
     }
 
@@ -944,6 +955,96 @@ internal static class SpecLint
         }
 
         CheckMediaMap(where, body, report);
+    }
+
+    /// <summary>
+    /// A multipart body reaches the wire as one file part: the loader reads neither the part names
+    /// nor any part that is not a <c>format: binary</c> string, so a schema carrying anything else
+    /// arrives with those parts missing and nothing said. The shape it does represent — one binary
+    /// property, sent under that property's name — passes without a finding.
+    /// </summary>
+    private static void CheckMultipartBody(string where, JsonObject body, LintReport report)
+    {
+        if (body["content"] is not JsonObject content || SelectedMedia(content) is not { } selected)
+        {
+            return;
+        }
+
+        var bare = MediaTypes.Bare(selected.MediaType);
+        if (!bare.StartsWith("multipart/", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (bare is not ("multipart/form-data" or "multipart/*"))
+        {
+            report.Warning($"{where}: '{selected.MediaType}' is sent as multipart/form-data");
+        }
+
+        if (selected.Media["schema"] is not JsonObject schema)
+        {
+            report.Warning(
+                $"{where}: multipart body has no schema; one file part named 'files[0]' is sent");
+            return;
+        }
+
+        // A referencing schema is not read here, the way the loader does not resolve it either,
+        // so the fallback name is what the method sends and the target's shape is out of reach.
+        if (!schema.ContainsKey("$ref") && !IsSingleBinaryPart(schema))
+        {
+            report.Warning(
+                $"{where}: multipart body parts are not read; one file part named 'files[0]' is sent");
+        }
+    }
+
+    /// <summary>
+    /// The representation the loader reads when a content map offers several: one that carries a
+    /// schema first, then the highest-ranked media type — the order <c>SpecLoader.SelectMedia</c>
+    /// applies.
+    /// </summary>
+    private static (string MediaType, JsonObject Media)? SelectedMedia(JsonObject content)
+    {
+        (string MediaType, JsonObject Media)? chosen = null;
+        var chosenRank = 0;
+        var chosenSchema = false;
+        foreach (var (mediaType, node) in content)
+        {
+            if (node is not JsonObject media)
+            {
+                continue;
+            }
+
+            var rank = MediaTypes.Rank(mediaType);
+            var hasSchema = media["schema"] is not null;
+            var better = chosen is null ||
+                (hasSchema && !chosenSchema) ||
+                (hasSchema == chosenSchema &&
+                    (rank < chosenRank ||
+                        (rank == chosenRank &&
+                            string.CompareOrdinal(mediaType, chosen.Value.MediaType) < 0)));
+            if (better)
+            {
+                chosen = (mediaType, media);
+                chosenRank = rank;
+                chosenSchema = hasSchema;
+            }
+        }
+
+        return chosen;
+    }
+
+    /// <summary>Whether a multipart schema declares exactly the one part the loader sends.</summary>
+    private static bool IsSingleBinaryPart(JsonObject schema)
+    {
+        if (schema["properties"] is not JsonObject properties || properties.Count != 1)
+        {
+            return false;
+        }
+
+        var part = properties.First().Value;
+        return part is JsonObject partSchema &&
+            StringValue(partSchema["format"]) == "binary" &&
+            StringValue(partSchema["type"]) is null or "string";
     }
 
     /// <summary>

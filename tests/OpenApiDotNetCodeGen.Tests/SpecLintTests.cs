@@ -1708,6 +1708,227 @@ public sealed class SpecLintTests
         Assert.Empty(report.Findings);
     }
 
+    [Fact]
+    public void Analyze_DoesNotClaimARootServerWhenTheDocumentHasNone()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/x": {
+                  "servers": [{ "url": "https://path.test/v2" }],
+                  "get": {
+                    "servers": [{ "url": "https://operation.test/v3" }],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "/x: path-level servers are ignored; only the document's servers[0].url is read");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "GET /x: operation servers are ignored; only the document's servers[0].url is read");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "no absolute servers[0].url; the client is generated without a default base URL");
+        Assert.DoesNotContain(
+            report.Findings,
+            finding => finding.Message.Contains("root server", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Analyze_WarnsWhenAMultipartBodyCarriesMoreThanOnePart()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "metadata": { "type": "object", "properties": {} },
+                              "file": { "type": "string", "format": "binary" }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "POST /upload: multipart body parts are not read; one file part named 'files[0]' is sent",
+            finding.Message);
+    }
+
+    [Fact]
+    public void Analyze_IsQuietForASingleBinaryMultipartPart()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": { "attachment": { "type": "string", "format": "binary" } }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_LeavesTheMultipartRepresentationAloneWhenJsonIsSelected()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": { "schema": { "type": "object", "properties": {} } },
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "one": { "type": "string", "format": "binary" },
+                              "two": { "type": "string", "format": "binary" }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_ReportsTheEncodingAMultipartBodyIsSentAs()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/mixed": {
+                          "schema": {
+                            "type": "object",
+                            "properties": { "file": { "type": "string", "format": "binary" } }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "POST /upload: 'multipart/mixed' is sent as multipart/form-data",
+            finding.Message);
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutAReferencedMultipartBodyAtTheOperation()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": { "$ref": "#/components/requestBodies/Upload" },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "requestBodies": {
+                  "Upload": {
+                    "content": {
+                      "multipart/form-data": {
+                        "schema": { "type": "object", "properties": {} }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "POST /upload: multipart body parts are not read; one file part named 'files[0]' is sent",
+            finding.Message);
+    }
+
     [Theory]
     [InlineData("CO PY")]
     [InlineData("CO/PY")]

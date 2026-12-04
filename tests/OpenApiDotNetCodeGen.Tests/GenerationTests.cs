@@ -719,10 +719,12 @@ public sealed class GenerationTests
                 finding => finding.Message == "webhooks are not generated as client operations");
             Assert.Contains(
                 result.LintFindings,
-                finding => finding.Message == "/items: path-level servers are ignored; the root server is used");
+                finding => finding.Message ==
+                    "/items: path-level servers are ignored; only the document's servers[0].url is read");
             Assert.Contains(
                 result.LintFindings,
-                finding => finding.Message == "GET /items: operation servers are ignored; the root server is used");
+                finding => finding.Message ==
+                    "GET /items: operation servers are ignored; only the document's servers[0].url is read");
             Assert.Contains(
                 result.LintFindings,
                 finding => finding.Message == "GET /items: callbacks are not generated");
@@ -1046,6 +1048,96 @@ public sealed class GenerationTests
                     .Replace("\r\n", "\n");
                 Assert.Contains("request.Content = JsonBody(body);", client);
             }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_NamesTheMultipartPartAfterTheSchema()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/renamed": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": {
+                                "type": "object",
+                                "properties": {
+                                  "attachment": { "type": "string", "format": "binary" }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/many": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": {
+                                "type": "object",
+                                "properties": {
+                                  "front": { "type": "string", "format": "binary" },
+                                  "back": { "type": "string", "format": "binary" }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var renamed = File.ReadAllText(
+                    Path.Combine(sdk, "Features", "Renamed", "RenamedClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains(
+                "form.Add(new StreamContent(file), \"attachment\", fileName);",
+                renamed);
+
+            var many = File.ReadAllText(Path.Combine(sdk, "Features", "Many", "ManyClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("form.Add(new StreamContent(file), \"files[0]\", fileName);", many);
+
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "POST /many: multipart body parts are not read; one file part named 'files[0]' is sent");
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Message.StartsWith("POST /renamed:", StringComparison.Ordinal));
         }
         finally
         {
