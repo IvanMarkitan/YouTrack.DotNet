@@ -68,6 +68,8 @@ generator (see [Regenerating](Regenerating)).
 * `BuildUri(relativePath, query, rawQuery)` — appends `?key=value` pairs and percent-encodes both
   sides with `Uri.EscapeDataString`, which is why `$skip` survives as `%24skip` and `$type,id` as
   `%24type%2Cid`; a 3.2 `querystring` value is passed through `rawQuery`.
+* `BuildUriReserved(relativePath, query, names)` — the same, except the named parameters keep the
+  RFC 3986 reserved characters literal, for a document that sets `allowReserved`.
 * `BuildPath(template, values)` — fills the `{name}` placeholders of an `ApiEndpoints` template
   with already-escaped values, in placeholder order.
 * `JsonBody<T>` — serializes with the shared options and `application/json`; `FormBody<T>` writes

@@ -1929,6 +1929,83 @@ public sealed class SpecLintTests
             finding.Message);
     }
 
+    [Fact]
+    public void Analyze_ReportsAllowReservedOutsideAQueryParameter()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/search": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "query",
+                        "allowReserved": true,
+                        "schema": { "type": "string" }
+                      },
+                      {
+                        "name": "X-Tag",
+                        "in": "header",
+                        "allowReserved": true,
+                        "schema": { "type": "string" }
+                      }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "GET /search: allowReserved on header parameter 'X-Tag' is ignored; only a query parameter keeps reserved characters",
+            finding.Message);
+    }
+
+    [Fact]
+    public void Analyze_IsQuietAboutAnAllowReservedQueryParameter()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/search": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "query",
+                        "allowReserved": true,
+                        "schema": { "type": "string" }
+                      },
+                      {
+                        "name": "flag",
+                        "in": "query",
+                        "allowReserved": "true",
+                        "schema": { "type": "string" }
+                      }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
     [Theory]
     [InlineData("CO PY")]
     [InlineData("CO/PY")]

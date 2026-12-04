@@ -97,6 +97,12 @@ Consequences you can rely on:
   parameters cannot change the route.
 * `Uri.ToString()` decodes those escapes for display; log and assert with `AbsoluteUri`.
 
+A parameter the document marks `allowReserved` is escaped by `ReservedQueryValue` instead: the
+RFC 3986 reserved characters `: / ? [ ] @ ! $ ' ( ) * , ;` stay literal, while `&`, `=`, `+` and
+`#` — the four that would end the pair or the query — and everything outside the reserved set still
+take their `%` form. The generated method names those parameters in a `BuildUriReserved(...)` call,
+so the query list itself stays a plain `KeyValuePair` sequence.
+
 Path values are escaped by the generated method, then `BuildPath` substitutes them in placeholder
 order:
 

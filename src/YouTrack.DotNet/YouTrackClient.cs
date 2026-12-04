@@ -94,10 +94,27 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
     private static Uri NormalizeBaseUri(Uri uri) =>
         uri.AbsoluteUri.EndsWith('/') ? uri : new Uri(uri.AbsoluteUri + "/");
 
+    /// <summary>
+    /// Builds a request URI whose query keeps the RFC 3986 reserved characters literal in
+    /// the parameters a document declares with <c>allowReserved</c>.
+    /// </summary>
+    /// <param name="relativePath">The route with its path values already escaped.</param>
+    /// <param name="query">The query pairs in the order they are sent.</param>
+    /// <param name="allowReserved">
+    /// The wire names of the pairs whose value is percent-encoded except for the reserved
+    /// characters; every other pair is encoded in full.
+    /// </param>
+    private Uri BuildUriReserved(
+        string relativePath,
+        List<KeyValuePair<string, string?>> query,
+        params string[] allowReserved) =>
+        BuildUri(relativePath, query, null, allowReserved);
+
     private Uri BuildUri(
         string relativePath,
         List<KeyValuePair<string, string?>>? query = null,
-        string? rawQuery = null)
+        string? rawQuery = null,
+        string[]? allowReserved = null)
     {
         var builder = new StringBuilder(relativePath);
         if (!string.IsNullOrEmpty(rawQuery))
@@ -116,12 +133,39 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
 
                 builder.Append(Uri.EscapeDataString(query[index].Key));
                 builder.Append('=');
-                builder.Append(Uri.EscapeDataString(query[index].Value ?? string.Empty));
+                builder.Append(allowReserved is not null && Array.IndexOf(allowReserved, query[index].Key) >= 0
+                    ? ReservedQueryValue(query[index].Value)
+                    : Uri.EscapeDataString(query[index].Value ?? string.Empty));
             }
         }
 
         return new Uri(_baseUri, builder.ToString());
     }
+
+    /// <summary>
+    /// Percent-encodes a query value the way <see cref="Uri.EscapeDataString(string)"/>
+    /// does, except for the RFC 3986 reserved characters an <c>allowReserved</c> parameter
+    /// keeps literal. The four that would end the pair or the query — <c>&amp;</c>,
+    /// <c>=</c>, <c>+</c> and <c>#</c> — stay encoded, so a value cannot rewrite the
+    /// query around it.
+    /// </summary>
+    private static string ReservedQueryValue(string? value)
+    {
+        var escaped = Uri.EscapeDataString(value ?? string.Empty);
+        foreach (var (encoded, literal) in ReservedQueryLiterals)
+        {
+            escaped = escaped.Replace(encoded, literal, StringComparison.Ordinal);
+        }
+
+        return escaped;
+    }
+
+    private static readonly (string Encoded, string Literal)[] ReservedQueryLiterals =
+    [
+        ("%21", "!"), ("%24", "$"), ("%27", "'"), ("%28", "("), ("%29", ")"),
+        ("%2A", "*"), ("%2C", ","), ("%2F", "/"), ("%3A", ":"), ("%3B", ";"),
+        ("%3F", "?"), ("%40", "@"), ("%5B", "["), ("%5D", "]"),
+    ];
 
     /// <summary>
     /// Fills the <c>{name}</c> placeholders of an <see cref="ApiEndpoints"/> template with

@@ -104,9 +104,15 @@ internal sealed class ClientEmitter
             : $"BuildPath({endpoint}, {string.Join(", ", pathArguments)})";
 
         var queryArgument = plan.QueryParameters.Count > 0 ? "queryParameters" : "null";
+        var reservedNames = plan.QueryParameters
+            .Where(static item => item.Parameter.AllowReserved)
+            .Select(static item => $"\"{Naming.Literal(item.Parameter.Name)}\"")
+            .ToList();
         var urlExpression = plan.QueryString is { } query
             ? $"BuildUri({pathExpression}, {queryArgument}, {RawQueryExpression(query)})"
-            : $"BuildUri({pathExpression}, {queryArgument})";
+            : reservedNames.Count > 0
+                ? $"BuildUriReserved({pathExpression}, queryParameters, {string.Join(", ", reservedNames)})"
+                : $"BuildUri({pathExpression}, {queryArgument})";
         writer.Line($"var url = {urlExpression};");
         writer.Line($"using var request = new HttpRequestMessage({HttpMethodExpression(plan.Operation.Verb)}, url);");
 

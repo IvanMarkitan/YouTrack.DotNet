@@ -1146,6 +1146,91 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_KeepsReservedCharactersOnlyInAnAllowReservedQueryParameter()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/plain": {
+                      "get": {
+                        "parameters": [
+                          { "name": "q", "in": "query", "schema": { "type": "string" } }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/kept": {
+                      "get": {
+                        "parameters": [
+                          {
+                            "name": "q",
+                            "in": "query",
+                            "allowReserved": true,
+                            "schema": { "type": "string" }
+                          },
+                          {
+                            "name": "tags",
+                            "in": "query",
+                            "allowReserved": true,
+                            "schema": { "type": "array", "items": { "type": "string" } }
+                          },
+                          {
+                            "name": "X-Tag",
+                            "in": "header",
+                            "allowReserved": true,
+                            "schema": { "type": "string" }
+                          }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var plain = File.ReadAllText(Path.Combine(sdk, "Features", "Plain", "PlainClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("var url = BuildUri(ApiEndpoints.Plain.Base, queryParameters);", plain);
+
+            var kept = File.ReadAllText(Path.Combine(sdk, "Features", "Kept", "KeptClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("if (q is not null) queryParameters.Add(new(\"q\", q));", kept);
+            Assert.Contains(
+                "var url = BuildUriReserved(ApiEndpoints.Kept.Base, queryParameters, \"q\", \"tags\");",
+                kept);
+
+            var finding = Assert.Single(result.LintFindings);
+            Assert.Equal(
+                "GET /kept: allowReserved on header parameter 'X-Tag' is ignored; only a query parameter keeps reserved characters",
+                finding.Message);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_ReadsABodyAndAResponseThroughARef()
     {
         var root = Scratch();

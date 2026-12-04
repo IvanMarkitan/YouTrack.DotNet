@@ -1278,6 +1278,15 @@ internal static class SpecLint
             {
                 report.Warning($"{where}: deepObject parameter '{name}' is not serialized");
             }
+
+            if (location is "header" or "cookie" or "path" or "querystring" &&
+                parameter["allowReserved"] is JsonValue allowsReserved &&
+                allowsReserved.TryGetValue<bool>(out var keepReserved) &&
+                keepReserved)
+            {
+                report.Warning(
+                    $"{where}: allowReserved on {location} parameter '{name}' is ignored; only a query parameter keeps reserved characters");
+            }
         }
 
         return effective;
