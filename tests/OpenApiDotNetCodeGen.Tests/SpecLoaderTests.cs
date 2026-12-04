@@ -2001,6 +2001,175 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_ReadsADefsMemberAsAModel()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": {
+                      "tag": { "$ref": "#/components/schemas/Pet/$defs/Tag" }
+                    },
+                    "$defs": {
+                      "Tag": {
+                        "type": "object",
+                        "properties": { "label": { "type": "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Equal(2, spec.Schemas.Count);
+        Assert.Same(spec.ByName["PetTag"], spec.SchemaOf("#/components/schemas/Pet/$defs/Tag"));
+        Assert.Equal("PetTag", spec.TypeNameOf("#/components/schemas/Pet/$defs/Tag"));
+        Assert.Contains("public PetTag? Tag { get; set; }", EmitModel(spec, "Pet"));
+        Assert.Contains("public string? Label { get; set; }", EmitModel(spec, "PetTag"));
+    }
+
+    [Fact]
+    public void Emit_SuffixesADefsModelWhoseNameIsTaken()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "PetTag": {
+                    "type": "object",
+                    "properties": { "code": { "type": "string" } }
+                  },
+                  "Pet": {
+                    "type": "object",
+                    "properties": {
+                      "tag": { "$ref": "#/components/schemas/Pet/$defs/Tag" }
+                    },
+                    "$defs": {
+                      "Tag": {
+                        "type": "object",
+                        "properties": { "label": { "type": "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // The component keeps its name and the $defs member takes the suffix, the way an inline
+        // model beside a component does.
+        Assert.Contains("public PetTag2? Tag { get; set; }", EmitModel(spec, "Pet"));
+        Assert.Contains("public string? Code { get; set; }", EmitModel(spec, "PetTag"));
+        Assert.Contains("public string? Label { get; set; }", EmitModel(spec, "PetTag2"));
+    }
+
+    [Fact]
+    public void Emit_LeavesADefsBelowASchemaRootUnread()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Docs", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Doc": {
+                    "type": "object",
+                    "properties": {
+                      "tag": {
+                        "type": "object",
+                        "properties": { "x": { "type": "string" } },
+                        "$defs": {
+                          "Leaf": {
+                            "type": "object",
+                            "properties": { "deep": { "type": "string" } }
+                          }
+                        }
+                      },
+                      "leaf": { "$ref": "#/components/schemas/Doc/properties/tag/$defs/Leaf" }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A container below the schema root has no owning name the document spells, so the
+        // reference stays untyped and the run reports it.
+        Assert.Single(spec.Schemas);
+        Assert.Null(spec.SchemaOf("#/components/schemas/Doc/properties/tag/$defs/Leaf"));
+        Assert.Contains("public JsonElement? Leaf { get; set; }", EmitModel(spec, "Doc"));
+    }
+
+    [Fact]
+    public void Emit_TypesASubtypeAndADiscriminatorMappingOfADefsMember()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Shapes", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Shape": {
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "kind",
+                      "mapping": { "circle": "#/components/schemas/Shape/$defs/Circle" }
+                    },
+                    "required": ["kind"],
+                    "properties": { "kind": { "type": "string" } },
+                    "$defs": {
+                      "Circle": {
+                        "allOf": [
+                          { "$ref": "#/components/schemas/Shape" },
+                          {
+                            "type": "object",
+                            "properties": { "radius": { "type": "number" } }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "Derived": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Shape/$defs/Circle" },
+                      { "type": "object", "properties": { "label": { "type": "string" } } }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains(
+            "\"circle\", typeof(ShapeCircle)",
+            EmitModel(spec, "Shape"));
+
+        var derived = EmitModel(spec, "Derived");
+        Assert.Contains("public partial class Derived : ShapeCircle", derived);
+        Assert.Contains("public string? Label { get; set; }", derived);
+
+        // The base chain runs through the $defs model, so the properties it and its own base
+        // declare are inherited rather than written twice.
+        Assert.DoesNotContain("Radius", derived);
+        Assert.DoesNotContain("Kind", derived);
+    }
+
+    [Fact]
     public void Emit_UsesJsonElementForAResponseReferenceThatIsNotASchema()
     {
         var client = EmitClient(

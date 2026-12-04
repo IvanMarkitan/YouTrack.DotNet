@@ -125,10 +125,12 @@ Output is deterministic: an unchanged spec and generator produce no `git diff`. 
 the previous tree untouched.
 
 The document may be OpenAPI 3.0.x, 3.1.x or 3.2.x, and JSON or YAML. The loader reads 3.1 `type`
-arrays such as `["string", "null"]`, `$ref` beside other schema keywords, and `$ref`s to
-`components/parameters`, `requestBodies`, `responses` and `pathItems`; it sends all five parameter
-locations (path, query, header, cookie and 3.2 `querystring`), the `query` method and
-`additionalOperations`, and chooses a request or response representation from the content map.
+arrays such as `["string", "null"]`, `$ref` beside other schema keywords, `$ref`s to
+`components/parameters`, `requestBodies`, `responses` and `pathItems`, and a `$defs` container
+beside a component schema, whose members become models of their own (`Pet`'s `$defs/Tag` is
+`PetTag`); it sends all five parameter locations (path, query, header, cookie and 3.2
+`querystring`), the `query` method and `additionalOperations`, and chooses a request or response
+representation from the content map.
 
 To check a document against the official OpenAPI JSON Schema instead of generating:
 

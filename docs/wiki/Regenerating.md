@@ -227,8 +227,9 @@ repaired in memory:
   `content`, callbacks and webhooks not becoming client operations, path- or operation-level
   `servers` being replaced by the root server, a `deepObject` parameter, a header parameter named
   `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
-  a `$ref` that does not name a component schema (an external file or a parameter) being emitted as
-  `JsonElement`, and a document without `info`, `paths`, `components.schemas` or an absolute
+  a `$ref` that does not name a component schema or a `$defs` member of one (an external file, a
+  parameter, a container written outside a component schema root) being emitted as `JsonElement`, and
+  a document without `info`, `paths`, `components.schemas` or an absolute
   `servers[0].url`. The checked-in export reports none.
 - **Fixes** are reported as `fixed:` lines: a 3.1 document using `nullable` gets `type: [x, "null"]`,
   and the discriminator, `$ref`-sibling and credential repairs that `refresh` applies are applied here

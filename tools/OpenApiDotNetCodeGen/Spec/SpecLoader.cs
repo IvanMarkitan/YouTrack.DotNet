@@ -61,6 +61,9 @@ internal static class SpecLoader
             }
         }
 
+        RegisterDefsModels(spec);
+        ResolvePointers(spec);
+
         foreach (var schema in spec.Schemas)
         {
             if (schema.BaseName is not null && spec.ByName.TryGetValue(schema.BaseName, out var parent))
@@ -122,6 +125,79 @@ internal static class SpecLoader
         }
 
         return spec;
+    }
+
+    /// <summary>
+    /// A <c>$defs</c> container beside a schema names further schemas the document reaches by
+    /// pointer, so each member becomes a model of its own: the <c>Tag</c> under <c>Pet</c>'s
+    /// <c>$defs</c> is <c>PetTag</c>, and a <c>$defs</c> inside that member extends the name again.
+    /// The walk starts at each component schema root and follows only the members it registers, so a
+    /// container under a property, an <c>items</c> or an <c>allOf</c> part, beside an inline body or
+    /// response, or at the document root is left unread (GAP-56).
+    /// </summary>
+    private static void RegisterDefsModels(Spec spec)
+    {
+        // The walk decides which synthesized name is free, so it runs in a fixed order: a
+        // re-export that only moves a schema or a $defs member renames nothing.
+        foreach (var component in spec.Schemas
+            .OrderBy(static schema => schema.Name, StringComparer.Ordinal)
+            .ToList())
+        {
+            RegisterDefs(
+                spec,
+                Naming.Pascal(component.Name),
+                component.Shape,
+                "#/components/schemas/" + Pointer(component.Name));
+        }
+    }
+
+    private static void RegisterDefs(Spec spec, string owner, JsonElement schema, string pointer)
+    {
+        if (schema.ValueKind != JsonValueKind.Object ||
+            !schema.TryGetProperty("$defs", out var defs) ||
+            defs.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        foreach (var entry in defs.EnumerateObject()
+            .OrderBy(static member => member.Name, StringComparer.Ordinal))
+        {
+            var name = UniqueModelName(spec, owner + Naming.Pascal(entry.Name));
+            var model = ReadSchema(name, entry.Value);
+            spec.Schemas.Add(model);
+            spec.ByName[name] = model;
+            spec.ByPointer[$"{pointer}/$defs/{Pointer(entry.Name)}"] = model;
+            RegisterDefs(spec, name, entry.Value, $"{pointer}/$defs/{Pointer(entry.Name)}");
+        }
+    }
+
+    /// <summary>A name as a JSON pointer spells it.</summary>
+    private static string Pointer(string name) =>
+        name.Replace("~", "~0", StringComparison.Ordinal)
+            .Replace("/", "~1", StringComparison.Ordinal);
+
+    /// <summary>
+    /// A base or a discriminator target written as a pointer into a <c>$defs</c> container names a
+    /// model registered under a name of its own, so the pointer is exchanged for that name before
+    /// the lineage passes read <see cref="SchemaInfo.BaseName"/>. A pointer that names nothing is
+    /// left as the reference wrote it, because the type position reports it.
+    /// </summary>
+    private static void ResolvePointers(Spec spec)
+    {
+        foreach (var schema in spec.Schemas)
+        {
+            if (schema.BaseReference is { } baseReference &&
+                spec.SchemaOf(baseReference) is { } baseSchema)
+            {
+                schema.BaseName = baseSchema.Name;
+            }
+
+            foreach (var (value, target) in schema.DiscriminatorMapping.ToList())
+            {
+                schema.DiscriminatorMapping[value] = spec.SchemaOf(target)?.Name ?? RefName(target);
+            }
+        }
     }
 
     /// <summary>
@@ -334,7 +410,10 @@ internal static class SpecLoader
                     if (entry.Value.ValueKind == JsonValueKind.String &&
                         entry.Value.GetString() is { } target)
                     {
-                        mapping[entry.Name] = RefName(target);
+                        // The target stays the pointer it was written as: a $defs member becomes
+                        // a model under a name of its own, so the name is settled once every
+                        // model is registered (ResolvePointers).
+                        mapping[entry.Name] = target;
                     }
                 }
             }
@@ -424,7 +503,9 @@ internal static class SpecLoader
         string reference,
         HashSet<string> visited)
     {
-        if (!visited.Add(RefName(reference)))
+        // The reference itself keys the walk: two $defs members can share a name, so the tail
+        // alone would stop a copy that names a different schema.
+        if (!visited.Add(reference))
         {
             return;
         }

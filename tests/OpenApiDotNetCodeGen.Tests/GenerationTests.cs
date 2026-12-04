@@ -263,6 +263,81 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WritesAModelForADefsMember()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/pets": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Pet" }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Pet": {
+                        "type": "object",
+                        "properties": {
+                          "tag": { "$ref": "#/components/schemas/Pet/$defs/Tag" }
+                        },
+                        "$defs": {
+                          "Tag": {
+                            "type": "object",
+                            "properties": { "label": { "type": "string" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(2, result.ModelCount);
+            Assert.DoesNotContain(
+                result.Warnings,
+                warning => warning.Contains("is not a component schema"));
+
+            var tag = File.ReadAllText(
+                Directory.GetFiles(
+                    Path.Combine(contracts, "Models"),
+                    "PetTag.cs",
+                    SearchOption.AllDirectories).Single());
+            Assert.Contains("public string? Label { get; set; }", tag);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WarnsAboutComponentsWithoutLosingAnInlineModel()
     {
         var root = Scratch();

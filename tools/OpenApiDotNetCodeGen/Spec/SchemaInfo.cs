@@ -31,7 +31,12 @@ internal sealed class SchemaInfo
 
     public string? Description { get; init; }
 
-    public string? BaseName { get; init; }
+    /// <summary>
+    /// The <c>ByName</c> key of the base, settled once every model is registered: a base written
+    /// as a pointer into a <c>$defs</c> container names the model that member became, which is not
+    /// the pointer's tail.
+    /// </summary>
+    public string? BaseName { get; set; }
 
     /// <summary>The reference the base type came from, kept so a non-schema target can be reported.</summary>
     public string? BaseReference { get; init; }

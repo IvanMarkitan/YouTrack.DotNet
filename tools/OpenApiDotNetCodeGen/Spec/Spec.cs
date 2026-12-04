@@ -136,24 +136,35 @@ internal sealed class Spec
         return depth;
     }
 
-    /// <summary>The component schema a local reference names, or <see langword="null"/> when it names none.</summary>
+    /// <summary>
+    /// The schema a local reference names, or <see langword="null"/> when it names none: a
+    /// component schema by its name, and a <c>$defs</c> member by the pointer the document writes
+    /// to reach it. A <c>$defs</c> member is not a component, so it has no place in
+    /// <see cref="ByName"/>; the pointer is the only link between the two.
+    /// </summary>
     public SchemaInfo? SchemaOf(string reference)
     {
         const string prefix = "#/components/schemas/";
-        if (!reference.StartsWith(prefix, StringComparison.Ordinal))
+        if (reference.StartsWith(prefix, StringComparison.Ordinal))
         {
-            return null;
+            var name = reference[prefix.Length..]
+                .Replace("~1", "/", StringComparison.Ordinal)
+                .Replace("~0", "~", StringComparison.Ordinal);
+            if (ByName.GetValueOrDefault(name) is { } component)
+            {
+                return component;
+            }
         }
 
-        var name = reference[prefix.Length..]
-            .Replace("~1", "/", StringComparison.Ordinal)
-            .Replace("~0", "~", StringComparison.Ordinal);
-        return ByName.GetValueOrDefault(name);
+        return ByPointer.GetValueOrDefault(reference);
     }
 
     public List<SchemaInfo> Schemas { get; } = [];
 
     public Dictionary<string, SchemaInfo> ByName { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The model a <c>$defs</c> member became, keyed by the pointer that reaches it.</summary>
+    public Dictionary<string, SchemaInfo> ByPointer { get; } = new(StringComparer.Ordinal);
 
     public List<OperationInfo> Operations { get; } = [];
 }
