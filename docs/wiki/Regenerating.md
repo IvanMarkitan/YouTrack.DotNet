@@ -12,7 +12,7 @@ discriminator property added to `required`, and `$ref` siblings wrapped in `allO
 facts of this installation travel on the command line:
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm-|="
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
 ```
 
 - The URL falls back to the `OPENAPI_URL` variable; `--specs <directory>` overrides the `specs`
@@ -20,7 +20,10 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
 - `--rewrite-host <host[:port]>` replaces the authority of `servers[0].url` so the checked-in spec
   never carries the real installation; without it the export keeps its own host.
 - `--redact-scopes <regex>` removes the security scopes it matches, such as the permanent token an
-  export can carry; without it every scope is kept.
+  export can carry, and nothing else: the pattern above names both spellings, `perm:` and `perm-`,
+  because a base64 token carries `=` only when its length needs padding. Without a pattern every
+  scope is kept, and the scan that follows reads the same pattern, so a scope the pattern misses is
+  written back and still reported clean — read `credentials removed:` against the export.
 - The file name combines the first word of `info.title` with `info.version`, so a 2026.3 server
   writes `YouTrack_2026.3.json`.
 - The export is fetched anonymously, and a UTF-8 BOM is dropped if the server sends one.
@@ -218,11 +221,12 @@ repaired in memory:
   `responses`, `requestBody`, `content`, media-type or `servers` value that is not the object or array
   it must be. A shape the loader still trips over is reported as
   `error: <spec>: could not be generated: …` with the same exit code instead of a stack trace.
-- **Warnings** are printed and generation continues: `oneOf`/`anyOf` or a type union mapping to
-  `JsonElement`, a parameter with neither `schema` nor `content`, callbacks and webhooks not becoming
-  client operations, path- or operation-level `servers` being replaced by the root server, a
-  `deepObject` parameter, a header parameter named `Accept`, `Content-Type` or `Authorization` being
-  ignored by the transport,
+- **Warnings** are printed and generation continues: a `oneOf`/`anyOf` or type union that no single
+  discriminated base can carry, and so maps to `JsonElement` (the members of one that are all
+  references into such a hierarchy are typed as that base), a parameter with neither `schema` nor
+  `content`, callbacks and webhooks not becoming client operations, path- or operation-level
+  `servers` being replaced by the root server, a `deepObject` parameter, a header parameter named
+  `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
   a `$ref` that does not name a component schema (an external file or a parameter) being emitted as
   `JsonElement`, and a document without `info`, `paths`, `components.schemas` or an absolute
   `servers[0].url`. The checked-in export reports none.

@@ -838,6 +838,76 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_IsQuietAboutAUnionOfADiscriminatedHierarchy()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Animal": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "kind" },
+                    "properties": { "kind": { "type": "string" } }
+                  },
+                  "Cat": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Animal" },
+                      { "type": "object", "properties": { "chases": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Dog": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Animal" },
+                      { "type": "object", "properties": { "barks": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Pet": {
+                    "oneOf": [
+                      { "$ref": "#/components/schemas/Cat" },
+                      { "$ref": "#/components/schemas/Dog" }
+                    ]
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "pet": {
+                        "anyOf": [
+                          { "$ref": "#/components/schemas/Cat" },
+                          { "$ref": "#/components/schemas/Dog" }
+                        ]
+                      }
+                    }
+                  },
+                  "Unrelated": {
+                    "oneOf": [
+                      { "$ref": "#/components/schemas/Cat" },
+                      { "$ref": "#/components/schemas/Thing" }
+                    ]
+                  },
+                  "Thing": { "type": "object", "properties": { "id": { "type": "string" } } }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.DoesNotContain(
+            report.Findings,
+            finding => finding.Message.Contains("/Pet:", StringComparison.Ordinal) ||
+                finding.Message.Contains("/pet:", StringComparison.Ordinal));
+
+        // Members in unrelated hierarchies still name no one class.
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "$/components/schemas/Unrelated: oneOf maps to JsonElement");
+    }
+
+    [Fact]
     public void Analyze_LeavesNullableAloneInA30Document()
     {
         var document = Parse(

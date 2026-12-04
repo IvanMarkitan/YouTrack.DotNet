@@ -49,7 +49,7 @@ internal sealed class InterfaceEmitter
             }
 
             first = false;
-            WriteOperation(writer, OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf, _settings));
+            WriteOperation(writer, OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf, _spec.UnionTypeName, _settings));
         }
 
         writer.Close();

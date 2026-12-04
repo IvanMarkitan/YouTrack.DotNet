@@ -58,7 +58,7 @@ internal static class SpecLint
         CheckPaths(document, report);
         CheckComponentBodies(document, report);
         CheckRefs(document, "$", document, report, new HashSet<string>(StringComparer.Ordinal));
-        CheckUnsupported(document, "$", report, ModelBases(document));
+        CheckUnsupported(document, document, "$", report, ModelBases(document));
         CheckServers(document, report, fallbackBaseUrl);
         CheckWebhooks(document, report);
 
@@ -109,7 +109,7 @@ internal static class SpecLint
     {
         if (!document.ContainsKey("components"))
         {
-            report.Warning("no components.schemas; no models to generate");
+            report.Warning("no components.schemas; no component models to generate");
             return;
         }
 
@@ -123,7 +123,7 @@ internal static class SpecLint
 
         if (!components.ContainsKey("schemas"))
         {
-            report.Warning("no components.schemas; no models to generate");
+            report.Warning("no components.schemas; no component models to generate");
             return;
         }
 
@@ -1403,6 +1403,7 @@ internal static class SpecLint
     }
 
     private static void CheckUnsupported(
+        JsonObject document,
         JsonNode? node,
         string where,
         LintReport report,
@@ -1414,9 +1415,12 @@ internal static class SpecLint
             case JsonObject item:
                 if (!schemaNames)
                 {
-                    // A union that some schema derives from is the base of a hierarchy: the class is
-                    // written for it, so the union is represented and nothing maps to JsonElement.
-                    var unionMapsToJsonElement = !modelBases.Contains(where);
+                    // A union some schema derives from is the base of a hierarchy: the class is
+                    // written for it, so the union is represented. So is a union whose members are
+                    // the subtypes of one discriminated base: it is typed as that base. Neither
+                    // maps to JsonElement.
+                    var unionMapsToJsonElement = !modelBases.Contains(where) &&
+                        !UnionNamesADiscriminatedBase(item, document);
                     if (unionMapsToJsonElement && item.ContainsKey("oneOf"))
                     {
                         report.Warning($"{where}: oneOf maps to JsonElement");
@@ -1452,6 +1456,7 @@ internal static class SpecLint
                     }
 
                     CheckUnsupported(
+                        document,
                         value,
                         $"{where}/{key}",
                         report,
@@ -1463,7 +1468,7 @@ internal static class SpecLint
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    CheckUnsupported(array[index], $"{where}[{index}]", report, modelBases, schemaNames);
+                    CheckUnsupported(document, array[index], $"{where}[{index}]", report, modelBases, schemaNames);
                 }
 
                 break;
@@ -1531,6 +1536,83 @@ internal static class SpecLint
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// True when a union names one class the generator can carry: every member is a reference to a
+    /// component schema, and those schemas share a base that declares a discriminator, so the
+    /// generated converter builds the subtype from the property's value. The loader's rule; see
+    /// <see cref="Spec.UnionBase"/>.
+    /// </summary>
+    private static bool UnionNamesADiscriminatedBase(JsonObject union, JsonObject document)
+    {
+        JsonArray? members = null;
+        if (union.TryGetPropertyValue("oneOf", out var oneOf))
+        {
+            members = oneOf as JsonArray;
+        }
+        else if (union.TryGetPropertyValue("anyOf", out var anyOf))
+        {
+            members = anyOf as JsonArray;
+        }
+
+        if (members is null || members.Count == 0)
+        {
+            return false;
+        }
+
+        List<string>? common = null;
+        foreach (var member in members)
+        {
+            if (member is not JsonObject schema || FirstBaseReference(schema) is not { } reference)
+            {
+                return false;
+            }
+
+            var candidates = DiscriminatedBases(reference, document);
+            if (candidates.Count == 0)
+            {
+                return false;
+            }
+
+            common = common is null
+                ? candidates
+                : common.Where(candidates.Contains).ToList();
+            if (common.Count == 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The discriminated bases of the schema a reference names, nearest first. Empty when the
+    /// reference does not resolve to a component schema, which leaves the union unrepresentable.
+    /// </summary>
+    private static List<string> DiscriminatedBases(string reference, JsonObject document)
+    {
+        var bases = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var current = reference;
+        while (current is not null && seen.Add(current))
+        {
+            if (JsonPointers.Resolve(document, current) is not JsonObject schema)
+            {
+                return [];
+            }
+
+            if (schema["discriminator"] is JsonObject discriminator &&
+                StringValue(discriminator["propertyName"]) is { Length: > 0 })
+            {
+                bases.Add(SpecLoader.RefName(current));
+            }
+
+            current = FirstBaseReference(schema);
+        }
+
+        return bases;
     }
 
     private static void CheckServers(JsonObject document, LintReport report, string? baseUrl)

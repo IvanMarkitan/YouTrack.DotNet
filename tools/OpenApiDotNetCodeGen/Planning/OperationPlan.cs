@@ -35,6 +35,7 @@ internal sealed class OperationPlan
         string cancellationToken,
         ResponseTypeInfo response,
         Func<string, string?> typeName,
+        Func<JsonElement, string?> unionType,
         CodeGenSettings settings)
     {
         Operation = operation;
@@ -50,10 +51,12 @@ internal sealed class OperationPlan
         CancellationToken = cancellationToken;
         Response = response;
         _typeName = typeName;
+        _unionType = unionType;
         _settings = settings;
     }
 
     private readonly Func<string, string?> _typeName;
+    private readonly Func<JsonElement, string?> _unionType;
     private readonly CodeGenSettings _settings;
 
     public OperationInfo Operation { get; }
@@ -87,6 +90,7 @@ internal sealed class OperationPlan
         OperationInfo operation,
         string methodName,
         Func<string, string?> typeName,
+        Func<JsonElement, string?> unionType,
         CodeGenSettings? settings = null)
     {
         settings ??= CodeGenSettings.Default;
@@ -159,8 +163,9 @@ internal sealed class OperationPlan
             fileParameter,
             fileNameParameter,
             Unique("cancellationToken", used),
-            ResponseType(operation.Response, typeName, settings),
+            ResponseType(operation.Response, typeName, unionType, settings),
             typeName,
+            unionType,
             settings);
     }
 
@@ -233,7 +238,7 @@ internal sealed class OperationPlan
             {
                 BodyKind.Binary => "Stream",
                 BodyKind.Text or BodyKind.Other => "string",
-                _ => RequestBodyType(body, _typeName, _settings),
+                _ => RequestBodyType(body, _typeName, _unionType, _settings),
             };
             signature.Add($"{type} {BodyName}");
         }
@@ -403,6 +408,7 @@ internal sealed class OperationPlan
     private static string RequestBodyType(
         BodyInfo body,
         Func<string, string?> typeName,
+        Func<JsonElement, string?> unionType,
         CodeGenSettings settings)
     {
         if (body.Schema.ValueKind == JsonValueKind.Object)
@@ -413,22 +419,47 @@ internal sealed class OperationPlan
                 return Contract(named, settings);
             }
 
+            // An inline object body is registered as a model of its own by the loader.
+            if (body.Model is { } inline)
+            {
+                return Contract(inline, settings);
+            }
+
+            if (unionType(body.Schema) is { } union)
+            {
+                return Contract(union, settings);
+            }
+
             if (body.Kind == BodyKind.Json &&
                 SchemaTypes.Name(body.Schema) == "array" &&
-                body.Schema.TryGetProperty("items", out var items) &&
-                SchemaTypes.Reference(items) is { } element &&
-                typeName(element) is { } elementName)
+                body.Schema.TryGetProperty("items", out var items))
             {
-                return $"List<{Contract(elementName, settings)}>";
+                if (ArrayElement(items, typeName, unionType) is { } element)
+                {
+                    return $"List<{Contract(element, settings)}>";
+                }
             }
         }
 
         return "JsonElement";
     }
 
+    /// <summary>
+    /// The class an array's items are typed as: the model an item references, or the base a union
+    /// of that hierarchy's subtypes names. <see langword="null"/> when neither holds.
+    /// </summary>
+    private static string? ArrayElement(
+        JsonElement items,
+        Func<string, string?> typeName,
+        Func<JsonElement, string?> unionType) =>
+        SchemaTypes.Reference(items) is { } reference
+            ? typeName(reference)
+            : unionType(items);
+
     private static ResponseTypeInfo ResponseType(
         ResponseInfo response,
         Func<string, string?> typeName,
+        Func<JsonElement, string?> unionType,
         CodeGenSettings settings)
     {
         switch (MediaTypes.KindOf(response.ContentType, response.Schema ?? default))
@@ -461,13 +492,23 @@ internal sealed class OperationPlan
                 : new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
         }
 
+        if (unionType(schema.Value) is { } union)
+        {
+            return new ResponseTypeInfo(ResponseKind.Single, Contract(union, settings), $"Task<{Contract(union, settings)}>");
+        }
+
+        // An inline object response is registered as a model of its own by the loader.
+        if (response.Model is { } inline)
+        {
+            return new ResponseTypeInfo(ResponseKind.Single, Contract(inline, settings), $"Task<{Contract(inline, settings)}>");
+        }
+
         if (SchemaTypes.Name(schema.Value) == "array")
         {
-            var named = schema.Value.TryGetProperty("items", out var items)
-                ? SchemaTypes.Reference(items)
-                : null;
-            var element = named is not null && typeName(named) is { } elementName
-                ? Contract(elementName, settings)
+            var element = schema.Value.TryGetProperty("items", out var items)
+                ? ArrayElement(items, typeName, unionType) is { } named
+                    ? Contract(named, settings)
+                    : "JsonElement"
                 : "JsonElement";
             return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
         }

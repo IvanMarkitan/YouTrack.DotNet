@@ -185,9 +185,11 @@ internal static class SpecPatcher
     }
 
     /// <summary>
-    /// Removes the scopes the caller's pattern names. A scope that is not a string is not a scope any
-    /// pattern can name, and dropping it would rewrite a hand-edited list, so it stays as written and
-    /// is reported: the removed count then covers only the credentials the scrub actually took out.
+    /// Removes the scopes the caller's pattern names. A scope list written as the single string it
+    /// holds is wrapped into the array the specification requires, so its own token is still examined.
+    /// A scope that is not a string is not a scope any pattern can name, and dropping it would rewrite
+    /// a hand-edited list, so it — and a list of any other shape — stays as written and is reported:
+    /// the removed count then covers only the credentials the scrub actually took out.
     /// </summary>
     private static void NormalizeRequirement(
         JsonObject requirement,
@@ -198,17 +200,24 @@ internal static class SpecPatcher
     {
         foreach (var scheme in requirement.Select(property => property.Key).ToList())
         {
-            if (requirement[scheme] is not JsonArray scopes)
+            var scopes = requirement[scheme];
+            if (scopes is not JsonArray)
             {
+                if (StringValue(scopes) is not { } single)
+                {
+                    warnings.Add(
+                        $"{where}/{scheme}: a scope list is neither an array nor a string; left as written");
+                    continue;
+                }
+
+                scopes = new JsonArray(JsonValue.Create(single));
                 counts.SecurityFixed++;
-                requirement[scheme] = new JsonArray();
-                continue;
             }
 
             var kept = new List<JsonNode?>();
             var removed = 0;
             var malformed = 0;
-            foreach (var scope in scopes)
+            foreach (var scope in (JsonArray)scopes)
             {
                 if (scope is not JsonValue value || !value.TryGetValue<string>(out var text))
                 {
@@ -429,7 +438,8 @@ internal static class SpecPatcher
 
     /// <summary>
     /// Reports a scope the caller's pattern names in a <c>security</c> value, whether it is the array the
-    /// specification requires or the single requirement object the patch wraps.
+    /// specification requires, the single requirement object the patch wraps, or the single scope string
+    /// it wraps.
     /// </summary>
     private static void FindSecurityCredentials(
         JsonNode? value,
@@ -451,8 +461,14 @@ internal static class SpecPatcher
 
         foreach (var (scheme, scopes) in requirements.SelectMany(requirement => requirement))
         {
-            if (scopes is JsonArray array &&
-                array.Any(scope => StringValue(scope) is { } text && redaction.IsMatch(text)))
+            var named = scopes switch
+            {
+                JsonArray array => array.Any(
+                    scope => StringValue(scope) is { } text && redaction.IsMatch(text)),
+                _ => StringValue(scopes) is { } single && redaction.IsMatch(single),
+            };
+
+            if (named)
             {
                 problems.Add($"credential still present at {where}/security -> {scheme}");
             }

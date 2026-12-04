@@ -104,6 +104,16 @@ internal static class SpecLoader
         // than in an emitter keeps the names assigned downstream stable too — a duplicate method
         // suffix and a discriminator value shared by two schemas both used to go to whichever
         // entry came first.
+        spec.Operations.Sort(static (left, right) =>
+        {
+            var byPath = string.CompareOrdinal(left.Path, right.Path);
+            return byPath != 0 ? byPath : string.CompareOrdinal(left.Verb, right.Verb);
+        });
+
+        // The inline models take names derived from the operation order, so they are registered
+        // after that order is fixed and before the model list is sorted.
+        RegisterInlineModels(spec);
+
         spec.Schemas.Sort(static (left, right) => string.CompareOrdinal(left.Name, right.Name));
         foreach (var schema in spec.Schemas)
         {
@@ -111,13 +121,85 @@ internal static class SpecLoader
                 string.CompareOrdinal(left.JsonName, right.JsonName));
         }
 
-        spec.Operations.Sort(static (left, right) =>
-        {
-            var byPath = string.CompareOrdinal(left.Path, right.Path);
-            return byPath != 0 ? byPath : string.CompareOrdinal(left.Verb, right.Verb);
-        });
-
         return spec;
+    }
+
+    /// <summary>
+    /// Registers an inline object at a request body or a response root as a model of its own, so
+    /// the operation names a class instead of <c>JsonElement</c>. Only a schema a class can hold
+    /// qualifies — an object written in place with a fixed set of properties — and only under a
+    /// JSON representation: a form or multipart body and an array of inline objects keep the shape
+    /// they had. The name is the operation's method name without its <c>Async</c> ending, plus the
+    /// position, so <c>GET /things</c> names its response model <c>GetThingsResponse</c>.
+    /// </summary>
+    private static void RegisterInlineModels(Spec spec)
+    {
+        foreach (var operation in spec.Operations)
+        {
+            var stem = MethodStem(operation);
+            if (operation.Body is { Kind: BodyKind.Json } body)
+            {
+                body.Model = InlineModelName(spec, body.Schema, stem, "Body");
+            }
+
+            if (operation.Response.Schema is { } schema &&
+                MediaTypes.KindOf(operation.Response.ContentType, schema) == BodyKind.Json)
+            {
+                operation.Response.Model = InlineModelName(spec, schema, stem, "Response");
+            }
+        }
+    }
+
+    private static string MethodStem(OperationInfo operation)
+    {
+        const string ending = "Async";
+        var method = OperationPlan.BuildMethodName(operation);
+        return method.EndsWith(ending, StringComparison.Ordinal) ? method[..^ending.Length] : method;
+    }
+
+    /// <summary>
+    /// The name an inline schema is registered under, or <see langword="null"/> when it is not one
+    /// a model can carry: a reference it writes itself, or one its first <c>allOf</c> part names,
+    /// already has a model, and a union, a free-form object or a scalar has no member a class could
+    /// hold.
+    /// </summary>
+    private static string? InlineModelName(Spec spec, JsonElement schema, string stem, string position)
+    {
+        if (schema.ValueKind != JsonValueKind.Object ||
+            SchemaTypes.Reference(schema) is not null ||
+            SchemaTypes.IsUnion(schema) ||
+            SchemaTypes.Name(schema) is not (null or "object") ||
+            !schema.TryGetProperty("properties", out var properties) ||
+            properties.ValueKind != JsonValueKind.Object ||
+            !properties.EnumerateObject().Any())
+        {
+            return null;
+        }
+
+        var name = UniqueModelName(spec, stem + position);
+        var model = ReadSchema(name, schema);
+        spec.Schemas.Add(model);
+        spec.ByName[name] = model;
+        return name;
+    }
+
+    /// <summary>
+    /// A synthesized name shares the namespace of the component models, so a document that already
+    /// has a schema by that name keeps it and the inline one takes a numeric suffix, the way two
+    /// operations that would share a method name do.
+    /// </summary>
+    private static string UniqueModelName(Spec spec, string stem)
+    {
+        var used = new HashSet<string>(
+            spec.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            StringComparer.Ordinal);
+        var candidate = stem;
+        for (var suffix = 2; !used.Add(candidate); suffix++)
+        {
+            candidate = stem + suffix.ToString(CultureInfo.InvariantCulture);
+        }
+
+        return candidate;
     }
 
     private static string? ReadBaseUrl(JsonElement root, string? fallbackBaseUrl)

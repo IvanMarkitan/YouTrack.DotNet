@@ -149,6 +149,40 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
+    public void Patch_RemovesBothTokenSpellingsTheDocumentedPatternNames()
+    {
+        const string json =
+            """
+            {
+              "security": [ { "permanentToken": [ "perm:YWRtaW4", "perm-ZZZ", "role=admin", "read" ] } ],
+              "components": { "schemas": {} }
+            }
+            """;
+
+        // The pattern the READMEs and docs/wiki/Regenerating.md give: a token is written perm:... or
+        // perm-..., and the padding it may carry is not a reliable second half.
+        const string documented = "^perm[-:]|=";
+
+        var document = JsonNode.Parse(json)!.AsObject();
+        var counts = SpecPatcher.Patch(document, new List<string>(), documented);
+
+        Assert.Equal(3, counts.CredentialsRemoved);
+        Assert.Equal(1, counts.SecurityFixed);
+        Assert.Equal("""{"permanentToken":["read"]}""", document["security"]![0]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document, documented));
+
+        // The pattern the documentation gave before GAP-53 named only the hyphen, so it kept the
+        // token an export carries unless its base64 padding happened to supply the '='.
+        var narrower = JsonNode.Parse(json)!.AsObject();
+        var narrowerCounts = SpecPatcher.Patch(narrower, new List<string>(), "^perm-|=");
+
+        Assert.Equal(2, narrowerCounts.CredentialsRemoved);
+        Assert.Equal(
+            """{"permanentToken":["perm:YWRtaW4","read"]}""",
+            narrower["security"]![0]!.ToJsonString());
+    }
+
+    [Fact]
     public void Patch_KeepsEveryScopeWhenNoPatternIsGiven()
     {
         var document = JsonNode.Parse(
@@ -247,6 +281,58 @@ public sealed class SpecPatcherTests
             "/security[0]/permanentToken: a scope entry is not a string; left as written",
             Assert.Single(warnings));
         Assert.Empty(SpecPatcher.FindProblems(document, "^secret-"));
+    }
+
+    [Fact]
+    public void Patch_WrapsAScopeListWrittenAsOneString()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "security": [ { "basic": "read", "permanentToken": "perm:YWRtaW4" } ],
+              "components": { "schemas": {} }
+            }
+            """)!.AsObject();
+
+        Assert.Equal(
+            "credential still present at /security -> permanentToken",
+            Assert.Single(SpecPatcher.FindProblems(document, "^perm[-:]")));
+
+        var counts = SpecPatcher.Patch(document, new List<string>(), "^perm[-:]");
+
+        Assert.Equal(3, counts.SecurityFixed);
+        Assert.Equal(1, counts.CredentialsRemoved);
+        Assert.Equal(
+            """{"basic":["read"],"permanentToken":[]}""",
+            document["security"]![0]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document, "^perm[-:]"));
+    }
+
+    [Theory]
+    [InlineData("5")]
+    [InlineData("null")]
+    [InlineData("true")]
+    [InlineData("{}")]
+    public void Patch_LeavesAScopeListThatIsNeitherAnArrayNorAStringAsWritten(string list)
+    {
+        var document = JsonNode.Parse(
+            $$"""
+            {
+              "security": [ { "basic": {{list}} } ]
+            }
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        var counts = SpecPatcher.Patch(document, warnings);
+
+        Assert.Equal(0, counts.CredentialsRemoved);
+        Assert.Equal(0, counts.SecurityFixed);
+        Assert.Equal($$"""{"basic":{{list}}}""", document["security"]![0]!.ToJsonString());
+        Assert.Equal(
+            "/security[0]/basic: a scope list is neither an array nor a string; left as written",
+            Assert.Single(warnings));
+        Assert.Empty(SpecPatcher.FindProblems(document));
+        Assert.Equal(new SpecPatcher.PatchCounts(0, 0, 0, 0), SpecPatcher.Patch(document, new List<string>()));
     }
 
     [Theory]

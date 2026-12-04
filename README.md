@@ -102,14 +102,15 @@ token is required.
 To pull a fresh export first, let the generator fetch and patch it:
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm-|="
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
 ```
 
 It writes `specs/<platform>_<version>.json`, taking the platform from `info.title` and the version
 from `info.version`. `--rewrite-host` masks the authority of `servers[0].url` so the spec stays
-installation-neutral, and `--redact-scopes` drops the token the export carries; the generator itself
-names neither. The URL falls back to `OPENAPI_URL`, and `--specs <directory>` overrides the `specs`
-default.
+installation-neutral, and `--redact-scopes` drops every scope its pattern matches — the example names
+both spellings of a token, `perm:` and `perm-`, because the generator itself names neither and keeps
+every scope when no pattern is given. The URL falls back to `OPENAPI_URL`, and `--specs <directory>`
+overrides the `specs` default.
 
 Then regenerate and refresh the wiki:
 

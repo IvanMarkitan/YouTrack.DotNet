@@ -360,6 +360,13 @@ internal sealed class ModelEmitter
             return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
         }
 
+        // A union of a discriminated hierarchy's subtypes is carried by that base: the generated
+        // converter reads the discriminator and builds the subtype, so the value is not raw JSON.
+        if (SchemaTypes.IsUnion(schema) && _spec.UnionTypeName(schema) is { } union)
+        {
+            return new CsType(union, IsReference: true, AlwaysNullable: false);
+        }
+
         var type = SchemaTypes.Name(schema);
         switch (type)
         {

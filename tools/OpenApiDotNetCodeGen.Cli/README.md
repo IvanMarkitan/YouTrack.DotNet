@@ -86,7 +86,9 @@ platform from `info.title` and the version from `info.version`. `--url` falls ba
 authority of `servers[0].url`, so a checked-in spec stays installation-neutral while a run without it
 keeps the export's own host; a relative address, or one carrying user information, is left alone with
 a warning. `--redact-scopes <regex>` drops the security scopes it matches, such as a permanent token
-an export carries, and without it every scope is kept.
+an export carries, and without it every scope is kept. The example names both spellings of a token,
+`perm:` and `perm-`, because a base64 one carries `=` only when its length needs padding; the scan
+reads the same pattern, so a scope the pattern misses is written back and still reported clean.
 
 The patched document is then scanned again, and every problem the scan still finds is printed as a
 `FAIL <problem>` line under a `problems:` count. Any problem makes the run exit `1` even though the
@@ -138,7 +140,7 @@ previous tree in place.
 Refresh the checked-in spec and regenerate everything:
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm-|="
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
 ```
 

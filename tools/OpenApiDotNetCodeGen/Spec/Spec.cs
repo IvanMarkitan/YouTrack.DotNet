@@ -26,17 +26,114 @@ internal sealed class Spec
     /// component schema that becomes a class. A caller that types a member then falls back to
     /// <c>JsonElement</c>, and either way the reference is remembered so the run can report it
     /// instead of emitting a type that does not exist. A union schema that maps to
-    /// <c>JsonElement</c> is not remembered: it does exist, it simply has no class.
+    /// <c>JsonElement</c> is not remembered: it does exist, it simply has no class — unless its
+    /// members are the subtypes of one discriminated base, which it is then typed as.
     /// </summary>
     public string? TypeNameOf(string reference)
     {
         if (SchemaOf(reference) is { } schema)
         {
-            return schema.MapsToJsonElement || schema.IsScalarRoot ? null : Naming.Pascal(schema.Name);
+            if (schema.MapsToJsonElement)
+            {
+                return UnionTypeName(schema.Shape);
+            }
+
+            return schema.IsScalarRoot ? null : Naming.Pascal(schema.Name);
         }
 
         UntypedReferences.Add(reference);
         return null;
+    }
+
+    /// <summary>
+    /// The class a union is typed as, or <see langword="null"/> when no class can carry it. A
+    /// union whose members are all references into one discriminated hierarchy names that base:
+    /// the generated converter already reads the discriminator property and builds the subtype,
+    /// so the value is representable and nothing maps to <c>JsonElement</c>. A union of inline
+    /// schemas, of schemas in unrelated hierarchies, or of a hierarchy whose base carries no
+    /// discriminator cannot be told apart on the wire and stays <c>JsonElement</c>.
+    /// </summary>
+    public SchemaInfo? UnionBase(JsonElement union)
+    {
+        if (union.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        JsonElement members;
+        if (!union.TryGetProperty("oneOf", out members) &&
+            !union.TryGetProperty("anyOf", out members))
+        {
+            return null;
+        }
+
+        if (members.ValueKind != JsonValueKind.Array || members.GetArrayLength() == 0)
+        {
+            return null;
+        }
+
+        List<SchemaInfo>? common = null;
+        foreach (var member in members.EnumerateArray())
+        {
+            if (SchemaTypes.Reference(member) is not { } reference ||
+                SchemaOf(reference) is not { } target)
+            {
+                return null;
+            }
+
+            var candidates = Lineage(target)
+                .Where(static schema => schema.DiscriminatorProperty is { Length: > 0 })
+                .ToList();
+            common = common is null
+                ? candidates
+                : common.Where(candidate => candidates.Contains(candidate)).ToList();
+            if (common.Count == 0)
+            {
+                return null;
+            }
+        }
+
+        // The common ancestors form one chain, so the nearest is the most specific base that still
+        // holds every member.
+        var root = common!.OrderByDescending(Depth).First();
+        return root.MapsToJsonElement || root.IsScalarRoot ? null : root;
+    }
+
+    /// <summary>The class name <see cref="UnionBase"/> answers, for a caller that types a member.</summary>
+    public string? UnionTypeName(JsonElement union) =>
+        UnionBase(union) is { } schema ? Naming.Pascal(schema.Name) : null;
+
+    /// <summary>The schema and its bases, nearest first.</summary>
+    private List<SchemaInfo> Lineage(SchemaInfo schema)
+    {
+        var chain = new List<SchemaInfo> { schema };
+        var seen = new HashSet<string>(StringComparer.Ordinal) { schema.Name };
+        var current = schema;
+        while (current.BaseName is not null &&
+            ByName.GetValueOrDefault(current.BaseName) is { } parent &&
+            seen.Add(parent.Name))
+        {
+            chain.Add(parent);
+            current = parent;
+        }
+
+        return chain;
+    }
+
+    private int Depth(SchemaInfo schema)
+    {
+        var depth = 0;
+        var seen = new HashSet<string>(StringComparer.Ordinal) { schema.Name };
+        var current = schema;
+        while (current.BaseName is not null &&
+            ByName.GetValueOrDefault(current.BaseName) is { } parent &&
+            seen.Add(parent.Name))
+        {
+            depth++;
+            current = parent;
+        }
+
+        return depth;
     }
 
     /// <summary>The component schema a local reference names, or <see langword="null"/> when it names none.</summary>

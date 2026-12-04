@@ -212,6 +212,130 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_TypesAUnionOfADiscriminatedHierarchyAsItsBase()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Animal": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "kind" },
+                    "required": ["kind"],
+                    "properties": { "kind": { "type": "string" } }
+                  },
+                  "Cat": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Animal" },
+                      { "type": "object", "properties": { "chases": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Dog": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Animal" },
+                      { "type": "object", "properties": { "barks": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Pet": {
+                    "oneOf": [
+                      { "$ref": "#/components/schemas/Cat" },
+                      { "$ref": "#/components/schemas/Dog" }
+                    ]
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "named": { "$ref": "#/components/schemas/Pet" },
+                      "inline": {
+                        "anyOf": [
+                          { "$ref": "#/components/schemas/Cat" },
+                          { "$ref": "#/components/schemas/Dog" }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Pet"].MapsToJsonElement);
+        Assert.Equal("Animal", spec.TypeNameOf("#/components/schemas/Pet"));
+        Assert.Equal("Animal", spec.UnionTypeName(spec.ByName["Pet"].Shape));
+
+        var holder = EmitModel(spec, "Holder");
+        Assert.Contains("public Animal? Named { get; set; }", holder);
+        Assert.Contains("public Animal? Inline { get; set; }", holder);
+        Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_LeavesAUnionWithoutOneDiscriminatedBaseAsJsonElement()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Base": {
+                    "type": "object",
+                    "properties": { "id": { "type": "string" } }
+                  },
+                  "Left": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Base" },
+                      { "type": "object", "properties": { "left": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Right": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Base" },
+                      { "type": "object", "properties": { "right": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Shared": {
+                    "oneOf": [
+                      { "$ref": "#/components/schemas/Left" },
+                      { "$ref": "#/components/schemas/Right" }
+                    ]
+                  },
+                  "Inline": {
+                    "oneOf": [
+                      { "$ref": "#/components/schemas/Left" },
+                      { "type": "string" }
+                    ]
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "shared": { "$ref": "#/components/schemas/Shared" },
+                      "inline": { "$ref": "#/components/schemas/Inline" }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // The shared base carries no discriminator, so the converter could not tell the members
+        // apart, and an inline member names no class at all.
+        Assert.Null(spec.TypeNameOf("#/components/schemas/Shared"));
+        Assert.Null(spec.TypeNameOf("#/components/schemas/Inline"));
+
+        var holder = EmitModel(spec, "Holder");
+        Assert.Contains("public JsonElement? Shared { get; set; }", holder);
+        Assert.Contains("public JsonElement? Inline { get; set; }", holder);
+        Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
     public void Emit_TypesAScalarRootByItsShapeAndRemarksItsValues()
     {
         var spec = Load(
@@ -1628,6 +1752,252 @@ public sealed class SpecLoaderTests
         // A union names no class, so a sibling beside its reference still yields JsonElement.
         Assert.Contains("Task<JsonElement> GetPetsClashAsync(", client);
         Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_TypesUnionBodiesAndResponsesAsTheDiscriminatedBase()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {
+                "/pets": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": {
+                            "oneOf": [
+                              { "$ref": "#/components/schemas/Cat" },
+                              { "$ref": "#/components/schemas/Dog" }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "anyOf": [
+                                { "$ref": "#/components/schemas/Cat" },
+                                { "$ref": "#/components/schemas/Dog" }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/pets/all": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "array",
+                              "items": {
+                                "oneOf": [
+                                  { "$ref": "#/components/schemas/Cat" },
+                                  { "$ref": "#/components/schemas/Dog" }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Animal": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "kind" },
+                    "required": ["kind"],
+                    "properties": { "kind": { "type": "string" } }
+                  },
+                  "Cat": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Animal" },
+                      { "type": "object", "properties": { "chases": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Dog": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Animal" },
+                      { "type": "object", "properties": { "barks": { "type": "boolean" } } }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains("Task<global::Api.Contracts.Animal> PostPetsAsync(", client);
+        Assert.Contains("global::Api.Contracts.Animal body", client);
+        Assert.Contains("Task<IReadOnlyList<global::Api.Contracts.Animal>> GetPetsAllAsync(", client);
+    }
+
+    [Fact]
+    public void Emit_NamesAnInlineBodyAndResponseAsModels()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Things", "version": "1" },
+              "paths": {
+                "/things": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "object",
+                              "properties": {
+                                "id": { "type": "integer" },
+                                "label": { "type": "string", "readOnly": true }
+                              },
+                              "required": ["id"]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "name": { "type": "string" },
+                              "count": { "type": "integer" }
+                            },
+                            "required": ["name"]
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "no content" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Equal(2, spec.Schemas.Count);
+        Assert.True(spec.ByName["PostThingsBody"].Properties
+            .Single(property => property.JsonName == "name").Required);
+        Assert.True(spec.ByName["GetThingsResponse"].Properties
+            .Single(property => property.JsonName == "label").ReadOnly);
+
+        var client = EmitClient(spec);
+        Assert.Contains("Task<global::Api.Contracts.GetThingsResponse> GetThingsAsync(", client);
+        Assert.Contains("global::Api.Contracts.PostThingsBody body", client);
+
+        var body = EmitModel(spec, "PostThingsBody");
+        Assert.Contains("public string Name { get; set; } = default!;", body);
+        Assert.Contains("public int? Count { get; set; }", body);
+        Assert.Contains("public int Id { get; set; }", EmitModel(spec, "GetThingsResponse"));
+    }
+
+    [Fact]
+    public void Emit_LeavesAnInlineSchemaAClassCannotHoldAsJsonElement()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Things", "version": "1" },
+              "paths": {
+                "/loose": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": { "schema": { "type": "object" } }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": { "id": { "type": "integer" } }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A free-form object has no fixed member and an array of inline objects is one level
+        // below the position a model is registered at.
+        Assert.Contains("Task<IReadOnlyList<JsonElement>> PostLooseAsync(", client);
+        Assert.Contains("JsonElement body", client);
+    }
+
+    [Fact]
+    public void Emit_SuffixesAnInlineModelWhoseNameIsTaken()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Things", "version": "1" },
+              "paths": {
+                "/things": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "object",
+                              "properties": { "id": { "type": "integer" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "GetThingsResponse": {
+                    "type": "object",
+                    "properties": { "taken": { "type": "boolean" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains("Task<global::Api.Contracts.GetThingsResponse2> GetThingsAsync(", EmitClient(spec));
+        Assert.Contains("public int? Id { get; set; }", EmitModel(spec, "GetThingsResponse2"));
     }
 
     [Fact]

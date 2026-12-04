@@ -110,6 +110,210 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_TypesAUnionOfADiscriminatedHierarchyAsItsBase()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {},
+                  "components": {
+                    "schemas": {
+                      "Animal": {
+                        "type": "object",
+                        "discriminator": { "propertyName": "kind" },
+                        "required": ["kind"],
+                        "properties": { "kind": { "type": "string" } }
+                      },
+                      "Cat": {
+                        "allOf": [
+                          { "$ref": "#/components/schemas/Animal" },
+                          { "type": "object", "properties": { "chases": { "type": "boolean" } } }
+                        ]
+                      },
+                      "Dog": {
+                        "allOf": [
+                          { "$ref": "#/components/schemas/Animal" },
+                          { "type": "object", "properties": { "barks": { "type": "boolean" } } }
+                        ]
+                      },
+                      "Pet": {
+                        "oneOf": [
+                          { "$ref": "#/components/schemas/Cat" },
+                          { "$ref": "#/components/schemas/Dog" }
+                        ]
+                      },
+                      "Holder": {
+                        "type": "object",
+                        "properties": { "pet": { "$ref": "#/components/schemas/Pet" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(4, result.ModelCount);
+            Assert.DoesNotContain(result.LintFindings, finding => finding.Message.Contains("oneOf"));
+            Assert.Empty(result.UntypedReferences);
+
+            var models = Path.Combine(contracts, "Models");
+            Assert.DoesNotContain(
+                Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories),
+                file => Path.GetFileName(file) == "Pet.cs");
+            var holder = File.ReadAllText(
+                Directory.GetFiles(models, "Holder.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public Animal? Pet { get; set; }", holder);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesAModelForAnInlineBodyAndResponse()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/things": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": {
+                                  "type": "object",
+                                  "properties": { "id": { "type": "integer" } }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": {
+                                "type": "object",
+                                "properties": { "name": { "type": "string" } }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "no content" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(2, result.ModelCount);
+            Assert.DoesNotContain(result.Warnings, warning => warning.Contains("no model domain"));
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Severity == LintSeverity.Error);
+
+            var models = Path.Combine(contracts, "Models");
+            var body = File.ReadAllText(
+                Directory.GetFiles(models, "PostThingsBody.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public string? Name { get; set; }", body);
+            var response = File.ReadAllText(
+                Directory.GetFiles(models, "GetThingsResponse.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public int? Id { get; set; }", response);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WarnsAboutComponentsWithoutLosingAnInlineModel()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.0.3",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/notes": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": {
+                                "type": "object",
+                                "properties": { "text": { "type": "string" } }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "200": { "description": "ok" } }
+                      }
+                    }
+                  }
+                }
+                """);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(1, result.ModelCount);
+            Assert.Contains(result.LintFindings, finding =>
+                finding.Message == "no components.schemas; no component models to generate");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesNoClassForAScalarRoot()
     {
         var root = Scratch();
