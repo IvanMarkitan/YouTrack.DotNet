@@ -33,6 +33,20 @@ public sealed class NamingTests
         Assert.Equal(expected, Naming.Property(jsonName));
 
     [Theory]
+    [InlineData("plain", "plain")]
+    [InlineData("a\"b", "a\\\"b")]
+    [InlineData("a\\b", "a\\\\b")]
+    [InlineData("a\rb", "a\\rb")]
+    [InlineData("a\nb", "a\\nb")]
+    [InlineData("a\tb", "a\\tb")]
+    [InlineData("a\u0085b", "a\\u0085b")]
+    [InlineData("a\u2028b", "a\\u2028b")]
+    [InlineData("a\u2029b", "a\\u2029b")]
+    [InlineData("a\u0000b", "a\\u0000b")]
+    public void Literal_EscapesEveryCharacterALiteralCannotHold(string value, string expected) =>
+        Assert.Equal(expected, Naming.Literal(value));
+
+    [Theory]
     [InlineData("Acme")]
     [InlineData("YouTrack.DotNet")]
     [InlineData("Acme.Sdk.Models")]

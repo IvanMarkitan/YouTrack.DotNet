@@ -831,6 +831,80 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Emit_EscapesADefaultCSharpCannotHoldOnOneLine()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "sep",
+                        "in": "query",
+                        "schema": { "type": "string", "default": "a\u2028b" }
+                      },
+                      {
+                        "name": "tab",
+                        "in": "query",
+                        "schema": { "type": "string", "default": "a\tb" }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("string? sep = \"a\\u2028b\"", client);
+        Assert.Contains("string? tab = \"a\\tb\"", client);
+        Assert.DoesNotContain("a\u2028b", client);
+        Assert.DoesNotContain("a\tb", client);
+    }
+
+    [Fact]
+    public void Emit_LeavesANonStringDefaultOutOfTheSignature()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "flag",
+                        "in": "query",
+                        "schema": { "type": "boolean", "default": true }
+                      },
+                      {
+                        "name": "page",
+                        "in": "query",
+                        "schema": { "type": "integer", "default": 3 }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("bool? flag = null", client);
+        Assert.Contains("int? page = null", client);
+        Assert.DoesNotContain("flag = true", client);
+        Assert.DoesNotContain("page = 3", client);
+    }
+
+    [Fact]
     public void Emit_SerializesDelimitedQueryArrays()
     {
         var client = EmitClient(

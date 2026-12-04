@@ -91,11 +91,31 @@ internal static class Naming
         return Xml(capped);
     }
 
-    public static string Literal(string value) => value
-        .Replace("\\", "\\\\")
-        .Replace("\"", "\\\"")
-        .Replace("\r", "\\r")
-        .Replace("\n", "\\n");
+    /// <summary>
+    /// Escapes a document string for a C# literal. A literal ends at CR, LF and the other
+    /// characters C# counts as a new line (U+0085, U+2028, U+2029), so those and the remaining
+    /// control characters carry a <c>\uXXXX</c> escape rather than reaching the source raw.
+    /// </summary>
+    public static string Literal(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        foreach (var character in value)
+        {
+            builder.Append(character switch
+            {
+                '\\' => "\\\\",
+                '"' => "\\\"",
+                '\r' => "\\r",
+                '\n' => "\\n",
+                '\t' => "\\t",
+                _ when char.IsControl(character) || character is '\u2028' or '\u2029' =>
+                    $"\\u{(int)character:X4}",
+                _ => character.ToString(),
+            });
+        }
+
+        return builder.ToString();
+    }
 
     /// <summary>True when a naming option supplies one identifier C# can declare as written.</summary>
     internal static bool IsIdentifier(string value)
