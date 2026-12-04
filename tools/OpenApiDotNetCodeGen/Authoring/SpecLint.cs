@@ -213,6 +213,14 @@ internal static class SpecLint
                         continue;
                     }
 
+                    if (!schemaNames && where == "#/components")
+                    {
+                        // Every component map names its members, so a parameter, response or request
+                        // body called "schema" is a name here, not the keyword.
+                        WalkSchemas(child, $"{where}/{key}", report, allowsBoolean, schemaNames: true);
+                        continue;
+                    }
+
                     WalkSchemas(
                         child,
                         $"{where}/{key}",
@@ -405,6 +413,15 @@ internal static class SpecLint
                             }
                         }
 
+                        continue;
+                    }
+
+                    if (!schemaNames && where == "#/components")
+                    {
+                        // Every other component map names its members too: components.parameters may
+                        // hold a parameter called "schema", and its own schema keyword is one level
+                        // down where the member is walked as a parameter.
+                        WalkSchemaKeywords(child, $"{where}/{key}", report, schemaNames: true);
                         continue;
                     }
 

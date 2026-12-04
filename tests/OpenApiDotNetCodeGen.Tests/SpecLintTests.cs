@@ -2726,6 +2726,77 @@ public sealed class SpecLintTests
             finding => finding.Message == "#/components/schemas/A/items is not a schema object");
     }
 
+    [Fact]
+    public void Analyze_AcceptsComponentMapMembersNamedSchema()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [{ "$ref": "#/components/parameters/schema" }],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "Item": { "type": "object" } },
+                "parameters": {
+                  "schema": {
+                    "in": "query",
+                    "name": "schema",
+                    "required": false,
+                    "schema": { "type": "string" }
+                  }
+                },
+                "requestBodies": {
+                  "schema": {
+                    "required": true,
+                    "content": { "application/json": { "schema": { "type": "object" } } }
+                  }
+                },
+                "headers": {
+                  "schema": { "schema": { "type": "string" } }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_StillChecksTheSchemaOfAParameterNamedSchema()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": { "Item": { "type": "object" } },
+                "parameters": {
+                  "schema": {
+                    "in": "query",
+                    "name": "schema",
+                    "schema": { "type": "array", "items": 5 }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/parameters/schema/schema/items is not a schema object");
+    }
+
     [Theory]
     [InlineData("\"petType\"")]
     [InlineData("5")]
