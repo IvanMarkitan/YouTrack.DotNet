@@ -716,7 +716,7 @@ public sealed class GenerationTests
                 result.LintFindings.Count(finding => finding.Severity == LintSeverity.Warning));
             Assert.Contains(
                 result.LintFindings,
-                finding => finding.Message == "webhooks are read but not generated as client operations");
+                finding => finding.Message == "webhooks are not generated as client operations");
             Assert.Contains(
                 result.LintFindings,
                 finding => finding.Message == "/items: path-level servers are ignored; the root server is used");

@@ -1863,6 +1863,69 @@ public sealed class SpecLintTests
         Assert.Empty(report.Findings);
     }
 
+    [Fact]
+    public void Analyze_WarnsAboutADeepObjectParameterBehindAPathItemRef()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/y": { "$ref": "#/components/pathItems/P" }
+              },
+              "components": {
+                "schemas": {},
+                "pathItems": {
+                  "P": {
+                    "get": {
+                      "parameters": [
+                        { "name": "f", "in": "query", "style": "deepObject", "schema": { "type": "object" } }
+                      ],
+                      "responses": { "204": { "description": "done" } }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "GET /y: deepObject parameter 'f' is not serialized");
+    }
+
+    [Fact]
+    public void Analyze_ChecksAPathItemRefTheWayTheLoaderMergesIt()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/y": { "$ref": "#/components/pathItems/P", "parameters": [] }
+              },
+              "components": {
+                "schemas": {},
+                "pathItems": {
+                  "P": {
+                    "parameters": [
+                      { "name": "f", "in": "query", "style": "deepObject", "schema": { "type": "object" } }
+                    ],
+                    "get": { "responses": { "204": { "description": "done" } } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
     [Theory]
     [InlineData("5")]
     [InlineData("true")]

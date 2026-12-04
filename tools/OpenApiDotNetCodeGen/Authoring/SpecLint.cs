@@ -571,10 +571,13 @@ internal static class SpecLint
 
             CheckPathItemRef(path, item, document, report, reportedLoops);
 
-            var effectivePathParameters = CheckParameters(path, Parameters(item, path, report), document, report);
+            // A path item reached through $ref is checked as the loader reads it: the target's
+            // members with the referring object's own members winning.
+            var resolved = ResolvePathItem(item, document);
+            var effectivePathParameters = CheckParameters(path, Parameters(resolved, path, report), document, report);
             CheckPathParameterNames(path, path, effectivePathParameters, report);
             CheckDuplicates(path, effectivePathParameters, report);
-            if (item["servers"] is { } pathServers)
+            if (resolved["servers"] is { } pathServers)
             {
                 if (pathServers is JsonArray { Count: > 0 })
                 {
@@ -586,7 +589,7 @@ internal static class SpecLint
                 }
             }
 
-            foreach (var (verb, operationNode) in item)
+            foreach (var (verb, operationNode) in resolved)
             {
                 if (!SpecLoader.Verbs.Contains(verb))
                 {
@@ -605,7 +608,7 @@ internal static class SpecLint
                 CheckOperation(path, verb.ToLowerInvariant(), operationNode, effectivePathParameters, document, report);
             }
 
-            if (!item.TryGetPropertyValue("additionalOperations", out var additionalNode) ||
+            if (!resolved.TryGetPropertyValue("additionalOperations", out var additionalNode) ||
                 additionalNode is null)
             {
                 continue;
@@ -687,6 +690,44 @@ internal static class SpecLint
 
             current = targetItem;
         }
+    }
+
+    /// <summary>
+    /// Reads a path item the way the loader does: a <c>$ref</c> target's members are merged under
+    /// the referring object's own members, which win, and the walk stops at a pointer it has
+    /// already followed or cannot resolve, keeping what it has. The loader generates from that
+    /// same object, so the checks run on the item the client is built from rather than on the
+    /// reference alone; the unusable chain itself is reported by <see cref="CheckPathItemRef"/>.
+    /// </summary>
+    private static JsonObject ResolvePathItem(JsonObject item, JsonObject document)
+    {
+        var current = item;
+        var followed = new HashSet<string>(StringComparer.Ordinal);
+        while (
+            current["$ref"] is { } node &&
+            StringValue(node) is { } reference &&
+            JsonPointers.IsLocal(reference) &&
+            followed.Add(reference) &&
+            JsonPointers.Resolve(document, reference) is JsonObject target)
+        {
+            var merged = new JsonObject();
+            foreach (var (key, value) in target)
+            {
+                merged[key] = value?.DeepClone();
+            }
+
+            foreach (var (key, value) in current)
+            {
+                if (key != "$ref")
+                {
+                    merged[key] = value?.DeepClone();
+                }
+            }
+
+            current = merged;
+        }
+
+        return current;
     }
 
     private static void CheckOperation(
@@ -1763,7 +1804,7 @@ internal static class SpecLint
 
         if (webhooks is JsonObject { Count: > 0 })
         {
-            report.Warning("webhooks are read but not generated as client operations");
+            report.Warning("webhooks are not generated as client operations");
         }
         else if (webhooks is not JsonObject)
         {
