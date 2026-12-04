@@ -164,7 +164,8 @@ public static class CodeGenerator
             new ApiSurfaceEmitter(featuresStaging, settings).Emit();
             new ApiEndpointsEmitter(spec, featuresStaging, settings).Emit();
             var names = OperationNaming.Assign(spec.Operations);
-            new ClientEmitter(spec, featuresStaging, names, settings).Emit();
+            var security = SecurityPlan.For(spec, warnings);
+            new ClientEmitter(spec, featuresStaging, names, settings, security).Emit();
             new InterfaceEmitter(spec, featuresStaging, names, settings).Emit();
             untypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList();
 

@@ -166,5 +166,12 @@ internal sealed class Spec
     /// <summary>The model a <c>$defs</c> member became, keyed by the pointer that reaches it.</summary>
     public Dictionary<string, SchemaInfo> ByPointer { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// The schemes <c>components.securitySchemes</c> declares, keyed by the name a
+    /// <c>security</c> requirement reaches them by. A requirement that names another key names
+    /// nothing the document declares.
+    /// </summary>
+    public Dictionary<string, SecurityScheme> SecuritySchemes { get; } = new(StringComparer.Ordinal);
+
     public List<OperationInfo> Operations { get; } = [];
 }

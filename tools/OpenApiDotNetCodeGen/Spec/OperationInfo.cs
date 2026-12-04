@@ -26,4 +26,12 @@ internal sealed class OperationInfo
     public BodyInfo? Body { get; init; }
 
     public ResponseInfo Response { get; init; } = ResponseInfo.None;
+
+    /// <summary>
+    /// The alternatives the operation accepts, in document order: its own <c>security</c> when it
+    /// writes one, and the document's root <c>security</c> otherwise. An empty list means the
+    /// operation asks for no credential — either the document declares none or the operation opted
+    /// out with <c>security: []</c>.
+    /// </summary>
+    public List<SecurityRequirement> Security { get; init; } = [];
 }

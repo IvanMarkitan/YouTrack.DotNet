@@ -8,18 +8,21 @@ internal sealed class ClientEmitter
     private readonly string _directory;
     private readonly IReadOnlyDictionary<OperationInfo, string> _names;
     private readonly CodeGenSettings _settings;
+    private readonly SecurityPlan? _security;
 
     public ClientEmitter(
         Spec spec,
         string directory,
         IReadOnlyDictionary<OperationInfo, string> names,
-        CodeGenSettings? settings = null)
+        CodeGenSettings? settings = null,
+        SecurityPlan? security = null)
     {
         _spec = spec;
         _typer = new SchemaTyper(spec);
         _directory = directory;
         _names = names;
         _settings = settings ?? CodeGenSettings.Default;
+        _security = security;
     }
 
     public void Emit()
@@ -39,6 +42,57 @@ internal sealed class ClientEmitter
                 .ToList();
             WriteFile(group.Key, plans);
         }
+
+        WriteCredentialDeclarations();
+    }
+
+    /// <summary>
+    /// Declares the settable credential of every scheme the operations name and the client's token
+    /// constructor does not carry. The file is written only when one exists, so a document whose
+    /// security is one bearer token — or declares none — emits nothing here.
+    /// </summary>
+    private void WriteCredentialDeclarations()
+    {
+        var credentials = _security?.Credentials ?? [];
+        if (credentials.Count == 0)
+        {
+            return;
+        }
+
+        var writer = new CodeWriter();
+        writer.Open($"public sealed partial class {_settings.ClientClassName}");
+
+        var first = true;
+        foreach (var scheme in credentials)
+        {
+            if (!first)
+            {
+                writer.Line();
+            }
+
+            first = false;
+            var where = scheme.Kind switch
+            {
+                SecurityKind.QueryKey => " as one more query pair",
+                SecurityKind.HeaderKey => " in the request header it names",
+                SecurityKind.CookieKey => " in the request cookie it names",
+                SecurityKind.Basic => " as an Authorization: Basic header",
+                _ => string.Empty,
+            };
+            writer.Line(
+                $"/// <summary>The credential of the <c>{Naming.Xml(scheme.Name)}</c> security scheme " +
+                $"({Naming.Xml(scheme.Description)}), sent{where}.</summary>");
+            writer.Line(
+                "/// <remarks>Set it before calling an operation whose <c>security</c> names the scheme; " +
+                "a null value sends no credential.</remarks>");
+            writer.Line($"public string? {_security!.Property(scheme)} {{ get; set; }}");
+        }
+
+        writer.Close();
+        GeneratedFile.Write(
+            writer,
+            Path.Combine(_directory, "Shared", _settings.FileName(_settings.ClientClassName + "Security")),
+            _settings.Namespace);
     }
 
     private void WriteFile(string group, List<(OperationPlan Plan, string Endpoint)> operations)
@@ -66,8 +120,17 @@ internal sealed class ClientEmitter
             operations.Any(item => Deprecation.OperationNamesDeprecatedModel(_spec, item.Plan.Operation)));
     }
 
-    private static void WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)
+    private void WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)
     {
+        var credentials = _security?.Applied(plan.Operation) ?? [];
+        var queryKeys = credentials
+            .Where(static scheme => scheme.Kind == SecurityKind.QueryKey)
+            .ToList();
+        var cookieKeys = credentials
+            .Where(static scheme => scheme.Kind == SecurityKind.CookieKey)
+            .ToList();
+        var sendsQuery = plan.QueryParameters.Count > 0 || queryKeys.Count > 0;
+
         plan.WriteDocumentation(writer);
 
         if (plan.Operation.Deprecated)
@@ -88,9 +151,14 @@ internal sealed class ClientEmitter
         writer.Line("{");
         writer.Indent();
 
-        if (plan.QueryParameters.Count > 0)
+        if (sendsQuery)
         {
             writer.Line("var queryParameters = new List<KeyValuePair<string, string?>>();");
+            foreach (var scheme in queryKeys)
+            {
+                WriteQueryCredential(writer, scheme);
+            }
+
             foreach (var (parameter, name) in plan.QueryParameters)
             {
                 WriteQueryParameter(writer, parameter, name);
@@ -105,7 +173,7 @@ internal sealed class ClientEmitter
             ? endpoint
             : $"BuildPath({endpoint}, {string.Join(", ", pathArguments)})";
 
-        var queryArgument = plan.QueryParameters.Count > 0 ? "queryParameters" : "null";
+        var queryArgument = sendsQuery ? "queryParameters" : "null";
         var reservedNames = plan.QueryParameters
             .Where(static item => item.Parameter.AllowReserved)
             .Select(static item => $"\"{Naming.Literal(item.Parameter.Name)}\"")
@@ -119,7 +187,8 @@ internal sealed class ClientEmitter
         writer.Line($"using var request = new HttpRequestMessage({HttpMethodExpression(plan.Operation.Verb)}, url);");
 
         WriteHeaders(writer, plan);
-        WriteCookies(writer, plan);
+        WriteCookies(writer, plan, cookieKeys);
+        WriteCredentialLines(writer, credentials);
 
         if (plan.Operation.Body is { } body)
         {
@@ -293,6 +362,44 @@ internal sealed class ClientEmitter
         }
     }
 
+    /// <summary>
+    /// Adds a query API key as one more pair, before the operation's own parameters, so a credential
+    /// the document requires is sent the way an apiKey in the query is defined to be.
+    /// </summary>
+    private void WriteQueryCredential(CodeWriter writer, SecurityScheme scheme)
+    {
+        var property = _security!.Property(scheme);
+        writer.Line(
+            $"if ({property} is not null) queryParameters.Add(new(" +
+            $"\"{Naming.Literal(scheme.ParameterName!)}\", {property}));");
+    }
+
+    /// <summary>
+    /// Sends a header or cookie API key, and the colon-joined user and password of a Basic scheme,
+    /// from the property the caller set. A bearer token is not written here: the scaffolded client's
+    /// token constructor owns that header.
+    /// </summary>
+    private void WriteCredentialLines(CodeWriter writer, IReadOnlyList<SecurityScheme> credentials)
+    {
+        foreach (var scheme in credentials)
+        {
+            var property = _security!.Property(scheme);
+            switch (scheme.Kind)
+            {
+                case SecurityKind.HeaderKey:
+                    writer.Line(
+                        $"if ({property} is not null) request.Headers.TryAddWithoutValidation(" +
+                        $"\"{Naming.Literal(scheme.ParameterName!)}\", {property});");
+                    break;
+                case SecurityKind.Basic:
+                    writer.Line(
+                        $"if ({property} is not null) request.Headers.TryAddWithoutValidation(" +
+                        $"\"Authorization\", \"Basic \" + Convert.ToBase64String(Encoding.UTF8.GetBytes({property})));");
+                    break;
+            }
+        }
+    }
+
     private static void WriteHeaders(CodeWriter writer, OperationPlan plan)
     {
         foreach (var (parameter, name) in plan.HeaderParameters)
@@ -303,14 +410,24 @@ internal sealed class ClientEmitter
         }
     }
 
-    private static void WriteCookies(CodeWriter writer, OperationPlan plan)
+    private void WriteCookies(
+        CodeWriter writer,
+        OperationPlan plan,
+        IReadOnlyList<SecurityScheme> cookieKeys)
     {
-        if (plan.CookieParameters.Count == 0)
+        if (plan.CookieParameters.Count == 0 && cookieKeys.Count == 0)
         {
             return;
         }
 
         writer.Line("var cookies = new List<string>();");
+        foreach (var scheme in cookieKeys)
+        {
+            var property = _security!.Property(scheme);
+            var name = Naming.Literal(scheme.ParameterName + "=");
+            writer.Line($"if ({property} is not null) cookies.Add(\"{name}\" + {property});");
+        }
+
         foreach (var (parameter, name) in plan.CookieParameters)
         {
             var cookieName = Naming.Literal(parameter.Name);

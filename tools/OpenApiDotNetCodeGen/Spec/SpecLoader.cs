@@ -57,15 +57,26 @@ internal static class SpecLoader
         spec.DefaultBaseUrl = ReadBaseUrl(root, fallbackBaseUrl);
 
         if (root.TryGetProperty("components", out var components) &&
-            components.ValueKind == JsonValueKind.Object &&
-            components.TryGetProperty("schemas", out var schemas) &&
-            schemas.ValueKind == JsonValueKind.Object)
+            components.ValueKind == JsonValueKind.Object)
         {
-            foreach (var entry in schemas.EnumerateObject())
+            if (components.TryGetProperty("schemas", out var schemas) &&
+                schemas.ValueKind == JsonValueKind.Object)
             {
-                var schema = ReadSchema(entry.Name, entry.Value);
-                spec.Schemas.Add(schema);
-                spec.ByName[schema.Name] = schema;
+                foreach (var entry in schemas.EnumerateObject())
+                {
+                    var schema = ReadSchema(entry.Name, entry.Value);
+                    spec.Schemas.Add(schema);
+                    spec.ByName[schema.Name] = schema;
+                }
+            }
+
+            if (components.TryGetProperty("securitySchemes", out var schemes) &&
+                schemes.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var entry in schemes.EnumerateObject())
+                {
+                    spec.SecuritySchemes[entry.Name] = ReadSecurityScheme(entry.Name, entry.Value);
+                }
             }
         }
 
@@ -636,6 +647,7 @@ internal static class SpecLoader
                 deprecated.ValueKind == JsonValueKind.True,
             Body = ReadBody(operation, root),
             Response = ReadResponse(operation, root),
+            Security = ReadSecurity(operation, root),
         };
 
         ReadPathParameters(path, merged, model);
@@ -1052,6 +1064,58 @@ internal static class SpecLoader
         value.ValueKind == JsonValueKind.String
             ? value.GetString()
             : null;
+
+    /// <summary>
+    /// One <c>components.securitySchemes</c> entry. The type keeps the document's spelling and is
+    /// compared case-insensitively; the location is lowercased beside it. The name a scheme sends
+    /// under keeps its case because a header or a query name is case-sensitive on the wire.
+    /// </summary>
+    private static SecurityScheme ReadSecurityScheme(string name, JsonElement node) =>
+        node.ValueKind == JsonValueKind.Object
+            ? new SecurityScheme
+            {
+                Name = name,
+                Type = Text(node, "type") ?? string.Empty,
+                HttpScheme = Text(node, "scheme"),
+                Location = Text(node, "in")?.ToLowerInvariant(),
+                ParameterName = Text(node, "name"),
+            }
+            : new SecurityScheme { Name = name, Type = string.Empty };
+
+    /// <summary>
+    /// The security alternatives an operation accepts: its own <c>security</c> when it declares
+    /// one, and the document's root <c>security</c> otherwise. An empty array — the way an
+    /// operation opts out of the root requirement — parses as an empty list rather than falling
+    /// back, and a value that is not an array is left to the lint and reads as no requirement here.
+    /// </summary>
+    private static List<SecurityRequirement> ReadSecurity(JsonElement operation, JsonElement root) =>
+        ParseSecurity(operation) ?? ParseSecurity(root) ?? [];
+
+    private static List<SecurityRequirement>? ParseSecurity(JsonElement owner)
+    {
+        if (!owner.TryGetProperty("security", out var security) ||
+            security.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var alternatives = new List<SecurityRequirement>();
+        foreach (var entry in security.EnumerateArray())
+        {
+            var requirement = new SecurityRequirement();
+            if (entry.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var scheme in entry.EnumerateObject())
+                {
+                    requirement.Schemes.Add(scheme.Name);
+                }
+            }
+
+            alternatives.Add(requirement);
+        }
+
+        return alternatives;
+    }
 
     public static string RefName(string reference) => reference[(reference.LastIndexOf('/') + 1)..];
 }

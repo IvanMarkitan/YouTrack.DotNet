@@ -1557,6 +1557,165 @@ public sealed class GenerationTests
         }
     }
 
+    [Fact]
+    public void Generate_SendsTheCredentialOfEverySchemeItCanCarry()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root, SecuritySpec);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var security = File.ReadAllText(Path.Combine(
+                sdk,
+                "Features",
+                "Shared",
+                "ProbeClientSecurity.cs"));
+            Assert.Contains("public string? HeaderKey { get; set; }", security);
+            Assert.Contains("public string? QueryKey { get; set; }", security);
+            Assert.Contains("public string? CookieKey { get; set; }", security);
+            Assert.Contains("public string? Basic { get; set; }", security);
+            Assert.DoesNotContain("Token", security);
+            Assert.Contains(
+                "The credential of the <c>headerKey</c> security scheme (apiKey in header 'X-Api-Key')",
+                security);
+
+            var items = ReadClient(sdk, "ItemsClient.cs");
+            Assert.Contains(
+                """if (HeaderKey is not null) request.Headers.TryAddWithoutValidation("X-Api-Key", HeaderKey);""",
+                items);
+            Assert.Contains(
+                """if (QueryKey is not null) queryParameters.Add(new("api_key", QueryKey));""",
+                items);
+            Assert.Contains("""if (CookieKey is not null) cookies.Add("sid=" + CookieKey);""", items);
+            Assert.DoesNotContain("Authorization", items);
+
+            var basic = ReadClient(sdk, "BasicClient.cs");
+            Assert.Contains(
+                """if (Basic is not null) request.Headers.TryAddWithoutValidation("Authorization", "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(Basic)));""",
+                basic);
+
+            // The operation that writes `security: []` opts out of the root requirement.
+            var open = ReadClient(sdk, "OpenClient.cs");
+            Assert.DoesNotContain("TryAddWithoutValidation", open);
+            Assert.DoesNotContain("cookies", open);
+            Assert.DoesNotContain("queryParameters", open);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WarnsAboutTheSecurityItCannotCarry()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root, SecuritySpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Contains(
+                "security names 'ghost', which components.securitySchemes does not declare; no credential is sent for it",
+                result.Warnings);
+            Assert.Contains(
+                "security scheme 'mtls' (mutualTLS) is not generated; no credential is sent for it",
+                result.Warnings);
+            Assert.Contains(
+                "security offers 2 alternatives at DELETE /items/{id}; only the first is sent",
+                result.Warnings);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static string ReadClient(string sdk, string fileName) =>
+        File.ReadAllText(
+            Directory.GetFiles(Path.Combine(sdk, "Features"), fileName, SearchOption.AllDirectories).Single());
+
+    private const string SecuritySpec =
+        """
+        {
+          "openapi": "3.0.3",
+          "info": { "title": "Probe", "version": "1.0" },
+          "servers": [ { "url": "https://probe.test/api" } ],
+          "security": [ { "token": [], "headerKey": [] } ],
+          "paths": {
+            "/items": {
+              "get": {
+                "parameters": [ { "name": "q", "in": "query", "schema": { "type": "string" } } ],
+                "responses": { "200": { "description": "ok" } }
+              },
+              "post": {
+                "security": [ { "queryKey": [] } ],
+                "responses": { "200": { "description": "ok" } }
+              }
+            },
+            "/items/{id}": {
+              "delete": {
+                "security": [ { "cookieKey": [] }, { "basic": [] } ],
+                "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } } ],
+                "responses": { "200": { "description": "ok" } }
+              }
+            },
+            "/basic": {
+              "get": {
+                "security": [ { "basic": [] } ],
+                "responses": { "200": { "description": "ok" } }
+              }
+            },
+            "/open": {
+              "get": {
+                "security": [],
+                "responses": { "200": { "description": "ok" } }
+              }
+            },
+            "/ghost": {
+              "get": {
+                "security": [ { "ghost": [] } ],
+                "responses": { "200": { "description": "ok" } }
+              }
+            },
+            "/mtls": {
+              "get": {
+                "security": [ { "mtls": [] } ],
+                "responses": { "200": { "description": "ok" } }
+              }
+            }
+          },
+          "components": {
+            "securitySchemes": {
+              "token": { "type": "http", "scheme": "bearer" },
+              "headerKey": { "type": "apiKey", "in": "header", "name": "X-Api-Key" },
+              "queryKey": { "type": "apiKey", "in": "query", "name": "api_key" },
+              "cookieKey": { "type": "apiKey", "in": "cookie", "name": "sid" },
+              "basic": { "type": "http", "scheme": "basic" },
+              "mtls": { "type": "mutualTLS" }
+            },
+            "schemas": {
+              "Item": { "type": "object", "properties": { "id": { "type": "string" } } }
+            }
+          }
+        }
+        """;
+
     private const string ValidSpec =
         """
         {
