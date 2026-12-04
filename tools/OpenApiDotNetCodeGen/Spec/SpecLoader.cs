@@ -1074,6 +1074,7 @@ internal static class SpecLoader
         {
             ContentType = selected.MediaType,
             Schema = selected.Schema,
+            Encoding = selected.Encoding,
             SchemaPointer = pointer,
         };
     }
@@ -1200,11 +1201,11 @@ internal static class SpecLoader
     /// Picks the representation to read when a content map offers several. JSON wins, then the
     /// structured suffix, a wildcard, form data, multipart, text and binary.
     /// </summary>
-    private static (string MediaType, JsonElement Schema)? SelectMedia(
+    private static (string MediaType, JsonElement Schema, JsonElement Encoding)? SelectMedia(
         JsonElement content,
         JsonElement root)
     {
-        var entries = new List<(string MediaType, int Rank, bool HasSchema, JsonElement Schema)>();
+        var entries = new List<(string MediaType, int Rank, bool HasSchema, JsonElement Schema, JsonElement Encoding)>();
         foreach (var property in content.EnumerateObject())
         {
             var media = Resolve(property.Value, root);
@@ -1218,7 +1219,8 @@ internal static class SpecLoader
                 property.Name,
                 MediaTypes.Rank(property.Name),
                 schema.ValueKind != JsonValueKind.Undefined,
-                schema));
+                schema,
+                media.TryGetProperty("encoding", out var encoding) ? encoding : default));
         }
 
         if (entries.Count == 0)
@@ -1239,7 +1241,7 @@ internal static class SpecLoader
             chosen = ranked[0];
         }
 
-        return (chosen.MediaType, chosen.Schema);
+        return (chosen.MediaType, chosen.Schema, chosen.Encoding);
     }
 
     private static string DefaultStyle(string location) => location switch

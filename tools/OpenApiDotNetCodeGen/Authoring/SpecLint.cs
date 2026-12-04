@@ -982,11 +982,14 @@ internal static class SpecLint
     /// <summary>
     /// A multipart body is sent as one part per schema property — a <c>format: binary</c> property
     /// as a file part, a scalar as a text field and anything else as a JSON part — so a schema that
-    /// names its parts passes without a finding. A schema that names no property keeps the single
-    /// <c>files[0]</c> file part, because the document leaves the part names unsaid; one that
-    /// declares an empty map is called out, since the form is then sent with no part at all. An
-    /// array-typed part and a per-part <c>encoding</c> map are boundaries of their own: the array
-    /// travels as one JSON part rather than one part per entry, and the encoding is not applied.
+    /// names its parts passes without a finding. An array of scalars is one part per entry, or one
+    /// part holding the entries comma-joined when its encoding turns <c>explode</c> off, and the
+    /// encoding's <c>contentType</c> is the media type the part carries. A schema that names no
+    /// property keeps the single <c>files[0]</c> file part, because the document leaves the part
+    /// names unsaid; one that declares an empty map is called out, since the form is then sent with
+    /// no part at all. What is left of an array or an encoding is a boundary: an array of anything
+    /// but scalars still travels as one JSON part, and an encoding's style, headers and
+    /// <c>allowReserved</c> are not read.
     /// </summary>
     private static void CheckMultipartBody(
         string where,
@@ -1047,32 +1050,93 @@ internal static class SpecLint
             return;
         }
 
-        // A property of an array type is one part per entry under the default form serialization,
-        // but the loader writes it as the single JSON part its C# type suggests, and a per-part
-        // `encoding` map — a content type, a style or headers — is not read at all.
+        // A property of an array type is one part per entry under the default form serialization, but
+        // only an array of scalars can be sent that way; the others keep the single JSON part their
+        // C# type suggests.
         foreach (var (name, node) in properties)
         {
-            var part = node as JsonObject;
+            var part = ResolvedSchema(node, document);
             if (part is not null &&
-                StringValue(part["$ref"]) is { } pointer &&
-                pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) &&
-                JsonPointers.Resolve(document, pointer) is JsonObject target)
-            {
-                part = target;
-            }
-
-            if (part is not null && StringValue(part["type"]) == "array")
+                StringValue(part["type"]) == "array" &&
+                !NamesScalarItems(part, document))
             {
                 report.Warning(
-                    $"{where}: multipart part '{name}' is an array; one JSON part is sent instead of one part per entry");
+                    $"{where}: multipart part '{name}' is an array of items that are not a string, a number or a boolean; one JSON part is sent instead of one part per entry");
             }
         }
 
-        if (selected.Media["encoding"] is JsonObject encoding && encoding.Count > 0)
+        if (selected.Media["encoding"] is JsonObject encoding)
         {
-            report.Warning($"{where}: multipart part encodings are not read");
+            foreach (var (name, node) in encoding)
+            {
+                if (node is not JsonObject entry)
+                {
+                    continue;
+                }
+
+                if (StringValue(entry["style"]) is { } style && style != "form")
+                {
+                    report.Warning(
+                        $"{where}: multipart part '{name}' encoding style '{style}' is not read");
+                }
+
+                if (entry["headers"] is JsonObject headers && headers.Count > 0)
+                {
+                    report.Warning(
+                        $"{where}: multipart part '{name}' encoding headers are not read");
+                }
+
+                if (entry["allowReserved"] is JsonValue reserved &&
+                    reserved.GetValueKind() == JsonValueKind.True)
+                {
+                    report.Warning(
+                        $"{where}: multipart part '{name}' encoding allowReserved is not read");
+                }
+
+                if (StringValue(entry["contentType"]) is { } contentType &&
+                    contentType.Contains('*', StringComparison.Ordinal))
+                {
+                    report.Warning(
+                        $"{where}: multipart part '{name}' encoding contentType '{contentType}' is not a media type and is not applied");
+                }
+            }
         }
     }
+
+    /// <summary>
+    /// The schema a part names, with a chain of <c>$ref</c>s into component schemas followed the way
+    /// the loader follows one. A pointer that names nothing is reported by the run's own reference
+    /// check, so it leaves the node as written.
+    /// </summary>
+    private static JsonObject? ResolvedSchema(JsonNode? node, JsonObject document)
+    {
+        var schema = node as JsonObject;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        while (schema is not null)
+        {
+            if (StringValue(schema["$ref"]) is not { } pointer ||
+                !pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) ||
+                !seen.Add(pointer) ||
+                JsonPointers.Resolve(document, pointer) is not JsonObject next)
+            {
+                break;
+            }
+
+            schema = next;
+        }
+
+        return schema;
+    }
+
+    /// <summary>
+    /// True when an array's items name one scalar the loader can send a part per entry for: a
+    /// string, an integer, a number or a boolean, with no <c>format: binary</c> and no null beside
+    /// the name, which the C# type would have to carry.
+    /// </summary>
+    private static bool NamesScalarItems(JsonObject part, JsonObject document) =>
+        ResolvedSchema(part["items"], document) is { } items &&
+        StringValue(items["format"]) != "binary" &&
+        StringValue(items["type"]) is "string" or "integer" or "number" or "boolean";
 
     /// <summary>
     /// The representation the loader reads when a content map offers several: one that carries a

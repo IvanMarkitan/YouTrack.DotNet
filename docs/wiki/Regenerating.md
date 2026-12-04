@@ -86,10 +86,14 @@ The 3.2 constructs that change generated code are read too:
 - media type selection, preferring `application/json`, then a `+json` suffix, a wildcard, form data,
   multipart, text and binary. JSON, form, text, binary and multipart bodies are written; a multipart
   body is sent as one part per schema property — a `format: binary` property as a file part under the
-  caller's name, a scalar as a text field and a model, array or raw value as a JSON part, optional
-  parts included only when supplied — while a schema naming no part keeps the single `files[0]` file
-  part and an empty `properties` map sends an empty form, each warned about; text and binary
-  responses return `string` and `byte[]`;
+  caller's name, a scalar as a text field and a model, map or raw value as a JSON part, optional
+  parts included only when supplied. An array of scalars is one part per entry, or one part holding
+  the entries comma-joined when the part's `encoding` turns `explode` off, and the encoding's
+  `contentType` is the media type the part is written under — a file part's included. A schema
+  naming no part keeps the single `files[0]` file part and an empty `properties` map sends an empty
+  form, each warned about, as are an array of anything but scalars and an encoding's `style`,
+  `headers`, `allowReserved` or wildcard `contentType`; text and binary responses return `string`
+  and `byte[]`;
 - server variables and an absolute `$self`, used to resolve a relative `servers[0].url`;
 - a map (`type: object` with `additionalProperties`), typed `Dictionary<string, T>` from its value
   schema at a property, an `items` element, a component root, a request body and a response. A bare

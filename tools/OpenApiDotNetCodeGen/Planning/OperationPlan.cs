@@ -111,7 +111,7 @@ internal sealed class OperationPlan
         // The emitter declares these locals, so a parameter may not take the same name.
         var used = new HashSet<string>(StringComparer.Ordinal)
         {
-            "queryParameters", "url", "request", "form", "result", "entry", "cookies",
+            "queryParameters", "url", "request", "form", "result", "entry", "item", "cookies",
         };
 
         foreach (var parameter in operation.PathParameters)
@@ -156,7 +156,7 @@ internal sealed class OperationPlan
         }
 
         var multipartParts = operation.Body is { IsMultipart: true } multipart
-            ? ReadParts(multipart.Schema, typer, settings, used)
+            ? ReadParts(multipart, typer, settings, used)
             : new List<MultipartPart>();
 
         return new OperationPlan(
@@ -538,17 +538,20 @@ internal sealed class OperationPlan
     /// <summary>
     /// The parts a multipart schema names, in document order. A schema that resolves to an object
     /// with a <c>properties</c> map names one part per property — a <c>format: binary</c> property
-    /// as a file part, a scalar as a text field, and anything else as a JSON part. A schema that
-    /// names no property keeps the single <c>files[0]</c> file part, because nothing in the
-    /// document says what else to send; an empty map names no part at all.
+    /// as a file part, a scalar as a text field, and anything else as a JSON part. An array of
+    /// scalars is one part per entry, or one part holding the entries comma-joined when the part's
+    /// <c>encoding</c> turns <c>explode</c> off, and the encoding's <c>contentType</c> is the media
+    /// type the part is written under. A schema that names no property keeps the single
+    /// <c>files[0]</c> file part, because nothing in the document says what else to send; an empty
+    /// map names no part at all.
     /// </summary>
     private static List<MultipartPart> ReadParts(
-        JsonElement schema,
+        BodyInfo body,
         SchemaTyper typer,
         CodeGenSettings settings,
         HashSet<string> used)
     {
-        var target = typer.Dereference(schema);
+        var target = typer.Dereference(body.Schema);
         if (target.ValueKind != JsonValueKind.Object ||
             !target.TryGetProperty("properties", out var properties) ||
             properties.ValueKind != JsonValueKind.Object)
@@ -579,6 +582,8 @@ internal sealed class OperationPlan
         var parts = new List<MultipartPart>();
         foreach (var (name, partSchema, resolved) in fields)
         {
+            var encoding = PartEncoding(body.Encoding, name);
+            var mediaType = PartMediaType(encoding);
             if (SchemaTypes.IsBinary(resolved))
             {
                 // A file part is always required: the document names a part the request carries,
@@ -592,8 +597,25 @@ internal sealed class OperationPlan
                         singleFile ? "fileName" : parameter.TrimStart('@') + "FileName",
                         used),
                     Kind = MultipartPartKind.File,
+                    MediaType = mediaType,
                     Type = "Stream",
                     Required = true,
+                });
+                continue;
+            }
+
+            if (ArrayElementOf(resolved, typer, settings) is { } element)
+            {
+                parts.Add(new MultipartPart
+                {
+                    Name = name,
+                    Parameter = Unique(Naming.Camel(name), used),
+                    Kind = MultipartPartKind.Many,
+                    ItemKind = element.Kind,
+                    Type = $"IReadOnlyList<{element.Type}>",
+                    MediaType = mediaType,
+                    Explode = Explodes(encoding),
+                    Required = required.Contains(name),
                 });
                 continue;
             }
@@ -603,20 +625,92 @@ internal sealed class OperationPlan
             {
                 Name = name,
                 Parameter = Unique(Naming.Camel(name), used),
-                Kind = mapped.Name switch
-                {
-                    "string" => MultipartPartKind.Text,
-                    "int" or "long" or "double" => MultipartPartKind.Number,
-                    "bool" => MultipartPartKind.Boolean,
-                    _ => MultipartPartKind.Json,
-                },
+                Kind = ScalarKind(mapped.Name) ?? MultipartPartKind.Json,
                 Type = mapped.Name,
+                MediaType = mediaType,
                 Required = required.Contains(name),
             });
         }
 
         return parts;
     }
+
+    /// <summary>
+    /// The part name a <c>multipart/form-data</c> body falls back to when its schema names no
+    /// property: the one part the YouTrack attachment upload always carried.
+    /// </summary>
+    private const string FallbackPartName = "files[0]";
+
+    /// <summary>
+    /// The encoding entry a part's name carries, or <see langword="null"/> when the media type says
+    /// nothing about the part.
+    /// </summary>
+    private static JsonElement? PartEncoding(JsonElement encoding, string name) =>
+        encoding.ValueKind == JsonValueKind.Object &&
+            encoding.TryGetProperty(name, out var entry) &&
+            entry.ValueKind == JsonValueKind.Object
+                ? entry
+                : null;
+
+    /// <summary>
+    /// The media type a part's encoding declares, or <see langword="null"/> when it names none or
+    /// names a wildcard no single part can carry.
+    /// </summary>
+    private static string? PartMediaType(JsonElement? encoding) =>
+        EncodingText(encoding, "contentType") is { } declared &&
+            !declared.Contains('*', StringComparison.Ordinal)
+                ? MediaTypes.Bare(declared)
+                : null;
+
+    /// <summary>
+    /// True unless the part's encoding turns <c>explode</c> off. The form serialization explodes by
+    /// default, so a part that names no encoding sends one part per entry.
+    /// </summary>
+    private static bool Explodes(JsonElement? encoding) =>
+        encoding is not { } entry ||
+            !entry.TryGetProperty("explode", out var explode) ||
+            explode.ValueKind != JsonValueKind.False;
+
+    private static string? EncodingText(JsonElement? encoding, string keyword) =>
+        encoding is { } entry &&
+            entry.TryGetProperty(keyword, out var value) &&
+            value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+
+    /// <summary>
+    /// The single part an array of scalars travels as, or <see langword="null"/> when the items are
+    /// not one — a model, a binary, a map, a union or a nullable scalar, each of which keeps the one
+    /// JSON part the C# type suggests.
+    /// </summary>
+    private static (MultipartPartKind Kind, string Type)? ArrayElementOf(
+        JsonElement schema,
+        SchemaTyper typer,
+        CodeGenSettings settings)
+    {
+        if (SchemaTypes.Name(schema) != "array" ||
+            !schema.TryGetProperty("items", out var items))
+        {
+            return null;
+        }
+
+        var element = typer.Map(items, model => Contract(model, settings));
+        if (element.AlwaysNullable || SchemaTypes.IsBinary(typer.Dereference(items)))
+        {
+            return null;
+        }
+
+        return ScalarKind(element.Name) is { } kind ? (kind, element.Name) : null;
+    }
+
+    /// <summary>How a scalar type travels as a part, or <see langword="null"/> when it is not one.</summary>
+    private static MultipartPartKind? ScalarKind(string type) => type switch
+    {
+        "string" => MultipartPartKind.Text,
+        "int" or "long" or "double" => MultipartPartKind.Number,
+        "bool" => MultipartPartKind.Boolean,
+        _ => null,
+    };
 
     /// <summary>The names a multipart schema's <c>required</c> list holds.</summary>
     private static HashSet<string> RequiredParts(JsonElement schema) =>
@@ -652,17 +746,24 @@ internal sealed class OperationPlan
     private static void WritePartDocumentation(CodeWriter writer, MultipartPart part)
     {
         var name = Naming.Xml(part.Name);
+        var parameter = part.Parameter.TrimStart('@');
         if (part.Kind == MultipartPartKind.File)
         {
-            writer.Line($"/// <param name=\"{part.Parameter.TrimStart('@')}\">Content of the <c>{name}</c> part.</param>");
+            writer.Line($"/// <param name=\"{parameter}\">Content of the <c>{name}</c> part.</param>");
             writer.Line($"/// <param name=\"{part.FileNameParameter!.TrimStart('@')}\">File name sent with the <c>{name}</c> part.</param>");
             return;
         }
 
-        writer.Line($"/// <param name=\"{part.Parameter.TrimStart('@')}\">The <c>{name}</c> part.</param>");
-    }
+        if (part.Kind == MultipartPartKind.Many)
+        {
+            writer.Line(part.Explode
+                ? $"/// <param name=\"{parameter}\">The <c>{name}</c> parts, one per entry.</param>"
+                : $"/// <param name=\"{parameter}\">The <c>{name}</c> part, its entries comma-joined.</param>");
+            return;
+        }
 
-    private const string FallbackPartName = "files[0]";
+        writer.Line($"/// <param name=\"{parameter}\">The <c>{name}</c> part.</param>");
+    }
 
     /// <summary>
     /// The signature of the selected response. A response that declares a non-empty

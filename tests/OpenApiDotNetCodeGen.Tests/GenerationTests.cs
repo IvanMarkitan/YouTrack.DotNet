@@ -1274,6 +1274,110 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WritesAnArrayPartPerEntryOrJoinedAndAppliesTheEncoding()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/upload": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": {
+                                "type": "object",
+                                "required": [ "title", "tags" ],
+                                "properties": {
+                                  "title": { "type": "string" },
+                                  "tags": { "type": "array", "items": { "type": "string" } },
+                                  "scores": { "type": "array", "items": { "type": "integer" } },
+                                  "flags": { "type": "array", "items": { "type": "boolean" } },
+                                  "doc": { "type": "string", "format": "binary" },
+                                  "meta": { "$ref": "#/components/schemas/Meta" }
+                                }
+                              },
+                              "encoding": {
+                                "title": { "contentType": "text/markdown" },
+                                "scores": { "explode": false },
+                                "doc": { "contentType": "application/pdf" },
+                                "meta": { "contentType": "application/vnd.api+json" }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Meta": { "type": "object", "properties": { "name": { "type": "string" } } }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var upload = File.ReadAllText(Path.Combine(sdk, "Features", "Upload", "UploadClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("IReadOnlyList<string> tags,", upload);
+            Assert.Contains("IReadOnlyList<int>? scores = null,", upload);
+            Assert.Contains("IReadOnlyList<bool>? flags = null,", upload);
+            Assert.Contains("using System.Linq;", upload);
+            Assert.Contains(
+                "/// <param name=\"tags\">The <c>tags</c> parts, one per entry.</param>",
+                upload);
+            Assert.Contains(
+                "/// <param name=\"scores\">The <c>scores</c> part, its entries comma-joined.</param>",
+                upload);
+            Assert.Contains(
+                "form.Add(new StringContent(title, Encoding.UTF8, \"text/markdown\"), \"title\");",
+                upload);
+            Assert.Contains(
+                "foreach (var item in tags)\n        {\n            form.Add(new StringContent(item, Encoding.UTF8), \"tags\");\n        }",
+                upload);
+            Assert.Contains(
+                "if (scores is not null) form.Add(new StringContent(string.Join(\",\", scores.Select(item => item.ToString(CultureInfo.InvariantCulture))), Encoding.UTF8), \"scores\");",
+                upload);
+            Assert.Contains(
+                "foreach (var item in flags)\n            {\n                form.Add(new StringContent(item ? \"true\" : \"false\", Encoding.UTF8), \"flags\");\n            }",
+                upload);
+            Assert.Contains(
+                "form.Add(new StreamContent(file) { Headers = { ContentType = MediaTypeHeaderValue.Parse(\"application/pdf\") } }, \"doc\", fileName);",
+                upload);
+            Assert.Contains(
+                "if (meta is not null) form.Add(JsonBody(meta, \"application/vnd.api+json\"), \"meta\");",
+                upload);
+
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Message.StartsWith("POST /upload:", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_KeepsReservedCharactersOnlyInAnAllowReservedQueryParameter()
     {
         var root = Scratch();

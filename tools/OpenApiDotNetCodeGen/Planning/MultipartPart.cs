@@ -17,6 +17,12 @@ internal enum MultipartPartKind
 
     /// <summary>A model, an array, a map or a raw value: a part carrying JSON.</summary>
     Json,
+
+    /// <summary>
+    /// An array of scalars: one part per entry, or one part holding the entries comma-joined when
+    /// the part's encoding turns <c>explode</c> off.
+    /// </summary>
+    Many,
 }
 
 /// <summary>
@@ -35,6 +41,21 @@ internal sealed class MultipartPart
     public string? FileNameParameter { get; init; }
 
     public required MultipartPartKind Kind { get; init; }
+
+    /// <summary>How one entry of a <see cref="MultipartPartKind.Many"/> part travels.</summary>
+    public MultipartPartKind ItemKind { get; init; }
+
+    /// <summary>
+    /// The media type the part's <c>encoding</c> declares, without parameters, or
+    /// <see langword="null"/> when the document leaves it to the form.
+    /// </summary>
+    public string? MediaType { get; init; }
+
+    /// <summary>
+    /// True when a <see cref="MultipartPartKind.Many"/> part carries one part per entry, which is
+    /// the form serialization's default; false when the encoding joins the entries into one part.
+    /// </summary>
+    public bool Explode { get; init; } = true;
 
     /// <summary>The C# type the value is passed as, without the nullability an optional part adds.</summary>
     public required string Type { get; init; }

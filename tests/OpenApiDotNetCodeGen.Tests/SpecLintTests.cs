@@ -1970,7 +1970,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsAboutAMultipartArrayPartAndAnEncoding()
+    public void Analyze_IsQuietWhenAnArrayPartHoldsScalarsAndItsEncodingIsApplied()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -1988,10 +1988,13 @@ public sealed class SpecLintTests
                             "type": "object",
                             "properties": {
                               "tags": { "type": "array", "items": { "type": "string" } },
+                              "scores": { "type": "array", "items": { "type": "integer" } },
                               "file": { "type": "string", "format": "binary" }
                             }
                           },
                           "encoding": {
+                            "tags": { "contentType": "text/plain" },
+                            "scores": { "explode": false },
                             "file": { "contentType": "application/pdf" }
                           }
                         }
@@ -2005,14 +2008,118 @@ public sealed class SpecLintTests
             }
             """));
 
-        Assert.Equal(2, report.Findings.Count);
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutAnArrayPartThatIsNotAnArrayOfScalars()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "rows": { "type": "array", "items": { "$ref": "#/components/schemas/Row" } },
+                              "pictures": {
+                                "type": "array",
+                                "items": { "type": "string", "format": "binary" }
+                              },
+                              "names": { "type": "array", "items": { "type": [ "string", "null" ] } }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Row": { "type": "object", "properties": { "n": { "type": "integer" } } }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(3, report.Findings.Count);
+        foreach (var part in new[] { "rows", "pictures", "names" })
+        {
+            Assert.Contains(
+                report.Findings,
+                finding => finding.Message ==
+                    $"POST /upload: multipart part '{part}' is an array of items that are not a string, a number or a boolean; one JSON part is sent instead of one part per entry");
+        }
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutTheEncodingOfAPartThatIsNotApplied()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "file": { "type": "string", "format": "binary" },
+                              "tags": { "type": "array", "items": { "type": "string" } }
+                            }
+                          },
+                          "encoding": {
+                            "file": {
+                              "style": "spaceDelimited",
+                              "headers": { "X-Part": { "schema": { "type": "string" } } },
+                              "allowReserved": true
+                            },
+                            "tags": { "contentType": "image/*" }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(4, report.Findings.Count);
         Assert.Contains(
             report.Findings,
             finding => finding.Message ==
-                "POST /upload: multipart part 'tags' is an array; one JSON part is sent instead of one part per entry");
+                "POST /upload: multipart part 'file' encoding style 'spaceDelimited' is not read");
         Assert.Contains(
             report.Findings,
-            finding => finding.Message == "POST /upload: multipart part encodings are not read");
+            finding => finding.Message ==
+                "POST /upload: multipart part 'file' encoding headers are not read");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "POST /upload: multipart part 'file' encoding allowReserved is not read");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "POST /upload: multipart part 'tags' encoding contentType 'image/*' is not a media type and is not applied");
     }
 
     [Fact]

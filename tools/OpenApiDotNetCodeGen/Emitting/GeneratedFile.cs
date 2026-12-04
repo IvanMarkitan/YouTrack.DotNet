@@ -15,6 +15,7 @@ internal static class GeneratedFile
     {
         ("System.Collections.Generic", new[] { "List<", "Dictionary<" }),
         ("System.Globalization", new[] { "CultureInfo" }),
+        ("System.Linq", new[] { ".Select(" }),
         ("System.Net.Http", new[] { "HttpRequestMessage", "HttpMethod.", "StringContent", "StreamContent", "MultipartFormDataContent" }),
         ("System.Net.Http.Headers", new[] { "MediaTypeHeaderValue" }),
         ("System.Text", new[] { "Encoding." }),

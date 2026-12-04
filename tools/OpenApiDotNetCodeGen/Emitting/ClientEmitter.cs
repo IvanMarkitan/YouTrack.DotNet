@@ -274,8 +274,9 @@ internal sealed class ClientEmitter
 
     /// <summary>
     /// Writes one form part per schema property: a file part carries the stream and its name, a
-    /// scalar is sent as its text, and a model, array or raw value as JSON. An optional part is
-    /// added only when the caller supplied it, so a missing optional part is simply absent.
+    /// scalar is sent as its text, an array of scalars as one part per entry, and a model, map or
+    /// raw value as JSON. An optional part is added only when the caller supplied it, so a missing
+    /// optional part is simply absent.
     /// </summary>
     private static void WriteMultipartBody(CodeWriter writer, OperationPlan plan)
     {
@@ -291,23 +292,91 @@ internal sealed class ClientEmitter
     private static void WriteMultipartPart(CodeWriter writer, MultipartPart part)
     {
         var name = Naming.Literal(part.Name);
+        if (part.Kind == MultipartPartKind.Many)
+        {
+            WriteRepeatedPart(writer, part, name);
+            return;
+        }
+
+        var mediaType = MediaTypeLiteral(part);
         var value = part.Kind switch
         {
-            MultipartPartKind.File =>
+            MultipartPartKind.File when part.MediaType is null =>
                 $"form.Add(new StreamContent({part.Parameter}), \"{name}\", {part.FileNameParameter});",
+            MultipartPartKind.File =>
+                $"form.Add(new StreamContent({part.Parameter}) {{ Headers = {{ ContentType = MediaTypeHeaderValue.Parse(\"{mediaType}\") }} }}, \"{name}\", {part.FileNameParameter});",
             MultipartPartKind.Text =>
-                $"form.Add(new StringContent({part.Parameter}, Encoding.UTF8), \"{name}\");",
+                Content(part, part.Parameter, name),
             MultipartPartKind.Number =>
-                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")}.ToString(CultureInfo.InvariantCulture), Encoding.UTF8), \"{name}\");",
+                Content(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")}.ToString(CultureInfo.InvariantCulture)", name),
             MultipartPartKind.Boolean =>
-                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")} ? \"true\" : \"false\", Encoding.UTF8), \"{name}\");",
+                Content(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")} ? \"true\" : \"false\"", name),
             MultipartPartKind.Json when part.Type == "JsonElement" =>
-                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")}.GetRawText(), Encoding.UTF8, \"application/json\"), \"{name}\");",
-            _ => $"form.Add(JsonBody({part.Parameter}), \"{name}\");",
+                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")}.GetRawText(), Encoding.UTF8, \"{mediaType ?? "application/json"}\"), \"{name}\");",
+            _ => part.MediaType is null
+                ? $"form.Add(JsonBody({part.Parameter}), \"{name}\");"
+                : $"form.Add(JsonBody({part.Parameter}, \"{mediaType}\"), \"{name}\");",
         };
 
         writer.Line(part.Required ? value : $"if ({part.Parameter} is not null) {value}");
     }
+
+    /// <summary>
+    /// Writes an array of scalars: one part per entry under the form serialization's default, or a
+    /// single part holding the entries comma-joined when the encoding turns <c>explode</c> off.
+    /// </summary>
+    private static void WriteRepeatedPart(CodeWriter writer, MultipartPart part, string name)
+    {
+        if (!part.Explode)
+        {
+            var joined = part.ItemKind switch
+            {
+                MultipartPartKind.Boolean =>
+                    $"string.Join(\",\", {part.Parameter}.Select(item => item ? \"true\" : \"false\"))",
+                MultipartPartKind.Text => $"string.Join(\",\", {part.Parameter})",
+                _ => $"string.Join(\",\", {part.Parameter}.Select(item => item.ToString(CultureInfo.InvariantCulture)))",
+            };
+            writer.Line(part.Required
+                ? Content(part, joined, name)
+                : $"if ({part.Parameter} is not null) {Content(part, joined, name)}");
+            return;
+        }
+
+        if (!part.Required)
+        {
+            writer.Line($"if ({part.Parameter} is not null)");
+            writer.Line("{");
+            writer.Indent();
+        }
+
+        writer.Line($"foreach (var item in {part.Parameter})");
+        writer.Line("{");
+        writer.Indent();
+        writer.Line(Content(part, ItemText(part), name));
+        writer.Outdent();
+        writer.Line("}");
+
+        if (!part.Required)
+        {
+            writer.Outdent();
+            writer.Line("}");
+        }
+    }
+
+    private static string ItemText(MultipartPart part) => part.ItemKind switch
+    {
+        MultipartPartKind.Boolean => "item ? \"true\" : \"false\"",
+        MultipartPartKind.Number => "item.ToString(CultureInfo.InvariantCulture)",
+        _ => "item",
+    };
+
+    private static string Content(MultipartPart part, string text, string name) =>
+        part.MediaType is null
+            ? $"form.Add(new StringContent({text}, Encoding.UTF8), \"{name}\");"
+            : $"form.Add(new StringContent({text}, Encoding.UTF8, \"{MediaTypeLiteral(part)}\"), \"{name}\");";
+
+    private static string? MediaTypeLiteral(MultipartPart part) =>
+        part.MediaType is null ? null : Naming.Literal(part.MediaType);
 
     private static void WriteQueryParameter(CodeWriter writer, ParameterInfo parameter, string name)
     {

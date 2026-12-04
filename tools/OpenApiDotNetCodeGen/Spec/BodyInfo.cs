@@ -9,6 +9,12 @@ internal sealed class BodyInfo
     public required JsonElement Schema { get; init; }
 
     /// <summary>
+    /// The media type's <c>encoding</c> map, which says how a multipart part is serialized and
+    /// what media type it carries, or an undefined value when the document writes none.
+    /// </summary>
+    public JsonElement Encoding { get; init; }
+
+    /// <summary>
     /// The JSON pointer that reaches <see cref="Schema"/>, so a <c>$defs</c> container beside it
     /// can be registered under the pointer the document writes to reach it.
     /// </summary>
