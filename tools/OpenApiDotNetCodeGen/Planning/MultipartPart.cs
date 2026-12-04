@@ -19,8 +19,9 @@ internal enum MultipartPartKind
     Json,
 
     /// <summary>
-    /// An array of scalars: one part per entry, or one part holding the entries comma-joined when
-    /// the part's encoding turns <c>explode</c> off.
+    /// An array part: one part per entry — a scalar as text, a model or another named type as
+    /// JSON — or one part when the part's encoding turns <c>explode</c> off: the entries
+    /// comma-joined for a scalar, the whole array as one JSON value for a model.
     /// </summary>
     Many,
 }
@@ -53,7 +54,8 @@ internal sealed class MultipartPart
 
     /// <summary>
     /// True when a <see cref="MultipartPartKind.Many"/> part carries one part per entry, which is
-    /// the form serialization's default; false when the encoding joins the entries into one part.
+    /// the form serialization's default; false when the encoding asks for one part — the entries
+    /// comma-joined for a scalar, the whole array as one JSON value for anything else.
     /// </summary>
     public bool Explode { get; init; } = true;
 

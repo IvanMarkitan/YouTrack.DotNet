@@ -311,8 +311,9 @@ def build_models_page(models: list[Model]) -> str:
         "* A schema with a discriminator and descendants is marked "
         "[`[YouTrackDiscriminator]`](Polymorphism) and its *own* `$type` property is dropped, "
         "because the converter writes the discriminator.",
-        "* `readOnly` and `enum` annotations are documented in `<remarks>`; they are not enforced "
-        "at runtime, so a read-only property is still settable and simply ignored by the server.",
+        "* `readOnly`, `writeOnly` and `enum` annotations are documented in `<remarks>`; they are "
+        "not enforced at runtime, so a read-only property is still settable and simply ignored by "
+        "the server, and a write-only one is still sent in a request and read from a response.",
         "",
         "`JsonElement?` appears where the spec leaves a property untyped, for example "
         "`ActivityItem.added`. `List<T>?` appears for arrays. A required reference property is "

@@ -2012,7 +2012,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsAboutAnArrayPartThatIsNotAnArrayOfScalars()
+    public void Analyze_WarnsOnlyAboutAnArrayPartThatCannotBeSentOnePartPerEntry()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -2030,12 +2030,24 @@ public sealed class SpecLintTests
                             "type": "object",
                             "properties": {
                               "rows": { "type": "array", "items": { "$ref": "#/components/schemas/Row" } },
+                              "chunks": {
+                                "type": "array",
+                                "items": { "type": "array", "items": { "type": "string" } }
+                              },
                               "pictures": {
                                 "type": "array",
                                 "items": { "type": "string", "format": "binary" }
                               },
-                              "names": { "type": "array", "items": { "type": [ "string", "null" ] } }
+                              "names": { "type": "array", "items": { "type": [ "string", "null" ] } },
+                              "extras": { "type": "array", "items": { "description": "an entry" } },
+                              "sheets": {
+                                "type": "array",
+                                "items": { "type": "string", "format": "binary" }
+                              }
                             }
+                          },
+                          "encoding": {
+                            "sheets": { "explode": false }
                           }
                         }
                       }
@@ -2052,13 +2064,13 @@ public sealed class SpecLintTests
             }
             """));
 
-        Assert.Equal(3, report.Findings.Count);
-        foreach (var part in new[] { "rows", "pictures", "names" })
+        Assert.Equal(2, report.Findings.Count);
+        foreach (var part in new[] { "pictures", "extras" })
         {
             Assert.Contains(
                 report.Findings,
                 finding => finding.Message ==
-                    $"POST /upload: multipart part '{part}' is an array of items that are not a string, a number or a boolean; one JSON part is sent instead of one part per entry");
+                    $"POST /upload: multipart part '{part}' is an array of items that cannot be sent one part per entry - a file or an entry typed as raw JSON; one JSON part is sent instead");
         }
     }
 

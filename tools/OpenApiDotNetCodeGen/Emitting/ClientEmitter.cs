@@ -274,9 +274,9 @@ internal sealed class ClientEmitter
 
     /// <summary>
     /// Writes one form part per schema property: a file part carries the stream and its name, a
-    /// scalar is sent as its text, an array of scalars as one part per entry, and a model, map or
-    /// raw value as JSON. An optional part is added only when the caller supplied it, so a missing
-    /// optional part is simply absent.
+    /// scalar is sent as its text, an array as one part per entry — its entries as text or JSON —
+    /// and a model, map or raw value as JSON. An optional part is added only when the caller
+    /// supplied it, so a missing optional part is simply absent.
     /// </summary>
     private static void WriteMultipartBody(CodeWriter writer, OperationPlan plan)
     {
@@ -322,13 +322,24 @@ internal sealed class ClientEmitter
     }
 
     /// <summary>
-    /// Writes an array of scalars: one part per entry under the form serialization's default, or a
-    /// single part holding the entries comma-joined when the encoding turns <c>explode</c> off.
+    /// Writes an array part: one part per entry — a scalar as its text, a model or another named
+    /// type as JSON — or, when the encoding turns <c>explode</c> off, one text part holding the
+    /// scalars comma-joined.
     /// </summary>
     private static void WriteRepeatedPart(CodeWriter writer, MultipartPart part, string name)
     {
         if (!part.Explode)
         {
+            // Only a scalar has a comma-joined form; an array of models is one JSON value.
+            if (part.ItemKind == MultipartPartKind.Json)
+            {
+                var value = JsonPart(part, part.Parameter, name);
+                writer.Line(part.Required
+                    ? value
+                    : $"if ({part.Parameter} is not null) {value}");
+                return;
+            }
+
             var joined = part.ItemKind switch
             {
                 MultipartPartKind.Boolean =>
@@ -352,7 +363,7 @@ internal sealed class ClientEmitter
         writer.Line($"foreach (var item in {part.Parameter})");
         writer.Line("{");
         writer.Indent();
-        writer.Line(Content(part, ItemText(part), name));
+        writer.Line(EntryPart(part, name));
         writer.Outdent();
         writer.Line("}");
 
@@ -369,6 +380,20 @@ internal sealed class ClientEmitter
         MultipartPartKind.Number => "item.ToString(CultureInfo.InvariantCulture)",
         _ => "item",
     };
+
+    /// <summary>
+    /// One entry of an exploded array part: a scalar written as its text, anything else as a JSON
+    /// part under the media type the encoding names.
+    /// </summary>
+    private static string EntryPart(MultipartPart part, string name) =>
+        part.ItemKind != MultipartPartKind.Json
+            ? Content(part, ItemText(part), name)
+            : JsonPart(part, "item", name);
+
+    private static string JsonPart(MultipartPart part, string value, string name) =>
+        part.MediaType is null
+            ? $"form.Add(JsonBody({value}), \"{name}\");"
+            : $"form.Add(JsonBody({value}, \"{MediaTypeLiteral(part)}\"), \"{name}\");";
 
     private static string Content(MultipartPart part, string text, string name) =>
         part.MediaType is null

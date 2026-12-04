@@ -987,14 +987,14 @@ internal static class SpecLint
     /// <summary>
     /// A multipart body is sent as one part per schema property — a <c>format: binary</c> property
     /// as a file part, a scalar as a text field and anything else as a JSON part — so a schema that
-    /// names its parts passes without a finding. An array of scalars is one part per entry, or one
-    /// part holding the entries comma-joined when its encoding turns <c>explode</c> off, and the
-    /// encoding's <c>contentType</c> is the media type the part carries. A schema that names no
-    /// property keeps the single <c>files[0]</c> file part, because the document leaves the part
-    /// names unsaid; one that declares an empty map is called out, since the form is then sent with
-    /// no part at all. What is left of an array or an encoding is a boundary: an array of anything
-    /// but scalars still travels as one JSON part, and an encoding's style, headers and
-    /// <c>allowReserved</c> are not read.
+    /// names its parts passes without a finding. An array is one part per entry, its entries as
+    /// text or JSON, or one part holding the entries comma-joined when its encoding turns
+    /// <c>explode</c> off, and the encoding's <c>contentType</c> is the media type the part carries.
+    /// A schema that names no property keeps the single <c>files[0]</c> file part, because the
+    /// document leaves the part names unsaid; one that declares an empty map is called out, since
+    /// the form is then sent with no part at all. What is left of an array or an encoding is a
+    /// boundary: an array of files, or of entries typed as raw JSON, travels as one JSON part, and
+    /// an encoding's style, headers and <c>allowReserved</c> are not read.
     /// </summary>
     private static void CheckMultipartBody(
         string where,
@@ -1055,18 +1055,30 @@ internal static class SpecLint
             return;
         }
 
-        // A property of an array type is one part per entry under the default form serialization, but
-        // only an array of scalars can be sent that way; the others keep the single JSON part their
-        // C# type suggests.
+        // An array part is one part per entry — a scalar as text, a model or another named type as
+        // JSON — unless its encoding turns `explode` off, which asks for the one part. What cannot
+        // be split is a file entry, which needs a name of its own per part, and an entry the run
+        // can only type as raw JSON; both keep the one JSON part the array is written as.
+        var encodingMap = selected.Media["encoding"] as JsonObject;
         foreach (var (name, node) in properties)
         {
             var part = ResolvedSchema(node, document);
-            if (part is not null &&
-                StringValue(part["type"]) == "array" &&
-                !NamesScalarItems(part, document))
+            if (part is null || DeclaredType(part) != "array")
+            {
+                continue;
+            }
+
+            if (encodingMap?[name] is JsonObject entry &&
+                entry["explode"] is JsonValue explode &&
+                explode.GetValueKind() == JsonValueKind.False)
+            {
+                continue;
+            }
+
+            if (!NamesPartPerEntry(part, document))
             {
                 report.Warning(
-                    $"{where}: multipart part '{name}' is an array of items that are not a string, a number or a boolean; one JSON part is sent instead of one part per entry");
+                    $"{where}: multipart part '{name}' is an array of items that cannot be sent one part per entry - a file or an entry typed as raw JSON; one JSON part is sent instead");
             }
         }
 
@@ -1134,14 +1146,83 @@ internal static class SpecLint
     }
 
     /// <summary>
-    /// True when an array's items name one scalar the loader can send a part per entry for: a
-    /// string, an integer, a number or a boolean, with no <c>format: binary</c> and no null beside
-    /// the name, which the C# type would have to carry.
+    /// True when an array part's entries are sent as parts of their own: a scalar, a model named
+    /// by a reference, an object written in place without a <c>properties</c> map (a map of raw
+    /// values), an array written in place, or any of those a reference names. A file entry needs a
+    /// name of its own per part, and an entry the run can only type as raw JSON keeps the one part
+    /// the array is written as.
     /// </summary>
-    private static bool NamesScalarItems(JsonObject part, JsonObject document) =>
-        ResolvedSchema(part["items"], document) is { } items &&
-        StringValue(items["format"]) != "binary" &&
-        StringValue(items["type"]) is "string" or "integer" or "number" or "boolean";
+    private static bool NamesPartPerEntry(JsonObject part, JsonObject document)
+    {
+        if (part["items"] is not JsonObject items)
+        {
+            return false;
+        }
+
+        // A reference names a model, or — for a scalar root — the shape it holds; one that
+        // resolves nowhere is reported by the run's own reference check and types as raw JSON.
+        var referenced = items["$ref"] is not null;
+        var resolved = ResolvedSchema(items, document) ?? items;
+        if (referenced && ReferenceEquals(resolved, items))
+        {
+            return false;
+        }
+
+        if (StringValue(resolved["format"]) == "binary")
+        {
+            return false;
+        }
+
+        return DeclaredType(resolved) switch
+        {
+            "string" or "integer" or "number" or "boolean" or "array" => true,
+            // An object the document writes in place under a part is typed as raw JSON, because a
+            // form body is read as fields rather than as models.
+            "object" => referenced || resolved["properties"] is not JsonObject,
+            _ => false,
+        };
+    }
+
+    /// <summary>
+    /// The single type name a schema declares, read the way <c>SchemaTypes.Name</c> reads it: a 3.1
+    /// <c>type</c> array names its one non-null entry, and a schema that names none or unions more
+    /// than one types as raw JSON.
+    /// </summary>
+    private static string? DeclaredType(JsonObject schema)
+    {
+        if (schema["type"] is not { } type)
+        {
+            return null;
+        }
+
+        if (StringValue(type) is { } one)
+        {
+            return one;
+        }
+
+        if (type is not JsonArray names)
+        {
+            return null;
+        }
+
+        string? only = null;
+        foreach (var entry in names)
+        {
+            if (StringValue(entry) is not { } name || name == "null")
+            {
+                continue;
+            }
+
+            if (only is not null && only != name)
+            {
+                return null;
+            }
+
+            only = name;
+        }
+
+        return only;
+    }
 
     /// <summary>
     /// The representation the loader reads when a content map offers several: one that carries a

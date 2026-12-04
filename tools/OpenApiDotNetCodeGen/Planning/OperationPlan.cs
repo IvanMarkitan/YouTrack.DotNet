@@ -538,12 +538,12 @@ internal sealed class OperationPlan
     /// <summary>
     /// The parts a multipart schema names, in document order. A schema that resolves to an object
     /// with a <c>properties</c> map names one part per property — a <c>format: binary</c> property
-    /// as a file part, a scalar as a text field, and anything else as a JSON part. An array of
-    /// scalars is one part per entry, or one part holding the entries comma-joined when the part's
-    /// <c>encoding</c> turns <c>explode</c> off, and the encoding's <c>contentType</c> is the media
-    /// type the part is written under. A schema that names no property keeps the single
-    /// <c>files[0]</c> file part, because nothing in the document says what else to send; an empty
-    /// map names no part at all.
+    /// as a file part, a scalar as a text field, and anything else as a JSON part. An array is one
+    /// part per entry — a scalar as text, a model or another named type as JSON — or one part
+    /// holding the entries comma-joined when the part's <c>encoding</c> turns <c>explode</c> off,
+    /// and the encoding's <c>contentType</c> is the media type the part is written under. A schema
+    /// that names no property keeps the single <c>files[0]</c> file part, because nothing in the
+    /// document says what else to send; an empty map names no part at all.
     /// </summary>
     private static List<MultipartPart> ReadParts(
         BodyInfo body,
@@ -604,6 +604,9 @@ internal sealed class OperationPlan
                 continue;
             }
 
+            // An array of models is one part per entry only when the part explodes; the form
+            // serialization has no comma-joined form for anything but a scalar, so a part that
+            // turns explode off sends the array as one JSON part.
             if (ArrayElementOf(resolved, typer, settings) is { } element)
             {
                 parts.Add(new MultipartPart
@@ -679,9 +682,10 @@ internal sealed class OperationPlan
                 : null;
 
     /// <summary>
-    /// The single part an array of scalars travels as, or <see langword="null"/> when the items are
-    /// not one — a model, a binary, a map, a union or a nullable scalar, each of which keeps the one
-    /// JSON part the C# type suggests.
+    /// How an array part's entries travel, or <see langword="null"/> when they cannot be sent as
+    /// parts of their own. A scalar entry is a text field; any other entry the run can name — a
+    /// model, an array, a map — is a JSON part. A file entry needs a name of its own per part, and
+    /// an entry typed as raw JSON keeps the one part the whole array is written as.
     /// </summary>
     private static (MultipartPartKind Kind, string Type)? ArrayElementOf(
         JsonElement schema,
@@ -694,13 +698,18 @@ internal sealed class OperationPlan
             return null;
         }
 
-        var element = typer.Map(items, model => Contract(model, settings));
-        if (element.AlwaysNullable || SchemaTypes.IsBinary(typer.Dereference(items)))
+        if (SchemaTypes.IsBinary(typer.Dereference(items)))
         {
             return null;
         }
 
-        return ScalarKind(element.Name) is { } kind ? (kind, element.Name) : null;
+        var element = typer.Map(items, model => Contract(model, settings));
+        if (element.AlwaysNullable)
+        {
+            return null;
+        }
+
+        return (ScalarKind(element.Name) ?? MultipartPartKind.Json, element.Name);
     }
 
     /// <summary>How a scalar type travels as a part, or <see langword="null"/> when it is not one.</summary>
@@ -756,9 +765,13 @@ internal sealed class OperationPlan
 
         if (part.Kind == MultipartPartKind.Many)
         {
-            writer.Line(part.Explode
-                ? $"/// <param name=\"{parameter}\">The <c>{name}</c> parts, one per entry.</param>"
-                : $"/// <param name=\"{parameter}\">The <c>{name}</c> part, its entries comma-joined.</param>");
+            writer.Line((part.Explode, part.ItemKind) switch
+            {
+                (true, _) => $"/// <param name=\"{parameter}\">The <c>{name}</c> parts, one per entry.</param>",
+                (false, MultipartPartKind.Json) =>
+                    $"/// <param name=\"{parameter}\">The <c>{name}</c> part, the array as one JSON value.</param>",
+                _ => $"/// <param name=\"{parameter}\">The <c>{name}</c> part, its entries comma-joined.</param>",
+            });
             return;
         }
 

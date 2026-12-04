@@ -1378,6 +1378,94 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WritesAnArrayModelPartPerEntryUnlessTheEncodingJoins()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/upload": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": {
+                                "type": "object",
+                                "required": [ "rows" ],
+                                "properties": {
+                                  "rows": { "type": "array", "items": { "$ref": "#/components/schemas/Row" } },
+                                  "blobs": { "type": "array", "items": { "$ref": "#/components/schemas/Row" } },
+                                  "vendored": { "type": "array", "items": { "$ref": "#/components/schemas/Row" } }
+                                }
+                              },
+                              "encoding": {
+                                "blobs": { "explode": false },
+                                "vendored": { "contentType": "application/vnd.api+json" }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Row": { "type": "object", "properties": { "n": { "type": "integer" } } }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var upload = File.ReadAllText(Path.Combine(sdk, "Features", "Upload", "UploadClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("IReadOnlyList<global::Probe.Contracts.Row> rows,", upload);
+            Assert.Contains("IReadOnlyList<global::Probe.Contracts.Row>? blobs = null,", upload);
+            Assert.Contains(
+                "/// <param name=\"rows\">The <c>rows</c> parts, one per entry.</param>",
+                upload);
+            Assert.Contains(
+                "/// <param name=\"blobs\">The <c>blobs</c> part, the array as one JSON value.</param>",
+                upload);
+            Assert.Contains(
+                "foreach (var item in rows)\n        {\n            form.Add(JsonBody(item), \"rows\");\n        }",
+                upload);
+            Assert.Contains(
+                "if (blobs is not null) form.Add(JsonBody(blobs), \"blobs\");",
+                upload);
+            Assert.Contains(
+                "foreach (var item in vendored)\n            {\n                form.Add(JsonBody(item, \"application/vnd.api+json\"), \"vendored\");\n            }",
+                upload);
+
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Message.StartsWith("POST /upload:", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_KeepsReservedCharactersOnlyInAnAllowReservedQueryParameter()
     {
         var root = Scratch();
