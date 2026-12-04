@@ -382,10 +382,6 @@ public sealed class SpecLintTests
         "/docs/{Id}",
         """{ "get": { "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "204": { "description": "d" } } } }""",
         "GET /docs/{Id}: path parameter 'id' matches no placeholder segment in the path; 'Id' differs only in case")]
-    [InlineData(
-        "/docs/{id}.json",
-        """{ "get": { "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "204": { "description": "d" } } } }""",
-        "GET /docs/{id}.json: path parameter 'id' matches no placeholder segment in the path")]
     public void Analyze_ReportsAPathParameterTheRouteCannotUse(string path, string item, string expected)
     {
         var report = SpecLint.Analyze(Parse(
@@ -430,6 +426,14 @@ public sealed class SpecLintTests
                   "get": {
                     "parameters": [
                       { "name": "page", "in": "path", "required": true, "schema": { "type": "integer" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/docs/{id}.json": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
                     ],
                     "responses": { "204": { "description": "d" } }
                   }

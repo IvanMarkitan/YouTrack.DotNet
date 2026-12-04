@@ -906,14 +906,8 @@ internal static class SpecLoader
 
     private static void ReadPathParameters(string path, List<ParameterInfo> merged, OperationInfo operation)
     {
-        foreach (var segment in path.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var name in RouteTemplate.Names(path))
         {
-            if (segment.Length < 3 || segment[0] != '{' || segment[^1] != '}')
-            {
-                continue;
-            }
-
-            var name = segment[1..^1];
             var parameter = merged.FirstOrDefault(p => p.In == "path" && p.Name == name);
             operation.PathParameters.Add(parameter ?? new ParameterInfo
             {

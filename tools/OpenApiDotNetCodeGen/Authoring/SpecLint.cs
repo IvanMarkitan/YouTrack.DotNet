@@ -1654,9 +1654,10 @@ internal static class SpecLint
     }
 
     /// <summary>
-    /// A path parameter is a member of the route, so the loader fills a placeholder whose segment is
-    /// exactly <c>{name}</c> and synthesizes a string for the rest; a declaration naming anything else
-    /// is dropped. Template names are case-sensitive, so a near miss is named rather than matched.
+    /// A path parameter is a member of the route, so the loader fills the placeholder that carries
+    /// its name wherever the placeholder sits — <c>{id}</c> and <c>{id}.json</c> both count — and
+    /// synthesizes a string for the rest; a declaration naming anything else is dropped. Template
+    /// names are case-sensitive, so a near miss is named rather than matched.
     /// </summary>
     private static void CheckPathParameterNames(
         string where,
@@ -1664,11 +1665,7 @@ internal static class SpecLint
         List<JsonObject> parameters,
         LintReport report)
     {
-        var placeholders = path
-            .Split('/', StringSplitOptions.RemoveEmptyEntries)
-            .Where(static segment => segment.Length >= 3 && segment[0] == '{' && segment[^1] == '}')
-            .Select(static segment => segment[1..^1])
-            .ToList();
+        var placeholders = RouteTemplate.Names(path).ToList();
 
         foreach (var parameter in parameters)
         {

@@ -138,14 +138,7 @@ internal static class EndpointNaming
         var builder = new StringBuilder();
         foreach (var segment in segments)
         {
-            if (segment.Length > 2 && segment[0] == '{' && segment[^1] == '}')
-            {
-                builder.Append("By").Append(Naming.Pascal(segment[1..^1]));
-            }
-            else
-            {
-                builder.Append(Naming.Pascal(segment));
-            }
+            builder.Append(RouteTemplate.Name(segment));
         }
 
         return builder.ToString();

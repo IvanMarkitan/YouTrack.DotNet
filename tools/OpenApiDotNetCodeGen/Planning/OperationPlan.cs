@@ -314,14 +314,7 @@ internal sealed class OperationPlan
 
         foreach (var segment in operation.Path.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            if (segment.Length > 2 && segment[0] == '{' && segment[^1] == '}')
-            {
-                builder.Append("By").Append(Naming.Pascal(segment[1..^1]));
-            }
-            else
-            {
-                builder.Append(Naming.Pascal(segment));
-            }
+            builder.Append(RouteTemplate.Name(segment));
         }
 
         builder.Append("Async");

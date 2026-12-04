@@ -3737,6 +3737,56 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_FillsAPlaceholderThatSharesItsSegmentWithASuffix()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/v1/accounts/{Sid}.json": {
+                  "get": {
+                    "tags": ["Accounts"],
+                    "parameters": [
+                      { "name": "Sid", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        var directory = Scratch();
+        try
+        {
+            new ApiEndpointsEmitter(spec, directory).Emit();
+            new ApiSurfaceEmitter(directory).Emit();
+            new InterfaceEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
+            new ClientEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
+
+            var endpoints = Read(directory, "Accounts", "AccountsEndpoints.cs");
+            Assert.Contains("""public const string Base = "v1/accounts";""", endpoints);
+            Assert.Contains("""public const string BySidJson = Base + "/{Sid}.json";""", endpoints);
+
+            // The value fills the placeholder where it sits, so the literal suffix stays behind it.
+            var api = Read(directory, "Accounts", "AccountsApi.cs");
+            Assert.Contains("GetV1AccountsBySidJsonAsync(\n        string sid,", api);
+
+            var client = Read(directory, "Accounts", "AccountsClient.cs");
+            Assert.Contains(
+                "BuildUri(BuildPath(ApiEndpoints.Accounts.BySidJson, Uri.EscapeDataString(sid)), null)",
+                client);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Emit_EscapesAPathSegmentAndTheServiceNameInComments()
     {
         var spec = Load(
