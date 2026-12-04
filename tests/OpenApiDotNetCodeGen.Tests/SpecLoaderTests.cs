@@ -3611,6 +3611,54 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_PutsTheVersionSegmentIntoTheSliceBase()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/v1/customers": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                },
+                "/v1/customers/{id}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        var directory = Scratch();
+        try
+        {
+            new ApiEndpointsEmitter(spec, directory).Emit();
+            new ClientEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
+
+            var endpoints = Read(directory, "Customers", "CustomersEndpoints.cs");
+            Assert.Contains("""public const string Base = "v1/customers";""", endpoints);
+            Assert.Contains("""public const string ById = Base + "/{id}";""", endpoints);
+            Assert.DoesNotContain("Base2", endpoints);
+
+            var client = Read(directory, "Customers", "CustomersClient.cs");
+            Assert.Contains("BuildUri(ApiEndpoints.Customers.Base, null)", client);
+            Assert.Contains(
+                "BuildUri(BuildPath(ApiEndpoints.Customers.ById, Uri.EscapeDataString(id)), null)",
+                client);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Emit_EscapesAPathSegmentAndTheServiceNameInComments()
     {
         var spec = Load(

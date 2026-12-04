@@ -34,15 +34,15 @@ internal sealed class ApiEndpointsEmitter
         var writer = new CodeWriter();
         writer.Open("public static partial class ApiEndpoints");
 
-        var baseSegment = EndpointNaming.BaseSegment(operations[0]);
-        writer.Line(baseSegment.Length == 0
+        var prefix = EndpointNaming.Prefix(operations[0]);
+        writer.Line(prefix.Length == 0
             ? "/// <summary>Routes that do not start with a resource segment.</summary>"
-            : $"/// <summary>Routes under <c>/{Naming.Xml(baseSegment)}</c>.</summary>");
+            : $"/// <summary>Routes under <c>/{Naming.Xml(prefix)}</c>.</summary>");
         writer.Open($"public static class {group}");
-        writer.Line(baseSegment.Length == 0
+        writer.Line(prefix.Length == 0
             ? "/// <summary>Empty prefix; the routes below are absolute.</summary>"
-            : $"/// <summary>Prefix shared by every route under <c>/{Naming.Xml(baseSegment)}</c>.</summary>");
-        writer.Line($"public const string Base = \"{Naming.Literal(baseSegment)}\";");
+            : $"/// <summary>Prefix shared by every route under <c>/{Naming.Xml(prefix)}</c>.</summary>");
+        writer.Line($"public const string Base = \"{Naming.Literal(prefix)}\";");
 
         foreach (var (path, name) in EndpointNaming.ForGroup(operations, group))
         {
@@ -52,7 +52,7 @@ internal sealed class ApiEndpointsEmitter
             }
 
             var template = EndpointNaming.Route(path);
-            var remainder = EndpointNaming.Remainder(template, baseSegment);
+            var remainder = EndpointNaming.Remainder(template, prefix);
             var value = remainder is null
                 ? $"\"{Naming.Literal(template)}\""
                 : $"Base + \"{Naming.Literal(remainder)}\"";

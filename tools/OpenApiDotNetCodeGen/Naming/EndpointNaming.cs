@@ -24,22 +24,17 @@ internal static class EndpointNaming
             return Naming.Pascal(tag);
         }
 
-        foreach (var segment in Route(operation.Path).Split('/'))
+        var segments = Segments(operation);
+        if (segments.Length == 0)
         {
-            if (segment.StartsWith('{'))
-            {
-                return RootGroup;
-            }
-
-            if (IsVersionSegment(segment) || ContainerSegments.Contains(segment))
-            {
-                continue;
-            }
-
-            return Naming.Pascal(segment);
+            // A bare "/" names no segment, and the empty name has always become Value.
+            return Naming.Pascal(string.Empty);
         }
 
-        return RootGroup;
+        var index = FirstResourceIndex(segments);
+        return index < segments.Length && !segments[index].StartsWith('{')
+            ? Naming.Pascal(segments[index])
+            : RootGroup;
     }
 
     /// <summary><c>v1</c>, <c>V2</c> and <c>v1.0</c> number the API, not a resource.</summary>
@@ -72,41 +67,76 @@ internal static class EndpointNaming
         return digits > 0;
     }
 
-    public static string BaseSegment(OperationInfo operation)
+    /// <summary>
+    /// The literal prefix a slice's routes share: the version and container segments that only
+    /// locate the API, plus the resource segment that names the group. A route under
+    /// <c>/v1/customers</c> therefore reads <c>Base = "v1/customers"</c> rather than an
+    /// <c>Base</c> of <c>"v1"</c> and a constant repeating the resource segment.
+    /// </summary>
+    public static string Prefix(OperationInfo operation)
     {
-        var first = Route(operation.Path).Split('/').FirstOrDefault();
-        return first is null || first.StartsWith('{') ? string.Empty : first;
+        var segments = Segments(operation);
+        var index = FirstResourceIndex(segments);
+        var end = index < segments.Length && !segments[index].StartsWith('{') ? index + 1 : index;
+        return string.Join('/', segments[..end]);
+    }
+
+    /// <summary>The path's segments, without the empty ones a leading or trailing slash leaves.</summary>
+    private static string[] Segments(OperationInfo operation) =>
+        Route(operation.Path).Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>
+    /// The index of the first segment that can name a resource, past the version and container
+    /// segments; it is the path's length when the path holds nothing else.
+    /// </summary>
+    private static int FirstResourceIndex(string[] segments)
+    {
+        var index = 0;
+        while (index < segments.Length &&
+               (IsVersionSegment(segments[index]) || ContainerSegments.Contains(segments[index])))
+        {
+            index++;
+        }
+
+        return index;
     }
 
     /// <summary>
-    /// The part of <paramref name="template"/> that follows <paramref name="baseSegment"/>, or
-    /// <see langword="null"/> when the route spells that first segment differently and has to
+    /// The part of <paramref name="template"/> that follows <paramref name="prefix"/>, or
+    /// <see langword="null"/> when the route spells that prefix differently and has to
     /// stand alone.
     /// </summary>
-    public static string? Remainder(string template, string baseSegment)
+    public static string? Remainder(string template, string prefix)
     {
-        if (baseSegment.Length == 0 || template.Length <= baseSegment.Length)
+        if (prefix.Length == 0 || template.Length <= prefix.Length)
         {
             return null;
         }
 
-        return template.StartsWith(baseSegment, StringComparison.Ordinal) && template[baseSegment.Length] == '/'
-            ? template[baseSegment.Length..]
+        return template.StartsWith(prefix, StringComparison.Ordinal) && template[prefix.Length] == '/'
+            ? template[prefix.Length..]
             : null;
     }
 
     /// <summary>Turns a path into a constant name such as <c>ByIdAttachments</c>.</summary>
-    public static string Constant(OperationInfo operation, string group, string baseSegment)
+    public static string Constant(OperationInfo operation, string prefix)
     {
-        var segments = Route(operation.Path).Split('/');
-        var start = group == RootGroup || segments[0] != baseSegment ? 0 : 1;
-        if (segments.Length <= start)
+        var path = Route(operation.Path);
+        if (path == prefix)
+        {
+            return "Base";
+        }
+
+        // A route that spells its prefix differently stands alone, so its whole path is named.
+        var remainder = Remainder(path, prefix) ?? path;
+        var segments = remainder.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0)
         {
             return "Base";
         }
 
         var builder = new StringBuilder();
-        foreach (var segment in segments.Skip(start))
+        foreach (var segment in segments)
         {
             if (segment.Length > 2 && segment[0] == '{' && segment[^1] == '}')
             {
@@ -127,7 +157,7 @@ internal static class EndpointNaming
         string group)
     {
         var list = operations as IList<OperationInfo> ?? operations.ToList();
-        var baseSegment = list.Count == 0 ? string.Empty : BaseSegment(list[0]);
+        var prefix = list.Count == 0 ? string.Empty : Prefix(list[0]);
         var result = new List<(string Path, string Name)>();
         var used = new HashSet<string>(StringComparer.Ordinal) { "Base" };
 
@@ -139,8 +169,8 @@ internal static class EndpointNaming
                 continue;
             }
 
-            var name = Constant(operation, group, baseSegment);
-            if (name == "Base" && path == baseSegment)
+            var name = Constant(operation, prefix);
+            if (name == "Base" && path == prefix)
             {
                 result.Add((path, "Base"));
                 continue;

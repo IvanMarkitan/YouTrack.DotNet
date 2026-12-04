@@ -261,7 +261,10 @@ The scaffold step runs after the tree swap, so a run that fails to generate writ
    without one, after the first path segment that names a resource, skipping leading `v1`, `v2`,
    `v1.0`, `api` and `rest` segments — `/api/v1/pets` lands in `Pets` — while a path that opens with
    a template lands in `Root`. The checked-in export declares no tags and no version segment, so it
-   groups exactly as before.
+   groups exactly as before. A slice's `Base` carries the version and container segments along with
+   the resource segment — `/v1/customers` reads `Base = "v1/customers"` — so each constant names only
+   the rest of its path, and a route spelled against another version, such as `/v2/billing/...`,
+   stands alone as an absolute template beside it.
 2. Swaps the staging folders in only after every emitter succeeded, replacing `Models/` and
    `Features/`, and removes the leftover `Generated/`. A failure before the swap leaves the previous
    tree untouched and deletes the staging folders.
