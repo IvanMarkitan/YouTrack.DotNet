@@ -100,6 +100,13 @@ Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
 Console.WriteLine($"operations: {result.OperationCount}");
 
+if (result.LargestModelFolder is { } largestFolder)
+{
+    Console.WriteLine(
+        $"folders:    {result.ModelFolderCount} folder(s), {result.SingleModelFolderCount} holding one " +
+        $"(largest {largestFolder}, {result.LargestModelFolderCount})");
+}
+
 if (result.ModelDomainsFile is { } modelDomainsFile)
 {
     Console.WriteLine($"domains:    {result.ModelDomainRuleCount} rule(s) in {modelDomainsFile}");

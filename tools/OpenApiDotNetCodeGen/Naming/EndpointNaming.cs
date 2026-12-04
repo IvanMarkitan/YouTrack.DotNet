@@ -38,7 +38,7 @@ internal static class EndpointNaming
     }
 
     /// <summary><c>v1</c>, <c>V2</c> and <c>v1.0</c> number the API, not a resource.</summary>
-    private static bool IsVersionSegment(string segment)
+    internal static bool IsVersionSegment(string segment)
     {
         if (segment.Length < 2 || (segment[0] != 'v' && segment[0] != 'V') ||
             !char.IsDigit(segment[1]))

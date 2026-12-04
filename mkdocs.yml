@@ -79,6 +79,7 @@ nav:
       - Users: API-Users.md
       - Work items: API-WorkItems.md
   - Models: Models.md
+  - Model folders: Choosing-model-folders.md
   - Polymorphism: Polymorphism.md
   - Regenerating: Regenerating.md
   - Testing: Testing.md

@@ -4,8 +4,9 @@ namespace OpenApiDotNetCodeGen;
 
 /// <summary>
 /// Chooses the folder a model is written to. Two policies need no knowledge of a product — every
-/// model in one folder, or the leading word of the type name, which is the default — and a JSON rule
-/// list describes a product's own grouping without any of it living in the generator.
+/// model in one folder, or the leading word of the type name, which is the default and skips a
+/// leading version word the way a path does — and a JSON rule list describes a product's own
+/// grouping without any of it living in the generator.
 /// </summary>
 internal sealed class ModelDomainPolicy
 {
@@ -114,15 +115,59 @@ internal sealed class ModelDomainPolicy
     public bool FallsBack(string typeName) =>
         !_flat && _rules.Count > 0 && !_rules.Any(rule => rule.Matches(typeName));
 
-    /// <summary><c>TaxProductOptions</c> becomes <c>Tax</c>; a single word is its own folder.</summary>
+    /// <summary>
+    /// <c>TaxProductOptions</c> becomes <c>Tax</c> and <c>V2BillingMeterEvent</c> becomes
+    /// <c>Billing</c>; a single word is its own folder, and a name that is only a version word keeps
+    /// its own name.
+    /// </summary>
     internal static string LeadingWord(string name)
     {
-        for (var index = 1; index < name.Length; index++)
+        var start = 0;
+        while (start < name.Length)
+        {
+            var end = WordEnd(name, start);
+            if (!EndpointNaming.IsVersionSegment(name[start..end]))
+            {
+                return name[start..end];
+            }
+
+            start = end;
+        }
+
+        return name;
+    }
+
+    /// <summary>The index one past the word that begins at <paramref name="start"/>.</summary>
+    private static int WordEnd(string name, int start)
+    {
+        for (var index = start + 1; index < name.Length; index++)
         {
             if (char.IsUpper(name[index]) && !char.IsUpper(name[index - 1]))
             {
-                return name[..index];
+                return index;
             }
+        }
+
+        return name.Length;
+    }
+
+    /// <summary>
+    /// The text the leading word is cut from: a leading version run plus the first word after it, so
+    /// <c>V2BillingMeterEvent</c> gives <c>V2Billing</c> and a rule can prefix the whole run back to
+    /// the folder <see cref="LeadingWord"/> names. A name that is only a version word is itself.
+    /// </summary>
+    internal static string DomainKey(string name)
+    {
+        var start = 0;
+        while (start < name.Length)
+        {
+            var end = WordEnd(name, start);
+            if (!EndpointNaming.IsVersionSegment(name[start..end]))
+            {
+                return name[..end];
+            }
+
+            start = end;
         }
 
         return name;

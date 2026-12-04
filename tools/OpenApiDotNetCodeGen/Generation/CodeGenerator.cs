@@ -190,15 +190,22 @@ public static class CodeGenerator
             new InterfaceEmitter(spec, featuresStaging, names, settings).Emit();
             untypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList();
 
-            // Written from the staged tree, so a rule file only ever describes a layout that then
-            // replaces the target: a failed write leaves the previous tree in place.
-            var modelDomainRuleCount = 0;
-            if (modelDomainsFile is not null)
+            // Read from the staged tree, so the rule file and the folder counts only ever describe a
+            // layout that then replaces the target: a failed write leaves the previous tree in place.
+            var emitted = ModelDomainFile.Read(modelsStaging, settings.FileSuffix);
+            var modelDomainRuleCount = modelDomainsFile switch
             {
-                var rules = ModelDomainFile.Read(modelsStaging, settings.FileSuffix);
-                ModelDomainFile.Write(modelDomainsFile, rules);
-                modelDomainRuleCount = rules.Count;
-            }
+                null => 0,
+                _ when options.CompactModelDomains => ModelDomainFile.WriteCompact(modelDomainsFile, emitted),
+                _ => ModelDomainFile.Write(modelDomainsFile, emitted),
+            };
+
+            var folders = emitted
+                .GroupBy(static model => model.Folder, StringComparer.Ordinal)
+                .OrderByDescending(static group => group.Count())
+                .ThenBy(static group => group.Key, StringComparer.Ordinal)
+                .ToList();
+            var largest = folders.FirstOrDefault();
 
             var kept = OutputTree.ReplaceAll(
                 (modelsStaging, modelsDirectory),
@@ -237,6 +244,10 @@ public static class CodeGenerator
                 ContractsDirectory = contractsDirectory,
                 ModelDomainsFile = modelDomainsFile,
                 ModelDomainRuleCount = modelDomainRuleCount,
+                ModelFolderCount = folders.Count,
+                SingleModelFolderCount = folders.Count(static group => group.Count() == 1),
+                LargestModelFolder = largest?.Key,
+                LargestModelFolderCount = largest?.Count() ?? 0,
             };
         }
         catch (Exception exception)

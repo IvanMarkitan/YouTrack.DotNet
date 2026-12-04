@@ -63,15 +63,20 @@ fallback folder; a JSON file lists ordered `exact`, `prefix`, `suffix` and `cont
 against the C# type name. This repository keeps its 19-folder grouping in
 `specs/youtrack.model-domains.json`, so `src/` regenerates byte for byte.
 
-Three options complete that policy. `--fallback-model-domain <folder>` names the folder an
+Four options complete that policy. `--fallback-model-domain <folder>` names the folder an
 unmatched model goes to (`Shared` by default) without editing the rule file, and
 `--strict-model-domains` turns that fallback into a failure: the run names the first ten models no
 rule matches and writes nothing, so a rule list cannot rot silently. `--write-model-domains <path>`
 closes the loop the other way — after a successful run it writes the layout the tree received as
 one `exact` rule per model, the shape `--model-domains` reads back, so a grouping can be captured
-from a `flat` or `prefix` run and edited from there. The rules are read from the staged tree before
-the swap, so a failed write leaves the previous tree in place, and the run refuses a directory or
-the very rule file it reads.
+from a `flat` or `prefix` run and edited from there. `--compact-model-domains` makes that capture
+one `prefix` rule per leading name run a folder holds, plus an `exact` rule wherever a prefix would
+take a model from its folder: 93 rules instead of 232 for the default YouTrack layout and 126
+instead of 3474 for Stripe. The rules are read from the staged tree before the swap, so a failed
+write leaves the previous tree in place, and the run refuses a directory or the very rule file it
+reads. The run also reports what the layout came to — `folders:    19 folder(s), 3 holding one
+(largest CustomFields, 56)` — so a fragmenting default is visible without opening the tree; see
+[Choosing model folders](Choosing-model-folders.md) for the measured alternatives.
 
 With an SDK path, the contracts directory defaults to a sibling folder named after the contracts
 namespace, which defaults to `<namespace>.Contracts`. The document may be OpenAPI
@@ -132,10 +137,12 @@ contracts:  F:\...\src\YouTrack.DotNet.Contracts
 features:   F:\...\src\YouTrack.DotNet\Features
 models:     232
 operations: 281
+folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 ```
 
 `--write-model-domains <path>` adds one line, `domains:    <n> rule(s) in <path>`, naming the rule
-file the run wrote.
+file the run wrote; `--compact-model-domains` writes that file as prefix rules, so `n` counts folders
+rather than models.
 
 ## Conformance check
 

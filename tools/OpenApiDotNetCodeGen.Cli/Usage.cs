@@ -26,13 +26,16 @@ internal static class Usage
           --discriminator <name>         emitted attribute (default: <Service>Discriminator)
           --service <name>               product name in generated docs (default: from info.title)
           --model-domains <policy>       model folder policy: 'prefix' (default, the leading word of
-                                         the type name), 'flat' (every model in the fallback folder),
-                                         or a JSON file with an ordered "rules" array of
+                                         the type name past a leading version word), 'flat' (every
+                                         model in the fallback folder), or a JSON file with an
+                                         ordered "rules" array of
                                          { "prefix|suffix|contains|exact": name, "folder": folder }
           --fallback-model-domain <folder>
                                          folder a model no rule matches goes to (default: Shared)
           --write-model-domains <path>   write the layout the run emitted as an exact rule file,
                                          which --model-domains reads back
+          --compact-model-domains        with --write-model-domains, write one prefix rule per name
+                                         run a folder holds instead of one exact rule per model
           --strict-model-domains         fail instead of warning when no rule matches a model
           --base-url <url>               base URL used when the document has none; a scaffold needs a
                                          real one

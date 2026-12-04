@@ -96,6 +96,13 @@ public sealed record GenerationOptions
     public string? WriteModelDomains { get; init; }
 
     /// <summary>
+    /// Writes <see cref="WriteModelDomains"/> as one <c>prefix</c> rule per folder plus the
+    /// <c>exact</c> rules a folder's name cannot cover, so a leading-word layout costs about one
+    /// line per folder. Ignored without <see cref="WriteModelDomains"/>.
+    /// </summary>
+    public bool CompactModelDomains { get; init; }
+
+    /// <summary>
     /// Fails instead of warning when a rule file matches no rule for a model. A policy with no
     /// rules, such as <c>prefix</c>, matches every name and never fails this way.
     /// </summary>

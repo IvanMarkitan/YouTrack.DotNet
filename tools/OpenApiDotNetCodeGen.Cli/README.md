@@ -39,9 +39,10 @@ options at all and writes `StripeClient` and `IStripeApi`.
 | `--interface <name>` | Emitted interface (default `I<Service>Api`). |
 | `--discriminator <name>` | Emitted discriminator attribute (default `<Service>Discriminator`). |
 | `--service <name>` | Product name in the generated documentation (default: `info.title`). |
-| `--model-domains <policy>` | `prefix` (default, the leading word of the type name), `flat` (every model in the fallback folder), or a JSON rule file. |
+| `--model-domains <policy>` | `prefix` (default, the leading word of the type name after any leading version word), `flat` (every model in the fallback folder), or a JSON rule file. |
 | `--fallback-model-domain <folder>` | Folder an unmatched model goes to (default `Shared`). |
 | `--write-model-domains <path>` | Write the layout the run emitted as an exact rule file that `--model-domains` reads back. |
+| `--compact-model-domains` | With `--write-model-domains`, write one `prefix` rule per leading name run a folder holds instead of one `exact` rule per model. |
 | `--strict-model-domains` | Fail, naming the first ten unmatched models, instead of warning about the fallback. |
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
@@ -111,11 +112,14 @@ contracts:  ...\src\YouTrack.DotNet.Contracts
 features:   ...\src\YouTrack.DotNet\Features
 models:     232
 operations: 281
+folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 ```
 
 `schema:` appears only with `--validate`, `lint:` only when the document produced a finding, `fixed:`
-only when the run repaired or removed something, and `warning:` once per item; `--scaffold` adds
-`scaffold:   wrote n file(s), kept m`. `refresh` prints its own block instead — `refresh:`, `api:` and
+only when the run repaired or removed something, and `warning:` once per item; `folders:` reports how
+the model folders came out and `domains:` names the rule file `--write-model-domains` wrote;
+`--scaffold` adds `scaffold:   wrote n file(s), kept m`. `refresh` prints its own block instead —
+`refresh:`, `api:` and
 `spec:`, then four counters with longer labels (`security requirements normalized:`,
 `credentials removed:`, `discriminators fixed:`, `$ref siblings wrapped:`), and finally `problems:`
 with one indented `FAIL <problem>` line per problem.

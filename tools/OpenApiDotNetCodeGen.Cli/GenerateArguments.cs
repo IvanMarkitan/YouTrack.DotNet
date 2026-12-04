@@ -38,6 +38,8 @@ internal sealed class GenerateArguments
 
     public string? WriteModelDomains { get; private set; }
 
+    public bool CompactModelDomains { get; private set; }
+
     public bool StrictModelDomains { get; private set; }
 
     public string FileSuffix { get; private set; } = GenerationOptions.DefaultFileSuffix;
@@ -210,6 +212,9 @@ internal sealed class GenerateArguments
 
                     WriteModelDomains = writeModelDomains;
                     break;
+                case "--compact-model-domains":
+                    CompactModelDomains = true;
+                    break;
                 case "--strict-model-domains":
                     StrictModelDomains = true;
                     break;
@@ -362,6 +367,11 @@ internal sealed class GenerateArguments
                 "--file-suffix must be empty or an extension such as '.g.cs', with no path characters.");
         }
 
+        if (CompactModelDomains && WriteModelDomains is null)
+        {
+            return Fail("--compact-model-domains needs --write-model-domains.");
+        }
+
         return ParseOutcome.Valid;
     }
 
@@ -384,6 +394,7 @@ internal sealed class GenerateArguments
             ModelDomains = ModelDomains,
             FallbackModelDomain = FallbackModelDomain ?? GenerationOptions.DefaultFallbackModelDomain,
             WriteModelDomains = WriteModelDomains,
+            CompactModelDomains = CompactModelDomains,
             StrictModelDomains = StrictModelDomains,
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,

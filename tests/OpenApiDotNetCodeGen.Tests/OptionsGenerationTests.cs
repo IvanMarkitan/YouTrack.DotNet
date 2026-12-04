@@ -456,6 +456,163 @@ public sealed class OptionsGenerationTests
     }
 
     [Fact]
+    public void Generate_WritesALeadingWordFolderAsOnePrefixRuleItReadsBack()
+    {
+        var root = Scratch();
+        try
+        {
+            var written = Path.Combine(root, "compact.json");
+            var specPath = WriteNamedSpec(root, "ledger.json", LedgerSpec);
+
+            var first = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                WriteModelDomains = written,
+                CompactModelDomains = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, first.Status);
+            Assert.Equal(3, first.ModelDomainRuleCount);
+            Assert.Equal(3, first.ModelFolderCount);
+            Assert.Equal(2, first.SingleModelFolderCount);
+            Assert.Equal("Invoice", first.LargestModelFolder);
+            Assert.Equal(2, first.LargestModelFolderCount);
+
+            using var json = JsonDocument.Parse(File.ReadAllText(written));
+            var rules = json.RootElement.GetProperty("rules").EnumerateArray()
+                .Select(rule =>
+                {
+                    var properties = rule.EnumerateObject().ToList();
+                    return (
+                        properties[0].Name,
+                        properties[0].Value.GetString()!,
+                        rule.GetProperty("folder").GetString()!);
+                })
+                .ToList();
+            Assert.Equal(
+                new[]
+                {
+                    ("prefix", "Invoice", "Invoice"),
+                    ("prefix", "Payment", "Payment"),
+                    ("prefix", "Misc", "Misc"),
+                },
+                rules);
+
+            var contracts = Path.Combine(root, "again");
+            var second = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk2"),
+                ContractsDirectory = contracts,
+                ModelDomains = written,
+                StrictModelDomains = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, second.Status);
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Invoice", "InvoiceLine.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Invoice", "InvoiceSettings.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Payment", "PaymentIntent.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Misc", "MiscThing.cs")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesACuratedLayoutAsOnePrefixRulePerNameRun()
+    {
+        var root = Scratch();
+        try
+        {
+            var rules = Path.Combine(root, "domains.json");
+            File.WriteAllText(
+                rules,
+                """
+                {
+                  "rules": [
+                    { "prefix": "Invoice", "folder": "Billing" },
+                    { "exact": "PaymentIntent", "folder": "Payments" }
+                  ]
+                }
+                """);
+            var written = Path.Combine(root, "compact.json");
+            var specPath = WriteNamedSpec(root, "ledger.json", LedgerSpec);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                ModelDomains = rules,
+                WriteModelDomains = written,
+                CompactModelDomains = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(3, result.ModelDomainRuleCount);
+
+            using var json = JsonDocument.Parse(File.ReadAllText(written));
+            var pairs = json.RootElement.GetProperty("rules").EnumerateArray()
+                .Select(rule =>
+                {
+                    var properties = rule.EnumerateObject().ToList();
+                    return (
+                        properties[0].Name,
+                        properties[0].Value.GetString()!,
+                        rule.GetProperty("folder").GetString()!);
+                })
+                .ToList();
+            Assert.Equal(
+                new[]
+                {
+                    ("prefix", "Invoice", "Billing"),
+                    ("prefix", "Payment", "Payments"),
+                    ("prefix", "Misc", "Shared"),
+                },
+                pairs);
+
+            var contracts = Path.Combine(root, "again");
+            var second = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk2"),
+                ContractsDirectory = contracts,
+                ModelDomains = written,
+                StrictModelDomains = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, second.Status);
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Billing", "InvoiceLine.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Payments", "PaymentIntent.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Shared", "MiscThing.cs")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Compact_KeepsAModelWhoseNameRunAnotherFolderAlsoHolds()
+    {
+        var rules = ModelDomainFile.Compact(
+            [("InvoiceLine", "Billing"), ("InvoiceNote", "Reporting")]);
+
+        Assert.Equal(
+            new[]
+            {
+                ("exact", "InvoiceNote", "Reporting"),
+                ("prefix", "Invoice", "Billing"),
+                ("prefix", "Invoice", "Reporting"),
+            },
+            rules);
+    }
+
+    [Fact]
     public void Generate_StrictModelDomainsFailOnAnUnmatchedName()
     {
         var root = Scratch();

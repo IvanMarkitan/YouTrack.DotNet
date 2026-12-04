@@ -74,5 +74,17 @@ public sealed record GenerationResult
     /// <summary>The exact rules in <see cref="ModelDomainsFile"/>; zero when there is no file.</summary>
     public int ModelDomainRuleCount { get; init; }
 
+    /// <summary>The distinct model folders the run emitted.</summary>
+    public int ModelFolderCount { get; init; }
+
+    /// <summary>How many of <see cref="ModelFolderCount"/> hold exactly one model.</summary>
+    public int SingleModelFolderCount { get; init; }
+
+    /// <summary>The folder holding the most models, or null when the run emitted none.</summary>
+    public string? LargestModelFolder { get; init; }
+
+    /// <summary>The models in <see cref="LargestModelFolder"/>; the first folder by name on a tie.</summary>
+    public int LargestModelFolderCount { get; init; }
+
     public bool Succeeded => Status == GenerationStatus.Succeeded;
 }

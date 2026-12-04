@@ -33,6 +33,19 @@ public sealed class NamingTests
         Assert.Equal(expected, Naming.Property(jsonName));
 
     [Theory]
+    [InlineData("InvoiceLine", "Invoice")]
+    [InlineData("PaymentIntent", "Payment")]
+    [InlineData("MiscThing", "Misc")]
+    [InlineData("V2BillingMeterEvent", "Billing")]
+    [InlineData("V10Settings", "Settings")]
+    [InlineData("V2rayNodes", "V2ray")]
+    [InlineData("V10Thing", "Thing")]
+    [InlineData("V1", "V1")]
+    [InlineData("V2", "V2")]
+    public void LeadingWord_SkipsAVersionPrefix(string typeName, string expected) =>
+        Assert.Equal(expected, ModelDomainPolicy.LeadingWord(typeName));
+
+    [Theory]
     [InlineData("plain", "plain")]
     [InlineData("a\"b", "a\\\"b")]
     [InlineData("a\\b", "a\\\\b")]
