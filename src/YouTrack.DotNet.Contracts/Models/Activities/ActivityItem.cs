@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -15,7 +16,7 @@ public partial class ActivityItem
     /// <summary>The <c>added</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("added")]
-    public JsonElement? Added { get; set; }
+    public Dictionary<string, JsonElement>? Added { get; set; }
 
     /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
@@ -40,12 +41,12 @@ public partial class ActivityItem
     /// <summary>The <c>removed</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("removed")]
-    public JsonElement? Removed { get; set; }
+    public Dictionary<string, JsonElement>? Removed { get; set; }
 
     /// <summary>The <c>target</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("target")]
-    public JsonElement? Target { get; set; }
+    public Dictionary<string, JsonElement>? Target { get; set; }
 
     /// <summary>The <c>targetMember</c> field.</summary>
     /// <remarks>Read-only.</remarks>

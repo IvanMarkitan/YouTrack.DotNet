@@ -23,7 +23,7 @@ public partial class Project : IssueFolder
     /// <summary>The <c>customFields</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("customFields")]
-    public JsonElement? CustomFields { get; set; }
+    public Dictionary<string, JsonElement>? CustomFields { get; set; }
 
     /// <summary>The <c>description</c> field.</summary>
     [JsonPropertyName("description")]

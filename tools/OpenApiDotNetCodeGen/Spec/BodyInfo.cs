@@ -9,6 +9,12 @@ internal sealed class BodyInfo
     public required JsonElement Schema { get; init; }
 
     /// <summary>
+    /// The JSON pointer that reaches <see cref="Schema"/>, so a <c>$defs</c> container beside it
+    /// can be registered under the pointer the document writes to reach it.
+    /// </summary>
+    public string? SchemaPointer { get; init; }
+
+    /// <summary>
     /// The C# model the loader registered an inline object body as, or <see langword="null"/> when
     /// the body is typed another way — a reference, a union, an array or raw JSON.
     /// </summary>

@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -38,11 +39,11 @@ public partial class NestedGroup : UserGroup
     /// <summary>The <c>updaters</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updaters")]
-    public JsonElement? Updaters { get; set; }
+    public Dictionary<string, JsonElement>? Updaters { get; set; }
 
     /// <summary>The <c>viewers</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("viewers")]
-    public JsonElement? Viewers { get; set; }
+    public Dictionary<string, JsonElement>? Viewers { get; set; }
 
 }

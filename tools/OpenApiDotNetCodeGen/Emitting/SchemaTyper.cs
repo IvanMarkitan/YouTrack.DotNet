@@ -23,16 +23,37 @@ internal sealed class SchemaTyper
     /// <summary>
     /// Types <paramref name="schema"/>. <paramref name="modelName"/> rewrites every model name
     /// the value carries, which an operation signature uses to prefix the contract namespace while
-    /// a property leaves the name to the file's imports.
+    /// a property leaves the name to the file's imports. <paramref name="inline"/> is the model the
+    /// loader registered for an object written at this position — or, for an array, for its
+    /// elements — so the value is a class rather than raw JSON.
     /// </summary>
     public CsType Map(
         JsonElement schema,
         Func<string, string>? modelName = null,
-        HashSet<string>? resolving = null)
+        HashSet<string>? resolving = null,
+        string? inline = null)
     {
         if (schema.ValueKind != JsonValueKind.Object)
         {
             return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
+        }
+
+        if (inline is not null)
+        {
+            var inlineName = Model(inline, modelName);
+            if (SchemaTypes.Name(schema) != "array")
+            {
+                return new CsType(inlineName, IsReference: true, AlwaysNullable: false);
+            }
+
+            // An element the document lets be null keeps the `?` the same position carries when
+            // it is a scalar or a reference.
+            var nullable = schema.TryGetProperty("items", out var element) &&
+                SchemaTypes.Nullable(element);
+            return new CsType(
+                $"List<{inlineName}{(nullable ? "?" : string.Empty)}>",
+                IsReference: true,
+                AlwaysNullable: false);
         }
 
         if (schema.TryGetProperty("$ref", out var reference) &&
@@ -110,7 +131,20 @@ internal sealed class SchemaTyper
                         IsMap: true);
                 }
 
-                return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
+                // A free-form object — no fixed member, and no schema saying what its keys hold —
+                // is a JSON object whose keys the document never names.
+                if (HasProperties(schema) ||
+                    (schema.TryGetProperty("additionalProperties", out var closed) &&
+                        closed.ValueKind == JsonValueKind.False))
+                {
+                    return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
+                }
+
+                return new CsType(
+                    "Dictionary<string, JsonElement>",
+                    IsReference: true,
+                    AlwaysNullable: false,
+                    IsMap: true);
             case "string":
                 return new CsType("string", IsReference: true, AlwaysNullable: false);
             case "boolean":
@@ -154,6 +188,35 @@ internal sealed class SchemaTyper
     {
         var mapped = Map(schema, modelName);
         return mapped.IsMap ? mapped.Name : null;
+    }
+
+    /// <summary>True when the schema names a fixed member list, directly or through an allOf part.</summary>
+    private static bool HasProperties(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        if (schema.TryGetProperty("properties", out var properties) &&
+            properties.ValueKind == JsonValueKind.Object &&
+            properties.EnumerateObject().Any())
+        {
+            return true;
+        }
+
+        if (schema.TryGetProperty("allOf", out var allOf) && allOf.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var part in allOf.EnumerateArray())
+            {
+                if (HasProperties(part))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static string Model(string name, Func<string, string>? modelName) =>

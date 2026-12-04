@@ -490,6 +490,16 @@ internal sealed class OperationPlan
             }
 
             // An inline object body is registered as a model of its own by the loader.
+            if (body.Kind == BodyKind.Json &&
+                SchemaTypes.Name(body.Schema) == "array" &&
+                body.Schema.TryGetProperty("items", out var items))
+            {
+                if (ArrayElement(items, typeName, unionType, body.Model) is { } element)
+                {
+                    return $"List<{Contract(element, settings)}>";
+                }
+            }
+
             if (body.Model is { } inline)
             {
                 return Contract(inline, settings);
@@ -498,16 +508,6 @@ internal sealed class OperationPlan
             if (unionType(body.Schema) is { } union)
             {
                 return Contract(union, settings);
-            }
-
-            if (body.Kind == BodyKind.Json &&
-                SchemaTypes.Name(body.Schema) == "array" &&
-                body.Schema.TryGetProperty("items", out var items))
-            {
-                if (ArrayElement(items, typeName, unionType) is { } element)
-                {
-                    return $"List<{Contract(element, settings)}>";
-                }
             }
 
             // A map root writes no class: the loader registers it as a scalar root, so the body is
@@ -522,16 +522,18 @@ internal sealed class OperationPlan
     }
 
     /// <summary>
-    /// The class an array's items are typed as: the model an item references, or the base a union
-    /// of that hierarchy's subtypes names. <see langword="null"/> when neither holds.
+    /// The class an array's items are typed as: the model the loader registered for an inline
+    /// object at the position, the model an item references, or the base a union of that
+    /// hierarchy's subtypes names. <see langword="null"/> when none holds.
     /// </summary>
     private static string? ArrayElement(
         JsonElement items,
         Func<string, string?> typeName,
-        Func<JsonElement, string?> unionType) =>
-        SchemaTypes.Reference(items) is { } reference
+        Func<JsonElement, string?> unionType,
+        string? inline = null) =>
+        inline ?? (SchemaTypes.Reference(items) is { } reference
             ? typeName(reference)
-            : unionType(items);
+            : unionType(items));
 
     /// <summary>
     /// The parts a multipart schema names, in document order. A schema that resolves to an object
@@ -732,19 +734,19 @@ internal sealed class OperationPlan
         }
 
         // An inline object response is registered as a model of its own by the loader.
-        if (response.Model is { } inline)
-        {
-            return new ResponseTypeInfo(ResponseKind.Single, Contract(inline, settings), $"Task<{Contract(inline, settings)}>");
-        }
-
         if (SchemaTypes.Name(schema.Value) == "array")
         {
             var element = schema.Value.TryGetProperty("items", out var items)
-                ? ArrayElement(items, typeName, unionType) is { } named
+                ? ArrayElement(items, typeName, unionType, response.Model) is { } named
                     ? Contract(named, settings)
                     : "JsonElement"
                 : "JsonElement";
             return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
+        }
+
+        if (response.Model is { } inline)
+        {
+            return new ResponseTypeInfo(ResponseKind.Single, Contract(inline, settings), $"Task<{Contract(inline, settings)}>");
         }
 
         // A map root writes no class, so the response is typed from its value schema.

@@ -92,9 +92,13 @@ The 3.2 constructs that change generated code are read too:
   responses return `string` and `byte[]`;
 - server variables and an absolute `$self`, used to resolve a relative `servers[0].url`;
 - a map (`type: object` with `additionalProperties`), typed `Dictionary<string, T>` from its value
-  schema at a property, an `items` element and a component root. A bare `additionalProperties: true`
-  has no value schema, so it stays `JsonElement`, as does a map whose root is written as a request
-  body or a response;
+  schema at a property, an `items` element, a component root, a request body and a response. A bare
+  `additionalProperties: true`, and a free-form `type: object` that names neither a member nor a
+  value schema, are `Dictionary<string, JsonElement>`;
+- an object written in place — a property, an `items` element, an `allOf` part, a request body or a
+  response — as a model named after its owner rather than raw JSON: `Doc.plain` is `DocPlain`, an
+  array's element `DocItemsItem`, an inline body `PostThingsBody`; a `$defs` container is read
+  wherever the document writes one, and a `$ref` into it resolves;
 - `deprecated: true` on a schema, a property or an operation, written as
   `[Obsolete("Deprecated by the OpenAPI document.")]` on the generated class, property, interface
   method and client method; a property that references a deprecated schema is marked too, and a
@@ -281,8 +285,8 @@ repaired in memory:
   parameter named `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
   a security scheme the client cannot carry, a `security` name the document never declares, a
   `security` array with more than one alternative (only the first is sent),
-  a `$ref` that does not name a component schema or a `$defs` member of one (a URL, a
-  parameter, a container written outside a component schema root) becoming `JsonElement` in a type
+  a `$ref` that does not name a component schema or a `$defs` member of one (a URL, a parameter, a
+  pointer the document never writes) becoming `JsonElement` in a type
   position and dropping the parameter, request body, response or path item it stands for — a
   `$ref` to another file is not one of these: it is read and imported first, so it is resolved as
   the local reference it becomes — and

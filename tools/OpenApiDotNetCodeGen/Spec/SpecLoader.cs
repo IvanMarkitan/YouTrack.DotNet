@@ -152,30 +152,83 @@ internal static class SpecLoader
     }
 
     /// <summary>
-    /// A <c>$defs</c> container beside a schema names further schemas the document reaches by
-    /// pointer, so each member becomes a model of its own: the <c>Tag</c> under <c>Pet</c>'s
-    /// <c>$defs</c> is <c>PetTag</c>, and a <c>$defs</c> inside that member extends the name again.
-    /// The walk starts at each component schema root and follows only the members it registers, so a
-    /// container under a property, an <c>items</c> or an <c>allOf</c> part, beside an inline body or
-    /// response, or at the document root is left unread (GAP-56).
+    /// Registers the models a document writes outside <c>components.schemas</c>. A <c>$defs</c>
+    /// container names schemas the document reaches by pointer, so each member becomes a model of
+    /// its own: the <c>Tag</c> under <c>Pet</c> is <c>PetTag</c>, and one inside that member
+    /// extends the name again. The walk starts at the document root and at every component schema,
+    /// then follows every position below them, so a container written beside a property, an
+    /// <c>items</c>, an <c>allOf</c> part or an inline body or response is read too (GAP-56).
     /// </summary>
     private static void RegisterDefsModels(Spec spec)
     {
         // The walk decides which synthesized name is free, so it runs in a fixed order: a
         // re-export that only moves a schema or a $defs member renames nothing.
+        RegisterDefsAt(spec, string.Empty, spec.Document.RootElement, "#");
+
         foreach (var component in spec.Schemas
             .OrderBy(static schema => schema.Name, StringComparer.Ordinal)
             .ToList())
         {
-            RegisterDefs(
+            WalkPositions(
                 spec,
-                Naming.Pascal(component.Name),
+                component,
                 component.Shape,
-                "#/components/schemas/" + Pointer(component.Name));
+                "#/components/schemas/" + Pointer(component.Name),
+                Naming.Pascal(component.Name));
         }
     }
 
-    private static void RegisterDefs(Spec spec, string owner, JsonElement schema, string pointer)
+    /// <summary>
+    /// Reads one schema node's <c>$defs</c> container and every position below it, so a member
+    /// becomes a model named after the node that holds the container and a property written inline
+    /// becomes one named after the model that holds the property.
+    /// </summary>
+    private static void WalkPositions(
+        Spec spec,
+        SchemaInfo model,
+        JsonElement node,
+        string pointer,
+        string owner)
+    {
+        if (node.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        RegisterDefsAt(spec, owner, node, pointer);
+
+        if (node.TryGetProperty("properties", out var properties) &&
+            properties.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var entry in properties.EnumerateObject()
+                .OrderBy(static member => member.Name, StringComparer.Ordinal))
+            {
+                var property = model.Properties.FirstOrDefault(
+                    candidate => candidate.JsonName == entry.Name);
+                RegisterPosition(
+                    spec,
+                    entry.Value,
+                    $"{pointer}/properties/{Pointer(entry.Name)}",
+                    owner + Naming.Pascal(entry.Name),
+                    property is null ? null : name => property.Model = name);
+            }
+        }
+
+        // A part contributes its keywords to the model it composes, and its own $defs container
+        // still sits at its own pointer.
+        if (node.TryGetProperty("allOf", out var allOf) &&
+            allOf.ValueKind == JsonValueKind.Array)
+        {
+            var index = 0;
+            foreach (var part in allOf.EnumerateArray())
+            {
+                WalkPositions(spec, model, part, $"{pointer}/allOf/{index}", owner);
+                index++;
+            }
+        }
+    }
+
+    private static void RegisterDefsAt(Spec spec, string owner, JsonElement schema, string pointer)
     {
         if (schema.ValueKind != JsonValueKind.Object ||
             !schema.TryGetProperty("$defs", out var defs) ||
@@ -191,9 +244,140 @@ internal static class SpecLoader
             var model = ReadSchema(name, entry.Value);
             spec.Schemas.Add(model);
             spec.ByName[name] = model;
-            spec.ByPointer[$"{pointer}/$defs/{Pointer(entry.Name)}"] = model;
-            RegisterDefs(spec, name, entry.Value, $"{pointer}/$defs/{Pointer(entry.Name)}");
+            var defPointer = $"{pointer}/$defs/{Pointer(entry.Name)}";
+            spec.ByPointer[defPointer] = model;
+            WalkPositions(spec, model, entry.Value, defPointer, Naming.Pascal(name));
         }
+    }
+
+    /// <summary>
+    /// Registers the schema written at one property, <c>items</c> or body position as a model when
+    /// a class can hold it, and records its name through <paramref name="capture"/>. An array
+    /// hands its items the same callback, so a property or body typed <c>List&lt;T&gt;</c> names
+    /// the model its element is written as.
+    /// </summary>
+    private static void RegisterPosition(
+        Spec spec,
+        JsonElement schema,
+        string pointer,
+        string stem,
+        Action<string>? capture)
+    {
+        if (schema.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        // Two operations can name the same body by $ref, and a position is only one schema: the
+        // model registered for the first use is the one every later use is typed as.
+        if (spec.ByPointer.TryGetValue(pointer, out var registered))
+        {
+            capture?.Invoke(registered.Name);
+            return;
+        }
+
+        if (SchemaTypes.Name(schema) == "array")
+        {
+            // A container beside the array belongs to the array, not to its element type.
+            RegisterDefsAt(spec, stem, schema, pointer);
+            if (schema.TryGetProperty("items", out var items))
+            {
+                RegisterPosition(spec, items, $"{pointer}/items", stem + "Item", capture);
+            }
+
+            return;
+        }
+
+        if (!IsInlineModel(schema))
+        {
+            // A union, a reference or a free-form object names no member a class could hold, but a
+            // $defs container beside it still names models of its own.
+            RegisterDefsAt(spec, stem, schema, pointer);
+            return;
+        }
+
+        var name = UniqueModelName(spec, stem);
+        var model = ReadSchema(name, schema);
+        spec.Schemas.Add(model);
+        spec.ByName[name] = model;
+        spec.ByPointer[pointer] = model;
+        capture?.Invoke(name);
+        WalkPositions(spec, model, schema, pointer, Naming.Pascal(name));
+    }
+
+    /// <summary>
+    /// True when the schema is an object written in place with a fixed member list — its own
+    /// <c>properties</c> or those of an <c>allOf</c> part — and no reference anywhere, so a class
+    /// can carry it. A union, a free-form object and a reference are typed another way.
+    /// </summary>
+    private static bool IsInlineModel(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object ||
+            SchemaTypes.IsUnion(schema) ||
+            SchemaTypes.Name(schema) is not (null or "object") ||
+            HasReference(schema))
+        {
+            return false;
+        }
+
+        return HasProperties(schema);
+    }
+
+    private static bool HasReference(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        if (schema.TryGetProperty("$ref", out var reference) &&
+            reference.ValueKind == JsonValueKind.String)
+        {
+            return true;
+        }
+
+        if (schema.TryGetProperty("allOf", out var allOf) &&
+            allOf.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var part in allOf.EnumerateArray())
+            {
+                if (HasReference(part))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasProperties(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        if (schema.TryGetProperty("properties", out var properties) &&
+            properties.ValueKind == JsonValueKind.Object &&
+            properties.EnumerateObject().Any())
+        {
+            return true;
+        }
+
+        if (schema.TryGetProperty("allOf", out var allOf) &&
+            allOf.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var part in allOf.EnumerateArray())
+            {
+                if (HasProperties(part))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>A name as a JSON pointer spells it.</summary>
@@ -227,10 +411,11 @@ internal static class SpecLoader
 
     /// <summary>
     /// Registers an inline object at a request body or a response root as a model of its own, so
-    /// the operation names a class instead of <c>JsonElement</c>. Only a schema a class can hold
-    /// qualifies — an object written in place with a fixed set of properties — and only under a
-    /// JSON representation: a form or multipart body and an array of inline objects keep the shape
-    /// they had. The name is the operation's method name without its <c>Async</c> ending, plus the
+    /// the operation names a class instead of <c>JsonElement</c>. Every position below the root is
+    /// read the same way, and a root written as an array names the model its elements are. Only a
+    /// schema a class can hold qualifies — an object written in place with a fixed set of
+    /// properties — and only under a JSON representation: a form or multipart body keeps the shape
+    /// it had. The name is the operation's method name without its <c>Async</c> ending, plus the
     /// position, so <c>GET /things</c> names its response model <c>GetThingsResponse</c>.
     /// </summary>
     private static void RegisterInlineModels(Spec spec)
@@ -240,13 +425,23 @@ internal static class SpecLoader
             var stem = MethodStem(operation);
             if (operation.Body is { Kind: BodyKind.Json } body)
             {
-                body.Model = InlineModelName(spec, body.Schema, stem, "Body");
+                RegisterPosition(
+                    spec,
+                    body.Schema,
+                    body.SchemaPointer ?? "#/components/requestBodies/inline",
+                    stem + "Body",
+                    name => body.Model = name);
             }
 
             if (operation.Response.Schema is { } schema &&
                 MediaTypes.KindOf(operation.Response.ContentType, schema) == BodyKind.Json)
             {
-                operation.Response.Model = InlineModelName(spec, schema, stem, "Response");
+                RegisterPosition(
+                    spec,
+                    schema,
+                    operation.Response.SchemaPointer ?? "#/components/responses/inline",
+                    stem + "Response",
+                    name => operation.Response.Model = name);
             }
         }
     }
@@ -256,32 +451,6 @@ internal static class SpecLoader
         const string ending = "Async";
         var method = OperationPlan.BuildMethodName(operation);
         return method.EndsWith(ending, StringComparison.Ordinal) ? method[..^ending.Length] : method;
-    }
-
-    /// <summary>
-    /// The name an inline schema is registered under, or <see langword="null"/> when it is not one
-    /// a model can carry: a reference it writes itself, or one its first <c>allOf</c> part names,
-    /// already has a model, and a union, a free-form object or a scalar has no member a class could
-    /// hold.
-    /// </summary>
-    private static string? InlineModelName(Spec spec, JsonElement schema, string stem, string position)
-    {
-        if (schema.ValueKind != JsonValueKind.Object ||
-            SchemaTypes.Reference(schema) is not null ||
-            SchemaTypes.IsUnion(schema) ||
-            SchemaTypes.Name(schema) is not (null or "object") ||
-            !schema.TryGetProperty("properties", out var properties) ||
-            properties.ValueKind != JsonValueKind.Object ||
-            !properties.EnumerateObject().Any())
-        {
-            return null;
-        }
-
-        var name = UniqueModelName(spec, stem + position);
-        var model = ReadSchema(name, schema);
-        spec.Schemas.Add(model);
-        spec.ByName[name] = model;
-        return name;
     }
 
     /// <summary>
@@ -645,8 +814,8 @@ internal static class SpecLoader
                 Text(operation, "summary") ?? Text(operation, "description") ?? pathDescription),
             Deprecated = operation.TryGetProperty("deprecated", out var deprecated) &&
                 deprecated.ValueKind == JsonValueKind.True,
-            Body = ReadBody(operation, root),
-            Response = ReadResponse(operation, root),
+            Body = ReadBody(operation, root, path, verb),
+            Response = ReadResponse(operation, root, path, verb),
             Security = ReadSecurity(operation, root),
         };
 
@@ -869,7 +1038,7 @@ internal static class SpecLoader
         return merged;
     }
 
-    private static BodyInfo? ReadBody(JsonElement operation, JsonElement root)
+    private static BodyInfo? ReadBody(JsonElement operation, JsonElement root, string path, string verb)
     {
         if (!operation.TryGetProperty("requestBody", out var rawBody))
         {
@@ -884,12 +1053,36 @@ internal static class SpecLoader
             return null;
         }
 
-        return SelectMedia(content, root) is { } selected
-            ? new BodyInfo { ContentType = selected.MediaType, Schema = selected.Schema }
-            : null;
+        if (SelectMedia(content, root) is not { } selected)
+        {
+            return null;
+        }
+
+        // The pointer is what a $ref into the document writes, so a $defs container beside the
+        // schema is registered where the document looks for it. A pointer the node did not come
+        // from — a remote file, say — is left unset rather than guessed.
+        var bodyOwner = rawBody.ValueKind == JsonValueKind.Object &&
+            rawBody.TryGetProperty("$ref", out var bodyReference) &&
+            bodyReference.ValueKind == JsonValueKind.String
+                ? bodyReference.GetString()
+                : $"#/paths/{Pointer(path)}/{verb}/requestBody";
+        var pointer = bodyOwner is null || !bodyOwner.StartsWith('#')
+            ? null
+            : $"{bodyOwner}/content/{Pointer(selected.MediaType)}/schema";
+
+        return new BodyInfo
+        {
+            ContentType = selected.MediaType,
+            Schema = selected.Schema,
+            SchemaPointer = pointer,
+        };
     }
 
-    private static ResponseInfo ReadResponse(JsonElement operation, JsonElement root)
+    private static ResponseInfo ReadResponse(
+        JsonElement operation,
+        JsonElement root,
+        string path,
+        string verb)
     {
         if (!operation.TryGetProperty("responses", out var responses) ||
             responses.ValueKind != JsonValueKind.Object)
@@ -899,7 +1092,9 @@ internal static class SpecLoader
 
         JsonElement? exact = null;
         var exactCode = int.MaxValue;
+        string? exactName = null;
         JsonElement? range = null;
+        string? rangeName = null;
         JsonElement? fallback = null;
 
         foreach (var entry in responses.EnumerateObject())
@@ -915,15 +1110,35 @@ internal static class SpecLoader
                 {
                     exactCode = code;
                     exact = entry.Value;
+                    exactName = entry.Name;
                 }
             }
             else if (entry.Name.Equals("2XX", StringComparison.OrdinalIgnoreCase))
             {
                 range = entry.Value;
+                rangeName = entry.Name;
             }
         }
 
-        if ((exact ?? range ?? fallback) is not { } raw)
+        JsonElement? selectedNode = null;
+        string? selectedName = null;
+        if (exact is not null)
+        {
+            selectedNode = exact;
+            selectedName = exactName;
+        }
+        else if (range is not null)
+        {
+            selectedNode = range;
+            selectedName = rangeName;
+        }
+        else if (fallback is not null)
+        {
+            selectedNode = fallback;
+            selectedName = "default";
+        }
+
+        if (selectedNode is not { } raw)
         {
             return ResponseInfo.None;
         }
@@ -948,15 +1163,37 @@ internal static class SpecLoader
             return hasHeaders ? new ResponseInfo { HasHeaders = true } : ResponseInfo.None;
         }
 
-        return SelectMedia(content, root) is { } selected
+        return SelectMedia(content, root) is { } media
             ? new ResponseInfo
             {
                 HasContent = true,
-                Schema = selected.Schema.ValueKind == JsonValueKind.Undefined ? null : selected.Schema,
-                ContentType = selected.MediaType,
+                Schema = media.Schema.ValueKind == JsonValueKind.Undefined ? null : media.Schema,
+                ContentType = media.MediaType,
                 HasHeaders = hasHeaders,
+                SchemaPointer = ResponsePointer(raw, path, verb, selectedName, media.MediaType),
             }
             : hasHeaders ? new ResponseInfo { HasHeaders = true } : ResponseInfo.None;
+    }
+
+    /// <summary>
+    /// The pointer the selected response schema is written at: through the response object's own
+    /// <c>$ref</c> when it has one, otherwise down the operation's <c>responses</c> map.
+    /// </summary>
+    private static string? ResponsePointer(
+        JsonElement raw,
+        string path,
+        string verb,
+        string? code,
+        string mediaType)
+    {
+        var owner = raw.ValueKind == JsonValueKind.Object &&
+            raw.TryGetProperty("$ref", out var reference) &&
+            reference.ValueKind == JsonValueKind.String
+                ? reference.GetString()
+                : code is null ? null : $"#/paths/{Pointer(path)}/{verb}/responses/{Pointer(code)}";
+        return owner is null || !owner.StartsWith('#')
+            ? null
+            : $"{owner}/content/{Pointer(mediaType)}/schema";
     }
 
     /// <summary>

@@ -130,7 +130,7 @@ internal sealed class ModelEmitter
                 name += "_";
             }
 
-            var type = _typer.Map(property.Schema);
+            var type = _typer.Map(property.Schema, inline: property.Model);
             var optional = !property.Required || property.Nullable || type.AlwaysNullable;
             var typeName = optional ? type.Name + "?" : type.Name;
             var initializer = !optional && type.IsReference ? " = default!;" : string.Empty;

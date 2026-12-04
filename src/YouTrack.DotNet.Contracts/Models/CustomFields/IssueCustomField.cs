@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -30,6 +31,6 @@ public partial class IssueCustomField
     /// <summary>The <c>value</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("value")]
-    public JsonElement? Value { get; set; }
+    public Dictionary<string, JsonElement>? Value { get; set; }
 
 }

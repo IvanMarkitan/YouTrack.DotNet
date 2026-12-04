@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -19,7 +20,7 @@ public partial class AssignedRole
     /// <summary>The <c>holder</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("holder")]
-    public JsonElement? Holder { get; set; }
+    public Dictionary<string, JsonElement>? Holder { get; set; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>

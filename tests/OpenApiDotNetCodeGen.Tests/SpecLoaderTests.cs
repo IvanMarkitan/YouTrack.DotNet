@@ -336,7 +336,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_ReportsAUnionMemberTheLoaderCannotResolve()
+    public void Emit_TypesAUnionOfDocumentRootDefsMembersAsTheirBase()
     {
         var spec = Load(
             """
@@ -382,13 +382,13 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        // A document-root $defs is a container the model walk never reads, so neither member names
-        // a class: the union stays raw JSON, and each member has to be reported like any other
-        // reference that names no component schema.
+        // A document-root $defs is a schema table like components.schemas, so each member names a
+        // class, the subtypes are linked to the base their allOf names, and the union of both is
+        // carried by that base's discriminator instead of staying raw JSON.
+        Assert.Equal(4, spec.Schemas.Count);
         var doc = EmitModel(spec, "Doc");
-        Assert.Contains("public JsonElement? Tagged { get; set; }", doc);
-        Assert.Contains("#/$defs/A", spec.UntypedReferences);
-        Assert.Contains("#/$defs/B", spec.UntypedReferences);
+        Assert.Contains("public Base? Tagged { get; set; }", doc);
+        Assert.Empty(spec.UntypedReferences);
     }
 
     [Fact]
@@ -537,7 +537,7 @@ public sealed class SpecLoaderTests
             Assert.Contains("public Dictionary<string, string>? Labels { get; set; }", holder);
             Assert.Contains("public Dictionary<string, double>? Inline { get; set; }", holder);
             Assert.Contains("public Dictionary<string, Pet>? Pets { get; set; }", holder);
-            Assert.Contains("public JsonElement? Open { get; set; }", holder);
+            Assert.Contains("public Dictionary<string, JsonElement>? Open { get; set; }", holder);
             Assert.Contains("public Dictionary<string, JsonElement?>? Loop { get; set; }", holder);
             Assert.Contains("public List<Dictionary<string, bool>>? Rows { get; set; }", holder);
             Assert.Empty(Directory.GetFiles(directory, "Labels.cs", SearchOption.AllDirectories));
@@ -707,8 +707,7 @@ public sealed class SpecLoaderTests
         Assert.Contains("Dictionary<string, double> body,", api);
         Assert.Contains("Dictionary<string, global::Api.Contracts.Pet> body,", api);
         Assert.Contains("Dictionary<string, Dictionary<string, string>> body,", api);
-        Assert.Contains("Dictionary<string, JsonElement?> body,", api);
-        Assert.Contains("JsonElement body,", api);
+        Assert.Contains("Dictionary<string, JsonElement> body,", api);
         Assert.Contains("global::Api.Contracts.Mixed body,", api);
         Assert.Contains("Task<Dictionary<string, string>> GetMapsRespMapAsync(", api);
         Assert.Contains("Task<Dictionary<string, long>> GetMapsRespInlineMapAsync(", api);
@@ -2583,7 +2582,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_LeavesAnInlineSchemaAClassCannotHoldAsJsonElement()
+    public void Emit_TypesAFreeFormBodyAsAMapAndAnInlineArrayItemAsAModel()
     {
         var client = EmitClient(
             """
@@ -2620,14 +2619,14 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        // A free-form object has no fixed member and an array of inline objects is one level
-        // below the position a model is registered at.
-        Assert.Contains("Task<IReadOnlyList<JsonElement>> PostLooseAsync(", client);
-        Assert.Contains("JsonElement body", client);
+        // A free-form object is a map whose keys the document never names, and an array names the
+        // model its elements are written as.
+        Assert.Contains("Task<IReadOnlyList<global::Api.Contracts.PostLooseResponseItem>> PostLooseAsync(", client);
+        Assert.Contains("Dictionary<string, JsonElement> body", client);
     }
 
     [Fact]
-    public void Emit_KeepsAnInlineObjectBelowABodyOrResponseRootAsJsonElement()
+    public void Emit_NamesAnInlineObjectAtEveryPositionBelowABodyOrResponseRoot()
     {
         var spec = Load(
             """
@@ -2723,19 +2722,20 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Equal(2, spec.Schemas.Count);
+        Assert.Equal(7, spec.Schemas.Count);
         Assert.Empty(spec.UntypedReferences);
 
         var doc = EmitModel(spec, "Doc");
-        Assert.Contains("public JsonElement? Plain { get; set; }", doc);
-        Assert.Contains("public List<JsonElement?>? Items { get; set; }", doc);
-        Assert.Contains("public JsonElement? Composed { get; set; }", doc);
+        Assert.Contains("public DocPlain? Plain { get; set; }", doc);
+        Assert.Contains("public List<DocItemsItem>? Items { get; set; }", doc);
+        Assert.Contains("public DocComposed? Composed { get; set; }", doc);
         Assert.Contains("public JsonElement? Union { get; set; }", doc);
 
-        // A property, an items element and a union member sit one level below the position a model
-        // is registered at, and an allOf-only shape or a form body names no property list there.
-        Assert.Contains("JsonElement body", EmitApi(spec, "Allof"));
-        Assert.Contains("Task<JsonElement> PostAllofAsync(", EmitApi(spec, "Allof"));
+        // A property, an items element and an allOf part each name a model of their own, so an
+        // inline object is a class however deep the document writes it; only a union of inline
+        // schemas has no discriminator to tell its shapes apart and stays raw JSON.
+        Assert.Contains("global::Api.Contracts.PostAllofBody body", EmitApi(spec, "Allof"));
+        Assert.Contains("Task<global::Api.Contracts.PostAllofResponse> PostAllofAsync(", EmitApi(spec, "Allof"));
         Assert.Contains("JsonElement body", EmitApi(spec, "Form"));
         Assert.Contains("Task<JsonElement> GetUnionAsync(", EmitApi(spec, "Union"));
 
@@ -2860,7 +2860,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_LeavesADefsBelowASchemaRootUnread()
+    public void Emit_ReadsADefsBelowAPropertyOfASchema()
     {
         var spec = Load(
             """
@@ -2891,15 +2891,21 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        // A container below the schema root has no owning name the document spells, so the
-        // reference stays untyped and the run reports it.
-        Assert.Single(spec.Schemas);
-        Assert.Null(spec.SchemaOf("#/components/schemas/Doc/properties/tag/$defs/Leaf"));
-        Assert.Contains("public JsonElement? Leaf { get; set; }", EmitModel(spec, "Doc"));
+        // The container is read where the document writes it: an inline object becomes a model of its
+        // own, so the property it holds has an owning name to extend and the pointer resolves.
+        Assert.Equal(3, spec.Schemas.Count);
+        Assert.Same(spec.ByName["DocTag"], spec.SchemaOf("#/components/schemas/Doc/properties/tag"));
+        Assert.Same(
+            spec.ByName["DocTagLeaf"],
+            spec.SchemaOf("#/components/schemas/Doc/properties/tag/$defs/Leaf"));
+        var doc = EmitModel(spec, "Doc");
+        Assert.Contains("public DocTag? Tag { get; set; }", doc);
+        Assert.Contains("public DocTagLeaf? Leaf { get; set; }", doc);
+        Assert.Contains("public string? Deep { get; set; }", EmitModel(spec, "DocTagLeaf"));
     }
 
     [Fact]
-    public void Emit_LeavesADefsOutsideAComponentSchemaRootUnread()
+    public void Emit_ReadsADefsAtEveryPositionTheDocumentWrites()
     {
         var spec = Load(
             """
@@ -3018,35 +3024,113 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        // The walk starts at each component schema root, so only a container down a chain of
-        // registered members names models; every other position has no owner to borrow a name
-        // from and stays untyped, which the run reports rather than hides.
-        Assert.Equal(5, spec.Schemas.Count);
-        Assert.Null(spec.SchemaOf("#/paths/~1inline/post/requestBody/content/application~1json/schema/$defs/Own"));
-        Assert.Null(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/nested/$defs/Leaf"));
-        Assert.Null(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/listed/items/$defs/Deep"));
-        Assert.Null(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/composed/allOf/0/$defs/Part"));
-        Assert.Null(spec.SchemaOf("#/$defs/Thing"));
+        // Every container the document writes is read where it is written, so a pointer into one
+        // names a model and the property that reaches it is typed as that class.
+        Assert.Equal(14, spec.Schemas.Count);
+        Assert.NotNull(spec.SchemaOf("#/paths/~1inline/post/requestBody/content/application~1json/schema/$defs/Own"));
+        Assert.NotNull(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/nested/$defs/Leaf"));
+        Assert.NotNull(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/listed/items/$defs/Deep"));
+        Assert.NotNull(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/composed/allOf/0/$defs/Part"));
+        Assert.NotNull(spec.SchemaOf("#/$defs/Thing"));
 
-        // A member's own $defs is still walked, so the boundary is the root and not the depth.
+        // A member's own $defs is still walked, so the boundary is depth, not the root.
         Assert.Contains("public NestOuter? O { get; set; }", EmitModel(spec, "Nest"));
         Assert.Contains("public NestOuterInner? I { get; set; }", EmitModel(spec, "Nest"));
 
-        var body = EmitModel(spec, "PostInlineBody");
-        Assert.Contains("public JsonElement? Own { get; set; }", body);
+        Assert.Contains("public PostInlineBodyOwn? Own { get; set; }", EmitModel(spec, "PostInlineBody"));
 
         var response = EmitModel(spec, "PostInlineResponse");
-        Assert.Contains("public JsonElement? Nested { get; set; }", response);
-        Assert.Contains("public List<JsonElement?>? Listed { get; set; }", response);
-        Assert.Contains("public JsonElement? Composed { get; set; }", response);
+        Assert.Contains("public PostInlineResponseNested? Nested { get; set; }", response);
+        Assert.Contains("public List<PostInlineResponseListedItem>? Listed { get; set; }", response);
+        Assert.Contains("public PostInlineResponseComposed? Composed { get; set; }", response);
+        Assert.Contains(
+            "public PostInlineResponseNestedLeaf? Free { get; set; }",
+            EmitModel(spec, "PostInlineResponseNested"));
+        Assert.Contains(
+            "public PostInlineResponseListedItemDeep? Deep { get; set; }",
+            EmitModel(spec, "PostInlineResponseListedItem"));
+        Assert.Contains(
+            "public PostInlineResponseComposedPart? Part { get; set; }",
+            EmitModel(spec, "PostInlineResponseComposed"));
+        Assert.Contains("public string? T { get; set; }", EmitModel(spec, "Thing"));
 
         // Two path groups, so the surface is read per group rather than from one client file.
         Assert.Contains(
             "Task<global::Api.Contracts.PostInlineResponse> PostInlineAsync(",
             EmitApi(spec, "Inline"));
-        Assert.Contains("Task<JsonElement> GetRootAsync(", EmitApi(spec, "Root"));
-        Assert.Contains("#/$defs/Thing", spec.UntypedReferences);
-        Assert.Contains("#/paths/~1inline/post/requestBody/content/application~1json/schema/$defs/Own", spec.UntypedReferences);
+        Assert.Contains("Task<global::Api.Contracts.Thing> GetRootAsync(", EmitApi(spec, "Root"));
+        Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_ReadsADefsBesideAReferencedBodyAndResponseOnce()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Shared", "version": "1" },
+              "paths": {
+                "/one": {
+                  "post": {
+                    "requestBody": { "$ref": "#/components/requestBodies/Form" },
+                    "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+                  }
+                },
+                "/two": {
+                  "post": {
+                    "requestBody": { "$ref": "#/components/requestBodies/Form" },
+                    "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+                  }
+                }
+              },
+              "components": {
+                "requestBodies": {
+                  "Form": {
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {
+                            "own": { "$ref": "#/components/requestBodies/Form/content/application~1json/schema/$defs/Own" }
+                          },
+                          "$defs": { "Own": { "type": "object", "properties": { "a": { "type": "string" } } } }
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "Ok": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {
+                            "own": { "$ref": "#/components/responses/Ok/content/application~1json/schema/$defs/Own" }
+                          },
+                          "$defs": { "Own": { "type": "object", "properties": { "b": { "type": "integer" } } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A body or a response reached by $ref is registered where the component writes it, so
+        // the pointer its own $defs is reached by resolves; the second operation naming the same
+        // node reuses the model rather than writing a twin under its own method name.
+        Assert.Equal(4, spec.Schemas.Count);
+        Assert.NotNull(spec.SchemaOf("#/components/requestBodies/Form/content/application~1json/schema/$defs/Own"));
+        Assert.NotNull(spec.SchemaOf("#/components/responses/Ok/content/application~1json/schema/$defs/Own"));
+        Assert.Contains("public PostOneBodyOwn? Own { get; set; }", EmitModel(spec, "PostOneBody"));
+        Assert.Contains("public PostOneResponseOwn? Own { get; set; }", EmitModel(spec, "PostOneResponse"));
+        Assert.Contains("global::Api.Contracts.PostOneBody body", EmitApi(spec, "One"));
+        Assert.Contains("global::Api.Contracts.PostOneBody body", EmitApi(spec, "Two"));
+        Assert.Empty(spec.UntypedReferences);
     }
 
     [Fact]
