@@ -909,11 +909,23 @@ internal static class SpecLoader
         }
 
         var response = Resolve(raw, root);
-        if (response.ValueKind != JsonValueKind.Object ||
-            !response.TryGetProperty("content", out var content) ||
-            content.ValueKind != JsonValueKind.Object)
+        if (response.ValueKind != JsonValueKind.Object)
         {
             return ResponseInfo.None;
+        }
+
+        // A header the selected response declares reaches the caller, so even a response without
+        // a body needs a carrier; the map is read for emptiness alone, since its values are
+        // handed over as the wire strings the server sent.
+        var hasHeaders =
+            response.TryGetProperty("headers", out var headers) &&
+            headers.ValueKind == JsonValueKind.Object &&
+            headers.EnumerateObject().Any();
+
+        if (!response.TryGetProperty("content", out var content) ||
+            content.ValueKind != JsonValueKind.Object)
+        {
+            return hasHeaders ? new ResponseInfo { HasHeaders = true } : ResponseInfo.None;
         }
 
         return SelectMedia(content, root) is { } selected
@@ -922,8 +934,9 @@ internal static class SpecLoader
                 HasContent = true,
                 Schema = selected.Schema.ValueKind == JsonValueKind.Undefined ? null : selected.Schema,
                 ContentType = selected.MediaType,
+                HasHeaders = hasHeaders,
             }
-            : ResponseInfo.None;
+            : hasHeaders ? new ResponseInfo { HasHeaders = true } : ResponseInfo.None;
     }
 
     /// <summary>

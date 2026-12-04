@@ -66,6 +66,10 @@ internal static class ProjectScaffolder
                     .Replace("{{baseUrl}}", Literal(ClientBaseUrl(baseUrl)), StringComparison.Ordinal),
                 false),
             (
+                Path.Combine(sdkDirectory, "ApiResponse.cs"),
+                Fill(ApiResponse, settings, sdkProject, contractsProject),
+                false),
+            (
                 Path.Combine(sdkDirectory, settings.ServiceName + "ApiException.cs"),
                 Fill(ApiException, settings, sdkProject, contractsProject),
                 false),
@@ -329,6 +333,7 @@ internal static class ProjectScaffolder
 
     private const string Client = """
         using System.Globalization;
+        using System.Net;
         using System.Net.Http.Headers;
         using System.Text;
         using System.Text.Json;
@@ -614,7 +619,71 @@ internal static class ProjectScaffolder
                 return await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
             }
 
-            private async Task<string> ExecuteAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            private async Task<ApiResponse> SendEnvelopeAsync(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                return new ApiResponse(envelope.StatusCode, envelope.Headers);
+            }
+
+            private async Task<ApiResponse<T>> SendEnvelopeAsync<T>(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                var value = string.IsNullOrWhiteSpace(envelope.Payload)
+                    ? default!
+                    : JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)!;
+                return new ApiResponse<T>(value, envelope.StatusCode, envelope.Headers);
+            }
+
+            private async Task<ApiResponse<IReadOnlyList<T>>> SendArrayEnvelopeAsync<T>(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                IReadOnlyList<T> items = Array.Empty<T>();
+                if (!string.IsNullOrWhiteSpace(envelope.Payload))
+                {
+                    items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, SerializerOptions) ?? items;
+                }
+
+                return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers);
+            }
+
+            private async Task<ApiResponse<string>> SendTextEnvelopeAsync(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers);
+            }
+
+            private async Task<ApiResponse<byte[]>> SendBytesEnvelopeAsync(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                using var response = await _httpClient
+                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    .ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                    throw new {{service}}ApiException(response.StatusCode, request.RequestUri, body);
+                }
+
+                var payload = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+                return new ApiResponse<byte[]>(payload, response.StatusCode, CollectHeaders(response));
+            }
+
+            private async Task<string> ExecuteAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+                (await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false)).Payload;
+
+            private async Task<ResponseEnvelope> SendAndReadAsync(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
             {
                 using var response = await _httpClient
                     .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
@@ -626,8 +695,33 @@ internal static class ProjectScaffolder
                     throw new {{service}}ApiException(response.StatusCode, request.RequestUri, payload);
                 }
 
-                return payload;
+                return new ResponseEnvelope(payload, response.StatusCode, CollectHeaders(response));
             }
+
+            /// <summary>
+            /// Copies the response headers, content headers included, into one case-insensitive map. A
+            /// header sent more than once is joined the way the specification combines its values.
+            /// </summary>
+            private static IReadOnlyDictionary<string, string> CollectHeaders(HttpResponseMessage response)
+            {
+                var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var header in response.Headers)
+                {
+                    headers[header.Key] = string.Join(", ", header.Value);
+                }
+
+                foreach (var header in response.Content.Headers)
+                {
+                    headers[header.Key] = string.Join(", ", header.Value);
+                }
+
+                return headers;
+            }
+
+            private readonly record struct ResponseEnvelope(
+                string Payload,
+                HttpStatusCode StatusCode,
+                IReadOnlyDictionary<string, string> Headers);
 
             /// <summary>
             /// Disposes the underlying <see cref="HttpClient"/> when this instance created it. A wrapped
@@ -640,6 +734,64 @@ internal static class ProjectScaffolder
                     _httpClient.Dispose();
                 }
             }
+        }
+        """;
+
+    private const string ApiResponse = """
+        using System.Net;
+
+        namespace {{sdkNamespace}};
+
+        /// <summary>
+        /// The status code and headers of a response whose OpenAPI document declares response headers,
+        /// for a method that carries no body.
+        /// </summary>
+        /// <remarks>
+        /// A generated method returns this envelope only when the response its document selects declares
+        /// a non-empty <c>headers</c> map; every other method keeps its bare return type, so the envelope
+        /// costs nothing on a document that declares none.
+        /// </remarks>
+        public class ApiResponse
+        {
+            /// <summary>Creates the envelope of a response that carries headers but no body.</summary>
+            /// <param name="statusCode">The HTTP status code the server answered with.</param>
+            /// <param name="headers">The response headers, keyed case-insensitively.</param>
+            public ApiResponse(HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
+            {
+                StatusCode = statusCode;
+                Headers = headers;
+            }
+
+            /// <summary>The HTTP status code the server answered with.</summary>
+            public HttpStatusCode StatusCode { get; }
+
+            /// <summary>
+            /// The response headers, keyed case-insensitively, with the content headers among them. A
+            /// header the server sent more than once is joined with <c>", "</c>, the form the
+            /// specification gives a repeated header value.
+            /// </summary>
+            public IReadOnlyDictionary<string, string> Headers { get; }
+        }
+
+        /// <summary>
+        /// A generated method's response when its OpenAPI document declares response headers: the
+        /// deserialized body together with the headers beside it.
+        /// </summary>
+        /// <typeparam name="T">The type the response body is deserialized as.</typeparam>
+        public sealed class ApiResponse<T> : ApiResponse
+        {
+            /// <summary>Creates the envelope of a response that carries a body and headers.</summary>
+            /// <param name="value">The deserialized response body.</param>
+            /// <param name="statusCode">The HTTP status code the server answered with.</param>
+            /// <param name="headers">The response headers, keyed case-insensitively.</param>
+            public ApiResponse(T value, HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
+                : base(statusCode, headers)
+            {
+                Value = value;
+            }
+
+            /// <summary>The deserialized response body.</summary>
+            public T Value { get; }
         }
         """;
 

@@ -13,7 +13,14 @@ internal enum ResponseKind
     Binary,
 }
 
-internal readonly record struct ResponseTypeInfo(ResponseKind Kind, string Element, string Signature);
+internal readonly record struct ResponseTypeInfo(ResponseKind Kind, string Element, string Signature)
+{
+    /// <summary>
+    /// True when the selected response declares headers, so the signature names an
+    /// <c>ApiResponse</c> envelope rather than the body alone.
+    /// </summary>
+    public bool HasHeaders { get; init; }
+}
 
 /// <summary>
 /// Everything needed to emit one operation, shared by the client partial class and the
@@ -231,6 +238,13 @@ internal sealed class OperationPlan
         }
 
         writer.Line($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
+        if (Response.HasHeaders)
+        {
+            writer.Line(Response.Kind == ResponseKind.Void
+                ? "/// <returns>The response headers the document declares.</returns>"
+                : "/// <returns>The body and the response headers the document declares.</returns>");
+        }
+
         writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
     }
 
@@ -321,7 +335,7 @@ internal sealed class OperationPlan
             _typeName(reference);
         }
 
-        var kind = QueryKindOf(parameter.Schema);
+        var kind = QueryKindOf(parameter);
         var type = kind switch
         {
             QueryKind.Boolean => "bool?",
@@ -332,6 +346,7 @@ internal sealed class OperationPlan
             QueryKind.IntegerArray => "IReadOnlyList<int>?",
             QueryKind.LongArray => "IReadOnlyList<long>?",
             QueryKind.Json => "JsonElement?",
+            QueryKind.DeepObject => "IReadOnlyDictionary<string, string?>?",
             _ => "string?",
         };
 
@@ -387,9 +402,26 @@ internal sealed class OperationPlan
         IntegerArray,
         LongArray,
 
+        /// <summary>
+        /// A <c>deepObject</c> query parameter: the caller supplies one string per member and the
+        /// emitter writes <c>name[key]=value</c> for each. The style decides the carrier, so an
+        /// object, a map or a schema of another shape is read the same way — the pair is the wire
+        /// shape and only the caller knows which keys the filter holds.
+        /// </summary>
+        DeepObject,
+
         /// <summary>A reference that names no component schema, carried as <c>JsonElement</c>.</summary>
         Json,
     }
+
+    /// <summary>
+    /// The kind a parameter is carried as. The <c>deepObject</c> style is the one query style that
+    /// expands into a pair per member, so it is answered before the schema decides the type.
+    /// </summary>
+    internal static QueryKind QueryKindOf(ParameterInfo parameter) =>
+        parameter.In == "query" && parameter.Style == "deepObject"
+            ? QueryKind.DeepObject
+            : QueryKindOf(parameter.Schema);
 
     internal static QueryKind QueryKindOf(JsonElement schema)
     {
@@ -504,7 +536,35 @@ internal sealed class OperationPlan
 
     private const string FallbackPartName = "files[0]";
 
+    /// <summary>
+    /// The signature of the selected response. A response that declares a non-empty
+    /// <c>headers</c> map is wrapped in an <c>ApiResponse</c> envelope, because a bare return type
+    /// has nowhere to put a header; a response with headers and no body is no longer void for the
+    /// same reason.
+    /// </summary>
     private static ResponseTypeInfo ResponseType(
+        ResponseInfo response,
+        Func<string, string?> typeName,
+        Func<JsonElement, string?> unionType,
+        SchemaTyper typer,
+        CodeGenSettings settings)
+    {
+        var body = BodyType(response, typeName, unionType, typer, settings);
+        if (!response.HasHeaders)
+        {
+            return body;
+        }
+
+        var signature = body.Kind switch
+        {
+            ResponseKind.Void => "Task<ApiResponse>",
+            ResponseKind.Array => $"Task<ApiResponse<IReadOnlyList<{body.Element}>>>",
+            _ => $"Task<ApiResponse<{body.Element}>>",
+        };
+        return body with { HasHeaders = true, Signature = signature };
+    }
+
+    private static ResponseTypeInfo BodyType(
         ResponseInfo response,
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,

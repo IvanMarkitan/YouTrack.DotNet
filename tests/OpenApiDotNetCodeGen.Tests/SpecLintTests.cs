@@ -302,7 +302,6 @@ public sealed class SpecLintTests
                 "/x": {
                   "get": {
                     "parameters": [
-                      { "name": "filter", "in": "query", "style": "deepObject", "schema": { "type": "object" } },
                       { "name": "q", "in": "query" }
                     ],
                     "responses": { "204": { "description": "done" } }
@@ -314,9 +313,64 @@ public sealed class SpecLintTests
             """));
 
         Assert.Equal(0, report.ErrorCount);
-        Assert.Equal(2, report.Findings.Count(finding => finding.Severity == LintSeverity.Warning));
-        Assert.Contains(report.Findings, finding => finding.Message == "GET /x: deepObject parameter 'filter' is not serialized");
+        Assert.Single(report.Findings, finding => finding.Severity == LintSeverity.Warning);
         Assert.Contains(report.Findings, finding => finding.Message == "GET /x: parameter 'q' has neither 'schema' nor 'content'");
+    }
+
+    [Fact]
+    public void Analyze_AcceptsADeepObjectQueryParameter()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "filter", "in": "query", "style": "deepObject", "schema": { "type": "object" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutADeepObjectOutsideAQueryParameter()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "X-Filter", "in": "header", "style": "deepObject", "schema": { "type": "object" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "GET /x: deepObject parameter 'X-Filter' is not serialized on a header parameter");
     }
 
     [Theory]
@@ -997,7 +1051,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsAboutResponseHeadersAndLinks()
+    public void Analyze_WarnsAboutLinksAndAboutAHeaderTheMethodDoesNotCarry()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -1014,6 +1068,10 @@ public sealed class SpecLintTests
                         "headers": { "X-Rate": { "schema": { "type": "integer" } } },
                         "links": { "next": { "operationId": "getX" } },
                         "content": { "application/json": { "schema": { "type": "object" } } }
+                      },
+                      "400": {
+                        "description": "bad",
+                        "headers": { "X-Rate": { "schema": { "type": "integer" } } }
                       }
                     }
                   }
@@ -1046,10 +1104,9 @@ public sealed class SpecLintTests
         Assert.Equal(
             new[]
             {
-                "#/components/responses/Ok: response headers are not generated",
                 "#/components/responses/Ok: response links are not generated",
-                "GET /x response 200: response headers are not generated",
                 "GET /x response 200: response links are not generated",
+                "GET /x response 400: response headers are not generated",
             },
             report.Findings
                 .Where(finding => finding.Severity == LintSeverity.Warning)
@@ -2259,7 +2316,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsAboutADeepObjectParameterBehindAPathItemRef()
+    public void Analyze_ReadsADeepObjectParameterBehindAPathItemRef()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -2276,7 +2333,8 @@ public sealed class SpecLintTests
                   "P": {
                     "get": {
                       "parameters": [
-                        { "name": "f", "in": "query", "style": "deepObject", "schema": { "type": "object" } }
+                        { "name": "f", "in": "query", "style": "deepObject", "schema": { "type": "object" } },
+                        { "name": "X-F", "in": "header", "style": "deepObject", "schema": { "type": "object" } }
                       ],
                       "responses": { "204": { "description": "done" } }
                     }
@@ -2289,7 +2347,8 @@ public sealed class SpecLintTests
         Assert.Equal(0, report.ErrorCount);
         Assert.Contains(
             report.Findings,
-            finding => finding.Message == "GET /y: deepObject parameter 'f' is not serialized");
+            finding => finding.Message ==
+                "GET /y: deepObject parameter 'X-F' is not serialized on a header parameter");
     }
 
     [Fact]

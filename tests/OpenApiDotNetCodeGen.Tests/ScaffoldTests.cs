@@ -39,7 +39,7 @@ public sealed class ScaffoldTests
             var result = CodeGenerator.Generate(options);
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
-            Assert.Equal(7, result.ScaffoldedFiles.Count);
+            Assert.Equal(8, result.ScaffoldedFiles.Count);
             Assert.Empty(result.KeptScaffoldFiles);
             Assert.DoesNotContain(
                 result.Warnings,
@@ -83,6 +83,7 @@ public sealed class ScaffoldTests
             Assert.Contains("DefaultBaseUrl = new(\"https://acme.test/api/\");", client);
             Assert.DoesNotContain("YouTrack", client, StringComparison.Ordinal);
 
+            Assert.True(File.Exists(Path.Combine(sdk, "ApiResponse.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeDiscriminator.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));
@@ -92,7 +93,7 @@ public sealed class ScaffoldTests
 
             Assert.Equal(GenerationStatus.Succeeded, again.Status);
             Assert.Empty(again.ScaffoldedFiles);
-            Assert.Equal(7, again.KeptScaffoldFiles.Count);
+            Assert.Equal(8, again.KeptScaffoldFiles.Count);
             Assert.Equal(client, File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs")));
         }
         finally

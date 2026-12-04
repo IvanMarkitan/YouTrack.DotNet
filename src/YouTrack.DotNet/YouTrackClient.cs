@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -284,7 +285,71 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
         return await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<string> ExecuteAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    private async Task<ApiResponse> SendEnvelopeAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+        return new ApiResponse(envelope.StatusCode, envelope.Headers);
+    }
+
+    private async Task<ApiResponse<T>> SendEnvelopeAsync<T>(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+        var value = string.IsNullOrWhiteSpace(envelope.Payload)
+            ? default!
+            : JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)!;
+        return new ApiResponse<T>(value, envelope.StatusCode, envelope.Headers);
+    }
+
+    private async Task<ApiResponse<IReadOnlyList<T>>> SendArrayEnvelopeAsync<T>(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<T> items = Array.Empty<T>();
+        if (!string.IsNullOrWhiteSpace(envelope.Payload))
+        {
+            items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, SerializerOptions) ?? items;
+        }
+
+        return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers);
+    }
+
+    private async Task<ApiResponse<string>> SendTextEnvelopeAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+        return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers);
+    }
+
+    private async Task<ApiResponse<byte[]>> SendBytesEnvelopeAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient
+            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            throw new YouTrackApiException(response.StatusCode, request.RequestUri, body);
+        }
+
+        var payload = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        return new ApiResponse<byte[]>(payload, response.StatusCode, CollectHeaders(response));
+    }
+
+    private async Task<string> ExecuteAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+        (await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false)).Payload;
+
+    private async Task<ResponseEnvelope> SendAndReadAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
     {
         using var response = await _httpClient
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
@@ -296,8 +361,33 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
             throw new YouTrackApiException(response.StatusCode, request.RequestUri, payload);
         }
 
-        return payload;
+        return new ResponseEnvelope(payload, response.StatusCode, CollectHeaders(response));
     }
+
+    /// <summary>
+    /// Copies the response headers, content headers included, into one case-insensitive map. A
+    /// header sent more than once is joined the way the specification combines its values.
+    /// </summary>
+    private static IReadOnlyDictionary<string, string> CollectHeaders(HttpResponseMessage response)
+    {
+        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var header in response.Headers)
+        {
+            headers[header.Key] = string.Join(", ", header.Value);
+        }
+
+        foreach (var header in response.Content.Headers)
+        {
+            headers[header.Key] = string.Join(", ", header.Value);
+        }
+
+        return headers;
+    }
+
+    private readonly record struct ResponseEnvelope(
+        string Payload,
+        HttpStatusCode StatusCode,
+        IReadOnlyDictionary<string, string> Headers);
 
     /// <summary>
     /// Disposes the underlying <see cref="HttpClient"/> when this instance created it. A wrapped

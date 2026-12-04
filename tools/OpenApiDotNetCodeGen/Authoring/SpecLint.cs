@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -847,7 +848,7 @@ internal static class SpecLint
                     var (target, nested) = RefTarget(document, response, where, "responses", report);
                     if (target is not null && !nested)
                     {
-                        CheckResponseObject(where, target, report);
+                        CheckResponseObject(where, target, report, status: null);
                     }
                 }
             }
@@ -918,7 +919,7 @@ internal static class SpecLint
             var (target, _) = RefTarget(document, item, site, "responses", report);
             if (target is not null)
             {
-                CheckResponseObject(site, target, report);
+                CheckResponseObject(site, target, report, status);
             }
         }
     }
@@ -1074,7 +1075,15 @@ internal static class SpecLint
     /// <c>Task</c> with nothing said about it. The specification requires the field, so the check
     /// applies to a response written inline as well as to one reached through a <c>$ref</c>.
     /// </summary>
-    private static void CheckResponseObject(string where, JsonObject response, LintReport report)
+    /// <param name="status">
+    /// The key the response is written under, or <see langword="null"/> at
+    /// <c>#/components/responses</c>, where a shared response has no status of its own.
+    /// </param>
+    private static void CheckResponseObject(
+        string where,
+        JsonObject response,
+        LintReport report,
+        string? status)
     {
         if (response["description"] is null)
         {
@@ -1083,18 +1092,18 @@ internal static class SpecLint
 
         CheckMediaMap(where, response, report);
 
-        // A method returns the body alone, so a header or a link a response declares reaches no
-        // caller. Each non-empty map is named the way callbacks and webhooks are, rather than
-        // dropped in silence; an empty map declares nothing and stays quiet.
+        // A header the selected response declares reaches its caller on the ApiResponse envelope,
+        // so only a status the loader never selects - an error response, say - still loses its
+        // headers. A component response has no status, so it says nothing either way.
         if (response.TryGetPropertyValue("headers", out var headers))
         {
-            if (headers is JsonObject { Count: > 0 })
-            {
-                report.Warning($"{where}: response headers are not generated");
-            }
-            else if (headers is not JsonObject)
+            if (headers is not JsonObject headerMap)
             {
                 report.Error($"{where}: headers is not an object");
+            }
+            else if (headerMap.Count > 0 && status is not null && !IsSelectableStatus(status))
+            {
+                report.Warning($"{where}: response headers are not generated");
             }
         }
 
@@ -1110,6 +1119,16 @@ internal static class SpecLint
             }
         }
     }
+
+    /// <summary>
+    /// Mirrors the keys <c>SpecLoader.ReadResponse</c> selects from — an exact 2xx code, the
+    /// <c>2XX</c> range or <c>default</c> — so the header rule follows what the loader will carry.
+    /// </summary>
+    private static bool IsSelectableStatus(string status) =>
+        status == "default" ||
+        status.Equals("2XX", StringComparison.OrdinalIgnoreCase) ||
+        (int.TryParse(status, NumberStyles.None, CultureInfo.InvariantCulture, out var code) &&
+            code is >= 200 and <= 299);
 
     /// <summary>
     /// Follows the <c>$ref</c> a request body or a response is written as, the way the loader's
@@ -1322,9 +1341,13 @@ internal static class SpecLint
                 report.Warning($"{where}: path parameter '{name}' allows null; a route segment must carry a value");
             }
 
-            if (StringValue(parameter["style"]) == "deepObject")
+            // A query parameter is the only place the name[key] form is sent, so a query
+            // deepObject is serialized rather than dropped; elsewhere the style cannot apply.
+            if (StringValue(parameter["style"]) == "deepObject" &&
+                location is not null and not "query")
             {
-                report.Warning($"{where}: deepObject parameter '{name}' is not serialized");
+                report.Warning(
+                    $"{where}: deepObject parameter '{name}' is not serialized on a {location} parameter");
             }
 
             if (location is "header" or "cookie" or "path" or "querystring" &&

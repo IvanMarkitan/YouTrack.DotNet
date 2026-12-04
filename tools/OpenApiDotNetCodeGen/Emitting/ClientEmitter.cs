@@ -156,26 +156,50 @@ internal sealed class ClientEmitter
             }
         }
 
-        switch (plan.Response.Kind)
+        if (plan.Response.HasHeaders)
         {
-            case ResponseKind.Void:
-                writer.Line($"await SendAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                break;
-            case ResponseKind.Text:
-                writer.Line($"return await SendTextAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                break;
-            case ResponseKind.Binary:
-                writer.Line($"return await SendBytesAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                break;
-            case ResponseKind.Single:
-                writer.Line(plan.Response.Element == "JsonElement"
-                    ? $"return await SendAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);"
-                    : $"return (await SendAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false)) ?? default!;");
-                break;
-            default:
-                writer.Line($"var result = await SendAsync<List<{plan.Response.Element}>>(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                writer.Line($"return result ?? (IReadOnlyList<{plan.Response.Element}>)Array.Empty<{plan.Response.Element}>();");
-                break;
+            switch (plan.Response.Kind)
+            {
+                case ResponseKind.Void:
+                    writer.Line($"return await SendEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    break;
+                case ResponseKind.Text:
+                    writer.Line($"return await SendTextEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    break;
+                case ResponseKind.Binary:
+                    writer.Line($"return await SendBytesEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    break;
+                case ResponseKind.Single:
+                    writer.Line($"return await SendEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    break;
+                default:
+                    writer.Line($"return await SendArrayEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    break;
+            }
+        }
+        else
+        {
+            switch (plan.Response.Kind)
+            {
+                case ResponseKind.Void:
+                    writer.Line($"await SendAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    break;
+                case ResponseKind.Text:
+                    writer.Line($"return await SendTextAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    break;
+                case ResponseKind.Binary:
+                    writer.Line($"return await SendBytesAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    break;
+                case ResponseKind.Single:
+                    writer.Line(plan.Response.Element == "JsonElement"
+                        ? $"return await SendAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);"
+                        : $"return (await SendAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false)) ?? default!;");
+                    break;
+                default:
+                    writer.Line($"var result = await SendAsync<List<{plan.Response.Element}>>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                    writer.Line($"return result ?? (IReadOnlyList<{plan.Response.Element}>)Array.Empty<{plan.Response.Element}>();");
+                    break;
+            }
         }
 
         writer.Outdent();
@@ -186,10 +210,15 @@ internal sealed class ClientEmitter
     {
         var queryName = Naming.Literal(parameter.Name);
         var guard = Guard(parameter, name);
-        switch (OperationPlan.QueryKindOf(parameter.Schema))
+        switch (OperationPlan.QueryKindOf(parameter))
         {
             case OperationPlan.QueryKind.String:
                 writer.Line($"{guard}queryParameters.Add(new(\"{queryName}\", {name}));");
+                break;
+            case OperationPlan.QueryKind.DeepObject:
+                writer.Line(
+                    $"{guard}foreach (var entry in {name}) " +
+                    $"queryParameters.Add(new(\"{queryName}[\" + entry.Key + \"]\", entry.Value));");
                 break;
             case OperationPlan.QueryKind.Boolean:
                 writer.Line(

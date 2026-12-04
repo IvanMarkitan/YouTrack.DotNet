@@ -1292,6 +1292,115 @@ public sealed class SpecLoaderTests
             client);
     }
 
+    [Fact]
+    public void Emit_WritesADeepObjectQueryParameterAsOnePairPerEntry()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "filter", "in": "query", "style": "deepObject", "schema": { "type": "object", "properties": { "state": { "type": "string" } } } },
+                      { "name": "labels", "in": "query", "style": "deepObject", "schema": { "type": "object", "additionalProperties": { "type": "string" } } },
+                      { "name": "scope", "in": "query", "required": true, "style": "deepObject", "schema": { "type": "object", "properties": { "project": { "type": "string" } } } },
+                      { "name": "plain", "in": "query", "schema": { "type": "object", "additionalProperties": { "type": "string" } } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains("IReadOnlyDictionary<string, string?>? filter = null", client);
+        Assert.Contains("IReadOnlyDictionary<string, string?>? labels = null", client);
+        Assert.Contains("IReadOnlyDictionary<string, string?> scope,", client);
+        Assert.Contains("string? plain = null", client);
+        Assert.Contains(
+            """if (filter is not null) foreach (var entry in filter) queryParameters.Add(new("filter[" + entry.Key + "]", entry.Value));""",
+            client);
+        Assert.Contains(
+            """if (labels is not null) foreach (var entry in labels) queryParameters.Add(new("labels[" + entry.Key + "]", entry.Value));""",
+            client);
+    }
+
+    [Fact]
+    public void Emit_CarriesTheDeclaredResponseHeadersOnAnEnvelope()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "headers": { "X-Total-Count": { "schema": { "type": "integer" } } },
+                        "content": {
+                          "application/json": {
+                            "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Doc" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/documents/{id}": {
+                  "delete": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": {
+                      "204": {
+                        "description": "done",
+                        "headers": { "X-Rate": { "schema": { "type": "integer" } } }
+                      }
+                    }
+                  }
+                },
+                "/documents/plain": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } }
+              }
+            }
+            """);
+
+        Assert.Contains(
+            "public async Task<ApiResponse<IReadOnlyList<global::Api.Contracts.Doc>>> GetDocumentsAsync(",
+            client);
+        Assert.Contains(
+            "return await SendArrayEnvelopeAsync<global::Api.Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
+            client);
+        Assert.Contains("/// <returns>The body and the response headers the document declares.</returns>", client);
+
+        Assert.Contains("public async Task<ApiResponse> DeleteDocumentsByIdAsync(", client);
+        Assert.Contains(
+            "return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);",
+            client);
+        Assert.Contains("/// <returns>The response headers the document declares.</returns>", client);
+
+        Assert.Contains(
+            "public async Task<global::Api.Contracts.Doc> GetDocumentsPlainAsync(",
+            client);
+    }
+
     [Theory]
     [InlineData("""{ "type": ["integer", "null"] }""")]
     [InlineData("""{ "type": "integer", "nullable": true }""")]
