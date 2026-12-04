@@ -69,6 +69,69 @@ public sealed class OptionsGenerationTests
     }
 
     [Fact]
+    public void Generate_SplitsTheSurfaceFromTheClientWhenAsked()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root);
+            var api = Path.Combine(root, "AcmeApi");
+            var sdk = Path.Combine(root, "AcmeSdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = root,
+                SplitProjects = true,
+                Namespace = "Acme",
+                ContractsNamespace = "Acme.Contracts",
+                ServiceName = "Acme",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(api, result.ApiDirectory);
+            Assert.Equal(sdk, result.SdkDirectory);
+            Assert.Equal(Path.Combine(root, "AcmeContracts"), result.ContractsDirectory);
+
+            // The interface, its shared surface and the route constants live in Api. Its doc comment
+            // cannot cref the client, which is one assembly away.
+            var surface = ReadSingle(api, "ApiSurface.cs");
+            Assert.Contains("public partial interface IAcmeApi", surface);
+            Assert.DoesNotContain("<see cref=\"AcmeClient\"/>", surface);
+            Assert.Contains("public partial interface IAcmeApi", ReadSingle(api, "DocumentsApi.cs"));
+            Assert.Contains("class ApiEndpoints", ReadSingle(api, "DocumentsEndpoints.cs"));
+            Assert.Empty(Directory.GetFiles(api, "*Client.cs", SearchOption.AllDirectories));
+            Assert.True(File.Exists(Path.Combine(api, "ApiResponse.cs")));
+
+            // The client implements them across the project reference, and names the models by their
+            // contracts namespace, which the split leaves where it was.
+            var client = ReadSingle(sdk, "DocumentsClient.cs");
+            Assert.Contains("public sealed partial class AcmeClient", client);
+            Assert.Contains("global::Acme.Contracts.Doc", client);
+            Assert.Empty(Directory.GetFiles(sdk, "*Api.cs", SearchOption.AllDirectories));
+
+            var apiProject = File.ReadAllText(Path.Combine(api, "AcmeApi.csproj"));
+            Assert.Contains("..\\AcmeContracts\\AcmeContracts.csproj", apiProject);
+            Assert.DoesNotContain("Microsoft.Extensions.Http", apiProject);
+
+            var sdkProject = File.ReadAllText(Path.Combine(sdk, "AcmeSdk.csproj"));
+            Assert.Contains("..\\AcmeApi\\AcmeApi.csproj", sdkProject);
+            Assert.Contains("..\\AcmeContracts\\AcmeContracts.csproj", sdkProject);
+            Assert.Contains("Microsoft.Extensions.Http", sdkProject);
+
+            Assert.Equal(9, result.ScaffoldedFiles.Count);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesPlainFileNamesWhenTheSuffixIsEmpty()
     {
         var root = Scratch();

@@ -239,16 +239,17 @@ no property and no line to the generated tree.
 ## Scaffolding a new project pair
 
 `generate` writes sources only. `--scaffold` also writes the files a fresh pair needs, and only the
-ones that are missing: both `csproj` files with their package block, `<Client>.cs`,
+ones that are missing: both `csproj` files with their package block, `<Client>.cs`, `ApiResponse.cs`,
 `<Service>ApiException.cs`, `<Service>Discriminator.cs`, `<Service>ServiceCollectionExtensions.cs`
-and the contracts `<Discriminator>Attribute.cs` — seven files in all.
+and the contracts `<Discriminator>Attribute.cs` — eight files in all, nine when the run also splits
+the pair into three projects.
 
 ```
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --discriminator AcmeDiscriminator --service Acme --package-tags acme --scaffold
 ```
 
-The run ends with `scaffold:   wrote 7 file(s), kept 0`; an identical second run prints
-`wrote 0 file(s), kept 7` and leaves the files alone, so hand edits and a later version bump
+The run ends with `scaffold:   wrote 8 file(s), kept 0`; an identical second run prints
+`wrote 0 file(s), kept 8` and leaves the files alone, so hand edits and a later version bump
 survive. Every package property is written, and every value the author does not supply is a
 placeholder, so a scaffolded pair has the same shape as the checked-in one without claiming a
 version, author or product it was not given: `Version` is `0.0.0`, `Authors` is `TODO: author`, the
@@ -270,6 +271,28 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.jso
 
 The scaffold step runs after the tree swap, so a run that fails to generate writes nothing.
 
+### Three projects instead of two
+
+`--split-projects` reads the sdk argument as a root and names three projects after the service —
+the same word `info.title` gives the client — so a run over `github.json` writes `GitHubV3Api`,
+`GitHubV3Sdk` and `GitHubV3Contracts`:
+
+```
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold --split-projects
+```
+
+| Project | Holds |
+| --- | --- |
+| `<name>Api` | the `<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiSurface.cs` and `ApiResponse.cs` |
+| `<name>Sdk` | the `<Group>Client.cs` slices, the client class, the exception, the serializer options and the DI extension |
+| `<name>Contracts` | `Models/<Domain>/` and the discriminator attribute |
+
+`Api` references `Contracts` and `Sdk` references both, so the arrow never points back at the client.
+Namespaces stay where they are — `Api` and `Sdk` declare the service namespace, `Contracts` declares
+`<namespace>.Contracts` — so a consumer's `using` lines do not change between the two layouts. No
+contracts directory may be passed with the flag, and the flag needs the root, because all three folder
+names come from the service rather than an argument. The checked-in pair here is generated without it.
+
 ## What a run does and does not touch
 
 1. Emits into `Models.tmp/` and `Features.tmp/` beside the targets: one model file per schema in its
@@ -285,13 +308,14 @@ The scaffold step runs after the tree swap, so a run that fails to generate writ
    the rest of its path, and a route spelled against another version, such as `/v2/billing/...`,
    stands alone as an absolute template beside it.
 2. Swaps the staging folders in only after every emitter succeeded, replacing `Models/` and
-   `Features/`, and removes the leftover `Generated/`. A failure before the swap leaves the previous
+   `Features/` — and, in a split run, the Api project's `Features/` as a third tree in the same
+   step — and removes the leftover `Generated/`. A failure before the swap leaves the previous
    tree untouched and deletes the staging folders.
 
 It leaves alone: `YouTrackClient.cs`, `YouTrackApiException.cs`, `YouTrackDiscriminator.cs`,
 `YouTrackServiceCollectionExtensions.cs`, `YouTrackDiscriminatorAttribute.cs`, both `csproj` files,
 the solution, the tests and this wiki. Anything you add to a generated file is lost. With
-`--scaffold` those seven files are written instead of left alone, and only where none exist.
+`--scaffold` those files are written instead of left alone, and only where none exist.
 
 ## Verify
 

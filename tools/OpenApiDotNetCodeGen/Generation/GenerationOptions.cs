@@ -37,6 +37,15 @@ public sealed record GenerationOptions
     /// <summary>Defaults to a folder named after <see cref="ContractsNamespace"/> beside the SDK.</summary>
     public string? ContractsDirectory { get; init; }
 
+    /// <summary>
+    /// Treats <see cref="SdkDirectory"/> as the root and writes three projects named after the
+    /// service: <c>&lt;name&gt;Api</c> for the interfaces, endpoint constants and shared surface,
+    /// <c>&lt;name&gt;Sdk</c> for the client and its runtime, and <c>&lt;name&gt;Contracts</c> for the
+    /// models. The namespaces do not move, so only project and package names differ from the
+    /// two-tree layout.
+    /// </summary>
+    public bool SplitProjects { get; init; }
+
     /// <summary>Check the document against the official OpenAPI JSON Schema before linting.</summary>
     public bool ValidateAgainstOfficialSchema { get; init; }
 
@@ -164,6 +173,12 @@ public sealed record GenerationOptions
 
     /// <summary>The description the contracts package declares; null behaves as above.</summary>
     public string? PackageContractsDescription { get; init; }
+
+    /// <summary>
+    /// The description the Api package declares in a split run; null writes a placeholder, and the
+    /// two-tree layout has no Api package to describe.
+    /// </summary>
+    public string? PackageApiDescription { get; init; }
 
     /// <summary>
     /// The packed readme path, relative to the project; the pack always names it README.md, and an

@@ -22,6 +22,7 @@ internal static class ProjectScaffolder
         CodeGenSettings settings,
         GenerationOptions options,
         string sdkDirectory,
+        string? apiDirectory,
         string contractsDirectory,
         string baseUrl,
         List<string> written,
@@ -30,11 +31,14 @@ internal static class ProjectScaffolder
     {
         var sdkProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(sdkDirectory));
         var contractsProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(contractsDirectory));
-        var package = PackageBlock.From(options, sdkProject, contractsProject);
+        var apiProject = apiDirectory is null
+            ? null
+            : Path.GetFileName(Path.TrimEndingDirectorySeparator(apiDirectory));
+        var package = PackageBlock.From(options, sdkProject, apiProject, contractsProject);
 
         // The checked-in runtime files carry no trailing newline while the csproj files do, so the
         // scaffolded copies match them byte for byte and a regeneration leaves no git diff.
-        var files = new (string Path, string Text, bool EndsWithNewline)[]
+        var files = new List<(string Path, string Text, bool EndsWithNewline)>
         {
             (
                 Path.Combine(contractsDirectory, contractsProject + ".csproj"),
@@ -43,13 +47,35 @@ internal static class ProjectScaffolder
                     settings.ContractsNamespace,
                     package.ContractsDescription,
                     package.TaggedWith("contracts;models"),
-                    referencedProject: null,
+                    referencedProjects: [],
+                    http: false,
                     package),
                 true),
             (
                 Path.Combine(contractsDirectory, settings.DiscriminatorAttributeName + "Attribute.cs"),
                 Fill(Attribute, settings, sdkProject, contractsProject),
                 false),
+        };
+
+        if (apiProject is not null)
+        {
+            // The interfaces and endpoint constants name the models, so Api references Contracts and
+            // the client project references both.
+            files.Add((
+                Path.Combine(apiDirectory!, apiProject + ".csproj"),
+                ProjectFile(
+                    apiProject,
+                    settings.Namespace,
+                    package.ApiDescription,
+                    package.TaggedWith("api;interfaces"),
+                    referencedProjects: [contractsProject],
+                    http: false,
+                    package),
+                true));
+        }
+
+        files.AddRange(new (string Path, string Text, bool EndsWithNewline)[]
+        {
             (
                 Path.Combine(sdkDirectory, sdkProject + ".csproj"),
                 ProjectFile(
@@ -57,7 +83,8 @@ internal static class ProjectScaffolder
                     settings.Namespace,
                     package.ClientDescription,
                     package.TaggedWith("rest;api;httpclient"),
-                    contractsProject,
+                    apiProject is null ? [contractsProject] : [apiProject, contractsProject],
+                    http: true,
                     package),
                 true),
             (
@@ -66,7 +93,7 @@ internal static class ProjectScaffolder
                     .Replace("{{baseUrl}}", Literal(ClientBaseUrl(baseUrl)), StringComparison.Ordinal),
                 false),
             (
-                Path.Combine(sdkDirectory, "ApiResponse.cs"),
+                Path.Combine(apiDirectory ?? sdkDirectory, "ApiResponse.cs"),
                 Fill(ApiResponse, settings, sdkProject, contractsProject),
                 false),
             (
@@ -81,7 +108,7 @@ internal static class ProjectScaffolder
                 Path.Combine(sdkDirectory, settings.ServiceName + "ServiceCollectionExtensions.cs"),
                 Fill(ServiceCollectionExtensions, settings, sdkProject, contractsProject),
                 false),
-        };
+        });
 
         foreach (var (path, text, endsWithNewline) in files)
         {
@@ -159,7 +186,8 @@ internal static class ProjectScaffolder
         string rootNamespace,
         string description,
         string tags,
-        string? referencedProject,
+        IReadOnlyList<string> referencedProjects,
+        bool http,
         PackageBlock package)
     {
         var lines = new List<string>
@@ -232,17 +260,25 @@ internal static class ProjectScaffolder
             lines.Add(string.Empty);
         }
 
-        if (referencedProject is not null)
+        if (referencedProjects.Count > 0)
         {
             lines.Add("    <ItemGroup>");
-            lines.Add(
-                $"        <ProjectReference Include=\"..\\{Xml(referencedProject)}\\{Xml(referencedProject)}.csproj\" />");
+            foreach (var referenced in referencedProjects)
+            {
+                lines.Add(
+                    $"        <ProjectReference Include=\"..\\{Xml(referenced)}\\{Xml(referenced)}.csproj\" />");
+            }
+
             lines.Add("    </ItemGroup>");
             lines.Add(string.Empty);
-            lines.Add("    <ItemGroup>");
-            lines.Add("        <PackageReference Include=\"Microsoft.Extensions.Http\" Version=\"11.0.0\" />");
-            lines.Add("    </ItemGroup>");
-            lines.Add(string.Empty);
+
+            if (http)
+            {
+                lines.Add("    <ItemGroup>");
+                lines.Add("        <PackageReference Include=\"Microsoft.Extensions.Http\" Version=\"11.0.0\" />");
+                lines.Add("    </ItemGroup>");
+                lines.Add(string.Empty);
+            }
         }
 
         lines.Add("</Project>");
@@ -260,11 +296,13 @@ internal static class ProjectScaffolder
         string Icon,
         string Copyright,
         string ClientDescription,
-        string ContractsDescription)
+        string ContractsDescription,
+        string ApiDescription)
     {
         public static PackageBlock From(
             GenerationOptions options,
             string sdkProject,
+            string? apiProject,
             string contractsProject)
         {
             var year = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
@@ -279,7 +317,9 @@ internal static class ProjectScaffolder
                 options.PackageIcon,
                 $"Copyright (c) {year} {options.PackageCopyrightHolder}",
                 options.PackageDescription ?? $"TODO: describe the {sdkProject} package.",
-                options.PackageContractsDescription ?? $"TODO: describe the {contractsProject} package.");
+                options.PackageContractsDescription ?? $"TODO: describe the {contractsProject} package.",
+                options.PackageApiDescription ??
+                    $"TODO: describe the {apiProject ?? sdkProject} package.");
         }
 
         /// <summary>

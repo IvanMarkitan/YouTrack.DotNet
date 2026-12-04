@@ -89,13 +89,28 @@ public static class CodeGenerator
             options.FallbackBaseUrl ?? SpecIdentity.PlaceholderBaseUrl(identity.ServiceName);
 
         CodeGenSettings settings;
+        string sdkDirectory;
+        string? apiDirectory = null;
         string contractsDirectory;
         try
         {
             settings = CodeGenSettings.From(options, identity, domains);
-            contractsDirectory = Path.GetFullPath(
-                options.ContractsDirectory
-                    ?? Path.Combine(options.SdkDirectory, "..", settings.ContractsNamespace));
+            sdkDirectory = options.SdkDirectory;
+            if (options.SplitProjects)
+            {
+                // The sdk path is the root here: each project is named after the service, so the
+                // three folders read <name>Api, <name>Sdk and <name>Contracts.
+                var root = Path.GetFullPath(options.SdkDirectory);
+                apiDirectory = Path.Combine(root, identity.ServiceName + "Api");
+                sdkDirectory = Path.Combine(root, identity.ServiceName + "Sdk");
+                contractsDirectory = Path.Combine(root, identity.ServiceName + "Contracts");
+            }
+            else
+            {
+                contractsDirectory = Path.GetFullPath(
+                    options.ContractsDirectory
+                        ?? Path.Combine(options.SdkDirectory, "..", settings.ContractsNamespace));
+            }
         }
         catch (ArgumentException exception)
         {
@@ -106,9 +121,11 @@ public static class CodeGenerator
             };
         }
         var modelsDirectory = Path.Combine(contractsDirectory, "Models");
-        var featuresDirectory = Path.Combine(options.SdkDirectory, "Features");
+        var featuresDirectory = Path.Combine(sdkDirectory, "Features");
+        var endpointsDirectory = apiDirectory is null ? null : Path.Combine(apiDirectory, "Features");
         var modelsStaging = modelsDirectory + ".tmp";
         var featuresStaging = featuresDirectory + ".tmp";
+        var endpointsStaging = endpointsDirectory is null ? null : endpointsDirectory + ".tmp";
         var warnings = new List<string>();
         LintReport? lint = null;
         var patch = new PatchSummary(0, 0, 0, 0);
@@ -188,15 +205,24 @@ public static class CodeGenerator
             // Emit beside the targets, then swap: a failure leaves the previous tree in place.
             OutputTree.Remove(modelsStaging);
             OutputTree.Remove(featuresStaging);
-            OutputTree.Remove(Path.Combine(options.SdkDirectory, "Generated"));
+            if (endpointsStaging is not null)
+            {
+                OutputTree.Remove(endpointsStaging);
+            }
+
+            OutputTree.Remove(Path.Combine(sdkDirectory, "Generated"));
+
+            // The interfaces, endpoint constants and shared surface belong to the Api project in a
+            // split run; without it they share the SDK tree with the client, as they always have.
+            var surfaceStaging = endpointsStaging ?? featuresStaging;
 
             new ModelEmitter(spec, modelsStaging, warnings, settings).Emit();
-            new ApiSurfaceEmitter(featuresStaging, settings).Emit();
-            new ApiEndpointsEmitter(spec, featuresStaging, settings).Emit();
+            new ApiSurfaceEmitter(surfaceStaging, settings, namesClient: apiDirectory is null).Emit();
+            new ApiEndpointsEmitter(spec, surfaceStaging, settings).Emit();
             var names = OperationNaming.Assign(spec.Operations);
             var security = SecurityPlan.For(spec, warnings);
             new ClientEmitter(spec, featuresStaging, names, settings, security).Emit();
-            new InterfaceEmitter(spec, featuresStaging, names, settings).Emit();
+            new InterfaceEmitter(spec, surfaceStaging, names, settings).Emit();
             untypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList();
 
             // Read from the staged tree, so the rule file and the folder counts only ever describe a
@@ -216,9 +242,17 @@ public static class CodeGenerator
                 .ToList();
             var largest = folders.FirstOrDefault();
 
-            var kept = OutputTree.ReplaceAll(
+            var swaps = new List<(string Staging, string Target)>
+            {
                 (modelsStaging, modelsDirectory),
-                (featuresStaging, featuresDirectory));
+                (featuresStaging, featuresDirectory),
+            };
+            if (endpointsStaging is not null && endpointsDirectory is not null)
+            {
+                swaps.Add((endpointsStaging, endpointsDirectory));
+            }
+
+            var kept = OutputTree.ReplaceAll([.. swaps]);
             warnings.AddRange(kept.Select(path => $"the previous tree is kept at '{path}'"));
 
             var scaffolded = new List<string>();
@@ -228,7 +262,8 @@ public static class CodeGenerator
                 ProjectScaffolder.Write(
                     settings,
                     options,
-                    options.SdkDirectory,
+                    sdkDirectory,
+                    apiDirectory,
                     contractsDirectory,
                     baseUrl!,
                     scaffolded,
@@ -251,6 +286,8 @@ public static class CodeGenerator
                 ModelCount = modelCount,
                 OperationCount = operationCount,
                 ContractsDirectory = contractsDirectory,
+                SdkDirectory = sdkDirectory,
+                ApiDirectory = apiDirectory,
                 ModelDomainsFile = modelDomainsFile,
                 ModelDomainRuleCount = modelDomainRuleCount,
                 ModelDomainsPolicy = modelDomainsPolicy,
@@ -264,6 +301,11 @@ public static class CodeGenerator
         {
             RemoveStaging(modelsStaging, warnings);
             RemoveStaging(featuresStaging, warnings);
+            if (endpointsStaging is not null)
+            {
+                RemoveStaging(endpointsStaging, warnings);
+            }
+
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,

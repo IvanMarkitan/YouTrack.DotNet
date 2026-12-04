@@ -8,11 +8,17 @@ internal sealed class ApiSurfaceEmitter
 {
     private readonly string _directory;
     private readonly CodeGenSettings _settings;
+    private readonly bool _namesClient;
 
-    public ApiSurfaceEmitter(string directory, CodeGenSettings? settings = null)
+    /// <param name="namesClient">
+    /// False in a split run: the interface is emitted into the Api assembly while the client class
+    /// lives in the Sdk one, so a <c>cref</c> to it would not resolve and the build would warn.
+    /// </param>
+    public ApiSurfaceEmitter(string directory, CodeGenSettings? settings = null, bool namesClient = true)
     {
         _directory = directory;
         _settings = settings ?? CodeGenSettings.Default;
+        _namesClient = namesClient;
     }
 
     public void Emit()
@@ -24,8 +30,11 @@ internal sealed class ApiSurfaceEmitter
         writer.Line("}");
         writer.Line();
         writer.Line(
-            $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations implemented by " +
-            $"<see cref=\"{_settings.ClientClassName}\"/>.</summary>");
+            _namesClient
+                ? $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations implemented by " +
+                  $"<see cref=\"{_settings.ClientClassName}\"/>.</summary>"
+                : $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations the " +
+                  $"client implements.</summary>");
         writer.Line($"public partial interface {_settings.ApiInterfaceName}");
         writer.Line("{");
         writer.Line("}");

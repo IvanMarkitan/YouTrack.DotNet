@@ -48,6 +48,8 @@ internal sealed class GenerateArguments
 
     public bool Scaffold { get; private set; }
 
+    public bool SplitProjects { get; private set; }
+
     public string? PackageVersion { get; private set; }
 
     public string? PackageAuthor { get; private set; }
@@ -63,6 +65,8 @@ internal sealed class GenerateArguments
     public string? PackageDescription { get; private set; }
 
     public string? PackageContractsDescription { get; private set; }
+
+    public string? PackageApiDescription { get; private set; }
 
     public string? PackageReadme { get; private set; }
 
@@ -231,6 +235,9 @@ internal sealed class GenerateArguments
                 case "--scaffold":
                     Scaffold = true;
                     break;
+                case "--split-projects":
+                    SplitProjects = true;
+                    break;
                 case "--package-version":
                     if (!Take(args, ref index, out var packageVersion))
                     {
@@ -325,6 +332,19 @@ internal sealed class GenerateArguments
 
                     PackageContractsDescription = contractsDescription;
                     break;
+                case "--package-api-description":
+                    if (!Take(args, ref index, out var apiDescription))
+                    {
+                        return Fail("--package-api-description needs a value.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(apiDescription))
+                    {
+                        return Fail("--package-api-description must not be empty or whitespace.");
+                    }
+
+                    PackageApiDescription = apiDescription;
+                    break;
                 case "--package-readme":
                     if (!Take(args, ref index, out var packageReadme))
                     {
@@ -382,6 +402,20 @@ internal sealed class GenerateArguments
             return Fail("--compact-model-domains needs --write-model-domains.");
         }
 
+        // A split run names its three folders itself, so a contracts path has nowhere to go and the
+        // root has to be given: there is no repository-derived name for three projects.
+        if (SplitProjects && ContractsDirectory is not null)
+        {
+            return Fail(
+                "--split-projects names the three projects itself, so no contracts directory can be given.");
+        }
+
+        if (SplitProjects && SdkDirectory is null)
+        {
+            return Fail(
+                "--split-projects needs an sdk directory to hold <name>Api, <name>Sdk and <name>Contracts.");
+        }
+
         return ParseOutcome.Valid;
     }
 
@@ -409,6 +443,7 @@ internal sealed class GenerateArguments
             StrictModelDomains = StrictModelDomains,
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
+            SplitProjects = SplitProjects,
             PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,
             PackageAuthor = PackageAuthor ?? GenerationOptions.DefaultPackageAuthor,
             PackageCopyrightHolder = PackageCopyrightHolder ?? GenerationOptions.DefaultPackageCopyrightHolder,
@@ -417,6 +452,7 @@ internal sealed class GenerateArguments
             PackageLicense = PackageLicense ?? GenerationOptions.DefaultPackageLicense,
             PackageDescription = PackageDescription,
             PackageContractsDescription = PackageContractsDescription,
+            PackageApiDescription = PackageApiDescription,
             PackageReadme = PackageReadme ?? GenerationOptions.DefaultPackageReadme,
             PackageIcon = PackageIcon ?? GenerationOptions.DefaultPackageIcon,
         };

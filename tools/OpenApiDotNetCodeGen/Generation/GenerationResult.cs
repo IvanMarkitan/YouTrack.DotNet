@@ -57,6 +57,15 @@ public sealed record GenerationResult
     /// </summary>
     public string ContractsDirectory { get; init; } = string.Empty;
 
+    /// <summary>The absolute SDK folder the run used; a split run nests it under the root.</summary>
+    public string SdkDirectory { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The absolute Api folder a split run wrote, or null for the two-tree layout; the interfaces,
+    /// endpoint constants and shared surface live under its <c>Features</c> folder.
+    /// </summary>
+    public string? ApiDirectory { get; init; }
+
     /// <summary>
     /// Model classes the run emits, or had staged when the swap failed; a union schema that maps to
     /// <c>JsonElement</c> emits none.

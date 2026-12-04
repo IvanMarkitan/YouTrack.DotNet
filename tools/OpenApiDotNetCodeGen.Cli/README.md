@@ -47,6 +47,29 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair and runtime a tree lacks, keeping what already exists. |
+| `--split-projects` | Treat the sdk directory as a root and write `<name>Api`, `<name>Sdk` and `<name>Contracts`, named after the service. |
+
+### Three projects instead of two
+
+`--split-projects` reads the sdk path as a root and names the projects from the service — the same
+`info.title` word the client uses — so a run over `github.json` writes `GitHubV3Api`, `GitHubV3Sdk`
+and `GitHubV3Contracts`:
+
+| Project | Holds |
+| --- | --- |
+| `<name>Api` | `Features/<Group>/<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiSurface.cs` and `ApiResponse.cs` |
+| `<name>Sdk` | `Features/<Group>/<Group>Client.cs`, the client class, the exception, the serializer options and the DI extension |
+| `<name>Contracts` | `Models/<Domain>/` and the discriminator attribute |
+
+`Api` references `Contracts`, and `Sdk` references both, so the reference graph only ever points one
+way. Namespaces do not move: `Api` and `Sdk` still declare the service namespace and `Contracts`
+still declares `<namespace>.Contracts`, so a consumer's `using` lines are the same in either layout.
+Without the flag the run writes the two trees it always has, and no contracts directory may be given
+with it — the three folder names come from the service, not from an argument.
+
+```cmd
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold --split-projects
+```
 
 The package options apply only to `--scaffold`. Every package property is written, and a value left
 out becomes a placeholder that makes `dotnet pack` fail until it is replaced, so a generated package
@@ -62,6 +85,7 @@ never claims a version, author or license it was not given:
 | `--package-license <spdx>` | `TODO: license` |
 | `--package-description <text>` | `TODO: describe the <project name> package.` |
 | `--package-contracts-description <text>` | the same placeholder for the contracts package |
+| `--package-api-description <text>` | the same placeholder for the Api package of a `--split-projects` run |
 | `--package-readme <path>` | `README.md`, relative to the project |
 | `--package-icon <path>` | `icon-128.png`, relative to the project |
 

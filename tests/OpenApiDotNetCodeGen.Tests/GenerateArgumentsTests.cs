@@ -53,6 +53,52 @@ public sealed class GenerateArgumentsTests
         Assert.Equal("beside", arguments.ModelDomains);
     }
 
+    [Fact]
+    public void SplitProjects_IsReadAndNeedsOnlyTheRoot()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "root", "--split-projects"]);
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.True(arguments.SplitProjects);
+        Assert.Equal("root", arguments.SdkDirectory);
+        Assert.Null(arguments.ContractsDirectory);
+        Assert.True(arguments.ToOptions("openapi.json", "root", null).SplitProjects);
+    }
+
+    [Fact]
+    public void SplitProjects_RefusesAContractsDirectory()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "root", "contracts", "--split-projects"]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Equal(
+            "--split-projects names the three projects itself, so no contracts directory can be given.",
+            arguments.Error);
+    }
+
+    [Fact]
+    public void SplitProjects_WithoutARootIsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "--split-projects"]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Equal(
+            "--split-projects needs an sdk directory to hold <name>Api, <name>Sdk and <name>Contracts.",
+            arguments.Error);
+    }
+
+    [Fact]
+    public void ApiPackageDescription_IsRead()
+    {
+        var (outcome, arguments) = Parse("--package-api-description", "The Acme interfaces.");
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.Equal("The Acme interfaces.", arguments.PackageApiDescription);
+    }
+
     private static (ParseOutcome Outcome, GenerateArguments Arguments) Parse(params string[] options)
     {
         var arguments = new GenerateArguments();

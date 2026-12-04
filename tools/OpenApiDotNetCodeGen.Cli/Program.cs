@@ -91,10 +91,15 @@ foreach (var reference in result.UntypedReferences)
         $"warning:    $ref '{reference}' is not a component schema; mapped to JsonElement.");
 }
 
-var featuresDirectory = Path.Combine(sdkDirectory, "Features");
+var featuresDirectory = Path.Combine(result.SdkDirectory, "Features");
 Console.WriteLine($"spec:       {specPath}");
 Console.WriteLine($"base url:   {result.BaseUrl}");
-Console.WriteLine($"sdk:        {sdkDirectory}");
+if (result.ApiDirectory is { } apiDirectory)
+{
+    Console.WriteLine($"api:        {apiDirectory}");
+}
+
+Console.WriteLine($"sdk:        {result.SdkDirectory}");
 Console.WriteLine($"contracts:  {result.ContractsDirectory}");
 Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
