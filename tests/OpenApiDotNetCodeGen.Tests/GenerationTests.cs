@@ -1056,7 +1056,7 @@ public sealed class GenerationTests
     }
 
     [Fact]
-    public void Generate_NamesTheMultipartPartAfterTheSchema()
+    public void Generate_WritesOneFilePartPerBinaryProperty()
     {
         var root = Scratch();
         try
@@ -1069,7 +1069,7 @@ public sealed class GenerationTests
                   "info": { "title": "Probe", "version": "1.0" },
                   "servers": [ { "url": "https://example.test/api" } ],
                   "paths": {
-                    "/renamed": {
+                    "/single": {
                       "post": {
                         "requestBody": {
                           "content": {
@@ -1086,13 +1086,14 @@ public sealed class GenerationTests
                         "responses": { "204": { "description": "done" } }
                       }
                     },
-                    "/many": {
+                    "/pair": {
                       "post": {
                         "requestBody": {
                           "content": {
                             "multipart/form-data": {
                               "schema": {
                                 "type": "object",
+                                "required": [ "front" ],
                                 "properties": {
                                   "front": { "type": "string", "format": "binary" },
                                   "back": { "type": "string", "format": "binary" }
@@ -1120,24 +1121,151 @@ public sealed class GenerationTests
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
 
-            var renamed = File.ReadAllText(
-                    Path.Combine(sdk, "Features", "Renamed", "RenamedClient.cs"))
+            var single = File.ReadAllText(
+                    Path.Combine(sdk, "Features", "Single", "SingleClient.cs"))
                 .Replace("\r\n", "\n");
+            Assert.Contains("Stream file,", single);
+            Assert.Contains("string fileName,", single);
             Assert.Contains(
                 "form.Add(new StreamContent(file), \"attachment\", fileName);",
-                renamed);
-
-            var many = File.ReadAllText(Path.Combine(sdk, "Features", "Many", "ManyClient.cs"))
-                .Replace("\r\n", "\n");
-            Assert.Contains("form.Add(new StreamContent(file), \"files[0]\", fileName);", many);
-
+                single);
             Assert.Contains(
-                result.LintFindings,
-                finding => finding.Message ==
-                    "POST /many: multipart body parts are not read; one file part named 'files[0]' is sent");
+                "/// <param name=\"file\">Content of the attachment to upload.</param>",
+                single);
+
+            var pair = File.ReadAllText(Path.Combine(sdk, "Features", "Pair", "PairClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("Stream front,", pair);
+            Assert.Contains("string frontFileName,", pair);
+            Assert.Contains("Stream back,", pair);
+            Assert.Contains("string backFileName,", pair);
+            Assert.Contains("form.Add(new StreamContent(front), \"front\", frontFileName);", pair);
+            Assert.Contains("form.Add(new StreamContent(back), \"back\", backFileName);", pair);
+            Assert.Contains(
+                "/// <param name=\"front\">Content of the <c>front</c> part.</param>",
+                pair);
             Assert.DoesNotContain(
                 result.LintFindings,
-                finding => finding.Message.StartsWith("POST /renamed:", StringComparison.Ordinal));
+                finding => finding.Message.StartsWith("POST /pair:", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesTextJsonAndReferencedMultipartParts()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/mixed": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": {
+                                "type": "object",
+                                "required": [ "title" ],
+                                "properties": {
+                                  "title": { "type": "string" },
+                                  "count": { "type": "integer" },
+                                  "flag": { "type": "boolean" },
+                                  "meta": { "$ref": "#/components/schemas/Meta" },
+                                  "summary": { "type": "string" }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/composed": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": { "$ref": "#/components/schemas/Upload" }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Meta": {
+                        "type": "object",
+                        "properties": { "name": { "type": "string" } }
+                      },
+                      "Upload": {
+                        "type": "object",
+                        "required": [ "front", "back" ],
+                        "properties": {
+                          "front": { "type": "string", "format": "binary" },
+                          "back": { "type": "string", "format": "binary" }
+                        }
+                      }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var mixed = File.ReadAllText(Path.Combine(sdk, "Features", "Mixed", "MixedClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("string title,", mixed);
+            Assert.Contains("global::Probe.Contracts.Meta? meta = null,", mixed);
+            Assert.Contains("int? count = null,", mixed);
+            Assert.Contains("bool? flag = null,", mixed);
+            Assert.Contains("string? summary = null,", mixed);
+            Assert.Contains("using System.Globalization;", mixed);
+            Assert.Contains("using System.Text;", mixed);
+            Assert.Contains("form.Add(new StringContent(title, Encoding.UTF8), \"title\");", mixed);
+            Assert.Contains(
+                "if (count is not null) form.Add(new StringContent(count.Value.ToString(CultureInfo.InvariantCulture), Encoding.UTF8), \"count\");",
+                mixed);
+            Assert.Contains(
+                "if (flag is not null) form.Add(new StringContent(flag.Value ? \"true\" : \"false\", Encoding.UTF8), \"flag\");",
+                mixed);
+            Assert.Contains("if (meta is not null) form.Add(JsonBody(meta), \"meta\");", mixed);
+            Assert.Contains(
+                "/// <param name=\"summary\">The <c>summary</c> part.</param>",
+                mixed);
+
+            var composed = File.ReadAllText(
+                    Path.Combine(sdk, "Features", "Composed", "ComposedClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("Stream front,", composed);
+            Assert.Contains("string frontFileName,", composed);
+            Assert.Contains("form.Add(new StreamContent(front), \"front\", frontFileName);", composed);
+            Assert.Contains("form.Add(new StreamContent(back), \"back\", backFileName);", composed);
+
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Message.StartsWith("POST /mixed:", StringComparison.Ordinal) ||
+                    finding.Message.StartsWith("POST /composed:", StringComparison.Ordinal));
         }
         finally
         {

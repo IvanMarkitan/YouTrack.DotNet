@@ -126,6 +126,25 @@ internal sealed class SchemaTyper
     }
 
     /// <summary>
+    /// The schema a local reference names, following a chain of references, or the schema itself
+    /// when it names none. A <c>$ref</c> that resolves nowhere keeps the reference, so a caller
+    /// sees the position as unreadable rather than as an empty schema.
+    /// </summary>
+    public JsonElement Dereference(JsonElement schema)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        while (schema.ValueKind == JsonValueKind.Object &&
+            SchemaTypes.Reference(schema) is { } reference &&
+            seen.Add(reference) &&
+            _spec.SchemaOf(reference) is { } target)
+        {
+            schema = target.Shape;
+        }
+
+        return schema;
+    }
+
+    /// <summary>
     /// The <c>Dictionary</c> type a map root is written as — a schema carrying
     /// <c>additionalProperties</c> and no model of its own, or a reference to such a component.
     /// <see langword="null"/> for every other position, including a bare

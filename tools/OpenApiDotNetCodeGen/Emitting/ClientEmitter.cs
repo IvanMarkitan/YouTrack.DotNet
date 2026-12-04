@@ -126,10 +126,7 @@ internal sealed class ClientEmitter
             switch (body.Kind)
             {
                 case BodyKind.Multipart:
-                    writer.Line("var form = new MultipartFormDataContent();");
-                    writer.Line(
-                        $"form.Add(new StreamContent({plan.FileParameter}), \"{Naming.Literal(plan.FilePartName!)}\", {plan.FileNameParameter});");
-                    writer.Line("request.Content = form;");
+                    WriteMultipartBody(writer, plan);
                     break;
                 case BodyKind.Json:
                     writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
@@ -204,6 +201,43 @@ internal sealed class ClientEmitter
 
         writer.Outdent();
         writer.Line("}");
+    }
+
+    /// <summary>
+    /// Writes one form part per schema property: a file part carries the stream and its name, a
+    /// scalar is sent as its text, and a model, array or raw value as JSON. An optional part is
+    /// added only when the caller supplied it, so a missing optional part is simply absent.
+    /// </summary>
+    private static void WriteMultipartBody(CodeWriter writer, OperationPlan plan)
+    {
+        writer.Line("var form = new MultipartFormDataContent();");
+        foreach (var part in plan.MultipartParts)
+        {
+            WriteMultipartPart(writer, part);
+        }
+
+        writer.Line("request.Content = form;");
+    }
+
+    private static void WriteMultipartPart(CodeWriter writer, MultipartPart part)
+    {
+        var name = Naming.Literal(part.Name);
+        var value = part.Kind switch
+        {
+            MultipartPartKind.File =>
+                $"form.Add(new StreamContent({part.Parameter}), \"{name}\", {part.FileNameParameter});",
+            MultipartPartKind.Text =>
+                $"form.Add(new StringContent({part.Parameter}, Encoding.UTF8), \"{name}\");",
+            MultipartPartKind.Number =>
+                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")}.ToString(CultureInfo.InvariantCulture), Encoding.UTF8), \"{name}\");",
+            MultipartPartKind.Boolean =>
+                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")} ? \"true\" : \"false\", Encoding.UTF8), \"{name}\");",
+            MultipartPartKind.Json when part.Type == "JsonElement" =>
+                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")}.GetRawText(), Encoding.UTF8, \"application/json\"), \"{name}\");",
+            _ => $"form.Add(JsonBody({part.Parameter}), \"{name}\");",
+        };
+
+        writer.Line(part.Required ? value : $"if ({part.Parameter} is not null) {value}");
     }
 
     private static void WriteQueryParameter(CodeWriter writer, ParameterInfo parameter, string name)

@@ -37,9 +37,7 @@ internal sealed class OperationPlan
         List<(ParameterInfo Parameter, string Name)> cookieParameters,
         (ParameterInfo Parameter, string Name, string Type)? queryString,
         string? bodyName,
-        string? fileParameter,
-        string? fileNameParameter,
-        string? filePartName,
+        IReadOnlyList<MultipartPart> multipartParts,
         string cancellationToken,
         ResponseTypeInfo response,
         Func<string, string?> typeName,
@@ -55,9 +53,7 @@ internal sealed class OperationPlan
         CookieParameters = cookieParameters;
         QueryString = queryString;
         BodyName = bodyName;
-        FileParameter = fileParameter;
-        FileNameParameter = fileNameParameter;
-        FilePartName = filePartName;
+        MultipartParts = multipartParts;
         CancellationToken = cancellationToken;
         Response = response;
         _typeName = typeName;
@@ -90,16 +86,12 @@ internal sealed class OperationPlan
 
     public string? BodyName { get; }
 
-    public string? FileParameter { get; }
-
-    public string? FileNameParameter { get; }
-
     /// <summary>
-    /// The name the single multipart part is written under: the binary property's name when the
-    /// schema declares exactly one, and <c>files[0]</c> otherwise. A part the schema does not name
-    /// cannot be guessed, so the fallback keeps the request valid and lint reports the loss.
+    /// The parts a multipart body is written as, in document order: one per schema property, or
+    /// the single <c>files[0]</c> file part when the schema names none. Empty when the schema
+    /// declares an empty <c>properties</c> map, so the form carries no part.
     /// </summary>
-    public string? FilePartName { get; }
+    public IReadOnlyList<MultipartPart> MultipartParts { get; }
 
     public string CancellationToken { get; }
 
@@ -163,15 +155,9 @@ internal sealed class OperationPlan
             bodyName = Unique("body", used);
         }
 
-        string? fileParameter = null;
-        string? fileNameParameter = null;
-        string? filePartName = null;
-        if (operation.Body is { IsMultipart: true } multipart)
-        {
-            fileParameter = Unique("file", used);
-            fileNameParameter = Unique("fileName", used);
-            filePartName = MultipartPartName(multipart.Schema);
-        }
+        var multipartParts = operation.Body is { IsMultipart: true } multipart
+            ? ReadParts(multipart.Schema, typer, settings, used)
+            : new List<MultipartPart>();
 
         return new OperationPlan(
             operation,
@@ -182,9 +168,7 @@ internal sealed class OperationPlan
             cookieParameters,
             queryString,
             bodyName,
-            fileParameter,
-            fileNameParameter,
-            filePartName,
+            multipartParts,
             Unique("cancellationToken", used),
             ResponseType(operation.Response, typeName, unionType, typer, settings),
             typeName,
@@ -207,8 +191,20 @@ internal sealed class OperationPlan
 
         if (Operation.Body is { IsMultipart: true })
         {
-            writer.Line($"/// <param name=\"{FileParameter}\">Content of the attachment to upload.</param>");
-            writer.Line($"/// <param name=\"{FileNameParameter}\">File name sent with the attachment.</param>");
+            if (MultipartParts.Count == 1 && MultipartParts[0].Kind == MultipartPartKind.File)
+            {
+                // The one-file body reads as an attachment upload, which is what it is; naming the
+                // part would only repeat the property name the document gave it.
+                writer.Line($"/// <param name=\"{MultipartParts[0].Parameter.TrimStart('@')}\">Content of the attachment to upload.</param>");
+                writer.Line($"/// <param name=\"{MultipartParts[0].FileNameParameter!.TrimStart('@')}\">File name sent with the attachment.</param>");
+            }
+            else
+            {
+                foreach (var part in MultipartParts)
+                {
+                    WritePartDocumentation(writer, part);
+                }
+            }
         }
         else if (BodyName is not null)
         {
@@ -260,8 +256,13 @@ internal sealed class OperationPlan
 
         if (Operation.Body is { IsMultipart: true })
         {
-            signature.Add($"Stream {FileParameter}");
-            signature.Add($"string {FileNameParameter}");
+            // C# puts required parameters before optional ones; keep the document order inside each.
+            signature.AddRange(MultipartParts
+                .Where(static part => part.Required)
+                .SelectMany(PartLines));
+            signature.AddRange(MultipartParts
+                .Where(static part => !part.Required)
+                .SelectMany(PartLines));
         }
         else if (Operation.Body is { } body)
         {
@@ -358,8 +359,7 @@ internal sealed class OperationPlan
             return parameter.Nullable ? $"{type} {name}" : $"{type.TrimEnd('?')} {name}";
         }
 
-        var defaultValue = kind == QueryKind.String ? StringDefault(parameter.Schema) : "null";
-        return $"{type} {name} = {defaultValue}";
+        return $"{type} {name} = {DefaultValue(parameter, kind)}";
     }
 
     private static string QueryStringLine((ParameterInfo Parameter, string Name, string Type) query)
@@ -374,17 +374,37 @@ internal sealed class OperationPlan
         return $"{query.Type} {query.Name} = null";
     }
 
-    private static string StringDefault(JsonElement schema)
+    /// <summary>
+    /// The C# default an optional parameter carries: the document's scalar default as the constant
+    /// the signature can hold, or <c>null</c> when the document names none or names one the
+    /// parameter's type cannot express — an object, an array, or an integer out of range.
+    /// </summary>
+    private static string DefaultValue(ParameterInfo parameter, QueryKind kind)
     {
-        if (schema.ValueKind == JsonValueKind.Object &&
-            schema.TryGetProperty("default", out var value) &&
-            value.ValueKind == JsonValueKind.String &&
-            value.GetString() is { } text)
+        if (SchemaTypes.Reference(parameter.Schema) is not null ||
+            parameter.Schema.ValueKind != JsonValueKind.Object ||
+            !parameter.Schema.TryGetProperty("default", out var value))
         {
-            return $"\"{Naming.Literal(text)}\"";
+            return "null";
         }
 
-        return "null";
+        return kind switch
+        {
+            QueryKind.Boolean when value.ValueKind is JsonValueKind.True or JsonValueKind.False =>
+                value.GetBoolean() ? "true" : "false",
+            QueryKind.Integer when value.TryGetInt32(out var number) =>
+                number.ToString(CultureInfo.InvariantCulture),
+            QueryKind.Long when value.TryGetInt64(out var wide) =>
+                $"{wide.ToString(CultureInfo.InvariantCulture)}L",
+            QueryKind.String when value.ValueKind == JsonValueKind.String &&
+                value.GetString() is { } text =>
+                $"\"{Naming.Literal(text)}\"",
+            // A number is carried as text when its schema names no integer kind: the raw JSON text
+            // is the value the document writes on the wire.
+            QueryKind.String when value.ValueKind == JsonValueKind.Number =>
+                $"\"{Naming.Literal(value.GetRawText())}\"",
+            _ => "null",
+        };
     }
 
     /// <summary>
@@ -514,24 +534,130 @@ internal sealed class OperationPlan
             : unionType(items);
 
     /// <summary>
-    /// The name a multipart body's one part is written under. A schema describing exactly one
-    /// <c>format: binary</c> property names it, and <c>files[0]</c> stands in for every other
-    /// shape — a schema with several parts, a part that is not binary, no schema at all, or one
-    /// written as a reference the loader does not follow here.
+    /// The parts a multipart schema names, in document order. A schema that resolves to an object
+    /// with a <c>properties</c> map names one part per property — a <c>format: binary</c> property
+    /// as a file part, a scalar as a text field, and anything else as a JSON part. A schema that
+    /// names no property keeps the single <c>files[0]</c> file part, because nothing in the
+    /// document says what else to send; an empty map names no part at all.
     /// </summary>
-    private static string MultipartPartName(JsonElement schema)
+    private static List<MultipartPart> ReadParts(
+        JsonElement schema,
+        SchemaTyper typer,
+        CodeGenSettings settings,
+        HashSet<string> used)
     {
-        if (schema.ValueKind != JsonValueKind.Object ||
-            !schema.TryGetProperty("properties", out var properties) ||
+        var target = typer.Dereference(schema);
+        if (target.ValueKind != JsonValueKind.Object ||
+            !target.TryGetProperty("properties", out var properties) ||
             properties.ValueKind != JsonValueKind.Object)
         {
-            return FallbackPartName;
+            return
+            [
+                new MultipartPart
+                {
+                    Name = FallbackPartName,
+                    Parameter = Unique("file", used),
+                    FileNameParameter = Unique("fileName", used),
+                    Kind = MultipartPartKind.File,
+                    Type = "Stream",
+                    Required = true,
+                },
+            ];
         }
 
-        var names = properties.EnumerateObject().ToList();
-        return names.Count == 1 && SchemaTypes.IsBinary(names[0].Value)
-            ? names[0].Name
-            : FallbackPartName;
+        var required = RequiredParts(target);
+        var fields = properties
+            .EnumerateObject()
+            .Select(part => (Name: part.Name, Schema: part.Value, Resolved: typer.Dereference(part.Value)))
+            .ToList();
+        // A body with one file keeps the file/fileName pair every generated upload had, so a
+        // document that names its part something else does not rename the caller's arguments.
+        var singleFile = fields.Count(field => SchemaTypes.IsBinary(field.Resolved)) == 1;
+
+        var parts = new List<MultipartPart>();
+        foreach (var (name, partSchema, resolved) in fields)
+        {
+            if (SchemaTypes.IsBinary(resolved))
+            {
+                // A file part is always required: the document names a part the request carries,
+                // and a caller cannot send a stream it never supplied.
+                var parameter = Unique(singleFile ? "file" : Naming.Camel(name), used);
+                parts.Add(new MultipartPart
+                {
+                    Name = name,
+                    Parameter = parameter,
+                    FileNameParameter = Unique(
+                        singleFile ? "fileName" : parameter.TrimStart('@') + "FileName",
+                        used),
+                    Kind = MultipartPartKind.File,
+                    Type = "Stream",
+                    Required = true,
+                });
+                continue;
+            }
+
+            var mapped = typer.Map(partSchema, model => Contract(model, settings));
+            parts.Add(new MultipartPart
+            {
+                Name = name,
+                Parameter = Unique(Naming.Camel(name), used),
+                Kind = mapped.Name switch
+                {
+                    "string" => MultipartPartKind.Text,
+                    "int" or "long" or "double" => MultipartPartKind.Number,
+                    "bool" => MultipartPartKind.Boolean,
+                    _ => MultipartPartKind.Json,
+                },
+                Type = mapped.Name,
+                Required = required.Contains(name),
+            });
+        }
+
+        return parts;
+    }
+
+    /// <summary>The names a multipart schema's <c>required</c> list holds.</summary>
+    private static HashSet<string> RequiredParts(JsonElement schema) =>
+        schema.TryGetProperty("required", out var required) &&
+        required.ValueKind == JsonValueKind.Array
+            ? required
+                .EnumerateArray()
+                .Where(static item => item.ValueKind == JsonValueKind.String)
+                .Select(static item => item.GetString()!)
+                .ToHashSet(StringComparer.Ordinal)
+            : new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The parameters one part adds: a stream and its file name for a file part, and the typed
+    /// value for every other. An optional part carries a <c>?</c> and a <c>null</c> default, so
+    /// the emitter can leave it out of the form.
+    /// </summary>
+    private static IEnumerable<string> PartLines(MultipartPart part)
+    {
+        var optional = part.Required ? string.Empty : "?";
+        var fallback = part.Required ? string.Empty : " = null";
+        if (part.Kind == MultipartPartKind.File)
+        {
+            // A file part is always required, so neither argument carries a default.
+            yield return $"Stream {part.Parameter}";
+            yield return $"string {part.FileNameParameter}";
+            yield break;
+        }
+
+        yield return $"{part.Type}{optional} {part.Parameter}{fallback}";
+    }
+
+    private static void WritePartDocumentation(CodeWriter writer, MultipartPart part)
+    {
+        var name = Naming.Xml(part.Name);
+        if (part.Kind == MultipartPartKind.File)
+        {
+            writer.Line($"/// <param name=\"{part.Parameter.TrimStart('@')}\">Content of the <c>{name}</c> part.</param>");
+            writer.Line($"/// <param name=\"{part.FileNameParameter!.TrimStart('@')}\">File name sent with the <c>{name}</c> part.</param>");
+            return;
+        }
+
+        writer.Line($"/// <param name=\"{part.Parameter.TrimStart('@')}\">The <c>{name}</c> part.</param>");
     }
 
     private const string FallbackPartName = "files[0]";

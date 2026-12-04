@@ -948,7 +948,7 @@ internal static class SpecLint
             if (StringValue(body["$ref"]) is { } reference &&
                 JsonPointers.Resolve(document, reference) is JsonObject component)
             {
-                CheckMultipartBody(where, component, report);
+                CheckMultipartBody(where, component, document, report);
             }
 
             return;
@@ -959,7 +959,7 @@ internal static class SpecLint
         if (target is not null)
         {
             CheckRequestBodyObject(site, target, report);
-            CheckMultipartBody(where, target, report);
+            CheckMultipartBody(where, target, document, report);
         }
     }
 
@@ -980,12 +980,19 @@ internal static class SpecLint
     }
 
     /// <summary>
-    /// A multipart body reaches the wire as one file part: the loader reads neither the part names
-    /// nor any part that is not a <c>format: binary</c> string, so a schema carrying anything else
-    /// arrives with those parts missing and nothing said. The shape it does represent — one binary
-    /// property, sent under that property's name — passes without a finding.
+    /// A multipart body is sent as one part per schema property — a <c>format: binary</c> property
+    /// as a file part, a scalar as a text field and anything else as a JSON part — so a schema that
+    /// names its parts passes without a finding. A schema that names no property keeps the single
+    /// <c>files[0]</c> file part, because the document leaves the part names unsaid; one that
+    /// declares an empty map is called out, since the form is then sent with no part at all. An
+    /// array-typed part and a per-part <c>encoding</c> map are boundaries of their own: the array
+    /// travels as one JSON part rather than one part per entry, and the encoding is not applied.
     /// </summary>
-    private static void CheckMultipartBody(string where, JsonObject body, LintReport report)
+    private static void CheckMultipartBody(
+        string where,
+        JsonObject body,
+        JsonObject document,
+        LintReport report)
     {
         if (body["content"] is not JsonObject content || SelectedMedia(content) is not { } selected)
         {
@@ -1010,12 +1017,60 @@ internal static class SpecLint
             return;
         }
 
-        // A referencing schema is not read here, the way the loader does not resolve it either,
-        // so the fallback name is what the method sends and the target's shape is out of reach.
-        if (!schema.ContainsKey("$ref") && !IsSingleBinaryPart(schema))
+        // A reference is followed the way the loader follows it — only into a component schema, and
+        // along a chain — because the part names live in the schema it points at. A pointer that
+        // names nothing is reported by the run's own reference check.
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var depth = 0; depth < 8; depth++)
+        {
+            if (StringValue(schema["$ref"]) is not { } pointer ||
+                !pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) ||
+                !seen.Add(pointer) ||
+                JsonPointers.Resolve(document, pointer) is not JsonObject next)
+            {
+                break;
+            }
+
+            schema = next;
+        }
+
+        if (schema["properties"] is not JsonObject properties)
         {
             report.Warning(
-                $"{where}: multipart body parts are not read; one file part named 'files[0]' is sent");
+                $"{where}: multipart body schema names no parts; one file part named 'files[0]' is sent");
+            return;
+        }
+
+        if (properties.Count == 0)
+        {
+            report.Warning($"{where}: multipart body declares no parts; the form is sent empty");
+            return;
+        }
+
+        // A property of an array type is one part per entry under the default form serialization,
+        // but the loader writes it as the single JSON part its C# type suggests, and a per-part
+        // `encoding` map — a content type, a style or headers — is not read at all.
+        foreach (var (name, node) in properties)
+        {
+            var part = node as JsonObject;
+            if (part is not null &&
+                StringValue(part["$ref"]) is { } pointer &&
+                pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) &&
+                JsonPointers.Resolve(document, pointer) is JsonObject target)
+            {
+                part = target;
+            }
+
+            if (part is not null && StringValue(part["type"]) == "array")
+            {
+                report.Warning(
+                    $"{where}: multipart part '{name}' is an array; one JSON part is sent instead of one part per entry");
+            }
+        }
+
+        if (selected.Media["encoding"] is JsonObject encoding && encoding.Count > 0)
+        {
+            report.Warning($"{where}: multipart part encodings are not read");
         }
     }
 
@@ -1053,20 +1108,6 @@ internal static class SpecLint
         }
 
         return chosen;
-    }
-
-    /// <summary>Whether a multipart schema declares exactly the one part the loader sends.</summary>
-    private static bool IsSingleBinaryPart(JsonObject schema)
-    {
-        if (schema["properties"] is not JsonObject properties || properties.Count != 1)
-        {
-            return false;
-        }
-
-        var part = properties.First().Value;
-        return part is JsonObject partSchema &&
-            StringValue(partSchema["format"]) == "binary" &&
-            StringValue(partSchema["type"]) is null or "string";
     }
 
     /// <summary>

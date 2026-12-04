@@ -1901,7 +1901,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsWhenAMultipartBodyCarriesMoreThanOnePart()
+    public void Analyze_IsQuietWhenAMultipartSchemaNamesItsParts()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -1933,9 +1933,118 @@ public sealed class SpecLintTests
             }
             """));
 
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_WarnsWhenAMultipartSchemaDeclaresNoParts()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": { "type": "object", "properties": {} }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
         var finding = Assert.Single(report.Findings);
         Assert.Equal(
-            "POST /upload: multipart body parts are not read; one file part named 'files[0]' is sent",
+            "POST /upload: multipart body declares no parts; the form is sent empty",
+            finding.Message);
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutAMultipartArrayPartAndAnEncoding()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "tags": { "type": "array", "items": { "type": "string" } },
+                              "file": { "type": "string", "format": "binary" }
+                            }
+                          },
+                          "encoding": {
+                            "file": { "contentType": "application/pdf" }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(2, report.Findings.Count);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "POST /upload: multipart part 'tags' is an array; one JSON part is sent instead of one part per entry");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "POST /upload: multipart part encodings are not read");
+    }
+
+    [Fact]
+    public void Analyze_WarnsWhenAMultipartSchemaNamesNoProperties()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": { "type": "object" }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "POST /upload: multipart body schema names no parts; one file part named 'files[0]' is sent",
             finding.Message);
     }
 
@@ -2046,7 +2155,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsAboutAReferencedMultipartBodyAtTheOperation()
+    public void Analyze_ReadsThePartsOfAReferencedMultipartBody()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -2063,12 +2172,20 @@ public sealed class SpecLintTests
                 }
               },
               "components": {
-                "schemas": {},
+                "schemas": {
+                  "UploadForm": {
+                    "type": "object",
+                    "properties": {
+                      "front": { "type": "string", "format": "binary" },
+                      "back": { "type": "string", "format": "binary" }
+                    }
+                  }
+                },
                 "requestBodies": {
                   "Upload": {
                     "content": {
                       "multipart/form-data": {
-                        "schema": { "type": "object", "properties": {} }
+                        "schema": { "$ref": "#/components/schemas/UploadForm" }
                       }
                     }
                   }
@@ -2077,10 +2194,7 @@ public sealed class SpecLintTests
             }
             """));
 
-        var finding = Assert.Single(report.Findings);
-        Assert.Equal(
-            "POST /upload: multipart body parts are not read; one file part named 'files[0]' is sent",
-            finding.Message);
+        Assert.Empty(report.Findings);
     }
 
     [Fact]

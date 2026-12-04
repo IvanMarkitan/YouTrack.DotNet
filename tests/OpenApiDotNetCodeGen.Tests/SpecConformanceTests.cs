@@ -868,7 +868,7 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
-    public void Emit_LeavesANonStringDefaultOutOfTheSignature()
+    public void Emit_SeedsAScalarDefaultIntoTheSignature()
     {
         var client = EmitClient(
             """
@@ -888,6 +888,16 @@ public sealed class SpecConformanceTests
                         "name": "page",
                         "in": "query",
                         "schema": { "type": "integer", "default": 3 }
+                      },
+                      {
+                        "name": "since",
+                        "in": "header",
+                        "schema": { "type": "integer", "format": "int64", "default": -5 }
+                      },
+                      {
+                        "name": "ratio",
+                        "in": "query",
+                        "schema": { "type": "number", "default": 1.5 }
                       }
                     ],
                     "responses": { "204": { "description": "done" } }
@@ -898,10 +908,61 @@ public sealed class SpecConformanceTests
             }
             """);
 
-        Assert.Contains("bool? flag = null", client);
-        Assert.Contains("int? page = null", client);
-        Assert.DoesNotContain("flag = true", client);
-        Assert.DoesNotContain("page = 3", client);
+        Assert.Contains("bool? flag = true", client);
+        Assert.Contains("int? page = 3", client);
+        Assert.Contains("long? since = -5L", client);
+        Assert.Contains("string? ratio = \"1.5\"", client);
+    }
+
+    [Fact]
+    public void Emit_LeavesADefaultTheParameterTypeCannotHold()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "tags",
+                        "in": "query",
+                        "schema": {
+                          "type": "array",
+                          "items": { "type": "string" },
+                          "default": [ "open" ]
+                        }
+                      },
+                      {
+                        "name": "shape",
+                        "in": "query",
+                        "schema": { "type": "object", "default": { "kind": "flat" } }
+                      },
+                      {
+                        "name": "huge",
+                        "in": "query",
+                        "schema": { "type": "integer", "default": 4294967296 }
+                      },
+                      {
+                        "name": "none",
+                        "in": "query",
+                        "schema": { "type": "string", "default": null }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("IReadOnlyList<string>? tags = null", client);
+        Assert.Contains("string? shape = null", client);
+        Assert.Contains("int? huge = null", client);
+        Assert.Contains("string? none = null", client);
     }
 
     [Fact]

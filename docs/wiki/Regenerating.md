@@ -78,11 +78,18 @@ The 3.2 constructs that change generated code are read too:
 
 - all fixed methods plus `query` and the `additionalOperations` map, sent as written (`COPY`);
 - path, query, header, cookie and `querystring` parameters, including `content`-defined parameters
-  and `style`/`explode` for query arrays (`form`, `spaceDelimited`, `pipeDelimited`);
+  and `style`/`explode` for query arrays (`form`, `spaceDelimited`, `pipeDelimited`); a scalar
+  `default` on a query, header or cookie parameter becomes the C# default the signature can hold
+  (`"open"`, `true`, `3`, `-5L`, a number as its text), while an object, an array, an integer out of
+  range or a `null` default stays `null`;
 - response ranges (`2XX`) and `default`, with exact 2xx codes preferred;
 - media type selection, preferring `application/json`, then a `+json` suffix, a wildcard, form data,
-  multipart, text and binary. JSON, form, text, binary and multipart bodies are written; text and
-  binary responses return `string` and `byte[]`;
+  multipart, text and binary. JSON, form, text, binary and multipart bodies are written; a multipart
+  body is sent as one part per schema property — a `format: binary` property as a file part under the
+  caller's name, a scalar as a text field and a model, array or raw value as a JSON part, optional
+  parts included only when supplied — while a schema naming no part keeps the single `files[0]` file
+  part and an empty `properties` map sends an empty form, each warned about; text and binary
+  responses return `string` and `byte[]`;
 - server variables and an absolute `$self`, used to resolve a relative `servers[0].url`;
 - a map (`type: object` with `additionalProperties`), typed `Dictionary<string, T>` from its value
   schema at a property, an `items` element and a component root. A bare `additionalProperties: true`
