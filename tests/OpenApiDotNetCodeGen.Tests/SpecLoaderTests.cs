@@ -2291,6 +2291,123 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_KeepsAnInlineObjectBelowABodyOrResponseRootAsJsonElement()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Inline", "version": "1" },
+              "paths": {
+                "/allof": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": { "allOf": [ { "type": "object", "properties": { "code": { "type": "string" } } } ] }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": { "allOf": [ { "type": "object", "properties": { "code": { "type": "string" } } } ] }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/form": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": { "type": "object", "properties": { "name": { "type": "string" } } }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "no content" } }
+                  }
+                },
+                "/union": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "oneOf": [
+                                { "type": "object", "properties": { "id": { "type": "integer" } } },
+                                { "type": "string" }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/composed-base": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": { "schema": { "allOf": [ { "$ref": "#/components/schemas/Base" } ] } }
+                      }
+                    },
+                    "responses": { "204": { "description": "no content" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Base": { "type": "object", "properties": { "id": { "type": "integer" } } },
+                  "Doc": {
+                    "type": "object",
+                    "properties": {
+                      "plain": { "type": "object", "properties": { "a": { "type": "string" } } },
+                      "items": {
+                        "type": "array",
+                        "items": { "type": "object", "properties": { "b": { "type": "string" } } }
+                      },
+                      "composed": { "allOf": [ { "type": "object", "properties": { "c": { "type": "string" } } } ] },
+                      "union": {
+                        "oneOf": [
+                          { "type": "object", "properties": { "d": { "type": "string" } } },
+                          { "type": "string" }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Equal(2, spec.Schemas.Count);
+        Assert.Empty(spec.UntypedReferences);
+
+        var doc = EmitModel(spec, "Doc");
+        Assert.Contains("public JsonElement? Plain { get; set; }", doc);
+        Assert.Contains("public List<JsonElement?>? Items { get; set; }", doc);
+        Assert.Contains("public JsonElement? Composed { get; set; }", doc);
+        Assert.Contains("public JsonElement? Union { get; set; }", doc);
+
+        // A property, an items element and a union member sit one level below the position a model
+        // is registered at, and an allOf-only shape or a form body names no property list there.
+        Assert.Contains("JsonElement body", EmitApi(spec, "Allof"));
+        Assert.Contains("Task<JsonElement> PostAllofAsync(", EmitApi(spec, "Allof"));
+        Assert.Contains("JsonElement body", EmitApi(spec, "Form"));
+        Assert.Contains("Task<JsonElement> GetUnionAsync(", EmitApi(spec, "Union"));
+
+        // An allOf whose part names a component is that component, so its base is kept.
+        Assert.Contains("global::Api.Contracts.Base body", EmitApi(spec, "ComposedBase"));
+    }
+
+    [Fact]
     public void Emit_SuffixesAnInlineModelWhoseNameIsTaken()
     {
         var spec = Load(
@@ -2443,6 +2560,157 @@ public sealed class SpecLoaderTests
         Assert.Single(spec.Schemas);
         Assert.Null(spec.SchemaOf("#/components/schemas/Doc/properties/tag/$defs/Leaf"));
         Assert.Contains("public JsonElement? Leaf { get; set; }", EmitModel(spec, "Doc"));
+    }
+
+    [Fact]
+    public void Emit_LeavesADefsOutsideAComponentSchemaRootUnread()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Docs", "version": "1" },
+              "paths": {
+                "/inline": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "own": { "$ref": "#/paths/~1inline/post/requestBody/content/application~1json/schema/$defs/Own" }
+                            },
+                            "$defs": {
+                              "Own": { "type": "object", "properties": { "a": { "type": "string" } } }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "object",
+                              "properties": {
+                                "nested": {
+                                  "type": "object",
+                                  "properties": {
+                                    "free": { "$ref": "#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/nested/$defs/Leaf" }
+                                  },
+                                  "$defs": {
+                                    "Leaf": { "type": "object", "properties": { "l": { "type": "string" } } }
+                                  }
+                                },
+                                "listed": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "deep": { "$ref": "#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/listed/items/$defs/Deep" }
+                                    },
+                                    "$defs": {
+                                      "Deep": { "type": "object", "properties": { "e": { "type": "string" } } }
+                                    }
+                                  }
+                                },
+                                "composed": {
+                                  "allOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "part": { "$ref": "#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/composed/allOf/0/$defs/Part" }
+                                      },
+                                      "$defs": {
+                                        "Part": { "type": "object", "properties": { "p": { "type": "string" } } }
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "$defs": {
+                                "Own": { "type": "object", "properties": { "b": { "type": "integer" } } }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/root": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": { "$ref": "#/$defs/Thing" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "$defs": {
+                "Thing": { "type": "object", "properties": { "t": { "type": "string" } } }
+              },
+              "components": {
+                "schemas": {
+                  "Nest": {
+                    "type": "object",
+                    "properties": {
+                      "o": { "$ref": "#/components/schemas/Nest/$defs/Outer" },
+                      "i": { "$ref": "#/components/schemas/Nest/$defs/Outer/$defs/Inner" }
+                    },
+                    "$defs": {
+                      "Outer": {
+                        "type": "object",
+                        "properties": { "n": { "type": "string" } },
+                        "$defs": {
+                          "Inner": { "type": "object", "properties": { "m": { "type": "string" } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // The walk starts at each component schema root, so only a container down a chain of
+        // registered members names models; every other position has no owner to borrow a name
+        // from and stays untyped, which the run reports rather than hides.
+        Assert.Equal(5, spec.Schemas.Count);
+        Assert.Null(spec.SchemaOf("#/paths/~1inline/post/requestBody/content/application~1json/schema/$defs/Own"));
+        Assert.Null(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/nested/$defs/Leaf"));
+        Assert.Null(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/listed/items/$defs/Deep"));
+        Assert.Null(spec.SchemaOf("#/paths/~1inline/post/responses/200/content/application~1json/schema/properties/composed/allOf/0/$defs/Part"));
+        Assert.Null(spec.SchemaOf("#/$defs/Thing"));
+
+        // A member's own $defs is still walked, so the boundary is the root and not the depth.
+        Assert.Contains("public NestOuter? O { get; set; }", EmitModel(spec, "Nest"));
+        Assert.Contains("public NestOuterInner? I { get; set; }", EmitModel(spec, "Nest"));
+
+        var body = EmitModel(spec, "PostInlineBody");
+        Assert.Contains("public JsonElement? Own { get; set; }", body);
+
+        var response = EmitModel(spec, "PostInlineResponse");
+        Assert.Contains("public JsonElement? Nested { get; set; }", response);
+        Assert.Contains("public List<JsonElement?>? Listed { get; set; }", response);
+        Assert.Contains("public JsonElement? Composed { get; set; }", response);
+
+        // Two path groups, so the surface is read per group rather than from one client file.
+        Assert.Contains(
+            "Task<global::Api.Contracts.PostInlineResponse> PostInlineAsync(",
+            EmitApi(spec, "Inline"));
+        Assert.Contains("Task<JsonElement> GetRootAsync(", EmitApi(spec, "Root"));
+        Assert.Contains("#/$defs/Thing", spec.UntypedReferences);
+        Assert.Contains("#/paths/~1inline/post/requestBody/content/application~1json/schema/$defs/Own", spec.UntypedReferences);
     }
 
     [Fact]
