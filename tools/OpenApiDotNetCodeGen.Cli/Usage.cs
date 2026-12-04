@@ -44,7 +44,7 @@ internal static class Usage
                                          real one
                                          (default: https://<service>.example.com/api/)
           --file-suffix <suffix>         file name tail (default: none, so <stem>.cs; .g.cs marks)
-          --scaffold                     write the csproj pair and runtime when missing
+          --scaffold                     write the csproj pair, their solution and runtime when missing
           --split-projects               write <name>Api/<name>.Api, <name>.Sdk and
                                          <name>.Contracts under the sdk directory, plus a
                                          <name>.Consumer project when scaffolding

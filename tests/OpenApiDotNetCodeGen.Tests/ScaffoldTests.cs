@@ -39,7 +39,7 @@ public sealed class ScaffoldTests
             var result = CodeGenerator.Generate(options);
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
-            Assert.Equal(8, result.ScaffoldedFiles.Count);
+            Assert.Equal(9, result.ScaffoldedFiles.Count);
             Assert.Empty(result.KeptScaffoldFiles);
             Assert.DoesNotContain(
                 result.Warnings,
@@ -89,11 +89,23 @@ public sealed class ScaffoldTests
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));
             Assert.True(File.Exists(Path.Combine(contracts, "AcmeDiscriminatorAttribute.cs")));
 
+            // The solution sits beside the pair, is named after the SDK project, and lists both
+            // projects the pass wrote with the relative paths a solution file reads.
+            var solutionPath = Path.Combine(root, "Acme.Sdk.slnx");
+            Assert.Equal(solutionPath, result.SolutionFile);
+            Assert.Equal(
+                "<Solution>\n" +
+                "  <Project Path=\"Acme.Contracts/Acme.Contracts.csproj\" />\n" +
+                "  <Project Path=\"Acme.Sdk/Acme.Sdk.csproj\" />\n" +
+                "</Solution>\n",
+                File.ReadAllText(solutionPath));
+
             var again = CodeGenerator.Generate(options);
 
             Assert.Equal(GenerationStatus.Succeeded, again.Status);
             Assert.Empty(again.ScaffoldedFiles);
-            Assert.Equal(8, again.KeptScaffoldFiles.Count);
+            Assert.Equal(9, again.KeptScaffoldFiles.Count);
+            Assert.Equal(solutionPath, again.SolutionFile);
             Assert.Equal(client, File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs")));
         }
         finally

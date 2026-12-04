@@ -135,7 +135,19 @@ public sealed class OptionsGenerationTests
             Assert.Contains("ACME_URL", program);
             Assert.Contains("new AcmeClient(address, token)", program);
 
-            Assert.Equal(11, result.ScaffoldedFiles.Count);
+            // The container names the solution, and it lists all four projects in dependency order.
+            var solutionPath = Path.Combine(container, "AcmeApi.slnx");
+            Assert.Equal(solutionPath, result.SolutionFile);
+            Assert.Equal(
+                "<Solution>\n" +
+                "  <Project Path=\"Acme.Contracts/Acme.Contracts.csproj\" />\n" +
+                "  <Project Path=\"Acme.Api/Acme.Api.csproj\" />\n" +
+                "  <Project Path=\"Acme.Sdk/Acme.Sdk.csproj\" />\n" +
+                "  <Project Path=\"Acme.Consumer/Acme.Consumer.csproj\" />\n" +
+                "</Solution>\n",
+                File.ReadAllText(solutionPath));
+
+            Assert.Equal(12, result.ScaffoldedFiles.Count);
         }
         finally
         {

@@ -46,7 +46,7 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--strict-model-domains` | Fail, naming the first ten unmatched models, instead of warning about the fallback. |
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
-| `--scaffold` | Write the csproj pair and runtime a tree lacks, keeping what already exists. |
+| `--scaffold` | Write the csproj pair, their solution and the runtime a tree lacks, keeping what already exists. |
 | `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service. |
 
 ### Three projects instead of two
@@ -57,6 +57,7 @@ projects inside it with dotted names — the same `info.title` word the client u
 
 ```
 out\GitHubV3Api\
+    GitHubV3Api.slnx       (only with --scaffold, listing the four projects)
     GitHubV3.Api\
     GitHubV3.Sdk\
     GitHubV3.Contracts\
@@ -75,6 +76,11 @@ reference graph only ever points one way. Namespaces do not move: `Api` and `Sdk
 service namespace and `Contracts` still declares `<namespace>.Contracts`, so a consumer's `using`
 lines are the same in either layout. The consumer takes its installation from `<SERVICE>_URL` and
 `<SERVICE>_TOKEN`, so the placeholder host in the document is never called.
+
+`--scaffold` also writes `<name>Api.slnx` in the container, listing the four projects in dependency
+order, so `dotnet build out\GitHubV3Api\GitHubV3Api.slnx` builds the whole tree. Without the split
+the solution is named after the sdk project and sits beside it, so the pair here generates
+`src\YouTrack.DotNet.slnx` in `src\`.
 
 Without the flag the run writes the two trees it always has, and no contracts directory may be given
 with it — the three folder names come from the service, not from an argument.
@@ -156,7 +162,8 @@ folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 only when the run repaired or removed something, and `warning:` once per item; `policy:` names what
 chose the model folders — `prefix`, `flat`, or the rule file it read — and `folders:` reports how the
 folders came out; `domains:` names the rule file `--write-model-domains` wrote;
-`--scaffold` adds `scaffold:   wrote n file(s), kept m`. `refresh` prints its own block instead —
+`--scaffold` adds `scaffold:   wrote n file(s), kept m` and a `solution:` line naming the solution
+it wrote or kept, and a split run adds `api:` and `consumer:`. `refresh` prints its own block instead —
 `refresh:`, `api:` and
 `spec:`, `domains:` when a rule file sits beside the new spec, then four counters with longer labels
 (`security requirements normalized:`,

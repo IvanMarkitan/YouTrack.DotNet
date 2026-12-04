@@ -106,6 +106,11 @@ if (result.ConsumerDirectory is { } consumerDirectory)
     Console.WriteLine($"consumer:   {consumerDirectory}");
 }
 
+if (result.SolutionFile is { } solutionFile)
+{
+    Console.WriteLine($"solution:   {solutionFile}");
+}
+
 Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
 Console.WriteLine($"operations: {result.OperationCount}");

@@ -240,17 +240,25 @@ no property and no line to the generated tree.
 
 `generate` writes sources only. `--scaffold` also writes the files a fresh pair needs, and only the
 ones that are missing: both `csproj` files with their package block, `<Client>.cs`, `ApiResponse.cs`,
-`<Service>ApiException.cs`, `<Service>Discriminator.cs`, `<Service>ServiceCollectionExtensions.cs`
-and the contracts `<Discriminator>Attribute.cs` — eight files in all, eleven when the run also splits
-the pair into three projects and writes their consumer.
+`<Service>ApiException.cs`, `<Service>Discriminator.cs`, `<Service>ServiceCollectionExtensions.cs`,
+the contracts `<Discriminator>Attribute.cs` and the solution that lists the projects — nine files in
+all, twelve when the run also splits the pair into three projects and writes their consumer.
+
+The solution sits beside the sdk folder and is named after the sdk project, so this repository's pair
+generates `src/YouTrack.DotNet.slnx`; a split run writes `<name>Api.slnx` inside the `<name>Api`
+container instead. It lists every project the pass wrote, relative to its own folder and with forward
+slashes, in dependency order — contracts, interfaces, client, consumer — so
+`dotnet build src/YouTrack.DotNet.slnx` builds the pair and
+`dotnet build out/GitHubV3Api/GitHubV3Api.slnx` builds the whole split tree. Like the rest of the
+scaffold it is written once and kept after that, so hand edits to it survive a regeneration.
 
 ```
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --discriminator AcmeDiscriminator --service Acme --package-tags acme --scaffold
 ```
 
-The run ends with `scaffold:   wrote 8 file(s), kept 0`; an identical second run prints
-`wrote 0 file(s), kept 8` and leaves the files alone, so hand edits and a later version bump
-survive. Every package property is written, and every value the author does not supply is a
+The run ends with `scaffold:   wrote 9 file(s), kept 0`; an identical second run prints
+`wrote 0 file(s), kept 9` and leaves the files alone, so hand edits and a later version bump
+survive. The `solution:` line names the file either way. Every package property is written, and every value the author does not supply is a
 placeholder, so a scaffolded pair has the same shape as the checked-in one without claiming a
 version, author or product it was not given: `Version` is `0.0.0`, `Authors` is `TODO: author`, the
 copyright line names `TODO: copyright holder`, each description is
@@ -279,6 +287,7 @@ projects inside it with dotted names — the same word `info.title` gives the cl
 
 ```
 out\GitHubV3Api\
+    GitHubV3Api.slnx       (with --scaffold, listing the four projects)
     GitHubV3.Api\
     GitHubV3.Sdk\
     GitHubV3.Contracts\
@@ -324,8 +333,9 @@ pair here is generated without it.
 
 It leaves alone: `YouTrackClient.cs`, `YouTrackApiException.cs`, `YouTrackDiscriminator.cs`,
 `YouTrackServiceCollectionExtensions.cs`, `YouTrackDiscriminatorAttribute.cs`, both `csproj` files,
-the solution, the tests and this wiki. Anything you add to a generated file is lost. With
-`--scaffold` those files are written instead of left alone, and only where none exist.
+`src/YouTrack.DotNet.slnx` once it exists, the repository's own root solution, the tests and this
+wiki. Anything you add to a generated file is lost. With `--scaffold` those files are written instead
+of left alone, and only where none exist.
 
 ## Verify
 

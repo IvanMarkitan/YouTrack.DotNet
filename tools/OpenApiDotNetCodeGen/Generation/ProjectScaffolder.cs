@@ -5,9 +5,9 @@ namespace OpenApiDotNetCodeGen;
 
 /// <summary>
 /// Writes the project files a generated tree needs but the emitters never produce: the two csproj
-/// files, the HTTP runtime, the serializer options and the discriminator attribute. Package values
-/// the author did not supply stay placeholders or are left out. Existing files are kept, so a second
-/// run never overwrites hand edits.
+/// files, their solution, the HTTP runtime, the serializer options and the discriminator attribute.
+/// Package values the author did not supply stay placeholders or are left out. Existing files are
+/// kept, so a second run never overwrites hand edits.
 /// </summary>
 internal static class ProjectScaffolder
 {
@@ -16,9 +16,10 @@ internal static class ProjectScaffolder
 
     /// <summary>
     /// Adds the missing scaffold files under <paramref name="sdkDirectory"/> and
-    /// <paramref name="contractsDirectory"/>; reports what it wrote and what it kept.
+    /// <paramref name="contractsDirectory"/>; reports what it wrote and what it kept, and returns the
+    /// path of the solution that lists them.
     /// </summary>
-    public static void Write(
+    public static string Write(
         CodeGenSettings settings,
         GenerationOptions options,
         string sdkDirectory,
@@ -127,6 +128,10 @@ internal static class ProjectScaffolder
                 false));
         }
 
+        // The solution comes last so it lists project files this pass has already laid out.
+        var solution = Solution(sdkDirectory, apiDirectory, contractsDirectory, consumerDirectory);
+        files.Add((solution.Path, solution.Text, true));
+
         foreach (var (path, text, endsWithNewline) in files)
         {
             try
@@ -153,6 +158,60 @@ internal static class ProjectScaffolder
                 warnings.Add($"could not scaffold '{path}': {exception.Message}");
             }
         }
+
+        return solution.Path;
+    }
+
+    /// <summary>
+    /// The solution that opens the projects this pass wrote. The SDK project, or the split container
+    /// that holds the projects instead, names it and gives it its folder; every project is listed
+    /// relative to that folder with the forward slashes a solution file uses on every platform.
+    /// </summary>
+    private static (string Path, string Text) Solution(
+        string sdkDirectory,
+        string? apiDirectory,
+        string contractsDirectory,
+        string? consumerDirectory)
+    {
+        var sdk = Path.TrimEndingDirectorySeparator(sdkDirectory);
+        var application = apiDirectory is null ? null : Path.TrimEndingDirectorySeparator(apiDirectory);
+
+        // The split container names the solution and holds it; without one the SDK project is named
+        // and the folder beside it holds the file.
+        var directory = application is null
+            ? Path.GetDirectoryName(sdk) ?? sdk
+            : Path.GetDirectoryName(application) ?? sdk;
+        var name = Path.GetFileName(application is null ? sdk : directory);
+
+        // Contracts first, then the interfaces, the client and the consumer: each project only
+        // references ones above it.
+        var projects = new List<string> { contractsDirectory };
+        if (apiDirectory is not null)
+        {
+            projects.Add(apiDirectory);
+        }
+
+        projects.Add(sdk);
+        if (consumerDirectory is not null)
+        {
+            projects.Add(consumerDirectory);
+        }
+
+        var lines = new List<string> { "<Solution>" };
+        foreach (var folder in projects.Select(Path.TrimEndingDirectorySeparator))
+        {
+            var leaf = Path.GetFileName(folder);
+            var relative = Path
+                .GetRelativePath(directory, Path.Combine(folder, leaf + ".csproj"))
+                .Replace('\\', '/');
+            lines.Add($"  <Project Path=\"{Xml(relative)}\" />");
+        }
+
+        lines.Add("</Solution>");
+
+        return (
+            Path.Combine(directory, name + ".slnx"),
+            string.Join("\n", lines) + "\n");
     }
 
     /// <summary>Escapes a value for a C# string literal, since a server URL may carry quotes or slashes.</summary>

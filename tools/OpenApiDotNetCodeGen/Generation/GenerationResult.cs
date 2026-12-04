@@ -49,6 +49,12 @@ public sealed record GenerationResult
     /// <summary>Scaffold files that already existed and were left untouched.</summary>
     public IReadOnlyList<string> KeptScaffoldFiles { get; init; } = [];
 
+    /// <summary>
+    /// The absolute solution file the scaffold pass wrote or kept, listing the projects it laid out;
+    /// null without <c>--scaffold</c>.
+    /// </summary>
+    public string? SolutionFile { get; init; }
+
     public string BaseUrl { get; init; } = string.Empty;
 
     /// <summary>

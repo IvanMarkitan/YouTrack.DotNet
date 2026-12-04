@@ -261,9 +261,10 @@ public static class CodeGenerator
 
             var scaffolded = new List<string>();
             var keptScaffold = new List<string>();
+            string? solutionFile = null;
             if (options.Scaffold)
             {
-                ProjectScaffolder.Write(
+                solutionFile = ProjectScaffolder.Write(
                     settings,
                     options,
                     sdkDirectory,
@@ -287,6 +288,7 @@ public static class CodeGenerator
                 UntypedReferences = untypedReferences,
                 ScaffoldedFiles = scaffolded,
                 KeptScaffoldFiles = keptScaffold,
+                SolutionFile = solutionFile,
                 BaseUrl = baseUrl ?? string.Empty,
                 ModelCount = modelCount,
                 OperationCount = operationCount,
