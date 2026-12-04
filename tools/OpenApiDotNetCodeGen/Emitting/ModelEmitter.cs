@@ -141,12 +141,10 @@ internal sealed class ModelEmitter
 
             // A $ref carries nothing of its own, so the value it names keeps its own read-only
             // flag and allowed values: the component root is where a document usually says them.
-            var referenced = ReferenceOf(property.Schema) is { } reference
-                ? _spec.SchemaOf(reference)
-                : null;
+            var referenced = ReferencedSchema(property.Schema);
 
             var remarks = new List<string>();
-            if (property.ReadOnly || referenced?.ReadOnly == true)
+            if (property.ReadOnly || IsReadOnly(referenced))
             {
                 remarks.Add("Read-only.");
             }
@@ -422,6 +420,67 @@ internal sealed class ModelEmitter
             default:
                 return new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
         }
+    }
+
+    /// <summary>
+    /// The schema a position names, resolved the way <see cref="MapType"/> resolves it: a direct
+    /// <c>$ref</c>, the first <c>$ref</c> an <c>allOf</c> carries (the form the sibling wrap
+    /// writes), or the discriminated base a union is typed as.
+    /// </summary>
+    private SchemaInfo? ReferencedSchema(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        if (ReferenceOf(schema) is { } direct)
+        {
+            return _spec.SchemaOf(direct);
+        }
+
+        if (schema.TryGetProperty("allOf", out var allOf) && allOf.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var part in allOf.EnumerateArray())
+            {
+                if (ReferenceOf(part) is { } composed && _spec.SchemaOf(composed) is { } target)
+                {
+                    return target;
+                }
+            }
+        }
+
+        return _spec.UnionBase(schema);
+    }
+
+    /// <summary>
+    /// A schema is read-only when its own root says so or when an <c>allOf</c> base it composes
+    /// does: <c>readOnly</c> is an annotation, and a composed instance carries it.
+    /// </summary>
+    private bool IsReadOnly(SchemaInfo? schema) =>
+        IsReadOnly(schema, new HashSet<string>(StringComparer.Ordinal));
+
+    private bool IsReadOnly(SchemaInfo? schema, HashSet<string> seen)
+    {
+        if (schema is null || !seen.Add(schema.Name))
+        {
+            return false;
+        }
+
+        if (schema.ReadOnly)
+        {
+            return true;
+        }
+
+        if (schema.BaseName is not null &&
+            _spec.ByName.TryGetValue(schema.BaseName, out var parent) &&
+            IsReadOnly(parent, seen))
+        {
+            return true;
+        }
+
+        return schema.ExtraBaseReferences.Any(reference =>
+            _spec.SchemaOf(reference) is { } further && IsReadOnly(further, seen));
     }
 
     private static string? ReferenceOf(JsonElement schema) =>

@@ -1061,6 +1061,33 @@ internal static class SpecLint
         }
 
         CheckMediaMap(where, response, report);
+
+        // A method returns the body alone, so a header or a link a response declares reaches no
+        // caller. Each non-empty map is named the way callbacks and webhooks are, rather than
+        // dropped in silence; an empty map declares nothing and stays quiet.
+        if (response.TryGetPropertyValue("headers", out var headers))
+        {
+            if (headers is JsonObject { Count: > 0 })
+            {
+                report.Warning($"{where}: response headers are not generated");
+            }
+            else if (headers is not JsonObject)
+            {
+                report.Error($"{where}: headers is not an object");
+            }
+        }
+
+        if (response.TryGetPropertyValue("links", out var links))
+        {
+            if (links is JsonObject { Count: > 0 })
+            {
+                report.Warning($"{where}: response links are not generated");
+            }
+            else if (links is not JsonObject)
+            {
+                report.Error($"{where}: links is not an object");
+            }
+        }
     }
 
     /// <summary>

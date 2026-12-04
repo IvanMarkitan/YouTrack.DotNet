@@ -997,6 +997,103 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_WarnsAboutResponseHeadersAndLinks()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "headers": { "X-Rate": { "schema": { "type": "integer" } } },
+                        "links": { "next": { "operationId": "getX" } },
+                        "content": { "application/json": { "schema": { "type": "object" } } }
+                      }
+                    }
+                  }
+                },
+                "/y": {
+                  "get": { "responses": { "200": { "$ref": "#/components/responses/Ok" } } }
+                },
+                "/z": {
+                  "get": {
+                    "responses": {
+                      "204": { "description": "done", "headers": {}, "links": {} }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "responses": {
+                  "Ok": {
+                    "description": "ok",
+                    "headers": { "X-Rate": { "schema": { "type": "integer" } } },
+                    "links": { "next": { "operationId": "getY" } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Equal(
+            new[]
+            {
+                "#/components/responses/Ok: response headers are not generated",
+                "#/components/responses/Ok: response links are not generated",
+                "GET /x response 200: response headers are not generated",
+                "GET /x response 200: response links are not generated",
+            },
+            report.Findings
+                .Where(finding => finding.Severity == LintSeverity.Warning)
+                .Select(finding => finding.Message)
+                .OrderBy(message => message, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Analyze_ReportsAResponseHeaderOrLinkMapThatIsNotAnObject()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "responses": {
+                      "200": { "description": "ok", "headers": [] },
+                      "201": { "description": "made", "links": 5 },
+                      "202": { "description": "queued", "headers": null }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Equal(
+            new[]
+            {
+                "GET /x response 200: headers is not an object",
+                "GET /x response 201: links is not an object",
+                "GET /x response 202: headers is not an object",
+            },
+            report.Findings
+                .Where(finding => finding.Severity == LintSeverity.Error)
+                .Select(finding => finding.Message));
+    }
+
+    [Fact]
     public void Analyze_ChecksTheMediaTypesInsideAComponentRequestBody()
     {
         var report = SpecLint.Analyze(Parse(

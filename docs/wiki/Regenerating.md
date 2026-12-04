@@ -228,13 +228,15 @@ repaired in memory:
   `schema`, a `querystring` parameter without `content`, a query and a `querystring` parameter on one
   operation, a duplicate `name`/`in` pair, and a `parameters`,
   `responses`, `requestBody`, `content`, media-type or `servers` value that is not the object or array
-  it must be. A shape the loader still trips over is reported as
+  it must be, and a response `headers` or `links` value that is not an object. A shape the loader still
+  trips over is reported as
   `error: <spec>: could not be generated: …` with the same exit code instead of a stack trace.
 - **Warnings** are printed and generation continues: a `oneOf`/`anyOf` or type union that no single
   discriminated base can carry, and so maps to `JsonElement` (the members of one that are all
   references into such a hierarchy are typed as that base), a parameter with neither `schema` nor
   `content`, callbacks and webhooks not becoming client operations, path- or operation-level
-  `servers` being replaced by the root server, a `deepObject` parameter, a header parameter named
+  `servers` being replaced by the root server, a response's `headers` or `links` not reaching the
+  client because a method returns the body alone, a `deepObject` parameter, a header parameter named
   `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
   a `$ref` that does not name a component schema or a `$defs` member of one (an external file, a
   parameter, a container written outside a component schema root) becoming `JsonElement` in a type
