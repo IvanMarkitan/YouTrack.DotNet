@@ -26,6 +26,9 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
   written back and still reported clean — read `credentials removed:` against the export.
 - The file name combines the first word of `info.title` with `info.version`, so a 2026.3 server
   writes `YouTrack_2026.3.json`.
+- When a rule file sits beside the destination under the platform name — `YouTrack.model-domains.json`
+  here — the run prints `domains:    <path>`, so a refresh names the layout the new version pairs
+  with instead of silently starting over.
 - The export is fetched anonymously, and a UTF-8 BOM is dropped if the server sends one.
 - The run prints the patch counters and ends with `problems: 0`; it exits 1 when the document still
   fails a check, and 2 when the lint rejects it before anything is written.
@@ -37,7 +40,7 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
 From the repository root:
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
 
 Arguments are `<openapi.json|yaml> [sdk-directory] [contracts-directory]`. Omit the SDK directory and
@@ -59,23 +62,28 @@ The checked-in pair is generated with `--namespace YouTrack.DotNet` so the names
 
 `--model-domains` picks the model folder. `prefix`, the default, uses the leading word of the type
 name (`InvoiceLine` becomes `Models/Invoice/InvoiceLine.cs`); `flat` writes every model to the
-fallback folder; a JSON file lists ordered `exact`, `prefix`, `suffix` and `contains` rules tried
-against the C# type name. This repository keeps its 19-folder grouping in
-`specs/youtrack.model-domains.json`, so `src/` regenerates byte for byte.
+fallback folder; `beside` reads the rule file next to the document; and a path names that file
+directly. The file holds ordered `exact`, `prefix`, `suffix` and `contains` rules tried against the
+C# type name. Beside the document the file is named after the platform — the spec stem without its
+`_<version>` tail — so `YouTrack_2026.3.json` pairs with `YouTrack.model-domains.json` and a later
+version of the same API reads the same rules. This repository keeps its 19-folder grouping in
+`specs/YouTrack.model-domains.json`, so `src/` regenerates byte for byte.
 
 Four options complete that policy. `--fallback-model-domain <folder>` names the folder an
 unmatched model goes to (`Shared` by default) without editing the rule file, and
 `--strict-model-domains` turns that fallback into a failure: the run names the first ten models no
-rule matches and writes nothing, so a rule list cannot rot silently. `--write-model-domains <path>`
-closes the loop the other way — after a successful run it writes the layout the tree received as
-one `exact` rule per model, the shape `--model-domains` reads back, so a grouping can be captured
-from a `flat` or `prefix` run and edited from there. `--compact-model-domains` makes that capture
-one `prefix` rule per leading name run a folder holds, plus an `exact` rule wherever a prefix would
-take a model from its folder: 93 rules instead of 232 for the default YouTrack layout and 126
-instead of 3474 for Stripe. The rules are read from the staged tree before the swap, so a failed
-write leaves the previous tree in place, and the run refuses a directory or the very rule file it
-reads. The run also reports what the layout came to — `folders:    19 folder(s), 3 holding one
-(largest CustomFields, 56)` — so a fragmenting default is visible without opening the tree; see
+rule matches and writes nothing, so a rule list cannot rot silently. `--write-model-domains
+[<path>]` closes the loop the other way — after a successful run it writes the layout the tree
+received as a rule file, the shape `--model-domains` reads back, so a grouping can be captured from
+a `flat` or `prefix` run and edited from there; with no path it writes beside the document, under
+the name `beside` reads. `--compact-model-domains` makes that capture one `prefix` rule per leading
+name run a folder holds, plus an `exact` rule wherever a prefix would take a model from its folder:
+93 rules instead of 232 for the default YouTrack layout and 126 instead of 3474 for Stripe. The
+rules are read from the staged tree before the swap, so a failed write leaves the previous tree in
+place, and the run refuses a directory, the document or the very rule file it reads. The run also
+reports the policy it used and what the layout came to — `policy:     87 rule(s) in
+F:\...\specs\YouTrack.model-domains.json` and `folders:    19 folder(s), 3 holding one (largest
+CustomFields, 56)` — so a fragmenting default is visible without opening the tree; see
 [Choosing model folders](Choosing-model-folders.md) for the measured alternatives.
 
 With an SDK path, the contracts directory defaults to a sibling folder named after the contracts
@@ -137,12 +145,14 @@ contracts:  F:\...\src\YouTrack.DotNet.Contracts
 features:   F:\...\src\YouTrack.DotNet\Features
 models:     232
 operations: 281
+policy:     87 rule(s) in F:\...\specs\YouTrack.model-domains.json
 folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 ```
 
-`--write-model-domains <path>` adds one line, `domains:    <n> rule(s) in <path>`, naming the rule
-file the run wrote; `--compact-model-domains` writes that file as prefix rules, so `n` counts folders
-rather than models.
+`--write-model-domains [<path>]` adds one line, `domains:    <n> rule(s) in <path>`, naming the rule
+file the run wrote; with no path it writes beside the document under the platform name, which is the
+file `--model-domains beside` reads. `--compact-model-domains` writes that file as prefix rules, so
+`n` counts folders rather than models.
 
 ## Conformance check
 
@@ -151,7 +161,7 @@ Two commands use the official OpenAPI JSON Schema, vendored under
 
 ```
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- validate specs/YouTrack_2026.3.json
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --validate --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --validate --namespace YouTrack.DotNet --model-domains beside
 ```
 
 `validate` writes nothing and exits 0 when the document conforms, 2 otherwise, printing one line per
@@ -177,8 +187,9 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out
 ```
 
 `--model-domains` replaces the folder policy: `prefix` (the default) uses the leading word of the
-type name, `flat` writes every model to the fallback folder set by `FallbackModelDomain`, and a path
-reads an ordered rule list — the shape `specs/youtrack.model-domains.json` uses:
+type name, `flat` writes every model to the fallback folder set by `FallbackModelDomain`, `beside`
+reads the rule file next to the document, and a path reads one elsewhere — the shape
+`specs/YouTrack.model-domains.json` uses:
 
 ```json
 { "rules": [ { "prefix": "Invoice", "folder": "Billing" }, { "exact": "PaymentIntent", "folder": "Payments" } ] }
@@ -191,7 +202,8 @@ resolves — and `--scaffold` still refuses, because a placeholder must not ship
 marks a file as generated, and any other extension replaces `.cs`. `tools/generate_wiki.py` scans `*.cs`, so any other extension
 hides the files from it. The library exposes the same values on
 `GenerationOptions`, plus `ModelDomains`, `ModelDomainSelector`, `FallbackModelDomain`,
-`WriteModelDomains` and `StrictModelDomains` for callers that want a different model-folder policy. An omitted `--contracts-namespace` derives
+`WriteModelDomains`, `WriteModelDomainsBeside` and `StrictModelDomains` for callers that want a
+different model-folder policy. An omitted `--contracts-namespace` derives
 `<namespace>.Contracts`, and the contracts directory defaults to a sibling folder of that name.
 Generated files carry only `Generated by OpenApiDotNetCodeGen`, so the tool can be renamed without
 rewriting them.
@@ -253,7 +265,7 @@ Passing the values `src/` carries makes the scaffolded pair byte for byte the ch
 runtime files need no option and come out identical either way:
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --scaffold --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json --package-version 0.1.6 --package-author IvanMarkitan --package-copyright-holder "Ivan Markitan" --package-url https://github.com/IvanMarkitan/YouTrack.DotNet --package-tags "youtrack;jetbrains" --package-license MIT --package-readme "..\..\docs\package-readme.md" --package-icon "..\..\docs\wiki\assets\icon-128.png" --package-description "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document." --package-contracts-description "Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document."
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --scaffold --namespace YouTrack.DotNet --model-domains beside --package-version 0.1.6 --package-author IvanMarkitan --package-copyright-holder "Ivan Markitan" --package-url https://github.com/IvanMarkitan/YouTrack.DotNet --package-tags "youtrack;jetbrains" --package-license MIT --package-readme "..\..\docs\package-readme.md" --package-icon "..\..\docs\wiki\assets\icon-128.png" --package-description "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document." --package-contracts-description "Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document."
 ```
 
 The scaffold step runs after the tree swap, so a run that fails to generate writes nothing.
@@ -351,7 +363,7 @@ The generator, not the generated files, is the place to change behaviour:
 | Symptom | File to edit |
 | --- | --- |
 | Wrong C# type for a schema shape | `ModelEmitter.MapType` |
-| Wrong model domain folder | `specs/youtrack.model-domains.json`, or the `--model-domains` policy |
+| Wrong model domain folder | `specs/YouTrack.model-domains.json`, or the `--model-domains` policy |
 | Missing or extra property | `ModelEmitter.WriteProperties` |
 | Wrong method name or parameter order | `OperationPlan` / `ClientEmitter` |
 | Wrong route constant or missing template | `ApiEndpointsEmitter` / `EndpointNaming` |

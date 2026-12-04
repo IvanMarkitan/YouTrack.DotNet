@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\tools\OpenApiDotNetCodeGen\OpenApiDotNetCodeGen.csproj" />
+    <ProjectReference Include="..\..\tools\OpenApiDotNetCodeGen.Cli\OpenApiDotNetCodeGen.Cli.csproj" />
   </ItemGroup>
 
   <ItemGroup>

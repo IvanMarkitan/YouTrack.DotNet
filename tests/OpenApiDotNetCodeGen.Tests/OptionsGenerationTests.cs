@@ -613,6 +613,182 @@ public sealed class OptionsGenerationTests
     }
 
     [Fact]
+    public void Generate_ReadsTheRuleFileBesideTheSpec()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteNamedSpec(root, "ledger_2026.1.json", LedgerSpec);
+            var rules = Path.Combine(root, "ledger.model-domains.json");
+            File.WriteAllText(
+                rules,
+                """
+                {
+                  "rules": [
+                    { "prefix": "Invoice", "folder": "Billing" },
+                    { "prefix": "Payment", "folder": "Billing" },
+                    { "prefix": "Misc", "folder": "Billing" }
+                  ]
+                }
+                """);
+
+            var contracts = Path.Combine(root, "contracts");
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+                ModelDomains = ModelDomainPolicy.Beside,
+                StrictModelDomains = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal($"3 rule(s) in {rules}", result.ModelDomainsPolicy);
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Billing", "InvoiceLine.cs")));
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Billing", "MiscThing.cs")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_BesideFailsWhenNoRuleFileIsThere()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteNamedSpec(root, "ledger_2026.1.json", LedgerSpec);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                ModelDomains = ModelDomainPolicy.Beside,
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("no rule file beside the document", result.Error);
+            Assert.Contains(Path.Combine(root, "ledger.model-domains.json"), result.Error);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesTheRuleFileBesideTheSpec()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteNamedSpec(root, "ledger_2026.1.json", LedgerSpec);
+            var written = Path.Combine(root, "ledger.model-domains.json");
+
+            var first = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                WriteModelDomainsBeside = true,
+                CompactModelDomains = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, first.Status);
+            Assert.Equal(written, first.ModelDomainsFile);
+            Assert.Equal(3, first.ModelDomainRuleCount);
+            Assert.Equal("prefix", first.ModelDomainsPolicy);
+            Assert.True(File.Exists(written));
+
+            var again = Path.Combine(root, "again");
+            var second = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk2"),
+                ContractsDirectory = again,
+                ModelDomains = ModelDomainPolicy.Beside,
+                StrictModelDomains = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, second.Status);
+            Assert.True(File.Exists(Path.Combine(again, "Models", "Invoice", "InvoiceLine.cs")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_RefusesToWriteOverTheDocument()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteNamedSpec(root, "ledger.json", LedgerSpec);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                WriteModelDomains = specPath,
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("is the document this run reads", result.Error);
+            Assert.Equal(LedgerSpec, File.ReadAllText(specPath));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ReportsWhichPolicyChoseTheFolders()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteNamedSpec(root, "ledger.json", LedgerSpec);
+
+            var prefix = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "prefix"),
+            });
+            var flat = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk2"),
+                ContractsDirectory = Path.Combine(root, "flat"),
+                ModelDomains = ModelDomainPolicy.Flat,
+            });
+            var selected = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk3"),
+                ContractsDirectory = Path.Combine(root, "selected"),
+                ModelDomainSelector = _ => "Entities",
+            });
+
+            Assert.Equal("prefix", prefix.ModelDomainsPolicy);
+            Assert.Equal("flat", flat.ModelDomainsPolicy);
+            Assert.Null(selected.ModelDomainsPolicy);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_StrictModelDomainsFailOnAnUnmatchedName()
     {
         var root = Scratch();

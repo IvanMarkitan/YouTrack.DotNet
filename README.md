@@ -115,7 +115,7 @@ overrides the `specs` default.
 Then regenerate and refresh the wiki:
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 python tools/generate_wiki.py
 python tools/generate_wiki.py --check
 ```

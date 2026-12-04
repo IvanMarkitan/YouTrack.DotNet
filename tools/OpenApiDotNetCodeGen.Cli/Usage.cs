@@ -27,13 +27,16 @@ internal static class Usage
           --service <name>               product name in generated docs (default: from info.title)
           --model-domains <policy>       model folder policy: 'prefix' (default, the leading word of
                                          the type name past a leading version word), 'flat' (every
-                                         model in the fallback folder), or a JSON file with an
-                                         ordered "rules" array of
+                                         model in the fallback folder), 'beside' (the rule file beside
+                                         the document, <platform>.model-domains.json), or a JSON file
+                                         with an ordered "rules" array of
                                          { "prefix|suffix|contains|exact": name, "folder": folder }
           --fallback-model-domain <folder>
                                          folder a model no rule matches goes to (default: Shared)
-          --write-model-domains <path>   write the layout the run emitted as an exact rule file,
-                                         which --model-domains reads back
+          --write-model-domains [<path>] write the layout the run emitted as a rule file, which
+                                         --model-domains reads back; no path writes the file beside
+                                         the document, so YouTrack_2026.3.json gives
+                                         YouTrack.model-domains.json
           --compact-model-domains        with --write-model-domains, write one prefix rule per name
                                          run a folder holds instead of one exact rule per model
           --strict-model-domains         fail instead of warning when no rule matches a model

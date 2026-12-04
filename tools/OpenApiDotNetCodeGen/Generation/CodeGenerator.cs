@@ -61,10 +61,17 @@ public static class CodeGenerator
         SpecNames identity;
         ModelDomainPolicy domains;
         string? modelDomainsFile = null;
+        string? modelDomainsPolicy = null;
         try
         {
             identity = SpecIdentity.Resolve(options, document);
-            domains = ModelDomainPolicy.For(options.ModelDomains, options.FallbackModelDomain);
+            domains = ModelDomainPolicy.For(
+                options.ModelDomains,
+                options.FallbackModelDomain,
+                options.SpecPath);
+            modelDomainsPolicy = options.ModelDomainSelector is null
+                ? DescribeModelDomains(domains)
+                : null;
             modelDomainsFile = ValidateModelDomainsOutput(options);
         }
         catch (InvalidOperationException exception)
@@ -158,6 +165,7 @@ public static class CodeGenerator
                     Patch = patch,
                     ModelCount = modelCount,
                     OperationCount = operationCount,
+                    ModelDomainsPolicy = modelDomainsPolicy,
                 };
             }
 
@@ -173,6 +181,7 @@ public static class CodeGenerator
                     Patch = patch,
                     ModelCount = modelCount,
                     OperationCount = operationCount,
+                    ModelDomainsPolicy = modelDomainsPolicy,
                 };
             }
 
@@ -244,6 +253,7 @@ public static class CodeGenerator
                 ContractsDirectory = contractsDirectory,
                 ModelDomainsFile = modelDomainsFile,
                 ModelDomainRuleCount = modelDomainRuleCount,
+                ModelDomainsPolicy = modelDomainsPolicy,
                 ModelFolderCount = folders.Count,
                 SingleModelFolderCount = folders.Count(static group => group.Count() == 1),
                 LargestModelFolder = largest?.Key,
@@ -265,6 +275,7 @@ public static class CodeGenerator
                 BaseUrl = baseUrl ?? string.Empty,
                 ModelCount = modelCount,
                 OperationCount = operationCount,
+                ModelDomainsPolicy = modelDomainsPolicy,
             };
         }
     }
@@ -290,13 +301,21 @@ public static class CodeGenerator
             .Select(static schema => schema.Name)
             .ToList();
 
+    /// <summary>What chose the folders, phrased for the run's <c>policy:</c> line.</summary>
+    private static string DescribeModelDomains(ModelDomainPolicy domains) =>
+        domains.IsFlat ? "flat"
+        : domains.FilePath is { } file ? $"{domains.RuleCount} rule(s) in {file}"
+        : "prefix";
+
     /// <summary>
-    /// Resolves the rule file to write, refusing a directory and the file the run reads: overwriting
-    /// the policy mid-run would write one layout and read that file as a rule list on the next run.
+    /// Resolves the rule file to write, refusing a directory, the document the run reads and the rule
+    /// file it reads: replacing either mid-run would turn an input into the layout it produced.
     /// </summary>
     private static string? ValidateModelDomainsOutput(GenerationOptions options)
     {
-        if (options.WriteModelDomains is not { } path)
+        var path = options.WriteModelDomains ??
+            (options.WriteModelDomainsBeside ? SpecCompanionFile.ModelDomains(options.SpecPath) : null);
+        if (path is null)
         {
             return null;
         }
@@ -319,12 +338,13 @@ public static class CodeGenerator
                 $"model domains: '{path}' is a directory; name the file to write.");
         }
 
-        if (options.ModelDomains is { } policy && File.Exists(policy) &&
-            Path.GetFullPath(policy).Equals(
-                full,
-                OperatingSystem.IsWindows()
-                    ? StringComparison.OrdinalIgnoreCase
-                    : StringComparison.Ordinal))
+        if (SameFile(options.SpecPath, full))
+        {
+            throw new InvalidOperationException(
+                $"model domains: '{path}' is the document this run reads; name another file to write.");
+        }
+
+        if (options.ModelDomains is { } policy && File.Exists(policy) && SameFile(policy, full))
         {
             throw new InvalidOperationException(
                 $"model domains: '{path}' is the rule file this run reads; name another file to write.");
@@ -332,6 +352,13 @@ public static class CodeGenerator
 
         return full;
     }
+
+    private static bool SameFile(string left, string right) =>
+        Path.GetFullPath(left).Equals(
+            Path.GetFullPath(right),
+            OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal);
 
     /// <summary>Checks a document against the official schema without writing anything.</summary>
     public static SpecValidationResult Validate(string specPath)

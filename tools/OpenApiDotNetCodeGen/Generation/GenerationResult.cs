@@ -74,6 +74,12 @@ public sealed record GenerationResult
     /// <summary>The exact rules in <see cref="ModelDomainsFile"/>; zero when there is no file.</summary>
     public int ModelDomainRuleCount { get; init; }
 
+    /// <summary>
+    /// What chose the model folders: <c>prefix</c>, <c>flat</c>, or
+    /// <c>&lt;n&gt; rule(s) in &lt;path&gt;</c>; null when the caller supplied a model-domain selector.
+    /// </summary>
+    public string? ModelDomainsPolicy { get; init; }
+
     /// <summary>The distinct model folders the run emitted.</summary>
     public int ModelFolderCount { get; init; }
 

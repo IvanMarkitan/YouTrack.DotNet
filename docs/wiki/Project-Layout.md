@@ -2,6 +2,7 @@
 
 ```
 specs/YouTrack_2026.3.json            OpenAPI 3.0.1 document the client is generated from
+specs/YouTrack.model-domains.json     87 rules over 19 model folders, read with --model-domains beside
 YouTrack.DotNet.slnx                 contracts, client, sample and tests
 src/
 ├── YouTrack.DotNet.Contracts/

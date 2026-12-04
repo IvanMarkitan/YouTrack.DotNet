@@ -110,6 +110,14 @@ internal static class RefreshCommand
         output.WriteLine($"refresh:    {url}");
         output.WriteLine($"api:        {result.Description}");
         output.WriteLine($"spec:       {result.Destination}");
+        if (result.Destination is { } destination)
+        {
+            var modelDomains = SpecCompanionFile.ModelDomains(destination);
+            if (File.Exists(modelDomains))
+            {
+                output.WriteLine($"domains:    {modelDomains}");
+            }
+        }
         output.WriteLine($"security requirements normalized: {result.Patch.SecurityFixed}");
         output.WriteLine($"credentials removed:              {result.Patch.CredentialsRemoved}");
         output.WriteLine($"discriminators fixed:             {result.Patch.DiscriminatorsFixed}");

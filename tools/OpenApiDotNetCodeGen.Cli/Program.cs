@@ -100,6 +100,11 @@ Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
 Console.WriteLine($"operations: {result.OperationCount}");
 
+if (result.ModelDomainsPolicy is { } modelDomainsPolicy)
+{
+    Console.WriteLine($"policy:     {modelDomainsPolicy}");
+}
+
 if (result.LargestModelFolder is { } largestFolder)
 {
     Console.WriteLine(

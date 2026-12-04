@@ -16,7 +16,7 @@ run. The document may be JSON or YAML, and may be OpenAPI 3.0.x, 3.1.x or 3.2.x.
 ## Generate
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
 
 The three positionals are the document, the SDK directory and the contracts directory. Give only the
@@ -26,9 +26,9 @@ holds a `.git` entry — and writes into `<root>/src/<root folder name>` with
 defaults to a folder named after the contracts namespace next to it.
 
 Nothing about YouTrack is built in: without a naming option the five names come from `info.title`,
-so the command above passes `--namespace` only to keep the namespace dotted, and `--model-domains`
-points at this repository's 19-folder rule file. A document titled `"Stripe REST API"` needs no
-options at all and writes `StripeClient` and `IStripeApi`.
+so the command above passes `--namespace` only to keep the namespace dotted, and `--model-domains
+beside` reads this repository's 19-folder rule file from beside the document. A document titled
+`"Stripe REST API"` needs no options at all and writes `StripeClient` and `IStripeApi`.
 
 | Option | What it does |
 | --- | --- |
@@ -39,9 +39,9 @@ options at all and writes `StripeClient` and `IStripeApi`.
 | `--interface <name>` | Emitted interface (default `I<Service>Api`). |
 | `--discriminator <name>` | Emitted discriminator attribute (default `<Service>Discriminator`). |
 | `--service <name>` | Product name in the generated documentation (default: `info.title`). |
-| `--model-domains <policy>` | `prefix` (default, the leading word of the type name after any leading version word), `flat` (every model in the fallback folder), or a JSON rule file. |
+| `--model-domains <policy>` | `prefix` (default, the leading word of the type name after any leading version word), `flat` (every model in the fallback folder), `beside` (the rule file beside the document, `<platform>.model-domains.json`), or a JSON rule file. |
 | `--fallback-model-domain <folder>` | Folder an unmatched model goes to (default `Shared`). |
-| `--write-model-domains <path>` | Write the layout the run emitted as an exact rule file that `--model-domains` reads back. |
+| `--write-model-domains [<path>]` | Write the layout the run emitted as a rule file that `--model-domains` reads back; no path writes `<platform>.model-domains.json` beside the document. |
 | `--compact-model-domains` | With `--write-model-domains`, write one `prefix` rule per leading name run a folder holds instead of one `exact` rule per model. |
 | `--strict-model-domains` | Fail, naming the first ten unmatched models, instead of warning about the fallback. |
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
@@ -112,15 +112,18 @@ contracts:  ...\src\YouTrack.DotNet.Contracts
 features:   ...\src\YouTrack.DotNet\Features
 models:     232
 operations: 281
+policy:     87 rule(s) in ...\specs\YouTrack.model-domains.json
 folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 ```
 
 `schema:` appears only with `--validate`, `lint:` only when the document produced a finding, `fixed:`
-only when the run repaired or removed something, and `warning:` once per item; `folders:` reports how
-the model folders came out and `domains:` names the rule file `--write-model-domains` wrote;
+only when the run repaired or removed something, and `warning:` once per item; `policy:` names what
+chose the model folders — `prefix`, `flat`, or the rule file it read — and `folders:` reports how the
+folders came out; `domains:` names the rule file `--write-model-domains` wrote;
 `--scaffold` adds `scaffold:   wrote n file(s), kept m`. `refresh` prints its own block instead —
 `refresh:`, `api:` and
-`spec:`, then four counters with longer labels (`security requirements normalized:`,
+`spec:`, `domains:` when a rule file sits beside the new spec, then four counters with longer labels
+(`security requirements normalized:`,
 `credentials removed:`, `discriminators fixed:`, `$ref siblings wrapped:`), and finally `problems:`
 with one indented `FAIL <problem>` line per problem.
 
@@ -148,7 +151,7 @@ Refresh the checked-in spec and regenerate everything:
 
 ```cmd
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
 
 Generate a standalone client from a foreign document, with its own names and project files:

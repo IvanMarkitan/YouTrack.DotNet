@@ -78,8 +78,9 @@ public sealed record GenerationOptions
 
     /// <summary>
     /// How a model picks its folder: <c>prefix</c> (the leading word of the type name, the
-    /// default), <c>flat</c> (every model in <see cref="FallbackModelDomain"/>), or the path of a
-    /// JSON rule list. A product's own grouping lives in that file, not in the generator.
+    /// default), <c>flat</c> (every model in <see cref="FallbackModelDomain"/>), <c>beside</c> (the
+    /// rule file beside the document), or the path of a JSON rule list. A product's own grouping
+    /// lives in that file, not in the generator.
     /// </summary>
     public string? ModelDomains { get; init; }
 
@@ -94,6 +95,13 @@ public sealed record GenerationOptions
     /// the shape <see cref="ModelDomains"/> reads back. The file is not rewritten unless this is set.
     /// </summary>
     public string? WriteModelDomains { get; init; }
+
+    /// <summary>
+    /// Writes the layout beside the document as <c>&lt;platform&gt;.model-domains.json</c> instead of
+    /// naming a path, so the next run can read it back with <c>beside</c>. Ignored when
+    /// <see cref="WriteModelDomains"/> names a file.
+    /// </summary>
+    public bool WriteModelDomainsBeside { get; init; }
 
     /// <summary>
     /// Writes <see cref="WriteModelDomains"/> as one <c>prefix</c> rule per folder plus the

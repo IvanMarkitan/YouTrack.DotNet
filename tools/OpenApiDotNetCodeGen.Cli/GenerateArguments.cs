@@ -38,6 +38,8 @@ internal sealed class GenerateArguments
 
     public string? WriteModelDomains { get; private set; }
 
+    public bool WriteModelDomainsBeside { get; private set; }
+
     public bool CompactModelDomains { get; private set; }
 
     public bool StrictModelDomains { get; private set; }
@@ -184,7 +186,7 @@ internal sealed class GenerateArguments
                 case "--model-domains":
                     if (!Take(args, ref index, out var modelDomains))
                     {
-                        return Fail("--model-domains needs a value: 'flat', 'prefix' or a rule file.");
+                        return Fail("--model-domains needs a value: 'flat', 'prefix', 'beside' or a rule file.");
                     }
 
                     ModelDomains = modelDomains;
@@ -204,13 +206,21 @@ internal sealed class GenerateArguments
                     FallbackModelDomain = fallbackModelDomain;
                     break;
                 case "--write-model-domains":
-                    if (!Take(args, ref index, out var writeModelDomains) ||
-                        string.IsNullOrWhiteSpace(writeModelDomains))
+                    // No value writes the file beside the document, named after the spec's platform.
+                    if (index + 1 < args.Length && !IsOption(args[index + 1]))
                     {
-                        return Fail("--write-model-domains needs a file path.");
+                        if (string.IsNullOrWhiteSpace(args[index + 1]))
+                        {
+                            return Fail("--write-model-domains needs a file path.");
+                        }
+
+                        WriteModelDomains = args[++index];
+                    }
+                    else
+                    {
+                        WriteModelDomainsBeside = true;
                     }
 
-                    WriteModelDomains = writeModelDomains;
                     break;
                 case "--compact-model-domains":
                     CompactModelDomains = true;
@@ -367,7 +377,7 @@ internal sealed class GenerateArguments
                 "--file-suffix must be empty or an extension such as '.g.cs', with no path characters.");
         }
 
-        if (CompactModelDomains && WriteModelDomains is null)
+        if (CompactModelDomains && WriteModelDomains is null && !WriteModelDomainsBeside)
         {
             return Fail("--compact-model-domains needs --write-model-domains.");
         }
@@ -394,6 +404,7 @@ internal sealed class GenerateArguments
             ModelDomains = ModelDomains,
             FallbackModelDomain = FallbackModelDomain ?? GenerationOptions.DefaultFallbackModelDomain,
             WriteModelDomains = WriteModelDomains,
+            WriteModelDomainsBeside = WriteModelDomainsBeside,
             CompactModelDomains = CompactModelDomains,
             StrictModelDomains = StrictModelDomains,
             FileSuffix = FileSuffix,

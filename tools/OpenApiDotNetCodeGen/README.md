@@ -13,7 +13,7 @@ the generated tree — so the same code drives the
 The usual way is the CLI, which is where the arguments and the output live:
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains specs/youtrack.model-domains.json
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
 
 In code, the whole run is one call:
@@ -117,7 +117,7 @@ access, which is how the tests reach `SpecLint`, `SpecPatcher` and `OutputTree` 
 * **Configurable.** Nothing about a product is built in: the namespace, client, interface,
   discriminator and service name derive from the document's `info.title` unless a `GenerationOptions`
   value overrides them, and the model folders come from the `ModelDomains` policy — `prefix`, `flat`,
-  or a JSON rule file a product supplies.
+  `beside` (the rule file next to the document), or a JSON rule file a product supplies.
 
 ## Build and test
 

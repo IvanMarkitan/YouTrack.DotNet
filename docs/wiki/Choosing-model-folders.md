@@ -30,7 +30,7 @@ Measured with this generator on 2026-12-04:
 | Stripe | 3474 | 123 | 47 | `Error`, 737 |
 | YouTrack, hand-grouped | 232 | 19 | 3 | `CustomFields`, 56 |
 
-The third row is the checked-in `specs/youtrack.model-domains.json`. The first two are what the
+The third row is the checked-in `specs/YouTrack.model-domains.json`. The first two are what the
 default gives for the same documents.
 
 Two things are worth reading off that table. A leading word is a word, not a domain: `Multi`, `Single`,
@@ -45,19 +45,29 @@ The default is therefore a starting point, not a verdict. Every run says what it
 ```
 models:     232
 operations: 281
+policy:     87 rule(s) in F:\...\specs\YouTrack.model-domains.json
 folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 ```
 
 A folder count near the model count, or a `largest` that swallows a third of the document, is the
-signal to curate.
+signal to curate. On the default policy the same document reports 93 folders.
+
+## Where the file lives
+
+A rule file belongs beside the document, not in the generated tree: it is an input a reviewer edits,
+it describes the product rather than one export, and `refresh` pairs the next version with it. The
+name is the spec stem without its `_<version>` tail, plus `.model-domains.json` —
+`YouTrack_2026.3.json` gives `YouTrack.model-domains.json`, and `refresh` writing
+`YouTrack_2027.1.json` lands beside the same rules. `--write-model-domains` with no path writes that
+file, `--model-domains beside` reads it, and an explicit path still names a file elsewhere.
 
 ## Curating a layout
 
-1. Run with the default and capture it:
-   `--write-model-domains models.json --compact-model-domains`
-2. Edit `models.json`: rename folders, merge a `Multi` and a `Single` into the area they belong to,
-   and add `exact` rules for the exceptions.
-3. Regenerate with `--model-domains models.json`. Keep `--strict-model-domains` in CI so a model the
+1. Run with the default and capture it: `--write-model-domains --compact-model-domains`
+2. Edit the file it wrote beside the document, `specs/YouTrack.model-domains.json` here: rename
+   folders, merge a `Multi` and a `Single` into the area they belong to, and add `exact` rules for
+   the exceptions.
+3. Regenerate with `--model-domains beside`. Keep `--strict-model-domains` in CI so a model the
    file no longer matches fails the run instead of landing in `Shared`.
 
 The rule file is an ordered list, first match wins, each entry naming one of `exact`, `prefix`,
@@ -85,8 +95,9 @@ was captured from. Measured sizes:
 
 The last row is the honest limit: a hand-grouped layout is not leading-word shaped, so most of its
 rules are `exact` and compact saves only a little. Without `--compact-model-domains`,
-`--write-model-domains` writes one `exact` rule per model — 232 and 3474 lines — which is the form to
-use when the point is to pin an existing layout exactly.
+`--write-model-domains` writes one `exact` rule per model — 232 and 3474 lines — which is the form
+to use when the point is to pin an existing layout exactly. Either way the file lands beside the
+document unless a path is given.
 
 ## What was rejected
 

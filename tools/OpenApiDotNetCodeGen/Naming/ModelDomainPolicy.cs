@@ -5,8 +5,8 @@ namespace OpenApiDotNetCodeGen;
 /// <summary>
 /// Chooses the folder a model is written to. Two policies need no knowledge of a product — every
 /// model in one folder, or the leading word of the type name, which is the default and skips a
-/// leading version word the way a path does — and a JSON rule list describes a product's own
-/// grouping without any of it living in the generator.
+/// leading version word the way a path does — and a JSON rule list, named directly or found beside
+/// the document, describes a product's own grouping without any of it living in the generator.
 /// </summary>
 internal sealed class ModelDomainPolicy
 {
@@ -16,33 +16,62 @@ internal sealed class ModelDomainPolicy
     /// <summary>The leading word of the type name becomes the folder, the default.</summary>
     public const string Prefix = "prefix";
 
+    /// <summary>The rule file beside the document, named after its platform.</summary>
+    public const string Beside = "beside";
+
     private const string Usage =
-        "needs 'flat', 'prefix', or a JSON file holding a \"rules\" array of " +
+        "needs 'flat', 'prefix', 'beside', or a JSON file holding a \"rules\" array of " +
         "{ \"prefix|suffix|contains|exact\": \"name\", \"folder\": \"folder\" } entries.";
 
     private readonly IReadOnlyList<Rule> _rules;
     private readonly bool _flat;
 
-    private ModelDomainPolicy(bool flat, IReadOnlyList<Rule> rules, string fallback)
+    private ModelDomainPolicy(bool flat, IReadOnlyList<Rule> rules, string fallback, string? filePath)
     {
         _flat = flat;
         _rules = rules;
         Fallback = fallback;
+        FilePath = filePath;
     }
 
     /// <summary>The folder a name no rule matches is written to.</summary>
     public string Fallback { get; }
 
-    public static ModelDomainPolicy For(string? value, string fallback)
+    /// <summary>The rule file that was read, or null for <c>prefix</c> and <c>flat</c>.</summary>
+    public string? FilePath { get; }
+
+    /// <summary>How many rules were read; zero for <c>prefix</c>, <c>flat</c> and an empty list.</summary>
+    public int RuleCount => _rules.Count;
+
+    /// <summary>True when every model goes to <see cref="Fallback"/>.</summary>
+    public bool IsFlat => _flat;
+
+    /// <summary>
+    /// Reads one of the four policy words, or the rule file <paramref name="specPath"/> pairs with
+    /// when the word is <c>beside</c>.
+    /// </summary>
+    public static ModelDomainPolicy For(string? value, string fallback, string specPath)
     {
         if (string.IsNullOrWhiteSpace(value) || string.Equals(value, Prefix, StringComparison.Ordinal))
         {
-            return new ModelDomainPolicy(flat: false, rules: [], fallback);
+            return new ModelDomainPolicy(flat: false, rules: [], fallback, filePath: null);
         }
 
         if (string.Equals(value, Flat, StringComparison.Ordinal))
         {
-            return new ModelDomainPolicy(flat: true, rules: [], fallback);
+            return new ModelDomainPolicy(flat: true, rules: [], fallback, filePath: null);
+        }
+
+        if (string.Equals(value, Beside, StringComparison.Ordinal))
+        {
+            var beside = SpecCompanionFile.ModelDomains(specPath);
+            if (!File.Exists(beside))
+            {
+                throw new InvalidOperationException(
+                    $"model domains: no rule file beside the document; expected '{beside}'.");
+            }
+
+            return Load(beside, fallback);
         }
 
         return Load(value, fallback);
@@ -84,7 +113,11 @@ internal sealed class ModelDomainPolicy
             rules.Add(Rule.Parse(entries[index], path, index + 1));
         }
 
-        return new ModelDomainPolicy(flat: false, rules, fallback);
+        return new ModelDomainPolicy(
+            flat: false,
+            rules,
+            fallback,
+            filePath: Path.GetFullPath(path));
     }
 
     /// <summary>The folder for one C# type name.</summary>
