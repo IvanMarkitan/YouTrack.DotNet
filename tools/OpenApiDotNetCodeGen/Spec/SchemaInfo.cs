@@ -27,6 +27,9 @@ internal sealed class SchemaInfo
     /// <summary>True when the schema itself is read-only rather than one of its properties.</summary>
     public bool ReadOnly { get; init; }
 
+    /// <summary>True when the schema itself is write-only rather than one of its properties.</summary>
+    public bool WriteOnly { get; init; }
+
     /// <summary>True when the schema itself is marked <c>deprecated</c>, so its class is obsolete.</summary>
     public bool Deprecated { get; init; }
 

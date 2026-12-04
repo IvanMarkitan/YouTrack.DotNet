@@ -450,9 +450,9 @@ internal static class SpecLint
         }
 
         // The loader reads a discriminator only as an object, a properties only as a map, a required
-        // only as an array of strings, a readOnly only as a boolean and an enum only as an array, so
-        // any other shape would drop the polymorphism, the member, the remark or the allowed values
-        // with nothing printed.
+        // only as an array of strings, a readOnly or writeOnly only as a boolean and an enum only as
+        // an array, so any other shape would drop the polymorphism, the member, the remark or the
+        // allowed values with nothing printed.
         if (schema.TryGetPropertyValue("discriminator", out var discriminator) &&
             discriminator is not JsonObject)
         {
@@ -472,6 +472,11 @@ internal static class SpecLint
         if (schema.TryGetPropertyValue("readOnly", out var readOnly) && !IsBoolean(readOnly))
         {
             report.Error($"{where}/readOnly is not a boolean");
+        }
+
+        if (schema.TryGetPropertyValue("writeOnly", out var writeOnly) && !IsBoolean(writeOnly))
+        {
+            report.Error($"{where}/writeOnly is not a boolean");
         }
 
         if (schema.TryGetPropertyValue("enum", out var allowed) && allowed is not JsonArray)

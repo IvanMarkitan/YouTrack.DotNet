@@ -12,6 +12,8 @@ internal sealed class PropertyInfo
 
     public bool ReadOnly { get; init; }
 
+    public bool WriteOnly { get; init; }
+
     public bool Deprecated { get; init; }
 
     public bool Nullable { get; init; }

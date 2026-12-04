@@ -2813,6 +2813,37 @@ public sealed class SpecLintTests
     }
 
     [Theory]
+    [InlineData("\"true\"")]
+    [InlineData("1")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public void Analyze_ReportsAWriteOnlyThatIsNotABoolean(string writeOnly)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": { "secret": { "type": "string", "writeOnly": {{writeOnly}} } }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(1, report.ErrorCount);
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/schemas/Pet/properties/secret/writeOnly is not a boolean");
+    }
+
+    [Theory]
     [InlineData("\"open,closed\"")]
     [InlineData("5")]
     [InlineData("{}")]

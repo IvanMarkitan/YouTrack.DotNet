@@ -1023,6 +1023,114 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_RemarksAReferenceToAWriteOnlyRootAsWriteOnly()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Secrets", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Secret": {
+                    "type": "object",
+                    "writeOnly": true,
+                    "properties": { "value": { "type": "string" } }
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "secret": { "$ref": "#/components/schemas/Secret" },
+                      "own": { "type": "string", "writeOnly": true }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Secret"].WriteOnly);
+        Assert.False(spec.ByName["Holder"].WriteOnly);
+
+        var holder = EmitModel(spec, "Holder");
+        Assert.Contains("public Secret? Secret { get; set; }", holder);
+        Assert.Contains("public string? Own { get; set; }", holder);
+        Assert.Equal(2, holder.Split("/// <remarks>Write-only.</remarks>").Length - 1);
+    }
+
+    [Fact]
+    public void Emit_RemarksAWriteOnlyRootTheTypeFollowsThroughAllOfAndABase()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Secrets", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Secret": {
+                    "type": "object",
+                    "writeOnly": true,
+                    "properties": { "code": { "type": "string" } }
+                  },
+                  "SecretBase": {
+                    "type": "object",
+                    "writeOnly": true,
+                    "properties": { "stamp": { "type": "string" } }
+                  },
+                  "Derived": {
+                    "allOf": [{ "$ref": "#/components/schemas/SecretBase" }],
+                    "properties": { "extra": { "type": "string" } }
+                  },
+                  "SideBase": {
+                    "type": "object",
+                    "writeOnly": true,
+                    "properties": { "side": { "type": "string" } }
+                  },
+                  "Composed": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Plain" },
+                      { "$ref": "#/components/schemas/SideBase" }
+                    ]
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "described": {
+                        "$ref": "#/components/schemas/Secret",
+                        "description": "The patch wraps the sibling into allOf."
+                      },
+                      "explicit": { "allOf": [{ "$ref": "#/components/schemas/Secret" }] },
+                      "derived": { "$ref": "#/components/schemas/Derived" },
+                      "composed": { "$ref": "#/components/schemas/Composed" },
+                      "plain": { "$ref": "#/components/schemas/Plain" }
+                    }
+                  },
+                  "Plain": {
+                    "type": "object",
+                    "properties": { "note": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var holder = EmitModel(spec, "Holder");
+
+        // The remark follows the reference the type follows, however the patch spelled it.
+        Assert.Contains("public Secret? Described { get; set; }", holder);
+        Assert.Contains("Write-only.</remarks>\n    [JsonPropertyName(\"described\")]", holder);
+        Assert.Contains("Write-only.</remarks>\n    [JsonPropertyName(\"explicit\")]", holder);
+        Assert.Contains("Write-only.</remarks>\n    [JsonPropertyName(\"derived\")]", holder);
+        Assert.Contains("Write-only.</remarks>\n    [JsonPropertyName(\"composed\")]", holder);
+        Assert.Equal(4, holder.Split("/// <remarks>Write-only.</remarks>").Length - 1);
+        Assert.Contains("[JsonPropertyName(\"plain\")]", holder);
+        Assert.DoesNotContain("Write-only.</remarks>\n    [JsonPropertyName(\"plain\")]", holder);
+    }
+
+    [Fact]
     public void Emit_Keeps30NullableWorking()
     {
         var model = EmitModel(

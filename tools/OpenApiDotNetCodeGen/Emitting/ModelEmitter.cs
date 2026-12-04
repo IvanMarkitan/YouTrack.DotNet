@@ -139,14 +139,19 @@ internal sealed class ModelEmitter
                 ? $"/// <summary>The <c>{Naming.Xml(property.JsonName)}</c> field.</summary>"
                 : $"/// <summary>{Naming.Summary(property.Description)}</summary>");
 
-            // A $ref carries nothing of its own, so the value it names keeps its own read-only
-            // flag and allowed values: the component root is where a document usually says them.
+            // A $ref carries nothing of its own, so the value it names keeps its own direction
+            // flags and allowed values: the component root is where a document usually says them.
             var referenced = ReferencedSchema(property.Schema);
 
             var remarks = new List<string>();
-            if (property.ReadOnly || IsReadOnly(referenced))
+            if (property.ReadOnly || Carries(referenced, static schema => schema.ReadOnly))
             {
                 remarks.Add("Read-only.");
+            }
+
+            if (property.WriteOnly || Carries(referenced, static schema => schema.WriteOnly))
+            {
+                remarks.Add("Write-only.");
             }
 
             var allowed = AllowedValues(property.Schema) ??
@@ -361,33 +366,33 @@ internal sealed class ModelEmitter
     }
 
     /// <summary>
-    /// A schema is read-only when its own root says so or when an <c>allOf</c> base it composes
-    /// does: <c>readOnly</c> is an annotation, and a composed instance carries it.
+    /// A schema carries a direction flag when its own root says so or when an <c>allOf</c> base it
+    /// composes does: the flag is an annotation, and a composed instance carries it.
     /// </summary>
-    private bool IsReadOnly(SchemaInfo? schema) =>
-        IsReadOnly(schema, new HashSet<string>(StringComparer.Ordinal));
+    private bool Carries(SchemaInfo? schema, Func<SchemaInfo, bool> flag) =>
+        Carries(schema, flag, new HashSet<string>(StringComparer.Ordinal));
 
-    private bool IsReadOnly(SchemaInfo? schema, HashSet<string> seen)
+    private bool Carries(SchemaInfo? schema, Func<SchemaInfo, bool> flag, HashSet<string> seen)
     {
         if (schema is null || !seen.Add(schema.Name))
         {
             return false;
         }
 
-        if (schema.ReadOnly)
+        if (flag(schema))
         {
             return true;
         }
 
         if (schema.BaseName is not null &&
             _spec.ByName.TryGetValue(schema.BaseName, out var parent) &&
-            IsReadOnly(parent, seen))
+            Carries(parent, flag, seen))
         {
             return true;
         }
 
         return schema.ExtraBaseReferences.Any(reference =>
-            _spec.SchemaOf(reference) is { } further && IsReadOnly(further, seen));
+            _spec.SchemaOf(reference) is { } further && Carries(further, flag, seen));
     }
 
     private static string? ReferenceOf(JsonElement schema) =>

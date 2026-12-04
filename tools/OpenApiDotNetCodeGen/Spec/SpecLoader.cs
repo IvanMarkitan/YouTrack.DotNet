@@ -651,6 +651,8 @@ internal static class SpecLoader
             IsScalarRoot = scalarRoot,
             ReadOnly = value.TryGetProperty("readOnly", out var readOnly) &&
                 readOnly.ValueKind == JsonValueKind.True,
+            WriteOnly = value.TryGetProperty("writeOnly", out var writeOnly) &&
+                writeOnly.ValueKind == JsonValueKind.True,
             Deprecated = value.TryGetProperty("deprecated", out var deprecated) &&
                 deprecated.ValueKind == JsonValueKind.True,
             Shape = value,
@@ -1289,6 +1291,8 @@ internal static class SpecLoader
                 Required = required.Contains(entry.Name),
                 ReadOnly = isObject && schema.TryGetProperty("readOnly", out var readOnly) &&
                     readOnly.ValueKind == JsonValueKind.True,
+                WriteOnly = isObject && schema.TryGetProperty("writeOnly", out var writeOnly) &&
+                    writeOnly.ValueKind == JsonValueKind.True,
                 Deprecated = isObject && schema.TryGetProperty("deprecated", out var deprecated) &&
                     deprecated.ValueKind == JsonValueKind.True,
                 Nullable = SchemaTypes.Nullable(schema),
