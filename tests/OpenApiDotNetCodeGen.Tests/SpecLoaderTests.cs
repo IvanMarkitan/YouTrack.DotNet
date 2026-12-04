@@ -497,6 +497,77 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_WritesNoClassForABooleanRootAndTypesItAsJsonElement()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Booleans", "version": "1.0" },
+              "paths": {
+                "/x": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "d",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Anything" } } }
+                      }
+                    }
+                  }
+                },
+                "/y": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Nothing" } } }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Anything": true,
+                  "Nothing": false,
+                  "Doc": {
+                    "type": "object",
+                    "properties": {
+                      "anything": { "$ref": "#/components/schemas/Anything" },
+                      "nothing": { "$ref": "#/components/schemas/Nothing" }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Anything"].IsScalarRoot);
+        Assert.True(spec.ByName["Nothing"].IsScalarRoot);
+        Assert.Null(spec.TypeNameOf("#/components/schemas/Anything"));
+        Assert.Null(spec.TypeNameOf("#/components/schemas/Nothing"));
+        Assert.Empty(spec.UntypedReferences);
+
+        var directory = Scratch();
+        try
+        {
+            new ModelEmitter(spec, directory).Emit();
+            var doc = File.ReadAllText(
+                Directory.GetFiles(directory, "Doc.cs", SearchOption.AllDirectories).Single());
+
+            Assert.Contains("public JsonElement? Anything { get; set; }", doc);
+            Assert.Contains("public JsonElement? Nothing { get; set; }", doc);
+            Assert.Empty(Directory.GetFiles(directory, "Anything.cs", SearchOption.AllDirectories));
+            Assert.Empty(Directory.GetFiles(directory, "Nothing.cs", SearchOption.AllDirectories));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+
+        Assert.Contains("Task<JsonElement> GetXAsync(", EmitApi(spec, "X"));
+        Assert.Contains("JsonElement body", EmitApi(spec, "Y"));
+    }
+
+    [Fact]
     public void Emit_KeepsAMapWithFixedPropertiesAsAClass()
     {
         var spec = Load(

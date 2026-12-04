@@ -165,19 +165,23 @@ internal static class SpecLint
     /// A boolean schema is legal only from OpenAPI 3.1 on. A 3.0 document that reaches one where the
     /// generator reads a schema is reported, so a root, a <c>properties</c> member, an <c>items</c>
     /// value, an <c>allOf</c> part and a parameter or media-type <c>schema</c> all behave alike.
+    /// From 3.1 on, <c>true</c> is read as raw JSON, which admits every value; <c>false</c> admits
+    /// none, and that is a constraint no generated C# type can carry, so it is named rather than
+    /// dropped.
     /// </summary>
     private static void CheckBooleanSchemas(JsonObject document, LintReport report)
     {
-        if (SpecDocument.Dialect(document) != "3.0")
-        {
-            return;
-        }
-
-        WalkSchemas(document, "#", report);
+        var allowsBoolean = SpecDocument.Dialect(document) != "3.0";
+        WalkSchemas(document, "#", report, allowsBoolean);
     }
 
     /// <summary>Finds the schema positions outside <c>components.schemas</c> and checks each one.</summary>
-    private static void WalkSchemas(JsonNode? node, string where, LintReport report, bool schemaNames = false)
+    private static void WalkSchemas(
+        JsonNode? node,
+        string where,
+        LintReport report,
+        bool allowsBoolean,
+        bool schemaNames = false)
     {
         switch (node)
         {
@@ -194,7 +198,7 @@ internal static class SpecLint
 
                     if (key == "schema")
                     {
-                        CheckBooleanSchema(child, $"{where}/schema", report);
+                        CheckBooleanSchema(child, $"{where}/schema", report, allowsBoolean);
                         continue;
                     }
 
@@ -202,20 +206,25 @@ internal static class SpecLint
                     {
                         foreach (var (name, schema) in schemas)
                         {
-                            CheckBooleanSchema(schema, $"{where}/schemas/{name}", report);
+                            CheckBooleanSchema(schema, $"{where}/schemas/{name}", report, allowsBoolean);
                         }
 
                         continue;
                     }
 
-                    WalkSchemas(child, $"{where}/{key}", report, !schemaNames && SchemaMapKeys.Contains(key));
+                    WalkSchemas(
+                        child,
+                        $"{where}/{key}",
+                        report,
+                        allowsBoolean,
+                        !schemaNames && SchemaMapKeys.Contains(key));
                 }
 
                 break;
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    WalkSchemas(array[index], $"{where}[{index}]", report, schemaNames);
+                    WalkSchemas(array[index], $"{where}[{index}]", report, allowsBoolean, schemaNames);
                 }
 
                 break;
@@ -226,11 +235,23 @@ internal static class SpecLint
     /// Reports a boolean where a schema belongs and descends into the schemas the loader reads
     /// through <c>properties</c>, <c>items</c> and the composition keywords.
     /// </summary>
-    private static void CheckBooleanSchema(JsonNode? node, string where, LintReport report)
+    private static void CheckBooleanSchema(
+        JsonNode? node,
+        string where,
+        LintReport report,
+        bool allowsBoolean)
     {
         if (IsBoolean(node))
         {
-            report.Error($"{where}: boolean schemas are not supported by OpenAPI 3.0");
+            if (!allowsBoolean)
+            {
+                report.Error($"{where}: boolean schemas are not supported by OpenAPI 3.0");
+            }
+            else if (node is JsonValue value && value.TryGetValue<bool>(out var accepted) && !accepted)
+            {
+                report.Warning($"{where}: a false schema accepts no value, which no generated type can express");
+            }
+
             return;
         }
 
@@ -250,7 +271,7 @@ internal static class SpecLint
                         {
                             foreach (var (name, member) in members)
                             {
-                                CheckBooleanSchema(member, $"{where}/{key}/{name}", report);
+                                CheckBooleanSchema(member, $"{where}/{key}/{name}", report, allowsBoolean);
                             }
                         }
 
@@ -259,7 +280,7 @@ internal static class SpecLint
 
                     if (SchemaChildKeys.Contains(key))
                     {
-                        CheckBooleanSchema(child, $"{where}/{key}", report);
+                        CheckBooleanSchema(child, $"{where}/{key}", report, allowsBoolean);
                     }
                 }
 
@@ -267,7 +288,7 @@ internal static class SpecLint
             case JsonArray parts:
                 for (var index = 0; index < parts.Count; index++)
                 {
-                    CheckBooleanSchema(parts[index], $"{where}[{index}]", report);
+                    CheckBooleanSchema(parts[index], $"{where}[{index}]", report, allowsBoolean);
                 }
 
                 break;

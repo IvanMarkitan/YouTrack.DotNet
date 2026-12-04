@@ -2877,6 +2877,58 @@ public sealed class SpecLintTests
     }
 
     [Theory]
+    [InlineData("3.1.0")]
+    [InlineData("3.2.1")]
+    public void Analyze_WarnsAboutAFalseSchemaInA31And32(string version)
+    {
+        var report = SpecLint.Analyze(Parse(
+            $$"""
+            {
+              "openapi": "{{version}}",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [{ "name": "q", "in": "query", "schema": false }],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Nothing": false,
+                  "Doc": {
+                    "type": "object",
+                    "properties": {
+                      "nothing": false,
+                      "list": { "type": "array", "items": false },
+                      "composed": { "allOf": [false] },
+                      "closed": { "type": "object", "additionalProperties": false }
+                    }
+                  }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Equal(
+            new[]
+            {
+                "#/components/schemas/Doc/properties/composed/allOf[0]: a false schema accepts no value, which no generated type can express",
+                "#/components/schemas/Doc/properties/list/items: a false schema accepts no value, which no generated type can express",
+                "#/components/schemas/Doc/properties/nothing: a false schema accepts no value, which no generated type can express",
+                "#/components/schemas/Nothing: a false schema accepts no value, which no generated type can express",
+                "#/paths//x/get/parameters[0]/schema: a false schema accepts no value, which no generated type can express",
+            },
+            report.Findings
+                .Where(finding => finding.Severity == LintSeverity.Warning)
+                .Select(finding => finding.Message)
+                .OrderBy(message => message, StringComparer.Ordinal));
+    }
+
+    [Theory]
     [InlineData(
         """{"openapi":"3.1.0","info":{"title":"X","version":"1"},"servers":[{"url":"https://x.test/v1"}],"paths":{"/x":{"get":{"parameters":[{"name":"q","in":"query","content":{}}],"responses":{"204":{"description":"d"}}}}},"components":{"schemas":{}}}""")]
     [InlineData(

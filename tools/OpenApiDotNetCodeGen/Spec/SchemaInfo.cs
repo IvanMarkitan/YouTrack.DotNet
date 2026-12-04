@@ -18,8 +18,9 @@ internal sealed class SchemaInfo
     public bool MapsToJsonElement { get; set; }
 
     /// <summary>
-    /// True when the root declares one shape a class cannot carry, a scalar, an array or a map, so
-    /// no class is written and a reference is typed from <see cref="Shape"/> instead.
+    /// True when the root declares no member a class can hold — a scalar, an array, a map, or a
+    /// boolean schema, which admits every value or none — so no class is written and a reference
+    /// is typed from <see cref="Shape"/> instead.
     /// </summary>
     public bool IsScalarRoot { get; init; }
 

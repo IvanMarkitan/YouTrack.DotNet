@@ -962,7 +962,7 @@ public sealed class SpecConformanceTests
                         "type": "object",
                         "properties": {
                           "anything": true,
-                          "list": { "type": "array", "items": false },
+                          "list": { "type": "array", "items": true },
                           "composed": { "allOf": [true] }
                         }
                       }

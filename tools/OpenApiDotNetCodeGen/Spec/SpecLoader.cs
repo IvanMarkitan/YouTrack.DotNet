@@ -372,10 +372,13 @@ internal static class SpecLoader
         string? baseReference = null;
         var extraBaseReferences = new List<string>();
 
-        // 3.1 allows a boolean schema (true/false) where a schema object is expected.
+        // From 3.1 on a boolean schema (true/false) is a schema in its own right, and neither value
+        // names a member a class could hold: `true` admits every JSON value and `false` admits
+        // none. A class written for either would be empty, so the reference is typed as raw JSON
+        // the way a property holding the same boolean already is (SpecLint warns about `false`).
         if (value.ValueKind != JsonValueKind.Object)
         {
-            return new SchemaInfo { Name = name };
+            return new SchemaInfo { Name = name, Shape = value, IsScalarRoot = true };
         }
 
         ReadRequired(value, required);
