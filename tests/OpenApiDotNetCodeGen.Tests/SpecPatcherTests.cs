@@ -494,6 +494,81 @@ public sealed class SpecPatcherTests
         Assert.Empty(SpecPatcher.FindProblems(document, "^[=p]"));
     }
 
+    [Theory]
+    [InlineData("securitySchemes", """{ "type": "http", "scheme": "bearer" }""")]
+    [InlineData("parameters", """{ "name": "x-trace", "in": "query", "schema": { "type": "string" } }""")]
+    [InlineData("headers", """{ "schema": { "type": "string" } }""")]
+    [InlineData("responses", """{ "description": "not found" }""")]
+    [InlineData("requestBodies", """{ "content": { "application/json": { "schema": { "type": "string" } } } }""")]
+    [InlineData("links", """{ "operationId": "getThings" }""")]
+    [InlineData("pathItems", """{ "get": { "responses": { "200": { "description": "ok" } } } }""")]
+    public void Patch_LeavesAComponentNamedSecurityAlone(string folder, string component)
+    {
+        var document = JsonNode.Parse(
+            $$"""
+            {
+              "components": {
+                "{{folder}}": { "security": {{component}} }
+              }
+            }
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        var counts = SpecPatcher.Patch(document, warnings, "^[=p]");
+
+        Assert.Equal(new SpecPatcher.PatchCounts(0, 0, 0, 0), counts);
+        Assert.Empty(warnings);
+        Assert.True(JsonNode.DeepEquals(
+            JsonNode.Parse(component),
+            document["components"]![folder]!["security"]));
+        Assert.Empty(SpecPatcher.FindProblems(document, "^[=p]"));
+    }
+
+    [Fact]
+    public void Patch_StillScrubsASecurityBlockInsideACallbackNamedSecurity()
+    {
+        var document = JsonNode.Parse(
+            """
+            {
+              "components": {
+                "callbacks": {
+                  "security": {
+                    "{$request.body#/url}": {
+                      "post": {
+                        "security": [ { "oauth": [ "=secret" ] } ],
+                        "responses": { "200": { "description": "ok" } }
+                      }
+                    }
+                  }
+                }
+              },
+              "webhooks": {
+                "security": {
+                  "post": {
+                    "security": [ { "oauth": [ "=secret" ] } ],
+                    "responses": { "200": { "description": "ok" } }
+                  }
+                }
+              }
+            }
+            """)!.AsObject();
+        var warnings = new List<string>();
+
+        var counts = SpecPatcher.Patch(document, warnings, "^=");
+
+        Assert.Equal(2, counts.CredentialsRemoved);
+        Assert.Equal(2, counts.SecurityFixed);
+        Assert.Empty(warnings);
+        Assert.Equal(
+            """{"oauth":[]}""",
+            document["components"]!["callbacks"]!["security"]!["{$request.body#/url}"]!["post"]!["security"]![0]!
+                .ToJsonString());
+        Assert.Equal(
+            """{"oauth":[]}""",
+            document["webhooks"]!["security"]!["post"]!["security"]![0]!.ToJsonString());
+        Assert.Empty(SpecPatcher.FindProblems(document, "^="));
+    }
+
     [Fact]
     public void Patch_WrapsRefSiblingsInAllOf()
     {

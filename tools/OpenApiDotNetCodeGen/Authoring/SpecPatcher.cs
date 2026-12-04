@@ -24,11 +24,28 @@ internal static class SpecPatcher
         };
 
     /// <summary>
+    /// Keys whose object maps arbitrary names to component objects, so every member is a name and not a
+    /// keyword: a security scheme, a parameter, a header or a response called <c>security</c> is data,
+    /// while the operations inside a callback or a path item named <c>security</c> still carry real
+    /// security blocks.
+    /// </summary>
+    private static readonly HashSet<string> ComponentMapKeys =
+        new(StringComparer.Ordinal)
+        {
+            "securitySchemes", "parameters", "responses", "requestBodies", "headers", "links",
+            "callbacks", "pathItems", "webhooks",
+        };
+
+    /// <summary>
     /// Whether a key is a specification extension. Its value is opaque — OpenAPI leaves both the shape
     /// and the meaning to whoever defined the extension — so a <c>$ref</c> beside other keys inside one
     /// is data to keep as written, not a reference to wrap, and the scan agrees with the patch.
     /// </summary>
     private static bool IsExtension(string key) => key.StartsWith("x-", StringComparison.Ordinal);
+
+    /// <summary>Whether a key's value maps names to schemas or to component objects.</summary>
+    private static bool NamesMap(string key) =>
+        SchemaMapKeys.Contains(key) || ComponentMapKeys.Contains(key);
 
     /// <summary>Counters for the fixes one patch run applied.</summary>
     internal sealed record PatchCounts(
@@ -124,7 +141,7 @@ internal static class SpecPatcher
                             counts,
                             warnings,
                             redaction,
-                            !schemaNames && SchemaMapKeys.Contains(key));
+                            !schemaNames && NamesMap(key));
                     }
                 }
 
@@ -422,7 +439,7 @@ internal static class SpecPatcher
                         $"{where}/{key}",
                         problems,
                         redaction,
-                        !schemaNames && SchemaMapKeys.Contains(key));
+                        !schemaNames && NamesMap(key));
                 }
 
                 return;
