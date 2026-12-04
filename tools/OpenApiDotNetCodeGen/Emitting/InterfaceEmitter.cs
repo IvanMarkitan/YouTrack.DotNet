@@ -7,6 +7,7 @@ namespace OpenApiDotNetCodeGen;
 internal sealed class InterfaceEmitter
 {
     private readonly Spec _spec;
+    private readonly SchemaTyper _typer;
     private readonly string _directory;
     private readonly IReadOnlyDictionary<OperationInfo, string> _names;
     private readonly CodeGenSettings _settings;
@@ -18,6 +19,7 @@ internal sealed class InterfaceEmitter
         CodeGenSettings? settings = null)
     {
         _spec = spec;
+        _typer = new SchemaTyper(spec);
         _directory = directory;
         _names = names;
         _settings = settings ?? CodeGenSettings.Default;
@@ -49,7 +51,7 @@ internal sealed class InterfaceEmitter
             }
 
             first = false;
-            WriteOperation(writer, OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf, _spec.UnionTypeName, _settings));
+            WriteOperation(writer, OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf, _spec.UnionTypeName, _typer, _settings));
         }
 
         writer.Close();

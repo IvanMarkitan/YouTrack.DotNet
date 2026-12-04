@@ -497,6 +497,177 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_TypesAMapRootAtABodyAndAResponseByItsValueSchema()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Map roots", "version": "1.0" },
+              "paths": {
+                "/maps/body-map": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Labels" } } }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/maps/body-inline-map": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": { "type": "object", "additionalProperties": { "type": "number" } }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/maps/body-map-of-model": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pets" } } }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/maps/body-mixed": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Mixed" } } }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/maps/body-open": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Open" } } }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/maps/body-loop": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Loop" } } }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/maps/body-nested": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Nested" } } }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/maps/form-map": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": { "$ref": "#/components/schemas/Labels" }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                },
+                "/maps/resp-map": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "d",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Labels" } } }
+                      }
+                    }
+                  }
+                },
+                "/maps/resp-inline-map": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "d",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "object",
+                              "additionalProperties": { "type": "integer", "format": "int64" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/maps/resp-map-of-model": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "d",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pets" } } }
+                      }
+                    }
+                  }
+                },
+                "/maps/q-map": {
+                  "get": {
+                    "parameters": [
+                      { "name": "q", "in": "query", "schema": { "$ref": "#/components/schemas/Labels" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Pet": { "type": "object", "properties": { "name": { "type": "string" } } },
+                  "Labels": { "type": "object", "additionalProperties": { "type": "string" } },
+                  "Pets": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/Pet" } },
+                  "Nested": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/Labels" } },
+                  "Open": { "type": "object", "additionalProperties": true },
+                  "Loop": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/Loop" } },
+                  "Mixed": {
+                    "type": "object",
+                    "properties": { "id": { "type": "string" } },
+                    "additionalProperties": { "type": "number" }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.True(spec.ByName["Labels"].IsScalarRoot);
+        Assert.True(spec.ByName["Pets"].IsScalarRoot);
+        Assert.True(spec.ByName["Nested"].IsScalarRoot);
+        Assert.Empty(spec.UntypedReferences);
+
+        var api = EmitApi(spec, "Maps");
+        Assert.Contains("Dictionary<string, string> body,", api);
+        Assert.Contains("Dictionary<string, double> body,", api);
+        Assert.Contains("Dictionary<string, global::Api.Contracts.Pet> body,", api);
+        Assert.Contains("Dictionary<string, Dictionary<string, string>> body,", api);
+        Assert.Contains("Dictionary<string, JsonElement?> body,", api);
+        Assert.Contains("JsonElement body,", api);
+        Assert.Contains("global::Api.Contracts.Mixed body,", api);
+        Assert.Contains("Task<Dictionary<string, string>> GetMapsRespMapAsync(", api);
+        Assert.Contains("Task<Dictionary<string, long>> GetMapsRespInlineMapAsync(", api);
+        Assert.Contains("Task<Dictionary<string, global::Api.Contracts.Pet>> GetMapsRespMapOfModelAsync(", api);
+
+        // A map is a container the client can send or read; an object query parameter is one value
+        // on the wire, so the parameter position keeps its string.
+        Assert.Contains("string? q = null,", api);
+
+        var client = EmitClient(spec);
+        Assert.Contains("request.Content = JsonBody(body);", client);
+        Assert.Contains("request.Content = FormBody(body);", client);
+    }
+
+    [Fact]
     public void Emit_WritesNoClassForABooleanRootAndTypesItAsJsonElement()
     {
         var spec = Load(

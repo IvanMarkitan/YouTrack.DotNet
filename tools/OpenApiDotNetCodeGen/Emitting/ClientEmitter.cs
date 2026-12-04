@@ -4,6 +4,7 @@ namespace OpenApiDotNetCodeGen;
 internal sealed class ClientEmitter
 {
     private readonly Spec _spec;
+    private readonly SchemaTyper _typer;
     private readonly string _directory;
     private readonly IReadOnlyDictionary<OperationInfo, string> _names;
     private readonly CodeGenSettings _settings;
@@ -15,6 +16,7 @@ internal sealed class ClientEmitter
         CodeGenSettings? settings = null)
     {
         _spec = spec;
+        _typer = new SchemaTyper(spec);
         _directory = directory;
         _names = names;
         _settings = settings ?? CodeGenSettings.Default;
@@ -32,7 +34,7 @@ internal sealed class ClientEmitter
                 .ToDictionary(static item => item.Path, static item => item.Name, StringComparer.Ordinal);
             var plans = group
                 .Select(operation => (
-                    Plan: OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf, _spec.UnionTypeName, _settings),
+                    Plan: OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf, _spec.UnionTypeName, _typer, _settings),
                     Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
                 .ToList();
             WriteFile(group.Key, plans);

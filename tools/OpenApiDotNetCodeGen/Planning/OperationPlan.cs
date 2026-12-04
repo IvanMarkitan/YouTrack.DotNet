@@ -37,6 +37,7 @@ internal sealed class OperationPlan
         ResponseTypeInfo response,
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
+        SchemaTyper typer,
         CodeGenSettings settings)
     {
         Operation = operation;
@@ -54,11 +55,13 @@ internal sealed class OperationPlan
         Response = response;
         _typeName = typeName;
         _unionType = unionType;
+        _typer = typer;
         _settings = settings;
     }
 
     private readonly Func<string, string?> _typeName;
     private readonly Func<JsonElement, string?> _unionType;
+    private readonly SchemaTyper _typer;
     private readonly CodeGenSettings _settings;
 
     public OperationInfo Operation { get; }
@@ -100,6 +103,7 @@ internal sealed class OperationPlan
         string methodName,
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
+        SchemaTyper typer,
         CodeGenSettings? settings = null)
     {
         settings ??= CodeGenSettings.Default;
@@ -175,9 +179,10 @@ internal sealed class OperationPlan
             fileNameParameter,
             filePartName,
             Unique("cancellationToken", used),
-            ResponseType(operation.Response, typeName, unionType, settings),
+            ResponseType(operation.Response, typeName, unionType, typer, settings),
             typeName,
             unionType,
+            typer,
             settings);
     }
 
@@ -250,7 +255,7 @@ internal sealed class OperationPlan
             {
                 BodyKind.Binary => "Stream",
                 BodyKind.Text or BodyKind.Other => "string",
-                _ => RequestBodyType(body, _typeName, _unionType, _settings),
+                _ => RequestBodyType(body, _typeName, _unionType, _typer, _settings),
             };
             signature.Add($"{type} {BodyName}");
         }
@@ -421,6 +426,7 @@ internal sealed class OperationPlan
         BodyInfo body,
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
+        SchemaTyper typer,
         CodeGenSettings settings)
     {
         if (body.Schema.ValueKind == JsonValueKind.Object)
@@ -450,6 +456,13 @@ internal sealed class OperationPlan
                 {
                     return $"List<{Contract(element, settings)}>";
                 }
+            }
+
+            // A map root writes no class: the loader registers it as a scalar root, so the body is
+            // typed from its value schema the way the same map at a property already is.
+            if (typer.Dictionary(body.Schema, name => Contract(name, settings)) is { } mapped)
+            {
+                return mapped;
             }
         }
 
@@ -495,6 +508,7 @@ internal sealed class OperationPlan
         ResponseInfo response,
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
+        SchemaTyper typer,
         CodeGenSettings settings)
     {
         switch (MediaTypes.KindOf(response.ContentType, response.Schema ?? default))
@@ -520,11 +534,10 @@ internal sealed class OperationPlan
             return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
         }
 
-        if (SchemaTypes.Reference(schema.Value) is { } reference)
+        if (SchemaTypes.Reference(schema.Value) is { } reference &&
+            typeName(reference) is { } referenced)
         {
-            return typeName(reference) is { } named
-                ? new ResponseTypeInfo(ResponseKind.Single, Contract(named, settings), $"Task<{Contract(named, settings)}>")
-                : new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
+            return new ResponseTypeInfo(ResponseKind.Single, Contract(referenced, settings), $"Task<{Contract(referenced, settings)}>");
         }
 
         if (unionType(schema.Value) is { } union)
@@ -546,6 +559,12 @@ internal sealed class OperationPlan
                     : "JsonElement"
                 : "JsonElement";
             return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
+        }
+
+        // A map root writes no class, so the response is typed from its value schema.
+        if (typer.Dictionary(schema.Value, name => Contract(name, settings)) is { } mapped)
+        {
+            return new ResponseTypeInfo(ResponseKind.Single, mapped, $"Task<{mapped}>");
         }
 
         return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
