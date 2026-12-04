@@ -8,8 +8,8 @@ Back to the [API reference index](API-Reference).
 | --- | --- | --- | --- |
 | `GetRolesAsync` | `GET /roles` | `fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Role>` |
 | `PostRolesAsync` | `POST /roles` | `body: Role`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Role` |
+| `DeleteRolesByIdAsync` | `DELETE /roles/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
 | `GetRolesByIdAsync` | `GET /roles/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Role` |
 | `PostRolesByIdAsync` | `POST /roles/{id}` | `id: string`<br>`body: Role`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Role` |
-| `DeleteRolesByIdAsync` | `DELETE /roles/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload. `skip` and `top` are sent as `$skip` and `$top`, and only when set.

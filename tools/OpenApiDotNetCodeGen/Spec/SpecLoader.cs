@@ -38,8 +38,16 @@ internal static class SpecLoader
         return true;
     }
 
-    public static Spec Load(string path) =>
-        Load(JsonDocument.Parse(SpecDocument.Load(path).ToJsonString()));
+    public static Spec Load(string path)
+    {
+        var document = SpecDocument.Load(path);
+
+        // A document split across files reads like a bundle: every external reference is imported
+        // beside the components before anything else looks at it.
+        SpecReferences.Resolve(document, path);
+
+        return Load(JsonDocument.Parse(document.ToJsonString()));
+    }
 
     public static Spec Load(JsonDocument document, string? fallbackBaseUrl = null)
     {

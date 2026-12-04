@@ -1699,7 +1699,7 @@ public sealed class SpecLoaderTests
                 "schemas": {
                   "Document": {
                     "type": "object",
-                    "properties": { "extra": { "$ref": "other.json#/Extra" } }
+                    "properties": { "extra": { "$ref": "https://other.test/spec.json#/Extra" } }
                   }
                 }
               }
@@ -1707,7 +1707,7 @@ public sealed class SpecLoaderTests
             """);
 
         Assert.Contains("public JsonElement? Extra { get; set; }", EmitModel(spec, "Document"));
-        Assert.Contains("other.json#/Extra", spec.UntypedReferences);
+        Assert.Contains("https://other.test/spec.json#/Extra", spec.UntypedReferences);
     }
 
     [Fact]
@@ -1729,7 +1729,7 @@ public sealed class SpecLoaderTests
                         "required": true,
                         "schema": { "$ref": "#/components/parameters/Count" }
                       },
-                      { "name": "X-Trace", "in": "header", "schema": { "$ref": "other.json#/Extra" } },
+                      { "name": "X-Trace", "in": "header", "schema": { "$ref": "https://other.test/spec.json#/Extra" } },
                       { "name": "session", "in": "cookie", "schema": { "$ref": "#/components/parameters/Page" } }
                     ],
                     "responses": { "204": { "description": "done" } }
@@ -1756,7 +1756,7 @@ public sealed class SpecLoaderTests
         Assert.Contains("TryAddWithoutValidation(\"X-Trace\", JsonQueryString(xTrace));", client);
         Assert.Contains("cookies.Add(\"session=\" + JsonQueryString(session));", client);
         Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
-        Assert.Contains("other.json#/Extra", spec.UntypedReferences);
+        Assert.Contains("https://other.test/spec.json#/Extra", spec.UntypedReferences);
     }
 
     [Fact]
@@ -3073,7 +3073,7 @@ public sealed class SpecLoaderTests
                   },
                   "Dog": {
                     "allOf": [
-                      { "$ref": "other.yaml#/components/schemas/Pet" },
+                      { "$ref": "https://other.test/spec.yaml#/components/schemas/Pet" },
                       {
                         "type": "object",
                         "properties": { "name": { "type": "string" }, "bark": { "type": "string" } }
@@ -3095,7 +3095,7 @@ public sealed class SpecLoaderTests
         Assert.Contains("public partial class Dog", dog);
         Assert.DoesNotContain("class Dog : Pet", dog);
         Assert.Contains("public string? Name { get; set; }", dog);
-        Assert.Contains("other.yaml#/components/schemas/Pet", spec.UntypedReferences);
+        Assert.Contains("https://other.test/spec.yaml#/components/schemas/Pet", spec.UntypedReferences);
     }
 
     [Fact]
@@ -3115,7 +3115,7 @@ public sealed class SpecLoaderTests
                       "propertyName": "kind",
                       "mapping": {
                         "cat": "#/components/schemas/Cat",
-                        "feathers": "other.yaml#/components/schemas/Bird"
+                        "feathers": "https://other.test/spec.yaml#/components/schemas/Bird"
                       }
                     },
                     "properties": { "kind": { "type": "string" } }
@@ -3140,7 +3140,7 @@ public sealed class SpecLoaderTests
         // "feathers" belongs to another document's Bird, so the local Bird keeps the value its
         // name gives it instead of being relabelled.
         Assert.Equal(
-            "other.yaml#/components/schemas/Bird",
+            "https://other.test/spec.yaml#/components/schemas/Bird",
             spec.ByName["Pet"].DiscriminatorMapping["feathers"]);
 
         var pet = EmitModel(spec, "Pet");
@@ -3463,6 +3463,274 @@ public sealed class SpecLoaderTests
             Assert.Empty(Imports(Read(directory, "Things", "ThingsApi.cs")));
             Assert.Empty(Imports(Read(directory, "Things", "ThingsEndpoints.cs")));
             Assert.Empty(Imports(Read(directory, "Shared", "ApiSurface.cs")));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_ReadsASchemaWrittenInAnotherFile()
+    {
+        var spec = LoadFiles(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Split", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Shelter": {
+                    "type": "object",
+                    "properties": { "pet": { "$ref": "pet.yaml#/components/schemas/Pet" } }
+                  }
+                }
+              }
+            }
+            """,
+            ("pet.yaml",
+             """
+             components:
+               schemas:
+                 Pet:
+                   type: object
+                   properties:
+                     name:
+                       type: string
+             """));
+
+        Assert.Equal("name", spec.ByName["Pet"].Properties.Single().JsonName);
+
+        var reference = SchemaTypes.Reference(spec.ByName["Shelter"].Properties.Single().Schema);
+        Assert.Equal("#/components/schemas/Pet", reference);
+        Assert.Equal("Pet", spec.TypeNameOf(reference!));
+        Assert.Empty(spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_ReadsAParameterBodyAndResponseWrittenInAnotherFile()
+    {
+        var spec = LoadFiles(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Split", "version": "1.0" },
+              "paths": {
+                "/pets": {
+                  "post": {
+                    "parameters": [ { "$ref": "sub/shared.yaml#/components/parameters/Page" } ],
+                    "requestBody": { "$ref": "sub/shared.yaml#/components/requestBodies/Payload" },
+                    "responses": { "200": { "$ref": "sub/shared.yaml#/components/responses/Ok" } }
+                  }
+                }
+              }
+            }
+            """,
+            ("pet.yaml",
+             """
+             components:
+               schemas:
+                 Pet:
+                   type: object
+                   properties:
+                     name:
+                       type: string
+             """),
+            (Path.Combine("sub", "shared.yaml"),
+             """
+             components:
+               schemas:
+                 Page:
+                   type: object
+                   properties:
+                     items:
+                       type: array
+                       items:
+                         type: string
+               parameters:
+                 Page:
+                   name: page
+                   in: query
+                   schema:
+                     type: integer
+               requestBodies:
+                 Payload:
+                   content:
+                     application/json:
+                       schema:
+                         $ref: ../pet.yaml#/components/schemas/Pet
+               responses:
+                 Ok:
+                   description: ok
+                   content:
+                     application/json:
+                       schema:
+                         $ref: '#/components/schemas/Page'
+             """));
+
+        var operation = spec.Operations.Single();
+        Assert.Equal("page", operation.QueryParameters.Single().Name);
+        Assert.Equal("integer", SchemaTypes.Name(operation.QueryParameters.Single().Schema));
+
+        Assert.Equal("application/json", operation.Body!.ContentType);
+        Assert.Equal(
+            "#/components/schemas/Pet",
+            SchemaTypes.Reference(operation.Body.Schema));
+        Assert.Equal("Pet", spec.TypeNameOf(SchemaTypes.Reference(operation.Body.Schema)!));
+
+        Assert.Equal(
+            "#/components/schemas/Page",
+            SchemaTypes.Reference(operation.Response.Schema!.Value));
+        Assert.Equal("items", spec.ByName["Page"].Properties.Single().JsonName);
+    }
+
+    [Fact]
+    public void Emit_SuffixesAnImportedComponentWhoseNameIsTaken()
+    {
+        var spec = LoadFiles(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Split", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": { "type": "object", "properties": { "id": { "type": "string" } } },
+                  "Shelter": {
+                    "type": "object",
+                    "properties": { "pet": { "$ref": "pet.yaml#/components/schemas/Pet" } }
+                  }
+                }
+              }
+            }
+            """,
+            ("pet.yaml",
+             """
+             components:
+               schemas:
+                 Pet:
+                   type: object
+                   properties:
+                     name:
+                       type: string
+             """));
+
+        Assert.Equal("id", spec.ByName["Pet"].Properties.Single().JsonName);
+        Assert.Equal("name", spec.ByName["Pet2"].Properties.Single().JsonName);
+        Assert.Equal(
+            "#/components/schemas/Pet2",
+            SchemaTypes.Reference(spec.ByName["Shelter"].Properties.Single().Schema));
+    }
+
+    [Fact]
+    public void Emit_LeavesARemoteReferenceAndAPayloadReferenceAlone()
+    {
+        var spec = LoadFiles(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Split", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Thing": {
+                    "type": "object",
+                    "properties": {
+                      "remote": { "$ref": "https://example.test/pet.yaml#/components/schemas/Pet" },
+                      "sample": {
+                        "type": "object",
+                        "example": { "$ref": "missing.yaml#/components/schemas/Nope" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Single(spec.Schemas);
+        Assert.Equal(
+            "https://example.test/pet.yaml#/components/schemas/Pet",
+            SchemaTypes.Reference(spec.ByName["Thing"].Properties.Single(property => property.JsonName == "remote").Schema));
+        Assert.Equal(
+            "missing.yaml#/components/schemas/Nope",
+            spec.ByName["Thing"].Properties.Single(property => property.JsonName == "sample").Schema
+                .GetProperty("example").GetProperty("$ref").GetString());
+    }
+
+    [Fact]
+    public void Emit_ReadsAFileThatReferencesItself()
+    {
+        var spec = LoadFiles(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Split", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Tree": {
+                    "type": "object",
+                    "properties": { "node": { "$ref": "node.yaml#/components/schemas/Node" } }
+                  }
+                }
+              }
+            }
+            """,
+            ("node.yaml",
+             """
+             components:
+               schemas:
+                 Node:
+                   type: object
+                   properties:
+                     child:
+                       $ref: '#/components/schemas/Node'
+             """));
+
+        Assert.Equal(2, spec.Schemas.Count);
+        Assert.Equal(
+            "#/components/schemas/Node",
+            SchemaTypes.Reference(spec.ByName["Node"].Properties.Single().Schema));
+    }
+
+    [Fact]
+    public void Load_ReportsAReferencedFileThatDoesNotExist()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => LoadFiles(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Split", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": { "$ref": "missing.yaml#/components/schemas/Pet" }
+                }
+              }
+            }
+            """));
+
+        Assert.Contains("missing.yaml", error.Message);
+        Assert.Contains("does not exist", error.Message);
+    }
+
+    private static Spec LoadFiles(string root, params (string Path, string Text)[] files)
+    {
+        var directory = Scratch();
+        try
+        {
+            foreach (var (path, text) in files)
+            {
+                var file = Path.Combine(directory, path);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.WriteAllText(file, text);
+            }
+
+            var rootPath = Path.Combine(directory, "openapi.json");
+            File.WriteAllText(rootPath, root);
+            return SpecLoader.Load(rootPath);
         }
         finally
         {

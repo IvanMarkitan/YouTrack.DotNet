@@ -41,6 +41,23 @@ public static class CodeGenerator
             }
         }
 
+        try
+        {
+            // After the schema check, which reads the document the user wrote: a reference to another
+            // file is imported so the lint and the loader read the whole of a split document.
+            SpecReferences.Resolve(document, options.SpecPath);
+        }
+        catch (Exception exception)
+        {
+            return new GenerationResult
+            {
+                Status = GenerationStatus.Failed,
+                SchemaChecked = options.ValidateAgainstOfficialSchema,
+                SchemaVersion = schemaVersion,
+                Error = exception.Message,
+            };
+        }
+
         SpecNames identity;
         ModelDomainPolicy domains;
         try

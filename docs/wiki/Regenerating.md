@@ -67,7 +67,12 @@ With an SDK path, the contracts directory defaults to a sibling folder named aft
 namespace, which defaults to `<namespace>.Contracts`. The document may be OpenAPI
 3.0.x, 3.1.x or 3.2.x and JSON or YAML. The loader reads 3.1 `type` arrays such as
 `["string", "null"]` as nullable properties, accepts `$ref` beside other schema keywords, and
-follows `$ref`s to `components/parameters`, `requestBodies`, `responses` and `pathItems`.
+follows `$ref`s to `components/parameters`, `requestBodies`, `responses` and `pathItems`. A `$ref`
+that names another file is read too, relative to the document that writes it — the target is
+imported beside the components the root document has and the reference becomes local, with the file's
+own `#/…` references resolved in that file — so a document split across files generates like one
+bundle; a URL is not fetched, and a file reference that names no file fails the run rather than
+degrading quietly.
 
 The 3.2 constructs that change generated code are read too:
 
@@ -239,9 +244,11 @@ repaired in memory:
   client because a method returns the body alone, a `false` schema in a 3.1 or 3.2 document, which
   accepts no value and leaves no C# type that could express that, a `deepObject` parameter, a header
   parameter named `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
-  a `$ref` that does not name a component schema or a `$defs` member of one (an external file, a
+  a `$ref` that does not name a component schema or a `$defs` member of one (a URL, a
   parameter, a container written outside a component schema root) becoming `JsonElement` in a type
-  position and dropping the parameter, request body, response or path item it stands for, and
+  position and dropping the parameter, request body, response or path item it stands for — a
+  `$ref` to another file is not one of these: it is read and imported first, so it is resolved as
+  the local reference it becomes — and
   a document without `info`, `paths`, `components.schemas` or an absolute
   `servers[0].url`. The checked-in export reports none.
 - **Fixes** are reported as `fixed:` lines: a 3.1 document using `nullable` gets `type: [x, "null"]`,

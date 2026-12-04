@@ -8,6 +8,7 @@ Back to the [API reference index](API-Reference).
 | --- | --- | --- | --- |
 | `GetUsersAsync` | `GET /users` | `fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<User>` |
 | `PostUsersAsync` | `POST /users` | `body: User`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `User` |
+| `GetUsersMeAsync` | `GET /users/me` | `fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Me` |
 | `GetUsersByIdAsync` | `GET /users/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `User` |
 | `PostUsersByIdAsync` | `POST /users/{id}` | `id: string`<br>`body: User`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `User` |
 | `GetUsersByIdProfilesGeneralAsync` | `GET /users/{id}/profiles/general` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `GeneralUserProfile` |
@@ -18,6 +19,5 @@ Back to the [API reference index](API-Reference).
 | `PostUsersByIdProfilesTimetrackingAsync` | `POST /users/{id}/profiles/timetracking` | `id: string`<br>`body: TimeTrackingUserProfile`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `TimeTrackingUserProfile` |
 | `GetUsersByIdSavedQueriesAsync` | `GET /users/{id}/savedQueries` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<SavedQuery>` |
 | `GetUsersByIdTagsAsync` | `GET /users/{id}/tags` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Tag>` |
-| `GetUsersMeAsync` | `GET /users/me` | `fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Me` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload. `skip` and `top` are sent as `$skip` and `$top`, and only when set.

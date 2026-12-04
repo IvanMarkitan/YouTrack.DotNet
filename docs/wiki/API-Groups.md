@@ -8,9 +8,9 @@ Back to the [API reference index](API-Reference).
 | --- | --- | --- | --- |
 | `GetGroupsAsync` | `GET /groups` | `query: string?`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<UserGroup>` |
 | `PostGroupsAsync` | `POST /groups` | `body: UserGroup`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `UserGroup` |
+| `DeleteGroupsByIdAsync` | `DELETE /groups/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
 | `GetGroupsByIdAsync` | `GET /groups/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `UserGroup` |
 | `PostGroupsByIdAsync` | `POST /groups/{id}` | `id: string`<br>`body: UserGroup`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `UserGroup` |
-| `DeleteGroupsByIdAsync` | `DELETE /groups/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
 | `GetGroupsByIdOwnUsersAsync` | `GET /groups/{id}/ownUsers` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<User>` |
 | `PostGroupsByIdOwnUsersByUserIdAsync` | `POST /groups/{id}/ownUsers/{userId}` | `id: string`<br>`userId: string`<br>`body: User`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `User` |
 | `GetGroupsByIdSubGroupsAsync` | `GET /groups/{id}/subGroups` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<NestedGroup>` |

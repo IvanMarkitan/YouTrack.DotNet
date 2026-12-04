@@ -8,9 +8,9 @@ Back to the [API reference index](API-Reference).
 | --- | --- | --- | --- |
 | `GetTagsAsync` | `GET /tags` | `query: string?`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Tag>` |
 | `PostTagsAsync` | `POST /tags` | `body: Tag`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Tag` |
+| `DeleteTagsByIdAsync` | `DELETE /tags/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
 | `GetTagsByIdAsync` | `GET /tags/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Tag` |
 | `PostTagsByIdAsync` | `POST /tags/{id}` | `id: string`<br>`body: Tag`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Tag` |
-| `DeleteTagsByIdAsync` | `DELETE /tags/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
 | `GetTagsByIdIssuesAsync` | `GET /tags/{id}/issues` | `id: string`<br>`customFields: string?`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Issue>` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload. `skip` and `top` are sent as `$skip` and `$top`, and only when set.
