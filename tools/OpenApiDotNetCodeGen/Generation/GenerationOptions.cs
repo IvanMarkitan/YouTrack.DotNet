@@ -48,11 +48,12 @@ public sealed record GenerationOptions
     public bool SplitProjects { get; init; }
 
     /// <summary>
-    /// The name a <see cref="SplitProjects"/> run gives its container and its projects, instead of
-    /// the one derived from the document. A bare run passes the working folder's name, so the tree
-    /// reads <c>src\&lt;name&gt;Api\&lt;name&gt;.Api</c> and its siblings.
+    /// The name a run gives its tree instead of deriving one from a folder or the document. A
+    /// <see cref="SplitProjects"/> run names its container and its dotted projects after it, and a
+    /// bare two-tree run names the folders it creates after it. Left null, a split run uses the
+    /// document's service name and a bare run uses the name of the folder it writes into.
     /// </summary>
-    public string? SplitContainerName { get; init; }
+    public string? ProjectName { get; init; }
 
     /// <summary>Check the document against the official OpenAPI JSON Schema before linting.</summary>
     public bool ValidateAgainstOfficialSchema { get; init; }

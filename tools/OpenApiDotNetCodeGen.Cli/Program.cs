@@ -26,7 +26,7 @@ switch (arguments.Parse(args))
 var specPath = Path.GetFullPath(arguments.SpecPath!);
 string sdkDirectory;
 string? contractsDirectory;
-string? splitContainerName = null;
+string? projectName = arguments.ProjectName;
 
 if (arguments.SdkDirectory is { } sdkArgument)
 {
@@ -40,26 +40,27 @@ else
 {
     // No SDK path: the working directory, or the folder --output names, is the anchor, so a run in a
     // scratch folder stays there instead of writing into the repository around it. Both layouts name
-    // their projects after that folder and live in <root>/src/<name>Api: the pair puts <name> and
-    // <name>.Contracts there, a split run its four dotted projects.
+    // their projects after --project-name or that folder and live in <root>/src/<name>Api: the pair
+    // puts <name> and <name>.Contracts there, a split run its four dotted projects.
     var root = arguments.OutputDirectory is { } output
         ? Path.GetFullPath(output)
         : Directory.GetCurrentDirectory();
-    var project = Path.GetFileName(Path.TrimEndingDirectorySeparator(root));
+    var project = projectName ?? Path.GetFileName(Path.TrimEndingDirectorySeparator(root));
     if (project.Length == 0)
     {
         Console.Error.WriteLine(
-            $"cannot name a project after the drive root '{root}'; pass an sdk directory or --output <folder>.");
+            $"cannot name a project after the drive root '{root}'; pass an sdk directory, " +
+            "--output <folder> or --project-name <name>.");
         Console.Error.WriteLine(Usage.Text);
         return 2;
     }
 
+    projectName = project;
     var sources = Path.Combine(root, "src");
     if (arguments.SplitProjects)
     {
         sdkDirectory = sources;
         contractsDirectory = null;
-        splitContainerName = project;
     }
     else
     {
@@ -70,7 +71,7 @@ else
 }
 
 var result = CodeGenerator.Generate(
-    arguments.ToOptions(specPath, sdkDirectory, contractsDirectory, splitContainerName));
+    arguments.ToOptions(specPath, sdkDirectory, contractsDirectory, projectName));
 
 if (result.Status == GenerationStatus.SchemaInvalid)
 {

@@ -18,6 +18,8 @@ internal sealed class GenerateArguments
 
     public string? OutputDirectory { get; private set; }
 
+    public string? ProjectName { get; private set; }
+
     public bool ValidateSchema { get; private set; }
 
     public string? Namespace { get; private set; }
@@ -253,6 +255,24 @@ internal sealed class GenerateArguments
 
                     OutputDirectory = outputDirectory;
                     break;
+                case "--project-name":
+                    if (!Take(args, ref index, out var projectName))
+                    {
+                        return Fail("--project-name needs a name.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(projectName))
+                    {
+                        return Fail("--project-name must not be empty or whitespace.");
+                    }
+
+                    if (FileNameRules.ContainsReserved(projectName))
+                    {
+                        return Fail("--project-name must be a name with no path characters.");
+                    }
+
+                    ProjectName = projectName;
+                    break;
                 case "--package-version":
                     if (!Take(args, ref index, out var packageVersion))
                     {
@@ -425,6 +445,15 @@ internal sealed class GenerateArguments
                 "--output chooses the root of a run with no sdk directory, so no sdk directory can be given with it.");
         }
 
+        // A two-tree run takes its project names from the two folders it is given, so a name of its
+        // own would sit in folders called something else. A split run names its projects itself.
+        if (ProjectName is not null && SdkDirectory is not null && !SplitProjects)
+        {
+            return Fail(
+                "--project-name cannot name the projects of a run that gives an sdk directory, since its " +
+                "folders already name them; leave the directory out or add --split-projects.");
+        }
+
         // A split run names its three folders itself, so a contracts path has nowhere to go. The root
         // may be left out: the CLI falls back to the repository's src, as it does for the pair.
         if (SplitProjects && ContractsDirectory is not null)
@@ -440,7 +469,7 @@ internal sealed class GenerateArguments
         string specPath,
         string sdkDirectory,
         string? contractsDirectory,
-        string? splitContainerName = null) => new()
+        string? projectName = null) => new()
         {
             SpecPath = specPath,
             SdkDirectory = sdkDirectory,
@@ -462,7 +491,7 @@ internal sealed class GenerateArguments
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
             SplitProjects = SplitProjects,
-            SplitContainerName = splitContainerName,
+            ProjectName = projectName,
             PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,
             PackageAuthor = PackageAuthor ?? GenerationOptions.DefaultPackageAuthor,
             PackageCopyrightHolder = PackageCopyrightHolder ?? GenerationOptions.DefaultPackageCopyrightHolder,

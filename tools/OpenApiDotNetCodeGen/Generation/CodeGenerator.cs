@@ -100,9 +100,9 @@ public static class CodeGenerator
             if (options.SplitProjects)
             {
                 // The sdk path is the root: <name>Api is the folder that holds the projects, so the
-                // tree reads <root>/<name>Api/<name>.Api and its siblings. A bare run names <name>
-                // after the working folder; an explicitly given root keeps the document's name.
-                var name = options.SplitContainerName ?? identity.ServiceName;
+                // tree reads <root>/<name>Api/<name>.Api and its siblings. A chosen project name wins,
+                // then a bare run's folder; an explicitly given root keeps the document's name.
+                var name = options.ProjectName ?? identity.ServiceName;
                 var container = Path.Combine(Path.GetFullPath(options.SdkDirectory), name + "Api");
                 apiDirectory = Path.Combine(container, name + ".Api");
                 sdkDirectory = Path.Combine(container, name + ".Sdk");

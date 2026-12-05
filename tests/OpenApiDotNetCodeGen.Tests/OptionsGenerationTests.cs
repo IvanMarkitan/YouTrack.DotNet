@@ -193,21 +193,21 @@ public sealed class OptionsGenerationTests
     }
 
     [Fact]
-    public void Generate_NamesASplitTreeAfterTheContainerNameItIsGiven()
+    public void Generate_NamesASplitTreeAfterTheProjectNameItIsGiven()
     {
         var root = Scratch();
         try
         {
             var specPath = WriteSpec(root);
 
-            // A bare run passes the working folder's name, so the container and the projects take it
-            // while the namespaces still come from the document.
+            // A bare run passes --project-name or the working folder's name, so the container and the
+            // projects take it while the namespaces still come from the document.
             var result = CodeGenerator.Generate(new GenerationOptions
             {
                 SpecPath = specPath,
                 SdkDirectory = Path.Combine(root, "src"),
                 SplitProjects = true,
-                SplitContainerName = "Structure",
+                ProjectName = "Structure",
                 Namespace = "Acme",
                 ContractsNamespace = "Acme.Contracts",
                 ServiceName = "Acme",

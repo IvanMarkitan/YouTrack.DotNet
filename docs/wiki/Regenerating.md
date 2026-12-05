@@ -50,6 +50,10 @@ started in a scratch folder therefore stays in that folder instead of reaching u
 around it. `--output <folder>` names that root instead of the working directory, and the folder's own
 name is what the container and the projects take: `--output F:\work\Acme` writes
 `F:\work\Acme/src/AcmeApi/Acme` and `Acme.Contracts`, and cannot be combined with an sdk directory.
+`--project-name <name>` picks that name directly — `--project-name Catalog` writes `CatalogApi` with
+`Catalog` and `Catalog.Contracts` inside — and it also applies to `--split-projects`, where it replaces
+the document's name for a run that is given a root; a pair run with an sdk directory keeps its folder
+names and refuses the two together.
 Run from the repository root and the folder name is `YouTrackApi`, so a bare run scaffolds
 `src/YouTrackApiApi/YouTrackApi` rather than the checked-in `src/YouTrack.DotNet`; the project and
 package names follow the folder, while the product names are derived from the document. A
@@ -288,8 +292,8 @@ The scaffold step runs after the tree swap, so a run that fails to generate writ
 ### Three projects instead of two
 
 `--split-projects` reads the sdk argument as a root, creates a `<name>Api` folder there and writes the
-projects inside it with dotted names — the same word `info.title` gives the client — so a run over
-`github.json` writes:
+projects inside it with dotted names — the same word `info.title` gives the client, or the one
+`--project-name` supplies — so a run over `github.json` writes:
 
 ```
 out\GitHubV3Api\

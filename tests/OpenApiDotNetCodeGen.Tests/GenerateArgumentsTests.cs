@@ -125,6 +125,61 @@ public sealed class GenerateArgumentsTests
     }
 
     [Fact]
+    public void ProjectName_NamesABareRun()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "--project-name", "Acme"]);
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.Equal("Acme", arguments.ProjectName);
+        Assert.Equal("Acme", arguments.ToOptions("openapi.json", "root", null, "Acme").ProjectName);
+    }
+
+    [Fact]
+    public void ProjectName_IsAllowedForASplitRunWithARoot()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "root", "--split-projects", "--project-name", "Acme"]);
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.Equal("Acme", arguments.ProjectName);
+        Assert.Equal("root", arguments.SdkDirectory);
+    }
+
+    [Fact]
+    public void ProjectName_NextToAPairDirectory_IsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "root", "contracts", "--project-name", "Acme"]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Equal(
+            "--project-name cannot name the projects of a run that gives an sdk directory, since its " +
+            "folders already name them; leave the directory out or add --split-projects.",
+            arguments.Error);
+    }
+
+    [Fact]
+    public void ProjectName_WithAPathCharacter_IsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "--project-name", "Acme/Client"]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Equal("--project-name must be a name with no path characters.", arguments.Error);
+    }
+
+    [Fact]
+    public void ProjectName_WithABlankValue_IsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "--project-name", ""]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Equal("--project-name must not be empty or whitespace.", arguments.Error);
+    }
+
+    [Fact]
     public void ApiPackageDescription_IsRead()
     {
         var (outcome, arguments) = Parse("--package-api-description", "The Acme interfaces.");
