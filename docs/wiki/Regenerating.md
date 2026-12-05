@@ -44,14 +44,14 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.jso
 ```
 
 Arguments are `<openapi.json|yaml> [sdk-directory] [contracts-directory]`. Omit the SDK directory and
-the run writes `<repository root>/src/<repository folder name>` with its contracts project beside it
-as `<repository folder name>.Contracts`; the repository root is the nearest ancestor of the working
-directory that holds a `.git` entry, and a run outside any repository refuses with exit 2. In this
-repository the root folder is still named `YouTrackApi`, so a bare run scaffolds `src/YouTrackApi`
-rather than the checked-in `src/YouTrack.DotNet`; the project and package names follow the folder,
-while the product names are derived from the document. A `--split-projects` run with no root reads
-`<repository root>/src` as its root and names its container after the service, so it writes
-`src/<name>Api` and no repository-derived name is involved. Passing both paths, as above, is how the
+the run treats the working directory as the root, writing `<working directory>/src/<folder name>`
+with its contracts project beside it as `<folder name>.Contracts`; a run started in a scratch folder
+therefore stays in that folder instead of reaching up to the repository around it. Run from the
+repository root and the folder name is `YouTrackApi`, so a bare run scaffolds `src/YouTrackApi` rather
+than the checked-in `src/YouTrack.DotNet`; the project and package names follow the folder, while the
+product names are derived from the document. A `--split-projects` run with no root reads
+`<working directory>/src` as its root and names its container after the service, so it writes
+`src/<name>Api` and no folder-derived name is involved. Passing both paths, as above, is how the
 checked-in pair is targeted. Run from outside the folders being replaced: Windows refuses to swap a
 directory that is the working directory, and the run then fails with
 `could not be generated: The process cannot access the file because it is being used by another process.`

@@ -20,11 +20,11 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.jso
 ```
 
 The three positionals are the document, the SDK directory and the contracts directory. Give only the
-document and the run finds the repository root — the nearest ancestor of the working directory that
-holds a `.git` entry — and writes into `<root>/src/<root folder name>` with
-`<root folder name>.Contracts` beside it. Give the SDK directory alone and the contracts directory
-defaults to a folder named after the contracts namespace next to it. A `--split-projects` run with no
-SDK directory reads `<root>/src` as its root, so its tree lands in `<root>/src/<name>Api`.
+document and the run treats the working directory as the root and writes into `<cwd>/src/<cwd folder
+name>` with `<cwd folder name>.Contracts` beside it, so a probe run in a scratch folder stays in that
+folder. Give the SDK directory alone and the contracts directory defaults to a folder named after the
+contracts namespace next to it. A `--split-projects` run with no SDK directory reads `<cwd>/src` as its
+root, so its tree lands in `<cwd>/src/<name>Api`.
 
 Nothing about YouTrack is built in: without a naming option the five names come from `info.title`,
 so the command above passes `--namespace` only to keep the namespace dotted, and `--model-domains

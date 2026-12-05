@@ -37,19 +37,12 @@ if (arguments.SdkDirectory is { } sdkArgument)
 }
 else
 {
-    // No SDK path: name the project after the repository folder and write it under src/, the
-    // layout this repository uses, so a bare run needs only the document. A split run names its
-    // container after the service instead, so src/ itself is its root.
-    if (RepositoryRoot() is not { } root)
-    {
-        Console.Error.WriteLine(
-            "no sdk directory was given and no .git entry was found above " +
-            $"'{Directory.GetCurrentDirectory()}'.");
-        Console.Error.WriteLine(Usage.Text);
-        return 2;
-    }
-
-    var sources = Path.Combine(root, "src");
+    // No SDK path: the working directory is the anchor, so a run in a scratch folder stays there
+    // instead of writing into the repository around it. Both layouts write under <cwd>/src; a split
+    // run names its container after the service, while the pair takes the folder name for its
+    // projects.
+    var here = Directory.GetCurrentDirectory();
+    var sources = Path.Combine(here, "src");
     if (arguments.SplitProjects)
     {
         sdkDirectory = sources;
@@ -57,7 +50,15 @@ else
     }
     else
     {
-        var project = Path.GetFileName(root);
+        var project = Path.GetFileName(here);
+        if (project.Length == 0)
+        {
+            Console.Error.WriteLine(
+                $"cannot name a project after the drive root '{here}'; pass an sdk directory.");
+            Console.Error.WriteLine(Usage.Text);
+            return 2;
+        }
+
         sdkDirectory = Path.Combine(sources, project);
         contractsDirectory = Path.Combine(sources, project + ".Contracts");
     }
@@ -150,23 +151,6 @@ if (result.ScaffoldedFiles.Count > 0 || result.KeptScaffoldFiles.Count > 0)
 }
 
 return 0;
-
-/// <summary>The nearest ancestor of the working directory that holds a <c>.git</c> entry.</summary>
-static string? RepositoryRoot()
-{
-    for (var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
-         directory is not null;
-         directory = directory.Parent)
-    {
-        if (Directory.Exists(Path.Combine(directory.FullName, ".git")) ||
-            File.Exists(Path.Combine(directory.FullName, ".git")))
-        {
-            return directory.FullName;
-        }
-    }
-
-    return null;
-}
 
 static int Validate(string[] args)
 {

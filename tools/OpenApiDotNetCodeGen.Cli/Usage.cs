@@ -9,11 +9,10 @@ internal static class Usage
 
         The document may be JSON or YAML. Generation reads OpenAPI 3.0.x, 3.1.x and 3.2.x.
 
-        Without <sdk-directory> the run writes into <repository root>/src/<root folder name> and its
-        contracts project beside it as <root folder name>.Contracts; the repository root is the
-        nearest ancestor of the working directory that holds a .git entry. A --split-projects run
-        without one reads <repository root>/src as its root, so the tree lands in
-        <repository root>/src/<name>Api.
+        Without <sdk-directory> the run writes into <working directory>/src/<working directory name> and
+        its contracts project beside it as <working directory name>.Contracts, so a run in a scratch
+        folder stays in that folder. A --split-projects run without one reads <working directory>/src
+        as its root, so the tree lands in <working directory>/src/<name>Api.
 
         Every product name defaults to the document: info.title with a version tail and words such as
         API and REST dropped, so "Stripe REST API" yields Stripe, StripeClient and IStripeApi; the
