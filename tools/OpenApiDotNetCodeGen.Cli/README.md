@@ -31,7 +31,7 @@ no secrets:
 {
   "$schema": "./apigen.schema.json",
   "Spec": { "Path": "specs/Acme.json" },
-  "Project": { "Name": "Catalog", "SplitProjects": false },
+  "Project": { "Name": "Catalog", "SplitProjects": false, "Container": true },
   "Namespaces": { "Client": "Catalog", "Contracts": "Catalog.Contracts" },
   "Generation": { "ModelDomains": "prefix", "FallbackModelDomain": "Shared", "FileSuffix": "" },
   "Package": { "Version": "1.0.0", "Author": "Acme" }
@@ -41,13 +41,14 @@ no secrets:
 The `$schema` line points at `apigen.schema.json`, which `init` writes beside the answers and which an
 editor reads to complete the keys and flag a misspelt one before the run does: the file is a draft
 2020-12 schema with `additionalProperties: false` at every level, a pattern for `Project.Name`,
-`FallbackModelDomain` and `FileSuffix`, and a boolean `SplitProjects`. A rerun replaces the schema, since
-it describes the keys the installed build accepts; the answers themselves are kept.
+`FallbackModelDomain` and `FileSuffix`, and booleans `SplitProjects` and `Container`. A rerun replaces
+the schema, since it describes the keys the installed build accepts; the answers themselves are kept.
 
 An answer left blank is not written, so the generator's own default applies, and answering `none`
 clears a saved optional answer. A rerun updates the file in place, offering each saved answer as the
 default of its question. `--yes`, and a run that gives flags only (`--spec`, `--project-name`,
-`--namespace`, `--split-projects`, `--model-domains`, `--file-suffix` and the `--package-*` values),
+`--namespace`, `--split-projects`, `--container`, `--model-domains`, `--file-suffix` and the
+`--package-*` values),
 ask nothing, so an automated call needs no stdin. An interactive run reads the answers back first —
 under a `review:` line naming the file: the project and its layout, the namespaces, the document, the
 model domains, the file suffix and the package values — and asks `write? (Y/n)`; an `n` writes
@@ -89,7 +90,9 @@ while a pair run that gives an sdk directory keeps its folder names and refuses 
 directory alone and the contracts
 directory defaults to a folder named after the contracts namespace next to it. A `--split-projects`
 run with no SDK directory puts its four dotted projects in that same `<cwd>/src/<cwd folder name>Api`
-container; a root given explicitly keeps the document's name instead.
+container; a root given explicitly keeps the document's name instead. `--no-container` drops that
+folder, so either layout writes its projects straight into `<cwd>/src`, and the split solution takes
+the plain name — `src/Catalog.slnx` beside `src/Catalog.Sdk`.
 
 Nothing about YouTrack is built in: without a naming option the five names come from `info.title`,
 so the command above passes `--namespace` only to keep the namespace dotted, and `--model-domains
@@ -118,6 +121,8 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--output <directory>` | Root a run with no sdk directory writes into (default: the working directory; the folder's name names the tree unless `--project-name` does). Cannot be given with an sdk directory. |
 | `--project-name <name>` | Name of the projects and of the `<name>Api` folder that holds them, with or without `--split-projects` (default: the root folder's name, or the document's for a split run given a root). Refused with a pair run's sdk directory, whose folders already name its projects. |
 | `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service; without one the root is the working directory's `src` and the names come from that folder. `--project-name` overrides the name in both cases. |
+| `--container` | Write the `<name>Api` folder that holds the projects. On by default. |
+| `--no-container` | Write the projects directly in the root, with no `<name>Api` folder above them; a split run's solution then reads `<name>.slnx`. |
 
 ### Three projects instead of two
 
@@ -138,6 +143,10 @@ Leave the path out and the root is the working directory's `src`, so a bare run 
 `src\<folder name>Api\` with that same shape and takes its names from the working folder — or from the
 `--output` folder when one is given — rather than from the service; only an explicit root keeps the
 document's name, and `--project-name` wins over all of them.
+
+`--no-container` drops the `<name>Api` level, so that run writes `out\GitHubV3.Api\`,
+`out\GitHubV3.Sdk\`, `out\GitHubV3.Contracts\` and `out\GitHubV3.Consumer\` beside each other and
+names the solution `out\GitHubV3.slnx`.
 
 | Project | Holds |
 | --- | --- |

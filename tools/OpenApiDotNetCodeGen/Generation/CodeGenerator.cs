@@ -92,6 +92,7 @@ public static class CodeGenerator
         string sdkDirectory;
         string? apiDirectory = null;
         string? consumerDirectory = null;
+        string? solutionName = null;
         string contractsDirectory;
         try
         {
@@ -101,9 +102,12 @@ public static class CodeGenerator
             {
                 // The sdk path is the root: <name>Api is the folder that holds the projects, so the
                 // tree reads <root>/<name>Api/<name>.Api and its siblings. A chosen project name wins,
-                // then a bare run's folder; an explicitly given root keeps the document's name.
+                // then a bare run's folder; an explicitly given root keeps the document's name. A run
+                // with no container writes the four projects straight into the root itself.
                 var name = options.ProjectName ?? identity.ServiceName;
-                var container = Path.Combine(Path.GetFullPath(options.SdkDirectory), name + "Api");
+                var root = Path.GetFullPath(options.SdkDirectory);
+                var container = options.Container ? Path.Combine(root, name + "Api") : root;
+                solutionName = options.Container ? name + "Api" : name;
                 apiDirectory = Path.Combine(container, name + ".Api");
                 sdkDirectory = Path.Combine(container, name + ".Sdk");
                 contractsDirectory = Path.Combine(container, name + ".Contracts");
@@ -328,7 +332,8 @@ public static class CodeGenerator
                     baseUrl!,
                     scaffolded,
                     keptScaffold,
-                    warnings);
+                    warnings,
+                    solutionName);
             }
 
             return new GenerationResult

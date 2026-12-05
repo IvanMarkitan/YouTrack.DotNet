@@ -96,6 +96,37 @@ public sealed class GenerateDefaultsTests
     }
 
     [Fact]
+    public void ASavedContainerAnswerDrivesTheRunAndAFlagWinsOverIt()
+    {
+        var directory = Scratch();
+        var path = Path.Combine(directory, ProjectDefaults.FileName);
+        new ProjectDefaults { Container = false }.Write(path);
+
+        var saved = new GenerateArguments();
+        Assert.Equal(ParseOutcome.Valid, saved.Parse(["openapi.json"]));
+        saved.FillFrom(ProjectDefaults.Read(path), path);
+        Assert.False(saved.Container);
+        Assert.False(saved.ToOptions("openapi.json", "root", null).Container);
+
+        var given = new GenerateArguments();
+        Assert.Equal(ParseOutcome.Valid, given.Parse(["openapi.json", "--container"]));
+        given.FillFrom(ProjectDefaults.Read(path), path);
+        Assert.True(given.Container);
+    }
+
+    [Fact]
+    public void AFolderThatDoesNotAnswer_KeepsTheContainer()
+    {
+        var arguments = new GenerateArguments();
+        Assert.Equal(ParseOutcome.Valid, arguments.Parse(["openapi.json"]));
+
+        arguments.FillFrom(new ProjectDefaults { ProjectName = "Acme" }, "apigen.json");
+
+        Assert.True(arguments.Container);
+        Assert.True(arguments.ToOptions("openapi.json", "root", null).Container);
+    }
+
+    [Fact]
     public void ASavedSplitAnswerBesideAContractsDirectoryIsRefused()
     {
         var arguments = new GenerateArguments();

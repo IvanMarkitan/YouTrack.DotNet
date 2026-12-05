@@ -46,7 +46,7 @@ from it, and the answers are written to `apigen.json` beside it:
 ```json
 {
   "$schema": "./apigen.schema.json",
-  "Project": { "Name": "Catalog", "SplitProjects": false },
+  "Project": { "Name": "Catalog", "SplitProjects": false, "Container": true },
   "Namespaces": { "Client": "Catalog", "Contracts": "Catalog.Contracts" }
 }
 ```
@@ -80,6 +80,11 @@ From the repository root:
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
 
+The repository's own `apigen.json` carries those answers, so the shorter `dotnet run --project
+tools/OpenApiDotNetCodeGen.Cli` regenerates the same pair in place: `Project.Container` is false, which
+puts the projects in `src` itself rather than a `src/YouTrack.DotNetApi` folder, and
+`Generation.ModelDomains` is `beside`, which reads the 87-rule file and keeps the 19 model folders.
+
 Arguments are `<openapi.json|yaml> [sdk-directory] [contracts-directory]`. Omit the SDK directory and
 the run treats the working directory as the root, writing `<working directory>/src/<folder name>Api/`
 with the project `<folder name>` and its contracts project `<folder name>.Contracts` inside; a run
@@ -90,7 +95,9 @@ name is what the container and the projects take: `--output F:\work\Acme` writes
 `--project-name <name>` picks that name directly — `--project-name Catalog` writes `CatalogApi` with
 `Catalog` and `Catalog.Contracts` inside — and it also applies to `--split-projects`, where it replaces
 the document's name for a run that is given a root; a pair run with an sdk directory keeps its folder
-names and refuses the two together.
+names and refuses the two together. `--no-container` drops the `<name>Api` level, so either layout
+writes its projects straight into `<working directory>/src` — `src/Catalog` and `src/Catalog.Contracts`,
+or the four dotted projects and `src/Catalog.slnx` — and the answer is saved as `Project.Container`.
 
 A run that gives no document starts from the `apigen.json` in the folder it writes into — the
 `--output` folder, the sdk directory it was given, or the working directory, never one of their parents

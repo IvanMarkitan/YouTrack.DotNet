@@ -96,7 +96,7 @@ else
     // scratch folder stays there instead of writing into the repository around it. Both layouts name
     // their projects after the saved name, --project-name or that folder and live in
     // <root>/src/<name>Api: the pair puts <name> and <name>.Contracts there, a split run its four
-    // dotted projects.
+    // dotted projects. --no-container drops that folder and writes them in <root>/src itself.
     var project = projectName ?? Path.GetFileName(Path.TrimEndingDirectorySeparator(root));
     if (project.Length == 0)
     {
@@ -116,7 +116,7 @@ else
     }
     else
     {
-        var container = Path.Combine(sources, project + "Api");
+        var container = arguments.Container ? Path.Combine(sources, project + "Api") : sources;
         sdkDirectory = Path.Combine(container, project);
         contractsDirectory = Path.Combine(container, project + ".Contracts");
     }

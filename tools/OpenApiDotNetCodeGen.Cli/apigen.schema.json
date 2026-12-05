@@ -33,6 +33,10 @@
         "SplitProjects": {
           "type": "boolean",
           "description": "Write <name>.Api, <name>.Sdk, <name>.Contracts and <name>.Consumer."
+        },
+        "Container": {
+          "type": "boolean",
+          "description": "Write the <name>Api folder that holds the projects; false writes them in the root itself."
         }
       }
     },

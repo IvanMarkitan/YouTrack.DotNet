@@ -59,6 +59,7 @@ internal static class InitCommand
             ?? saved?.ContractsNamespace
             ?? clientNamespace + ".Contracts";
         var splitProjects = options.SplitProjects ?? saved?.SplitProjects ?? false;
+        var container = options.Container ?? saved?.Container ?? true;
         var specPath = options.SpecPath ?? saved?.SpecPath;
         var modelDomains = options.ModelDomains ?? saved?.ModelDomains ?? "prefix";
         var fallbackModelDomain = options.FallbackModelDomain
@@ -87,6 +88,7 @@ internal static class InitCommand
 
             projectName = ask.Text("project name", projectName, ValidateProjectName) ?? projectName;
             splitProjects = ask.Flag("split projects", splitProjects);
+            container = ask.Flag("container folder", container);
 
             var offeredNamespace = saved?.Namespace ?? NamespaceFor(projectName);
             clientNamespace = ask.Text("client namespace", offeredNamespace, ValidateNamespace)
@@ -129,6 +131,7 @@ internal static class InitCommand
             SpecPath = specPath,
             ProjectName = projectName,
             SplitProjects = splitProjects,
+            Container = container,
             Namespace = clientNamespace,
             ContractsNamespace = contractsNamespace,
             ModelDomains = modelDomains,
@@ -173,7 +176,8 @@ internal static class InitCommand
         output.WriteLine($"schema:     {schemaPath}");
         output.WriteLine($"project:    {projectName}");
         output.WriteLine($"namespaces: {clientNamespace}, {contractsNamespace}");
-        output.WriteLine($"layout:     {(splitProjects ? "split" : "two-tree")}");
+        output.WriteLine($"layout:     {(splitProjects ? "split" : "two-tree")}" +
+            $"{(container ? string.Empty : ", no container")}");
         if (specPath is { Length: > 0 })
         {
             output.WriteLine($"spec:       {specPath}");
@@ -191,7 +195,8 @@ internal static class InitCommand
         output.WriteLine($"review:     {path}");
         output.WriteLine(
             $"  project:    {defaults.ProjectName} " +
-            $"({(defaults.SplitProjects == true ? "split" : "two-tree")})");
+            $"({(defaults.SplitProjects == true ? "split" : "two-tree")}" +
+            $"{(defaults.Container == false ? ", no container" : string.Empty)})");
         output.WriteLine($"  namespaces: {defaults.Namespace}, {defaults.ContractsNamespace}");
         output.WriteLine($"  spec:       {Shown(defaults.SpecPath)}");
         output.WriteLine(
@@ -396,6 +401,8 @@ internal sealed class InitOptions
 
     public bool? SplitProjects { get; private set; }
 
+    public bool? Container { get; private set; }
+
     public string? Namespace { get; private set; }
 
     public string? ContractsNamespace { get; private set; }
@@ -450,6 +457,14 @@ internal sealed class InitOptions
                     break;
                 case "--no-split-projects":
                     SplitProjects = false;
+                    Any = true;
+                    break;
+                case "--container":
+                    Container = true;
+                    Any = true;
+                    break;
+                case "--no-container":
+                    Container = false;
                     Any = true;
                     break;
                 case "--spec":

@@ -193,6 +193,55 @@ public sealed class OptionsGenerationTests
     }
 
     [Fact]
+    public void Generate_WritesASplitTreeWithoutTheContainerWhenAsked()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root);
+
+            // --no-container drops the <name>Api folder, so the four projects sit in the root and the
+            // solution takes the plain name, which the root's own leaf would otherwise stand in for.
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = root,
+                SplitProjects = true,
+                Container = false,
+                Namespace = "Acme",
+                ContractsNamespace = "Acme.Contracts",
+                ServiceName = "Acme",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(Path.Combine(root, "Acme.Api"), result.ApiDirectory);
+            Assert.Equal(Path.Combine(root, "Acme.Sdk"), result.SdkDirectory);
+            Assert.Equal(Path.Combine(root, "Acme.Contracts"), result.ContractsDirectory);
+            Assert.Equal(Path.Combine(root, "Acme.Consumer"), result.ConsumerDirectory);
+            Assert.False(Directory.Exists(Path.Combine(root, "AcmeApi")));
+
+            var solutionPath = Path.Combine(root, "Acme.slnx");
+            Assert.Equal(solutionPath, result.SolutionFile);
+            Assert.Equal(
+                "<Solution>\r\n" +
+                "  <Project Path=\"Acme.Contracts/Acme.Contracts.csproj\" />\r\n" +
+                "  <Project Path=\"Acme.Api/Acme.Api.csproj\" />\r\n" +
+                "  <Project Path=\"Acme.Sdk/Acme.Sdk.csproj\" />\r\n" +
+                "  <Project Path=\"Acme.Consumer/Acme.Consumer.csproj\" />\r\n" +
+                "</Solution>\r\n",
+                File.ReadAllText(solutionPath));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_NamesASplitTreeAfterTheProjectNameItIsGiven()
     {
         var root = Scratch();

@@ -24,7 +24,8 @@ internal static class Usage
         inside, so a run in a scratch folder stays in that folder. A --split-projects run without one
         reads <working directory>/src as its root and puts its four dotted projects in that same
         container, so the tree lands in
-        <working directory>/src/<working directory name>Api/<working directory name>.Api.
+        <working directory>/src/<working directory name>Api/<working directory name>.Api. --no-container
+        drops that folder, so either layout writes its projects directly in <working directory>/src.
 
         --output <directory> names the folder such a run writes into instead of the working directory,
         and that folder's name is what the container and its projects are called unless
@@ -84,6 +85,10 @@ internal static class Usage
                                          <name>.Contracts under the root (default: the working
                                          directory's src), plus a <name>.Consumer project when
                                          scaffolding
+          --container                    write the <name>Api folder that holds the projects (the
+                                         default)
+          --no-container                 write the projects directly in the root, with no <name>Api
+                                         folder above them
 
         package options apply to --scaffold only; every package property is written, and a value the author
         leaves out becomes a placeholder that keeps the package from packing until it is replaced:
@@ -145,6 +150,7 @@ internal static class Usage
         questions and their defaults:
           project name             the folder's own name
           split projects           no, the two-tree layout
+          container folder         yes, a <name>Api folder that holds the projects
           client namespace         the project name when it is a dotted namespace, else its
                                    PascalCase words
           contracts namespace      <client namespace>.Contracts
@@ -176,6 +182,8 @@ internal static class Usage
           --project-name <name>            names the <name>Api folder and its projects
           --split-projects                 write <name>Api/<name>.Api, <name>.Sdk and the rest
           --no-split-projects              keep the two-tree layout over a saved split answer
+          --container                      write the <name>Api folder that holds the projects
+          --no-container                   write the projects directly in the root instead
           --namespace <name>               emitted client namespace
           --contracts-namespace <name>     emitted model namespace
           --model-domains <policy>         'prefix', 'flat', 'beside' or a JSON rule file

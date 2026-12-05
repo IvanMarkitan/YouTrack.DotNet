@@ -37,6 +37,7 @@ internal sealed record ProjectDefaults
         "Spec:Path",
         "Project:Name",
         "Project:SplitProjects",
+        "Project:Container",
         "Namespaces:Client",
         "Namespaces:Contracts",
         "Generation:ModelDomains",
@@ -60,6 +61,12 @@ internal sealed record ProjectDefaults
     public string? ProjectName { get; init; }
 
     public bool SplitProjects { get; init; }
+
+    /// <summary>
+    /// Whether the projects sit in a <c>&lt;name&gt;Api</c> folder; null when the file does not say,
+    /// so the generator's own default applies.
+    /// </summary>
+    public bool? Container { get; init; }
 
     public string? Namespace { get; init; }
 
@@ -113,8 +120,8 @@ internal sealed record ProjectDefaults
     /// <summary>
     /// Reads <paramref name="path"/> the way a .NET <c>appsettings.json</c> is read, through the
     /// configuration JSON provider. A malformed body, an unknown key and a
-    /// <c>Project.SplitProjects</c> that is not a boolean are refused by naming the file, so a
-    /// misspelt answer is a failure rather than a silently ignored default.
+    /// <c>Project.SplitProjects</c> or <c>Project.Container</c> that is not a boolean are refused by
+    /// naming the file, so a misspelt answer is a failure rather than a silently ignored default.
     /// </summary>
     public static ProjectDefaults Read(string path)
     {
@@ -141,6 +148,7 @@ internal sealed record ProjectDefaults
             SpecPath = configuration["Spec:Path"],
             ProjectName = configuration["Project:Name"],
             SplitProjects = Flag(full, configuration, "Project:SplitProjects") ?? false,
+            Container = Flag(full, configuration, "Project:Container"),
             Namespace = configuration["Namespaces:Client"],
             ContractsNamespace = configuration["Namespaces:Contracts"],
             ModelDomains = configuration["Generation:ModelDomains"],
@@ -172,6 +180,11 @@ internal sealed record ProjectDefaults
         var project = new JsonObject();
         Add(project, "Name", ProjectName);
         project["SplitProjects"] = SplitProjects;
+        if (Container is { } container)
+        {
+            project["Container"] = container;
+        }
+
         Add(root, "Project", project);
 
         var namespaces = new JsonObject();
@@ -267,7 +280,7 @@ internal sealed record ProjectDefaults
         }
         catch (InvalidOperationException)
         {
-            throw new ProjectDefaultsException($"{path}: 'Project.SplitProjects' must be true or false.");
+            throw new ProjectDefaultsException($"{path}: '{key}' must be true or false.");
         }
     }
 

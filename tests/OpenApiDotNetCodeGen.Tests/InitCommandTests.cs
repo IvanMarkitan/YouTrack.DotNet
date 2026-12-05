@@ -14,7 +14,7 @@ public sealed class InitCommandTests
         // The answers name a document that does not exist, so a run that read it would fail.
         var (code, output, error) = Run(
             directory,
-            Answers("", "y", "Acme.Sdk", "", "specs/acme.json", "", "Misc", ".g.cs", "1.2.3", "Ivan", "", "", "", "MIT"));
+            Answers("", "y", "y", "Acme.Sdk", "", "specs/acme.json", "", "Misc", ".g.cs", "1.2.3", "Ivan", "", "", "", "MIT"));
 
         Assert.Equal(0, code);
         Assert.Empty(error);
@@ -24,6 +24,7 @@ public sealed class InitCommandTests
         Assert.Equal("specs/acme.json", defaults.SpecPath);
         Assert.Equal(Path.GetFileName(directory), defaults.ProjectName);
         Assert.True(defaults.SplitProjects);
+        Assert.True(defaults.Container);
         Assert.Equal("Acme.Sdk", defaults.Namespace);
         Assert.Equal("Acme.Sdk.Contracts", defaults.ContractsNamespace);
         Assert.Equal("Misc", defaults.FallbackModelDomain);
@@ -49,6 +50,7 @@ public sealed class InitCommandTests
         var defaults = ProjectDefaults.Read(Path.Combine(directory, ProjectDefaults.FileName));
         Assert.Equal("Catalog", defaults.ProjectName);
         Assert.False(defaults.SplitProjects);
+        Assert.True(defaults.Container);
         Assert.Equal("Catalog", defaults.Namespace);
         Assert.Equal("Catalog.Contracts", defaults.ContractsNamespace);
         Assert.Equal("prefix", defaults.ModelDomains);
@@ -90,7 +92,7 @@ public sealed class InitCommandTests
 
         var (code, output, _) = Run(
             directory,
-            Answers("Catalog", "", "", "", "", "", "", "", "", "", "", "", "", "MIT"));
+            Answers("Catalog", "", "", "", "", "", "", "", "", "", "", "", "", "", "MIT"));
 
         Assert.Equal(0, code);
         Assert.Contains("(specs/one.json)", output);
@@ -124,9 +126,9 @@ public sealed class InitCommandTests
         Assert.Empty(error);
         foreach (var line in new[]
                  {
-                     "project name", "split projects", "client namespace", "contracts namespace",
-                     "document path", "model domains", "fallback model domain", "file suffix",
-                     "package version", "package author", "license", "packed readme",
+                     "project name", "split projects", "container folder", "client namespace",
+                     "contracts namespace", "document path", "model domains", "fallback model domain",
+                     "file suffix", "package version", "package author", "license", "packed readme",
                      "packed icon",
                  })
         {
@@ -135,6 +137,20 @@ public sealed class InitCommandTests
 
         Assert.Contains("the folder's own name", output);
         Assert.Contains("TODO: author", output);
+    }
+
+    [Fact]
+    public void Init_NoContainerIsSavedAndNamedInTheReview()
+    {
+        var directory = Scratch();
+
+        Assert.Equal(0, Run(directory, "", "--yes", "--no-container").Code);
+
+        var shown = Run(directory, string.Join('\n', Enumerable.Repeat("", 31)));
+        Assert.Contains("two-tree, no container", shown.Output);
+
+        var defaults = ProjectDefaults.Read(Path.Combine(directory, ProjectDefaults.FileName));
+        Assert.False(defaults.Container);
     }
 
     [Fact]
@@ -362,7 +378,7 @@ public sealed class InitCommandTests
         var directory = Scratch();
 
         // Blank answers keep every default, and a blank answer to the review accepts the write.
-        var (code, output, error) = Run(directory, string.Join('\n', Enumerable.Repeat("", 30)));
+        var (code, output, error) = Run(directory, string.Join('\n', Enumerable.Repeat("", 31)));
 
         Assert.Equal(0, code);
         Assert.Empty(error);
@@ -377,8 +393,8 @@ public sealed class InitCommandTests
     {
         var directory = Scratch();
 
-        // Nineteen questions, so the twentieth line is the review's answer.
-        var answers = string.Join('\n', Enumerable.Repeat("", 19)) + "\nn";
+        // Twenty questions, so the twenty-first line is the review's answer.
+        var answers = string.Join('\n', Enumerable.Repeat("", 20)) + "\nn";
 
         var (code, output, error) = Run(directory, answers);
 

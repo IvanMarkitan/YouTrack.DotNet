@@ -5,14 +5,15 @@
   },
   "Project": {
     "Name": "YouTrack.DotNet",
-    "SplitProjects": false
+    "SplitProjects": false,
+    "Container": false
   },
   "Namespaces": {
     "Client": "YouTrack.DotNet",
     "Contracts": "YouTrack.DotNet.Contracts"
   },
   "Generation": {
-    "ModelDomains": "prefix",
+    "ModelDomains": "beside",
     "FallbackModelDomain": "Shared",
     "FileSuffix": ""
   },

@@ -29,7 +29,8 @@ internal static class ProjectScaffolder
         string baseUrl,
         List<string> written,
         List<string> kept,
-        List<string> warnings)
+        List<string> warnings,
+        string? solutionName = null)
     {
         var sdkProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(sdkDirectory));
         var contractsProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(contractsDirectory));
@@ -132,7 +133,8 @@ internal static class ProjectScaffolder
         }
 
         // The solution comes last so it lists project files this pass has already laid out.
-        var solution = Solution(sdkDirectory, apiDirectory, contractsDirectory, consumerDirectory);
+        var solution = Solution(
+            sdkDirectory, apiDirectory, contractsDirectory, consumerDirectory, solutionName);
         files.Add((solution.Path, solution.Text, true));
 
         foreach (var (path, text, endsWithNewline) in files)
@@ -168,12 +170,15 @@ internal static class ProjectScaffolder
     /// The solution that opens the projects this pass wrote. The SDK project, or the split container
     /// that holds the projects instead, names it and gives it its folder; every project is listed
     /// relative to that folder with the forward slashes a solution file uses on every platform.
+    /// <paramref name="solutionName"/> names it when the folder cannot: a split run with no container
+    /// sits in the root, whose own name would name a tree rather than the projects.
     /// </summary>
     private static (string Path, string Text) Solution(
         string sdkDirectory,
         string? apiDirectory,
         string contractsDirectory,
-        string? consumerDirectory)
+        string? consumerDirectory,
+        string? solutionName = null)
     {
         var sdk = Path.TrimEndingDirectorySeparator(sdkDirectory);
         var application = apiDirectory is null ? null : Path.TrimEndingDirectorySeparator(apiDirectory);
@@ -183,7 +188,8 @@ internal static class ProjectScaffolder
         var directory = application is null
             ? Path.GetDirectoryName(sdk) ?? sdk
             : Path.GetDirectoryName(application) ?? sdk;
-        var name = Path.GetFileName(application is null ? sdk : directory);
+        var name = solutionName ??
+            Path.GetFileName(application is null ? sdk : directory);
 
         // Contracts first, then the interfaces, the client and the consumer: each project only
         // references ones above it.

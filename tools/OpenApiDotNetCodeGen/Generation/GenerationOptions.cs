@@ -48,6 +48,13 @@ public sealed record GenerationOptions
     public bool SplitProjects { get; init; }
 
     /// <summary>
+    /// Writes a <see cref="SplitProjects"/> run's four projects into a <c>&lt;name&gt;Api</c> folder
+    /// under <see cref="SdkDirectory"/>. False writes them directly in it, so the root is the folder
+    /// that holds them. A two-tree run's folders are chosen by its caller and are unaffected.
+    /// </summary>
+    public bool Container { get; init; } = true;
+
+    /// <summary>
     /// The name a run gives its tree instead of deriving one from a folder or the document. A
     /// <see cref="SplitProjects"/> run names its container and its dotted projects after it, and a
     /// bare two-tree run names the folders it creates after it. Left null, a split run uses the

@@ -231,6 +231,28 @@ public sealed class GenerateArgumentsTests
         Assert.False(arguments.ToOptions("openapi.json", "root", null).Scaffold);
     }
 
+    [Fact]
+    public void Container_IsOnByDefault()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json"]);
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.True(arguments.Container);
+        Assert.True(arguments.ToOptions("openapi.json", "root", null).Container);
+    }
+
+    [Fact]
+    public void NoContainer_WritesTheProjectsInTheRootItself()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "root", "--split-projects", "--no-container"]);
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.False(arguments.Container);
+        Assert.False(arguments.ToOptions("openapi.json", "root", null).Container);
+    }
+
     private static (ParseOutcome Outcome, GenerateArguments Arguments) Parse(params string[] options)
     {
         var arguments = new GenerateArguments();

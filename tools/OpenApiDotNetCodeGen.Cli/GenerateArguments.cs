@@ -56,6 +56,8 @@ internal sealed class GenerateArguments
 
     public bool SplitProjects { get; private set; }
 
+    public bool Container { get; private set; } = true;
+
     public string? PackageVersion { get; private set; }
 
     public string? PackageAuthor { get; private set; }
@@ -83,6 +85,9 @@ internal sealed class GenerateArguments
     // An empty suffix is the default too, so the run has to remember whether --file-suffix was given
     // before a saved answer may fill it.
     private bool _fileSuffixGiven;
+
+    // A container is the default too, so --container and --no-container are remembered the same way.
+    private bool _containerGiven;
 
     public ParseOutcome Parse(string[] args)
     {
@@ -260,6 +265,14 @@ internal sealed class GenerateArguments
                     break;
                 case "--split-projects":
                     SplitProjects = true;
+                    break;
+                case "--container":
+                    Container = true;
+                    _containerGiven = true;
+                    break;
+                case "--no-container":
+                    Container = false;
+                    _containerGiven = true;
                     break;
                 case "--output":
                     if (!Take(args, ref index, out var outputDirectory))
@@ -507,6 +520,10 @@ internal sealed class GenerateArguments
         SpecPath ??= defaults.SpecPath;
         ProjectName ??= defaults.ProjectName;
         SplitProjects |= defaults.SplitProjects;
+        if (!_containerGiven && defaults.Container is { } savedContainer)
+        {
+            Container = savedContainer;
+        }
         // A saved namespace reaches every emitted file, so it is held to the rule the flag is; a
         // flag that was given has already passed it.
         if (Namespace is null && defaults.Namespace is { } savedNamespace)
@@ -588,6 +605,7 @@ internal sealed class GenerateArguments
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
             SplitProjects = SplitProjects,
+            Container = Container,
             ProjectName = projectName,
             PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,
             PackageAuthor = PackageAuthor ?? GenerationOptions.DefaultPackageAuthor,
