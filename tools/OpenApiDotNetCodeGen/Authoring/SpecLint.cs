@@ -59,7 +59,9 @@ internal static class SpecLint
         CheckPaths(document, report);
         CheckComponentBodies(document, report);
         CheckRefs(document, "$", document, report, new HashSet<string>(StringComparer.Ordinal));
-        CheckUnsupported(document, document, "$", report, ModelBases(document));
+        var unions = new UnionSites();
+        CheckUnsupported(document, document, "$", report, unions, ModelBases(document));
+        unions.Flush(report);
         CheckServers(document, report, fallbackBaseUrl);
         CheckWebhooks(document, report);
 
@@ -1834,6 +1836,7 @@ internal static class SpecLint
         JsonNode? node,
         string where,
         LintReport report,
+        UnionSites unions,
         HashSet<string> modelBases,
         bool schemaNames = false)
     {
@@ -1850,12 +1853,12 @@ internal static class SpecLint
                         !UnionNamesADiscriminatedBase(item, document);
                     if (unionMapsToJsonElement && item.ContainsKey("oneOf"))
                     {
-                        report.Warning($"{where}: oneOf maps to JsonElement");
+                        unions.Add("oneOf", ShapeOf(item["oneOf"]), shapeInSingle: false, where);
                     }
 
                     if (unionMapsToJsonElement && item.ContainsKey("anyOf"))
                     {
-                        report.Warning($"{where}: anyOf maps to JsonElement");
+                        unions.Add("anyOf", ShapeOf(item["anyOf"]), shapeInSingle: false, where);
                     }
 
                     if (unionMapsToJsonElement && item["type"] is JsonArray types)
@@ -1870,7 +1873,11 @@ internal static class SpecLint
                             .ToList();
                         if (names.Count > 1)
                         {
-                            report.Warning($"{where}: type union [{string.Join(", ", names)}] maps to JsonElement");
+                            unions.Add(
+                                "type union",
+                                string.Join(", ", names),
+                                shapeInSingle: true,
+                                where);
                         }
                     }
                 }
@@ -1887,6 +1894,7 @@ internal static class SpecLint
                         value,
                         $"{where}/{key}",
                         report,
+                        unions,
                         modelBases,
                         !schemaNames && SchemaMapKeys.Contains(key));
                 }
@@ -1895,11 +1903,119 @@ internal static class SpecLint
             case JsonArray array:
                 for (var index = 0; index < array.Count; index++)
                 {
-                    CheckUnsupported(document, array[index], $"{where}[{index}]", report, modelBases, schemaNames);
+                    CheckUnsupported(
+                        document,
+                        array[index],
+                        $"{where}[{index}]",
+                        report,
+                        unions,
+                        modelBases,
+                        schemaNames);
                 }
 
                 break;
         }
+    }
+
+    /// <summary>
+    /// Collects union positions by shape instead of reporting each one, so a document that spells the
+    /// same union a thousand times says so on one line. A shape seen once keeps the pointer-only
+    /// message every union produced before.
+    /// </summary>
+    private sealed class UnionSites
+    {
+        private readonly Dictionary<string, Site> _byKey = new(StringComparer.Ordinal);
+        private readonly List<string> _order = [];
+
+        public void Add(string kind, string shape, bool shapeInSingle, string where)
+        {
+            var key = $"{kind}\u0000{shape}";
+            if (!_byKey.TryGetValue(key, out var site))
+            {
+                site = new Site(kind, shape, shapeInSingle);
+                _byKey[key] = site;
+                _order.Add(key);
+            }
+
+            site.Places.Add(where);
+        }
+
+        /// <summary>One line per shape, in the order the walk first met it.</summary>
+        public void Flush(LintReport report)
+        {
+            foreach (var key in _order)
+            {
+                var site = _byKey[key];
+                var text = site.Places.Count == 1
+                    ? $"{site.Kind}{(site.ShapeInSingle ? $" [{site.Shape}]" : string.Empty)} maps to JsonElement"
+                    : $"{site.Kind} [{site.Shape}] maps to JsonElement at {site.Places.Count} positions";
+                report.Warning($"{site.Places[0]}: {text}");
+            }
+        }
+
+        private sealed class Site(string kind, string shape, bool shapeInSingle)
+        {
+            public string Kind { get; } = kind;
+
+            public string Shape { get; } = shape;
+
+            public bool ShapeInSingle { get; } = shapeInSingle;
+
+            public List<string> Places { get; } = [];
+        }
+    }
+
+    /// <summary>How many members of a union one collapsed line names before it stops listing them.</summary>
+    private const int UnionShapeMemberLimit = 4;
+
+    /// <summary>The members of a union as short text: a type by its name, a reference by <c>ref</c>,
+    /// a schema with properties by <c>object</c> and an array by <c>array</c>.</summary>
+    private static string ShapeOf(JsonNode? members)
+    {
+        if (members is not JsonArray array)
+        {
+            return "?";
+        }
+
+        var names = array.Select(MemberShape).ToList();
+        return names.Count <= UnionShapeMemberLimit
+            ? string.Join(", ", names)
+            : $"{string.Join(", ", names.Take(UnionShapeMemberLimit))}, …";
+    }
+
+    private static string MemberShape(JsonNode? member)
+    {
+        if (member is not JsonObject schema)
+        {
+            return "?";
+        }
+
+        // Naming the target would make almost every reference its own shape: a document with a
+        // thousand unions would still print a thousand lines.
+        if (schema["$ref"] is JsonValue reference && reference.TryGetValue<string>(out _))
+        {
+            return "ref";
+        }
+
+        if (schema["type"] is JsonValue type && type.TryGetValue<string>(out var typeName))
+        {
+            return typeName;
+        }
+
+        if (schema["type"] is JsonArray types)
+        {
+            var names = types
+                .Select(static type => type is JsonValue value && value.TryGetValue<string>(out var name)
+                    ? name
+                    : null)
+                .Where(static name => name is not null)
+                .ToList();
+            return names.Count == 0 ? "?" : string.Join("|", names);
+        }
+
+        return schema["properties"] is JsonObject ? "object"
+            : schema["items"] is not null ? "array"
+            : "?";
     }
 
     /// <summary>

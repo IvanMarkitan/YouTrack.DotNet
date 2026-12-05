@@ -864,6 +864,67 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_ReportsOneLinePerUnionShape()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "First": { "anyOf": [{ "type": "string" }, { "type": "object" }] },
+                  "Second": {
+                    "properties": {
+                      "value": { "anyOf": [{ "type": "string" }, { "type": "object" }] }
+                    }
+                  },
+                  "Third": { "oneOf": [{ "$ref": "#/components/schemas/First" }] }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Equal(
+            [
+                "$/components/schemas/First: anyOf [string, object] maps to JsonElement at 2 positions",
+                "$/components/schemas/Third: oneOf maps to JsonElement",
+            ],
+            report.Findings
+                .Where(static finding => finding.Message.Contains("JsonElement", StringComparison.Ordinal))
+                .Select(static finding => finding.Message));
+    }
+
+    [Fact]
+    public void Analyze_ReportsOneLinePerTypeUnionShape()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "One": { "type": ["string", "integer"] },
+                  "Two": { "type": ["string", "integer"] }
+                }
+              }
+            }
+            """));
+
+        Assert.Equal(
+            ["$/components/schemas/One: type union [string, integer] maps to JsonElement at 2 positions"],
+            report.Findings
+                .Where(static finding => finding.Message.Contains("JsonElement", StringComparison.Ordinal))
+                .Select(static finding => finding.Message));
+    }
+
+    [Fact]
     public void Analyze_IsQuietAboutTheUnionOfADiscriminatedBase()
     {
         var report = SpecLint.Analyze(Parse(
