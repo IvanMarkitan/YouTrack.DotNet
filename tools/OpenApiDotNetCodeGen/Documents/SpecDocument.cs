@@ -39,11 +39,44 @@ internal static class SpecDocument
 
     /// <summary>The dialect family of a supported version, or <see langword="null"/>.</summary>
     public static string? Dialect(JsonObject document) =>
-        document["openapi"] is JsonValue value &&
-        value.TryGetValue<string>(out var version) &&
-        IsSupportedVersion(version)
+        VersionText(document["openapi"]) is { } version && IsSupportedVersion(version)
             ? version[..3]
             : null;
+
+    /// <summary>
+    /// The version a document writes, read from a string or a number. YAML types
+    /// <c>openapi: 3.1</c> and <c>swagger: 2.0</c> as floats, and the number's text is what the
+    /// message about an unsupported or absent version has to name.
+    /// </summary>
+    public static string? VersionText(JsonNode? node)
+    {
+        if (node is not JsonValue value)
+        {
+            return null;
+        }
+
+        if (value.TryGetValue<string>(out var text))
+        {
+            return text;
+        }
+
+        // A parsed document keeps the number as it was written, so `2.0` and `3.0` keep their
+        // decimal; a YAML value made in code carries only the double, which is spelled back with one.
+        if (value.TryGetValue<JsonElement>(out var element) &&
+            element.ValueKind == JsonValueKind.Number)
+        {
+            return element.GetRawText();
+        }
+
+        if (value.TryGetValue<double>(out var real))
+        {
+            return real.ToString("0.0###############", CultureInfo.InvariantCulture);
+        }
+
+        return value.TryGetValue<long>(out var integer)
+            ? integer.ToString(CultureInfo.InvariantCulture)
+            : null;
+    }
 
     public static JsonObject Load(string path) => Parse(File.ReadAllText(path));
 
@@ -199,6 +232,8 @@ internal static class SpecDocument
             return JsonValue.Create(real);
         }
 
+        // The core schema also types .inf and .nan as floats, but a JSON node cannot carry a
+        // non-finite number, so those tokens stay the strings they were written as.
         return JsonValue.Create(value);
     }
 
@@ -219,11 +254,11 @@ internal static class SpecDocument
     private static InvalidOperationException InvalidTag(string tag, string value) =>
         new($"the YAML !!{tag} tag does not accept the value '{value}'.");
 
-    /// <summary>The YAML 1.2 core <c>null</c>: the empty scalar, <c>~</c> or a spelling of <c>null</c>.</summary>
+    /// <summary>The YAML 1.2 core <c>null</c>: the empty scalar, <c>~</c> or one of the three spellings.</summary>
     private static bool IsNull(string value) =>
         value.Length == 0 ||
         value == "~" ||
-        value.Equals("null", StringComparison.OrdinalIgnoreCase);
+        value is "null" or "Null" or "NULL";
 
     private static bool TryInteger(string value, out long result)
     {

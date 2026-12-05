@@ -108,7 +108,12 @@ internal static class JsonPointers
         return true;
     }
 
+    /// <summary>
+    /// The member name <paramref name="segment"/> writes: RFC 6901 §6 puts a pointer inside a URI
+    /// fragment, so its escapes are percent-decoded before the <c>~1</c>/<c>~0</c> pair is read.
+    /// </summary>
     private static string Unescape(string segment) =>
-        segment.Replace("~1", "/", StringComparison.Ordinal)
+        Uri.UnescapeDataString(segment)
+            .Replace("~1", "/", StringComparison.Ordinal)
             .Replace("~0", "~", StringComparison.Ordinal);
 }

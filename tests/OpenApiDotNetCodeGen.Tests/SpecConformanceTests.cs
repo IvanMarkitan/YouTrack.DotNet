@@ -1393,6 +1393,26 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void SpecDocument_KeepsACombinedCaseNullSpellingAsAString()
+    {
+        var document = SpecDocument.Parse("mixed: nUlL\ncore: NULL\n");
+
+        Assert.Equal("nUlL", document["mixed"]!.GetValue<string>());
+        Assert.Null(document["core"]);
+    }
+
+    [Theory]
+    [InlineData("openapi", "2.0")]
+    [InlineData("swagger", "3.1")]
+    [InlineData("openapi", "3")]
+    public void SpecDocument_NamesAVersionTypedAsANumber(string key, string version)
+    {
+        var document = SpecDocument.Parse($"{key}: {version}\n");
+
+        Assert.Equal(version, SpecDocument.VersionText(document[key]));
+    }
+
+    [Fact]
     public void SpecDocument_HonorsExplicitYamlTags()
     {
         var document = SpecDocument.Parse(
