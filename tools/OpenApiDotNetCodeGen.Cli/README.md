@@ -6,12 +6,41 @@ generation logic of its own.
 
 ```
 usage: OpenApiDotNetCodeGen.Cli <openapi.json|yaml> [sdk-directory] [contracts-directory] [options]
+       OpenApiDotNetCodeGen.Cli init [<directory>] [--yes] [options]
        OpenApiDotNetCodeGen.Cli validate <openapi.json|yaml>
        OpenApiDotNetCodeGen.Cli refresh [--url <openapi-url>] [--specs <directory>]
 ```
 
-There is no `generate` verb: a run that does not start with `validate` or `refresh` is a generation
-run. The document may be JSON or YAML, and may be OpenAPI 3.0.x, 3.1.x or 3.2.x.
+There is no `generate` verb: a run that does not start with `init`, `validate` or `refresh` is a
+generation run. The document may be JSON or YAML, and may be OpenAPI 3.0.x, 3.1.x or 3.2.x.
+
+## Init
+
+```cmd
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- init.
+```
+
+`init [<directory>] [--yes] [options]` asks the project questions and writes `apigen.config` into that
+folder (default: the working directory). The body is shaped like an `appsettings.json` — PascalCase
+sections `Spec`, `Project`, `Namespaces`, `Generation` and `Package`, real booleans, strings, no secrets:
+
+```json
+{
+  "Spec": { "Path": "specs/Acme.json" },
+  "Project": { "Name": "Catalog", "SplitProjects": false },
+  "Namespaces": { "Client": "Catalog", "Contracts": "Catalog.Contracts" },
+  "Generation": { "ModelDomains": "prefix", "FallbackModelDomain": "Shared", "FileSuffix": "" },
+  "Package": { "Version": "1.0.0", "Author": "Acme" }
+}
+```
+
+An answer left blank is not written, so the generator's own default applies, and answering `none`
+clears a saved optional answer. A rerun updates the file in place, offering each saved answer as the
+default of its question. `--yes`, and a run that gives flags only (`--spec`, `--project-name`,
+`--namespace`, `--split-projects`, `--model-domains`, `--file-suffix` and the `--package-*` values),
+ask nothing, so an automated call needs no stdin. No document is read, nothing is written under `src/`,
+no generation runs, and no token or credential is asked for. `init --help` names every question and
+the default it offers.
 
 ## Generate
 

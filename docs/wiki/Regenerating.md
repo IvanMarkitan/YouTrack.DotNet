@@ -35,6 +35,25 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
 - Refreshing an unchanged server reproduces the committed file byte for byte, so `git status` stays
   empty.
 
+## Init
+
+`init [<directory>] [--yes]` writes the answers a project needs to `apigen.config` in that folder
+(default: the working directory), in the shape of an `appsettings.json` — PascalCase sections `Spec`,
+`Project`, `Namespaces`, `Generation` and `Package`, real booleans, no secrets:
+
+```json
+{
+  "Project": { "Name": "Catalog", "SplitProjects": false },
+  "Namespaces": { "Client": "Catalog", "Contracts": "Catalog.Contracts" }
+}
+```
+
+It reads no document, writes nothing under `src/` and generates nothing, so a project can be configured
+before its document exists; a later generate run in that folder reads the file as its defaults. A rerun
+updates it in place, offering each saved answer as the default of its question, and `--yes` or a run of
+flags alone asks nothing. A blank answer is left out of the file, and answering `none` clears a saved
+optional answer.
+
 ## Command
 
 From the repository root:

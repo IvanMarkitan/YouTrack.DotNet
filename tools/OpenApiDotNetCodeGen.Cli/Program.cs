@@ -11,6 +11,11 @@ if (args.Length > 0 && args[0] == "validate")
     return Validate(args[1..]);
 }
 
+if (args.Length > 0 && args[0] == "init")
+{
+    return InitCommand.Run(args[1..], Console.In, Console.Out, Console.Error);
+}
+
 var arguments = new GenerateArguments();
 switch (arguments.Parse(args))
 {

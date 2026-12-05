@@ -4,6 +4,7 @@ internal static class Usage
 {
     internal const string Text = """
         usage: OpenApiDotNetCodeGen.Cli <openapi.json|yaml> [sdk-directory] [contracts-directory] [options]
+               OpenApiDotNetCodeGen.Cli init [<directory>] [--yes] [options]
                OpenApiDotNetCodeGen.Cli validate <openapi.json|yaml>
                OpenApiDotNetCodeGen.Cli refresh [--url <openapi-url>] [--specs <directory>]
 
@@ -101,5 +102,65 @@ internal static class Usage
                            installation-neutral (default: keep the export's own host)
           --redact-scopes  regex matching security scopes to remove, such as a token the export
                            carries (default: keep every scope)
+        """;
+
+    internal const string Init = """
+        usage: OpenApiDotNetCodeGen.Cli init [<directory>] [--yes] [options]
+
+        Asks the questions a project needs answered and writes them to <directory>/apigen.config
+        (default: the working directory). The body is shaped like an appsettings.json — PascalCase
+        sections, real booleans, no secrets — so a later generate run in that folder reads the saved
+        answers as its defaults. No document is read, nothing is written under src/, no generate runs,
+        and no token or credential is asked for.
+
+        A rerun updates the file in place: each question offers the saved answer as its default, and a
+        blank answer keeps it. --yes, and a run that gives flags only, asks nothing and takes the
+        saved answer and then the documented default, so it can run unattended.
+
+        questions and their defaults:
+          project name             the folder's own name
+          split projects           no, the two-tree layout
+          client namespace         the project name when it is a dotted namespace, else its
+                                   PascalCase words
+          contracts namespace      <client namespace>.Contracts
+          document path            none; a generate run with no positional still needs one
+          model domains            prefix, the leading word of the type name
+          fallback model domain    Shared
+          file suffix              none, so a file reads <stem>.cs
+          package version          0.0.0
+          package author           TODO: author
+          package copyright holder TODO: copyright holder
+          project URL              TODO: project URL
+          package tags             TODO: package tags
+          license                  TODO: license
+          SDK, contracts and Api descriptions
+                                   TODO: describe the <project name> package.
+          packed readme            README.md
+          packed icon              icon-128.png
+
+        answer `none` to clear an optional answer, so the generator's own default applies again.
+
+        options:
+          --yes                            write the defaults without asking a question
+          --spec <path>                    the document a generate run starts from
+          --project-name <name>            names the <name>Api folder and its projects
+          --split-projects                 write <name>Api/<name>.Api, <name>.Sdk and the rest
+          --no-split-projects              keep the two-tree layout over a saved split answer
+          --namespace <name>               emitted client namespace
+          --contracts-namespace <name>     emitted model namespace
+          --model-domains <policy>         'prefix', 'flat', 'beside' or a JSON rule file
+          --fallback-model-domain <folder> folder a model no rule matches goes to
+          --file-suffix <suffix>           file-name tail; "" for plain .cs names
+          --package-version <version>      package version
+          --package-author <author>        package author
+          --package-copyright-holder <name> copyright holder
+          --package-url <url>              project and repository URL
+          --package-tags <tags>            package tags
+          --package-license <spdx>         license expression
+          --package-description <text>     SDK package description
+          --package-contracts-description <text> contracts package description
+          --package-api-description <text> Api package description of a split run
+          --package-readme <path>          packed readme, relative to the project
+          --package-icon <path>            packed icon, relative to the project
         """;
 }
