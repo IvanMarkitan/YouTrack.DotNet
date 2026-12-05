@@ -38,7 +38,8 @@ if (arguments.SdkDirectory is { } sdkArgument)
 else
 {
     // No SDK path: name the project after the repository folder and write it under src/, the
-    // layout this repository uses, so a bare run needs only the document.
+    // layout this repository uses, so a bare run needs only the document. A split run names its
+    // container after the service instead, so src/ itself is its root.
     if (RepositoryRoot() is not { } root)
     {
         Console.Error.WriteLine(
@@ -48,9 +49,18 @@ else
         return 2;
     }
 
-    var project = Path.GetFileName(root);
-    sdkDirectory = Path.Combine(root, "src", project);
-    contractsDirectory = Path.Combine(root, "src", project + ".Contracts");
+    var sources = Path.Combine(root, "src");
+    if (arguments.SplitProjects)
+    {
+        sdkDirectory = sources;
+        contractsDirectory = null;
+    }
+    else
+    {
+        var project = Path.GetFileName(root);
+        sdkDirectory = Path.Combine(sources, project);
+        contractsDirectory = Path.Combine(sources, project + ".Contracts");
+    }
 }
 
 var result = CodeGenerator.Generate(

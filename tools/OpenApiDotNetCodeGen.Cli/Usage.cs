@@ -11,7 +11,9 @@ internal static class Usage
 
         Without <sdk-directory> the run writes into <repository root>/src/<root folder name> and its
         contracts project beside it as <root folder name>.Contracts; the repository root is the
-        nearest ancestor of the working directory that holds a .git entry.
+        nearest ancestor of the working directory that holds a .git entry. A --split-projects run
+        without one reads <repository root>/src as its root, so the tree lands in
+        <repository root>/src/<name>Api.
 
         Every product name defaults to the document: info.title with a version tail and words such as
         API and REST dropped, so "Stripe REST API" yields Stripe, StripeClient and IStripeApi; the
@@ -46,8 +48,9 @@ internal static class Usage
           --file-suffix <suffix>         file name tail (default: none, so <stem>.cs; .g.cs marks)
           --scaffold                     write the csproj pair, their solution and runtime when missing
           --split-projects               write <name>Api/<name>.Api, <name>.Sdk and
-                                         <name>.Contracts under the sdk directory, plus a
-                                         <name>.Consumer project when scaffolding
+                                         <name>.Contracts under the sdk directory (default: the
+                                         repository's src), plus a <name>.Consumer project when
+                                         scaffolding
 
         package options apply to --scaffold only; every package property is written, and a value the author
         leaves out becomes a placeholder that keeps the package from packing until it is replaced:

@@ -79,16 +79,15 @@ public sealed class GenerateArgumentsTests
     }
 
     [Fact]
-    public void SplitProjects_WithoutARootIsRefused()
+    public void SplitProjects_WithoutARootKeepsTheCliToPickOne()
     {
         var arguments = new GenerateArguments();
         var outcome = arguments.Parse(["openapi.json", "--split-projects"]);
 
-        Assert.Equal(ParseOutcome.Invalid, outcome);
-        Assert.Equal(
-            "--split-projects needs an sdk directory to hold <name>Api/<name>.Api, <name>.Sdk, " +
-            "<name>.Contracts and <name>.Consumer.",
-            arguments.Error);
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.True(arguments.SplitProjects);
+        Assert.Null(arguments.SdkDirectory);
+        Assert.Null(arguments.ContractsDirectory);
     }
 
     [Fact]

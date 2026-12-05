@@ -49,7 +49,9 @@ as `<repository folder name>.Contracts`; the repository root is the nearest ance
 directory that holds a `.git` entry, and a run outside any repository refuses with exit 2. In this
 repository the root folder is still named `YouTrackApi`, so a bare run scaffolds `src/YouTrackApi`
 rather than the checked-in `src/YouTrack.DotNet`; the project and package names follow the folder,
-while the product names are derived from the document. Passing both paths, as above, is how the
+while the product names are derived from the document. A `--split-projects` run with no root reads
+`<repository root>/src` as its root and names its container after the service, so it writes
+`src/<name>Api` and no repository-derived name is involved. Passing both paths, as above, is how the
 checked-in pair is targeted. Run from outside the folders being replaced: Windows refuses to swap a
 directory that is the working directory, and the run then fails with
 `could not be generated: The process cannot access the file because it is being used by another process.`
@@ -308,9 +310,10 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold -
 `Api` references `Contracts`, `Sdk` references both and the consumer references `Sdk`, so the arrow
 never points back at the client. Namespaces stay where they are — `Api` and `Sdk` declare the service
 namespace, `Contracts` declares `<namespace>.Contracts` — so a consumer's `using` lines do not change
-between the two layouts. No contracts directory may be passed with the flag, and the flag needs the
-root, because all three folder names come from the service rather than an argument. The checked-in
-pair here is generated without it.
+between the two layouts. No contracts directory may be passed with the flag, and the folder names
+come from the service rather than an argument, so omitting the root puts the container in the
+repository's `src` — the folder a bare pair run writes into — and the same run reads
+`src\GitHubV3Api\`. The checked-in pair here is generated without it.
 
 ## What a run does and does not touch
 

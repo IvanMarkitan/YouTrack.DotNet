@@ -402,19 +402,12 @@ internal sealed class GenerateArguments
             return Fail("--compact-model-domains needs --write-model-domains.");
         }
 
-        // A split run names its three folders itself, so a contracts path has nowhere to go and the
-        // root has to be given: there is no repository-derived name for three projects.
+        // A split run names its three folders itself, so a contracts path has nowhere to go. The root
+        // may be left out: the CLI falls back to the repository's src, as it does for the pair.
         if (SplitProjects && ContractsDirectory is not null)
         {
             return Fail(
                 "--split-projects names the three projects itself, so no contracts directory can be given.");
-        }
-
-        if (SplitProjects && SdkDirectory is null)
-        {
-            return Fail(
-                "--split-projects needs an sdk directory to hold <name>Api/<name>.Api, <name>.Sdk, " +
-                "<name>.Contracts and <name>.Consumer.");
         }
 
         return ParseOutcome.Valid;

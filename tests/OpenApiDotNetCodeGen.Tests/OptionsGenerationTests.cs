@@ -156,6 +156,43 @@ public sealed class OptionsGenerationTests
     }
 
     [Fact]
+    public void Generate_PutsASplitTreeUnderASrcRoot()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root);
+
+            // A split run with no sdk directory is handed the repository's src, so the container that
+            // the service names is a child of src rather than a sibling of it.
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "src"),
+                SplitProjects = true,
+                Namespace = "Acme",
+                ContractsNamespace = "Acme.Contracts",
+                ServiceName = "Acme",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            var container = Path.Combine(root, "src", "AcmeApi");
+            Assert.Equal(Path.Combine(container, "Acme.Sdk"), result.SdkDirectory);
+            Assert.Equal(Path.Combine(container, "AcmeApi.slnx"), result.SolutionFile);
+            Assert.True(File.Exists(result.SolutionFile!));
+            Assert.Empty(Directory.GetFileSystemEntries(root, "AcmeApi"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesPlainFileNamesWhenTheSuffixIsEmpty()
     {
         var root = Scratch();

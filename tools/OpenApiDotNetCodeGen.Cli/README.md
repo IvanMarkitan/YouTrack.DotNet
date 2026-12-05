@@ -23,7 +23,8 @@ The three positionals are the document, the SDK directory and the contracts dire
 document and the run finds the repository root — the nearest ancestor of the working directory that
 holds a `.git` entry — and writes into `<root>/src/<root folder name>` with
 `<root folder name>.Contracts` beside it. Give the SDK directory alone and the contracts directory
-defaults to a folder named after the contracts namespace next to it.
+defaults to a folder named after the contracts namespace next to it. A `--split-projects` run with no
+SDK directory reads `<root>/src` as its root, so its tree lands in `<root>/src/<name>Api`.
 
 Nothing about YouTrack is built in: without a naming option the five names come from `info.title`,
 so the command above passes `--namespace` only to keep the namespace dotted, and `--model-domains
@@ -47,7 +48,7 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair, their solution and the runtime a tree lacks, keeping what already exists. |
-| `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service. |
+| `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service. Without one the root is the repository's `src`. |
 
 ### Three projects instead of two
 
@@ -63,6 +64,10 @@ out\GitHubV3Api\
     GitHubV3.Contracts\
     GitHubV3.Consumer\     (only with --scaffold)
 ```
+
+Leave the path out and the root is the repository's `src`, so the same run inside a repository writes
+`src\GitHubV3Api\` with that same shape; the container is named after the service either way, so no
+repository folder name is involved.
 
 | Project | Holds |
 | --- | --- |
