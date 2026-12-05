@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "apigen.json",
+  "description": "The answers init saves and a generate run reads as its defaults.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema this file conforms to; init writes ./apigen.schema.json."
+    },
+    "Spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The document, relative to the folder that holds this file."
+        }
+      }
+    },
+    "Project": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^<>:\"/\\\\|?*]+$",
+          "description": "The projects and the <name>Api container; a name with no path characters."
+        },
+        "SplitProjects": {
+          "type": "boolean",
+          "description": "Write <name>.Api, <name>.Sdk, <name>.Contracts and <name>.Consumer."
+        }
+      }
+    },
+    "Namespaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Client": { "type": "string", "minLength": 1 },
+        "Contracts": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ModelDomains": {
+          "type": "string",
+          "minLength": 1,
+          "description": "'prefix', 'flat', 'beside' or the path of a rule file."
+        },
+        "FallbackModelDomain": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^<>:\"/\\\\|?*]+$",
+          "description": "The folder a model no rule matches is written to."
+        },
+        "FileSuffix": {
+          "type": "string",
+          "pattern": "^(\\.[^<>:\"/\\\\|?*]+)?$",
+          "description": "Empty, or an extension such as .g.cs."
+        }
+      }
+    },
+    "Package": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Version": { "type": "string" },
+        "Author": { "type": "string" },
+        "CopyrightHolder": { "type": "string" },
+        "Url": { "type": "string" },
+        "Tags": { "type": "string" },
+        "License": { "type": "string" },
+        "Description": { "type": "string" },
+        "ContractsDescription": { "type": "string" },
+        "ApiDescription": { "type": "string" },
+        "Readme": { "type": "string" },
+        "Icon": { "type": "string" }
+      }
+    }
+  }
+}

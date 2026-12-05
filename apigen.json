@@ -1,0 +1,31 @@
+{
+  "$schema": "./apigen.schema.json",
+  "Spec": {
+    "Path": "specs/YouTrack_2026.3.json"
+  },
+  "Project": {
+    "Name": "YouTrack.DotNet",
+    "SplitProjects": false
+  },
+  "Namespaces": {
+    "Client": "YouTrack.DotNet",
+    "Contracts": "YouTrack.DotNet.Contracts"
+  },
+  "Generation": {
+    "ModelDomains": "prefix",
+    "FallbackModelDomain": "Shared",
+    "FileSuffix": ""
+  },
+  "Package": {
+    "Version": "0.1.6",
+    "Author": "Ivan Markitan",
+    "CopyrightHolder": "Ivan Markitan",
+    "Url": "https://github.com/IvanMarkitan/YouTrack.DotNet",
+    "Tags": "youtrack;jetbrains;rest;api;httpclient",
+    "License": "MIT",
+    "Description": "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document.",
+    "ApiDescription": "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document.",
+    "Readme": "docs/package-readme.md",
+    "Icon": "docs/wiki/assets/icon-128.png"
+  }
+}
