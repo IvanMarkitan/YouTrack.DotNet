@@ -121,6 +121,48 @@ public sealed class GenerateDefaultsTests
     }
 
     [Fact]
+    public void ASavedNamespaceThatCannotBeDeclaredIsRefusedNamingTheFile()
+    {
+        var arguments = new GenerateArguments();
+
+        var exception = Assert.Throws<ProjectDefaultsException>(() =>
+            arguments.FillFrom(new ProjectDefaults { Namespace = "Acme..Sdk" }, "out/apigen.json"));
+
+        Assert.Contains("out/apigen.json", exception.Message);
+        Assert.Contains("'Namespaces.Client'", exception.Message);
+    }
+
+    [Fact]
+    public void ASavedContractsNamespaceThatCannotBeDeclaredIsRefusedNamingTheFile()
+    {
+        var arguments = new GenerateArguments();
+
+        var exception = Assert.Throws<ProjectDefaultsException>(() =>
+            arguments.FillFrom(
+                new ProjectDefaults { ContractsNamespace = "Acme.Sdk..Contracts" },
+                "out/apigen.json"));
+
+        Assert.Contains("out/apigen.json", exception.Message);
+        Assert.Contains("'Namespaces.Contracts'", exception.Message);
+    }
+
+    [Fact]
+    public void AFlagNamespacesWinsOverASavedOneItWouldRefuse()
+    {
+        var arguments = new GenerateArguments();
+        Assert.Equal(
+            ParseOutcome.Valid,
+            arguments.Parse(["--namespace", "Widget.Sdk", "--contracts-namespace", "Widget.Sdk.Models"]));
+
+        arguments.FillFrom(
+            new ProjectDefaults { Namespace = "Acme..Sdk", ContractsNamespace = "Acme..Sdk..Models" },
+            "apigen.config");
+
+        Assert.Equal("Widget.Sdk", arguments.Namespace);
+        Assert.Equal("Widget.Sdk.Models", arguments.ContractsNamespace);
+    }
+
+    [Fact]
     public void WithNoFile_TheRunKeepsTheGeneratorDefaults()
     {
         var arguments = new GenerateArguments();

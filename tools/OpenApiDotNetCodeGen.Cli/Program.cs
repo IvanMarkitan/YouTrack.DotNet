@@ -219,6 +219,12 @@ return 0;
 
 static int Validate(string[] args)
 {
+    if (args.Length == 1 && args[0] is "-h" or "--help")
+    {
+        Console.Out.WriteLine(Usage.Text);
+        return 0;
+    }
+
     if (args.Length != 1 || string.IsNullOrWhiteSpace(args[0]))
     {
         Console.Error.WriteLine(Usage.Text);

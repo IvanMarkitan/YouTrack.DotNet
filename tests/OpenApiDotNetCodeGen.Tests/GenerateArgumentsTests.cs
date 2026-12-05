@@ -189,6 +189,27 @@ public sealed class GenerateArgumentsTests
     }
 
     [Fact]
+    public void PackageUrl_WithAnEmptyValue_LeavesThePropertyOut()
+    {
+        var (outcome, arguments) = Parse("--package-url", "");
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.Equal(string.Empty, arguments.PackageUrl);
+        Assert.Equal(
+            string.Empty,
+            arguments.ToOptions("openapi.json", "root", null).PackageUrl);
+    }
+
+    [Fact]
+    public void PackageUrl_WithABlankValue_IsRefused()
+    {
+        var (outcome, arguments) = Parse("--package-url", "   ");
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Equal("--package-url must be empty or a URL, not whitespace.", arguments.Error);
+    }
+
+    [Fact]
     public void Scaffold_IsOnByDefault()
     {
         var arguments = new GenerateArguments();

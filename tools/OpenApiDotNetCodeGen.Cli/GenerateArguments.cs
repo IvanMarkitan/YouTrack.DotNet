@@ -337,9 +337,11 @@ internal sealed class GenerateArguments
                         return Fail("--package-url needs a value.");
                     }
 
-                    if (string.IsNullOrWhiteSpace(packageUrl))
+                    // An empty URL is the documented way to leave the property out, so only a blank
+                    // value is refused; the four sibling flags read "" the same way.
+                    if (packageUrl.Length > 0 && string.IsNullOrWhiteSpace(packageUrl))
                     {
-                        return Fail("--package-url must not be empty or whitespace.");
+                        return Fail("--package-url must be empty or a URL, not whitespace.");
                     }
 
                     PackageUrl = packageUrl;
@@ -505,8 +507,31 @@ internal sealed class GenerateArguments
         SpecPath ??= defaults.SpecPath;
         ProjectName ??= defaults.ProjectName;
         SplitProjects |= defaults.SplitProjects;
-        Namespace ??= defaults.Namespace;
-        ContractsNamespace ??= defaults.ContractsNamespace;
+        // A saved namespace reaches every emitted file, so it is held to the rule the flag is; a
+        // flag that was given has already passed it.
+        if (Namespace is null && defaults.Namespace is { } savedNamespace)
+        {
+            if (!Naming.IsNamespace(savedNamespace))
+            {
+                throw new ProjectDefaultsException(
+                    $"{configPath}: 'Namespaces.Client' must be a dotted C# namespace, for example Acme.Sdk.");
+            }
+
+            Namespace = savedNamespace;
+        }
+
+        if (ContractsNamespace is null && defaults.ContractsNamespace is { } savedContractsNamespace)
+        {
+            if (!Naming.IsNamespace(savedContractsNamespace))
+            {
+                throw new ProjectDefaultsException(
+                    $"{configPath}: 'Namespaces.Contracts' must be a dotted C# namespace, " +
+                    "for example Acme.Sdk.Models.");
+            }
+
+            ContractsNamespace = savedContractsNamespace;
+        }
+
         ModelDomains ??= defaults.ModelDomains;
         FallbackModelDomain ??= defaults.FallbackModelDomain;
         if (!_fileSuffixGiven)
