@@ -15,7 +15,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetIssueLinkTypesAsync"/>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueLinkType>> GetIssueLinkTypesAsync(
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.IssueLinkTypesFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
     public async Task<Contracts.IssueLinkType> PostIssueLinkTypesAsync(
         Contracts.IssueLinkType body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.IssueLinkTypesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -64,7 +64,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
     public async Task<Contracts.IssueLinkType> GetIssueLinkTypesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.IssueLinkTypesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -80,7 +80,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueLinkType> PostIssueLinkTypesByIdAsync(
         string id,
         Contracts.IssueLinkType body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.IssueLinkTypesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -92,10 +92,4 @@ public sealed partial class YouTrackClient
         request.Content = JsonBody(body);
         return await SendRequiredAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource";
 }

@@ -107,8 +107,12 @@ internal static class ProjectScaffolder
                 Fill(ApiException, settings, sdkProject, contractsProject),
                 false),
             (
-                Path.Combine(sdkDirectory, settings.ServiceName + "Discriminator.cs"),
-                Fill(Discriminator, settings, sdkProject, contractsProject),
+                Path.Combine(sdkDirectory, settings.ServiceName + "Json.cs"),
+                Fill(JsonSettings, settings, sdkProject, contractsProject),
+                false),
+            (
+                Path.Combine(sdkDirectory, settings.ServiceName + "DiscriminatorConverterFactory.cs"),
+                Fill(DiscriminatorFactory, settings, sdkProject, contractsProject),
                 false),
             (
                 Path.Combine(sdkDirectory, settings.ServiceName + "ServiceCollectionExtensions.cs"),
@@ -1020,11 +1024,9 @@ internal static class ProjectScaffolder
         }
         """;
 
-    private const string Discriminator = """
-        using System.Reflection;
+    private const string JsonSettings = """
         using System.Text.Json;
         using System.Text.Json.Serialization;
-        using {{contractsNamespace}};
 
         namespace {{sdkNamespace}};
 
@@ -1054,6 +1056,15 @@ internal static class ProjectScaffolder
                 return options;
             }
         }
+        """;
+
+    private const string DiscriminatorFactory = """
+        using System.Reflection;
+        using System.Text.Json;
+        using System.Text.Json.Serialization;
+        using {{contractsNamespace}};
+
+        namespace {{sdkNamespace}};
 
         internal sealed class {{service}}DiscriminatorConverterFactory : JsonConverterFactory
         {

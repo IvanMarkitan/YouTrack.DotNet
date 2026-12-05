@@ -9,8 +9,3 @@ namespace YouTrack.DotNet;
 public static partial class ApiEndpoints
 {
 }
-
-/// <summary>The typed YouTrack REST operations implemented by <see cref="YouTrackClient"/>.</summary>
-public partial interface IYouTrackApi
-{
-}

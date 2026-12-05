@@ -15,7 +15,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAgilesAsync"/>
     /// <remarks>HTTP GET /agiles.</remarks>
     public async Task<IReadOnlyList<Contracts.Agile>> GetAgilesAsync(
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AgilesFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -36,7 +36,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Agile> PostAgilesAsync(
         Contracts.Agile body,
         string? template = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AgilesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -66,7 +66,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
     public async Task<Contracts.Agile> GetAgilesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AgilesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -82,7 +82,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Agile> PostAgilesByIdAsync(
         string id,
         Contracts.Agile body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AgilesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -182,10 +182,4 @@ public sealed partial class YouTrackClient
         request.Content = JsonBody(body);
         return await SendRequiredAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))";
 }

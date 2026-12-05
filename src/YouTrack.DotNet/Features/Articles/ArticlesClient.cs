@@ -15,7 +15,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetArticlesAsync"/>
     /// <remarks>HTTP GET /articles.</remarks>
     public async Task<IReadOnlyList<Contracts.Article>> GetArticlesAsync(
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -37,7 +37,7 @@ public sealed partial class YouTrackClient
         Contracts.Article body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     )
     {
@@ -68,7 +68,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /articles/{id}.</remarks>
     public async Task<Contracts.Article> GetArticlesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     )
     {
@@ -85,7 +85,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Article body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     )
     {
@@ -103,7 +103,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /articles/{id}/attachments.</remarks>
     public async Task<IReadOnlyList<Contracts.ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ArticlesFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -125,7 +125,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.ArticleAttachment body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -157,7 +157,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -174,7 +174,7 @@ public sealed partial class YouTrackClient
         string id,
         string articleAttachmentId,
         Contracts.ArticleAttachment body,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -191,7 +191,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /articles/{id}/childArticles.</remarks>
     public async Task<IReadOnlyList<Contracts.Article>> GetArticlesByIdChildArticlesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -213,7 +213,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Article body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     )
     {
@@ -245,7 +245,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Article> GetArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     )
     {
@@ -263,7 +263,7 @@ public sealed partial class YouTrackClient
         string articleId,
         Contracts.Article body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     )
     {
@@ -281,7 +281,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /articles/{id}/comments.</remarks>
     public async Task<IReadOnlyList<Contracts.ArticleComment>> GetArticlesByIdCommentsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ArticlesFields2,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -304,7 +304,7 @@ public sealed partial class YouTrackClient
         Contracts.ArticleComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ArticlesFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -337,7 +337,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ArticlesFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -355,7 +355,7 @@ public sealed partial class YouTrackClient
         string articleCommentId,
         Contracts.ArticleComment body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ArticlesFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -444,7 +444,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /articles/{id}/parentArticle.</remarks>
     public async Task<Contracts.Article> GetArticlesByIdParentArticleAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     )
     {
@@ -521,12 +521,4 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         return await SendRequiredAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)";
-    internal const string Fields2 = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url";
-    internal const string Fields3 = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
 }

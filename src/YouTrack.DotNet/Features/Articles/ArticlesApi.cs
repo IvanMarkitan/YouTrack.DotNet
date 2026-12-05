@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /articles.</remarks>
     Task<IReadOnlyList<Contracts.Article>> GetArticlesAsync(
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -34,7 +34,7 @@ public partial interface IYouTrackApi
         Contracts.Article body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     );
 
@@ -54,7 +54,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /articles/{id}.</remarks>
     Task<Contracts.Article> GetArticlesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     );
 
@@ -69,7 +69,7 @@ public partial interface IYouTrackApi
         string id,
         Contracts.Article body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     );
 
@@ -82,7 +82,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /articles/{id}/attachments.</remarks>
     Task<IReadOnlyList<Contracts.ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ArticlesFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -99,7 +99,7 @@ public partial interface IYouTrackApi
         string id,
         Contracts.ArticleAttachment body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     );
 
@@ -123,7 +123,7 @@ public partial interface IYouTrackApi
     Task<Contracts.ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     );
 
@@ -138,7 +138,7 @@ public partial interface IYouTrackApi
         string id,
         string articleAttachmentId,
         Contracts.ArticleAttachment body,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     );
 
@@ -151,7 +151,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /articles/{id}/childArticles.</remarks>
     Task<IReadOnlyList<Contracts.Article>> GetArticlesByIdChildArticlesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -168,7 +168,7 @@ public partial interface IYouTrackApi
         string id,
         Contracts.Article body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     );
 
@@ -192,7 +192,7 @@ public partial interface IYouTrackApi
     Task<Contracts.Article> GetArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     );
 
@@ -209,7 +209,7 @@ public partial interface IYouTrackApi
         string articleId,
         Contracts.Article body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     );
 
@@ -222,7 +222,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /articles/{id}/comments.</remarks>
     Task<IReadOnlyList<Contracts.ArticleComment>> GetArticlesByIdCommentsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ArticlesFields2,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -241,7 +241,7 @@ public partial interface IYouTrackApi
         Contracts.ArticleComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ArticlesFields2,
         CancellationToken cancellationToken = default
     );
 
@@ -265,7 +265,7 @@ public partial interface IYouTrackApi
     Task<Contracts.ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ArticlesFields2,
         CancellationToken cancellationToken = default
     );
 
@@ -282,7 +282,7 @@ public partial interface IYouTrackApi
         string articleCommentId,
         Contracts.ArticleComment body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ArticlesFields2,
         CancellationToken cancellationToken = default
     );
 
@@ -353,7 +353,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /articles/{id}/parentArticle.</remarks>
     Task<Contracts.Article> GetArticlesByIdParentArticleAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields16,
         CancellationToken cancellationToken = default
     );
 
@@ -408,12 +408,4 @@ public partial interface IYouTrackApi
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     );
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)";
-    internal const string Fields2 = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url";
-    internal const string Fields3 = "$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
 }

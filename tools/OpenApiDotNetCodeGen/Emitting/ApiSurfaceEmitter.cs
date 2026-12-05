@@ -1,8 +1,9 @@
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
-/// Emits the documented declarations of the two partial surface types. Every vertical slice
-/// extends them, so the public types keep a single declaration while each slice owns its members.
+/// Emits the documented declarations of the two partial surface types, one file each. Every
+/// vertical slice extends them, so the public types keep a single declaration while each slice
+/// owns its members.
 /// </summary>
 internal sealed class ApiSurfaceEmitter
 {
@@ -23,24 +24,29 @@ internal sealed class ApiSurfaceEmitter
 
     public void Emit()
     {
-        var writer = new CodeWriter();
-        writer.Line("/// <summary>Route templates for every operation, grouped by resource.</summary>");
-        writer.Line("public static partial class ApiEndpoints");
-        writer.Line("{");
-        writer.Line("}");
-        writer.Line();
-        writer.Line(
+        var endpoints = new CodeWriter();
+        endpoints.Line("/// <summary>Route templates for every operation, grouped by resource.</summary>");
+        endpoints.Line("public static partial class ApiEndpoints");
+        endpoints.Line("{");
+        endpoints.Line("}");
+        GeneratedFile.Write(
+            endpoints,
+            Path.Combine(_directory, "Shared", _settings.FileName("ApiEndpoints")),
+            _settings.Namespace);
+
+        var surface = new CodeWriter();
+        surface.Line(
             _namesClient
                 ? $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations implemented by " +
                   $"<see cref=\"{_settings.ClientClassName}\"/>.</summary>"
                 : $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations the " +
                   $"client implements.</summary>");
-        writer.Line($"public partial interface {_settings.ApiInterfaceName}");
-        writer.Line("{");
-        writer.Line("}");
+        surface.Line($"public partial interface {_settings.ApiInterfaceName}");
+        surface.Line("{");
+        surface.Line("}");
         GeneratedFile.Write(
-            writer,
-            Path.Combine(_directory, "Shared", _settings.FileName("ApiSurface")),
+            surface,
+            Path.Combine(_directory, "Shared", _settings.FileName(_settings.ApiInterfaceName)),
             _settings.Namespace);
     }
 }

@@ -150,7 +150,7 @@ names the solution `out\GitHubV3.slnx`.
 
 | Project | Holds |
 | --- | --- |
-| `<name>.Api` | `Features/<Group>/<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiSurface.cs` and `ApiResponse.cs` |
+| `<name>.Api` | `Features/<Group>/<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiEndpoints.cs`, `Shared/<Interface>.cs` and `ApiResponse.cs` |
 | `<name>.Sdk` | `Features/<Group>/<Group>Client.cs`, the client class, the exception, the serializer options and the DI extension |
 | `<name>.Contracts` | `Models/<Domain>/` and the discriminator attribute |
 | `<name>.Consumer` | a console `Program.cs` that builds the client and prints its type and base address |

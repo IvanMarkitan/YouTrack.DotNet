@@ -280,6 +280,16 @@ public static class CodeGenerator
             var security = SecurityPlan.For(spec, warnings);
             new ClientEmitter(spec, featuresStaging, names, settings, security).Emit();
             new InterfaceEmitter(spec, surfaceStaging, names, settings).Emit();
+
+            // The hoisted parameter defaults are one type shared by every slice, so they live in a
+            // file of their own. A split run keeps a copy in each project that names them.
+            var parameterDefaults = ParameterDefaults.For(spec.Operations).Declarations;
+            ParameterDefaults.Emit(featuresStaging, settings, parameterDefaults);
+            if (!string.Equals(surfaceStaging, featuresStaging, StringComparison.OrdinalIgnoreCase))
+            {
+                ParameterDefaults.Emit(surfaceStaging, settings, parameterDefaults);
+            }
+
             untypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList();
 
             // Read from the staged tree, so the rule file and the folder counts only ever describe a

@@ -18,7 +18,7 @@ public partial interface IYouTrackApi
     Task<Contracts.CommandList> PostCommandsAsync(
         Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.CommandsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -29,13 +29,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /commands/assist.</remarks>
     Task<Contracts.CommandList> PostCommandsAssistAsync(
         Contracts.CommandList body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.CommandsFields,
         CancellationToken cancellationToken = default
     );
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,caret,commands($type,description,error,id),comment,id,issues($type,id,idReadable,numberInProject),query,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)";
 }

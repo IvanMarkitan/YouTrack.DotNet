@@ -15,7 +15,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /search/assist.</remarks>
     public async Task<Contracts.SearchSuggestions> PostSearchAssistAsync(
         Contracts.SearchSuggestions body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.SearchFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -27,10 +27,4 @@ public sealed partial class YouTrackClient
         request.Content = JsonBody(body);
         return await SendRequiredAsync<Contracts.SearchSuggestions>(request, cancellationToken).ConfigureAwait(false);
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,id,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)";
 }

@@ -22,7 +22,7 @@ public sealed partial class YouTrackClient
         string? issueQuery = null,
         string? cursor = null,
         string? activityId = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.ActivitiesPageFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -40,10 +40,4 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         return await SendRequiredAsync<Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false);
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,hasBefore,id";
 }

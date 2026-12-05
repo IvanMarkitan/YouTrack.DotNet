@@ -97,7 +97,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     public async Task<IReadOnlyList<Contracts.BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -118,7 +118,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
         Contracts.BuildBundleElement body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -149,7 +149,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.BuildBundleElement> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -166,7 +166,7 @@ public sealed partial class YouTrackClient
         string id,
         string buildBundleElementId,
         Contracts.BuildBundleElement body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -264,7 +264,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     public async Task<IReadOnlyList<Contracts.EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.AdminFields2,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -285,7 +285,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
         Contracts.EnumBundleElement body,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.AdminFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -316,7 +316,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.EnumBundleElement> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.AdminFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -333,7 +333,7 @@ public sealed partial class YouTrackClient
         string id,
         string enumBundleElementId,
         Contracts.EnumBundleElement body,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.AdminFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -431,7 +431,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     public async Task<IReadOnlyList<Contracts.OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.AdminFields3,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -452,7 +452,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
         Contracts.OwnedBundleElement body,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.AdminFields3,
         CancellationToken cancellationToken = default
     )
     {
@@ -483,7 +483,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.OwnedBundleElement> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.AdminFields3,
         CancellationToken cancellationToken = default
     )
     {
@@ -500,7 +500,7 @@ public sealed partial class YouTrackClient
         string id,
         string ownedBundleElementId,
         Contracts.OwnedBundleElement body,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.AdminFields3,
         CancellationToken cancellationToken = default
     )
     {
@@ -598,7 +598,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     public async Task<IReadOnlyList<Contracts.StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields4,
+        string? fields = ParameterDefaults.AdminFields4,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -619,7 +619,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
         Contracts.StateBundleElement body,
-        string? fields = ParameterDefaults.Fields4,
+        string? fields = ParameterDefaults.AdminFields4,
         CancellationToken cancellationToken = default
     )
     {
@@ -650,7 +650,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.StateBundleElement> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
-        string? fields = ParameterDefaults.Fields4,
+        string? fields = ParameterDefaults.AdminFields4,
         CancellationToken cancellationToken = default
     )
     {
@@ -667,7 +667,7 @@ public sealed partial class YouTrackClient
         string id,
         string stateBundleElementId,
         Contracts.StateBundleElement body,
-        string? fields = ParameterDefaults.Fields4,
+        string? fields = ParameterDefaults.AdminFields4,
         CancellationToken cancellationToken = default
     )
     {
@@ -1000,7 +1000,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     public async Task<IReadOnlyList<Contracts.VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields5,
+        string? fields = ParameterDefaults.AdminFields5,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1021,7 +1021,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
         Contracts.VersionBundleElement body,
-        string? fields = ParameterDefaults.Fields5,
+        string? fields = ParameterDefaults.AdminFields5,
         CancellationToken cancellationToken = default
     )
     {
@@ -1052,7 +1052,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.VersionBundleElement> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
-        string? fields = ParameterDefaults.Fields5,
+        string? fields = ParameterDefaults.AdminFields5,
         CancellationToken cancellationToken = default
     )
     {
@@ -1069,7 +1069,7 @@ public sealed partial class YouTrackClient
         string id,
         string versionBundleElementId,
         Contracts.VersionBundleElement body,
-        string? fields = ParameterDefaults.Fields5,
+        string? fields = ParameterDefaults.AdminFields5,
         CancellationToken cancellationToken = default
     )
     {
@@ -1085,7 +1085,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields.</remarks>
     public async Task<IReadOnlyList<Contracts.CustomField>> GetAdminCustomFieldSettingsCustomFieldsAsync(
-        string? fields = ParameterDefaults.Fields6,
+        string? fields = ParameterDefaults.AdminFields6,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1105,7 +1105,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
     public async Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsAsync(
         Contracts.CustomField body,
-        string? fields = ParameterDefaults.Fields6,
+        string? fields = ParameterDefaults.AdminFields6,
         CancellationToken cancellationToken = default
     )
     {
@@ -1134,7 +1134,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
     public async Task<Contracts.CustomField> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields6,
+        string? fields = ParameterDefaults.AdminFields6,
         CancellationToken cancellationToken = default
     )
     {
@@ -1150,7 +1150,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
         Contracts.CustomField body,
-        string? fields = ParameterDefaults.Fields6,
+        string? fields = ParameterDefaults.AdminFields6,
         CancellationToken cancellationToken = default
     )
     {
@@ -1167,7 +1167,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     public async Task<Contracts.CustomFieldDefaults> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields7,
+        string? fields = ParameterDefaults.AdminFields7,
         CancellationToken cancellationToken = default
     )
     {
@@ -1183,7 +1183,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.CustomFieldDefaults> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
         Contracts.CustomFieldDefaults body,
-        string? fields = ParameterDefaults.Fields7,
+        string? fields = ParameterDefaults.AdminFields7,
         CancellationToken cancellationToken = default
     )
     {
@@ -1200,7 +1200,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/instances.</remarks>
     public async Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields8,
+        string? fields = ParameterDefaults.AdminFields8,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1272,7 +1272,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupSettingsAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/settings.</remarks>
     public async Task<Contracts.DatabaseBackupSettings> GetAdminDatabaseBackupSettingsAsync(
-        string? fields = ParameterDefaults.Fields9,
+        string? fields = ParameterDefaults.AdminFields9,
         CancellationToken cancellationToken = default
     )
     {
@@ -1287,7 +1287,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
     public async Task<Contracts.DatabaseBackupSettings> PostAdminDatabaseBackupSettingsAsync(
         Contracts.DatabaseBackupSettings body,
-        string? fields = ParameterDefaults.Fields9,
+        string? fields = ParameterDefaults.AdminFields9,
         CancellationToken cancellationToken = default
     )
     {
@@ -1303,7 +1303,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupSettingsBackupStatusAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/settings/backupStatus.</remarks>
     public async Task<Contracts.BackupStatus> GetAdminDatabaseBackupSettingsBackupStatusAsync(
-        string? fields = ParameterDefaults.Fields10,
+        string? fields = ParameterDefaults.AdminFields10,
         CancellationToken cancellationToken = default
     )
     {
@@ -1317,7 +1317,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings.</remarks>
     public async Task<Contracts.GlobalSettings> GetAdminGlobalSettingsAsync(
-        string? fields = ParameterDefaults.Fields11,
+        string? fields = ParameterDefaults.AdminFields11,
         CancellationToken cancellationToken = default
     )
     {
@@ -1332,7 +1332,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
     public async Task<Contracts.GlobalSettings> PostAdminGlobalSettingsAsync(
         Contracts.GlobalSettings body,
-        string? fields = ParameterDefaults.Fields11,
+        string? fields = ParameterDefaults.AdminFields11,
         CancellationToken cancellationToken = default
     )
     {
@@ -1348,7 +1348,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsAppearanceSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/appearanceSettings.</remarks>
     public async Task<Contracts.AppearanceSettings> GetAdminGlobalSettingsAppearanceSettingsAsync(
-        string? fields = ParameterDefaults.Fields12,
+        string? fields = ParameterDefaults.AdminFields12,
         CancellationToken cancellationToken = default
     )
     {
@@ -1363,7 +1363,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
     public async Task<Contracts.AppearanceSettings> PostAdminGlobalSettingsAppearanceSettingsAsync(
         Contracts.AppearanceSettings body,
-        string? fields = ParameterDefaults.Fields12,
+        string? fields = ParameterDefaults.AdminFields12,
         CancellationToken cancellationToken = default
     )
     {
@@ -1410,7 +1410,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsLocaleSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/localeSettings.</remarks>
     public async Task<Contracts.LocaleSettings> GetAdminGlobalSettingsLocaleSettingsAsync(
-        string? fields = ParameterDefaults.Fields13,
+        string? fields = ParameterDefaults.AdminFields13,
         CancellationToken cancellationToken = default
     )
     {
@@ -1425,7 +1425,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
     public async Task<Contracts.LocaleSettings> PostAdminGlobalSettingsLocaleSettingsAsync(
         Contracts.LocaleSettings body,
-        string? fields = ParameterDefaults.Fields13,
+        string? fields = ParameterDefaults.AdminFields13,
         CancellationToken cancellationToken = default
     )
     {
@@ -1503,7 +1503,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsSystemSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/systemSettings.</remarks>
     public async Task<Contracts.SystemSettings> GetAdminGlobalSettingsSystemSettingsAsync(
-        string? fields = ParameterDefaults.Fields14,
+        string? fields = ParameterDefaults.AdminFields14,
         CancellationToken cancellationToken = default
     )
     {
@@ -1518,7 +1518,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
     public async Task<Contracts.SystemSettings> PostAdminGlobalSettingsSystemSettingsAsync(
         Contracts.SystemSettings body,
-        string? fields = ParameterDefaults.Fields14,
+        string? fields = ParameterDefaults.AdminFields14,
         CancellationToken cancellationToken = default
     )
     {
@@ -1615,7 +1615,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsAsync"/>
     /// <remarks>HTTP GET /admin/projects.</remarks>
     public async Task<IReadOnlyList<Contracts.Project>> GetAdminProjectsAsync(
-        string? fields = ParameterDefaults.Fields15,
+        string? fields = ParameterDefaults.AdminFields15,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1636,7 +1636,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Project> PostAdminProjectsAsync(
         Contracts.Project body,
         string? template = null,
-        string? fields = ParameterDefaults.Fields15,
+        string? fields = ParameterDefaults.AdminFields15,
         CancellationToken cancellationToken = default
     )
     {
@@ -1666,7 +1666,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
     public async Task<Contracts.Project> GetAdminProjectsByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields15,
+        string? fields = ParameterDefaults.AdminFields15,
         CancellationToken cancellationToken = default
     )
     {
@@ -1682,7 +1682,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Project> PostAdminProjectsByIdAsync(
         string id,
         Contracts.Project body,
-        string? fields = ParameterDefaults.Fields15,
+        string? fields = ParameterDefaults.AdminFields15,
         CancellationToken cancellationToken = default
     )
     {
@@ -1699,7 +1699,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/projects/{id}/articles.</remarks>
     public async Task<IReadOnlyList<Contracts.Article>> GetAdminProjectsByIdArticlesAsync(
         string id,
-        string? fields = ParameterDefaults.Fields16,
+        string? fields = ParameterDefaults.AdminFields16,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1719,7 +1719,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/projects/{id}/customFields.</remarks>
     public async Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminProjectsByIdCustomFieldsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields8,
+        string? fields = ParameterDefaults.AdminFields8,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1740,7 +1740,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
         Contracts.ProjectCustomField body,
-        string? fields = ParameterDefaults.Fields8,
+        string? fields = ParameterDefaults.AdminFields8,
         CancellationToken cancellationToken = default
     )
     {
@@ -1771,7 +1771,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.ProjectCustomField> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
-        string? fields = ParameterDefaults.Fields8,
+        string? fields = ParameterDefaults.AdminFields8,
         CancellationToken cancellationToken = default
     )
     {
@@ -1788,7 +1788,7 @@ public sealed partial class YouTrackClient
         string id,
         string projectCustomFieldId,
         Contracts.ProjectCustomField body,
-        string? fields = ParameterDefaults.Fields8,
+        string? fields = ParameterDefaults.AdminFields8,
         CancellationToken cancellationToken = default
     )
     {
@@ -1806,7 +1806,7 @@ public sealed partial class YouTrackClient
     public async Task<IReadOnlyList<Contracts.Issue>> GetAdminProjectsByIdIssuesAsync(
         string id,
         string? customFields = null,
-        string? fields = ParameterDefaults.Fields17,
+        string? fields = ParameterDefaults.AdminFields17,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1829,7 +1829,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields17,
+        string? fields = ParameterDefaults.AdminFields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -1861,7 +1861,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Issue> GetAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
-        string? fields = ParameterDefaults.Fields17,
+        string? fields = ParameterDefaults.AdminFields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -1879,7 +1879,7 @@ public sealed partial class YouTrackClient
         string issueId,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields17,
+        string? fields = ParameterDefaults.AdminFields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -2052,7 +2052,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings.</remarks>
     public async Task<Contracts.ProjectTimeTrackingSettings> GetAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields18,
+        string? fields = ParameterDefaults.AdminFields18,
         CancellationToken cancellationToken = default
     )
     {
@@ -2068,7 +2068,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.ProjectTimeTrackingSettings> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
         Contracts.ProjectTimeTrackingSettings body,
-        string? fields = ParameterDefaults.Fields18,
+        string? fields = ParameterDefaults.AdminFields18,
         CancellationToken cancellationToken = default
     )
     {
@@ -2151,7 +2151,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminTelemetryAsync"/>
     /// <remarks>HTTP GET /admin/telemetry.</remarks>
     public async Task<Contracts.Telemetry> GetAdminTelemetryAsync(
-        string? fields = ParameterDefaults.Fields19,
+        string? fields = ParameterDefaults.AdminFields19,
         CancellationToken cancellationToken = default
     )
     {
@@ -2165,7 +2165,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings.</remarks>
     public async Task<Contracts.GlobalTimeTrackingSettings> GetAdminTimeTrackingSettingsAsync(
-        string? fields = ParameterDefaults.Fields20,
+        string? fields = ParameterDefaults.AdminFields20,
         CancellationToken cancellationToken = default
     )
     {
@@ -2287,29 +2287,4 @@ public sealed partial class YouTrackClient
         request.Content = JsonBody(body);
         return await SendRequiredAsync<Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false);
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,assembleDate,color($type,background,foreground,id),id,name,ordinal";
-    internal const string Fields2 = "$type,color($type,background,foreground,id),id,localizedName,name,ordinal";
-    internal const string Fields3 = "$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)";
-    internal const string Fields4 = "$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal";
-    internal const string Fields5 = "$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released";
-    internal const string Fields6 = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal";
-    internal const string Fields7 = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,id,isPublic";
-    internal const string Fields8 = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal";
-    internal const string Fields9 = "$type,availableDiskSpace,backupStatus($type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id),id,isOn,location";
-    internal const string Fields10 = "$type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id";
-    internal const string Fields11 = "$type,appearanceSettings($type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)),id,license($type,error,id,license,username),localeSettings($type,id,isRTL,locale($type,community,id,language,locale,name)),notificationSettings($type,emailSettings($type,id,isEnabled),id),restSettings($type,allowAllOrigins,allowedOrigins,id),systemSettings($type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize)";
-    internal const string Fields12 = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)";
-    internal const string Fields13 = "$type,id,isRTL,locale($type,community,id,language,locale,name)";
-    internal const string Fields14 = "$type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize";
-    internal const string Fields15 = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName";
-    internal const string Fields16 = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)";
-    internal const string Fields17 = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
-    internal const string Fields18 = "$type,enabled,estimate($type,field($type,fieldType($type,id),id,localizedName,name),id),id,timeSpent($type,field($type,fieldType($type,id),id,localizedName,name),id)";
-    internal const string Fields19 = "$type,allocatedMemory,articlesCount,availableMemory,availableProcessors,blobStringsCacheHitRate,cachedResultsCountInDBQueriesCache,databaseBackgroundThreads,databaseLocation,databaseQueriesCacheHitRate,databaseSize,fullDatabaseSize,id,installationFolder,issuesCount,logsLocation,notificationAnalyzerThreads,onlineUsers($type,id,users),pendingAsyncJobs,pendingCleanupCount,reportCalculatorThreads,requestsPerSecond,startedTime,textIndexSize,totalTransactions,transactionsPerSecond,uptime,usedMemory";
-    internal const string Fields20 = "$type,id,workItemTypes($type,id,name),workTimeSettings($type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays)";
 }

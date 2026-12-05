@@ -13,10 +13,13 @@ src/
     ├── YouTrack.DotNet.csproj         net10.0; references Contracts and Microsoft.Extensions.Http
     ├── YouTrackClient.cs              hand-written HTTP plumbing (partial class)
     ├── YouTrackApiException.cs        hand-written error type
-    ├── YouTrackDiscriminator.cs       hand-written $type converter and serializer options
+    ├── YouTrackJson.cs                hand-written serializer options
+    ├── YouTrackDiscriminatorConverterFactory.cs  hand-written $type converter
     ├── YouTrackServiceCollectionExtensions.cs   hand-written AddYouTrackApi registration
     └── Features/                      one vertical slice per resource group
-        ├── Shared/ApiSurface.cs       the partial ApiEndpoints and IYouTrackApi declarations
+        ├── Shared/ApiEndpoints.cs     the partial ApiEndpoints declaration
+        ├── Shared/IYouTrackApi.cs     the partial IYouTrackApi declaration
+        ├── Shared/ParameterDefaults.cs  the hoisted long defaults, named after group and parameter
         └── <Group>/                   18 slices, e.g. Issues/, Users/, Articles/
             ├── <Group>Client.cs       the group's methods on partial YouTrackClient
             ├── <Group>Endpoints.cs    the group's nested ApiEndpoints class
@@ -42,19 +45,25 @@ Only two directories are regenerated: `src/YouTrack.DotNet.Contracts/Models/` an
 
 The generated half follows a vertical slice architecture: each resource group is one slice folder
 whose operations, route constants and interface members live together. The cross-slice pieces are
-the shared kernel — the hand-written HTTP plumbing and the shared model contracts.
+the shared kernel — the hand-written HTTP plumbing and the shared model contracts. Every generated
+file declares exactly one top-level type, models and runtime alike, so a type is found by its name;
+a generic and its non-generic counterpart are one family and share a file, as `ApiResponse` and
+`ApiResponse<T>` do.
 
 | Path | Owner | Notes |
 | --- | --- | --- |
 | `src/YouTrack.DotNet.Contracts/Models/<Domain>/*.cs` | generator | one folder per domain; deleted and rewritten on every run |
-| `src/YouTrack.DotNet/Features/Shared/ApiSurface.cs` | generator | the partial `ApiEndpoints` and `IYouTrackApi` declarations every slice extends |
+| `src/YouTrack.DotNet/Features/Shared/ApiEndpoints.cs` | generator | the partial `ApiEndpoints` declaration every slice extends |
+| `src/YouTrack.DotNet/Features/Shared/IYouTrackApi.cs` | generator | the partial `IYouTrackApi` declaration every slice extends |
+| `src/YouTrack.DotNet/Features/Shared/ParameterDefaults.cs` | generator | the long parameter defaults the signatures name, one shared class |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Client.cs` | generator | the slice's methods on `partial YouTrackClient` |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Endpoints.cs` | generator | the slice's nested `ApiEndpoints` class |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Api.cs` | generator | the slice's members on `partial IYouTrackApi` |
 | `src/YouTrack.DotNet.Contracts/YouTrackDiscriminatorAttribute.cs` | hand | the `$type` attribute the models carry |
 | `src/YouTrack.DotNet/YouTrackClient.cs` | hand | base URL, bearer header, URI and query building, JSON, error mapping |
 | `src/YouTrack.DotNet/YouTrackApiException.cs` | hand | status code, request URI, raw body |
-| `src/YouTrack.DotNet/YouTrackDiscriminator.cs` | hand | converter factory and serializer options |
+| `src/YouTrack.DotNet/YouTrackJson.cs` | hand | serializer options and their fallback pair |
+| `src/YouTrack.DotNet/YouTrackDiscriminatorConverterFactory.cs` | hand | the converter that reads and writes `$type` |
 | `src/YouTrack.DotNet/YouTrackServiceCollectionExtensions.cs` | hand | `AddYouTrackApi` typed-client registration |
 | `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj` | hand | target framework, nullable, implicit usings |
 | `src/YouTrack.DotNet/YouTrack.DotNet.csproj` | hand | Contracts reference, `Microsoft.Extensions.Http` |
@@ -96,7 +105,7 @@ parses `generate`, `validate` and `refresh`, prints the findings and chooses the
 | `Authoring/` | `SpecLint` checks a document, `LintReport` collects its findings, and `SpecPatcher` applies the in-memory repairs before modelling |
 | `Planning/` | `OperationPlan` turns one operation into the shared signature plan both the client and interface emitters use |
 | `Naming/` | `Naming` holds identifier, XML and literal helpers; `EndpointNaming` names routes; `OperationNaming` assigns the global method names; `ModelDomains` maps a schema to its model domain folder, with `Shared` for anything no rule recognizes |
-| `Emitting/` | `CodeWriter` handles indentation; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiSurface.cs`; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
+| `Emitting/` | `CodeWriter` handles indentation; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiEndpoints.cs` and the interface file beside it; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
 | `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact; `CodeGenSettings` carries the namespace, class and attribute names into the emitters |
 | `Refresh/` | `RefreshService` downloads an export, lints and patches it, and writes `specs/<platform>_<version>.json` atomically |
 | `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |

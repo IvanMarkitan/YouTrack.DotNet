@@ -100,7 +100,7 @@ public sealed partial class YouTrackClient
     public async Task<IReadOnlyList<Contracts.Issue>> GetTagsByIdIssuesAsync(
         string id,
         string? customFields = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields17,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -116,10 +116,4 @@ public sealed partial class YouTrackClient
         var result = await SendAsync<List<Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
 }

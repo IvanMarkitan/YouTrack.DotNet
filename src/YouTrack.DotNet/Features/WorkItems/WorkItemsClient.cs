@@ -26,7 +26,7 @@ public sealed partial class YouTrackClient
         long? updatedEnd = null,
         string? author = null,
         string? creator = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.IssuesFields2,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -57,7 +57,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
     public async Task<Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.IssuesFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -67,10 +67,4 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         return await SendRequiredAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated";
 }

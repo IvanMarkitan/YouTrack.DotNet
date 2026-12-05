@@ -318,9 +318,10 @@ no property and no line to the generated tree.
 
 A generate run writes the generated sources and, by default, the files a fresh pair needs — only the
 ones that are missing: both `csproj` files with their package block, `<Client>.cs`, `ApiResponse.cs`,
-`<Service>ApiException.cs`, `<Service>Discriminator.cs`, `<Service>ServiceCollectionExtensions.cs`,
-the contracts `<Discriminator>Attribute.cs` and the solution that lists the projects — nine files in
-all, twelve when the run also splits the pair into three projects and writes their consumer.
+`<Service>ApiException.cs`, `<Service>Json.cs`,
+`<Service>DiscriminatorConverterFactory.cs`, `<Service>ServiceCollectionExtensions.cs`,
+the contracts `<Discriminator>Attribute.cs` and the solution that lists the projects — ten files in
+all, thirteen when the run also splits the pair into three projects and writes their consumer.
 `--no-scaffold` writes the generated sources alone, and `--scaffold` remains accepted as the default.
 
 The solution sits beside the sdk folder and is named after the sdk project, so this repository's pair
@@ -335,8 +336,8 @@ scaffold it is written once and kept after that, so hand edits to it survive a r
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --discriminator AcmeDiscriminator --service Acme --package-tags acme --scaffold
 ```
 
-The run ends with `scaffold:   wrote 9 file(s), kept 0`; an identical second run prints
-`wrote 0 file(s), kept 9` and leaves the files alone, so hand edits and a later version bump
+The run ends with `scaffold:   wrote 10 file(s), kept 0`; an identical second run prints
+`wrote 0 file(s), kept 10` and leaves the files alone, so hand edits and a later version bump
 survive. The `solution:` line names the file either way. Every package property is written, and every value the author does not supply is a
 placeholder, so a scaffolded pair has the same shape as the checked-in one without claiming a
 version, author or product it was not given: `Version` is `0.0.0`, `Authors` is `TODO: author`, the
@@ -379,7 +380,7 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold -
 
 | Project | Holds |
 | --- | --- |
-| `<name>.Api` | the `<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiSurface.cs` and `ApiResponse.cs` |
+| `<name>.Api` | the `<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiEndpoints.cs`, `Shared/<Interface>.cs` and `ApiResponse.cs` |
 | `<name>.Sdk` | the `<Group>Client.cs` slices, the client class, the exception, the serializer options and the DI extension |
 | `<name>.Contracts` | `Models/<Domain>/` and the discriminator attribute |
 | `<name>.Consumer` | a console `Program.cs` that builds the client from `<SERVICE>_URL` and `<SERVICE>_TOKEN` |
@@ -397,7 +398,9 @@ repository's `src` — the folder a bare pair run writes into — and the same r
 1. Emits into `Models.tmp/` and `Features.tmp/` beside the targets: one model file per schema in its
    domain folder under `Models/`, and one vertical slice folder per resource group in Features. Each
    slice holds `<Group>Client.cs`, `<Group>Endpoints.cs` and `<Group>Api.cs`;
-   `Features/Shared/ApiSurface.cs` declares the partial types they extend. Files carry no marker
+   `Features/Shared/ApiEndpoints.cs` and `Features/Shared/IYouTrackApi.cs` declare the partial types
+   they extend, `Features/Shared/ParameterDefaults.cs` holds the long parameter defaults a signature
+   names, one declaration per file. Files carry no marker
    unless `--file-suffix` gives one. A slice is named after the operation's first `tags` entry;
    without one, after the first path segment that names a resource, skipping leading `v1`, `v2`,
    `v1.0`, `api` and `rest` segments — `/api/v1/pets` lands in `Pets` — while a path that opens with
@@ -411,7 +414,8 @@ repository's `src` — the folder a bare pair run writes into — and the same r
    step — and removes the leftover `Generated/`. A failure before the swap leaves the previous
    tree untouched and deletes the staging folders.
 
-It leaves alone: `YouTrackClient.cs`, `YouTrackApiException.cs`, `YouTrackDiscriminator.cs`,
+It leaves alone: `YouTrackClient.cs`, `YouTrackApiException.cs`, `YouTrackJson.cs`,
+`YouTrackDiscriminatorConverterFactory.cs`,
 `YouTrackServiceCollectionExtensions.cs`, `YouTrackDiscriminatorAttribute.cs`, both `csproj` files,
 `src/YouTrack.DotNet.slnx` once it exists, the repository's own root solution, the tests and this
 wiki. Anything you add to a generated file is lost. With `--scaffold` those files are written instead

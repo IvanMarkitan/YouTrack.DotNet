@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles.</remarks>
     Task<IReadOnlyList<Contracts.Agile>> GetAgilesAsync(
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AgilesFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -32,7 +32,7 @@ public partial interface IYouTrackApi
     Task<Contracts.Agile> PostAgilesAsync(
         Contracts.Agile body,
         string? template = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AgilesFields,
         CancellationToken cancellationToken = default
     );
 
@@ -52,7 +52,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
     Task<Contracts.Agile> GetAgilesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AgilesFields,
         CancellationToken cancellationToken = default
     );
 
@@ -65,7 +65,7 @@ public partial interface IYouTrackApi
     Task<Contracts.Agile> PostAgilesByIdAsync(
         string id,
         Contracts.Agile body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AgilesFields,
         CancellationToken cancellationToken = default
     );
 
@@ -137,10 +137,4 @@ public partial interface IYouTrackApi
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         CancellationToken cancellationToken = default
     );
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))";
 }

@@ -74,7 +74,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
     Task<Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.UsersFields,
         CancellationToken cancellationToken = default
     );
 
@@ -87,7 +87,7 @@ public partial interface IYouTrackApi
     Task<Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
         Contracts.GeneralUserProfile body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.UsersFields,
         CancellationToken cancellationToken = default
     );
 
@@ -168,10 +168,4 @@ public partial interface IYouTrackApi
         int? top = null,
         CancellationToken cancellationToken = default
     );
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)";
 }

@@ -3,9 +3,10 @@ using System.Globalization;
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
-/// The long parameter defaults a slice's signatures carry, hoisted out of the signatures and named
-/// once per file. A generated signature otherwise repeats a several-hundred-character field list on
-/// every operation, which buries the arguments the caller actually chooses.
+/// The long parameter defaults the generated signatures carry, hoisted out of the signatures and
+/// named once for the whole document, in a file of their own. A generated signature otherwise
+/// repeats a several-hundred-character field list on every operation, which buries the arguments the
+/// caller actually chooses.
 /// </summary>
 internal static class ParameterDefaults
 {
@@ -15,16 +16,18 @@ internal static class ParameterDefaults
     /// </summary>
     internal const int Length = 60;
 
-    /// <summary>The name of the file-local class the constants are declared in.</summary>
+    /// <summary>The name of the shared class the constants are declared in.</summary>
     internal const string ClassName = "ParameterDefaults";
 
     /// <summary>One hoisted default and the constant it is declared as.</summary>
     internal sealed record Declaration(string Name, string Expression);
 
     /// <summary>
-    /// Names every long default the slice's operations carry, in document order. One value is one
-    /// constant, so two operations defaulting to the same field list share it, while a second
-    /// distinct value of the same parameter is declared as <c>Fields2</c>.
+    /// Names every long default the document's operations carry, in document order. A constant is
+    /// named after the resource group and the parameter, so a signature reads
+    /// <c>ParameterDefaults.IssuesFields</c>; one value is one constant, so two operations defaulting
+    /// to the same field list share it, while a second distinct value of the same parameter in the
+    /// same group is declared as <c>IssuesFields2</c>.
     /// </summary>
     public static (
         IReadOnlyDictionary<ParameterInfo, string> Names,
@@ -51,7 +54,10 @@ internal static class ParameterDefaults
 
                 if (!byExpression.TryGetValue(expression, out var name))
                 {
-                    name = Unique(Naming.Pascal(parameter.Name.TrimStart('@')), taken);
+                    name = Unique(
+                        Naming.Pascal(EndpointNaming.Group(operation)) +
+                        Naming.Pascal(parameter.Name.TrimStart('@')),
+                        taken);
                     byExpression[expression] = name;
                     declarations.Add(new Declaration(name, expression));
                 }
@@ -63,23 +69,33 @@ internal static class ParameterDefaults
         return (names, declarations);
     }
 
-    /// <summary>Writes the file-local class that holds the constants, or nothing when the slice has none.</summary>
-    public static void Write(CodeWriter writer, IReadOnlyList<Declaration> declarations)
+    /// <summary>
+    /// Writes the shared constants file, or nothing when the document hoists no default. It lands
+    /// beside the other shared declarations, so no slice file declares a second type.
+    /// </summary>
+    public static void Emit(
+        string directory,
+        CodeGenSettings settings,
+        IReadOnlyList<Declaration> declarations)
     {
         if (declarations.Count == 0)
         {
             return;
         }
 
-        writer.Line();
-        writer.Line("/// <summary>The long parameter defaults this file's signatures carry.</summary>");
-        writer.Open($"file static class {ClassName}");
+        var writer = new CodeWriter();
+        writer.Line("/// <summary>The long parameter defaults the generated signatures carry.</summary>");
+        writer.Open($"internal static class {ClassName}");
         foreach (var declaration in declarations)
         {
             writer.Line($"internal const string {declaration.Name} = {declaration.Expression};");
         }
 
         writer.Close();
+        GeneratedFile.Write(
+            writer,
+            Path.Combine(directory, "Shared", settings.FileName(ClassName)),
+            settings.Namespace);
     }
 
     private static string Unique(string stem, HashSet<string> taken)

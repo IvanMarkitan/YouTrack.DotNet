@@ -99,7 +99,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
     public async Task<Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.UsersFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -115,7 +115,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
         Contracts.GeneralUserProfile body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.UsersFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -233,10 +233,4 @@ public sealed partial class YouTrackClient
         var result = await SendAsync<List<Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)";
 }

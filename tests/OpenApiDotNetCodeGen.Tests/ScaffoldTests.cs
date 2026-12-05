@@ -39,7 +39,7 @@ public sealed class ScaffoldTests
             var result = CodeGenerator.Generate(options);
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
-            Assert.Equal(9, result.ScaffoldedFiles.Count);
+            Assert.Equal(10, result.ScaffoldedFiles.Count);
             Assert.Empty(result.KeptScaffoldFiles);
             Assert.DoesNotContain(
                 result.Warnings,
@@ -85,7 +85,8 @@ public sealed class ScaffoldTests
 
             Assert.True(File.Exists(Path.Combine(sdk, "ApiResponse.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
-            Assert.True(File.Exists(Path.Combine(sdk, "AcmeDiscriminator.cs")));
+            Assert.True(File.Exists(Path.Combine(sdk, "AcmeJson.cs")));
+            Assert.True(File.Exists(Path.Combine(sdk, "AcmeDiscriminatorConverterFactory.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));
             Assert.True(File.Exists(Path.Combine(contracts, "AcmeDiscriminatorAttribute.cs")));
 
@@ -104,7 +105,7 @@ public sealed class ScaffoldTests
 
             Assert.Equal(GenerationStatus.Succeeded, again.Status);
             Assert.Empty(again.ScaffoldedFiles);
-            Assert.Equal(9, again.KeptScaffoldFiles.Count);
+            Assert.Equal(10, again.KeptScaffoldFiles.Count);
             Assert.Equal(solutionPath, again.SolutionFile);
             Assert.Equal(client, File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs")));
         }
@@ -285,6 +286,166 @@ public sealed class ScaffoldTests
             Directory.Delete(root, recursive: true);
         }
     }
+
+    /// <summary>
+    /// Every generated file declares one top-level type, so a change that packs a second type into
+    /// an existing file fails here rather than after a reader opens the file. A generic and its
+    /// non-generic counterpart are one type family and share a file.
+    /// </summary>
+    [Fact]
+    public void Generate_DeclaresOneTopLevelTypePerFile()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = Path.Combine(root, "Acme.Sdk"),
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                DiscriminatorAttributeName = "AcmeDiscriminator",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var files = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories);
+            Assert.NotEmpty(files);
+
+            // The rule the loop below applies: two unrelated declarations are two types, while a
+            // generic and its non-generic counterpart are one family.
+            Assert.Equal(2, DeclaredTypes("public class A\r\n{\r\n}\r\n\r\npublic class B\r\n{\r\n}").Count);
+            Assert.Single(DeclaredTypes(
+                "public class A\r\n{\r\n}\r\n\r\npublic sealed class A<T> : A\r\n{\r\n}"));
+
+            foreach (var file in files)
+            {
+                Assert.True(
+                    DeclaredTypes(File.ReadAllText(file)).Count <= 1,
+                    $"{Path.GetRelativePath(root, file)} declares more than one top-level type.");
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The names of the types declared at column zero, with generic arity dropped, so nested types do
+    /// not count and <c>ApiResponse</c> beside <c>ApiResponse&lt;T&gt;</c> is one family.
+    /// </summary>
+    private static HashSet<string> DeclaredTypes(string text) =>
+        text.Split('\n')
+            .Select(static line => DeclaredType(line.TrimEnd('\r')))
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+
+    private static string? DeclaredType(string line)
+    {
+        if (line.Length == 0 || char.IsWhiteSpace(line[0]) || line[0] == '#' ||
+            line.StartsWith("//", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var tokens = line.Split(' ', '(', ':', '{', '<', ',', '[', ';');
+        for (var index = 0; index < tokens.Length - 1; index++)
+        {
+            if (tokens[index] is "class" or "interface" or "struct" or "record" or "enum")
+            {
+                return tokens[index + 1];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// A long parameter default is hoisted into one shared class, and that class is written to a
+    /// file of its own rather than beneath a slice's declarations.
+    /// </summary>
+    [Fact]
+    public void Generate_PutsTheHoistedParameterDefaultsInTheirOwnFile()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = Path.Combine(root, "openapi.json");
+            File.WriteAllText(specPath, DefaultsSpec);
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var contracts = Path.Combine(root, "Acme.Contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                DiscriminatorAttributeName = "AcmeDiscriminator",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = false,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var declarations = File.ReadAllText(
+                Path.Combine(sdk, "Features", "Shared", "ParameterDefaults.cs"));
+            Assert.Contains("internal static class ParameterDefaults", declarations);
+            Assert.Contains("internal const string DocumentsFields =", declarations);
+            Assert.DoesNotContain("file static class", declarations);
+
+            foreach (var slice in new[] { "DocumentsClient.cs", "DocumentsApi.cs" })
+            {
+                var text = File.ReadAllText(
+                    Path.Combine(sdk, "Features", "Documents", slice));
+                Assert.Contains("ParameterDefaults.DocumentsFields", text);
+                Assert.DoesNotContain("class ParameterDefaults", text);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private const string DefaultsSpec =
+        """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Acme", "version": "2026.3" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
+          "paths": {
+            "/documents": {
+              "get": {
+                "parameters": [
+                  {
+                    "name": "fields",
+                    "in": "query",
+                    "schema": {
+                      "type": "string",
+                      "default": "$type,id,created,updated,summary,description,project,reporter"
+                    }
+                  },
+                  { "name": "top", "in": "query", "schema": { "type": "integer", "default": 10 } }
+                ],
+                "responses": { "204": { "description": "done" } }
+              }
+            }
+          },
+          "components": { "schemas": {} }
+        }
+        """;
 
     private const string Spec =
         """

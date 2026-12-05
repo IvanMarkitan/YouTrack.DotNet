@@ -3852,7 +3852,7 @@ public sealed class SpecLoaderTests
             Assert.Contains(
                 "/// <summary>The typed R&amp;D REST operations implemented by " +
                 "<see cref=\"ApiClient\"/>.</summary>",
-                Read(directory, "Shared", "ApiSurface.cs"));
+                Read(directory, "Shared", "IApi.cs"));
         }
         finally
         {
@@ -3914,7 +3914,7 @@ public sealed class SpecLoaderTests
             Assert.Equal(new[] { "System.Net.Http" }, Imports(Read(directory, "Things", "ThingsClient.cs")));
             Assert.Empty(Imports(Read(directory, "Things", "ThingsApi.cs")));
             Assert.Empty(Imports(Read(directory, "Things", "ThingsEndpoints.cs")));
-            Assert.Empty(Imports(Read(directory, "Shared", "ApiSurface.cs")));
+            Assert.Empty(Imports(Read(directory, "Shared", "IApi.cs")));
         }
         finally
         {
@@ -4484,17 +4484,16 @@ public sealed class SpecLoaderTests
         var client = EmitClient(spec);
         var api = EmitApi(spec);
 
-        // A short default reads better in place, so only the long one is hoisted.
-        Assert.Contains("string? fields = ParameterDefaults.Fields,", client);
+        // A short default reads better in place, so only the long one is hoisted, and the constant
+        // is named after the resource group and the parameter.
+        Assert.Contains("string? fields = ParameterDefaults.IssuesFields,", client);
         Assert.Contains("int? top = 10,", client);
-        Assert.Contains("string? fields = ParameterDefaults.Fields,", api);
+        Assert.Contains("string? fields = ParameterDefaults.IssuesFields,", api);
 
-        // Two operations that default to one field list share its constant.
-        const string Declaration =
-            "internal const string Fields = \"$type,id,created,updated,summary,description,project,reporter,attachments\";";
-        Assert.Contains(Declaration, client);
-        Assert.Equal(1, Count(client, Declaration));
-        Assert.Contains("file static class ParameterDefaults", client);
+        // Two operations that default to one field list share its constant, and the constants live
+        // in one file shared by the document rather than beside a slice's declarations.
+        Assert.DoesNotContain("class ParameterDefaults", client);
+        Assert.DoesNotContain("class ParameterDefaults", api);
     }
 
     [Fact]
@@ -4728,9 +4727,6 @@ public sealed class SpecLoaderTests
         Assert.DoesNotContain("Array.Empty", client);
         Assert.DoesNotContain("(IReadOnlyList<", client);
     }
-
-    private static int Count(string text, string value) =>
-        text.Split(value, StringSplitOptions.None).Length - 1;
 
     private static string EmitModel(string json, string schemaName)
     {

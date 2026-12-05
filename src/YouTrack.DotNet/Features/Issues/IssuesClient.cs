@@ -17,7 +17,7 @@ public sealed partial class YouTrackClient
     public async Task<IReadOnlyList<Contracts.Issue>> GetIssuesAsync(
         string? query = null,
         string? customFields = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields17,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -41,7 +41,7 @@ public sealed partial class YouTrackClient
         Contracts.Issue body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -72,7 +72,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}.</remarks>
     public async Task<Contracts.Issue> GetIssuesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -89,7 +89,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -112,7 +112,7 @@ public sealed partial class YouTrackClient
         string? start = null,
         string? end = null,
         string? author = null,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ActivitiesFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -138,7 +138,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
         string activityItemId,
-        string? fields = ParameterDefaults.Fields2,
+        string? fields = ParameterDefaults.ActivitiesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -160,7 +160,7 @@ public sealed partial class YouTrackClient
         string? author = null,
         string? cursor = null,
         string? activityId = null,
-        string? fields = ParameterDefaults.Fields3,
+        string? fields = ParameterDefaults.ActivitiesPageFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -182,7 +182,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/attachments.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueAttachment>> GetIssuesByIdAttachmentsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields4,
+        string? fields = ParameterDefaults.ArticlesFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -205,7 +205,7 @@ public sealed partial class YouTrackClient
         Stream file,
         string fileName,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields4,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -239,7 +239,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
-        string? fields = ParameterDefaults.Fields4,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -256,7 +256,7 @@ public sealed partial class YouTrackClient
         string id,
         string issueAttachmentId,
         Contracts.IssueAttachment body,
-        string? fields = ParameterDefaults.Fields4,
+        string? fields = ParameterDefaults.ArticlesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -273,7 +273,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueComment>> GetIssuesByIdCommentsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields5,
+        string? fields = ParameterDefaults.IssuesFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -296,7 +296,7 @@ public sealed partial class YouTrackClient
         Contracts.IssueComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields5,
+        string? fields = ParameterDefaults.IssuesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -329,7 +329,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
-        string? fields = ParameterDefaults.Fields5,
+        string? fields = ParameterDefaults.IssuesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -347,7 +347,7 @@ public sealed partial class YouTrackClient
         string issueCommentId,
         Contracts.IssueComment body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields5,
+        string? fields = ParameterDefaults.IssuesFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -530,7 +530,7 @@ public sealed partial class YouTrackClient
     public async Task<IReadOnlyList<Contracts.Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields17,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -553,7 +553,7 @@ public sealed partial class YouTrackClient
         string issueLinkId,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.AdminFields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -585,7 +585,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
     public async Task<Contracts.Project> GetIssuesByIdProjectAsync(
         string id,
-        string? fields = ParameterDefaults.Fields6,
+        string? fields = ParameterDefaults.AdminFields15,
         CancellationToken cancellationToken = default
     )
     {
@@ -602,7 +602,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Project body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields6,
+        string? fields = ParameterDefaults.AdminFields15,
         CancellationToken cancellationToken = default
     )
     {
@@ -722,7 +722,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
-        string? fields = ParameterDefaults.Fields7,
+        string? fields = ParameterDefaults.IssuesFields2,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -744,7 +744,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields7,
+        string? fields = ParameterDefaults.IssuesFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -776,7 +776,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
-        string? fields = ParameterDefaults.Fields7,
+        string? fields = ParameterDefaults.IssuesFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -794,7 +794,7 @@ public sealed partial class YouTrackClient
         string issueWorkItemId,
         Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.Fields7,
+        string? fields = ParameterDefaults.IssuesFields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -897,16 +897,4 @@ public sealed partial class YouTrackClient
         request.Content = JsonBody(body);
         return await SendRequiredAsync<Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false);
     }
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
-    internal const string Fields2 = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp";
-    internal const string Fields3 = "$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,hasBefore,id";
-    internal const string Fields4 = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url";
-    internal const string Fields5 = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
-    internal const string Fields6 = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName";
-    internal const string Fields7 = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated";
 }

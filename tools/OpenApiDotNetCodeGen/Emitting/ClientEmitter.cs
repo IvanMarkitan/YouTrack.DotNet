@@ -9,6 +9,7 @@ internal sealed class ClientEmitter
     private readonly IReadOnlyDictionary<OperationInfo, string> _names;
     private readonly CodeGenSettings _settings;
     private readonly SecurityPlan? _security;
+    private readonly IReadOnlyDictionary<ParameterInfo, string> _defaults;
 
     public ClientEmitter(
         Spec spec,
@@ -23,6 +24,7 @@ internal sealed class ClientEmitter
         _names = names;
         _settings = settings ?? CodeGenSettings.Default;
         _security = security;
+        _defaults = ParameterDefaults.For(spec.Operations).Names;
     }
 
     public void Emit()
@@ -35,7 +37,6 @@ internal sealed class ClientEmitter
         {
             var endpoints = EndpointNaming.ForGroup(group, group.Key)
                 .ToDictionary(static item => item.Path, static item => item.Name, StringComparer.Ordinal);
-            var defaults = ParameterDefaults.For(group);
             var plans = group
                 .Select(operation => (
                     Plan: OperationPlan.Create(
@@ -45,10 +46,10 @@ internal sealed class ClientEmitter
                         _spec.UnionTypeName,
                         _typer,
                         _settings,
-                        defaults.Names),
+                        _defaults),
                     Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
                 .ToList();
-            WriteFile(group.Key, plans, defaults.Declarations);
+            WriteFile(group.Key, plans);
         }
 
         WriteCredentialDeclarations();
@@ -106,8 +107,7 @@ internal sealed class ClientEmitter
 
     private void WriteFile(
         string group,
-        List<(OperationPlan Plan, string Endpoint)> operations,
-        IReadOnlyList<ParameterDefaults.Declaration> defaults)
+        List<(OperationPlan Plan, string Endpoint)> operations)
     {
         var writer = new CodeWriter();
         writer.Open($"public sealed partial class {_settings.ClientClassName}");
@@ -125,7 +125,6 @@ internal sealed class ClientEmitter
         }
 
         writer.Close();
-        ParameterDefaults.Write(writer, defaults);
         GeneratedFile.Write(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Client")),

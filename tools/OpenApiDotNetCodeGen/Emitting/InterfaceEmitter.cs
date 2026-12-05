@@ -11,6 +11,7 @@ internal sealed class InterfaceEmitter
     private readonly string _directory;
     private readonly IReadOnlyDictionary<OperationInfo, string> _names;
     private readonly CodeGenSettings _settings;
+    private readonly IReadOnlyDictionary<ParameterInfo, string> _defaults;
 
     public InterfaceEmitter(
         Spec spec,
@@ -23,6 +24,7 @@ internal sealed class InterfaceEmitter
         _directory = directory;
         _names = names;
         _settings = settings ?? CodeGenSettings.Default;
+        _defaults = ParameterDefaults.For(spec.Operations).Names;
     }
 
     public void Emit()
@@ -42,7 +44,6 @@ internal sealed class InterfaceEmitter
         var writer = new CodeWriter();
         writer.Open($"public partial interface {_settings.ApiInterfaceName}");
 
-        var defaults = ParameterDefaults.For(operations);
         var first = true;
         foreach (var operation in operations)
         {
@@ -59,11 +60,10 @@ internal sealed class InterfaceEmitter
                 _spec.UnionTypeName,
                 _typer,
                 _settings,
-                defaults.Names));
+                _defaults));
         }
 
         writer.Close();
-        ParameterDefaults.Write(writer, defaults.Declarations);
         GeneratedFile.Write(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Api")),

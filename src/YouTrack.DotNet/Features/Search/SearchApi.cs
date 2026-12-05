@@ -16,13 +16,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /search/assist.</remarks>
     Task<Contracts.SearchSuggestions> PostSearchAssistAsync(
         Contracts.SearchSuggestions body,
-        string? fields = ParameterDefaults.Fields,
+        string? fields = ParameterDefaults.SearchFields,
         CancellationToken cancellationToken = default
     );
-}
-
-/// <summary>The long parameter defaults this file's signatures carry.</summary>
-file static class ParameterDefaults
-{
-    internal const string Fields = "$type,id,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)";
 }
