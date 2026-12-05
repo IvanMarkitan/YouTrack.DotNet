@@ -1847,6 +1847,32 @@ public sealed class SpecLoaderTests
         }
     }
 
+    [Fact]
+    public void Load_IgnoresAPathsMemberThatIsNotATemplateOrAnExtension()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/x": {
+                  "get": { "responses": { "204": { "description": "d" } } }
+                },
+                "plain": {
+                  "get": { "responses": { "204": { "description": "d" } } }
+                },
+                "x-internal": {
+                  "get": { "responses": { "204": { "description": "d" } } }
+                }
+              }
+            }
+            """);
+
+        var operation = Assert.Single(spec.Operations);
+        Assert.Equal("/x", operation.Path);
+    }
+
     private static Spec LoadPatched(string json)
     {
         var document = JsonNode.Parse(json)!.AsObject();
@@ -4171,6 +4197,247 @@ public sealed class SpecLoaderTests
 
     private static string Read(string directory, string folder, string fileName) =>
         File.ReadAllText(Path.Combine(directory, folder, fileName));
+
+    [Fact]
+    public void Emit_TypesScalarArrayAndBooleanRootsAtABodyAndAResponse()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Roots", "version": "1" },
+              "paths": {
+                "/roots": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Names" } } }
+                      }
+                    }
+                  },
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Flag" } } }
+                      }
+                    }
+                  },
+                  "put": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Count" } } }
+                      }
+                    }
+                  },
+                  "patch": {
+                    "requestBody": {
+                      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Names" } } }
+                    },
+                    "responses": { "204": { "description": "ok" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Names": { "type": "array", "items": { "type": "string" } },
+                  "Flag": { "type": "boolean" },
+                  "Count": { "type": "integer" }
+                }
+              }
+            }
+            """);
+
+        var client = EmitClient(spec);
+
+        Assert.Contains("Task<IReadOnlyList<string>> GetRootsAsync(", client);
+        Assert.Contains("Task<bool> PostRootsAsync(", client);
+        Assert.Contains("Task<int> PutRootsAsync(", client);
+        Assert.Contains("List<string> body", client);
+    }
+
+    [Fact]
+    public void Emit_KeepsARequiredPropertyNullableWhenItsSchemaReferenceAllowsNull()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Nulls", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Doc": {
+                    "type": "object",
+                    "required": [ "name", "inline" ],
+                    "properties": {
+                      "name": { "$ref": "#/components/schemas/Name" },
+                      "inline": { "type": [ "string", "null" ] }
+                    }
+                  },
+                  "Name": { "type": [ "string", "null" ] }
+                }
+              }
+            }
+            """,
+            "Doc");
+
+        Assert.Contains("public string? Name { get; set; }", model);
+        Assert.Contains("public string? Inline { get; set; }", model);
+        Assert.DoesNotContain("public string Name { get; set; } = default!;", model);
+    }
+
+    [Fact]
+    public void Emit_ReadsADefsContainerBelowAComponentItemsAndAParameterSchema()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Defs", "version": "1" },
+              "paths": {
+                "/q": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                          "$ref": "#/paths/~1q/get/parameters/0/schema/$defs/Deep",
+                          "$defs": { "Deep": { "type": "object", "properties": { "v": { "type": "integer" } } } }
+                        }
+                      }
+                    ],
+                    "responses": { "204": { "description": "ok" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Listed": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Listed/items/$defs/Z",
+                      "$defs": { "Z": { "type": "object", "properties": { "n": { "type": "string" } } } }
+                    }
+                  },
+                  "Holder": {
+                    "type": "object",
+                    "properties": { "listed": { "$ref": "#/components/schemas/Listed" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains("ListedZ", spec.ByName.Keys);
+        Assert.Contains("QDeep", spec.ByName.Keys);
+        Assert.DoesNotContain(
+            "#/components/schemas/Listed/items/$defs/Z",
+            spec.UntypedReferences);
+        Assert.DoesNotContain(
+            "#/paths/~1q/get/parameters/0/schema/$defs/Deep",
+            spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_TypesAParameterWhoseSchemaRefsARootDefsMember()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Defs", "version": "1" },
+              "$defs": { "Count": { "type": "integer" } },
+              "paths": {
+                "/y": {
+                  "get": {
+                    "parameters": [
+                      { "name": "count", "in": "query", "schema": { "$ref": "#/$defs/Count" } }
+                    ],
+                    "responses": { "204": { "description": "ok" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        var client = EmitClient(spec);
+
+        Assert.Contains("int? count = null", client);
+        Assert.DoesNotContain("#/$defs/Count", spec.UntypedReferences);
+    }
+
+    [Fact]
+    public void Emit_PutsARequiredQueryParameterBeforeAnOptionalMultipartPart()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Upload", "version": "1" },
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "parameters": [
+                      { "name": "label", "in": "query", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "required": [ "file" ],
+                            "properties": {
+                              "file": { "type": "string", "format": "binary" },
+                              "caption": { "type": "string" }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "ok" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        var fileIndex = client.IndexOf("Stream file", StringComparison.Ordinal);
+        var labelIndex = client.IndexOf("string label", StringComparison.Ordinal);
+        var captionIndex = client.IndexOf("string? caption", StringComparison.Ordinal);
+        Assert.True(fileIndex >= 0, client);
+        Assert.True(labelIndex > fileIndex, client);
+        Assert.True(captionIndex > labelIndex, client);
+    }
+
+    [Fact]
+    public void Emit_EscapesAnOperationSummaryOnce()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Docs", "version": "1" },
+              "paths": {
+                "/things": {
+                  "get": {
+                    "summary": "A & B <sorted>",
+                    "responses": { "204": { "description": "ok" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("/// <summary>A &amp; B &lt;sorted&gt;</summary>", client);
+        Assert.DoesNotContain("&amp;amp;", client);
+    }
 
     private static string EmitModel(string json, string schemaName)
     {

@@ -1322,6 +1322,69 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_PrefersAConcreteTextJsonOverAWildcard()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/pick": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/*": {
+                              "schema": {
+                                "type": "object",
+                                "properties": { "name": { "type": "string" } }
+                              }
+                            },
+                            "text/json": {
+                              "schema": {
+                                "type": "object",
+                                "properties": { "name": { "type": "string" } }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var client = File.ReadAllText(
+                    Path.Combine(sdk, "Features", "Pick", "PickClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("JsonBody(body, \"text/json\")", client);
+            Assert.DoesNotContain("application/octet-stream", client);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesAnArrayPartPerEntryOrJoinedAndAppliesTheEncoding()
     {
         var root = Scratch();

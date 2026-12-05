@@ -16,7 +16,7 @@ internal sealed class PropertyInfo
 
     public bool Deprecated { get; init; }
 
-    public bool Nullable { get; init; }
+    public bool Nullable { get; set; }
 
     public string? Description { get; init; }
 

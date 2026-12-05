@@ -260,9 +260,6 @@ internal sealed class OperationPlan
             signature.AddRange(MultipartParts
                 .Where(static part => part.Required)
                 .SelectMany(PartLines));
-            signature.AddRange(MultipartParts
-                .Where(static part => !part.Required)
-                .SelectMany(PartLines));
         }
         else if (Operation.Body is { } body)
         {
@@ -276,6 +273,16 @@ internal sealed class OperationPlan
         }
 
         var optional = new List<(string Line, bool Required)>();
+        if (Operation.Body is { IsMultipart: true })
+        {
+            // An optional part is sorted with the other optional parameters, so a required query,
+            // header or cookie parameter still comes before it.
+            optional.AddRange(MultipartParts
+                .Where(static part => !part.Required)
+                .SelectMany(PartLines)
+                .Select(static line => (line, Required: false)));
+        }
+
         optional.AddRange(QueryParameters.Select(item =>
             (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
         optional.AddRange(HeaderParameters.Select(item =>
@@ -508,6 +515,19 @@ internal sealed class OperationPlan
             if (typer.Dictionary(body.Schema, name => Contract(name, settings)) is { } mapped)
             {
                 return mapped;
+            }
+
+            // Every other component root that writes no class — a scalar, an enum, a boolean or an
+            // array — is typed by its shape, as the same reference at a property already is. A
+            // binary payload keeps JsonElement: its bytes are not the string the schema says.
+            if (body.Kind == BodyKind.Json &&
+                !SchemaTypes.IsBinary(typer.Dereference(body.Schema)))
+            {
+                var shape = typer.Map(body.Schema, name => Contract(name, settings));
+                if (shape.Name != "JsonElement")
+                {
+                    return shape.Name;
+                }
             }
         }
 
@@ -860,6 +880,24 @@ internal sealed class OperationPlan
         if (typer.Dictionary(schema.Value, name => Contract(name, settings)) is { } mapped)
         {
             return new ResponseTypeInfo(ResponseKind.Single, mapped, $"Task<{mapped}>");
+        }
+
+        // A scalar, enum, boolean or array root writes no class either; the reference is typed by
+        // the shape it names, as the same reference at a property already is.
+        var shape = SchemaTypes.Reference(schema.Value) is not null &&
+            !SchemaTypes.IsBinary(typer.Dereference(schema.Value))
+            ? typer.Map(schema.Value, name => Contract(name, settings))
+            : new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
+        if (shape.Name != "JsonElement")
+        {
+            if (shape.Name.StartsWith("List<", StringComparison.Ordinal) &&
+                shape.Name.EndsWith('>'))
+            {
+                var element = shape.Name["List<".Length..^1];
+                return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
+            }
+
+            return new ResponseTypeInfo(ResponseKind.Single, shape.Name, $"Task<{shape.Name}>");
         }
 
         return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");

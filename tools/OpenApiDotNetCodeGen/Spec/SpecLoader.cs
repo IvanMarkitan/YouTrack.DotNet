@@ -116,6 +116,13 @@ internal static class SpecLoader
         {
             foreach (var entry in paths.EnumerateObject())
             {
+                // A Paths Object key is a template beginning with '/', or an extension whose value
+                // this generator does not read; anything else is not a path to generate.
+                if (!entry.Name.StartsWith('/'))
+                {
+                    continue;
+                }
+
                 ReadPath(spec, entry.Name, entry.Value, root);
             }
         }
@@ -141,6 +148,10 @@ internal static class SpecLoader
         // for them.
         ResolvePointers(spec);
 
+        // Nullability written on a component schema belongs to the schema, not to the reference
+        // that names it, so a property written as a $ref is read once the models exist.
+        ResolvePropertyNullability(spec);
+
         spec.Schemas.Sort(static (left, right) => string.CompareOrdinal(left.Name, right.Name));
         foreach (var schema in spec.Schemas)
         {
@@ -149,6 +160,45 @@ internal static class SpecLoader
         }
 
         return spec;
+    }
+
+    /// <summary>
+    /// A property written as a <c>$ref</c> carries no <c>type</c> or <c>nullable</c> of its own, so
+    /// the nullability declared on the schema it names is read here. Without this pass a required
+    /// property naming a nullable root is emitted non-nullable with <c>= default!</c>, while the
+    /// same declaration written inline is nullable.
+    /// </summary>
+    private static void ResolvePropertyNullability(Spec spec)
+    {
+        foreach (var schema in spec.Schemas)
+        {
+            foreach (var property in schema.Properties)
+            {
+                if (property.Nullable || SchemaTypes.Reference(property.Schema) is not { } reference)
+                {
+                    continue;
+                }
+
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                var target = spec.SchemaOf(reference);
+                while (target is not null && seen.Add(target.Name))
+                {
+                    if (SchemaTypes.Nullable(target.Shape))
+                    {
+                        property.Nullable = true;
+                        break;
+                    }
+
+                    if (SchemaTypes.Reference(target.Shape) is not { } next)
+                    {
+                        break;
+                    }
+
+                    reference = next;
+                    target = spec.SchemaOf(reference);
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -176,6 +226,8 @@ internal static class SpecLoader
                 "#/components/schemas/" + Pointer(component.Name),
                 Naming.Pascal(component.Name));
         }
+
+        RegisterParameterDefs(spec);
     }
 
     /// <summary>
@@ -225,6 +277,162 @@ internal static class SpecLoader
                 WalkPositions(spec, model, part, $"{pointer}/allOf/{index}", owner);
                 index++;
             }
+        }
+
+        // A $defs container below an items, an additionalProperties value or a composition part
+        // is read too. The value itself names no class here, since no property carries its name.
+        foreach (var keyword in new[] { "items", "additionalProperties", "anyOf", "oneOf", "not" })
+        {
+            if (node.TryGetProperty(keyword, out var child))
+            {
+                RegisterDefsBelow(spec, owner, child, $"{pointer}/{keyword}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the <c>$defs</c> containers a position below a schema holds — a parameter's or a
+    /// header's schema, an <c>items</c> or an <c>additionalProperties</c> value — without
+    /// registering the inline object at that position as a class of its own. A member of such a
+    /// container is registered, so a <c>$ref</c> into it is typed instead of falling back to raw
+    /// JSON.
+    /// </summary>
+    private static void RegisterDefsBelow(Spec spec, string owner, JsonElement node, string pointer)
+    {
+        if (node.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        RegisterDefsAt(spec, owner, node, pointer);
+
+        foreach (var property in node.EnumerateObject())
+        {
+            var key = property.Name;
+            var child = property.Value;
+            if (key == "properties" && child.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var member in child.EnumerateObject()
+                    .OrderBy(static entry => entry.Name, StringComparer.Ordinal))
+                {
+                    RegisterDefsBelow(
+                        spec,
+                        owner + Naming.Pascal(member.Name),
+                        member.Value,
+                        $"{pointer}/properties/{Pointer(member.Name)}");
+                }
+
+                continue;
+            }
+
+            if (key is not ("items" or "additionalProperties" or "allOf" or "anyOf" or "oneOf" or "not"))
+            {
+                continue;
+            }
+
+            if (child.ValueKind == JsonValueKind.Array)
+            {
+                var index = 0;
+                foreach (var part in child.EnumerateArray())
+                {
+                    RegisterDefsBelow(spec, owner, part, $"{pointer}/{key}/{index}");
+                    index++;
+                }
+            }
+            else
+            {
+                RegisterDefsBelow(spec, owner, child, $"{pointer}/{key}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Registers the <c>$defs</c> containers written under a parameter or a header schema, which
+    /// the model walk never visits: path-level and operation-level parameters, and the
+    /// <c>components.parameters</c> and <c>components.headers</c> maps.
+    /// </summary>
+    private static void RegisterParameterDefs(Spec spec)
+    {
+        var root = spec.Document.RootElement;
+        if (root.TryGetProperty("components", out var components) &&
+            components.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var folder in new[] { "parameters", "headers" })
+            {
+                if (!components.TryGetProperty(folder, out var entries) ||
+                    entries.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                foreach (var entry in entries.EnumerateObject()
+                    .OrderBy(static member => member.Name, StringComparer.Ordinal))
+                {
+                    if (entry.Value.ValueKind == JsonValueKind.Object &&
+                        entry.Value.TryGetProperty("schema", out var schema))
+                    {
+                        RegisterDefsBelow(
+                            spec,
+                            Naming.Pascal(entry.Name),
+                            schema,
+                            $"#/components/{folder}/{Pointer(entry.Name)}/schema");
+                    }
+                }
+            }
+
+            // A component body or response is registered where an operation reaches it, so its
+            // media schemas are not walked here: RegisterInlineModels owns that pointer.
+        }
+
+        if (!root.TryGetProperty("paths", out var paths) ||
+            paths.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        foreach (var path in paths.EnumerateObject()
+            .OrderBy(static member => member.Name, StringComparer.Ordinal))
+        {
+            if (!path.Name.StartsWith('/') || path.Value.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            var owner = Naming.Pascal(path.Name);
+            var pointer = "#/paths/" + Pointer(path.Name);
+            RegisterParameterSchemas(spec, owner, path.Value, pointer);
+            foreach (var operation in path.Value.EnumerateObject())
+            {
+                if (operation.Value.ValueKind == JsonValueKind.Object)
+                {
+                    RegisterParameterSchemas(spec, owner, operation.Value, $"{pointer}/{operation.Name}");
+                }
+            }
+        }
+    }
+
+    private static void RegisterParameterSchemas(
+        Spec spec,
+        string owner,
+        JsonElement ownerNode,
+        string pointer)
+    {
+        if (!ownerNode.TryGetProperty("parameters", out var parameters) ||
+            parameters.ValueKind != JsonValueKind.Array)
+        {
+            return;
+        }
+
+        var index = 0;
+        foreach (var parameter in parameters.EnumerateArray())
+        {
+            if (parameter.ValueKind == JsonValueKind.Object &&
+                parameter.TryGetProperty("schema", out var schema))
+            {
+                RegisterDefsBelow(spec, owner, schema, $"{pointer}/parameters/{index}/schema");
+            }
+
+            index++;
         }
     }
 
@@ -812,8 +1020,9 @@ internal static class SpecLoader
         {
             Path = path,
             Verb = verb,
-            Summary = Naming.Summary(
-                Text(operation, "summary") ?? Text(operation, "description") ?? pathDescription),
+            // Kept as the document writes it; the emitter escapes and caps it once when it writes the
+            // comment, so an entity in the summary is not escaped twice.
+            Summary = Text(operation, "summary") ?? Text(operation, "description") ?? pathDescription,
             Deprecated = operation.TryGetProperty("deprecated", out var deprecated) &&
                 deprecated.ValueKind == JsonValueKind.True,
             Tags = ReadTags(operation),
@@ -991,12 +1200,12 @@ internal static class SpecLoader
 
     /// <summary>
     /// Follows a parameter schema's <c>$ref</c> — or the one the sibling wrap moved into
-    /// <c>allOf[0]</c> — to the component schema it names. A parameter is
-    /// typed, defaulted and serialized from its schema's shape and never from a type name, so the
-    /// target is what matters here; unlike a property, a schema ref does not become a type name.
-    /// A reference to anything but a single-shape component schema stays as written, so the
-    /// emitter can carry the value as <c>JsonElement</c> — reported when the reference names
-    /// nothing at all, and silent when it names a union, which no class can represent either.
+    /// <c>allOf[0]</c> — to the schema it names: a component schema or a registered <c>$defs</c>
+    /// member. A parameter is typed, defaulted and serialized from its schema's shape and never
+    /// from a type name, so the target is what matters here; unlike a property, a schema ref does
+    /// not become a type name. A reference to anything else stays as written, so the emitter can
+    /// carry the value as <c>JsonElement</c> — reported when the reference names nothing at all,
+    /// and silent when it names a union, which no class can represent either.
     /// </summary>
     private static JsonElement ResolveShape(JsonElement schema, JsonElement root)
     {
@@ -1004,7 +1213,7 @@ internal static class SpecLoader
         {
             if (schema.ValueKind != JsonValueKind.Object ||
                 SchemaTypes.Reference(schema) is not { } pointer ||
-                !pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) ||
+                !IsSchemaPointer(pointer) ||
                 JsonPointers.Resolve(root, pointer) is not { } target ||
                 SchemaTypes.IsUnion(target))
             {
@@ -1016,6 +1225,19 @@ internal static class SpecLoader
 
         return schema;
     }
+
+    /// <summary>
+    /// True for a pointer that names a schema rather than another OpenAPI object: a component
+    /// schema, or a member of a <c>$defs</c> container the loader registered as a model. A pointer
+    /// to a parameter, a response or a body is left as written, so a wrong-kind reference is
+    /// carried as raw JSON instead of being typed as the object it names.
+    /// </summary>
+    private static bool IsSchemaPointer(string pointer) =>
+        pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) ||
+        pointer.StartsWith("#/$defs/", StringComparison.Ordinal) ||
+        pointer.StartsWith("#/definitions/", StringComparison.Ordinal) ||
+        pointer.Contains("/$defs/", StringComparison.Ordinal) ||
+        pointer.Contains("/definitions/", StringComparison.Ordinal);
 
     /// <summary>
     /// Follows a local <c>$ref</c> such as <c>#/components/parameters/Page</c>. Only the positions

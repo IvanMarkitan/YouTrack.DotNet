@@ -91,7 +91,10 @@ internal static class MediaTypes
             return 0;
         }
 
-        if (bare.EndsWith("+json", StringComparison.Ordinal) ||
+        // text/json is as concrete as application/json and is read as JSON, so it outranks a
+        // wildcard; ranking it below one picked a media type KindOf then called Other.
+        if (bare is "text/json" ||
+            bare.EndsWith("+json", StringComparison.Ordinal) ||
             bare.EndsWith("*+json", StringComparison.Ordinal))
         {
             return 1;
@@ -100,11 +103,6 @@ internal static class MediaTypes
         if (bare == "*/*" || bare.EndsWith("/*", StringComparison.Ordinal))
         {
             return 2;
-        }
-
-        if (bare == "text/json")
-        {
-            return 3;
         }
 
         if (bare == "application/x-www-form-urlencoded")
