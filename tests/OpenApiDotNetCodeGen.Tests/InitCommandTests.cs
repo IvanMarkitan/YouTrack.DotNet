@@ -180,6 +180,112 @@ public sealed class InitCommandTests
         Assert.Equal("sdk", ((JsonObject)root["Package"]!)["Tags"]!.GetValue<string>());
     }
 
+    [Fact]
+    public void Init_WritesApigenJsonBesideAnOldApigenConfigItRead()
+    {
+        var directory = Scratch();
+        new ProjectDefaults { SpecPath = "specs/legacy.json", PackageVersion = "9.9.9" }
+            .Write(Path.Combine(directory, ProjectDefaults.LegacyFileName));
+
+        var (code, _, error) = Run(directory, "", "--yes");
+
+        Assert.Equal(0, code);
+        Assert.Empty(error);
+        var written = Path.Combine(directory, ProjectDefaults.FileName);
+        Assert.True(File.Exists(written));
+        Assert.Equal("apigen.json", Path.GetFileName(written));
+
+        var defaults = ProjectDefaults.Read(written);
+        Assert.Equal("specs/legacy.json", defaults.SpecPath);
+        Assert.Equal("9.9.9", defaults.PackageVersion);
+        Assert.True(File.Exists(Path.Combine(directory, ProjectDefaults.LegacyFileName)));
+    }
+
+    [Fact]
+    public void Init_WritesTheModelDomainRulesBesideTheDocumentAndKeepsThem()
+    {
+        var directory = Scratch();
+        var document = Path.Combine(directory, "api.json");
+        File.WriteAllText(
+            document,
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Acme", "version": "1.0.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": { "type": "object", "properties": { "name": { "type": "string" } } },
+                  "PetOwner": { "type": "object", "properties": { "pet": { "$ref": "#/components/schemas/Pet" } } },
+                  "InvoiceLine": { "type": "object", "properties": { "amount": { "type": "number" } } }
+                }
+              }
+            }
+            """);
+
+        var (code, output, _) = Run(directory, "", "--yes", "--spec", "api.json");
+
+        Assert.Equal(0, code);
+        Assert.Contains("2 rule(s)", output);
+
+        var rules = Path.Combine(directory, "api.model-domains.json");
+        Assert.True(File.Exists(rules));
+        var before = File.ReadAllText(rules);
+        Assert.Contains("\"prefix\": \"Pet\"", before);
+        Assert.Contains("\"prefix\": \"Invoice\"", before);
+
+        var (rerun, again, _) = Run(directory, "", "--yes");
+
+        Assert.Equal(0, rerun);
+        Assert.Contains("already exists; kept", again);
+        Assert.Equal(before, File.ReadAllText(rules));
+    }
+
+    [Fact]
+    public void Init_WarnsAndStillSavesWhenTheDocumentIsMissing()
+    {
+        var directory = Scratch();
+
+        var (code, output, error) = Run(directory, "", "--yes", "--spec", "missing.json");
+
+        Assert.Equal(0, code);
+        Assert.Empty(error);
+        Assert.Contains("no such document", output);
+        Assert.True(File.Exists(Path.Combine(directory, ProjectDefaults.FileName)));
+        Assert.False(File.Exists(Path.Combine(directory, "missing.model-domains.json")));
+    }
+
+    [Fact]
+    public void Init_WritesPascalFoldersForASnakeCaseDocument()
+    {
+        var directory = Scratch();
+        File.WriteAllText(
+            Path.Combine(directory, "api.json"),
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Snake", "version": "1.0.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "account_annual_revenue": { "type": "object", "properties": { "amount": { "type": "number" } } },
+                  "account_branding_settings": { "type": "object", "properties": { "icon": { "type": "string" } } }
+                }
+              }
+            }
+            """);
+
+        var (code, output, _) = Run(directory, "", "--yes", "--spec", "api.json");
+
+        Assert.Equal(0, code);
+        Assert.Contains("1 rule(s)", output);
+
+        var text = File.ReadAllText(Path.Combine(directory, "api.model-domains.json"));
+        Assert.Contains("\"prefix\": \"Account\"", text);
+        Assert.Contains("\"folder\": \"Account\"", text);
+        Assert.DoesNotContain("account_annual_revenue", text);
+    }
+
     private static (int Code, string Output, string Error) Run(
         string directory,
         string stdin,

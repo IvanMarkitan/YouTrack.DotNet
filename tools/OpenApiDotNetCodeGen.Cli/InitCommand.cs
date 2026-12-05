@@ -31,11 +31,11 @@ internal static class InitCommand
 
         var path = Path.Combine(root, ProjectDefaults.FileName);
         ProjectDefaults? saved = null;
-        if (File.Exists(path))
+        if (ProjectDefaults.Find(root) is { } savedPath)
         {
             try
             {
-                saved = ProjectDefaults.Read(path);
+                saved = ProjectDefaults.Read(savedPath);
             }
             catch (ProjectDefaultsException exception)
             {
@@ -114,6 +114,15 @@ internal static class InitCommand
             packageIcon = Clear(ask.Text("packed icon", packageIcon, null));
         }
 
+        // A saved document path is read from the folder being configured; one typed from another
+        // shell folder is turned into the folder's own terms, so a later generate run finds it.
+        if (specPath is { Length: > 0 } &&
+            !File.Exists(Path.GetFullPath(specPath, root)) &&
+            File.Exists(Path.GetFullPath(specPath)))
+        {
+            specPath = Path.GetRelativePath(root, Path.GetFullPath(specPath));
+        }
+
         var defaults = new ProjectDefaults
         {
             SpecPath = specPath,
@@ -139,6 +148,13 @@ internal static class InitCommand
 
         defaults.Write(path);
 
+        // The rule file a `beside` run reads is written once, beside the document, from the models
+        // the document declares; a rerun keeps it so later hand edits survive.
+        if (specPath is { Length: > 0 })
+        {
+            WriteModelDomainRules(root, specPath, modelDomains, fallbackModelDomain, output);
+        }
+
         output.WriteLine($"config:     {path}");
         output.WriteLine($"project:    {projectName}");
         output.WriteLine($"namespaces: {clientNamespace}, {contractsNamespace}");
@@ -149,6 +165,74 @@ internal static class InitCommand
         }
 
         return 0;
+    }
+
+    /// <summary>
+    /// Writes the model-domain rule file beside the document — the sibling a
+    /// <c>--model-domains beside</c> run reads back — from the models the document declares, and
+    /// keeps an existing file so a later hand edit survives a rerun. It writes no sources; a
+    /// document that cannot be read only costs the rule file, and the warning says why.
+    /// </summary>
+    private static void WriteModelDomainRules(
+        string root,
+        string specPath,
+        string policyName,
+        string fallback,
+        TextWriter output)
+    {
+        var documentPath = Path.GetFullPath(specPath, root);
+        var rulesPath = SpecCompanionFile.ModelDomains(documentPath);
+
+        if (File.Exists(rulesPath))
+        {
+            output.WriteLine($"domains:    {rulesPath} already exists; kept");
+            return;
+        }
+
+        // A saved policy that names a rule file of its own already points at one; a second file
+        // beside the document would be read by nothing.
+        if (policyName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (!File.Exists(documentPath))
+        {
+            output.WriteLine(
+                $"warning:    {documentPath}: no such document (a saved path is read relative to " +
+                $"{root}); no model-domain rules were written.");
+            return;
+        }
+
+        IReadOnlyList<(string Type, string Folder)> models;
+        try
+        {
+            var spec = SpecLoader.Load(documentPath);
+            // `beside` reads the very file being written, so the layout it is bootstrapped from is
+            // the leading-word one.
+            var policy = ModelDomainPolicy.For(
+                policyName == ModelDomainPolicy.Beside ? ModelDomainPolicy.Prefix : policyName,
+                fallback,
+                documentPath);
+            models = spec.Schemas
+                .Where(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot)
+                // The folder is chosen from the class the emitter writes, not the raw key the
+                // document used, so `account_annual_revenue` lands in `Account`.
+                .Select(schema => Naming.Pascal(schema.Name))
+                .Select(name => (Type: name, Folder: policy.Resolve(name)))
+                .Distinct()
+                .ToList();
+        }
+        catch (Exception exception)
+        {
+            // The answers are the product of init, so an unreadable document costs only the rules.
+            output.WriteLine(
+                $"warning:    {documentPath}: {exception.Message}; no model-domain rules were written.");
+            return;
+        }
+
+        var rules = ModelDomainFile.WriteCompact(rulesPath, models);
+        output.WriteLine($"domains:    {rules} rule(s) in {rulesPath}");
     }
 
     /// <summary>

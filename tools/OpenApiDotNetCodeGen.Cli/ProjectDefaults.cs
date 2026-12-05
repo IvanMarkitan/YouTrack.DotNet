@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Configuration;
 
 namespace OpenApiDotNetCodeGen.Cli;
 
@@ -11,10 +12,38 @@ namespace OpenApiDotNetCodeGen.Cli;
 /// </summary>
 internal sealed record ProjectDefaults
 {
-    internal const string FileName = "apigen.config";
+    internal const string FileName = "apigen.json";
+
+    /// <summary>The name <c>init</c> wrote before 2026-12-04, still read when no <see cref="FileName"/> sits beside it.</summary>
+    internal const string LegacyFileName = "apigen.config";
 
     private static readonly string[] Sections =
         ["Spec", "Project", "Namespaces", "Generation", "Package"];
+
+    // The flattened keys the file may hold. Configuration reads a saved answer back by its
+    // "Section:Key" path, so every other path is a misspelt answer rather than a default.
+    private static readonly string[] Keys =
+    [
+        "Spec:Path",
+        "Project:Name",
+        "Project:SplitProjects",
+        "Namespaces:Client",
+        "Namespaces:Contracts",
+        "Generation:ModelDomains",
+        "Generation:FallbackModelDomain",
+        "Generation:FileSuffix",
+        "Package:Version",
+        "Package:Author",
+        "Package:CopyrightHolder",
+        "Package:Url",
+        "Package:Tags",
+        "Package:License",
+        "Package:Description",
+        "Package:ContractsDescription",
+        "Package:ApiDescription",
+        "Package:Readme",
+        "Package:Icon",
+    ];
 
     public string? SpecPath { get; init; }
 
@@ -55,82 +84,69 @@ internal sealed record ProjectDefaults
     public string? PackageIcon { get; init; }
 
     /// <summary>
-    /// Reads <paramref name="path"/>, refusing a malformed body, an unknown key and a value of the
-    /// wrong type. Both key names and their sections are exact, so a misspelt answer is a failure
-    /// rather than a silently ignored default.
+    /// The answers a run in <paramref name="root"/> should read: <c>apigen.json</c>, or the older
+    /// <c>apigen.config</c> a folder carried before the rename, or null when the folder has neither.
+    /// A folder holding both reads the current name.
+    /// </summary>
+    public static string? Find(string root)
+    {
+        var path = Path.Combine(root, FileName);
+        if (File.Exists(path))
+        {
+            return path;
+        }
+
+        path = Path.Combine(root, LegacyFileName);
+        return File.Exists(path) ? path : null;
+    }
+
+    /// <summary>
+    /// Reads <paramref name="path"/> the way a .NET <c>appsettings.json</c> is read, through the
+    /// configuration JSON provider. A malformed body, an unknown key and a
+    /// <c>Project.SplitProjects</c> that is not a boolean are refused by naming the file, so a
+    /// misspelt answer is a failure rather than a silently ignored default.
     /// </summary>
     public static ProjectDefaults Read(string path)
     {
-        string text;
+        var full = Path.GetFullPath(path);
+        IConfigurationRoot configuration;
         try
         {
-            text = File.ReadAllText(path);
+            configuration = new ConfigurationBuilder()
+                .AddJsonFile(full, optional: false)
+                .Build();
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is
+                   IOException or UnauthorizedAccessException or FormatException or InvalidDataException)
         {
-            throw new ProjectDefaultsException($"{path}: {exception.Message}");
+            // The provider wraps a parse failure twice, so the innermost message is the one naming
+            // the offending line rather than the generic "failed to load" line.
+            throw new ProjectDefaultsException($"{full}: {Innermost(exception).Message}");
         }
 
-        JsonObject root;
-        try
-        {
-            root = JsonNode.Parse(
-                text,
-                documentOptions: new JsonDocumentOptions
-                {
-                    CommentHandling = JsonCommentHandling.Skip,
-                    AllowTrailingCommas = true,
-                }) as JsonObject
-                ?? throw new ProjectDefaultsException($"{path}: the file must hold an object.");
-        }
-        catch (JsonException exception)
-        {
-            throw new ProjectDefaultsException($"{path}: {exception.Message}");
-        }
-
-        Guard(path, null, root, Sections);
-
-        var spec = Section(path, root, "Spec", "Path");
-        var project = Section(path, root, "Project", "Name", "SplitProjects");
-        var namespaces = Section(path, root, "Namespaces", "Client", "Contracts");
-        var generation = Section(path, root, "Generation", "ModelDomains", "FallbackModelDomain", "FileSuffix");
-        var package = Section(
-            path,
-            root,
-            "Package",
-            "Version",
-            "Author",
-            "CopyrightHolder",
-            "Url",
-            "Tags",
-            "License",
-            "Description",
-            "ContractsDescription",
-            "ApiDescription",
-            "Readme",
-            "Icon");
+        Guard(full, configuration);
 
         return new ProjectDefaults
         {
-            SpecPath = Text(path, "Spec", spec, "Path"),
-            ProjectName = Text(path, "Project", project, "Name"),
-            SplitProjects = Flag(path, "Project", project, "SplitProjects") ?? false,
-            Namespace = Text(path, "Namespaces", namespaces, "Client"),
-            ContractsNamespace = Text(path, "Namespaces", namespaces, "Contracts"),
-            ModelDomains = Text(path, "Generation", generation, "ModelDomains"),
-            FallbackModelDomain = Text(path, "Generation", generation, "FallbackModelDomain"),
-            FileSuffix = Text(path, "Generation", generation, "FileSuffix"),
-            PackageVersion = Text(path, "Package", package, "Version"),
-            PackageAuthor = Text(path, "Package", package, "Author"),
-            PackageCopyrightHolder = Text(path, "Package", package, "CopyrightHolder"),
-            PackageUrl = Text(path, "Package", package, "Url"),
-            PackageTags = Text(path, "Package", package, "Tags"),
-            PackageLicense = Text(path, "Package", package, "License"),
-            PackageDescription = Text(path, "Package", package, "Description"),
-            PackageContractsDescription = Text(path, "Package", package, "ContractsDescription"),
-            PackageApiDescription = Text(path, "Package", package, "ApiDescription"),
-            PackageReadme = Text(path, "Package", package, "Readme"),
-            PackageIcon = Text(path, "Package", package, "Icon"),
+            SpecPath = configuration["Spec:Path"],
+            ProjectName = configuration["Project:Name"],
+            SplitProjects = Flag(full, configuration, "Project:SplitProjects") ?? false,
+            Namespace = configuration["Namespaces:Client"],
+            ContractsNamespace = configuration["Namespaces:Contracts"],
+            ModelDomains = configuration["Generation:ModelDomains"],
+            FallbackModelDomain = configuration["Generation:FallbackModelDomain"],
+            FileSuffix = configuration["Generation:FileSuffix"],
+            PackageVersion = configuration["Package:Version"],
+            PackageAuthor = configuration["Package:Author"],
+            PackageCopyrightHolder = configuration["Package:CopyrightHolder"],
+            PackageUrl = configuration["Package:Url"],
+            PackageTags = configuration["Package:Tags"],
+            PackageLicense = configuration["Package:License"],
+            PackageDescription = configuration["Package:Description"],
+            PackageContractsDescription = configuration["Package:ContractsDescription"],
+            PackageApiDescription = configuration["Package:ApiDescription"],
+            PackageReadme = configuration["Package:Readme"],
+            PackageIcon = configuration["Package:Icon"],
         };
     }
 
@@ -178,64 +194,47 @@ internal sealed record ProjectDefaults
         File.WriteAllText(path, text + Environment.NewLine, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
     }
 
-    private static JsonObject? Section(string path, JsonObject root, string name, params string[] keys)
+    private static Exception Innermost(Exception exception)
     {
-        if (!root.TryGetPropertyValue(name, out var node) || node is null)
+        while (exception.InnerException is { } inner)
         {
-            return null;
+            exception = inner;
         }
 
-        if (node is not JsonObject section)
-        {
-            throw new ProjectDefaultsException($"{path}: '{name}' must be an object.");
-        }
-
-        Guard(path, name, section, keys);
-        return section;
+        return exception;
     }
 
-    private static void Guard(string path, string? section, JsonObject node, string[] keys)
+    private static void Guard(string path, IConfigurationRoot configuration)
     {
-        foreach (var (key, _) in node)
+        foreach (var (key, value) in configuration.AsEnumerable())
         {
-            if (Array.IndexOf(keys, key) >= 0)
+            if (value is null || Array.IndexOf(Keys, key) >= 0)
             {
                 continue;
             }
 
-            var where = section is null ? string.Empty : $" in '{section}'";
-            throw new ProjectDefaultsException($"{path}: unknown key '{key}'{where}.");
+            if (Array.IndexOf(Sections, key) >= 0)
+            {
+                throw new ProjectDefaultsException($"{path}: '{key}' must be an object.");
+            }
+
+            var colon = key.LastIndexOf(':');
+            var where = colon < 0 ? string.Empty : $" in '{key[..colon]}'";
+            throw new ProjectDefaultsException(
+                $"{path}: unknown key '{(colon < 0 ? key : key[(colon + 1)..])}'{where}.");
         }
     }
 
-    private static string? Text(string path, string section, JsonObject? node, string key)
+    private static bool? Flag(string path, IConfiguration configuration, string key)
     {
-        if (node is null || !node.TryGetPropertyValue(key, out var value) || value is null)
+        try
         {
-            return null;
+            return configuration.GetValue<bool?>(key);
         }
-
-        if (value is JsonValue json && json.TryGetValue<string>(out var text))
+        catch (InvalidOperationException)
         {
-            return text;
+            throw new ProjectDefaultsException($"{path}: 'Project.SplitProjects' must be true or false.");
         }
-
-        throw new ProjectDefaultsException($"{path}: '{section}.{key}' must be a string.");
-    }
-
-    private static bool? Flag(string path, string section, JsonObject? node, string key)
-    {
-        if (node is null || !node.TryGetPropertyValue(key, out var value) || value is null)
-        {
-            return null;
-        }
-
-        if (value is JsonValue json && json.TryGetValue<bool>(out var flag))
-        {
-            return flag;
-        }
-
-        throw new ProjectDefaultsException($"{path}: '{section}.{key}' must be true or false.");
     }
 
     private static void Add(JsonObject section, string key, string? value)
