@@ -356,6 +356,40 @@ public sealed class InitCommandTests
         Assert.DoesNotContain("account_annual_revenue", text);
     }
 
+    [Fact]
+    public void Init_ReadsBackTheAnswersAndWritesOnEnter()
+    {
+        var directory = Scratch();
+
+        // Blank answers keep every default, and a blank answer to the review accepts the write.
+        var (code, output, error) = Run(directory, string.Join('\n', Enumerable.Repeat("", 30)));
+
+        Assert.Equal(0, code);
+        Assert.Empty(error);
+        Assert.Contains($"review:     {Path.Combine(directory, ProjectDefaults.FileName)}", output);
+        Assert.Contains($"  project:    {Path.GetFileName(directory)} (two-tree)", output);
+        Assert.Contains("write: (Y/n)", output);
+        Assert.True(File.Exists(Path.Combine(directory, ProjectDefaults.FileName)));
+    }
+
+    [Fact]
+    public void Init_WritesNothingWhenTheReviewIsDeclined()
+    {
+        var directory = Scratch();
+
+        // Nineteen questions, so the twentieth line is the review's answer.
+        var answers = string.Join('\n', Enumerable.Repeat("", 19)) + "\nn";
+
+        var (code, output, error) = Run(directory, answers);
+
+        Assert.Equal(0, code);
+        Assert.Empty(error);
+        Assert.Contains("write: (Y/n)", output);
+        Assert.Contains("cancelled:  nothing written.", output);
+        Assert.False(File.Exists(Path.Combine(directory, ProjectDefaults.FileName)));
+        Assert.False(File.Exists(Path.Combine(directory, ProjectDefaults.SchemaFileName)));
+    }
+
     private static (int Code, string Output, string Error) Run(
         string directory,
         string stdin,

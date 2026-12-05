@@ -25,7 +25,7 @@ internal static class InitCommand
         var root = Path.GetFullPath(options.Directory ?? ".");
         if (!Directory.Exists(root))
         {
-            error.WriteLine($"error:      {root}: no such directory.");
+            error.WriteLine($"{CliStyle.Label("error", error)}{root}: no such directory.");
             return 2;
         }
 
@@ -39,7 +39,7 @@ internal static class InitCommand
             }
             catch (ProjectDefaultsException exception)
             {
-                error.WriteLine($"error:      {exception.Message}");
+                error.WriteLine($"{CliStyle.Label("error", error)}{exception.Message}");
                 return 2;
             }
         }
@@ -80,7 +80,8 @@ internal static class InitCommand
 
         // A rerun asks every question again, offering the saved answer first; --yes and a run that
         // gives flags only ask nothing, so a scripted or automated call needs no stdin.
-        if (!options.Yes && !options.Any)
+        var interactive = !options.Yes && !options.Any;
+        if (interactive)
         {
             var ask = new ProjectQuestionnaire(input, output);
 
@@ -146,6 +147,18 @@ internal static class InitCommand
             PackageIcon = packageIcon,
         };
 
+        // An interactive run reads back the answers it is about to save and asks before writing, so a
+        // mistyped package version or document path costs a keystroke rather than a written file.
+        if (interactive)
+        {
+            WriteReview(defaults, path, output);
+            if (!new ProjectQuestionnaire(input, output).Flag("write", true))
+            {
+                output.WriteLine($"{CliStyle.Label("cancelled", output)}nothing written.");
+                return 0;
+            }
+        }
+
         defaults.Write(path);
         var schemaPath = ProjectDefaults.WriteSchema(root);
 
@@ -168,6 +181,28 @@ internal static class InitCommand
 
         return 0;
     }
+
+    /// <summary>
+    /// Reads back the answers an interactive run is about to save, under the file they go to, so the
+    /// last question is a review rather than a leap.
+    /// </summary>
+    private static void WriteReview(ProjectDefaults defaults, string path, TextWriter output)
+    {
+        output.WriteLine($"review:     {path}");
+        output.WriteLine(
+            $"  project:    {defaults.ProjectName} " +
+            $"({(defaults.SplitProjects == true ? "split" : "two-tree")})");
+        output.WriteLine($"  namespaces: {defaults.Namespace}, {defaults.ContractsNamespace}");
+        output.WriteLine($"  spec:       {Shown(defaults.SpecPath)}");
+        output.WriteLine(
+            $"  domains:    {defaults.ModelDomains} (fallback {Shown(defaults.FallbackModelDomain)})");
+        output.WriteLine(
+            $"  files:      {(defaults.FileSuffix is { Length: > 0 } suffix ? suffix : "plain .cs")}");
+        output.WriteLine($"  packages:   {Shown(defaults.PackageVersion)}, {Shown(defaults.PackageAuthor)}");
+        output.WriteLine($"  readme:     {Shown(defaults.PackageReadme)}, {Shown(defaults.PackageIcon)}");
+    }
+
+    private static string Shown(string? value) => value is { Length: > 0 } ? value : "none";
 
     /// <summary>
     /// Writes the model-domain rule file beside the document — the sibling a

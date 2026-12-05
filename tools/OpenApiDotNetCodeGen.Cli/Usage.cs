@@ -117,6 +117,9 @@ internal static class Usage
                            installation-neutral (default: keep the export's own host)
           --redact-scopes  regex matching security scopes to remove, such as a token the export
                            carries (default: keep every scope)
+
+        status labels are colored on a terminal; output redirected to a file or a pipe, TERM=dumb and
+        a set NO_COLOR keep them plain.
         """;
 
     internal const string Init = """
@@ -133,6 +136,11 @@ internal static class Usage
         A rerun updates the file in place: each question offers the saved answer as its default, and a
         blank answer keeps it. --yes, and a run that gives flags only, asks nothing and takes the
         saved answer and then the documented default, so it can run unattended.
+
+        An interactive run reads the answers back before writing them — the file, the project and its
+        layout, the namespaces, the document, the model domains, the file suffix and the package
+        values — and asks `write? (Y/n)`; answering n writes nothing and exits 0. --yes and a
+        flags-only run show no review and ask nothing.
 
         questions and their defaults:
           project name             the folder's own name

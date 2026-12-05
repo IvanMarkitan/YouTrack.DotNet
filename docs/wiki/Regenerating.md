@@ -66,8 +66,11 @@ file as its defaults — an
 explicit flag wins, then the file, then the document or folder derivation, and a run given no document
 starts from the file's `Spec.Path`, resolved against that folder. A rerun updates it in place, offering
 each saved answer as the default of its question, and `--yes` or a run of flags alone asks nothing. A
-blank answer is left out of the file, and answering `none` clears a saved optional answer. A file that
-cannot be read, or carries an unknown key, stops a generate run at exit 2 naming the file.
+blank answer is left out of the file, and answering `none` clears a saved optional answer. An
+interactive run also reads the answers back under a `review:` line — project and layout, namespaces,
+document, model domains, file suffix, package values — and asks `write? (Y/n)`, so an `n` writes
+nothing and exits 0. A file that cannot be read, or carries an unknown key, stops a generate run at
+exit 2 naming the file.
 
 ## Command
 

@@ -48,9 +48,12 @@ An answer left blank is not written, so the generator's own default applies, and
 clears a saved optional answer. A rerun updates the file in place, offering each saved answer as the
 default of its question. `--yes`, and a run that gives flags only (`--spec`, `--project-name`,
 `--namespace`, `--split-projects`, `--model-domains`, `--file-suffix` and the `--package-*` values),
-ask nothing, so an automated call needs no stdin. A document the answers name is opened only to write
-the model-domain rule file beside it: nothing is written under `src/`, no generation runs, and no
-token or credential is asked for. `init --help` names every question and the default it offers.
+ask nothing, so an automated call needs no stdin. An interactive run reads the answers back first —
+under a `review:` line naming the file: the project and its layout, the namespaces, the document, the
+model domains, the file suffix and the package values — and asks `write? (Y/n)`; an `n` writes
+nothing, prints `cancelled:` and exits 0. `init --help` names every question and the default it offers.
+A document the answers name is opened only to write the model-domain rule file beside it: nothing is
+written under `src/`, no generation runs, and no token or credential is asked for.
 
 When a document path is saved, `init` also writes `<platform>.model-domains.json` beside that document
 — one `prefix` rule per model folder, the shape a `--model-domains beside` run reads back — unless the
@@ -246,6 +249,11 @@ with one indented `FAIL <problem>` line per problem.
 
 `lint:`, `schema:`, `fixed:`, `warning:` and the final counts go to stdout; `failed:`, `error:`,
 `aborted:`, `invalid:` and the usage text go to stderr.
+
+Every status line starts with a label in twelve columns. On a terminal the severity words are colored —
+red for `error:`, `aborted:` and `invalid:`, yellow for `warning:`, green for `fixed:` — and every other
+label stays plain. Output redirected to a file or a pipe, `TERM=dumb` and a set `NO_COLOR` keep all of
+it plain, so a log, a CI transcript and a captured test read the bytes they always did.
 
 A failed `refresh` still prints what the run had already computed — the `lint:` line, `fixed:` and every
 `warning:` — then `failed: <stage>` and the `refresh failed: …` reason. The stage is one of `download`,
