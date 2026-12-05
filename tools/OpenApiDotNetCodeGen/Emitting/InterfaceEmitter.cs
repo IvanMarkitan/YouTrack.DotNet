@@ -42,6 +42,7 @@ internal sealed class InterfaceEmitter
         var writer = new CodeWriter();
         writer.Open($"public partial interface {_settings.ApiInterfaceName}");
 
+        var defaults = ParameterDefaults.For(operations);
         var first = true;
         foreach (var operation in operations)
         {
@@ -51,15 +52,24 @@ internal sealed class InterfaceEmitter
             }
 
             first = false;
-            WriteOperation(writer, OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf, _spec.UnionTypeName, _typer, _settings));
+            WriteOperation(writer, OperationPlan.Create(
+                operation,
+                _names[operation],
+                _spec.TypeNameOf,
+                _spec.UnionTypeName,
+                _typer,
+                _settings,
+                defaults.Names));
         }
 
         writer.Close();
+        ParameterDefaults.Write(writer, defaults.Declarations);
         GeneratedFile.Write(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Api")),
             _settings.Namespace,
-            operations.Any(operation => Deprecation.OperationNamesDeprecatedModel(_spec, operation)));
+            operations.Any(operation => Deprecation.OperationNamesDeprecatedModel(_spec, operation)),
+            _settings.ContractsImport);
     }
 
     private static void WriteOperation(CodeWriter writer, OperationPlan plan)

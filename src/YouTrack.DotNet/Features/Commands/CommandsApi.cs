@@ -3,6 +3,8 @@
 // </auto-generated>
 #nullable enable
 
+using Contracts = global::YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi
@@ -10,24 +12,30 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you apply commands to issues.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.CommandList> PostCommandsAsync(
-        global::YouTrack.DotNet.Contracts.CommandList body,
+    Task<Contracts.CommandList> PostCommandsAsync(
+        Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,caret,commands($type,description,error,id),comment,id,issues($type,id,idReadable,numberInProject),query,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Lets you get suggestions for the currently entered command.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands/assist.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.CommandList> PostCommandsAssistAsync(
-        global::YouTrack.DotNet.Contracts.CommandList body,
-        string? fields = "$type,caret,commands($type,description,error,id),comment,id,issues($type,id,idReadable,numberInProject),query,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
+    Task<Contracts.CommandList> PostCommandsAssistAsync(
+        Contracts.CommandList body,
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,caret,commands($type,description,error,id),comment,id,issues($type,id,idReadable,numberInProject),query,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)";
 }

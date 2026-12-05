@@ -4,19 +4,20 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Agile>> GetAgilesAsync(
-        string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
+    Task<IReadOnlyList<Contracts.Agile>> GetAgilesAsync(
+        string? fields = ParameterDefaults.Fields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -25,18 +26,18 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="template">The name of the board template that should be used. Possible values: `kanban`, `scrum`, `version`, `custom`, `personal`.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Agile> PostAgilesAsync(
-        global::YouTrack.DotNet.Contracts.Agile body,
+    Task<Contracts.Agile> PostAgilesAsync(
+        Contracts.Agile body,
         string? template = null,
-        string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
     Task DeleteAgilesByIdAsync(
@@ -45,37 +46,37 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Agile> GetAgilesByIdAsync(
+    Task<Contracts.Agile> GetAgilesByIdAsync(
         string id,
-        string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Agile> PostAgilesByIdAsync(
+    Task<Contracts.Agile> PostAgilesByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Agile body,
-        string? fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))",
+        Contracts.Agile body,
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Sprint>> GetAgilesByIdSprintsAsync(
+    Task<IReadOnlyList<Contracts.Sprint>> GetAgilesByIdSprintsAsync(
         string id,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
@@ -84,23 +85,23 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Sprint> PostAgilesByIdSprintsAsync(
+    Task<Contracts.Sprint> PostAgilesByIdSprintsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Sprint body,
+        Contracts.Sprint body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="sprintId"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
     Task DeleteAgilesByIdSprintsBySprintIdAsync(
@@ -110,12 +111,12 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="sprintId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Sprint> GetAgilesByIdSprintsBySprintIdAsync(
+    Task<Contracts.Sprint> GetAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
@@ -123,17 +124,23 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="sprintId">The <c>sprintId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="sprintId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints/{sprintId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Sprint> PostAgilesByIdSprintsBySprintIdAsync(
+    Task<Contracts.Sprint> PostAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
-        global::YouTrack.DotNet.Contracts.Sprint body,
+        Contracts.Sprint body,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         CancellationToken cancellationToken = default
     );
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,values($type,id,name))";
 }

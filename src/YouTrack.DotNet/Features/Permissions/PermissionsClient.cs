@@ -6,18 +6,15 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>Sends GET /permissions.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetPermissionsAsync"/>
     /// <remarks>HTTP GET /permissions.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Permission>> GetPermissionsAsync(
+    public async Task<IReadOnlyList<Contracts.Permission>> GetPermissionsAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -30,7 +27,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Permissions.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Permission>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Permission>)Array.Empty<global::YouTrack.DotNet.Contracts.Permission>();
+        var result = await SendAsync<List<Contracts.Permission>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 }

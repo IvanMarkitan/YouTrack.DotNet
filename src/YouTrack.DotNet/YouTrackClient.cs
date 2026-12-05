@@ -260,6 +260,25 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
         return string.IsNullOrWhiteSpace(payload) ? default : JsonSerializer.Deserialize<T>(payload, SerializerOptions);
     }
 
+    /// <summary>
+    /// Sends the request and deserializes a body the signature cannot make nullable. A success that
+    /// carries no body, or one that names no value, is a contract violation, so it throws rather than
+    /// handing the caller a null the return type denies.
+    /// </summary>
+    private async Task<T> SendRequiredAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var payload = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(payload))
+        {
+            throw new InvalidOperationException(
+                $"The response to {request.Method} {request.RequestUri} carried no body.");
+        }
+
+        return JsonSerializer.Deserialize<T>(payload, SerializerOptions)
+            ?? throw new InvalidOperationException(
+                $"The response to {request.Method} {request.RequestUri} deserialized to null.");
+    }
+
     private async Task SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
         _ = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
 

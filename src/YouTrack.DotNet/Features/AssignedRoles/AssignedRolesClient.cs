@@ -6,19 +6,15 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>Sends GET /assignedRoles.</summary>
-    /// <param name="query">The <c>query</c> query parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAssignedRolesAsync"/>
     /// <remarks>HTTP GET /assignedRoles.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.AssignedRole>> GetAssignedRolesAsync(
+    public async Task<IReadOnlyList<Contracts.AssignedRole>> GetAssignedRolesAsync(
         string? query = null,
         string? fields = "$type,id",
         int? skip = null,
@@ -33,13 +29,11 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.AssignedRoles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.AssignedRole>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.AssignedRole>)Array.Empty<global::YouTrack.DotNet.Contracts.AssignedRole>();
+        var result = await SendAsync<List<Contracts.AssignedRole>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>Sends DELETE /assignedRoles/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAssignedRolesByIdAsync"/>
     /// <remarks>HTTP DELETE /assignedRoles/{id}.</remarks>
     public async Task DeleteAssignedRolesByIdAsync(
         string id,
@@ -51,12 +45,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Sends GET /assignedRoles/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAssignedRolesByIdAsync"/>
     /// <remarks>HTTP GET /assignedRoles/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.AssignedRole> GetAssignedRolesByIdAsync(
+    public async Task<Contracts.AssignedRole> GetAssignedRolesByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -66,18 +57,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.AssignedRoles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.AssignedRole>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.AssignedRole>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Sends POST /assignedRoles/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAssignedRolesByIdAsync"/>
     /// <remarks>HTTP POST /assignedRoles/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.AssignedRole> PostAssignedRolesByIdAsync(
+    public async Task<Contracts.AssignedRole> PostAssignedRolesByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.AssignedRole body,
+        Contracts.AssignedRole body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -88,6 +75,6 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.AssignedRole>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.AssignedRole>(request, cancellationToken).ConfigureAwait(false);
     }
 }

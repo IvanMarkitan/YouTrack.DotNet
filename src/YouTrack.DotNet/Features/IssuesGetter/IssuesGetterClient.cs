@@ -5,18 +5,16 @@
 
 using System.Collections.Generic;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>This resource lets you get the number of issues returned by a search.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostIssuesGetterCountAsync"/>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
-        global::YouTrack.DotNet.Contracts.IssueCountResponse body,
+    public async Task<Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
+        Contracts.IssueCountResponse body,
         string? fields = "$type,count,id",
         CancellationToken cancellationToken = default
     )
@@ -27,6 +25,6 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueCountResponse>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.IssueCountResponse>(request, cancellationToken).ConfigureAwait(false);
     }
 }

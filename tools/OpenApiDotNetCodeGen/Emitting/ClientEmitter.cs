@@ -35,12 +35,20 @@ internal sealed class ClientEmitter
         {
             var endpoints = EndpointNaming.ForGroup(group, group.Key)
                 .ToDictionary(static item => item.Path, static item => item.Name, StringComparer.Ordinal);
+            var defaults = ParameterDefaults.For(group);
             var plans = group
                 .Select(operation => (
-                    Plan: OperationPlan.Create(operation, _names[operation], _spec.TypeNameOf, _spec.UnionTypeName, _typer, _settings),
+                    Plan: OperationPlan.Create(
+                        operation,
+                        _names[operation],
+                        _spec.TypeNameOf,
+                        _spec.UnionTypeName,
+                        _typer,
+                        _settings,
+                        defaults.Names),
                     Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
                 .ToList();
-            WriteFile(group.Key, plans);
+            WriteFile(group.Key, plans, defaults.Declarations);
         }
 
         WriteCredentialDeclarations();
@@ -92,10 +100,14 @@ internal sealed class ClientEmitter
         GeneratedFile.Write(
             writer,
             Path.Combine(_directory, "Shared", _settings.FileName(_settings.ClientClassName + "Security")),
-            _settings.Namespace);
+            _settings.Namespace,
+            contractsImport: _settings.ContractsImport);
     }
 
-    private void WriteFile(string group, List<(OperationPlan Plan, string Endpoint)> operations)
+    private void WriteFile(
+        string group,
+        List<(OperationPlan Plan, string Endpoint)> operations,
+        IReadOnlyList<ParameterDefaults.Declaration> defaults)
     {
         var writer = new CodeWriter();
         writer.Open($"public sealed partial class {_settings.ClientClassName}");
@@ -113,11 +125,13 @@ internal sealed class ClientEmitter
         }
 
         writer.Close();
+        ParameterDefaults.Write(writer, defaults);
         GeneratedFile.Write(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Client")),
             _settings.Namespace,
-            operations.Any(item => Deprecation.OperationNamesDeprecatedModel(_spec, item.Plan.Operation)));
+            operations.Any(item => Deprecation.OperationNamesDeprecatedModel(_spec, item.Plan.Operation)),
+            _settings.ContractsImport);
     }
 
     private void WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)
@@ -131,7 +145,7 @@ internal sealed class ClientEmitter
             .ToList();
         var sendsQuery = plan.QueryParameters.Count > 0 || queryKeys.Count > 0;
 
-        plan.WriteDocumentation(writer);
+        plan.WriteInheritedDocumentation(writer, _settings.ApiInterfaceName);
 
         if (plan.Operation.Deprecated)
         {
@@ -259,11 +273,11 @@ internal sealed class ClientEmitter
                 case ResponseKind.Single:
                     writer.Line(plan.Response.Element == "JsonElement"
                         ? $"return await SendAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);"
-                        : $"return (await SendAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false)) ?? default!;");
+                        : $"return await SendRequiredAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
                     break;
                 default:
                     writer.Line($"var result = await SendAsync<List<{plan.Response.Element}>>(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    writer.Line($"return result ?? (IReadOnlyList<{plan.Response.Element}>)Array.Empty<{plan.Response.Element}>();");
+                    writer.Line("return result ?? [];");
                     break;
             }
         }

@@ -43,7 +43,8 @@ internal sealed class OperationPlan
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
         SchemaTyper typer,
-        CodeGenSettings settings)
+        CodeGenSettings settings,
+        IReadOnlyDictionary<ParameterInfo, string>? defaultNames)
     {
         Operation = operation;
         MethodName = methodName;
@@ -60,12 +61,19 @@ internal sealed class OperationPlan
         _unionType = unionType;
         _typer = typer;
         _settings = settings;
+        _defaultNames = defaultNames;
     }
 
     private readonly Func<string, string?> _typeName;
     private readonly Func<JsonElement, string?> _unionType;
     private readonly SchemaTyper _typer;
     private readonly CodeGenSettings _settings;
+
+    /// <summary>
+    /// The constant each hoisted long default is named by, so a signature carries a name instead of
+    /// the value. Null when the caller hoists none.
+    /// </summary>
+    private readonly IReadOnlyDictionary<ParameterInfo, string>? _defaultNames;
 
     public OperationInfo Operation { get; }
 
@@ -103,7 +111,8 @@ internal sealed class OperationPlan
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
         SchemaTyper typer,
-        CodeGenSettings? settings = null)
+        CodeGenSettings? settings = null,
+        IReadOnlyDictionary<ParameterInfo, string>? defaultNames = null)
     {
         settings ??= CodeGenSettings.Default;
         var pathParameters = new List<(ParameterInfo Parameter, string Name)>();
@@ -174,7 +183,8 @@ internal sealed class OperationPlan
             typeName,
             unionType,
             typer,
-            settings);
+            settings,
+            defaultNames);
     }
 
     public void WriteDocumentation(CodeWriter writer)
@@ -186,7 +196,7 @@ internal sealed class OperationPlan
 
         foreach (var (parameter, name) in PathParameters)
         {
-            writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "path")}</param>");
+            WriteParameter(writer, parameter, name);
         }
 
         if (Operation.Body is { IsMultipart: true })
@@ -213,24 +223,22 @@ internal sealed class OperationPlan
 
         foreach (var (parameter, name) in QueryParameters)
         {
-            writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "query")}</param>");
+            WriteParameter(writer, parameter, name);
         }
 
         foreach (var (parameter, name) in HeaderParameters)
         {
-            writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "header")}</param>");
+            WriteParameter(writer, parameter, name);
         }
 
         foreach (var (parameter, name) in CookieParameters)
         {
-            writer.Line($"/// <param name=\"{name.TrimStart('@')}\">{Describe(parameter, "cookie")}</param>");
+            WriteParameter(writer, parameter, name);
         }
 
         if (QueryString is { } queryString)
         {
-            writer.Line(
-                $"/// <param name=\"{queryString.Name.TrimStart('@')}\">" +
-                $"{Describe(queryString.Parameter, "query string")}</param>");
+            WriteParameter(writer, queryString.Parameter, queryString.Name);
         }
 
         writer.Line($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
@@ -244,9 +252,32 @@ internal sealed class OperationPlan
         writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
     }
 
-    private static string Describe(ParameterInfo parameter, string kind) =>
+    /// <summary>
+    /// The client's copy of the operation's description: the interface writes the text, so the
+    /// implementation inherits it and keeps only the route beside it.
+    /// </summary>
+    public void WriteInheritedDocumentation(CodeWriter writer, string interfaceName)
+    {
+        writer.Line($"/// <inheritdoc cref=\"{interfaceName}.{MethodName}\"/>");
+        writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
+    }
+
+    /// <summary>
+    /// Documents a parameter with the text the document gives it. A parameter it does not describe
+    /// keeps an empty tag: the signature already spells the name out, and a member that documents
+    /// one parameter must name them all.
+    /// </summary>
+    private static void WriteParameter(CodeWriter writer, ParameterInfo parameter, string name)
+    {
+        var escaped = name.TrimStart('@');
+        writer.Line(Describe(parameter) is { } description
+            ? $"/// <param name=\"{escaped}\">{description}</param>"
+            : $"/// <param name=\"{escaped}\"/>");
+    }
+
+    private static string? Describe(ParameterInfo parameter) =>
         string.IsNullOrWhiteSpace(parameter.Description)
-            ? $"The <c>{Naming.Xml(parameter.Name)}</c> {kind} parameter."
+            ? null
             : Naming.Summary(parameter.Description);
 
     public List<string> ParameterLines()
@@ -359,8 +390,18 @@ internal sealed class OperationPlan
             return parameter.Nullable ? $"{type} {name}" : $"{type.TrimEnd('?')} {name}";
         }
 
-        return $"{type} {name} = {DefaultValue(parameter, kind)}";
+        return $"{type} {name} = {SignatureDefault(parameter, kind)}";
     }
+
+    /// <summary>The default the signature carries: a hoisted constant's name, or the value itself.</summary>
+    private string SignatureDefault(ParameterInfo parameter, QueryKind kind) =>
+        DefaultName(parameter) is { } name
+            ? $"{ParameterDefaults.ClassName}.{name}"
+            : DefaultValue(parameter, kind);
+
+    /// <summary>The constant a hoisted long default is named by, if the caller hoisted this one.</summary>
+    private string? DefaultName(ParameterInfo parameter) =>
+        _defaultNames is not null && _defaultNames.TryGetValue(parameter, out var name) ? name : null;
 
     private static string QueryStringLine((ParameterInfo Parameter, string Name, string Type) query)
     {
@@ -379,13 +420,20 @@ internal sealed class OperationPlan
     /// the signature can hold, or <c>null</c> when the document names none or names one the
     /// parameter's type cannot express — an object, an array, or an integer out of range.
     /// </summary>
-    private static string DefaultValue(ParameterInfo parameter, QueryKind kind)
+    private static string DefaultValue(ParameterInfo parameter, QueryKind kind) =>
+        DefaultExpression(parameter, kind) ?? "null";
+
+    /// <summary>
+    /// The C# expression an optional parameter's default carries, or <see langword="null"/> when the
+    /// document names none or names one the signature cannot hold.
+    /// </summary>
+    internal static string? DefaultExpression(ParameterInfo parameter, QueryKind kind)
     {
         if (SchemaTypes.Reference(parameter.Schema) is not null ||
             parameter.Schema.ValueKind != JsonValueKind.Object ||
             !parameter.Schema.TryGetProperty("default", out var value))
         {
-            return "null";
+            return null;
         }
 
         return kind switch
@@ -403,7 +451,7 @@ internal sealed class OperationPlan
             // is the value the document writes on the wire.
             QueryKind.String when value.ValueKind == JsonValueKind.Number =>
                 $"\"{Naming.Literal(value.GetRawText())}\"",
-            _ => "null",
+            _ => null,
         };
     }
 

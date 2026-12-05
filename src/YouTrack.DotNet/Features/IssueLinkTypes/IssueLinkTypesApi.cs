@@ -4,19 +4,20 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi
 {
     /// <summary>This resource provides operations with issue link types.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueLinkType>> GetIssueLinkTypesAsync(
-        string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
+    Task<IReadOnlyList<Contracts.IssueLinkType>> GetIssueLinkTypesAsync(
+        string? fields = ParameterDefaults.Fields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -24,17 +25,17 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with issue link types.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueLinkType> PostIssueLinkTypesAsync(
-        global::YouTrack.DotNet.Contracts.IssueLinkType body,
-        string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
+    Task<Contracts.IssueLinkType> PostIssueLinkTypesAsync(
+        Contracts.IssueLinkType body,
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with issue link types.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issueLinkTypes/{id}.</remarks>
     Task DeleteIssueLinkTypesByIdAsync(
@@ -43,26 +44,32 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with issue link types.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueLinkType> GetIssueLinkTypesByIdAsync(
+    Task<Contracts.IssueLinkType> GetIssueLinkTypesByIdAsync(
         string id,
-        string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with issue link types.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueLinkType> PostIssueLinkTypesByIdAsync(
+    Task<Contracts.IssueLinkType> PostIssueLinkTypesByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.IssueLinkType body,
-        string? fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource",
+        Contracts.IssueLinkType body,
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,aggregation,directed,id,localizedName,localizedSourceToTarget,localizedTargetToSource,name,readOnly,sourceToTarget,targetToSource";
 }

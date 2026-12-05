@@ -4,18 +4,19 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /roles.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /roles.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Role>> GetRolesAsync(
+    Task<IReadOnlyList<Contracts.Role>> GetRolesAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -24,17 +25,17 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends POST /roles.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /roles.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Role> PostRolesAsync(
-        global::YouTrack.DotNet.Contracts.Role body,
+    Task<Contracts.Role> PostRolesAsync(
+        Contracts.Role body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends DELETE /roles/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /roles/{id}.</remarks>
     Task DeleteRolesByIdAsync(
@@ -43,25 +44,25 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>Sends GET /roles/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /roles/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Role> GetRolesByIdAsync(
+    Task<Contracts.Role> GetRolesByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends POST /roles/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /roles/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Role> PostRolesByIdAsync(
+    Task<Contracts.Role> PostRolesByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Role body,
+        Contracts.Role body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );

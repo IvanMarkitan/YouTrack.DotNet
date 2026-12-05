@@ -6,31 +6,22 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>This resource provides access to the activities with the possibility to filter them by various parameters.</summary>
-    /// <param name="categories">The <c>categories</c> query parameter.</param>
-    /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
-    /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
-    /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
-    /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
-    /// <param name="issueQuery">Issue search query. For details about search syntax, refer to the &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/search-and-command-attributes.html"&gt;YouTrack documentation&lt;/a&gt;.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetActivitiesAsync"/>
     /// <remarks>HTTP GET /activities.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ActivityItem>> GetActivitiesAsync(
+    public async Task<IReadOnlyList<Contracts.ActivityItem>> GetActivitiesAsync(
         string? categories = null,
         bool? reverse = null,
         string? start = null,
         string? end = null,
         string? author = null,
         string? issueQuery = null,
-        string? fields = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp",
+        string? fields = ParameterDefaults.Fields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -48,18 +39,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Activities.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.ActivityItem>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.ActivityItem>)Array.Empty<global::YouTrack.DotNet.Contracts.ActivityItem>();
+        var result = await SendAsync<List<Contracts.ActivityItem>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource provides access to the activities with the possibility to filter them by various parameters.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetActivitiesByIdAsync"/>
     /// <remarks>HTTP GET /activities/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ActivityItem> GetActivitiesByIdAsync(
+    public async Task<Contracts.ActivityItem> GetActivitiesByIdAsync(
         string id,
-        string? fields = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     )
     {
@@ -67,6 +55,12 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Activities.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ActivityItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ActivityItem>(request, cancellationToken).ConfigureAwait(false);
     }
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp";
 }

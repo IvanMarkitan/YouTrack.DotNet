@@ -3,17 +3,19 @@
 // </auto-generated>
 #nullable enable
 
+using Contracts = global::YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you get the number of issues returned by a search.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
-        global::YouTrack.DotNet.Contracts.IssueCountResponse body,
+    Task<Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
+        Contracts.IssueCountResponse body,
         string? fields = "$type,count,id",
         CancellationToken cancellationToken = default
     );

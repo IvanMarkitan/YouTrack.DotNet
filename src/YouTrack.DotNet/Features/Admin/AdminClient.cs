@@ -6,18 +6,15 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>This resource provides operations with sets of builds.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesBuildAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.BuildBundle>> GetAdminCustomFieldSettingsBundlesBuildAsync(
+    public async Task<IReadOnlyList<Contracts.BuildBundle>> GetAdminCustomFieldSettingsBundlesBuildAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -30,17 +27,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuild, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.BuildBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.BuildBundle>)Array.Empty<global::YouTrack.DotNet.Contracts.BuildBundle>();
+        var result = await SendAsync<List<Contracts.BuildBundle>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource provides operations with sets of builds.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesBuildAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.BuildBundle> PostAdminCustomFieldSettingsBundlesBuildAsync(
-        global::YouTrack.DotNet.Contracts.BuildBundle body,
+    public async Task<Contracts.BuildBundle> PostAdminCustomFieldSettingsBundlesBuildAsync(
+        Contracts.BuildBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -51,12 +45,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with sets of builds.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -68,12 +60,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with sets of builds.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesBuildByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.BuildBundle> GetAdminCustomFieldSettingsBundlesBuildByIdAsync(
+    public async Task<Contracts.BuildBundle> GetAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -83,18 +72,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuildById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with sets of builds.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesBuildByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.BuildBundle> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
+    public async Task<Contracts.BuildBundle> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.BuildBundle body,
+        Contracts.BuildBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -105,19 +90,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
+    public async Task<IReadOnlyList<Contracts.BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
-        string? fields = "$type,assembleDate,color($type,background,foreground,id),id,name,ordinal",
+        string? fields = ParameterDefaults.Fields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -129,20 +109,16 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuildByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.BuildBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.BuildBundleElement>)Array.Empty<global::YouTrack.DotNet.Contracts.BuildBundleElement>();
+        var result = await SendAsync<List<Contracts.BuildBundleElement>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
+    public async Task<Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.BuildBundleElement body,
-        string? fields = "$type,assembleDate,color($type,background,foreground,id),id,name,ordinal",
+        Contracts.BuildBundleElement body,
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     )
     {
@@ -152,13 +128,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -171,16 +144,12 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.BuildBundleElement> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
+    public async Task<Contracts.BuildBundleElement> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
-        string? fields = "$type,assembleDate,color($type,background,foreground,id),id,name,ordinal",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     )
     {
@@ -188,21 +157,16 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(buildBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="buildBundleElementId">The <c>buildBundleElementId</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
+    public async Task<Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
-        global::YouTrack.DotNet.Contracts.BuildBundleElement body,
-        string? fields = "$type,assembleDate,color($type,background,foreground,id),id,name,ordinal",
+        Contracts.BuildBundleElement body,
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     )
     {
@@ -212,16 +176,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesEnumAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.EnumBundle>> GetAdminCustomFieldSettingsBundlesEnumAsync(
+    public async Task<IReadOnlyList<Contracts.EnumBundle>> GetAdminCustomFieldSettingsBundlesEnumAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -234,17 +194,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnum, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.EnumBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.EnumBundle>)Array.Empty<global::YouTrack.DotNet.Contracts.EnumBundle>();
+        var result = await SendAsync<List<Contracts.EnumBundle>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesEnumAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.EnumBundle> PostAdminCustomFieldSettingsBundlesEnumAsync(
-        global::YouTrack.DotNet.Contracts.EnumBundle body,
+    public async Task<Contracts.EnumBundle> PostAdminCustomFieldSettingsBundlesEnumAsync(
+        Contracts.EnumBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -255,12 +212,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -272,12 +227,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesEnumByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.EnumBundle> GetAdminCustomFieldSettingsBundlesEnumByIdAsync(
+    public async Task<Contracts.EnumBundle> GetAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -287,18 +239,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnumById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesEnumByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.EnumBundle> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
+    public async Task<Contracts.EnumBundle> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.EnumBundle body,
+        Contracts.EnumBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -309,19 +257,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
+    public async Task<IReadOnlyList<Contracts.EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
-        string? fields = "$type,color($type,background,foreground,id),id,localizedName,name,ordinal",
+        string? fields = ParameterDefaults.Fields2,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -333,20 +276,16 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnumByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.EnumBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.EnumBundleElement>)Array.Empty<global::YouTrack.DotNet.Contracts.EnumBundleElement>();
+        var result = await SendAsync<List<Contracts.EnumBundleElement>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
+    public async Task<Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.EnumBundleElement body,
-        string? fields = "$type,color($type,background,foreground,id),id,localizedName,name,ordinal",
+        Contracts.EnumBundleElement body,
+        string? fields = ParameterDefaults.Fields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -356,13 +295,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -375,16 +311,12 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.EnumBundleElement> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
+    public async Task<Contracts.EnumBundleElement> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
-        string? fields = "$type,color($type,background,foreground,id),id,localizedName,name,ordinal",
+        string? fields = ParameterDefaults.Fields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -392,21 +324,16 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(enumBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="enumBundleElementId">The <c>enumBundleElementId</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
+    public async Task<Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
-        global::YouTrack.DotNet.Contracts.EnumBundleElement body,
-        string? fields = "$type,color($type,background,foreground,id),id,localizedName,name,ordinal",
+        Contracts.EnumBundleElement body,
+        string? fields = ParameterDefaults.Fields2,
         CancellationToken cancellationToken = default
     )
     {
@@ -416,16 +343,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with owned field bundles.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesOwnedFieldAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.OwnedBundle>> GetAdminCustomFieldSettingsBundlesOwnedFieldAsync(
+    public async Task<IReadOnlyList<Contracts.OwnedBundle>> GetAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -438,17 +361,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedField, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.OwnedBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.OwnedBundle>)Array.Empty<global::YouTrack.DotNet.Contracts.OwnedBundle>();
+        var result = await SendAsync<List<Contracts.OwnedBundle>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource provides operations with owned field bundles.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesOwnedFieldAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
-        global::YouTrack.DotNet.Contracts.OwnedBundle body,
+    public async Task<Contracts.OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
+        Contracts.OwnedBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -459,12 +379,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with owned field bundles.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -476,12 +394,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with owned field bundles.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.OwnedBundle> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
+    public async Task<Contracts.OwnedBundle> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -491,18 +406,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedFieldById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with owned field bundles.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
+    public async Task<Contracts.OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.OwnedBundle body,
+        Contracts.OwnedBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -513,19 +424,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
+    public async Task<IReadOnlyList<Contracts.OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
-        string? fields = "$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)",
+        string? fields = ParameterDefaults.Fields3,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -537,20 +443,16 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedFieldByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.OwnedBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.OwnedBundleElement>)Array.Empty<global::YouTrack.DotNet.Contracts.OwnedBundleElement>();
+        var result = await SendAsync<List<Contracts.OwnedBundleElement>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
+    public async Task<Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.OwnedBundleElement body,
-        string? fields = "$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)",
+        Contracts.OwnedBundleElement body,
+        string? fields = ParameterDefaults.Fields3,
         CancellationToken cancellationToken = default
     )
     {
@@ -560,13 +462,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -579,16 +478,12 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.OwnedBundleElement> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
+    public async Task<Contracts.OwnedBundleElement> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
-        string? fields = "$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)",
+        string? fields = ParameterDefaults.Fields3,
         CancellationToken cancellationToken = default
     )
     {
@@ -596,21 +491,16 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(ownedBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="ownedBundleElementId">The <c>ownedBundleElementId</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
+    public async Task<Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
-        global::YouTrack.DotNet.Contracts.OwnedBundleElement body,
-        string? fields = "$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)",
+        Contracts.OwnedBundleElement body,
+        string? fields = ParameterDefaults.Fields3,
         CancellationToken cancellationToken = default
     )
     {
@@ -620,16 +510,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesStateAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.StateBundle>> GetAdminCustomFieldSettingsBundlesStateAsync(
+    public async Task<IReadOnlyList<Contracts.StateBundle>> GetAdminCustomFieldSettingsBundlesStateAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -642,17 +528,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesState, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.StateBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.StateBundle>)Array.Empty<global::YouTrack.DotNet.Contracts.StateBundle>();
+        var result = await SendAsync<List<Contracts.StateBundle>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesStateAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.StateBundle> PostAdminCustomFieldSettingsBundlesStateAsync(
-        global::YouTrack.DotNet.Contracts.StateBundle body,
+    public async Task<Contracts.StateBundle> PostAdminCustomFieldSettingsBundlesStateAsync(
+        Contracts.StateBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -663,12 +546,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesStateByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -680,12 +561,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesStateByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.StateBundle> GetAdminCustomFieldSettingsBundlesStateByIdAsync(
+    public async Task<Contracts.StateBundle> GetAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -695,18 +573,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesStateById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesStateByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.StateBundle> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
+    public async Task<Contracts.StateBundle> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.StateBundle body,
+        Contracts.StateBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -717,19 +591,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
+    public async Task<IReadOnlyList<Contracts.StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
-        string? fields = "$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal",
+        string? fields = ParameterDefaults.Fields4,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -741,20 +610,16 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesStateByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.StateBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.StateBundleElement>)Array.Empty<global::YouTrack.DotNet.Contracts.StateBundleElement>();
+        var result = await SendAsync<List<Contracts.StateBundleElement>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
+    public async Task<Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.StateBundleElement body,
-        string? fields = "$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal",
+        Contracts.StateBundleElement body,
+        string? fields = ParameterDefaults.Fields4,
         CancellationToken cancellationToken = default
     )
     {
@@ -764,13 +629,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -783,16 +645,12 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.StateBundleElement> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
+    public async Task<Contracts.StateBundleElement> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
-        string? fields = "$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal",
+        string? fields = ParameterDefaults.Fields4,
         CancellationToken cancellationToken = default
     )
     {
@@ -800,21 +658,16 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesStateByIdValuesByStateBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(stateBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="stateBundleElementId">The <c>stateBundleElementId</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
+    public async Task<Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
-        global::YouTrack.DotNet.Contracts.StateBundleElement body,
-        string? fields = "$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal",
+        Contracts.StateBundleElement body,
+        string? fields = ParameterDefaults.Fields4,
         CancellationToken cancellationToken = default
     )
     {
@@ -824,16 +677,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.UserBundle>> GetAdminCustomFieldSettingsBundlesUserAsync(
+    public async Task<IReadOnlyList<Contracts.UserBundle>> GetAdminCustomFieldSettingsBundlesUserAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -846,17 +695,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesUser, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.UserBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.UserBundle>)Array.Empty<global::YouTrack.DotNet.Contracts.UserBundle>();
+        var result = await SendAsync<List<Contracts.UserBundle>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesUserAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.UserBundle> PostAdminCustomFieldSettingsBundlesUserAsync(
-        global::YouTrack.DotNet.Contracts.UserBundle body,
+    public async Task<Contracts.UserBundle> PostAdminCustomFieldSettingsBundlesUserAsync(
+        Contracts.UserBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -867,12 +713,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesUserByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -884,12 +728,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.UserBundle> GetAdminCustomFieldSettingsBundlesUserByIdAsync(
+    public async Task<Contracts.UserBundle> GetAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -899,18 +740,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesUserByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.UserBundle> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
+    public async Task<Contracts.UserBundle> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.UserBundle body,
+        Contracts.UserBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -921,17 +758,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read the list of all users that the specific bundle contains, both that were added as members of groups and individually.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/aggregatedUsers.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync(
+    public async Task<IReadOnlyList<Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -945,18 +777,13 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdAggregatedUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.User>)Array.Empty<global::YouTrack.DotNet.Contracts.User>();
+        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.UserGroup>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
+    public async Task<IReadOnlyList<Contracts.UserGroup>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -970,19 +797,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdGroups, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.UserGroup>)Array.Empty<global::YouTrack.DotNet.Contracts.UserGroup>();
+        var result = await SendAsync<List<Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.UserGroup> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
+    public async Task<Contracts.UserGroup> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.UserGroup body,
+        Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
     )
@@ -993,13 +816,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
@@ -1012,13 +832,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.UserGroup> GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
+    public async Task<Contracts.UserGroup> GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
         string userGroupId,
         string? fields = "$type,allUsersGroup,id,name,ringId",
@@ -1029,17 +845,12 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdGroupsByUserGroupId, Uri.EscapeDataString(id), Uri.EscapeDataString(userGroupId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
+    public async Task<IReadOnlyList<Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -1053,19 +864,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdIndividuals, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.User>)Array.Empty<global::YouTrack.DotNet.Contracts.User>();
+        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.User> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
+    public async Task<Contracts.User> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.User body,
+        Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     )
@@ -1076,13 +883,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userId">The <c>userId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
@@ -1095,13 +899,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userId">The <c>userId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.User> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
+    public async Task<Contracts.User> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
         string userId,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -1112,16 +912,12 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdIndividualsByUserId, Uri.EscapeDataString(id), Uri.EscapeDataString(userId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesVersionAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.VersionBundle>> GetAdminCustomFieldSettingsBundlesVersionAsync(
+    public async Task<IReadOnlyList<Contracts.VersionBundle>> GetAdminCustomFieldSettingsBundlesVersionAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -1134,17 +930,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersion, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.VersionBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.VersionBundle>)Array.Empty<global::YouTrack.DotNet.Contracts.VersionBundle>();
+        var result = await SendAsync<List<Contracts.VersionBundle>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesVersionAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.VersionBundle> PostAdminCustomFieldSettingsBundlesVersionAsync(
-        global::YouTrack.DotNet.Contracts.VersionBundle body,
+    public async Task<Contracts.VersionBundle> PostAdminCustomFieldSettingsBundlesVersionAsync(
+        Contracts.VersionBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -1155,12 +948,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -1172,12 +963,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesVersionByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.VersionBundle> GetAdminCustomFieldSettingsBundlesVersionByIdAsync(
+    public async Task<Contracts.VersionBundle> GetAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -1187,18 +975,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersionById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesVersionByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.VersionBundle> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
+    public async Task<Contracts.VersionBundle> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.VersionBundle body,
+        Contracts.VersionBundle body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -1209,19 +993,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
+    public async Task<IReadOnlyList<Contracts.VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
-        string? fields = "$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released",
+        string? fields = ParameterDefaults.Fields5,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1233,20 +1012,16 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersionByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.VersionBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.VersionBundleElement>)Array.Empty<global::YouTrack.DotNet.Contracts.VersionBundleElement>();
+        var result = await SendAsync<List<Contracts.VersionBundleElement>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
+    public async Task<Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.VersionBundleElement body,
-        string? fields = "$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released",
+        Contracts.VersionBundleElement body,
+        string? fields = ParameterDefaults.Fields5,
         CancellationToken cancellationToken = default
     )
     {
@@ -1256,13 +1031,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -1275,16 +1047,12 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.VersionBundleElement> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
+    public async Task<Contracts.VersionBundleElement> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
-        string? fields = "$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released",
+        string? fields = ParameterDefaults.Fields5,
         CancellationToken cancellationToken = default
     )
     {
@@ -1292,21 +1060,16 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(versionBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="versionBundleElementId">The <c>versionBundleElementId</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
+    public async Task<Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
-        global::YouTrack.DotNet.Contracts.VersionBundleElement body,
-        string? fields = "$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released",
+        Contracts.VersionBundleElement body,
+        string? fields = ParameterDefaults.Fields5,
         CancellationToken cancellationToken = default
     )
     {
@@ -1316,17 +1079,13 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.CustomField>> GetAdminCustomFieldSettingsCustomFieldsAsync(
-        string? fields = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal",
+    public async Task<IReadOnlyList<Contracts.CustomField>> GetAdminCustomFieldSettingsCustomFieldsAsync(
+        string? fields = ParameterDefaults.Fields6,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1338,18 +1097,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsCustomFields, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.CustomField>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.CustomField>)Array.Empty<global::YouTrack.DotNet.Contracts.CustomField>();
+        var result = await SendAsync<List<Contracts.CustomField>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsCustomFieldsAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsAsync(
-        global::YouTrack.DotNet.Contracts.CustomField body,
-        string? fields = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal",
+    public async Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsAsync(
+        Contracts.CustomField body,
+        string? fields = ParameterDefaults.Fields6,
         CancellationToken cancellationToken = default
     )
     {
@@ -1359,12 +1115,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/customFields/{id}.</remarks>
     public async Task DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -1376,14 +1130,11 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.CustomField> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
+    public async Task<Contracts.CustomField> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
-        string? fields = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal",
+        string? fields = ParameterDefaults.Fields6,
         CancellationToken cancellationToken = default
     )
     {
@@ -1391,19 +1142,15 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsCustomFieldsById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsCustomFieldsByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
+    public async Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.CustomField body,
-        string? fields = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal",
+        Contracts.CustomField body,
+        string? fields = ParameterDefaults.Fields6,
         CancellationToken cancellationToken = default
     )
     {
@@ -1413,17 +1160,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.CustomFieldDefaults> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
+    public async Task<Contracts.CustomFieldDefaults> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
-        string? fields = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,id,isPublic",
+        string? fields = ParameterDefaults.Fields7,
         CancellationToken cancellationToken = default
     )
     {
@@ -1431,19 +1175,15 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsCustomFieldsByIdFieldDefaults, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.CustomFieldDefaults>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.CustomFieldDefaults>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.CustomFieldDefaults> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
+    public async Task<Contracts.CustomFieldDefaults> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.CustomFieldDefaults body,
-        string? fields = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,id,isPublic",
+        Contracts.CustomFieldDefaults body,
+        string? fields = ParameterDefaults.Fields7,
         CancellationToken cancellationToken = default
     )
     {
@@ -1453,19 +1193,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.CustomFieldDefaults>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.CustomFieldDefaults>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read a so called instances of the custom fields - settings of the custom field in each project that uses it.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/instances.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ProjectCustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
+    public async Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
         string id,
-        string? fields = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal",
+        string? fields = ParameterDefaults.Fields8,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1477,17 +1212,13 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsCustomFieldsByIdInstances, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.ProjectCustomField>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.ProjectCustomField>)Array.Empty<global::YouTrack.DotNet.Contracts.ProjectCustomField>();
+        var result = await SendAsync<List<Contracts.ProjectCustomField>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you read the list of supported types of custom fields in YouTrack.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsTypesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/types.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.FieldType>> GetAdminCustomFieldSettingsTypesAsync(
+    public async Task<IReadOnlyList<Contracts.FieldType>> GetAdminCustomFieldSettingsTypesAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -1500,17 +1231,13 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsTypes, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.FieldType>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.FieldType>)Array.Empty<global::YouTrack.DotNet.Contracts.FieldType>();
+        var result = await SendAsync<List<Contracts.FieldType>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &amp;lt;emphasis&amp;gt;Low-level Read Administration&amp;lt;/emphasis&amp;gt; permissions.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupBackupsAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/backups.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.BackupFile>> GetAdminDatabaseBackupBackupsAsync(
+    public async Task<IReadOnlyList<Contracts.BackupFile>> GetAdminDatabaseBackupBackupsAsync(
         string? fields = "$type,creationDate,id,link,name,size",
         int? skip = null,
         int? top = null,
@@ -1523,16 +1250,13 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.DatabaseBackupBackups, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.BackupFile>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.BackupFile>)Array.Empty<global::YouTrack.DotNet.Contracts.BackupFile>();
+        var result = await SendAsync<List<Contracts.BackupFile>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &amp;lt;emphasis&amp;gt;Low-level Read Administration&amp;lt;/emphasis&amp;gt; permissions.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupBackupsByIdAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/backups/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.BackupFile> GetAdminDatabaseBackupBackupsByIdAsync(
+    public async Task<Contracts.BackupFile> GetAdminDatabaseBackupBackupsByIdAsync(
         string id,
         string? fields = "$type,creationDate,id,link,name,size",
         CancellationToken cancellationToken = default
@@ -1542,15 +1266,13 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.DatabaseBackupBackupsById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.BackupFile>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.BackupFile>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure settings of the database backup.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupSettingsAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/settings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.DatabaseBackupSettings> GetAdminDatabaseBackupSettingsAsync(
-        string? fields = "$type,availableDiskSpace,backupStatus($type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id),id,isOn,location",
+    public async Task<Contracts.DatabaseBackupSettings> GetAdminDatabaseBackupSettingsAsync(
+        string? fields = ParameterDefaults.Fields9,
         CancellationToken cancellationToken = default
     )
     {
@@ -1558,17 +1280,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.DatabaseBackupSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.DatabaseBackupSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.DatabaseBackupSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure settings of the database backup.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminDatabaseBackupSettingsAsync"/>
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.DatabaseBackupSettings> PostAdminDatabaseBackupSettingsAsync(
-        global::YouTrack.DotNet.Contracts.DatabaseBackupSettings body,
-        string? fields = "$type,availableDiskSpace,backupStatus($type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id),id,isOn,location",
+    public async Task<Contracts.DatabaseBackupSettings> PostAdminDatabaseBackupSettingsAsync(
+        Contracts.DatabaseBackupSettings body,
+        string? fields = ParameterDefaults.Fields9,
         CancellationToken cancellationToken = default
     )
     {
@@ -1578,15 +1297,13 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.DatabaseBackupSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.DatabaseBackupSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you get the status of the back up process.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupSettingsBackupStatusAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/settings/backupStatus.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.BackupStatus> GetAdminDatabaseBackupSettingsBackupStatusAsync(
-        string? fields = "$type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id",
+    public async Task<Contracts.BackupStatus> GetAdminDatabaseBackupSettingsBackupStatusAsync(
+        string? fields = ParameterDefaults.Fields10,
         CancellationToken cancellationToken = default
     )
     {
@@ -1594,15 +1311,13 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.DatabaseBackupSettingsBackupStatus, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.BackupStatus>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.BackupStatus>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Provides operations with global application settings.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.GlobalSettings> GetAdminGlobalSettingsAsync(
-        string? fields = "$type,appearanceSettings($type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)),id,license($type,error,id,license,username),localeSettings($type,id,isRTL,locale($type,community,id,language,locale,name)),notificationSettings($type,emailSettings($type,id,isEnabled),id),restSettings($type,allowAllOrigins,allowedOrigins,id),systemSettings($type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize)",
+    public async Task<Contracts.GlobalSettings> GetAdminGlobalSettingsAsync(
+        string? fields = ParameterDefaults.Fields11,
         CancellationToken cancellationToken = default
     )
     {
@@ -1610,17 +1325,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.GlobalSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.GlobalSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Provides operations with global application settings.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.GlobalSettings> PostAdminGlobalSettingsAsync(
-        global::YouTrack.DotNet.Contracts.GlobalSettings body,
-        string? fields = "$type,appearanceSettings($type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)),id,license($type,error,id,license,username),localeSettings($type,id,isRTL,locale($type,community,id,language,locale,name)),notificationSettings($type,emailSettings($type,id,isEnabled),id),restSettings($type,allowAllOrigins,allowedOrigins,id),systemSettings($type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize)",
+    public async Task<Contracts.GlobalSettings> PostAdminGlobalSettingsAsync(
+        Contracts.GlobalSettings body,
+        string? fields = ParameterDefaults.Fields11,
         CancellationToken cancellationToken = default
     )
     {
@@ -1630,15 +1342,13 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.GlobalSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.GlobalSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsAppearanceSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/appearanceSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.AppearanceSettings> GetAdminGlobalSettingsAppearanceSettingsAsync(
-        string? fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)",
+    public async Task<Contracts.AppearanceSettings> GetAdminGlobalSettingsAppearanceSettingsAsync(
+        string? fields = ParameterDefaults.Fields12,
         CancellationToken cancellationToken = default
     )
     {
@@ -1646,17 +1356,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsAppearanceSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.AppearanceSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.AppearanceSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsAppearanceSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.AppearanceSettings> PostAdminGlobalSettingsAppearanceSettingsAsync(
-        global::YouTrack.DotNet.Contracts.AppearanceSettings body,
-        string? fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)",
+    public async Task<Contracts.AppearanceSettings> PostAdminGlobalSettingsAppearanceSettingsAsync(
+        Contracts.AppearanceSettings body,
+        string? fields = ParameterDefaults.Fields12,
         CancellationToken cancellationToken = default
     )
     {
@@ -1666,14 +1373,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.AppearanceSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.AppearanceSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsLicenseAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/license.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.License> GetAdminGlobalSettingsLicenseAsync(
+    public async Task<Contracts.License> GetAdminGlobalSettingsLicenseAsync(
         string? fields = "$type,error,id,license,username",
         CancellationToken cancellationToken = default
     )
@@ -1682,16 +1387,13 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsLicense, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.License>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.License>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsLicenseAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/license.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.License> PostAdminGlobalSettingsLicenseAsync(
-        global::YouTrack.DotNet.Contracts.License body,
+    public async Task<Contracts.License> PostAdminGlobalSettingsLicenseAsync(
+        Contracts.License body,
         string? fields = "$type,error,id,license,username",
         CancellationToken cancellationToken = default
     )
@@ -1702,15 +1404,13 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.License>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.License>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsLocaleSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/localeSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.LocaleSettings> GetAdminGlobalSettingsLocaleSettingsAsync(
-        string? fields = "$type,id,isRTL,locale($type,community,id,language,locale,name)",
+    public async Task<Contracts.LocaleSettings> GetAdminGlobalSettingsLocaleSettingsAsync(
+        string? fields = ParameterDefaults.Fields13,
         CancellationToken cancellationToken = default
     )
     {
@@ -1718,17 +1418,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsLocaleSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.LocaleSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.LocaleSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsLocaleSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.LocaleSettings> PostAdminGlobalSettingsLocaleSettingsAsync(
-        global::YouTrack.DotNet.Contracts.LocaleSettings body,
-        string? fields = "$type,id,isRTL,locale($type,community,id,language,locale,name)",
+    public async Task<Contracts.LocaleSettings> PostAdminGlobalSettingsLocaleSettingsAsync(
+        Contracts.LocaleSettings body,
+        string? fields = ParameterDefaults.Fields13,
         CancellationToken cancellationToken = default
     )
     {
@@ -1738,14 +1435,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.LocaleSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.LocaleSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsNotificationSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/notificationSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.NotificationSettings> GetAdminGlobalSettingsNotificationSettingsAsync(
+    public async Task<Contracts.NotificationSettings> GetAdminGlobalSettingsNotificationSettingsAsync(
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
         CancellationToken cancellationToken = default
     )
@@ -1754,16 +1449,13 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsNotificationSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.NotificationSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.NotificationSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsNotificationSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/notificationSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.NotificationSettings> PostAdminGlobalSettingsNotificationSettingsAsync(
-        global::YouTrack.DotNet.Contracts.NotificationSettings body,
+    public async Task<Contracts.NotificationSettings> PostAdminGlobalSettingsNotificationSettingsAsync(
+        Contracts.NotificationSettings body,
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
         CancellationToken cancellationToken = default
     )
@@ -1774,14 +1466,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.NotificationSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.NotificationSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsRestSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/restSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.RestCorsSettings> GetAdminGlobalSettingsRestSettingsAsync(
+    public async Task<Contracts.RestCorsSettings> GetAdminGlobalSettingsRestSettingsAsync(
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
         CancellationToken cancellationToken = default
     )
@@ -1790,16 +1480,13 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsRestSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.RestCorsSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.RestCorsSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsRestSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/restSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.RestCorsSettings> PostAdminGlobalSettingsRestSettingsAsync(
-        global::YouTrack.DotNet.Contracts.RestCorsSettings body,
+    public async Task<Contracts.RestCorsSettings> PostAdminGlobalSettingsRestSettingsAsync(
+        Contracts.RestCorsSettings body,
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
         CancellationToken cancellationToken = default
     )
@@ -1810,15 +1497,13 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.RestCorsSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.RestCorsSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsSystemSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/systemSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.SystemSettings> GetAdminGlobalSettingsSystemSettingsAsync(
-        string? fields = "$type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize",
+    public async Task<Contracts.SystemSettings> GetAdminGlobalSettingsSystemSettingsAsync(
+        string? fields = ParameterDefaults.Fields14,
         CancellationToken cancellationToken = default
     )
     {
@@ -1826,17 +1511,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsSystemSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.SystemSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.SystemSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsSystemSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.SystemSettings> PostAdminGlobalSettingsSystemSettingsAsync(
-        global::YouTrack.DotNet.Contracts.SystemSettings body,
-        string? fields = "$type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize",
+    public async Task<Contracts.SystemSettings> PostAdminGlobalSettingsSystemSettingsAsync(
+        Contracts.SystemSettings body,
+        string? fields = ParameterDefaults.Fields14,
         CancellationToken cancellationToken = default
     )
     {
@@ -1846,16 +1528,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.SystemSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.SystemSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with organizations in YouTrack.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminOrganizationsAsync"/>
     /// <remarks>HTTP GET /admin/organizations.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Organization>> GetAdminOrganizationsAsync(
+    public async Task<IReadOnlyList<Contracts.Organization>> GetAdminOrganizationsAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -1868,17 +1546,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.Organizations, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Organization>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Organization>)Array.Empty<global::YouTrack.DotNet.Contracts.Organization>();
+        var result = await SendAsync<List<Contracts.Organization>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with organizations in YouTrack.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminOrganizationsAsync"/>
     /// <remarks>HTTP POST /admin/organizations.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Organization> PostAdminOrganizationsAsync(
-        global::YouTrack.DotNet.Contracts.Organization body,
+    public async Task<Contracts.Organization> PostAdminOrganizationsAsync(
+        Contracts.Organization body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -1889,12 +1564,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Organization>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with organizations in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminOrganizationsByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/organizations/{id}.</remarks>
     public async Task DeleteAdminOrganizationsByIdAsync(
         string id,
@@ -1906,12 +1579,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with organizations in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminOrganizationsByIdAsync"/>
     /// <remarks>HTTP GET /admin/organizations/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Organization> GetAdminOrganizationsByIdAsync(
+    public async Task<Contracts.Organization> GetAdminOrganizationsByIdAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -1921,18 +1591,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.OrganizationsById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Organization>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with organizations in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminOrganizationsByIdAsync"/>
     /// <remarks>HTTP POST /admin/organizations/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Organization> PostAdminOrganizationsByIdAsync(
+    public async Task<Contracts.Organization> PostAdminOrganizationsByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Organization body,
+        Contracts.Organization body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -1943,17 +1609,13 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Organization>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides access to projects.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsAsync"/>
     /// <remarks>HTTP GET /admin/projects.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Project>> GetAdminProjectsAsync(
-        string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
+    public async Task<IReadOnlyList<Contracts.Project>> GetAdminProjectsAsync(
+        string? fields = ParameterDefaults.Fields15,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1965,20 +1627,16 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.Projects, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Project>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Project>)Array.Empty<global::YouTrack.DotNet.Contracts.Project>();
+        var result = await SendAsync<List<Contracts.Project>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource provides access to projects.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="template">If the `template` is not specified, then the new project will use the default settings. &lt;emphasis&gt;Optional&lt;/emphasis&gt;. Lets you specify the template to use for the new project. Possible values: `scrum`, `kanban`.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsAsync"/>
     /// <remarks>HTTP POST /admin/projects.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Project> PostAdminProjectsAsync(
-        global::YouTrack.DotNet.Contracts.Project body,
+    public async Task<Contracts.Project> PostAdminProjectsAsync(
+        Contracts.Project body,
         string? template = null,
-        string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
+        string? fields = ParameterDefaults.Fields15,
         CancellationToken cancellationToken = default
     )
     {
@@ -1989,12 +1647,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Project>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides access to projects.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}.</remarks>
     public async Task DeleteAdminProjectsByIdAsync(
         string id,
@@ -2006,14 +1662,11 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides access to projects.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Project> GetAdminProjectsByIdAsync(
+    public async Task<Contracts.Project> GetAdminProjectsByIdAsync(
         string id,
-        string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
+        string? fields = ParameterDefaults.Fields15,
         CancellationToken cancellationToken = default
     )
     {
@@ -2021,19 +1674,15 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Project>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource provides access to projects.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Project> PostAdminProjectsByIdAsync(
+    public async Task<Contracts.Project> PostAdminProjectsByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Project body,
-        string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
+        Contracts.Project body,
+        string? fields = ParameterDefaults.Fields15,
         CancellationToken cancellationToken = default
     )
     {
@@ -2043,19 +1692,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Project>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with articles that belong to the project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdArticlesAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/articles.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Article>> GetAdminProjectsByIdArticlesAsync(
+    public async Task<IReadOnlyList<Contracts.Article>> GetAdminProjectsByIdArticlesAsync(
         string id,
-        string? fields = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)",
+        string? fields = ParameterDefaults.Fields16,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -2067,20 +1711,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdArticles, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Article>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Article>)Array.Empty<global::YouTrack.DotNet.Contracts.Article>();
+        var result = await SendAsync<List<Contracts.Article>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdCustomFieldsAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ProjectCustomField>> GetAdminProjectsByIdCustomFieldsAsync(
+    public async Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminProjectsByIdCustomFieldsAsync(
         string id,
-        string? fields = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal",
+        string? fields = ParameterDefaults.Fields8,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -2092,20 +1731,16 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdCustomFields, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.ProjectCustomField>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.ProjectCustomField>)Array.Empty<global::YouTrack.DotNet.Contracts.ProjectCustomField>();
+        var result = await SendAsync<List<Contracts.ProjectCustomField>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdCustomFieldsAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsAsync(
+    public async Task<Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.ProjectCustomField body,
-        string? fields = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal",
+        Contracts.ProjectCustomField body,
+        string? fields = ParameterDefaults.Fields8,
         CancellationToken cancellationToken = default
     )
     {
@@ -2115,13 +1750,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     public async Task DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -2134,16 +1766,12 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ProjectCustomField> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
+    public async Task<Contracts.ProjectCustomField> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
-        string? fields = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal",
+        string? fields = ParameterDefaults.Fields8,
         CancellationToken cancellationToken = default
     )
     {
@@ -2151,21 +1779,16 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdCustomFieldsByProjectCustomFieldId, Uri.EscapeDataString(id), Uri.EscapeDataString(projectCustomFieldId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="projectCustomFieldId">The <c>projectCustomFieldId</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
+    public async Task<Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
-        global::YouTrack.DotNet.Contracts.ProjectCustomField body,
-        string? fields = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal",
+        Contracts.ProjectCustomField body,
+        string? fields = ParameterDefaults.Fields8,
         CancellationToken cancellationToken = default
     )
     {
@@ -2175,21 +1798,15 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdIssuesAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/issues.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetAdminProjectsByIdIssuesAsync(
+    public async Task<IReadOnlyList<Contracts.Issue>> GetAdminProjectsByIdIssuesAsync(
         string id,
         string? customFields = null,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields17,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -2202,22 +1819,17 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdIssues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>)Array.Empty<global::YouTrack.DotNet.Contracts.Issue>();
+        var result = await SendAsync<List<Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdIssuesAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/issues.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Issue> PostAdminProjectsByIdIssuesAsync(
+    public async Task<Contracts.Issue> PostAdminProjectsByIdIssuesAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Issue body,
+        Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -2228,13 +1840,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdIssuesByIssueIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/issues/{issueId}.</remarks>
     public async Task DeleteAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -2247,16 +1856,12 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdIssuesByIssueIdAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/issues/{issueId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Issue> GetAdminProjectsByIdIssuesByIssueIdAsync(
+    public async Task<Contracts.Issue> GetAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -2264,23 +1869,17 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdIssuesByIssueId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with issues within the particular project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdIssuesByIssueIdAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/issues/{issueId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Issue> PostAdminProjectsByIdIssuesByIssueIdAsync(
+    public async Task<Contracts.Issue> PostAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
-        global::YouTrack.DotNet.Contracts.Issue body,
+        Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields17,
         CancellationToken cancellationToken = default
     )
     {
@@ -2291,15 +1890,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Issue>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read and update the project team.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTeamAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/team.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ProjectTeam> GetAdminProjectsByIdTeamAsync(
+    public async Task<Contracts.ProjectTeam> GetAdminProjectsByIdTeamAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
@@ -2309,18 +1905,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeam, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ProjectTeam>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ProjectTeam>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read and update the project team.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTeamAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/team.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ProjectTeam> PostAdminProjectsByIdTeamAsync(
+    public async Task<Contracts.ProjectTeam> PostAdminProjectsByIdTeamAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.ProjectTeam body,
+        Contracts.ProjectTeam body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
     )
@@ -2331,17 +1923,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ProjectTeam>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ProjectTeam>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the groups added to the project team.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTeamGroupsAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/team/groups.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.UserGroup>> GetAdminProjectsByIdTeamGroupsAsync(
+    public async Task<IReadOnlyList<Contracts.UserGroup>> GetAdminProjectsByIdTeamGroupsAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -2355,19 +1942,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeamGroups, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.UserGroup>)Array.Empty<global::YouTrack.DotNet.Contracts.UserGroup>();
+        var result = await SendAsync<List<Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the groups added to the project team.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTeamGroupsAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/team/groups.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.UserGroup> PostAdminProjectsByIdTeamGroupsAsync(
+    public async Task<Contracts.UserGroup> PostAdminProjectsByIdTeamGroupsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.UserGroup body,
+        Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
     )
@@ -2378,13 +1961,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the groups added to the project team.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userGroupId">The <c>userGroupId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/groups/{userGroupId}.</remarks>
     public async Task DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync(
         string id,
@@ -2397,14 +1977,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the users added to the project team directly.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTeamOwnUsersAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/team/ownUsers.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetAdminProjectsByIdTeamOwnUsersAsync(
+    public async Task<IReadOnlyList<Contracts.User>> GetAdminProjectsByIdTeamOwnUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -2418,19 +1993,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeamOwnUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.User>)Array.Empty<global::YouTrack.DotNet.Contracts.User>();
+        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with the users added to the project team directly.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTeamOwnUsersAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/team/ownUsers.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.User> PostAdminProjectsByIdTeamOwnUsersAsync(
+    public async Task<Contracts.User> PostAdminProjectsByIdTeamOwnUsersAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.User body,
+        Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     )
@@ -2441,13 +2012,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you work with the users added to the project team directly.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userId">The <c>userId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/ownUsers/{userId}.</remarks>
     public async Task DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync(
         string id,
@@ -2460,14 +2028,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read the users in the project team.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTeamUsersAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/team/users.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetAdminProjectsByIdTeamUsersAsync(
+    public async Task<IReadOnlyList<Contracts.User>> GetAdminProjectsByIdTeamUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -2481,18 +2044,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeamUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.User>)Array.Empty<global::YouTrack.DotNet.Contracts.User>();
+        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTimeTrackingSettingsAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ProjectTimeTrackingSettings> GetAdminProjectsByIdTimeTrackingSettingsAsync(
+    public async Task<Contracts.ProjectTimeTrackingSettings> GetAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
-        string? fields = "$type,enabled,estimate($type,field($type,fieldType($type,id),id,localizedName,name),id),id,timeSpent($type,field($type,fieldType($type,id),id,localizedName,name),id)",
+        string? fields = ParameterDefaults.Fields18,
         CancellationToken cancellationToken = default
     )
     {
@@ -2500,19 +2060,15 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTimeTrackingSettings, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ProjectTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ProjectTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTimeTrackingSettingsAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ProjectTimeTrackingSettings> PostAdminProjectsByIdTimeTrackingSettingsAsync(
+    public async Task<Contracts.ProjectTimeTrackingSettings> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.ProjectTimeTrackingSettings body,
-        string? fields = "$type,enabled,estimate($type,field($type,fieldType($type,id),id,localizedName,name),id),id,timeSpent($type,field($type,fieldType($type,id),id,localizedName,name),id)",
+        Contracts.ProjectTimeTrackingSettings body,
+        string? fields = ParameterDefaults.Fields18,
         CancellationToken cancellationToken = default
     )
     {
@@ -2522,17 +2078,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ProjectTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ProjectTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure work item types of the project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.WorkItemType>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
+    public async Task<IReadOnlyList<Contracts.WorkItemType>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
         string? fields = "$type,autoAttached,id,name",
         int? skip = null,
@@ -2546,19 +2097,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTimeTrackingSettingsWorkItemTypes, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.WorkItemType>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.WorkItemType>)Array.Empty<global::YouTrack.DotNet.Contracts.WorkItemType>();
+        var result = await SendAsync<List<Contracts.WorkItemType>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you configure work item types of the project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.WorkItemType> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
+    public async Task<Contracts.WorkItemType> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.WorkItemType body,
+        Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
         CancellationToken cancellationToken = default
     )
@@ -2569,13 +2116,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure work item types of the project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     public async Task DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
@@ -2588,13 +2132,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure work item types of the project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.WorkItemType> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+    public async Task<Contracts.WorkItemType> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
         string workItemTypeId,
         string? fields = "$type,autoAttached,id,name",
@@ -2605,15 +2145,13 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeId, Uri.EscapeDataString(id), Uri.EscapeDataString(workItemTypeId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you get telemetry data of your YouTrack service.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminTelemetryAsync"/>
     /// <remarks>HTTP GET /admin/telemetry.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Telemetry> GetAdminTelemetryAsync(
-        string? fields = "$type,allocatedMemory,articlesCount,availableMemory,availableProcessors,blobStringsCacheHitRate,cachedResultsCountInDBQueriesCache,databaseBackgroundThreads,databaseLocation,databaseQueriesCacheHitRate,databaseSize,fullDatabaseSize,id,installationFolder,issuesCount,logsLocation,notificationAnalyzerThreads,onlineUsers($type,id,users),pendingAsyncJobs,pendingCleanupCount,reportCalculatorThreads,requestsPerSecond,startedTime,textIndexSize,totalTransactions,transactionsPerSecond,uptime,usedMemory",
+    public async Task<Contracts.Telemetry> GetAdminTelemetryAsync(
+        string? fields = ParameterDefaults.Fields19,
         CancellationToken cancellationToken = default
     )
     {
@@ -2621,15 +2159,13 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.Telemetry, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Telemetry>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Telemetry>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure system-wide time tracking settings.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.GlobalTimeTrackingSettings> GetAdminTimeTrackingSettingsAsync(
-        string? fields = "$type,id,workItemTypes($type,id,name),workTimeSettings($type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays)",
+    public async Task<Contracts.GlobalTimeTrackingSettings> GetAdminTimeTrackingSettingsAsync(
+        string? fields = ParameterDefaults.Fields20,
         CancellationToken cancellationToken = default
     )
     {
@@ -2637,16 +2173,12 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.TimeTrackingSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.GlobalTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.GlobalTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read, update, and delete types of work items.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsWorkItemTypesAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.WorkItemType>> GetAdminTimeTrackingSettingsWorkItemTypesAsync(
+    public async Task<IReadOnlyList<Contracts.WorkItemType>> GetAdminTimeTrackingSettingsWorkItemTypesAsync(
         string? fields = "$type,autoAttached,id,name",
         int? skip = null,
         int? top = null,
@@ -2659,17 +2191,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Admin.TimeTrackingSettingsWorkItemTypes, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.WorkItemType>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.WorkItemType>)Array.Empty<global::YouTrack.DotNet.Contracts.WorkItemType>();
+        var result = await SendAsync<List<Contracts.WorkItemType>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you read, update, and delete types of work items.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminTimeTrackingSettingsWorkItemTypesAsync"/>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
-        global::YouTrack.DotNet.Contracts.WorkItemType body,
+    public async Task<Contracts.WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
+        Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
         CancellationToken cancellationToken = default
     )
@@ -2680,12 +2209,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read, update, and delete types of work items.</summary>
-    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP DELETE /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     public async Task DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -2697,12 +2224,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read, update, and delete types of work items.</summary>
-    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.WorkItemType> GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+    public async Task<Contracts.WorkItemType> GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
         string? fields = "$type,autoAttached,id,name",
         CancellationToken cancellationToken = default
@@ -2712,18 +2236,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.TimeTrackingSettingsWorkItemTypesByWorkItemTypeId, Uri.EscapeDataString(workItemTypeId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read, update, and delete types of work items.</summary>
-    /// <param name="workItemTypeId">The <c>workItemTypeId</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+    public async Task<Contracts.WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
-        global::YouTrack.DotNet.Contracts.WorkItemType body,
+        Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
         CancellationToken cancellationToken = default
     )
@@ -2734,14 +2254,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure the system-wide work time settings.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsWorkTimeSettingsAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workTimeSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.WorkTimeSettings> GetAdminTimeTrackingSettingsWorkTimeSettingsAsync(
+    public async Task<Contracts.WorkTimeSettings> GetAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
         CancellationToken cancellationToken = default
     )
@@ -2750,16 +2268,13 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Admin.TimeTrackingSettingsWorkTimeSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure the system-wide work time settings.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostAdminTimeTrackingSettingsWorkTimeSettingsAsync"/>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workTimeSettings.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.WorkTimeSettings> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
-        global::YouTrack.DotNet.Contracts.WorkTimeSettings body,
+    public async Task<Contracts.WorkTimeSettings> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
+        Contracts.WorkTimeSettings body,
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
         CancellationToken cancellationToken = default
     )
@@ -2770,6 +2285,31 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false);
     }
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,assembleDate,color($type,background,foreground,id),id,name,ordinal";
+    internal const string Fields2 = "$type,color($type,background,foreground,id),id,localizedName,name,ordinal";
+    internal const string Fields3 = "$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)";
+    internal const string Fields4 = "$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal";
+    internal const string Fields5 = "$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released";
+    internal const string Fields6 = "$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal";
+    internal const string Fields7 = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,id,isPublic";
+    internal const string Fields8 = "$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal";
+    internal const string Fields9 = "$type,availableDiskSpace,backupStatus($type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id),id,isOn,location";
+    internal const string Fields10 = "$type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id";
+    internal const string Fields11 = "$type,appearanceSettings($type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)),id,license($type,error,id,license,username),localeSettings($type,id,isRTL,locale($type,community,id,language,locale,name)),notificationSettings($type,emailSettings($type,id,isEnabled),id),restSettings($type,allowAllOrigins,allowedOrigins,id),systemSettings($type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize)";
+    internal const string Fields12 = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)";
+    internal const string Fields13 = "$type,id,isRTL,locale($type,community,id,language,locale,name)";
+    internal const string Fields14 = "$type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize";
+    internal const string Fields15 = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName";
+    internal const string Fields16 = "$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)";
+    internal const string Fields17 = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
+    internal const string Fields18 = "$type,enabled,estimate($type,field($type,fieldType($type,id),id,localizedName,name),id),id,timeSpent($type,field($type,fieldType($type,id),id,localizedName,name),id)";
+    internal const string Fields19 = "$type,allocatedMemory,articlesCount,availableMemory,availableProcessors,blobStringsCacheHitRate,cachedResultsCountInDBQueriesCache,databaseBackgroundThreads,databaseLocation,databaseQueriesCacheHitRate,databaseSize,fullDatabaseSize,id,installationFolder,issuesCount,logsLocation,notificationAnalyzerThreads,onlineUsers($type,id,users),pendingAsyncJobs,pendingCleanupCount,reportCalculatorThreads,requestsPerSecond,startedTime,textIndexSize,totalTransactions,transactionsPerSecond,uptime,usedMemory";
+    internal const string Fields20 = "$type,id,workItemTypes($type,id,name),workTimeSettings($type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays)";
 }

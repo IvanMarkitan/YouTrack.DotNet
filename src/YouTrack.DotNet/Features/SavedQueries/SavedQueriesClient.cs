@@ -6,18 +6,15 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetSavedQueriesAsync"/>
     /// <remarks>HTTP GET /savedQueries.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.SavedQuery>> GetSavedQueriesAsync(
+    public async Task<IReadOnlyList<Contracts.SavedQuery>> GetSavedQueriesAsync(
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
         int? top = null,
@@ -30,17 +27,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.SavedQueries.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.SavedQuery>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.SavedQuery>)Array.Empty<global::YouTrack.DotNet.Contracts.SavedQuery>();
+        var result = await SendAsync<List<Contracts.SavedQuery>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostSavedQueriesAsync"/>
     /// <remarks>HTTP POST /savedQueries.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.SavedQuery> PostSavedQueriesAsync(
-        global::YouTrack.DotNet.Contracts.SavedQuery body,
+    public async Task<Contracts.SavedQuery> PostSavedQueriesAsync(
+        Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         CancellationToken cancellationToken = default
     )
@@ -51,12 +45,10 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.DeleteSavedQueriesByIdAsync"/>
     /// <remarks>HTTP DELETE /savedQueries/{id}.</remarks>
     public async Task DeleteSavedQueriesByIdAsync(
         string id,
@@ -68,12 +60,9 @@ public sealed partial class YouTrackClient
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetSavedQueriesByIdAsync"/>
     /// <remarks>HTTP GET /savedQueries/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.SavedQuery> GetSavedQueriesByIdAsync(
+    public async Task<Contracts.SavedQuery> GetSavedQueriesByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         CancellationToken cancellationToken = default
@@ -83,18 +72,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.SavedQueries.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostSavedQueriesByIdAsync"/>
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.SavedQuery> PostSavedQueriesByIdAsync(
+    public async Task<Contracts.SavedQuery> PostSavedQueriesByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.SavedQuery body,
+        Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         CancellationToken cancellationToken = default
     )
@@ -105,6 +90,6 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
 }

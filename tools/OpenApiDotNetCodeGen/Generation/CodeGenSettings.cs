@@ -46,8 +46,17 @@ internal sealed record CodeGenSettings(
         options.ModelDomainSelector is null ? domains.FallsBack : null,
         NormalizeFileSuffix(options.FileSuffix));
 
-    /// <summary>A model reference qualified so a BCL type with the same name cannot shadow it.</summary>
-    internal string Contract(string name) => "global::" + ContractsNamespace + "." + name;
+    /// <summary>
+    /// The alias a file imports the contracts namespace under. A reference stays qualified, so a BCL
+    /// type or a model with the same simple name cannot shadow it the way a plain import allows.
+    /// </summary>
+    internal const string ContractAlias = "Contracts";
+
+    /// <summary>A model reference under the alias the file imports.</summary>
+    internal string Contract(string name) => ContractAlias + "." + name;
+
+    /// <summary>The import that declares <see cref="ContractAlias"/> for a file that names a model.</summary>
+    internal string ContractsImport => $"using {ContractAlias} = global::{ContractsNamespace};";
 
     /// <summary>The emitted name for a file whose stem has no extension.</summary>
     internal string FileName(string stem) =>

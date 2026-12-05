@@ -4,18 +4,19 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /permissions.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /permissions.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Permission>> GetPermissionsAsync(
+    Task<IReadOnlyList<Contracts.Permission>> GetPermissionsAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,

@@ -3,18 +3,26 @@
 // </auto-generated>
 #nullable enable
 
+using Contracts = global::YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi
 {
     /// <summary>Lets you get suggestions for the currently entered search query.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /search/assist.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.SearchSuggestions> PostSearchAssistAsync(
-        global::YouTrack.DotNet.Contracts.SearchSuggestions body,
-        string? fields = "$type,id,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)",
+    Task<Contracts.SearchSuggestions> PostSearchAssistAsync(
+        Contracts.SearchSuggestions body,
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,id,suggestions($type,caret,completionEnd,completionStart,description,id,matchingEnd,matchingStart,option,prefix,suffix)";
 }

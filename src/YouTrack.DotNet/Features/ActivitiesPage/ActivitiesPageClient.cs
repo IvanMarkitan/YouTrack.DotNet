@@ -5,24 +5,15 @@
 
 using System.Collections.Generic;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>This resource provides access to issue-related activity that is wrapped inside a page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that supports iteration over the...</summary>
-    /// <param name="categories">The <c>categories</c> query parameter.</param>
-    /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
-    /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
-    /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
-    /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
-    /// <param name="issueQuery">Issue search query. For details about search syntax, refer to the &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/search-and-command-attributes.html"&gt;YouTrack documentation&lt;/a&gt;.</param>
-    /// <param name="cursor">The <c>cursor</c> query parameter.</param>
-    /// <param name="activityId">ID of the activity that should be included in the page. The activity is allocated to the middle of the page.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetActivitiesPageAsync"/>
     /// <remarks>HTTP GET /activitiesPage.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.ActivityCursorPage> GetActivitiesPageAsync(
+    public async Task<Contracts.ActivityCursorPage> GetActivitiesPageAsync(
         string? categories = null,
         bool? reverse = null,
         string? start = null,
@@ -31,7 +22,7 @@ public sealed partial class YouTrackClient
         string? issueQuery = null,
         string? cursor = null,
         string? activityId = null,
-        string? fields = "$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,hasBefore,id",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     )
     {
@@ -47,6 +38,12 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.ActivitiesPage.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false);
     }
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,hasBefore,id";
 }

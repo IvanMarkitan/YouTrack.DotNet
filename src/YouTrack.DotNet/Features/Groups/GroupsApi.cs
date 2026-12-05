@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -11,12 +12,12 @@ public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /groups.</summary>
     /// <param name="query">A search query.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.UserGroup>> GetGroupsAsync(
+    Task<IReadOnlyList<Contracts.UserGroup>> GetGroupsAsync(
         string? query = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -26,17 +27,17 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends POST /groups.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.UserGroup> PostGroupsAsync(
-        global::YouTrack.DotNet.Contracts.UserGroup body,
+    Task<Contracts.UserGroup> PostGroupsAsync(
+        Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends DELETE /groups/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /groups/{id}.</remarks>
     Task DeleteGroupsByIdAsync(
@@ -45,37 +46,37 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>Sends GET /groups/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.UserGroup> GetGroupsByIdAsync(
+    Task<Contracts.UserGroup> GetGroupsByIdAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends POST /groups/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.UserGroup> PostGroupsByIdAsync(
+    Task<Contracts.UserGroup> PostGroupsByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.UserGroup body,
+        Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/ownUsers.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetGroupsByIdOwnUsersAsync(
+    Task<IReadOnlyList<Contracts.User>> GetGroupsByIdOwnUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -84,28 +85,28 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="userId">The <c>userId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="userId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}/ownUsers/{userId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.User> PostGroupsByIdOwnUsersByUserIdAsync(
+    Task<Contracts.User> PostGroupsByIdOwnUsersByUserIdAsync(
         string id,
         string userId,
-        global::YouTrack.DotNet.Contracts.User body,
+        Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The subgroups of the user group.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/subGroups.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.NestedGroup>> GetGroupsByIdSubGroupsAsync(
+    Task<IReadOnlyList<Contracts.NestedGroup>> GetGroupsByIdSubGroupsAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -114,13 +115,13 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the users in the group.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/users.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetGroupsByIdUsersAsync(
+    Task<IReadOnlyList<Contracts.User>> GetGroupsByIdUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,

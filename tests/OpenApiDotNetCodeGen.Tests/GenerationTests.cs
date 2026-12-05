@@ -1177,9 +1177,12 @@ public sealed class GenerationTests
             Assert.Contains(
                 "form.Add(new StreamContent(file), \"attachment\", fileName);",
                 single);
+            // The interface writes the description; the client inherits it.
+            var singleApi = File.ReadAllText(Path.Combine(sdk, "Features", "Single", "SingleApi.cs"))
+                .Replace("\r\n", "\n");
             Assert.Contains(
                 "/// <param name=\"file\">Content of the attachment to upload.</param>",
-                single);
+                singleApi);
 
             var pair = File.ReadAllText(Path.Combine(sdk, "Features", "Pair", "PairClient.cs"))
                 .Replace("\r\n", "\n");
@@ -1189,9 +1192,11 @@ public sealed class GenerationTests
             Assert.Contains("string backFileName,", pair);
             Assert.Contains("form.Add(new StreamContent(front), \"front\", frontFileName);", pair);
             Assert.Contains("form.Add(new StreamContent(back), \"back\", backFileName);", pair);
+            var pairApi = File.ReadAllText(Path.Combine(sdk, "Features", "Pair", "PairApi.cs"))
+                .Replace("\r\n", "\n");
             Assert.Contains(
                 "/// <param name=\"front\">Content of the <c>front</c> part.</param>",
-                pair);
+                pairApi);
             Assert.DoesNotContain(
                 result.LintFindings,
                 finding => finding.Message.StartsWith("POST /pair:", StringComparison.Ordinal));
@@ -1284,7 +1289,7 @@ public sealed class GenerationTests
             var mixed = File.ReadAllText(Path.Combine(sdk, "Features", "Mixed", "MixedClient.cs"))
                 .Replace("\r\n", "\n");
             Assert.Contains("string title,", mixed);
-            Assert.Contains("global::Probe.Contracts.Meta? meta = null,", mixed);
+            Assert.Contains("Contracts.Meta? meta = null,", mixed);
             Assert.Contains("int? count = null,", mixed);
             Assert.Contains("bool? flag = null,", mixed);
             Assert.Contains("string? summary = null,", mixed);
@@ -1298,9 +1303,11 @@ public sealed class GenerationTests
                 "if (flag is not null) form.Add(new StringContent(flag.Value ? \"true\" : \"false\", Encoding.UTF8), \"flag\");",
                 mixed);
             Assert.Contains("if (meta is not null) form.Add(JsonBody(meta), \"meta\");", mixed);
+            var mixedApi = File.ReadAllText(Path.Combine(sdk, "Features", "Mixed", "MixedApi.cs"))
+                .Replace("\r\n", "\n");
             Assert.Contains(
                 "/// <param name=\"summary\">The <c>summary</c> part.</param>",
-                mixed);
+                mixedApi);
 
             var composed = File.ReadAllText(
                     Path.Combine(sdk, "Features", "Composed", "ComposedClient.cs"))
@@ -1453,12 +1460,14 @@ public sealed class GenerationTests
             Assert.Contains("IReadOnlyList<int>? scores = null,", upload);
             Assert.Contains("IReadOnlyList<bool>? flags = null,", upload);
             Assert.Contains("using System.Linq;", upload);
+            var uploadApi = File.ReadAllText(Path.Combine(sdk, "Features", "Upload", "UploadApi.cs"))
+                .Replace("\r\n", "\n");
             Assert.Contains(
                 "/// <param name=\"tags\">The <c>tags</c> parts, one per entry.</param>",
-                upload);
+                uploadApi);
             Assert.Contains(
                 "/// <param name=\"scores\">The <c>scores</c> part, its entries comma-joined.</param>",
-                upload);
+                uploadApi);
             Assert.Contains(
                 "form.Add(new StringContent(title, Encoding.UTF8, \"text/markdown\"), \"title\");",
                 upload);
@@ -1548,14 +1557,16 @@ public sealed class GenerationTests
 
             var upload = File.ReadAllText(Path.Combine(sdk, "Features", "Upload", "UploadClient.cs"))
                 .Replace("\r\n", "\n");
-            Assert.Contains("IReadOnlyList<global::Probe.Contracts.Row> rows,", upload);
-            Assert.Contains("IReadOnlyList<global::Probe.Contracts.Row>? blobs = null,", upload);
+            Assert.Contains("IReadOnlyList<Contracts.Row> rows,", upload);
+            Assert.Contains("IReadOnlyList<Contracts.Row>? blobs = null,", upload);
+            var uploadApi = File.ReadAllText(Path.Combine(sdk, "Features", "Upload", "UploadApi.cs"))
+                .Replace("\r\n", "\n");
             Assert.Contains(
                 "/// <param name=\"rows\">The <c>rows</c> parts, one per entry.</param>",
-                upload);
+                uploadApi);
             Assert.Contains(
                 "/// <param name=\"blobs\">The <c>blobs</c> part, the array as one JSON value.</param>",
-                upload);
+                uploadApi);
             Assert.Contains(
                 "foreach (var item in rows)\n        {\n            form.Add(JsonBody(item), \"rows\");\n        }",
                 upload);
@@ -1747,7 +1758,7 @@ public sealed class GenerationTests
 
             var reference = File.ReadAllText(Path.Combine(sdk, "Features", "Ref", "RefClient.cs"))
                 .Replace("\r\n", "\n");
-            Assert.Contains(".Contracts.Doc> PostRefAsync(", reference);
+            Assert.Contains("Contracts.Doc> PostRefAsync(", reference);
             Assert.Contains("Contracts.Doc body,", reference);
             Assert.Contains("request.Content = JsonBody(body);", reference);
 

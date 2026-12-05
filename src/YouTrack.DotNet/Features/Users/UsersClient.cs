@@ -6,18 +6,15 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>Sends GET /users.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetUsersAsync"/>
     /// <remarks>HTTP GET /users.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.User>> GetUsersAsync(
+    public async Task<IReadOnlyList<Contracts.User>> GetUsersAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
@@ -30,17 +27,14 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Users.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.User>)Array.Empty<global::YouTrack.DotNet.Contracts.User>();
+        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>Sends POST /users.</summary>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostUsersAsync"/>
     /// <remarks>HTTP POST /users.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.User> PostUsersAsync(
-        global::YouTrack.DotNet.Contracts.User body,
+    public async Task<Contracts.User> PostUsersAsync(
+        Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     )
@@ -51,14 +45,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetUsersMeAsync"/>
     /// <remarks>HTTP GET /users/me.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.Me> GetUsersMeAsync(
+    public async Task<Contracts.Me> GetUsersMeAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     )
@@ -67,15 +59,12 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Users.Me, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.Me>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.Me>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Sends GET /users/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetUsersByIdAsync"/>
     /// <remarks>HTTP GET /users/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.User> GetUsersByIdAsync(
+    public async Task<Contracts.User> GetUsersByIdAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
@@ -85,18 +74,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Sends POST /users/{id}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostUsersByIdAsync"/>
     /// <remarks>HTTP POST /users/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.User> PostUsersByIdAsync(
+    public async Task<Contracts.User> PostUsersByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.User body,
+        Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         CancellationToken cancellationToken = default
     )
@@ -107,17 +92,14 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.User>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetUsersByIdProfilesGeneralAsync"/>
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
+    public async Task<Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
-        string? fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     )
     {
@@ -125,19 +107,15 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesGeneral, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostUsersByIdProfilesGeneralAsync"/>
     /// <remarks>HTTP POST /users/{id}/profiles/general.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
+    public async Task<Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.GeneralUserProfile body,
-        string? fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)",
+        Contracts.GeneralUserProfile body,
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     )
     {
@@ -147,15 +125,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetUsersByIdProfilesNotificationsAsync"/>
     /// <remarks>HTTP GET /users/{id}/profiles/notifications.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.NotificationsUserProfile> GetUsersByIdProfilesNotificationsAsync(
+    public async Task<Contracts.NotificationsUserProfile> GetUsersByIdProfilesNotificationsAsync(
         string id,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
@@ -165,18 +140,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesNotifications, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostUsersByIdProfilesNotificationsAsync"/>
     /// <remarks>HTTP POST /users/{id}/profiles/notifications.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.NotificationsUserProfile> PostUsersByIdProfilesNotificationsAsync(
+    public async Task<Contracts.NotificationsUserProfile> PostUsersByIdProfilesNotificationsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.NotificationsUserProfile body,
+        Contracts.NotificationsUserProfile body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     )
@@ -187,15 +158,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetUsersByIdProfilesTimetrackingAsync"/>
     /// <remarks>HTTP GET /users/{id}/profiles/timetracking.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.TimeTrackingUserProfile> GetUsersByIdProfilesTimetrackingAsync(
+    public async Task<Contracts.TimeTrackingUserProfile> GetUsersByIdProfilesTimetrackingAsync(
         string id,
         string? fields = "$type,id,periodFormat($type,id)",
         CancellationToken cancellationToken = default
@@ -205,18 +173,14 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesTimetracking, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.PostUsersByIdProfilesTimetrackingAsync"/>
     /// <remarks>HTTP POST /users/{id}/profiles/timetracking.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.TimeTrackingUserProfile> PostUsersByIdProfilesTimetrackingAsync(
+    public async Task<Contracts.TimeTrackingUserProfile> PostUsersByIdProfilesTimetrackingAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.TimeTrackingUserProfile body,
+        Contracts.TimeTrackingUserProfile body,
         string? fields = "$type,id,periodFormat($type,id)",
         CancellationToken cancellationToken = default
     )
@@ -227,17 +191,12 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>This resource lets you get the list of saved searches that the specific user created.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetUsersByIdSavedQueriesAsync"/>
     /// <remarks>HTTP GET /users/{id}/savedQueries.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.SavedQuery>> GetUsersByIdSavedQueriesAsync(
+    public async Task<IReadOnlyList<Contracts.SavedQuery>> GetUsersByIdSavedQueriesAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
@@ -251,18 +210,13 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdSavedQueries, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.SavedQuery>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.SavedQuery>)Array.Empty<global::YouTrack.DotNet.Contracts.SavedQuery>();
+        var result = await SendAsync<List<Contracts.SavedQuery>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>This resource lets you work with tags that belong to specific user.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetUsersByIdTagsAsync"/>
     /// <remarks>HTTP GET /users/{id}/tags.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetUsersByIdTagsAsync(
+    public async Task<IReadOnlyList<Contracts.Tag>> GetUsersByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -276,7 +230,13 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdTags, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>)Array.Empty<global::YouTrack.DotNet.Contracts.Tag>();
+        var result = await SendAsync<List<Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)";
 }

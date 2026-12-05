@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -12,15 +13,15 @@ public partial interface IYouTrackApi
     /// <summary>Resource that provides access to issues.</summary>
     /// <param name="query">Issue search query. Read more about the search syntax here: &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/?Search-and-Command-Attributes"&gt;Search Query Reference&lt;/a&gt;</param>
     /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetIssuesAsync(
+    Task<IReadOnlyList<Contracts.Issue>> GetIssuesAsync(
         string? query = null,
         string? customFields = null,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -30,19 +31,19 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of a draft to report as the new issue. If no `draftId` is provided, the issue is created from scratch. In this case, you must specify the summary and the project in the request payload.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesAsync(
-        global::YouTrack.DotNet.Contracts.Issue body,
+    Task<Contracts.Issue> PostIssuesAsync(
+        Contracts.Issue body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Resource that provides access to issues.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}.</remarks>
     Task DeleteIssuesByIdAsync(
@@ -51,82 +52,82 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>Resource that provides access to issues.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Issue> GetIssuesByIdAsync(
+    Task<Contracts.Issue> GetIssuesByIdAsync(
         string id,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Resource that provides access to issues.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesByIdAsync(
+    Task<Contracts.Issue> PostIssuesByIdAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Issue body,
+        Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="categories">The <c>categories</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="categories"/>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.ActivityItem>> GetIssuesByIdActivitiesAsync(
+    Task<IReadOnlyList<Contracts.ActivityItem>> GetIssuesByIdActivitiesAsync(
         string id,
         string? categories = null,
         bool? reverse = null,
         string? start = null,
         string? end = null,
         string? author = null,
-        string? fields = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp",
+        string? fields = ParameterDefaults.Fields2,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="activityItemId">The <c>activityItemId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="activityItemId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities/{activityItemId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
+    Task<Contracts.ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
         string activityItemId,
-        string? fields = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp",
+        string? fields = ParameterDefaults.Fields2,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides access to the issue activities wrapping it to the page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that allows continuing iteration over th...</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="categories">The <c>categories</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="categories"/>
     /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
-    /// <param name="cursor">The <c>cursor</c> query parameter.</param>
+    /// <param name="cursor"/>
     /// <param name="activityId">ID of the activity that should be included in the page. The activity is allocated to the middle of the page.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
+    Task<Contracts.ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
         string id,
         string? categories = null,
         bool? reverse = null,
@@ -135,45 +136,45 @@ public partial interface IYouTrackApi
         string? author = null,
         string? cursor = null,
         string? activityId = null,
-        string? fields = "$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,hasBefore,id",
+        string? fields = ParameterDefaults.Fields3,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueAttachment>> GetIssuesByIdAttachmentsAsync(
+    Task<IReadOnlyList<Contracts.IssueAttachment>> GetIssuesByIdAttachmentsAsync(
         string id,
-        string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
+        string? fields = ParameterDefaults.Fields4,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="file">Content of the attachment to upload.</param>
     /// <param name="fileName">File name sent with the attachment.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueAttachment>> PostIssuesByIdAttachmentsAsync(
+    Task<IReadOnlyList<Contracts.IssueAttachment>> PostIssuesByIdAttachmentsAsync(
         string id,
         Stream file,
         string fileName,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
+        string? fields = ParameterDefaults.Fields4,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueAttachmentId"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
@@ -183,68 +184,68 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueAttachmentId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    Task<Contracts.IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
-        string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
+        string? fields = ParameterDefaults.Fields4,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueAttachmentId">The <c>issueAttachmentId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueAttachmentId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    Task<Contracts.IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
-        global::YouTrack.DotNet.Contracts.IssueAttachment body,
-        string? fields = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url",
+        Contracts.IssueAttachment body,
+        string? fields = ParameterDefaults.Fields4,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueComment>> GetIssuesByIdCommentsAsync(
+    Task<IReadOnlyList<Contracts.IssueComment>> GetIssuesByIdCommentsAsync(
         string id,
-        string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields5,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of an existing draft that should be published. This parameter is optional.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueComment> PostIssuesByIdCommentsAsync(
+    Task<Contracts.IssueComment> PostIssuesByIdCommentsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.IssueComment body,
+        Contracts.IssueComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields5,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCommentId"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
     Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
@@ -254,44 +255,44 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCommentId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
+    Task<Contracts.IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
-        string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields5,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCommentId"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
+    Task<Contracts.IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
-        global::YouTrack.DotNet.Contracts.IssueComment body,
+        Contracts.IssueComment body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields5,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCommentId"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
+    Task<IReadOnlyList<Contracts.Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
         string? fields = "$type,id",
@@ -301,24 +302,24 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCommentId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
+    Task<Contracts.Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
-        global::YouTrack.DotNet.Contracts.Reaction body,
+        Contracts.Reaction body,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
-    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCommentId"/>
+    /// <param name="reactionId"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
     Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
@@ -329,13 +330,13 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with reactions to an issue comment.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCommentId">The <c>issueCommentId</c> path parameter.</param>
-    /// <param name="reactionId">The <c>reactionId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCommentId"/>
+    /// <param name="reactionId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
+    Task<Contracts.Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
         string issueCommentId,
         string reactionId,
@@ -344,13 +345,13 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
+    Task<IReadOnlyList<Contracts.IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
         string id,
         string? fields = "$type,id,name,value($type,id,name)",
         int? skip = null,
@@ -359,12 +360,12 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCustomFieldId">The <c>issueCustomFieldId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCustomFieldId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
+    Task<Contracts.IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
         string? fields = "$type,id,name,value($type,id,name)",
@@ -372,30 +373,30 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with custom fields of the issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueCustomFieldId">The <c>issueCustomFieldId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueCustomFieldId"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
+    Task<Contracts.IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
-        global::YouTrack.DotNet.Contracts.IssueCustomField body,
+        Contracts.IssueCustomField body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id,name,value($type,id,name)",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read links of the issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueLink>> GetIssuesByIdLinksAsync(
+    Task<IReadOnlyList<Contracts.IssueLink>> GetIssuesByIdLinksAsync(
         string id,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
         int? skip = null,
@@ -404,12 +405,12 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read links of the issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueLinkId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
+    Task<Contracts.IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
         string id,
         string issueLinkId,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
@@ -417,43 +418,43 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueLinkId"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}/issues.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
+    Task<IReadOnlyList<Contracts.Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueLinkId"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/links/{issueLinkId}/issues.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
+    Task<Contracts.Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
-        global::YouTrack.DotNet.Contracts.Issue body,
+        Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read, add, and remove links to other issues for the current one.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueLinkId">The <c>issueLinkId</c> path parameter.</param>
-    /// <param name="issueId">The <c>issueId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueLinkId"/>
+    /// <param name="issueId"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/links/{issueLinkId}/issues/{issueId}.</remarks>
     Task DeleteIssuesByIdLinksByIssueLinkIdIssuesByIssueIdAsync(
@@ -464,39 +465,39 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the project where the issue belongs, and move the issue to another project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Project> GetIssuesByIdProjectAsync(
+    Task<Contracts.Project> GetIssuesByIdProjectAsync(
         string id,
-        string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
+        string? fields = ParameterDefaults.Fields6,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read the project where the issue belongs, and move the issue to another project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Project> PostIssuesByIdProjectAsync(
+    Task<Contracts.Project> PostIssuesByIdProjectAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Project body,
+        Contracts.Project body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName",
+        string? fields = ParameterDefaults.Fields6,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the sprints where the issue belongs.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/sprints.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Sprint>> GetIssuesByIdSprintsAsync(
+    Task<IReadOnlyList<Contracts.Sprint>> GetIssuesByIdSprintsAsync(
         string id,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
@@ -505,13 +506,13 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.Tag>> GetIssuesByIdTagsAsync(
+    Task<IReadOnlyList<Contracts.Tag>> GetIssuesByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -520,21 +521,21 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Tag> PostIssuesByIdTagsAsync(
+    Task<Contracts.Tag> PostIssuesByIdTagsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.Tag body,
+        Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="tagId"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
     Task DeleteIssuesByIdTagsByTagIdAsync(
@@ -544,12 +545,12 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="tagId">The <c>tagId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="tagId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.Tag> GetIssuesByIdTagsByTagIdAsync(
+    Task<Contracts.Tag> GetIssuesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -557,49 +558,49 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This sub-resource lets you read work items of an issue and time tracking status in the issue's project.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
+    Task<Contracts.IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
         string id,
         string? fields = "$type,enabled,id",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
+    Task<IReadOnlyList<Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
-        string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
+        string? fields = ParameterDefaults.Fields7,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
+    Task<Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.IssueWorkItem body,
+        Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
+        string? fields = ParameterDefaults.Fields7,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueWorkItemId"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
@@ -609,43 +610,43 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueWorkItemId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    Task<Contracts.IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
-        string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
+        string? fields = ParameterDefaults.Fields7,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="issueWorkItemId">The <c>issueWorkItemId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="issueWorkItemId"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    Task<Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
-        global::YouTrack.DotNet.Contracts.IssueWorkItem body,
+        Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
-        string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
+        string? fields = ParameterDefaults.Fields7,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends GET /issues/{id}/vcsChanges.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.VcsChange>> GetIssuesByIdVcsChangesAsync(
+    Task<IReadOnlyList<Contracts.VcsChange>> GetIssuesByIdVcsChangesAsync(
         string id,
         string? fields = "$type,id",
         int? skip = null,
@@ -654,23 +655,23 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>Sends POST /issues/{id}/vcsChanges.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on issue changes caused by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; pe...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.VcsChange> PostIssuesByIdVcsChangesAsync(
+    Task<Contracts.VcsChange> PostIssuesByIdVcsChangesAsync(
         string id,
-        global::YouTrack.DotNet.Contracts.VcsChange body,
+        Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="vcsChangeId"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
@@ -680,12 +681,12 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>Sends GET /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="vcsChangeId"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
+    Task<Contracts.VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
         string? fields = "$type,id",
@@ -693,19 +694,31 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>Sends POST /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="vcsChangeId">The <c>vcsChangeId</c> path parameter.</param>
+    /// <param name="id"/>
+    /// <param name="vcsChangeId"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
+    Task<Contracts.VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
-        global::YouTrack.DotNet.Contracts.VcsChange body,
+        Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         CancellationToken cancellationToken = default
     );
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
+    internal const string Fields2 = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp";
+    internal const string Fields3 = "$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,hasBefore,id";
+    internal const string Fields4 = "$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url";
+    internal const string Fields5 = "$type,attachments($type,id),author($type,id,login,ringId),created,deleted,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
+    internal const string Fields6 = "$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName";
+    internal const string Fields7 = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated";
 }

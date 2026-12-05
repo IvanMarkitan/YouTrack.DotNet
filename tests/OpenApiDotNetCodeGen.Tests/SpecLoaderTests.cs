@@ -705,13 +705,13 @@ public sealed class SpecLoaderTests
         var api = EmitApi(spec, "Maps");
         Assert.Contains("Dictionary<string, string> body,", api);
         Assert.Contains("Dictionary<string, double> body,", api);
-        Assert.Contains("Dictionary<string, global::Api.Contracts.Pet> body,", api);
+        Assert.Contains("Dictionary<string, Contracts.Pet> body,", api);
         Assert.Contains("Dictionary<string, Dictionary<string, string>> body,", api);
         Assert.Contains("Dictionary<string, JsonElement> body,", api);
-        Assert.Contains("global::Api.Contracts.Mixed body,", api);
+        Assert.Contains("Contracts.Mixed body,", api);
         Assert.Contains("Task<Dictionary<string, string>> GetMapsRespMapAsync(", api);
         Assert.Contains("Task<Dictionary<string, long>> GetMapsRespInlineMapAsync(", api);
-        Assert.Contains("Task<Dictionary<string, global::Api.Contracts.Pet>> GetMapsRespMapOfModelAsync(", api);
+        Assert.Contains("Task<Dictionary<string, Contracts.Pet>> GetMapsRespMapOfModelAsync(", api);
 
         // A map is a container the client can send or read; an object query parameter is one value
         // on the wire, so the parameter position keeps its string.
@@ -1528,7 +1528,7 @@ public sealed class SpecLoaderTests
     [Fact]
     public void Emit_CarriesTheDeclaredResponseHeadersOnAnEnvelope()
     {
-        var client = EmitClient(
+        var spec = Load(
             """
             {
               "openapi": "3.1.0",
@@ -1578,23 +1578,25 @@ public sealed class SpecLoaderTests
               }
             }
             """);
+        var client = EmitClient(spec);
+        var api = EmitApi(spec);
 
         Assert.Contains(
-            "public async Task<ApiResponse<IReadOnlyList<global::Api.Contracts.Doc>>> GetDocumentsAsync(",
+            "public async Task<ApiResponse<IReadOnlyList<Contracts.Doc>>> GetDocumentsAsync(",
             client);
         Assert.Contains(
-            "return await SendArrayEnvelopeAsync<global::Api.Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendArrayEnvelopeAsync<Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains("/// <returns>The body and the response headers the document declares.</returns>", client);
+        Assert.Contains("/// <returns>The body and the response headers the document declares.</returns>", api);
 
         Assert.Contains("public async Task<ApiResponse> DeleteDocumentsByIdAsync(", client);
         Assert.Contains(
             "return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains("/// <returns>The response headers the document declares.</returns>", client);
+        Assert.Contains("/// <returns>The response headers the document declares.</returns>", api);
 
         Assert.Contains(
-            "public async Task<global::Api.Contracts.Doc> GetDocumentsPlainAsync(",
+            "public async Task<Contracts.Doc> GetDocumentsPlainAsync(",
             client);
     }
 
@@ -2579,9 +2581,9 @@ public sealed class SpecLoaderTests
 
         var client = EmitClient(spec);
 
-        Assert.Contains("Task<global::Api.Contracts.Pet> PostPetsAsync(", client);
-        Assert.Contains("global::Api.Contracts.Pet body", client);
-        Assert.Contains("IReadOnlyList<global::Api.Contracts.Pet>> GetPetsAsync(", client);
+        Assert.Contains("Task<Contracts.Pet> PostPetsAsync(", client);
+        Assert.Contains("Contracts.Pet body", client);
+        Assert.Contains("IReadOnlyList<Contracts.Pet>> GetPetsAsync(", client);
         Assert.Contains("int? limit = null", client);
 
         // A union names no class, so a sibling beside its reference still yields JsonElement.
@@ -2677,9 +2679,9 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<global::Api.Contracts.Animal> PostPetsAsync(", client);
-        Assert.Contains("global::Api.Contracts.Animal body", client);
-        Assert.Contains("Task<IReadOnlyList<global::Api.Contracts.Animal>> GetPetsAllAsync(", client);
+        Assert.Contains("Task<Contracts.Animal> PostPetsAsync(", client);
+        Assert.Contains("Contracts.Animal body", client);
+        Assert.Contains("Task<IReadOnlyList<Contracts.Animal>> GetPetsAllAsync(", client);
     }
 
     [Fact]
@@ -2740,8 +2742,8 @@ public sealed class SpecLoaderTests
             .Single(property => property.JsonName == "label").ReadOnly);
 
         var client = EmitClient(spec);
-        Assert.Contains("Task<global::Api.Contracts.GetThingsResponse> GetThingsAsync(", client);
-        Assert.Contains("global::Api.Contracts.PostThingsBody body", client);
+        Assert.Contains("Task<Contracts.GetThingsResponse> GetThingsAsync(", client);
+        Assert.Contains("Contracts.PostThingsBody body", client);
 
         var body = EmitModel(spec, "PostThingsBody");
         Assert.Contains("public string Name { get; set; } = default!;", body);
@@ -2789,7 +2791,7 @@ public sealed class SpecLoaderTests
 
         // A free-form object is a map whose keys the document never names, and an array names the
         // model its elements are written as.
-        Assert.Contains("Task<IReadOnlyList<global::Api.Contracts.PostLooseResponseItem>> PostLooseAsync(", client);
+        Assert.Contains("Task<IReadOnlyList<Contracts.PostLooseResponseItem>> PostLooseAsync(", client);
         Assert.Contains("Dictionary<string, JsonElement> body", client);
     }
 
@@ -2902,13 +2904,13 @@ public sealed class SpecLoaderTests
         // A property, an items element and an allOf part each name a model of their own, so an
         // inline object is a class however deep the document writes it; only a union of inline
         // schemas has no discriminator to tell its shapes apart and stays raw JSON.
-        Assert.Contains("global::Api.Contracts.PostAllofBody body", EmitApi(spec, "Allof"));
-        Assert.Contains("Task<global::Api.Contracts.PostAllofResponse> PostAllofAsync(", EmitApi(spec, "Allof"));
+        Assert.Contains("Contracts.PostAllofBody body", EmitApi(spec, "Allof"));
+        Assert.Contains("Task<Contracts.PostAllofResponse> PostAllofAsync(", EmitApi(spec, "Allof"));
         Assert.Contains("JsonElement body", EmitApi(spec, "Form"));
         Assert.Contains("Task<JsonElement> GetUnionAsync(", EmitApi(spec, "Union"));
 
         // An allOf whose part names a component is that component, so its base is kept.
-        Assert.Contains("global::Api.Contracts.Base body", EmitApi(spec, "ComposedBase"));
+        Assert.Contains("Contracts.Base body", EmitApi(spec, "ComposedBase"));
     }
 
     [Fact]
@@ -2951,8 +2953,8 @@ public sealed class SpecLoaderTests
         // The method keeps the underscore so a digit cannot start its name, while the class drops it:
         // the signature has to spell the type the model emitter writes, or the tree does not compile.
         var api = EmitApi(spec, "Things");
-        Assert.Contains("global::Api.Contracts.PutThingsById0Body body", api);
-        Assert.Contains("Task<global::Api.Contracts.PutThingsById0Response> PutThingsById_0Async(", api);
+        Assert.Contains("Contracts.PutThingsById0Body body", api);
+        Assert.Contains("Task<Contracts.PutThingsById0Response> PutThingsById_0Async(", api);
     }
 
     [Fact]
@@ -2993,7 +2995,7 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<global::Api.Contracts.GetThingsResponse2> GetThingsAsync(", EmitClient(spec));
+        Assert.Contains("Task<Contracts.GetThingsResponse2> GetThingsAsync(", EmitClient(spec));
         Assert.Contains("public int? Id { get; set; }", EmitModel(spec, "GetThingsResponse2"));
     }
 
@@ -3268,9 +3270,9 @@ public sealed class SpecLoaderTests
 
         // Two path groups, so the surface is read per group rather than from one client file.
         Assert.Contains(
-            "Task<global::Api.Contracts.PostInlineResponse> PostInlineAsync(",
+            "Task<Contracts.PostInlineResponse> PostInlineAsync(",
             EmitApi(spec, "Inline"));
-        Assert.Contains("Task<global::Api.Contracts.Thing> GetRootAsync(", EmitApi(spec, "Root"));
+        Assert.Contains("Task<Contracts.Thing> GetRootAsync(", EmitApi(spec, "Root"));
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -3340,8 +3342,8 @@ public sealed class SpecLoaderTests
         Assert.NotNull(spec.SchemaOf("#/components/responses/Ok/content/application~1json/schema/$defs/Own"));
         Assert.Contains("public PostOneBodyOwn? Own { get; set; }", EmitModel(spec, "PostOneBody"));
         Assert.Contains("public PostOneResponseOwn? Own { get; set; }", EmitModel(spec, "PostOneResponse"));
-        Assert.Contains("global::Api.Contracts.PostOneBody body", EmitApi(spec, "One"));
-        Assert.Contains("global::Api.Contracts.PostOneBody body", EmitApi(spec, "Two"));
+        Assert.Contains("Contracts.PostOneBody body", EmitApi(spec, "One"));
+        Assert.Contains("Contracts.PostOneBody body", EmitApi(spec, "Two"));
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -3561,9 +3563,9 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<global::Api.Contracts.Document> PostDocumentsAsync(", client);
-        Assert.Contains("global::Api.Contracts.Document body", client);
-        Assert.Contains("SendAsync<global::Api.Contracts.Document>(request, cancellationToken)", client);
+        Assert.Contains("Task<Contracts.Document> PostDocumentsAsync(", client);
+        Assert.Contains("Contracts.Document body", client);
+        Assert.Contains("SendRequiredAsync<Contracts.Document>(request, cancellationToken)", client);
         Assert.DoesNotContain("using Api.Contracts;", client);
     }
 
@@ -4188,10 +4190,12 @@ public sealed class SpecLoaderTests
         }
     }
 
+    /// <summary>The plain namespace imports a file carries, so an alias declaration is not one of them.</summary>
     private static string[] Imports(string text) => text
         .Split('\n')
         .Select(static line => line.TrimEnd('\r'))
         .Where(static line => line.StartsWith("using ", StringComparison.Ordinal))
+        .Where(static line => !line.Contains('='))
         .Select(static line => line["using ".Length..^1])
         .ToArray();
 
@@ -4418,26 +4422,211 @@ public sealed class SpecLoaderTests
     [Fact]
     public void Emit_EscapesAnOperationSummaryOnce()
     {
-        var client = EmitClient(
+        var api = EmitApi(
+            Load(
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Docs", "version": "1" },
+                  "paths": {
+                    "/things": {
+                      "get": {
+                        "summary": "A & B <sorted>",
+                        "responses": { "204": { "description": "ok" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """));
+
+        Assert.Contains("/// <summary>A &amp; B &lt;sorted&gt;</summary>", api);
+        Assert.DoesNotContain("&amp;amp;", api);
+    }
+
+    [Fact]
+    public void Emit_HoistsALongDefaultOutOfTheSignature()
+    {
+        var spec = Load(
             """
             {
               "openapi": "3.1.0",
-              "info": { "title": "Docs", "version": "1" },
+              "info": { "title": "Fields", "version": "1" },
               "paths": {
-                "/things": {
+                "/issues": {
                   "get": {
-                    "summary": "A & B <sorted>",
-                    "responses": { "204": { "description": "ok" } }
+                    "parameters": [
+                      { "name": "fields", "in": "query", "schema": { "type": "string", "default": "$type,id,created,updated,summary,description,project,reporter,attachments" } },
+                      { "name": "top", "in": "query", "schema": { "type": "integer", "default": 10 } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/issues/all": {
+                  "get": {
+                    "parameters": [
+                      { "name": "fields", "in": "query", "schema": { "type": "string", "default": "$type,id,created,updated,summary,description,project,reporter,attachments" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
                   }
                 }
               },
               "components": { "schemas": {} }
             }
             """);
+        var client = EmitClient(spec);
+        var api = EmitApi(spec);
 
-        Assert.Contains("/// <summary>A &amp; B &lt;sorted&gt;</summary>", client);
-        Assert.DoesNotContain("&amp;amp;", client);
+        // A short default reads better in place, so only the long one is hoisted.
+        Assert.Contains("string? fields = ParameterDefaults.Fields,", client);
+        Assert.Contains("int? top = 10,", client);
+        Assert.Contains("string? fields = ParameterDefaults.Fields,", api);
+
+        // Two operations that default to one field list share its constant.
+        const string Declaration =
+            "internal const string Fields = \"$type,id,created,updated,summary,description,project,reporter,attachments\";";
+        Assert.Contains(Declaration, client);
+        Assert.Equal(1, Count(client, Declaration));
+        Assert.Contains("file static class ParameterDefaults", client);
     }
+
+    [Fact]
+    public void Emit_WritesTheDescriptionOnceAndInheritsItOnTheClient()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Docs", "version": "1" },
+              "paths": {
+                "/issues": {
+                  "get": {
+                    "parameters": [
+                      { "name": "query", "in": "query", "description": "The search query.", "schema": { "type": "string" } },
+                      { "name": "fields", "in": "query", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+        var client = EmitClient(spec);
+        var api = EmitApi(spec);
+
+        Assert.Contains("/// <inheritdoc cref=\"IApi.GetIssuesAsync\"/>", client);
+        Assert.Contains("/// <remarks>HTTP GET /issues.</remarks>", client);
+        Assert.DoesNotContain("/// <summary>", client);
+
+        Assert.Contains("/// <summary>Sends GET /issues.</summary>", api);
+        Assert.Contains("/// <param name=\"query\">The search query.</param>", api);
+        // A parameter the document does not describe is not described by repeating its name, but
+        // the tag stays: a member that documents one parameter must name them all.
+        Assert.Contains("/// <param name=\"fields\"/>", api);
+        Assert.DoesNotContain("/// <param name=\"fields\">", api);
+    }
+
+    [Fact]
+    public void Emit_ImportsAContractsAliasInsteadOfQualifyingEveryReference()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {
+                "/pets": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "Pet": { "type": "object", "properties": { "name": { "type": "string" } } } }
+              }
+            }
+            """);
+
+        Assert.Contains("using Contracts = global::Api.Contracts;", client);
+        Assert.Contains("Task<Contracts.Pet> PostPetsAsync(", client);
+        Assert.Contains("Contracts.Pet body,", client);
+        Assert.DoesNotContain("global::Api.Contracts.", client);
+    }
+
+    [Fact]
+    public void Emit_ReturnsWithoutASuppressionOrACast()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {
+                "/pets": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Pet" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/pets/{id}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "Pet": { "type": "object", "properties": { "name": { "type": "string" } } } }
+              }
+            }
+            """);
+
+        // A list keeps the tolerant reading: an empty body names no entry.
+        Assert.Contains(
+            "var result = await SendAsync<List<Contracts.Pet>>(request, cancellationToken).ConfigureAwait(false);",
+            client);
+        Assert.Contains("return result ?? [];", client);
+        // A single value cannot be expressed as null, so its read refuses an empty body.
+        Assert.Contains(
+            "return await SendRequiredAsync<Contracts.Pet>(request, cancellationToken).ConfigureAwait(false);",
+            client);
+        Assert.DoesNotContain("?? default!", client);
+        Assert.DoesNotContain("Array.Empty", client);
+        Assert.DoesNotContain("(IReadOnlyList<", client);
+    }
+
+    private static int Count(string text, string value) =>
+        text.Split(value, StringSplitOptions.None).Length - 1;
 
     private static string EmitModel(string json, string schemaName)
     {
@@ -4470,6 +4659,22 @@ public sealed class SpecLoaderTests
             new ApiSurfaceEmitter(directory).Emit();
             new ClientEmitter(spec, directory, names).Emit();
             return File.ReadAllText(Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>The one slice interface a single-group document writes.</summary>
+    private static string EmitApi(Spec spec)
+    {
+        var directory = Scratch();
+        try
+        {
+            new InterfaceEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
+            return File.ReadAllText(
+                Directory.GetFiles(directory, "*Api.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {

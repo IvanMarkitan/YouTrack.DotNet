@@ -6,29 +6,15 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
 public sealed partial class YouTrackClient
 {
-    /// <summary>Resource that provides access to work items.</summary>
-    /// <param name="query">Issue search query. Read more about the search syntax here: &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/?Search-and-Command-Attributes"&gt;Search Query Reference&lt;/a&gt;</param>
-    /// <param name="startDate">The start date of the time interval where the work item dates belong. Accepts a date in a string format: `YYYY-MM-DD`.</param>
-    /// <param name="endDate">The end date of the time interval where the work item dates belong. Accepts a date in a string format: `YYYY-MM-DD`.</param>
-    /// <param name="start">A timestamp in milliseconds indicating the start of the interval where the work item dates belong.</param>
-    /// <param name="end">A timestamp in milliseconds indicating the end of the interval where the work item dates belong.</param>
-    /// <param name="createdStart">A timestamp in milliseconds indicating the start of the interval during which work items were created.</param>
-    /// <param name="createdEnd">A timestamp in milliseconds indicating the end of the interval during which work items were created.</param>
-    /// <param name="updatedStart">A timestamp in milliseconds indicating the start of the interval during which work items were updated.</param>
-    /// <param name="updatedEnd">A timestamp in milliseconds indicating the end of the interval during which work items were updated.</param>
-    /// <param name="author">The <c>author</c> query parameter.</param>
-    /// <param name="creator">The <c>creator</c> query parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetWorkItemsAsync"/>
     /// <remarks>HTTP GET /workItems.</remarks>
-    public async Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>> GetWorkItemsAsync(
+    public async Task<IReadOnlyList<Contracts.IssueWorkItem>> GetWorkItemsAsync(
         string? query = null,
         string? startDate = null,
         string? endDate = null,
@@ -40,7 +26,7 @@ public sealed partial class YouTrackClient
         long? updatedEnd = null,
         string? author = null,
         string? creator = null,
-        string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
+        string? fields = ParameterDefaults.Fields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -63,18 +49,15 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.WorkItems.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var result = await SendAsync<List<global::YouTrack.DotNet.Contracts.IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? (IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>)Array.Empty<global::YouTrack.DotNet.Contracts.IssueWorkItem>();
+        var result = await SendAsync<List<Contracts.IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);
+        return result ?? [];
     }
 
-    /// <summary>Resource that provides access to work items.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <inheritdoc cref="IYouTrackApi.GetWorkItemsByIdAsync"/>
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
-    public async Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
+    public async Task<Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
-        string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     )
     {
@@ -82,6 +65,12 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.WorkItems.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        return (await SendAsync<global::YouTrack.DotNet.Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false)) ?? default!;
+        return await SendRequiredAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
     }
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated";
 }

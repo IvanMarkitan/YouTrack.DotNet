@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
 
@@ -19,14 +20,14 @@ public partial interface IYouTrackApi
     /// <param name="createdEnd">A timestamp in milliseconds indicating the end of the interval during which work items were created.</param>
     /// <param name="updatedStart">A timestamp in milliseconds indicating the start of the interval during which work items were updated.</param>
     /// <param name="updatedEnd">A timestamp in milliseconds indicating the end of the interval during which work items were updated.</param>
-    /// <param name="author">The <c>author</c> query parameter.</param>
-    /// <param name="creator">The <c>creator</c> query parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
-    /// <param name="skip">The <c>$skip</c> query parameter.</param>
-    /// <param name="top">The <c>$top</c> query parameter.</param>
+    /// <param name="author"/>
+    /// <param name="creator"/>
+    /// <param name="fields"/>
+    /// <param name="skip"/>
+    /// <param name="top"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems.</remarks>
-    Task<IReadOnlyList<global::YouTrack.DotNet.Contracts.IssueWorkItem>> GetWorkItemsAsync(
+    Task<IReadOnlyList<Contracts.IssueWorkItem>> GetWorkItemsAsync(
         string? query = null,
         string? startDate = null,
         string? endDate = null,
@@ -38,20 +39,26 @@ public partial interface IYouTrackApi
         long? updatedEnd = null,
         string? author = null,
         string? creator = null,
-        string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
+        string? fields = ParameterDefaults.Fields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Resource that provides access to work items.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="fields">The <c>fields</c> query parameter.</param>
+    /// <param name="id"/>
+    /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
-    Task<global::YouTrack.DotNet.Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
+    Task<Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
-        string? fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated",
+        string? fields = ParameterDefaults.Fields,
         CancellationToken cancellationToken = default
     );
+}
+
+/// <summary>The long parameter defaults this file's signatures carry.</summary>
+file static class ParameterDefaults
+{
+    internal const string Fields = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated";
 }
