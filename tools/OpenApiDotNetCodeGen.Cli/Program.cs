@@ -28,7 +28,51 @@ switch (arguments.Parse(args))
         return 2;
 }
 
-var specPath = Path.GetFullPath(arguments.SpecPath!);
+// A run reads the answers init saved from the folder it writes into — the --output folder, the sdk
+// directory it was given, or the working directory — and never from an ancestor. An explicit flag
+// wins over the file, and the file wins over the derivation below.
+var root = arguments.OutputDirectory is { } outputDirectory
+    ? Path.GetFullPath(outputDirectory)
+    : arguments.SdkDirectory is { } givenDirectory
+        ? Path.GetFullPath(givenDirectory)
+        : Directory.GetCurrentDirectory();
+
+var configPath = ProjectDefaults.Find(root);
+var specFromConfig = arguments.SpecPath is null;
+if (configPath is not null)
+{
+    try
+    {
+        arguments.FillFrom(ProjectDefaults.Read(configPath), configPath);
+    }
+    catch (ProjectDefaultsException exception)
+    {
+        Console.Error.WriteLine($"error:      {exception.Message}");
+        return 2;
+    }
+}
+
+var documentedPath = arguments.SpecPath;
+if (documentedPath is null)
+{
+    Console.Error.WriteLine("expected <openapi.json|yaml> [sdk-directory] [contracts-directory].");
+    Console.Error.WriteLine(Usage.Text);
+    return 2;
+}
+
+if (arguments.ConflictAfterDefaults() is { } conflict)
+{
+    Console.Error.WriteLine(conflict);
+    Console.Error.WriteLine(Usage.Text);
+    return 2;
+}
+
+// A document named by the file is relative to that file's folder, so --output can point at the
+// project while the command runs from somewhere else.
+var specPath = specFromConfig
+    ? Path.GetFullPath(documentedPath, root)
+    : Path.GetFullPath(documentedPath);
+
 string sdkDirectory;
 string? contractsDirectory;
 string? projectName = arguments.ProjectName;
@@ -40,16 +84,19 @@ if (arguments.SdkDirectory is { } sdkArgument)
     contractsDirectory = arguments.ContractsDirectory is { } explicitContracts
         ? Path.GetFullPath(explicitContracts)
         : null;
+    // A pair run keeps the names of the folders it was given, so a saved project name has no say.
+    if (!arguments.SplitProjects)
+    {
+        projectName = null;
+    }
 }
 else
 {
     // No SDK path: the working directory, or the folder --output names, is the anchor, so a run in a
     // scratch folder stays there instead of writing into the repository around it. Both layouts name
-    // their projects after --project-name or that folder and live in <root>/src/<name>Api: the pair
-    // puts <name> and <name>.Contracts there, a split run its four dotted projects.
-    var root = arguments.OutputDirectory is { } output
-        ? Path.GetFullPath(output)
-        : Directory.GetCurrentDirectory();
+    // their projects after the saved name, --project-name or that folder and live in
+    // <root>/src/<name>Api: the pair puts <name> and <name>.Contracts there, a split run its four
+    // dotted projects.
     var project = projectName ?? Path.GetFileName(Path.TrimEndingDirectorySeparator(root));
     if (project.Length == 0)
     {

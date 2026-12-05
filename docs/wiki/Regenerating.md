@@ -37,9 +37,11 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
 
 ## Init
 
-`init [<directory>] [--yes]` writes the answers a project needs to `apigen.config` in that folder
-(default: the working directory), in the shape of an `appsettings.json` — PascalCase sections `Spec`,
-`Project`, `Namespaces`, `Generation` and `Package`, real booleans, no secrets:
+`init [<directory>] [--yes]` writes the answers a project needs to `apigen.json` in that folder
+(default: the working directory), in the shape of an `appsettings.json` read back with
+`Microsoft.Extensions.Configuration`: PascalCase sections `Spec`, `Project`, `Namespaces`, `Generation`
+and `Package`, real booleans, no secrets. A folder that still holds the older `apigen.config` is read
+from it, and the answers are written to `apigen.json` beside it:
 
 ```json
 {
@@ -48,11 +50,18 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
 }
 ```
 
-It reads no document, writes nothing under `src/` and generates nothing, so a project can be configured
-before its document exists; a later generate run in that folder reads the file as its defaults. A rerun
-updates it in place, offering each saved answer as the default of its question, and `--yes` or a run of
-flags alone asks nothing. A blank answer is left out of the file, and answering `none` clears a saved
-optional answer.
+It writes nothing under `src/` and generates no sources, so a project can be configured before its
+document exists; a document it names is opened only to write the model-domain rule file beside it —
+`<platform>.model-domains.json`, one `prefix` rule per model folder — unless that file already exists,
+in which case it is kept and hand edits survive a rerun. A path given relative to the shell folder is
+found there and saved in the configured folder's terms, so the later generate run resolves it. A later
+generate run in that folder reads the
+file as its defaults — an
+explicit flag wins, then the file, then the document or folder derivation, and a run given no document
+starts from the file's `Spec.Path`, resolved against that folder. A rerun updates it in place, offering
+each saved answer as the default of its question, and `--yes` or a run of flags alone asks nothing. A
+blank answer is left out of the file, and answering `none` clears a saved optional answer. A file that
+cannot be read, or carries an unknown key, stops a generate run at exit 2 naming the file.
 
 ## Command
 
@@ -73,6 +82,15 @@ name is what the container and the projects take: `--output F:\work\Acme` writes
 `Catalog` and `Catalog.Contracts` inside — and it also applies to `--split-projects`, where it replaces
 the document's name for a run that is given a root; a pair run with an sdk directory keeps its folder
 names and refuses the two together.
+
+A run that gives no document starts from the `apigen.json` in the folder it writes into — the
+`--output` folder, the sdk directory it was given, or the working directory, never one of their parents
+— and takes the file's answers as defaults for every naming, layout and package value: an explicit flag
+wins, then the file, then the derivation above, and the file's `Spec.Path` is read relative to its own
+folder. A folder still holding the older `apigen.config` is read from it when no `apigen.json` sits
+beside it. `init` writes that file, so a configured project regenerates with no arguments; a file that
+cannot be read, or carries an unknown key, stops the run at exit 2 naming it.
+
 Run from the repository root and the folder name is `YouTrackApi`, so a bare run scaffolds
 `src/YouTrackApiApi/YouTrackApi` rather than the checked-in `src/YouTrack.DotNet`; the project and
 package names follow the folder, while the product names are derived from the document. A
@@ -267,11 +285,12 @@ no property and no line to the generated tree.
 
 ## Scaffolding a new project pair
 
-`generate` writes sources only. `--scaffold` also writes the files a fresh pair needs, and only the
+A generate run writes the generated sources and, by default, the files a fresh pair needs — only the
 ones that are missing: both `csproj` files with their package block, `<Client>.cs`, `ApiResponse.cs`,
 `<Service>ApiException.cs`, `<Service>Discriminator.cs`, `<Service>ServiceCollectionExtensions.cs`,
 the contracts `<Discriminator>Attribute.cs` and the solution that lists the projects — nine files in
 all, twelve when the run also splits the pair into three projects and writes their consumer.
+`--no-scaffold` writes the generated sources alone, and `--scaffold` remains accepted as the default.
 
 The solution sits beside the sdk folder and is named after the sdk project, so this repository's pair
 generates `src/YouTrack.DotNet.slnx`; a split run writes `<name>Api.slnx` inside the `<name>Api`
@@ -316,11 +335,11 @@ projects inside it with dotted names — the same word `info.title` gives the cl
 
 ```
 out\GitHubV3Api\
-    GitHubV3Api.slnx       (with --scaffold, listing the four projects)
+    GitHubV3Api.slnx       (scaffolded by default, listing the four projects)
     GitHubV3.Api\
     GitHubV3.Sdk\
     GitHubV3.Contracts\
-    GitHubV3.Consumer\     (only with --scaffold)
+    GitHubV3.Consumer\     (scaffolded by default)
 ```
 
 ```cmd

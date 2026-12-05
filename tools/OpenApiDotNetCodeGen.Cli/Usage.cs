@@ -10,6 +10,15 @@ internal static class Usage
 
         The document may be JSON or YAML. Generation reads OpenAPI 3.0.x, 3.1.x and 3.2.x.
 
+        A run reads apigen.json, the file init writes, from the folder it writes into — the --output
+        folder, the sdk directory it is given, or the working directory, never one of its parents — and
+        treats its answers as the run's defaults: a flag wins over the file, and the file wins over the
+        document or folder derivation. A folder that still holds the older apigen.config is read from it
+        when no apigen.json sits beside it. With no <openapi.json|yaml> the document comes from the
+        file's "Spec": { "Path": ... }, read relative to that folder, so a configured project
+        regenerates with no arguments. A file that cannot be read, or carries an unknown key, exits 2
+        and names the file.
+
         Without <sdk-directory> the run writes into <working directory>/src/<working directory name>Api/ with
         the project <working directory name> and its contracts project <working directory name>.Contracts
         inside, so a run in a scratch folder stays in that folder. A --split-projects run without one
@@ -54,11 +63,14 @@ internal static class Usage
           --compact-model-domains        with --write-model-domains, write one prefix rule per name
                                          run a folder holds instead of one exact rule per model
           --strict-model-domains         fail instead of warning when no rule matches a model
-          --base-url <url>               base URL used when the document has none; a scaffold needs a
-                                         real one
-                                         (default: https://<service>.example.com/api/)
+          --base-url <url>               base URL used when the document has none; a scaffolded run
+                                         needs a real one (default:
+                                         https://<service>.example.com/api/, which a scaffolding
+                                         run refuses — pass --no-scaffold to accept it)
           --file-suffix <suffix>         file name tail (default: none, so <stem>.cs; .g.cs marks)
-          --scaffold                     write the csproj pair, their solution and runtime when missing
+          --scaffold                     write the csproj pair, their solution and runtime when
+                                         missing (the default)
+          --no-scaffold                  write the generated sources only
           --output <directory>           root a run with no sdk directory writes into (default: the
                                          working directory; the folder's name names the tree
                                          unless --project-name does)
@@ -107,11 +119,13 @@ internal static class Usage
     internal const string Init = """
         usage: OpenApiDotNetCodeGen.Cli init [<directory>] [--yes] [options]
 
-        Asks the questions a project needs answered and writes them to <directory>/apigen.config
-        (default: the working directory). The body is shaped like an appsettings.json — PascalCase
-        sections, real booleans, no secrets — so a later generate run in that folder reads the saved
-        answers as its defaults. No document is read, nothing is written under src/, no generate runs,
-        and no token or credential is asked for.
+        Asks the questions a project needs answered and writes them to <directory>/apigen.json
+        (default: the working directory). A folder holding the older apigen.config is read from it, and
+        the answers are written to apigen.json beside it. The body is shaped like an appsettings.json —
+        PascalCase sections, real booleans, no secrets — so a later generate run in that folder reads
+        the saved answers as its defaults. A document the answers name is opened only to write the
+        model-domain rule file beside it: nothing is written under src/, no generate runs, and no
+        token or credential is asked for.
 
         A rerun updates the file in place: each question offers the saved answer as its default, and a
         blank answer keeps it. --yes, and a run that gives flags only, asks nothing and takes the
@@ -139,6 +153,11 @@ internal static class Usage
           packed icon              icon-128.png
 
         answer `none` to clear an optional answer, so the generator's own default applies again.
+
+        A document path also writes <platform>.model-domains.json beside the document — one prefix
+        rule per model folder — when no such file exists yet, so a `beside` policy has something to
+        read; a rerun keeps the file rather than overwriting it. A path typed from another folder is
+        tried there and saved in the configured folder's terms, so a later generate run finds it.
 
         options:
           --yes                            write the defaults without asking a question

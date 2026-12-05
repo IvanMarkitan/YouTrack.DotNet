@@ -50,7 +50,7 @@ internal sealed class GenerateArguments
 
     public string FileSuffix { get; private set; } = GenerationOptions.DefaultFileSuffix;
 
-    public bool Scaffold { get; private set; }
+    public bool Scaffold { get; private set; } = true;
 
     public bool SplitProjects { get; private set; }
 
@@ -77,6 +77,10 @@ internal sealed class GenerateArguments
     public string? PackageIcon { get; private set; }
 
     public string? Error { get; private set; }
+
+    // An empty suffix is the default too, so the run has to remember whether --file-suffix was given
+    // before a saved answer may fill it.
+    private bool _fileSuffixGiven;
 
     public ParseOutcome Parse(string[] args)
     {
@@ -190,6 +194,7 @@ internal sealed class GenerateArguments
                     }
 
                     FileSuffix = suffix;
+                    _fileSuffixGiven = true;
                     break;
                 case "--model-domains":
                     if (!Take(args, ref index, out var modelDomains))
@@ -238,6 +243,9 @@ internal sealed class GenerateArguments
                     break;
                 case "--scaffold":
                     Scaffold = true;
+                    break;
+                case "--no-scaffold":
+                    Scaffold = false;
                     break;
                 case "--split-projects":
                     SplitProjects = true;
@@ -407,7 +415,9 @@ internal sealed class GenerateArguments
             }
         }
 
-        if (positional.Count is < 1 or > 3)
+        // No positional is valid here: a run whose folder carries an apigen.config takes the document
+        // from that file, and the caller reports the missing document when the file offers none.
+        if (positional.Count > 3)
         {
             return Fail("expected <openapi.json|yaml> [sdk-directory] [contracts-directory].");
         }
@@ -419,9 +429,12 @@ internal sealed class GenerateArguments
             return Fail("the spec, sdk and contracts paths must not be empty or whitespace.");
         }
 
-        SpecPath = positional[0];
-        SdkDirectory = positional.Count >= 2 ? positional[1] : null;
-        ContractsDirectory = positional.Count == 3 ? positional[2] : null;
+        if (positional.Count > 0)
+        {
+            SpecPath = positional[0];
+            SdkDirectory = positional.Count >= 2 ? positional[1] : null;
+            ContractsDirectory = positional.Count == 3 ? positional[2] : null;
+        }
 
         if (FileSuffix.Length > 0 &&
             (FileSuffix[0] != '.' ||
@@ -456,14 +469,61 @@ internal sealed class GenerateArguments
 
         // A split run names its three folders itself, so a contracts path has nowhere to go. The root
         // may be left out: the CLI falls back to the repository's src, as it does for the pair.
-        if (SplitProjects && ContractsDirectory is not null)
+        if (ConflictAfterDefaults() is { } conflict)
         {
-            return Fail(
-                "--split-projects names the three projects itself, so no contracts directory can be given.");
+            return Fail(conflict);
         }
 
         return ParseOutcome.Valid;
     }
+
+    /// <summary>
+    /// Fills the answers the run did not give from the <c>apigen.config</c> it read, so an explicit
+    /// flag wins over the file and the file wins over the derivation the run would otherwise make.
+    /// </summary>
+    public void FillFrom(ProjectDefaults defaults, string configPath)
+    {
+        // The name becomes a folder the run creates, so a saved one is held to the rule --project-name
+        // is, and refuses to leave the root the file describes.
+        if (defaults.ProjectName is { } savedName && FileNameRules.ContainsReserved(savedName))
+        {
+            throw new ProjectDefaultsException(
+                $"{configPath}: 'Project.Name' must be a name with no path characters.");
+        }
+
+        SpecPath ??= defaults.SpecPath;
+        ProjectName ??= defaults.ProjectName;
+        SplitProjects |= defaults.SplitProjects;
+        Namespace ??= defaults.Namespace;
+        ContractsNamespace ??= defaults.ContractsNamespace;
+        ModelDomains ??= defaults.ModelDomains;
+        FallbackModelDomain ??= defaults.FallbackModelDomain;
+        if (!_fileSuffixGiven)
+        {
+            FileSuffix = defaults.FileSuffix ?? FileSuffix;
+        }
+
+        PackageVersion ??= defaults.PackageVersion;
+        PackageAuthor ??= defaults.PackageAuthor;
+        PackageCopyrightHolder ??= defaults.PackageCopyrightHolder;
+        PackageUrl ??= defaults.PackageUrl;
+        PackageTags ??= defaults.PackageTags;
+        PackageLicense ??= defaults.PackageLicense;
+        PackageDescription ??= defaults.PackageDescription;
+        PackageContractsDescription ??= defaults.PackageContractsDescription;
+        PackageApiDescription ??= defaults.PackageApiDescription;
+        PackageReadme ??= defaults.PackageReadme;
+        PackageIcon ??= defaults.PackageIcon;
+    }
+
+    /// <summary>
+    /// The conflict a saved answer can introduce after parsing: a file asking for the split layout
+    /// beside an explicit contracts directory.
+    /// </summary>
+    public string? ConflictAfterDefaults() =>
+        SplitProjects && ContractsDirectory is not null
+            ? "--split-projects names the three projects itself, so no contracts directory can be given."
+            : null;
 
     public GenerationOptions ToOptions(
         string specPath,

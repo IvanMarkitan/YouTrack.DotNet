@@ -20,9 +20,12 @@ generation run. The document may be JSON or YAML, and may be OpenAPI 3.0.x, 3.1.
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- init.
 ```
 
-`init [<directory>] [--yes] [options]` asks the project questions and writes `apigen.config` into that
-folder (default: the working directory). The body is shaped like an `appsettings.json` — PascalCase
-sections `Spec`, `Project`, `Namespaces`, `Generation` and `Package`, real booleans, strings, no secrets:
+`init [<directory>] [--yes] [options]` asks the project questions and writes `apigen.json` into that
+folder (default: the working directory). A folder that still holds the older `apigen.config` is read
+from it, and its answers are written to `apigen.json` beside it. The body is shaped like an
+`appsettings.json` and read back with `Microsoft.Extensions.Configuration`, the same way such a file is:
+PascalCase sections `Spec`, `Project`, `Namespaces`, `Generation` and `Package`, real booleans, strings,
+no secrets:
 
 ```json
 {
@@ -38,15 +41,31 @@ An answer left blank is not written, so the generator's own default applies, and
 clears a saved optional answer. A rerun updates the file in place, offering each saved answer as the
 default of its question. `--yes`, and a run that gives flags only (`--spec`, `--project-name`,
 `--namespace`, `--split-projects`, `--model-domains`, `--file-suffix` and the `--package-*` values),
-ask nothing, so an automated call needs no stdin. No document is read, nothing is written under `src/`,
-no generation runs, and no token or credential is asked for. `init --help` names every question and
-the default it offers.
+ask nothing, so an automated call needs no stdin. A document the answers name is opened only to write
+the model-domain rule file beside it: nothing is written under `src/`, no generation runs, and no
+token or credential is asked for. `init --help` names every question and the default it offers.
+
+When a document path is saved, `init` also writes `<platform>.model-domains.json` beside that document
+— one `prefix` rule per model folder, the shape a `--model-domains beside` run reads back — unless the
+file already exists, in which case it is kept so hand edits survive a rerun. A missing or unreadable
+document prints a `warning:` line and the answers are still saved; a saved `--model-domains` that names
+a rule file of its own writes no second one. A document path is read from the folder being configured;
+when it is given relative to the shell folder instead, `init` finds it there and saves it in the
+configured folder's terms, so the later generate run resolves it.
 
 ## Generate
 
 ```cmd
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
+
+The run reads `apigen.json` from the folder it writes into — the `--output` folder, the sdk
+directory it is given, or the working directory, never a parent — and treats its answers as defaults:
+a flag wins over the file, and the file wins over the document or folder derivation. A folder that
+still holds an older `apigen.config` is read from it when no `apigen.json` sits beside it. Given no
+document, the run starts from the file's `"Spec": { "Path": ... }`, resolved against that folder, so a
+project configured with `init` regenerates with no arguments. A file that cannot be read, or carries
+an unknown key, exits 2 naming it.
 
 The three positionals are the document, the SDK directory and the contracts directory. Give only the
 document and the run treats the working directory as the root and writes into `<cwd>/src/<cwd folder
@@ -81,9 +100,10 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--write-model-domains [<path>]` | Write the layout the run emitted as a rule file that `--model-domains` reads back; no path writes `<platform>.model-domains.json` beside the document. |
 | `--compact-model-domains` | With `--write-model-domains`, write one `prefix` rule per leading name run a folder holds instead of one `exact` rule per model. |
 | `--strict-model-domains` | Fail, naming the first ten unmatched models, instead of warning about the fallback. |
-| `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
+| `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`, which a scaffolding run refuses). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
-| `--scaffold` | Write the csproj pair, their solution and the runtime a tree lacks, keeping what already exists. |
+| `--scaffold` | Write the csproj pair, their solution and the runtime a tree lacks, keeping what already exists. On by default. |
+| `--no-scaffold` | Write only the generated sources, with no csproj, solution or runtime. |
 | `--output <directory>` | Root a run with no sdk directory writes into (default: the working directory; the folder's name names the tree unless `--project-name` does). Cannot be given with an sdk directory. |
 | `--project-name <name>` | Name of the projects and of the `<name>Api` folder that holds them, with or without `--split-projects` (default: the root folder's name, or the document's for a split run given a root). Refused with a pair run's sdk directory, whose folders already name its projects. |
 | `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service; without one the root is the working directory's `src` and the names come from that folder. `--project-name` overrides the name in both cases. |
@@ -96,11 +116,11 @@ projects inside it with dotted names — the same `info.title` word the client u
 
 ```
 out\GitHubV3Api\
-    GitHubV3Api.slnx       (only with --scaffold, listing the four projects)
+    GitHubV3Api.slnx       (scaffolded by default, listing the four projects)
     GitHubV3.Api\
     GitHubV3.Sdk\
     GitHubV3.Contracts\
-    GitHubV3.Consumer\     (only with --scaffold)
+    GitHubV3.Consumer\     (scaffolded by default)
 ```
 
 Leave the path out and the root is the working directory's `src`, so a bare run writes
@@ -121,7 +141,7 @@ service namespace and `Contracts` still declares `<namespace>.Contracts`, so a c
 lines are the same in either layout. The consumer takes its installation from `<SERVICE>_URL` and
 `<SERVICE>_TOKEN`, so the placeholder host in the document is never called.
 
-`--scaffold` also writes `<name>Api.slnx` in the container, listing the four projects in dependency
+A scaffolded run also writes `<name>Api.slnx` in the container, listing the four projects in dependency
 order, so `dotnet build out\GitHubV3Api\GitHubV3Api.slnx` builds the whole tree. Without the split
 the solution is named after the sdk project and sits beside it, so the pair here generates
 `src\YouTrack.DotNet.slnx` in `src\`.
@@ -133,7 +153,8 @@ with it — the three folder names come from the service, not from an argument.
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold --split-projects
 ```
 
-The package options apply only to `--scaffold`. Every package property is written, and a value left
+The package options apply only to scaffolding, which every run does unless `--no-scaffold` is given.
+Every package property is written, and a value left
 out becomes a placeholder that makes `dotnet pack` fail until it is replaced, so a generated package
 never claims a version, author or license it was not given:
 
@@ -206,7 +227,7 @@ folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 only when the run repaired or removed something, and `warning:` once per item; `policy:` names what
 chose the model folders — `prefix`, `flat`, or the rule file it read — and `folders:` reports how the
 folders came out; `domains:` names the rule file `--write-model-domains` wrote;
-`--scaffold` adds `scaffold:   wrote n file(s), kept m` and a `solution:` line naming the solution
+A scaffolded run adds `scaffold:   wrote n file(s), kept m` and a `solution:` line naming the solution
 it wrote or kept, and a split run adds `api:` and `consumer:`. `refresh` prints its own block instead —
 `refresh:`, `api:` and
 `spec:`, `domains:` when a rule file sits beside the new spec, then four counters with longer labels
