@@ -337,7 +337,7 @@ internal static class ProjectScaffolder
             if (package.Icon.Length > 0)
             {
                 lines.Add(
-                    $"    <None Include=\"{Xml(package.Icon)}\" Pack=\"true\" PackagePath=\"\\\" />");
+                    $"    <None Include=\"{Xml(package.Icon)}\" Pack=\"true\" PackagePath=\"icon-128.png\" />");
             }
 
             lines.Add("  </ItemGroup>");

@@ -208,7 +208,7 @@ public sealed class ScaffoldTests
                 "<None Include=\"README.md\" Pack=\"true\" PackagePath=\"README.md\" />",
                 sdkProject);
             Assert.Contains(
-                "<None Include=\"icon-128.png\" Pack=\"true\" PackagePath=\"\\\" />",
+                "<None Include=\"icon-128.png\" Pack=\"true\" PackagePath=\"icon-128.png\" />",
                 sdkProject);
 
             var contractsProject = File.ReadAllText(
@@ -232,6 +232,53 @@ public sealed class ScaffoldTests
             Assert.DoesNotContain("\n", client.Replace("\r\n", string.Empty, StringComparison.Ordinal));
             Assert.False(client.EndsWith('\n'));
             Assert.EndsWith("</Project>\r\n", File.ReadAllText(Path.Combine(sdk, "YouTrack.DotNet.csproj")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The icon item names its target in PackagePath, so the pack lands the file at the package
+    /// root as icon-128.png whatever the source path is called, and PackageIcon still resolves.
+    /// </summary>
+    [Fact]
+    public void Generate_PacksACustomIconUnderTheFixedName()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var contracts = Path.Combine(root, "Acme.Contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                DiscriminatorAttributeName = "AcmeDiscriminator",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+                PackageIcon = "assets/logo.png",
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            foreach (var project in new[] { sdk, contracts })
+            {
+                var text = File.ReadAllText(
+                    Path.Combine(project, Path.GetFileName(project) + ".csproj"));
+                Assert.Contains("<PackageIcon>icon-128.png</PackageIcon>", text);
+                Assert.Contains(
+                    "<None Include=\"assets/logo.png\" Pack=\"true\" PackagePath=\"icon-128.png\" />",
+                    text);
+            }
         }
         finally
         {

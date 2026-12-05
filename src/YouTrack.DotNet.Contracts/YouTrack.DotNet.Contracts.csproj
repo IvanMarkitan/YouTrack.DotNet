@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <None Include="..\..\docs\package-readme.md" Pack="true" PackagePath="README.md" />
-    <None Include="..\..\docs\wiki\assets\icon-128.png" Pack="true" PackagePath="\" />
+    <None Include="..\..\docs\wiki\assets\icon-128.png" Pack="true" PackagePath="icon-128.png" />
   </ItemGroup>
 
 </Project>
