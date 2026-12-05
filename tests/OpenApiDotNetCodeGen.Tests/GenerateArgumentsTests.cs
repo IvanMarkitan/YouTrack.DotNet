@@ -5,6 +5,19 @@ namespace OpenApiDotNetCodeGen.Tests;
 /// <summary>Guards the generate command line, which is where the beside-the-document form is chosen.</summary>
 public sealed class GenerateArgumentsTests
 {
+    /// <summary>Cleaning the previous scaffold is on unless a run opts out.</summary>
+    [Fact]
+    public void Clean_IsOnByDefaultAndNoCleanTurnsItOff()
+    {
+        var arguments = new GenerateArguments();
+        Assert.Equal(ParseOutcome.Valid, arguments.Parse(["openapi.json", "root"]));
+        Assert.True(arguments.Clean);
+
+        var off = new GenerateArguments();
+        Assert.Equal(ParseOutcome.Valid, off.Parse(["openapi.json", "root", "--no-clean"]));
+        Assert.False(off.Clean);
+    }
+
     [Fact]
     public void WriteModelDomains_WithoutAPath_NamesTheFileBesideTheSpec()
     {

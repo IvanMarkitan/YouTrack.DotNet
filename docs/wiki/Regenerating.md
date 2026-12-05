@@ -338,7 +338,29 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out
 
 The run ends with `scaffold:   wrote 10 file(s), kept 0`; an identical second run prints
 `wrote 0 file(s), kept 10` and leaves the files alone, so hand edits and a later version bump
-survive. The `solution:` line names the file either way. Every package property is written, and every value the author does not supply is a
+survive. The `solution:` line names the file either way.
+
+### Cleaning what a previous run wrote
+
+The generated `Models/` and `Features/` trees are replaced wholesale on every run, but a scaffold
+file is written once and then kept, so a file the generator stops producing would stay forever. A
+scaffolded run therefore records every file it wrote in `<solution>.apigen.manifest.json` beside the
+solution — `src/YouTrack.DotNet.apigen.manifest.json` here — with the SHA-256 of the bytes it wrote.
+The next run reads it and deletes the recorded files it no longer writes, as long as their bytes
+still match; a file that changed since is the author's, so it is kept and reported:
+
+```
+removed:    1 stale scaffold file(s)
+warning:    stale scaffold file 'YouTrack.DotNet/OldRuntime.cs' was edited and is left alone.
+```
+
+A file this run keeps because it already exists is recorded too when its bytes are exactly what the
+scaffold would have written, so the checked-in pair is covered without a first run having to rewrite
+anything. `--clean` is on by default; `--no-clean` leaves stale files in place and writes no
+manifest, for a run that does not own the scaffold. The manifest is sorted and rewritten in place, so
+a second run over the same tree leaves it byte-identical.
+
+Every package property is written, and every value the author does not supply is a
 placeholder, so a scaffolded pair has the same shape as the checked-in one without claiming a
 version, author or product it was not given: `Version` is `0.0.0`, `Authors` is `TODO: author`, the
 copyright line names `TODO: copyright holder`, each description is

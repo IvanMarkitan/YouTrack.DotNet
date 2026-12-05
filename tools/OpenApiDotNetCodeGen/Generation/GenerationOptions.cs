@@ -160,6 +160,14 @@ public sealed record GenerationOptions
     /// </summary>
     public bool Scaffold { get; init; }
 
+    /// <summary>
+    /// Keeps a manifest of the scaffold files a run wrote beside its solution and, on the next run,
+    /// deletes the ones it no longer writes while they are unchanged. A file edited since it was
+    /// written is kept and reported, so a scaffold change never destroys hand work. The CLI turns
+    /// this on by default.
+    /// </summary>
+    public bool Clean { get; init; }
+
     /// <summary>The version both scaffolded projects declare; <c>0.0.0</c> until the author supplies one.</summary>
     public string PackageVersion { get; init; } = DefaultPackageVersion;
 

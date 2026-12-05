@@ -329,7 +329,11 @@ public static class CodeGenerator
 
             var scaffolded = new List<string>();
             var keptScaffold = new List<string>();
+            var scaffoldProduced = new List<string>();
+            var scaffoldOwned = new List<(string Path, string Sha256)>();
             string? solutionFile = null;
+            string? scaffoldManifest = null;
+            IReadOnlyList<string> removedScaffold = [];
             if (options.Scaffold)
             {
                 solutionFile = ProjectScaffolder.Write(
@@ -342,8 +346,28 @@ public static class CodeGenerator
                     baseUrl!,
                     scaffolded,
                     keptScaffold,
+                    scaffoldProduced,
+                    scaffoldOwned,
                     warnings,
                     solutionName);
+
+                if (options.Clean)
+                {
+                    scaffoldManifest = ScaffoldManifest.PathFor(solutionFile);
+                    var owned = new Dictionary<string, string>(ScaffoldManifest.PathComparer);
+                    foreach (var (path, hash) in scaffoldOwned)
+                    {
+                        owned[ScaffoldManifest.Relative(scaffoldManifest, path)] = hash;
+                    }
+
+                    removedScaffold = ScaffoldManifest.Sync(
+                        scaffoldManifest,
+                        scaffoldProduced
+                            .Select(path => ScaffoldManifest.Relative(scaffoldManifest, path))
+                            .ToList(),
+                        owned,
+                        warnings);
+                }
             }
 
             return new GenerationResult
@@ -357,6 +381,8 @@ public static class CodeGenerator
                 UntypedReferences = untypedReferences,
                 ScaffoldedFiles = scaffolded,
                 KeptScaffoldFiles = keptScaffold,
+                RemovedScaffoldFiles = removedScaffold,
+                ScaffoldManifestFile = scaffoldManifest,
                 SolutionFile = solutionFile,
                 BaseUrl = baseUrl ?? string.Empty,
                 ModelCount = modelCount,

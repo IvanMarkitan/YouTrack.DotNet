@@ -17,7 +17,9 @@ internal static class ProjectScaffolder
     /// <summary>
     /// Adds the missing scaffold files under <paramref name="sdkDirectory"/> and
     /// <paramref name="contractsDirectory"/>; reports what it wrote and what it kept, and returns the
-    /// path of the solution that lists them.
+    /// path of the solution that lists them. <paramref name="produced"/> collects every path the
+    /// pass targets and <paramref name="owned"/> the hash of each file it writes or finds already
+    /// holding exactly those bytes, so a later run can tell its own output from the author's edits.
     /// </summary>
     public static string Write(
         CodeGenSettings settings,
@@ -29,6 +31,8 @@ internal static class ProjectScaffolder
         string baseUrl,
         List<string> written,
         List<string> kept,
+        List<string> produced,
+        List<(string Path, string Sha256)> owned,
         List<string> warnings,
         string? solutionName = null)
     {
@@ -145,21 +149,32 @@ internal static class ProjectScaffolder
         {
             try
             {
-                if (File.Exists(path))
-                {
-                    kept.Add(path);
-                    continue;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 var normalized = text
                     .Replace("\r\n", "\n", StringComparison.Ordinal)
                     .TrimEnd('\n');
                 var content = (endsWithNewline ? normalized + "\n" : normalized)
                     .Replace("\n", "\r\n", StringComparison.Ordinal);
+                var bytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(content);
 
-                File.WriteAllText(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                produced.Add(path);
+                if (File.Exists(path))
+                {
+                    kept.Add(path);
+
+                    // A kept file holding exactly the bytes this run would have written is the
+                    // generator's own, so the manifest may later delete it; an edited one is not.
+                    if (File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes))
+                    {
+                        owned.Add((path, ScaffoldManifest.HashOf(bytes)));
+                    }
+
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllBytes(path, bytes);
                 written.Add(path);
+                owned.Add((path, ScaffoldManifest.HashOf(bytes)));
             }
             catch (Exception exception)
             {

@@ -118,6 +118,8 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair, their solution and the runtime a tree lacks, keeping what already exists. On by default. |
 | `--no-scaffold` | Write only the generated sources, with no csproj, solution or runtime. |
+| `--clean` | Delete a scaffold file a previous run wrote and this run no longer writes, unless it was edited since, and record what this run wrote in `<solution>.apigen.manifest.json`. On by default. |
+| `--no-clean` | Leave stale scaffold files in place and record no manifest. |
 | `--output <directory>` | Root a run with no sdk directory writes into (default: the working directory; the folder's name names the tree unless `--project-name` does). Cannot be given with an sdk directory. |
 | `--project-name <name>` | Name of the projects and of the `<name>Api` folder that holds them, with or without `--split-projects` (default: the root folder's name, or the document's for a split run given a root). Refused with a pair run's sdk directory, whose folders already name its projects. |
 | `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service; without one the root is the working directory's `src` and the names come from that folder. `--project-name` overrides the name in both cases. |
@@ -249,7 +251,8 @@ chose the model folders — `prefix`, `flat`, or the rule file it read — and `
 folders came out; `schemas:` appears only with `--json-schema` and names the schema tree with its file
 count; `domains:` names the rule file `--write-model-domains` wrote;
 A scaffolded run adds `scaffold:   wrote n file(s), kept m` and a `solution:` line naming the solution
-it wrote or kept, and a split run adds `api:` and `consumer:`. `refresh` prints its own block instead —
+it wrote or kept, plus `removed:    n stale scaffold file(s)` when `--clean` deleted files the run no
+longer writes, and a split run adds `api:` and `consumer:`. `refresh` prints its own block instead —
 `refresh:`, `api:` and
 `spec:`, `domains:` when a rule file sits beside the new spec, then four counters with longer labels
 (`security requirements normalized:`,

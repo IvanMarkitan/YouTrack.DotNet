@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+
 namespace OpenApiDotNetCodeGen.Tests;
 
 /// <summary>Guards the scaffold pass that turns a generated tree into a buildable project pair.</summary>
@@ -417,6 +420,143 @@ public sealed class ScaffoldTests
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    /// <summary>
+    /// A scaffold file an earlier run wrote and this one no longer writes is deleted, because the
+    /// manifest still records the bytes it wrote and nothing touched them since.
+    /// </summary>
+    [Fact]
+    public void Generate_RemovesAStaleScaffoldFileAPreviousRunWrote()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var options = Scaffolding(root, sdk, Path.Combine(root, "Acme.Contracts"));
+
+            var first = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Succeeded, first.Status);
+            var manifest = Assert.IsType<string>(first.ScaffoldManifestFile);
+            Assert.EndsWith("Acme.Sdk.apigen.manifest.json", manifest);
+            Assert.Equal(10, Entries(manifest).Count);
+
+            Record(manifest, "Acme.Sdk/RetiredRuntime.cs", "// retired\r\n");
+
+            var second = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Succeeded, second.Status);
+            Assert.Equal(["Acme.Sdk/RetiredRuntime.cs"], second.RemovedScaffoldFiles);
+            Assert.False(File.Exists(Path.Combine(sdk, "RetiredRuntime.cs")));
+            Assert.Equal(10, Entries(manifest).Count);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// A stale file the author edited is not the generator's any more: it stays, and the run says so.
+    /// </summary>
+    [Fact]
+    public void Generate_KeepsAnEditedStaleScaffoldFile()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var options = Scaffolding(root, sdk, Path.Combine(root, "Acme.Contracts"));
+
+            var first = CodeGenerator.Generate(options);
+            var manifest = Assert.IsType<string>(first.ScaffoldManifestFile);
+
+            var retired = Path.Combine(sdk, "RetiredRuntime.cs");
+            Record(manifest, "Acme.Sdk/RetiredRuntime.cs", "// retired\r\n");
+            File.WriteAllText(retired, "// edited by hand\r\n");
+
+            var second = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Succeeded, second.Status);
+            Assert.Empty(second.RemovedScaffoldFiles);
+            Assert.Equal("// edited by hand\r\n", File.ReadAllText(retired));
+            Assert.Contains(
+                second.Warnings,
+                warning => warning.Contains("was edited and is left alone", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>The opt-out leaves the destination alone and records nothing for a later run.</summary>
+    [Fact]
+    public void NoClean_LeavesTheStaleScaffoldFileAndRecordsNoManifest()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var options = Scaffolding(root, sdk, Path.Combine(root, "Acme.Contracts"));
+
+            var first = CodeGenerator.Generate(options);
+            var manifest = Assert.IsType<string>(first.ScaffoldManifestFile);
+            var retired = Path.Combine(sdk, "RetiredRuntime.cs");
+            Record(manifest, "Acme.Sdk/RetiredRuntime.cs", "// retired\r\n");
+            var recorded = File.ReadAllText(manifest);
+
+            var second = CodeGenerator.Generate(options with { Clean = false });
+
+            Assert.Equal(GenerationStatus.Succeeded, second.Status);
+            Assert.Null(second.ScaffoldManifestFile);
+            Assert.Empty(second.RemovedScaffoldFiles);
+            Assert.True(File.Exists(retired));
+            Assert.Equal(recorded, File.ReadAllText(manifest));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>The options every manifest test starts from: the pair, scaffolded and cleaned.</summary>
+    private static GenerationOptions Scaffolding(string root, string sdk, string contracts) => new()
+    {
+        SpecPath = WriteSpec(root),
+        SdkDirectory = sdk,
+        ContractsDirectory = contracts,
+        Namespace = "Acme.Sdk",
+        ContractsNamespace = "Acme.Contracts",
+        ClientClassName = "AcmeClient",
+        ApiInterfaceName = "IAcmeApi",
+        DiscriminatorAttributeName = "AcmeDiscriminator",
+        ServiceName = "Acme",
+        FallbackBaseUrl = "https://acme.test/api/",
+        Scaffold = true,
+        Clean = true,
+    };
+
+    private static List<JsonObject> Entries(string manifest) =>
+        JsonNode.Parse(File.ReadAllText(manifest))!["files"]!.AsArray()
+            .Select(node => node!.AsObject())
+            .ToList();
+
+    /// <summary>Leaves a file and the manifest entry an older generator would have written for it.</summary>
+    private static void Record(string manifest, string relative, string text)
+    {
+        var file = Path.Combine(Path.GetDirectoryName(manifest)!, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, text);
+
+        var document = JsonNode.Parse(File.ReadAllText(manifest))!.AsObject();
+        document["files"]!.AsArray().Add(new JsonObject
+        {
+            ["path"] = relative,
+            ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file))),
+        });
+        File.WriteAllText(manifest, document.ToJsonString());
     }
 
     private const string DefaultsSpec =

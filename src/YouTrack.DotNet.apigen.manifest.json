@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj",
+      "sha256": "5f6f2f40178cf7baaf529728875f3e0270afb5a659684dbe7f951cde10588848"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/YouTrackDiscriminatorAttribute.cs",
+      "sha256": "bfc3b1dddcf1c970134a63bb2ed01206542b66d62096f60f02f4e807e0265765"
+    },
+    {
+      "path": "YouTrack.DotNet.slnx",
+      "sha256": "171ddcf79746e6a2d0e1406c3c3aac43ab6a0522887df1ea72e096f1e1dcde3f"
+    },
+    {
+      "path": "YouTrack.DotNet/ApiResponse.cs",
+      "sha256": "a617f978989b88d0e4bae0bcae9caa1ec2ab44064ac52db9d2e6ca2925e4dc17"
+    },
+    {
+      "path": "YouTrack.DotNet/YouTrack.DotNet.csproj",
+      "sha256": "b3830b387505a01e5334b1f72a1e0305cc0bf0a39052ccecdba3389c71efdeb3"
+    },
+    {
+      "path": "YouTrack.DotNet/YouTrackApiException.cs",
+      "sha256": "8817ac2f8d55c220cf9c57e954c6bc863548ad7fe662d3eed33c45e974ff08b4"
+    },
+    {
+      "path": "YouTrack.DotNet/YouTrackClient.cs",
+      "sha256": "611daf8a6ca7dfed53a6ac4ff7d57c3b08925390d1eee51fff68e86fc1ff9886"
+    },
+    {
+      "path": "YouTrack.DotNet/YouTrackDiscriminatorConverterFactory.cs",
+      "sha256": "c640a748cd2d83486caa6df507925a194e605e3f1256cbe58714b56799083ff7"
+    },
+    {
+      "path": "YouTrack.DotNet/YouTrackJson.cs",
+      "sha256": "702a74d14fc3703dbd476a7fc47a8d1f20de3d1aeabadf4ea3201e0f46e95940"
+    },
+    {
+      "path": "YouTrack.DotNet/YouTrackServiceCollectionExtensions.cs",
+      "sha256": "b4ae6e0b0bce7eed907ff24bb1f25a2b851987a1dea7abdbe2886a0ee8555af4"
+    }
+  ]
+}

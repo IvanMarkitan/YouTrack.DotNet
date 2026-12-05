@@ -215,6 +215,11 @@ if (result.ScaffoldedFiles.Count > 0 || result.KeptScaffoldFiles.Count > 0)
         $"kept {result.KeptScaffoldFiles.Count}");
 }
 
+if (result.RemovedScaffoldFiles.Count > 0)
+{
+    Console.WriteLine($"removed:    {result.RemovedScaffoldFiles.Count} stale scaffold file(s)");
+}
+
 return 0;
 
 static int Validate(string[] args)

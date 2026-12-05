@@ -5,6 +5,7 @@ specs/YouTrack_2026.3.json            OpenAPI 3.0.1 document the client is gener
 specs/YouTrack.model-domains.json     87 rules over 19 model folders, read with --model-domains beside
 YouTrack.DotNet.slnx                 contracts, client, sample and tests
 src/
+├── YouTrack.DotNet.apigen.manifest.json  the scaffold record --clean prunes from
 ├── YouTrack.DotNet.Contracts/
 │   ├── YouTrack.DotNet.Contracts.csproj  net10.0, no package references
 │   ├── YouTrackDiscriminatorAttribute.cs hand-written $type attribute
@@ -50,6 +51,10 @@ file declares exactly one top-level type, models and runtime alike, so a type is
 a generic and its non-generic counterpart are one family and share a file, as `ApiResponse` and
 `ApiResponse<T>` do.
 
+The scaffold keeps a record of its own: `<solution>.apigen.manifest.json` beside the solution lists
+every scaffold file it wrote with a SHA-256, so a run with `--clean` deletes the ones it no longer
+writes while they are unchanged and leaves an edited one alone.
+
 | Path | Owner | Notes |
 | --- | --- | --- |
 | `src/YouTrack.DotNet.Contracts/Models/<Domain>/*.cs` | generator | one folder per domain; deleted and rewritten on every run |
@@ -59,6 +64,7 @@ a generic and its non-generic counterpart are one family and share a file, as `A
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Client.cs` | generator | the slice's methods on `partial YouTrackClient` |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Endpoints.cs` | generator | the slice's nested `ApiEndpoints` class |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Api.cs` | generator | the slice's members on `partial IYouTrackApi` |
+| `src/YouTrack.DotNet.apigen.manifest.json` | generator | the scaffold record `--clean` reads; rewritten by every scaffolded run |
 | `src/YouTrack.DotNet.Contracts/YouTrackDiscriminatorAttribute.cs` | hand | the `$type` attribute the models carry |
 | `src/YouTrack.DotNet/YouTrackClient.cs` | hand | base URL, bearer header, URI and query building, JSON, error mapping |
 | `src/YouTrack.DotNet/YouTrackApiException.cs` | hand | status code, request URI, raw body |

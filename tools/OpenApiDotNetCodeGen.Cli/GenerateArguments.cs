@@ -54,6 +54,8 @@ internal sealed class GenerateArguments
 
     public bool Scaffold { get; private set; } = true;
 
+    public bool Clean { get; private set; } = true;
+
     public bool SplitProjects { get; private set; }
 
     public bool Container { get; private set; } = true;
@@ -262,6 +264,12 @@ internal sealed class GenerateArguments
                     break;
                 case "--no-scaffold":
                     Scaffold = false;
+                    break;
+                case "--clean":
+                    Clean = true;
+                    break;
+                case "--no-clean":
+                    Clean = false;
                     break;
                 case "--split-projects":
                     SplitProjects = true;
@@ -604,6 +612,7 @@ internal sealed class GenerateArguments
             JsonSchemaDirectory = JsonSchemaDirectory,
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
+            Clean = Clean,
             SplitProjects = SplitProjects,
             Container = Container,
             ProjectName = projectName,
