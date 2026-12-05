@@ -75,9 +75,9 @@ internal static class SpecLint
 
     private static void CheckVersion(JsonObject document, LintReport report)
     {
-        if (StringValue(document["openapi"]) is not { Length: > 0 } version)
+        if (SpecDocument.VersionText(document["openapi"]) is not { Length: > 0 } version)
         {
-            report.Error(StringValue(document["swagger"]) is { Length: > 0 } swagger
+            report.Error(SpecDocument.VersionText(document["swagger"]) is { Length: > 0 } swagger
                 ? $"Swagger {swagger} documents are not supported; expected OpenAPI 3.0.x, 3.1.x or 3.2.x"
                 : "missing 'openapi' version; expected OpenAPI 3.0.x, 3.1.x or 3.2.x");
             return;
@@ -330,7 +330,8 @@ internal static class SpecLint
 
                 foreach (var (key, value) in item)
                 {
-                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
+                    if (!schemaNames &&
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
                     {
                         continue;
                     }
@@ -520,6 +521,10 @@ internal static class SpecLint
                         {
                             CheckSchemaKeyword(member, $"{where}/{key}/{name}", report);
                         }
+                        else
+                        {
+                            report.Error($"{where}/{key}/{name} is not a schema object");
+                        }
                     }
                 }
 
@@ -528,6 +533,12 @@ internal static class SpecLint
 
             if (SchemaChildKeys.Contains(key))
             {
+                // `items` is reported above when it is neither a schema nor a boolean.
+                if (key == "items" && child is not JsonObject && !IsBoolean(child))
+                {
+                    continue;
+                }
+
                 CheckSchemaPart(child, $"{where}/{key}", report);
             }
         }
@@ -550,8 +561,16 @@ internal static class SpecLint
                 {
                     CheckSchemaKeyword(parts[index], $"{where}[{index}]", report);
                 }
+                else
+                {
+                    report.Error($"{where}[{index}] is not a schema object");
+                }
             }
+
+            return;
         }
+
+        report.Error($"{where} is not a schema object");
     }
 
     /// <summary>
@@ -606,6 +625,15 @@ internal static class SpecLint
             // The Paths Object accepts extensions beside its paths.
             if (IsExtension(path))
             {
+                continue;
+            }
+
+            // Every other member is a path template, and a template begins with '/'. A key that
+            // does not would become a folder, a route constant and a request URL the document never
+            // described, so it is refused instead.
+            if (!path.StartsWith('/'))
+            {
+                report.Error($"{path}: a path template must begin with '/'");
                 continue;
             }
 
@@ -1491,7 +1519,10 @@ internal static class SpecLint
                 continue;
             }
 
-            if (ParameterTarget(document, entry) is not { } parameter)
+            // The chain checks report a loop, a chain longer than eight hops, a ref to another component
+            // kind and a ref that names no object; a ref that does not resolve at all is CheckRefs'.
+            var (parameter, _) = RefTarget(document, entry, where, "parameters", report);
+            if (parameter is null)
             {
                 continue;
             }
@@ -1527,6 +1558,13 @@ internal static class SpecLint
                 report.Error($"{where}: parameter '{name}' has both 'content' and 'schema'");
             }
 
+            // A wrong-typed flag is a shape error at its site, as nullable, readOnly and writeOnly
+            // are; reading it as absent would send the value percent-encoded with nothing printed.
+            if (parameter.TryGetPropertyValue("allowReserved", out var reserved) && !IsBoolean(reserved))
+            {
+                report.Error($"{where}: parameter '{name}' allowReserved is not a boolean");
+            }
+
             if (location == "querystring" && !parameter.ContainsKey("content"))
             {
                 report.Error($"{where}: querystring parameter '{name}' requires 'content'");
@@ -1546,7 +1584,7 @@ internal static class SpecLint
                 report.Error($"{where}: path parameter '{name}' must be required");
             }
 
-            if (location == "path" && AllowsNull(parameter["schema"]))
+            if (location == "path" && AllowsNull(parameter["schema"], document))
             {
                 report.Warning($"{where}: path parameter '{name}' allows null; a route segment must carry a value");
             }
@@ -1576,13 +1614,27 @@ internal static class SpecLint
     /// <summary>
     /// A schema may allow null as a 3.1 <c>type</c> array naming <c>null</c> or as 3.0's
     /// <c>nullable</c> flag, and the checks run before <c>ConvertNullable</c>, so both are read.
+    /// A <c>$ref</c> is followed first: the flag lives on the schema it names, not on the reference.
     /// </summary>
-    private static bool AllowsNull(JsonNode? schema) =>
-        schema is JsonObject item &&
-        ((item["type"] is JsonArray types && types.Any(static entry => StringValue(entry) == "null")) ||
-            (item["nullable"] is JsonValue flag &&
-                flag.TryGetValue<bool>(out var nullable) &&
-                nullable));
+    private static bool AllowsNull(JsonNode? schema, JsonObject document)
+    {
+        var item = schema as JsonObject;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        while (item is not null &&
+               StringValue(item["$ref"]) is { } pointer &&
+               JsonPointers.IsLocal(pointer) &&
+               seen.Add(pointer) &&
+               JsonPointers.Resolve(document, pointer) is JsonObject next)
+        {
+            item = next;
+        }
+
+        return item is not null &&
+            ((item["type"] is JsonArray types && types.Any(static entry => StringValue(entry) == "null")) ||
+                (item["nullable"] is JsonValue flag &&
+                    flag.TryGetValue<bool>(out var nullable) &&
+                    nullable));
+    }
 
     /// <summary>
     /// A parameter is typed by its own <c>schema</c> or by the schema of the media type its
@@ -1685,42 +1737,17 @@ internal static class SpecLint
         }
     }
 
-    /// <summary>
-    /// The parameter an entry describes, following a local <c>$ref</c> the way the loader does, or
-    /// <see langword="null"/> when the entry names a reference that is not local or does not resolve;
-    /// <c>CheckRefs</c> reports those.
-    /// </summary>
-    private static JsonObject? ParameterTarget(JsonObject document, JsonObject parameter)
-    {
-        var current = parameter;
-        for (var depth = 0; depth < 8; depth++)
-        {
-            if (!current.ContainsKey("$ref"))
-            {
-                return current;
-            }
-
-            if (StringValue(current["$ref"]) is not { } reference ||
-                JsonPointers.Resolve(document, reference) is not JsonObject target)
-            {
-                return null;
-            }
-
-            current = target;
-        }
-
-        return null;
-    }
-
     private static void CheckQueryStringConflict(
         string where,
         List<JsonObject> pathParameters,
         List<JsonObject> operationParameters,
         LintReport report)
     {
-        var hasQuery = HasLocation(pathParameters, "query") || HasLocation(operationParameters, "query");
-        var queryStrings = CountLocation(pathParameters, "querystring") +
-            CountLocation(operationParameters, "querystring");
+        // The loader replaces a path-level parameter with an operation-level one of the same
+        // name and location, so counting the two lists apart would read one declaration as two.
+        var merged = MergeParameters(pathParameters, operationParameters);
+        var hasQuery = HasLocation(merged, "query");
+        var queryStrings = CountLocation(merged, "querystring");
 
         if (hasQuery && queryStrings > 0)
         {
@@ -1733,6 +1760,39 @@ internal static class SpecLint
         }
 
         CheckDuplicates(where, operationParameters, report);
+    }
+
+    /// <summary>
+    /// The parameters an operation sends: its path-level list with the operation's own entry
+    /// replacing one of the same name and location, as <c>SpecLoader.Merge</c> does.
+    /// </summary>
+    private static List<JsonObject> MergeParameters(
+        List<JsonObject> pathParameters,
+        List<JsonObject> operationParameters)
+    {
+        var merged = new List<JsonObject>(pathParameters);
+        foreach (var parameter in operationParameters)
+        {
+            if (StringValue(parameter["name"]) is not { } name ||
+                StringValue(parameter["in"]) is not { } location)
+            {
+                merged.Add(parameter);
+                continue;
+            }
+
+            var index = merged.FindIndex(
+                existing => StringValue(existing["name"]) == name && StringValue(existing["in"]) == location);
+            if (index >= 0)
+            {
+                merged[index] = parameter;
+            }
+            else
+            {
+                merged.Add(parameter);
+            }
+        }
+
+        return merged;
     }
 
     private static void CheckDuplicates(string where, List<JsonObject> parameters, LintReport report)
@@ -1772,7 +1832,8 @@ internal static class SpecLint
             case JsonObject item:
                 foreach (var (key, value) in item.ToList())
                 {
-                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
+                    if (!schemaNames &&
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
                     {
                         continue;
                     }
@@ -1884,7 +1945,8 @@ internal static class SpecLint
 
                 foreach (var (key, value) in item)
                 {
-                    if (!schemaNames && (PayloadKeys.Contains(key) || IsExtension(key)))
+                    if (!schemaNames &&
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
                     {
                         continue;
                     }
@@ -2324,7 +2386,7 @@ internal static class SpecLint
     /// </summary>
     private static void ConvertNullable(JsonObject document, LintReport report)
     {
-        if (StringValue(document["openapi"]) is not { } version ||
+        if (SpecDocument.VersionText(document["openapi"]) is not { } version ||
             !(version.StartsWith("3.1", StringComparison.Ordinal) ||
                 version.StartsWith("3.2", StringComparison.Ordinal)))
         {

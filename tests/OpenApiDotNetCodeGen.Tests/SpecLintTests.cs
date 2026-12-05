@@ -34,6 +34,24 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_NamesAVersionTypedAsANumber()
+    {
+        var swagger = SpecLint.Analyze(
+            Parse("""{ "swagger": 2.0, "info": { "title": "X", "version": "1" } }"""));
+        Assert.Contains(swagger.Findings, finding => finding.Message.Contains("Swagger 2.0"));
+
+        var openapi = SpecLint.Analyze(Parse("""{ "openapi": 3.1 }"""));
+        Assert.Contains(
+            openapi.Findings,
+            finding => finding.Message.Contains("unsupported OpenAPI version '3.1'"));
+
+        var whole = SpecLint.Analyze(Parse("""{ "openapi": 3 }"""));
+        Assert.Contains(
+            whole.Findings,
+            finding => finding.Message.Contains("unsupported OpenAPI version '3'"));
+    }
+
+    [Fact]
     public void Analyze_ReportsADanglingRefOnce()
     {
         var report = SpecLint.Analyze(Parse(
@@ -2439,12 +2457,6 @@ public sealed class SpecLintTests
                         "in": "query",
                         "allowReserved": true,
                         "schema": { "type": "string" }
-                      },
-                      {
-                        "name": "flag",
-                        "in": "query",
-                        "allowReserved": "true",
-                        "schema": { "type": "string" }
                       }
                     ],
                     "responses": { "204": { "description": "d" } }
@@ -3461,6 +3473,327 @@ public sealed class SpecLintTests
             """));
 
         Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_ReportsANonObjectSchemaBelowAPropertyAndAnAllOfPart()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": { "type": "object", "properties": { "x": 5 }, "allOf": [5] }
+                }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/schemas/A/properties/x is not a schema object");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "#/components/schemas/A/allOf[0] is not a schema object");
+    }
+
+    [Fact]
+    public void Analyze_ReportsAPathsMemberThatIsNotAPathTemplate()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "plain": { "get": { "responses": { "204": { "description": "d" } } } },
+                "x-internal": { "get": { "responses": { "204": { "description": "d" } } } }
+              },
+              "components": { "schemas": { "A": { "type": "object" } } }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "plain: a path template must begin with '/'");
+        Assert.DoesNotContain(
+            report.Findings,
+            finding => finding.Message.Contains("x-internal"));
+    }
+
+    [Fact]
+    public void Analyze_ReportsARefToANonObjectParameter()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [{ "$ref": "#/components/parameters/P" }],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "A": { "type": "object" } },
+                "parameters": { "P": 5 }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "GET /x: $ref '#/components/parameters/P' does not name an object");
+    }
+
+    [Fact]
+    public void Analyze_ReportsAParameterRefChainThatLoops()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [{ "$ref": "#/components/parameters/P1" }],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "A": { "type": "object" } },
+                "parameters": {
+                  "P1": { "$ref": "#/components/parameters/P2" },
+                  "P2": { "$ref": "#/components/parameters/P1" }
+                }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "GET /x: $ref chain loops at '#/components/parameters/P1'");
+    }
+
+    [Fact]
+    public void Analyze_ReportsAParameterRefChainLongerThanEightHops()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [{ "$ref": "#/components/parameters/P1" }],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "A": { "type": "object" } },
+                "parameters": {
+                  "P1": { "$ref": "#/components/parameters/P2" },
+                  "P2": { "$ref": "#/components/parameters/P3" },
+                  "P3": { "$ref": "#/components/parameters/P4" },
+                  "P4": { "$ref": "#/components/parameters/P5" },
+                  "P5": { "$ref": "#/components/parameters/P6" },
+                  "P6": { "$ref": "#/components/parameters/P7" },
+                  "P7": { "$ref": "#/components/parameters/P8" },
+                  "P8": { "$ref": "#/components/parameters/P9" },
+                  "P9": { "$ref": "#/components/parameters/P10" },
+                  "P10": { "name": "q", "in": "query", "schema": { "type": "string" } }
+                }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "GET /x: $ref chain does not close within eight hops");
+    }
+
+    [Fact]
+    public void Analyze_WarnsAboutANullablePathParameterThroughASchemaRef()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/docs/{id}": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "$ref": "#/components/schemas/Id" }
+                      }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "Id": { "type": ["string", "null"] } }
+              }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "GET /docs/{id}: path parameter 'id' allows null; a route segment must carry a value");
+    }
+
+    [Fact]
+    public void Analyze_CountsAnOverriddenQuerystringOnce()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "parameters": [
+                    {
+                      "name": "filter",
+                      "in": "querystring",
+                      "content": { "application/json": { "schema": { "type": "object" } } }
+                    }
+                  ],
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "content": { "application/json": { "schema": { "type": "object" } } }
+                      }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "A": { "type": "object" } } }
+            }
+            """));
+
+        Assert.DoesNotContain(
+            report.Findings,
+            finding => finding.Message.Contains("at most one querystring parameter"));
+        Assert.DoesNotContain(
+            report.Findings,
+            finding => finding.Message.Contains("query and querystring parameters cannot be combined"));
+    }
+
+    [Fact]
+    public void Analyze_IgnoresACallbackAndAWebhook()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "responses": { "204": { "description": "d" } },
+                    "callbacks": {
+                      "onEvent": {
+                        "{$request.body#/url}": {
+                          "post": {
+                            "requestBody": {
+                              "content": {
+                                "application/json": {
+                                  "schema": {
+                                    "nullable": "yes",
+                                    "oneOf": [{ "type": "string" }, { "type": "integer" }]
+                                  }
+                                }
+                              }
+                            },
+                            "responses": { "200": { "description": "ok" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "webhooks": {
+                "newIssue": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": { "$ref": "#/components/schemas/Missing" }
+                        }
+                      }
+                    },
+                    "responses": { "200": { "description": "ok" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "A": { "type": "object" } } }
+            }
+            """));
+
+        Assert.Equal(0, report.ErrorCount);
+        Assert.Contains(report.Findings, finding => finding.Message == "GET /x: callbacks are not generated");
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "webhooks are not generated as client operations");
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("nullable is not a boolean"));
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("does not resolve"));
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("oneOf"));
+    }
+
+    [Fact]
+    public void Analyze_ReportsAnAllowReservedThatIsNotABoolean()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "q", "in": "query", "allowReserved": "yes", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "A": { "type": "object" } } }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "GET /x: parameter 'q' allowReserved is not a boolean");
     }
 
     /// <summary>
