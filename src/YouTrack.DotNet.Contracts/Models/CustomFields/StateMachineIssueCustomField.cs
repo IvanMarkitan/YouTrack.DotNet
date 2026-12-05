@@ -20,5 +20,4 @@ public partial class StateMachineIssueCustomField : DatabaseSingleValueIssueCust
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("possibleEvents")]
     public List<Event>? PossibleEvents { get; set; }
-
 }

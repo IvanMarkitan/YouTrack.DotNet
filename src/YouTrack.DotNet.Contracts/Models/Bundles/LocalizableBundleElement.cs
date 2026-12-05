@@ -14,5 +14,4 @@ public partial class LocalizableBundleElement : BundleElement
     /// <summary>The <c>localizedName</c> field.</summary>
     [JsonPropertyName("localizedName")]
     public string? LocalizedName { get; set; }
-
 }

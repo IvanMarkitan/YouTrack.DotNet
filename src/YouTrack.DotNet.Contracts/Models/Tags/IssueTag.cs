@@ -5,7 +5,7 @@
 
 namespace YouTrack.DotNet.Contracts;
 
-/// <summary>&lt;p&gt;Deprecated. Use `Tag` instead.&lt;/p&gt;</summary>
+/// <summary>Deprecated. Use `Tag` instead.</summary>
 public partial class IssueTag : Tag
 {
 }

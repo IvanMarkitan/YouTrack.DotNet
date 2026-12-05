@@ -50,5 +50,4 @@ public partial class ActivityCursorPage
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("reverse")]
     public bool? Reverse { get; set; }
-
 }

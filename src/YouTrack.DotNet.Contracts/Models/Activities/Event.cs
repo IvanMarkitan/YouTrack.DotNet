@@ -24,5 +24,4 @@ public partial class Event
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
     public string? Presentation { get; set; }
-
 }

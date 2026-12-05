@@ -31,5 +31,4 @@ public partial class GeneralUserProfile
     /// <summary>The <c>timezone</c> field.</summary>
     [JsonPropertyName("timezone")]
     public TimeZoneDescriptor? Timezone { get; set; }
-
 }

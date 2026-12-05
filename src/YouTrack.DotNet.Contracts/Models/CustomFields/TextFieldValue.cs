@@ -29,5 +29,4 @@ public partial class TextFieldValue
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("text")]
     public string? Text { get; set; }
-
 }

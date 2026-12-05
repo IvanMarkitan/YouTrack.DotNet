@@ -67,5 +67,4 @@ public partial class VcsChange
     /// <summary>The <c>version</c> field.</summary>
     [JsonPropertyName("version")]
     public string? Version { get; set; }
-
 }

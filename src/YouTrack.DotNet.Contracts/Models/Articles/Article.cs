@@ -75,5 +75,4 @@ public partial class Article : BaseArticle
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updatedBy")]
     public User? UpdatedBy { get; set; }
-
 }

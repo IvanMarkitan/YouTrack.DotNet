@@ -34,5 +34,4 @@ public partial class DateFormatDescriptor
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
     public string? Presentation { get; set; }
-
 }

@@ -47,5 +47,4 @@ public partial class AgileColumn
     /// <summary>The <c>wipLimit</c> field.</summary>
     [JsonPropertyName("wipLimit")]
     public WIPLimit? WipLimit { get; set; }
-
 }

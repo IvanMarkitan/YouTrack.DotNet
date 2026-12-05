@@ -13,5 +13,4 @@ public partial class FieldBasedColorCoding : ColorCoding
     /// <summary>The <c>prototype</c> field.</summary>
     [JsonPropertyName("prototype")]
     public CustomField? Prototype { get; set; }
-
 }

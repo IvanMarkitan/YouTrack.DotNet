@@ -87,7 +87,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>

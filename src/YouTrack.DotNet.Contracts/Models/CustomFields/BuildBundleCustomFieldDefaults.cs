@@ -18,5 +18,4 @@ public partial class BuildBundleCustomFieldDefaults : BundleCustomFieldDefaults
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<BuildBundleElement>? DefaultValues { get; set; }
-
 }

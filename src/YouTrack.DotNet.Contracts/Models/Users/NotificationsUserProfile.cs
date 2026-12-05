@@ -59,5 +59,4 @@ public partial class NotificationsUserProfile
     /// <summary>The <c>usePlainTextEmails</c> field.</summary>
     [JsonPropertyName("usePlainTextEmails")]
     public bool? UsePlainTextEmails { get; set; }
-
 }

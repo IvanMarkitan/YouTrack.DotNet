@@ -33,5 +33,4 @@ public partial class IssueWatchers
     /// <summary>The <c>issueWatchers</c> field.</summary>
     [JsonPropertyName("issueWatchers")]
     public List<IssueWatcher>? IssueWatchers_ { get; set; }
-
 }

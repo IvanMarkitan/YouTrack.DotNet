@@ -38,5 +38,4 @@ public partial class WorkItemAttribute
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("workItem")]
     public BaseWorkItem? WorkItem { get; set; }
-
 }

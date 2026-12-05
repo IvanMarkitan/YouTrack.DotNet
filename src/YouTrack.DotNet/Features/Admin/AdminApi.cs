@@ -1308,7 +1308,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
     /// <param name="id"/>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
+    /// <param name="customFields">The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them. To show more than one custom field, use this parameter several times. See Sample 2 for reference.</param>
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
@@ -1326,7 +1326,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with issues within the particular project.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/issues.</remarks>
@@ -1366,7 +1366,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires &lt;control&gt;Apply Commands Silently&lt;/control&gt; permission...</param>
+    /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/issues/{issueId}.</remarks>

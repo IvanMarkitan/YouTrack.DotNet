@@ -19,5 +19,4 @@ public partial class VcsServer
     /// <summary>The <c>url</c> field.</summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
-
 }

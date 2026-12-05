@@ -29,5 +29,4 @@ public partial class DurationValue
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
     public string? Presentation { get; set; }
-
 }

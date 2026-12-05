@@ -31,5 +31,4 @@ public partial class WIPLimit
     /// <summary>The <c>min</c> field.</summary>
     [JsonPropertyName("min")]
     public int? Min { get; set; }
-
 }

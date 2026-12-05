@@ -106,6 +106,7 @@ internal sealed class ModelEmitter
     {
         var inherited = InheritedPropertyNames(schema);
         var used = new HashSet<string>(inherited, StringComparer.Ordinal);
+        var wrote = false;
 
         foreach (var property in schema.Properties)
         {
@@ -118,6 +119,13 @@ internal sealed class ModelEmitter
             {
                 continue;
             }
+
+            if (wrote)
+            {
+                writer.Line();
+            }
+
+            wrote = true;
 
             var name = Naming.Property(property.JsonName);
             if (name == className)
@@ -173,7 +181,6 @@ internal sealed class ModelEmitter
 
             writer.Line($"[JsonPropertyName(\"{Naming.Literal(property.JsonName)}\")]");
             writer.Line($"public {typeName} {name} {{ get; set; }}{initializer}");
-            writer.Line();
         }
     }
 

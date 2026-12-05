@@ -25,5 +25,4 @@ public partial class FilterField
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
     public string? Presentation { get; set; }
-
 }

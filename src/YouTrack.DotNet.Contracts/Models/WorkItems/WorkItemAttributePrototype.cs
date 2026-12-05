@@ -32,5 +32,4 @@ public partial class WorkItemAttributePrototype
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
     public List<WorkItemAttributeValue>? Values { get; set; }
-
 }

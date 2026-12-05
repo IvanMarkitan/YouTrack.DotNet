@@ -47,5 +47,4 @@ public partial class SprintsSettings
     /// <summary>The <c>sprintSyncField</c> field.</summary>
     [JsonPropertyName("sprintSyncField")]
     public CustomField? SprintSyncField { get; set; }
-
 }

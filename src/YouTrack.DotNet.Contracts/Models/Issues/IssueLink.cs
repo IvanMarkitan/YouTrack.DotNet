@@ -39,5 +39,4 @@ public partial class IssueLink
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("trimmedIssues")]
     public List<Issue>? TrimmedIssues { get; set; }
-
 }

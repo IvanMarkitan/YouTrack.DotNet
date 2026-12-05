@@ -15,5 +15,4 @@ public partial class AccessScope
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
 }

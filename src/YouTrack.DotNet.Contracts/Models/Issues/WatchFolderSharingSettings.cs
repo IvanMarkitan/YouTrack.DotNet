@@ -28,5 +28,4 @@ public partial class WatchFolderSharingSettings
     /// <summary>The <c>permittedUsers</c> field.</summary>
     [JsonPropertyName("permittedUsers")]
     public List<User>? PermittedUsers { get; set; }
-
 }

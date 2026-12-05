@@ -33,5 +33,4 @@ public partial class IssueWatcher
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("user")]
     public User? User { get; set; }
-
 }

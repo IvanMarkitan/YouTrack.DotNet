@@ -38,5 +38,4 @@ public partial class WorkTimeSettings
     /// <summary>The <c>workDays</c> field.</summary>
     [JsonPropertyName("workDays")]
     public List<int>? WorkDays { get; set; }
-
 }

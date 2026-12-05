@@ -32,5 +32,4 @@ public partial class CustomFieldDefaults
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("parent")]
     public CustomField? Parent { get; set; }
-
 }

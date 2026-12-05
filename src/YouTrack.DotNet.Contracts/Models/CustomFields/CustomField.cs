@@ -67,5 +67,4 @@ public partial class CustomField
     /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
     public int? Ordinal { get; set; }
-
 }

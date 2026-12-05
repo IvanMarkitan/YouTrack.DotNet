@@ -50,5 +50,4 @@ public partial class ProjectCustomField
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("project")]
     public Project? Project { get; set; }
-
 }

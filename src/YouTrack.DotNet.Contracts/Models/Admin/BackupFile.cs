@@ -39,5 +39,4 @@ public partial class BackupFile
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("size")]
     public long? Size { get; set; }
-
 }

@@ -38,5 +38,4 @@ public partial class Role
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("permissions")]
     public List<Permission>? Permissions { get; set; }
-
 }

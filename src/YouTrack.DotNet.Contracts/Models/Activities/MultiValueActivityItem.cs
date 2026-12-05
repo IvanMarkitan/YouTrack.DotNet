@@ -5,7 +5,7 @@
 
 namespace YouTrack.DotNet.Contracts;
 
-/// <summary>Represents a change in an entity attribute that has type of `Array of &amp;lt;Entities&amp;gt;`.</summary>
+/// <summary>Represents a change in an entity attribute that has type of `Array of &lt;Entities&gt;`.</summary>
 [YouTrackDiscriminator("$type", "CommentAttachmentsActivityItem", typeof(CommentAttachmentsActivityItem), "LinksActivityItem", typeof(LinksActivityItem), "SprintActivityItem", typeof(SprintActivityItem), "TagsActivityItem", typeof(TagsActivityItem), "VisibilityActivityItem", typeof(VisibilityActivityItem), "VotersActivityItem", typeof(VotersActivityItem), "WorkItemTypeActivityItem", typeof(WorkItemTypeActivityItem), "VisibilityGroupActivityItem", typeof(VisibilityGroupActivityItem), "VisibilityUserActivityItem", typeof(VisibilityUserActivityItem))]
 public partial class MultiValueActivityItem : ActivityItem
 {

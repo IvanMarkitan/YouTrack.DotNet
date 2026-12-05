@@ -11,7 +11,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
-    /// <param name="query">Tag search query. Use the name of the tag to filter the list of tags. To learn more about search queries, see &lt;a href="api-query-syntax.topic"&gt;Query Syntax&lt;/a&gt;.</param>
+    /// <param name="query">Tag search query. Use the name of the tag to filter the list of tags. To learn more about search queries, see Query Syntax (api-query-syntax.topic).</param>
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
@@ -69,9 +69,9 @@ public partial interface IYouTrackApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>&lt;p&gt;This resource lets you get a list of issues that the specific tag is added to.&lt;/p&gt;&lt;list&gt;&lt;li&gt;The default issue sorting is `sort by: updated desc`.&lt;/li&gt;&lt;li&gt;If you don't provide the `$top` parameter, the number of returned issues is limited...</summary>
+    /// <summary>This resource lets you get a list of issues that the specific tag is added to. &lt;list&gt; The default issue sorting is `sort by: updated desc`. If you don't provide the `$top` parameter, the number of returned issues is limited to the Max issues to export value in the Global Settings of your YouTrack. &lt;/list&gt;</summary>
     /// <param name="id"/>
-    /// <param name="customFields">&lt;p&gt;The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them.&lt;/p&gt;&lt;p&gt;To show more than o...</param>
+    /// <param name="customFields">The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them. To show more than one custom field, use this parameter several times. See Sample 2 for reference.</param>
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>

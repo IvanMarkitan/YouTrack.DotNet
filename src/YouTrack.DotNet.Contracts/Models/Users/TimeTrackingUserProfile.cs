@@ -23,5 +23,4 @@ public partial class TimeTrackingUserProfile
     /// <summary>The <c>periodFormat</c> field.</summary>
     [JsonPropertyName("periodFormat")]
     public PeriodFieldFormat? PeriodFormat { get; set; }
-
 }

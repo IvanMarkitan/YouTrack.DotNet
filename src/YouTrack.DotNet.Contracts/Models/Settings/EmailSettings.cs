@@ -56,5 +56,4 @@ public partial class EmailSettings
     /// <summary>The <c>sslKey</c> field.</summary>
     [JsonPropertyName("sslKey")]
     public StorageEntry? SslKey { get; set; }
-
 }

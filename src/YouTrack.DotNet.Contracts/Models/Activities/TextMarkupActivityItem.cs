@@ -14,5 +14,4 @@ public partial class TextMarkupActivityItem : SimpleValueActivityItem
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("markup")]
     public string? Markup { get; set; }
-
 }

@@ -45,5 +45,4 @@ public partial class ChangesProcessor
     /// <summary>The <c>visibleForGroups</c> field.</summary>
     [JsonPropertyName("visibleForGroups")]
     public List<UserGroup>? VisibleForGroups { get; set; }
-
 }

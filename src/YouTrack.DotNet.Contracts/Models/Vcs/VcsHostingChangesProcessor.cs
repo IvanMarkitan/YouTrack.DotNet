@@ -22,5 +22,4 @@ public partial class VcsHostingChangesProcessor : ChangesProcessor
     /// <summary>The <c>path</c> field.</summary>
     [JsonPropertyName("path")]
     public string? Path { get; set; }
-
 }

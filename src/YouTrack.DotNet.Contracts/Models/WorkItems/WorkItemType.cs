@@ -27,5 +27,4 @@ public partial class WorkItemType
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
-
 }

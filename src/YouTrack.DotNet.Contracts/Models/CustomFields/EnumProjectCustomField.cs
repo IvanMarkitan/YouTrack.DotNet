@@ -18,5 +18,4 @@ public partial class EnumProjectCustomField : BundleProjectCustomField
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<EnumBundleElement>? DefaultValues { get; set; }
-
 }

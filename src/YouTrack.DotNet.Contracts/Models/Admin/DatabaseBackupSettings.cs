@@ -55,5 +55,4 @@ public partial class DatabaseBackupSettings
     /// <summary>The <c>notifiedUsers</c> field.</summary>
     [JsonPropertyName("notifiedUsers")]
     public List<User>? NotifiedUsers { get; set; }
-
 }

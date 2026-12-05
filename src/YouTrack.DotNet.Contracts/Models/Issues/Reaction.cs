@@ -27,5 +27,4 @@ public partial class Reaction
     /// <summary>The <c>reaction</c> field.</summary>
     [JsonPropertyName("reaction")]
     public string? Reaction_ { get; set; }
-
 }

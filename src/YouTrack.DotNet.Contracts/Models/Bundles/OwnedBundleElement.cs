@@ -13,5 +13,4 @@ public partial class OwnedBundleElement : BundleElement
     /// <summary>The <c>owner</c> field.</summary>
     [JsonPropertyName("owner")]
     public User? Owner { get; set; }
-
 }

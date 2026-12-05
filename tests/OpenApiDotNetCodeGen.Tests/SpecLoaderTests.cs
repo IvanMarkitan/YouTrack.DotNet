@@ -4528,6 +4528,103 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_ReadsDocumentationMarkupAsProse()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Markup", "version": "1" },
+              "paths": {
+                "/issues": {
+                  "get": {
+                    "parameters": [
+                      { "name": "query", "in": "query", "description": "<p>First part.</p><p>Second &amp; last.</p>", "schema": { "type": "string" } },
+                      { "name": "silent", "in": "query", "description": "Needs <control>Apply Commands Silently</control> permission.", "schema": { "type": "boolean" } },
+                      { "name": "docs", "in": "query", "description": "See <a href=\"https://example.com/docs\">the docs</a> for more.", "schema": { "type": "string" } },
+                      { "name": "escaped", "in": "query", "description": "&lt;p&gt;Escaped markup.&lt;/p&gt;", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+        var api = EmitApi(spec);
+
+        Assert.Contains("/// <param name=\"query\">First part. Second &amp; last.</param>", api);
+        Assert.Contains("/// <param name=\"silent\">Needs Apply Commands Silently permission.</param>", api);
+        Assert.Contains("/// <param name=\"docs\">See the docs (https://example.com/docs) for more.</param>", api);
+        Assert.Contains("/// <param name=\"escaped\">Escaped markup.</param>", api);
+        Assert.DoesNotContain("&lt;p&gt;", api);
+        Assert.DoesNotContain("<control>", api);
+    }
+
+    [Fact]
+    public void Emit_EndsAnOverLongDescriptionWithoutBreakingAWord()
+    {
+        var kept = "Short. " + new string('z', 300) + ".";
+        var sentence = kept + " " + new string('t', 200) + " tail.";
+        var words = string.Join(' ', Enumerable.Repeat("alpha", 100));
+        var spec = Load(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Long", "version": "1" },
+              "paths": {
+                "/issues": {
+                  "get": {
+                    "parameters": [
+                      { "name": "sentence", "in": "query", "description": "{{sentence}} and then some more prose past the cap.", "schema": { "type": "string" } },
+                      { "name": "words", "in": "query", "description": "{{words}}", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+        var api = EmitApi(spec);
+
+        // A sentence ends inside the cap, so the text stops there rather than mid-clause.
+        Assert.Contains($"/// <param name=\"sentence\">{kept}</param>", api);
+        // No sentence fits, so the cut lands on a whole word and says it was cut.
+        Assert.Contains("alpha…</param>", api);
+        Assert.DoesNotContain("...", api);
+    }
+
+    [Fact]
+    public void Emit_WritesNoBlankLineBeforeTheClosingBrace()
+    {
+        var model = EmitModel(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Holder", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Holder": {
+                    "type": "object",
+                    "properties": {
+                      "first": { "type": "string" },
+                      "second": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+            """,
+            "Holder");
+
+        Assert.Contains("{ get; set; }\n\n", model);
+        Assert.Contains("public string? Second { get; set; }\n}", model);
+        Assert.DoesNotContain("{ get; set; }\n\n}", model);
+    }
+
+    [Fact]
     public void Emit_ImportsAContractsAliasInsteadOfQualifyingEveryReference()
     {
         var client = EmitClient(

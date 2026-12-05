@@ -14,5 +14,4 @@ public partial class PullRequestChangeActivityItem : CreatedDeletedActivityItem
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pullRequest")]
     public PullRequest? PullRequest { get; set; }
-
 }

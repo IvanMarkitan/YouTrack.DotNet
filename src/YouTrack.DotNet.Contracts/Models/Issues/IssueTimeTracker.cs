@@ -29,5 +29,4 @@ public partial class IssueTimeTracker
     /// <summary>The <c>workItems</c> field.</summary>
     [JsonPropertyName("workItems")]
     public List<IssueWorkItem>? WorkItems { get; set; }
-
 }

@@ -58,5 +58,4 @@ public partial class CommandList
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public CommandVisibility? Visibility { get; set; }
-
 }

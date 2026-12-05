@@ -98,5 +98,4 @@ public partial class Agile
     /// <summary>The <c>visibleForProjectBased</c> field.</summary>
     [JsonPropertyName("visibleForProjectBased")]
     public bool? VisibleForProjectBased { get; set; }
-
 }

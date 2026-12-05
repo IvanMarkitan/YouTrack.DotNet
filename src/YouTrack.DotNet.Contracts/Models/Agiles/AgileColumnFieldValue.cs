@@ -18,5 +18,4 @@ public partial class AgileColumnFieldValue : DatabaseAttributeValue
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
-
 }

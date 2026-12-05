@@ -28,5 +28,4 @@ public partial class ColumnSettings
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
 }

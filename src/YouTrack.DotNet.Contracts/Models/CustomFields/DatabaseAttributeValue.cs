@@ -15,5 +15,4 @@ public partial class DatabaseAttributeValue
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
 }

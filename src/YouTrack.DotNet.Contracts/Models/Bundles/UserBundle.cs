@@ -23,5 +23,4 @@ public partial class UserBundle : Bundle
     /// <summary>The <c>individuals</c> field.</summary>
     [JsonPropertyName("individuals")]
     public List<User>? Individuals { get; set; }
-
 }

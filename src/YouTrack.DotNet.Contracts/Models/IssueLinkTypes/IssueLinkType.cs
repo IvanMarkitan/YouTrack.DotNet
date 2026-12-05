@@ -56,5 +56,4 @@ public partial class IssueLinkType
     /// <summary>The <c>targetToSource</c> field.</summary>
     [JsonPropertyName("targetToSource")]
     public string? TargetToSource { get; set; }
-
 }

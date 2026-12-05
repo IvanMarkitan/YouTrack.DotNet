@@ -13,5 +13,4 @@ public partial class OrganizationScope : AccessScope
     /// <summary>The <c>organization</c> field.</summary>
     [JsonPropertyName("organization")]
     public Organization? Organization { get; set; }
-
 }

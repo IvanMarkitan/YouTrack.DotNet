@@ -84,5 +84,4 @@ public partial class Suggestion
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("suffix")]
     public string? Suffix { get; set; }
-
 }

@@ -24,5 +24,4 @@ public partial class Logo
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
-
 }

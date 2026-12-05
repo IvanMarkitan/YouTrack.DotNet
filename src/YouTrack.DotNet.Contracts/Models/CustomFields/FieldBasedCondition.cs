@@ -22,5 +22,4 @@ public partial class FieldBasedCondition : CustomFieldCondition
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
     public List<BundleElement>? Values { get; set; }
-
 }

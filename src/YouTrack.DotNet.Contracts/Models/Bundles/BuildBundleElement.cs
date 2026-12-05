@@ -13,5 +13,4 @@ public partial class BuildBundleElement : BundleElement
     /// <summary>The <c>assembleDate</c> field.</summary>
     [JsonPropertyName("assembleDate")]
     public long? AssembleDate { get; set; }
-
 }

@@ -49,5 +49,4 @@ public partial class GlobalSettings
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("systemSettings")]
     public SystemSettings? SystemSettings { get; set; }
-
 }

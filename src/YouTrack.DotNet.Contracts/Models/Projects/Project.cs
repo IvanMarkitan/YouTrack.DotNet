@@ -66,5 +66,4 @@ public partial class Project : IssueFolder
     /// <summary>The <c>template</c> field.</summary>
     [JsonPropertyName("template")]
     public bool? Template { get; set; }
-
 }

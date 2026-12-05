@@ -15,5 +15,4 @@ public partial class BaseBundle : Bundle
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
     public List<BundleElement>? Values { get; set; }
-
 }

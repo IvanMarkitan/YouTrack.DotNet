@@ -11,7 +11,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>Resource that provides access to work items.</summary>
-    /// <param name="query">Issue search query. Read more about the search syntax here: &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/?Search-and-Command-Attributes"&gt;Search Query Reference&lt;/a&gt;</param>
+    /// <param name="query">Issue search query. Read more about the search syntax here: Search Query Reference (https://www.jetbrains.com/help/youtrack/cloud/?Search-and-Command-Attributes)</param>
     /// <param name="startDate">The start date of the time interval where the work item dates belong. Accepts a date in a string format: `YYYY-MM-DD`.</param>
     /// <param name="endDate">The end date of the time interval where the work item dates belong. Accepts a date in a string format: `YYYY-MM-DD`.</param>
     /// <param name="start">A timestamp in milliseconds indicating the start of the interval where the work item dates belong.</param>

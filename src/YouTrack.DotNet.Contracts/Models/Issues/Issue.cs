@@ -148,5 +148,4 @@ public partial class Issue
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("wikifiedDescription")]
     public string? WikifiedDescription { get; set; }
-
 }

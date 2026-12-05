@@ -45,5 +45,4 @@ public partial class BundleElement
     /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
     public int? Ordinal { get; set; }
-
 }

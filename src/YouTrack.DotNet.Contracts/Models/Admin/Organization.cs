@@ -41,5 +41,4 @@ public partial class Organization
     /// <summary>The <c>projects</c> field.</summary>
     [JsonPropertyName("projects")]
     public List<Project>? Projects { get; set; }
-
 }

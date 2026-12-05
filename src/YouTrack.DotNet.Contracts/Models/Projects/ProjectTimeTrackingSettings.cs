@@ -45,5 +45,4 @@ public partial class ProjectTimeTrackingSettings
     /// <summary>The <c>workItemTypes</c> field.</summary>
     [JsonPropertyName("workItemTypes")]
     public List<WorkItemType>? WorkItemTypes { get; set; }
-
 }

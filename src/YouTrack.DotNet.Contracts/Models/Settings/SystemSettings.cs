@@ -48,5 +48,4 @@ public partial class SystemSettings
     /// <summary>The <c>maxUploadFileSize</c> field.</summary>
     [JsonPropertyName("maxUploadFileSize")]
     public long? MaxUploadFileSize { get; set; }
-
 }

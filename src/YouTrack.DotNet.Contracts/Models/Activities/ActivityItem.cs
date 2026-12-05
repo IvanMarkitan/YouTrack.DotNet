@@ -57,5 +57,4 @@ public partial class ActivityItem
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("timestamp")]
     public long? Timestamp { get; set; }
-
 }

@@ -19,5 +19,4 @@ public partial class SavedQuery : WatchFolder
     /// <summary>The <c>query</c> field.</summary>
     [JsonPropertyName("query")]
     public string? Query { get; set; }
-
 }

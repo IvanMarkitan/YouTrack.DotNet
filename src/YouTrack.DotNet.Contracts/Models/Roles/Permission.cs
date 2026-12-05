@@ -56,5 +56,4 @@ public partial class Permission
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("scope")]
     public Dictionary<string, JsonElement>? Scope { get; set; }
-
 }

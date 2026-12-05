@@ -19,5 +19,4 @@ public partial class IssueFolder
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
-
 }

@@ -28,5 +28,4 @@ public partial class Tag : WatchFolder
     /// <summary>The <c>untagOnResolve</c> field.</summary>
     [JsonPropertyName("untagOnResolve")]
     public bool? UntagOnResolve { get; set; }
-
 }

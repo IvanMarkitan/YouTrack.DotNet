@@ -24,5 +24,4 @@ public partial class OnlineUsers
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("users")]
     public int? Users { get; set; }
-
 }

@@ -24,5 +24,4 @@ public partial class NotificationSettings
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
 }

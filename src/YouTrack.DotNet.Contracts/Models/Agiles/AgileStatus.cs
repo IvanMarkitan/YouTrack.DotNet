@@ -40,5 +40,4 @@ public partial class AgileStatus
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("warnings")]
     public List<string>? Warnings { get; set; }
-
 }

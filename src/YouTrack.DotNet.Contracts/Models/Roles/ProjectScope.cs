@@ -13,5 +13,4 @@ public partial class ProjectScope : AccessScope
     /// <summary>The <c>project</c> field.</summary>
     [JsonPropertyName("project")]
     public Project? Project { get; set; }
-
 }

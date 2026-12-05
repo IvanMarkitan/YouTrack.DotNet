@@ -14,5 +14,4 @@ public partial class CommentActivityItem : CreatedDeletedActivityItem
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("authorGroup")]
     public UserGroup? AuthorGroup { get; set; }
-
 }

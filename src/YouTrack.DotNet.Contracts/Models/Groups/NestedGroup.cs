@@ -45,5 +45,4 @@ public partial class NestedGroup : UserGroup
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("viewers")]
     public Dictionary<string, JsonElement>? Viewers { get; set; }
-
 }

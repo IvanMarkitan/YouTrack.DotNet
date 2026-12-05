@@ -149,5 +149,4 @@ public partial class Telemetry
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("usedMemory")]
     public string? UsedMemory { get; set; }
-
 }

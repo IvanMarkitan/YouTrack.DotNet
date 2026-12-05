@@ -14,5 +14,4 @@ public partial class ProjectBasedColorCoding : ColorCoding
     /// <summary>The <c>projectColors</c> field.</summary>
     [JsonPropertyName("projectColors")]
     public List<ProjectColor>? ProjectColors { get; set; }
-
 }

@@ -29,5 +29,4 @@ public partial class FieldStyle
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
 }

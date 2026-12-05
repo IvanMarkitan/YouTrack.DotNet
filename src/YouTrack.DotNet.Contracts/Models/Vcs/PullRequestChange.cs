@@ -54,5 +54,4 @@ public partial class PullRequestChange
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("userNotFoundReason")]
     public int? UserNotFoundReason { get; set; }
-
 }

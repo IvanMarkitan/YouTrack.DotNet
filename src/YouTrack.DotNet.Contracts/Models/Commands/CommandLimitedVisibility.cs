@@ -20,5 +20,4 @@ public partial class CommandLimitedVisibility : CommandVisibility
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("permittedUsers")]
     public List<User>? PermittedUsers { get; set; }
-
 }

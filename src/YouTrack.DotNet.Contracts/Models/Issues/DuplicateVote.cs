@@ -29,5 +29,4 @@ public partial class DuplicateVote
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("user")]
     public User? User { get; set; }
-
 }

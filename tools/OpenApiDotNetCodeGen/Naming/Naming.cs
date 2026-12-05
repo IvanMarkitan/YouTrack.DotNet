@@ -73,12 +73,16 @@ internal static class Naming
             return string.Empty;
         }
 
-        var single = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var single = Plain(text);
         return single.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
     }
 
-    /// <summary>Single-line summary capped so generated documents stay readable.</summary>
-    public static string Summary(string? text, int limit = 240)
+    /// <summary>
+    /// Single-line summary: the document's prose with its markup read away, capped only so an
+    /// unbounded paragraph cannot make a doc line unreadable. The cap is well past the longest
+    /// description a real document writes, so a summary normally keeps every word.
+    /// </summary>
+    public static string Summary(string? text, int limit = 480)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -86,10 +90,66 @@ internal static class Naming
         }
 
         // Cap the plain text: cutting the escaped text can split an entity such as &gt; in half.
-        var single = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        var capped = single.Length <= limit ? single : single[..limit].TrimEnd() + "...";
-        return Xml(capped);
+        return Xml(Cap(Plain(text), limit));
     }
+
+    /// <summary>
+    /// The document's prose without its markup: a paragraph or line break is a space, a link keeps
+    /// its label and gains its target in brackets, and any other tag is dropped with its name.
+    /// </summary>
+    private static string Plain(string text)
+    {
+        var decoded = DecodeEntities(text);
+        var linked = Link.Replace(decoded, static match => $"{match.Groups["label"].Value} ({match.Groups["href"].Value})");
+        var untagged = Tag.Replace(linked, " ");
+        return string.Join(' ', untagged.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    /// <summary>
+    /// Ends an over-long line at its last sentence inside the limit, or failing that at its last
+    /// word, so the text never stops in the middle of a word or an entity.
+    /// </summary>
+    private static string Cap(string text, int limit)
+    {
+        if (text.Length <= limit)
+        {
+            return text;
+        }
+
+        var window = text[..limit];
+        var sentence = window.LastIndexOfAny(['.', '!', '?']);
+        if (sentence >= limit / 2 && (sentence == window.Length - 1 || char.IsWhiteSpace(text[sentence + 1])))
+        {
+            return window[..(sentence + 1)].TrimEnd();
+        }
+
+        var word = window.LastIndexOf(' ');
+        return (word > 0 ? window[..word] : window).TrimEnd().TrimEnd(',', ';', ':') + "…";
+    }
+
+    private static string DecodeEntities(string text) =>
+        text.Replace("&lt;", "<", StringComparison.OrdinalIgnoreCase)
+            .Replace("&gt;", ">", StringComparison.OrdinalIgnoreCase)
+            .Replace("&quot;", "\"", StringComparison.OrdinalIgnoreCase)
+            .Replace("&apos;", "'", StringComparison.OrdinalIgnoreCase)
+            .Replace("&#39;", "'", StringComparison.Ordinal)
+            .Replace("&nbsp;", " ", StringComparison.OrdinalIgnoreCase)
+            .Replace("&amp;", "&", StringComparison.OrdinalIgnoreCase);
+
+    private static readonly System.Text.RegularExpressions.Regex Link = new(
+        """<a\s[^>]*?href\s*=\s*["'](?<href>[^"']*)["'][^>]*>(?<label>.*?)</a\s*>""",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase |
+        System.Text.RegularExpressions.RegexOptions.Singleline |
+        System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>
+    /// The tags a document writes as markup. An angle-bracketed word outside this list is prose —
+    /// a summary such as <c>A &amp; B &lt;sorted&gt;</c> keeps its text — so only these are dropped.
+    /// </summary>
+    private static readonly System.Text.RegularExpressions.Regex Tag = new(
+        """</?(?:a|abbr|b|blockquote|br|code|control|dd|del|div|dl|dt|em|h[1-6]|hr|i|img|ins|kbd|li|ol|p|pre|q|s|samp|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul|var)\b[^>]*>""",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase |
+        System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>
     /// Escapes a document string for a C# literal. A literal ends at CR, LF and the other

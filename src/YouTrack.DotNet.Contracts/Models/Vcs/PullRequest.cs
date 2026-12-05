@@ -99,5 +99,4 @@ public partial class PullRequest
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("userNotFoundReason")]
     public int? UserNotFoundReason { get; set; }
-
 }

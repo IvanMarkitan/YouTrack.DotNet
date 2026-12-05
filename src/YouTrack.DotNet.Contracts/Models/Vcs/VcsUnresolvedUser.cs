@@ -14,5 +14,4 @@ public partial class VcsUnresolvedUser : User
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
     public string? Name { get; set; }
-
 }

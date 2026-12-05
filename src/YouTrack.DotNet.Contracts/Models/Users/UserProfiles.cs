@@ -34,5 +34,4 @@ public partial class UserProfiles
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("timetracking")]
     public TimeTrackingUserProfile? Timetracking { get; set; }
-
 }

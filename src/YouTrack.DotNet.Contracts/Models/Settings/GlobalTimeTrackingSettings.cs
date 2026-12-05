@@ -35,5 +35,4 @@ public partial class GlobalTimeTrackingSettings
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("workTimeSettings")]
     public WorkTimeSettings? WorkTimeSettings { get; set; }
-
 }

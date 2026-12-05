@@ -25,5 +25,4 @@ public partial class WatchFolder : IssueFolder
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updateSharingSettings")]
     public WatchFolderSharingSettings? UpdateSharingSettings { get; set; }
-
 }

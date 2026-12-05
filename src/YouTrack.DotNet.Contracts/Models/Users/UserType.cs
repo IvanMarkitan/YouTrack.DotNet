@@ -19,5 +19,4 @@ public partial class UserType
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
 }

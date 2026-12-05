@@ -34,5 +34,4 @@ public partial class IssueVoters
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("original")]
     public List<User>? Original { get; set; }
-
 }

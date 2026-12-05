@@ -34,5 +34,4 @@ public partial class AssignedRole
     /// <summary>The <c>scope</c> field.</summary>
     [JsonPropertyName("scope")]
     public AccessScope? Scope { get; set; }
-
 }

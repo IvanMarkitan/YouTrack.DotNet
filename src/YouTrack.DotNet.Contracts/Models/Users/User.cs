@@ -91,5 +91,4 @@ public partial class User
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("userType")]
     public UserType? UserType { get; set; }
-
 }

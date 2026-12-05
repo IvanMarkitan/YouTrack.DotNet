@@ -13,5 +13,4 @@ public partial class StarWatchFolder : WatchFolder
     /// <summary>The <c>removeOnResolve</c> field.</summary>
     [JsonPropertyName("removeOnResolve")]
     public bool? RemoveOnResolve { get; set; }
-
 }

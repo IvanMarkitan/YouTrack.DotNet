@@ -9,13 +9,13 @@ namespace YouTrack.DotNet;
 
 public partial interface IYouTrackApi
 {
-    /// <summary>This resource provides access to issue-related activity that is wrapped inside a page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that supports iteration over the...</summary>
+    /// <summary>This resource provides access to issue-related activity that is wrapped inside a page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that supports iteration over the activities from the place the page is finished.</summary>
     /// <param name="categories"/>
-    /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first....</param>
+    /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first. By default, `false`.</param>
     /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
     /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
     /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
-    /// <param name="issueQuery">Issue search query. For details about search syntax, refer to the &lt;a href="https://www.jetbrains.com/help/youtrack/cloud/search-and-command-attributes.html"&gt;YouTrack documentation&lt;/a&gt;.</param>
+    /// <param name="issueQuery">Issue search query. For details about search syntax, refer to the YouTrack documentation (https://www.jetbrains.com/help/youtrack/cloud/search-and-command-attributes.html).</param>
     /// <param name="cursor"/>
     /// <param name="activityId">ID of the activity that should be included in the page. The activity is allocated to the middle of the page.</param>
     /// <param name="fields"/>

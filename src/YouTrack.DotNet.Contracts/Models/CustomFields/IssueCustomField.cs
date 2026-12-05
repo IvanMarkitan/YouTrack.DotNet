@@ -32,5 +32,4 @@ public partial class IssueCustomField
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("value")]
     public Dictionary<string, JsonElement>? Value { get; set; }
-
 }

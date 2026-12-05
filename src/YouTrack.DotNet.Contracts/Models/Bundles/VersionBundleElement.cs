@@ -21,5 +21,4 @@ public partial class VersionBundleElement : BundleElement
     /// <summary>The <c>startDate</c> field.</summary>
     [JsonPropertyName("startDate")]
     public long? StartDate { get; set; }
-
 }

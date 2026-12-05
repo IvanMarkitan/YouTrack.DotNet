@@ -45,5 +45,4 @@ public partial class UserGroup
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("usersCount")]
     public long? UsersCount { get; set; }
-
 }

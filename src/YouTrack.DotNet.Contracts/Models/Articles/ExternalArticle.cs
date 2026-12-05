@@ -34,5 +34,4 @@ public partial class ExternalArticle
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
-
 }

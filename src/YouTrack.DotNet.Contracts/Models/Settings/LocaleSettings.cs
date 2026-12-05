@@ -27,5 +27,4 @@ public partial class LocaleSettings
     /// <summary>The <c>locale</c> field.</summary>
     [JsonPropertyName("locale")]
     public LocaleDescriptor? Locale { get; set; }
-
 }

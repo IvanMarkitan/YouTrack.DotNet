@@ -13,5 +13,4 @@ public partial class StateBundleElement : LocalizableBundleElement
     /// <summary>The <c>isResolved</c> field.</summary>
     [JsonPropertyName("isResolved")]
     public bool? IsResolved { get; set; }
-
 }

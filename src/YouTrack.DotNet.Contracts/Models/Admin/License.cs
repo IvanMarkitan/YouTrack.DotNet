@@ -32,5 +32,4 @@ public partial class License
     /// <summary>The <c>username</c> field.</summary>
     [JsonPropertyName("username")]
     public string? Username { get; set; }
-
 }

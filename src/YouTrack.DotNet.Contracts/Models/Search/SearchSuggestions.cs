@@ -41,5 +41,4 @@ public partial class SearchSuggestions
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("suggestions")]
     public List<Suggestion>? Suggestions { get; set; }
-
 }

@@ -19,5 +19,4 @@ public partial class CustomFieldCondition
     /// <summary>The <c>parent</c> field.</summary>
     [JsonPropertyName("parent")]
     public ProjectCustomField? Parent { get; set; }
-
 }

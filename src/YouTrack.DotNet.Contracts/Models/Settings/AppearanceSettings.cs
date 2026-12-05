@@ -32,5 +32,4 @@ public partial class AppearanceSettings
     /// <summary>The <c>timeZone</c> field.</summary>
     [JsonPropertyName("timeZone")]
     public TimeZoneDescriptor? TimeZone { get; set; }
-
 }

@@ -20,5 +20,4 @@ public partial class Bundle
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isUpdateable")]
     public bool? IsUpdateable { get; set; }
-
 }

@@ -62,5 +62,4 @@ public partial class Sprint
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("unresolvedIssuesCount")]
     public int? UnresolvedIssuesCount { get; set; }
-
 }

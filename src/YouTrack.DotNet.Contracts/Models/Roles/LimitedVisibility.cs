@@ -18,5 +18,4 @@ public partial class LimitedVisibility : Visibility
     /// <summary>The <c>permittedUsers</c> field.</summary>
     [JsonPropertyName("permittedUsers")]
     public List<User>? PermittedUsers { get; set; }
-
 }

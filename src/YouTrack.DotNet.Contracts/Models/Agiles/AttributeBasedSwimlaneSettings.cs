@@ -18,5 +18,4 @@ public partial class AttributeBasedSwimlaneSettings : SwimlaneSettings
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
     public List<SwimlaneEntityAttributeValue>? Values { get; set; }
-
 }

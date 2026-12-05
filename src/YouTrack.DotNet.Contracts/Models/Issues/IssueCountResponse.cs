@@ -35,5 +35,4 @@ public partial class IssueCountResponse
     /// <summary>The <c>unresolvedOnly</c> field.</summary>
     [JsonPropertyName("unresolvedOnly")]
     public bool? UnresolvedOnly { get; set; }
-
 }

@@ -34,5 +34,4 @@ public partial class BackupStatus
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
-
 }

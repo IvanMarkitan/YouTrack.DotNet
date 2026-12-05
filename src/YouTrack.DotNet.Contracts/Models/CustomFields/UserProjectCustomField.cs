@@ -18,5 +18,4 @@ public partial class UserProjectCustomField : BundleProjectCustomField
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
     public List<User>? DefaultValues { get; set; }
-
 }

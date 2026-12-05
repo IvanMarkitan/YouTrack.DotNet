@@ -23,5 +23,4 @@ public partial class ProjectTeam : UserGroup
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("project")]
     public Project? Project { get; set; }
-
 }

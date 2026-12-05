@@ -101,5 +101,4 @@ public partial class IssueAttachment
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public Visibility? Visibility { get; set; }
-
 }

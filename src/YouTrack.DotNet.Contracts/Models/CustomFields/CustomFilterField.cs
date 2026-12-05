@@ -14,5 +14,4 @@ public partial class CustomFilterField : FilterField
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("customField")]
     public CustomField? CustomField { get; set; }
-
 }

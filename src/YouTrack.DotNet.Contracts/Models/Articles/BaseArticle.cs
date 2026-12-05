@@ -36,5 +36,4 @@ public partial class BaseArticle
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public Visibility? Visibility { get; set; }
-
 }

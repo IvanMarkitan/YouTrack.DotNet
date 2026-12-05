@@ -58,5 +58,4 @@ public partial class IssueWorkItem : BaseWorkItem
     /// <summary>The <c>updated</c> field.</summary>
     [JsonPropertyName("updated")]
     public long? Updated { get; set; }
-
 }

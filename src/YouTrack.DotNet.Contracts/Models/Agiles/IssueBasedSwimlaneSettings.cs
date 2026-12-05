@@ -22,5 +22,4 @@ public partial class IssueBasedSwimlaneSettings : SwimlaneSettings
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
     public List<SwimlaneValue>? Values { get; set; }
-
 }

@@ -69,5 +69,4 @@ public partial class IssueComment
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
     public Visibility? Visibility { get; set; }
-
 }
