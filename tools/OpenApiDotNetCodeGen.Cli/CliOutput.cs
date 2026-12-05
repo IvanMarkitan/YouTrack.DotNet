@@ -17,7 +17,7 @@ internal static class CliOutput
         output.WriteLine($"lint:       {errors} error(s), {warnings} warning(s), {fixedCount} fixed");
         foreach (var finding in findings)
         {
-            output.WriteLine($"{Label(finding.Severity)} {finding.Message}");
+            output.WriteLine($"{Label(finding.Severity, output)}{finding.Message}");
         }
     }
 
@@ -28,7 +28,7 @@ internal static class CliOutput
         TextWriter error)
     {
         error.WriteLine(
-            $"invalid:    {path}: {findings.Count} finding(s) against the official " +
+            $"{CliStyle.Label("invalid", error)}{path}: {findings.Count} finding(s) against the official " +
             $"OpenAPI {version ?? "unknown"} schema");
         foreach (var finding in findings.Take(100))
         {
@@ -46,14 +46,14 @@ internal static class CliOutput
         if (patch.HasChanges)
         {
             output.WriteLine(
-                $"fixed:      patched in memory (security {patch.SecurityFixed}, " +
+                $"{CliStyle.Label("fixed", output)}patched in memory (security {patch.SecurityFixed}, " +
                 $"credentials {patch.CredentialsRemoved}, discriminators {patch.DiscriminatorsFixed}, " +
                 $"$ref siblings {patch.RefSiblingsWrapped})");
         }
 
         foreach (var warning in warnings)
         {
-            output.WriteLine($"warning:    {warning}");
+            output.WriteLine($"{CliStyle.Label("warning", output)}{warning}");
         }
     }
 
@@ -69,10 +69,10 @@ internal static class CliOutput
         _ => "unknown",
     };
 
-    private static string Label(LintSeverity severity) => severity switch
+    private static string Label(LintSeverity severity, TextWriter writer) => severity switch
     {
-        LintSeverity.Error => "error:     ",
-        LintSeverity.Warning => "warning:   ",
-        _ => "fixed:     ",
+        LintSeverity.Error => CliStyle.Label("error", writer),
+        LintSeverity.Warning => CliStyle.Label("warning", writer),
+        _ => CliStyle.Label("fixed", writer),
     };
 }

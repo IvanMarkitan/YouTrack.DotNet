@@ -124,7 +124,7 @@ internal static class RefreshCommand
         output.WriteLine($"$ref siblings wrapped:            {result.Patch.RefSiblingsWrapped}");
         foreach (var warning in result.Warnings)
         {
-            output.WriteLine($"warning:    {warning}");
+            output.WriteLine($"{CliStyle.Label("warning", output)}{warning}");
         }
 
         output.WriteLine($"problems:   {result.Problems.Count}");

@@ -47,7 +47,7 @@ if (configPath is not null)
     }
     catch (ProjectDefaultsException exception)
     {
-        Console.Error.WriteLine($"error:      {exception.Message}");
+        Console.Error.WriteLine($"{CliStyle.Label("error", Console.Error)}{exception.Message}");
         return 2;
     }
 }
@@ -141,14 +141,15 @@ CliOutput.WriteLint(result.LintFindings, Console.Out);
 if (result.Status == GenerationStatus.LintFailed)
 {
     var errors = result.LintFindings.Count(finding => finding.Severity == LintSeverity.Error);
-    Console.Error.WriteLine($"aborted:    {errors} lint error(s); nothing was generated.");
+    Console.Error.WriteLine(
+        $"{CliStyle.Label("aborted", Console.Error)}{errors} lint error(s); nothing was generated.");
     return 2;
 }
 
 if (result.Status == GenerationStatus.Failed)
 {
     CliOutput.WritePatch(result.Patch, result.Warnings, Console.Out);
-    Console.Error.WriteLine($"error:      {specPath}: {result.Error}");
+    Console.Error.WriteLine($"{CliStyle.Label("error", Console.Error)}{specPath}: {result.Error}");
     return 2;
 }
 
@@ -157,7 +158,8 @@ CliOutput.WritePatch(result.Patch, result.Warnings, Console.Out);
 foreach (var reference in result.UntypedReferences)
 {
     Console.Out.WriteLine(
-        $"warning:    $ref '{reference}' is not a component schema; mapped to JsonElement.");
+        $"{CliStyle.Label("warning", Console.Out)}$ref '{reference}' is not a component schema; " +
+        "mapped to JsonElement.");
 }
 
 var featuresDirectory = Path.Combine(result.SdkDirectory, "Features");
@@ -227,7 +229,7 @@ static int Validate(string[] args)
     var result = CodeGenerator.Validate(path);
     if (result.Error is not null)
     {
-        Console.Error.WriteLine($"error:      {path}: {result.Error}");
+        Console.Error.WriteLine($"{CliStyle.Label("error", Console.Error)}{path}: {result.Error}");
         return 2;
     }
 
