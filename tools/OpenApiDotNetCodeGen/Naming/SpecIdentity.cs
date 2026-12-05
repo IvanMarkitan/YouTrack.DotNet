@@ -91,8 +91,9 @@ internal static class SpecIdentity
         var builder = new StringBuilder();
         foreach (var word in text.Split(Separators, StringSplitOptions.RemoveEmptyEntries))
         {
-            // "Acme 2026.3" and "Stripe_2026-11-18" name a version after the product.
-            if (word.All(char.IsDigit))
+            // "Acme 2026.3" and "Stripe_2026-11-18" name a version after the product, and so does
+            // the lettered form "GitHub v3" the endpoint naming already treats as a version.
+            if (word.All(char.IsDigit) || EndpointNaming.IsVersionSegment(word))
             {
                 break;
             }
