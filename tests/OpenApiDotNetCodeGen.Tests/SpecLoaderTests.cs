@@ -4199,8 +4199,15 @@ public sealed class SpecLoaderTests
         .Select(static line => line["using ".Length..^1])
         .ToArray();
 
+    /// <summary>
+    /// A generated file's text with CRLF folded to LF. The writer ends every line with CRLF, so an
+    /// assertion that spans a line break reads one convention rather than two.
+    /// </summary>
+    private static string ReadGenerated(string path) =>
+        File.ReadAllText(path).Replace("\r\n", "\n", StringComparison.Ordinal);
+
     private static string Read(string directory, string folder, string fileName) =>
-        File.ReadAllText(Path.Combine(directory, folder, fileName));
+        ReadGenerated(Path.Combine(directory, folder, fileName));
 
     [Fact]
     public void Emit_TypesScalarArrayAndBooleanRootsAtABodyAndAResponse()
@@ -4737,7 +4744,8 @@ public sealed class SpecLoaderTests
         try
         {
             new ModelEmitter(spec, directory).Emit();
-            return File.ReadAllText(Directory.GetFiles(directory, $"{schemaName}.cs", SearchOption.AllDirectories).Single());
+            return ReadGenerated(
+                Directory.GetFiles(directory, $"{schemaName}.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {
@@ -4755,7 +4763,7 @@ public sealed class SpecLoaderTests
         {
             new ApiSurfaceEmitter(directory).Emit();
             new ClientEmitter(spec, directory, names).Emit();
-            return File.ReadAllText(Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories).Single());
+            return ReadGenerated(Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {
@@ -4770,7 +4778,7 @@ public sealed class SpecLoaderTests
         try
         {
             new InterfaceEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
-            return File.ReadAllText(
+            return ReadGenerated(
                 Directory.GetFiles(directory, "*Api.cs", SearchOption.AllDirectories).Single());
         }
         finally
@@ -4785,7 +4793,7 @@ public sealed class SpecLoaderTests
         try
         {
             new InterfaceEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit();
-            return File.ReadAllText(
+            return ReadGenerated(
                 Directory.GetFiles(directory, $"{group}Api.cs", SearchOption.AllDirectories).Single());
         }
         finally

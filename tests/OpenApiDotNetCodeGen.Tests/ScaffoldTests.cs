@@ -94,10 +94,10 @@ public sealed class ScaffoldTests
             var solutionPath = Path.Combine(root, "Acme.Sdk.slnx");
             Assert.Equal(solutionPath, result.SolutionFile);
             Assert.Equal(
-                "<Solution>\n" +
-                "  <Project Path=\"Acme.Contracts/Acme.Contracts.csproj\" />\n" +
-                "  <Project Path=\"Acme.Sdk/Acme.Sdk.csproj\" />\n" +
-                "</Solution>\n",
+                "<Solution>\r\n" +
+                "  <Project Path=\"Acme.Contracts/Acme.Contracts.csproj\" />\r\n" +
+                "  <Project Path=\"Acme.Sdk/Acme.Sdk.csproj\" />\r\n" +
+                "</Solution>\r\n",
                 File.ReadAllText(solutionPath));
 
             var again = CodeGenerator.Generate(options);
@@ -113,6 +113,60 @@ public sealed class ScaffoldTests
             Directory.Delete(root, recursive: true);
         }
     }
+
+    [Fact]
+    public void Generate_WritesEveryFileTwoSpaceProjectFilesAndCrlfLines()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var contracts = Path.Combine(root, "Acme.Contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                DiscriminatorAttributeName = "AcmeDiscriminator",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // .editorconfig indents project files by two and ends every line with CRLF, so neither a
+            // scaffolded file nor an emitted one leaves anything for an editor to rewrite.
+            const string PropertyGroup = "<Project Sdk=\"Microsoft.NET.Sdk\">\r\n\r\n  <PropertyGroup>\r\n    <TargetFramework>net10.0</TargetFramework>\r\n";
+
+            var sdkProject = File.ReadAllText(Path.Combine(sdk, "Acme.Sdk.csproj"));
+            var contractsProject = File.ReadAllText(Path.Combine(contracts, "Acme.Contracts.csproj"));
+            Assert.Contains(PropertyGroup, sdkProject);
+            Assert.Contains(PropertyGroup, contractsProject);
+            Assert.Contains("\r\n  <ItemGroup>\r\n    <ProjectReference ", sdkProject);
+            EndsEveryLineWithCrlf(sdkProject);
+            EndsEveryLineWithCrlf(contractsProject);
+            EndsEveryLineWithCrlf(File.ReadAllText(Path.Combine(sdk, "ApiResponse.cs")));
+            EndsEveryLineWithCrlf(File.ReadAllText(Path.Combine(root, "Acme.Sdk.slnx")));
+            EndsEveryLineWithCrlf(File.ReadAllText(
+                Directory.GetFiles(contracts, "Document.cs", SearchOption.AllDirectories).Single()));
+            EndsEveryLineWithCrlf(File.ReadAllText(
+                Directory.GetFiles(sdk, "DocumentsClient.cs", SearchOption.AllDirectories).Single()));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>True when the text uses CRLF throughout, so no bare LF reaches the file.</summary>
+    private static void EndsEveryLineWithCrlf(string text) =>
+        Assert.DoesNotContain("\n", text.Replace("\r\n", string.Empty, StringComparison.Ordinal), StringComparison.Ordinal);
 
     [Fact]
     public void Generate_ScaffoldsPlaceholderPackageMetadata()
@@ -175,9 +229,9 @@ public sealed class ScaffoldTests
 
             var client = File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs"));
             Assert.Contains("DefaultBaseUrl = new(\"https://acme.test/api/\");", client);
-            Assert.DoesNotContain("\r\n", client, StringComparison.Ordinal);
+            Assert.DoesNotContain("\n", client.Replace("\r\n", string.Empty, StringComparison.Ordinal));
             Assert.False(client.EndsWith('\n'));
-            Assert.EndsWith("</Project>\n", File.ReadAllText(Path.Combine(sdk, "YouTrack.DotNet.csproj")));
+            Assert.EndsWith("</Project>\r\n", File.ReadAllText(Path.Combine(sdk, "YouTrack.DotNet.csproj")));
         }
         finally
         {

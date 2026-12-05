@@ -139,12 +139,12 @@ public sealed class OptionsGenerationTests
             var solutionPath = Path.Combine(container, "AcmeApi.slnx");
             Assert.Equal(solutionPath, result.SolutionFile);
             Assert.Equal(
-                "<Solution>\n" +
-                "  <Project Path=\"Acme.Contracts/Acme.Contracts.csproj\" />\n" +
-                "  <Project Path=\"Acme.Api/Acme.Api.csproj\" />\n" +
-                "  <Project Path=\"Acme.Sdk/Acme.Sdk.csproj\" />\n" +
-                "  <Project Path=\"Acme.Consumer/Acme.Consumer.csproj\" />\n" +
-                "</Solution>\n",
+                "<Solution>\r\n" +
+                "  <Project Path=\"Acme.Contracts/Acme.Contracts.csproj\" />\r\n" +
+                "  <Project Path=\"Acme.Api/Acme.Api.csproj\" />\r\n" +
+                "  <Project Path=\"Acme.Sdk/Acme.Sdk.csproj\" />\r\n" +
+                "  <Project Path=\"Acme.Consumer/Acme.Consumer.csproj\" />\r\n" +
+                "</Solution>\r\n",
                 File.ReadAllText(solutionPath));
 
             Assert.Equal(12, result.ScaffoldedFiles.Count);

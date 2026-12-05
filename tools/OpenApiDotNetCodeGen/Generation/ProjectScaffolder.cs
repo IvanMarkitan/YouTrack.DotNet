@@ -39,7 +39,10 @@ internal static class ProjectScaffolder
         var package = PackageBlock.From(options, sdkProject, apiProject, contractsProject);
 
         // The checked-in runtime files carry no trailing newline while the csproj files do, so the
-        // scaffolded copies match them byte for byte and a regeneration leaves no git diff.
+        // scaffolded copies match them byte for byte and a regeneration leaves no git diff. Project
+        // files indent by two spaces and every file ends its lines with CRLF, the conventions
+        // .editorconfig sets for csproj, slnx and C#; a repository that declares others reformats
+        // what the scaffold lays down rather than the other way round.
         var files = new List<(string Path, string Text, bool EndsWithNewline)>
         {
             (
@@ -146,11 +149,10 @@ internal static class ProjectScaffolder
                 var normalized = text
                     .Replace("\r\n", "\n", StringComparison.Ordinal)
                     .TrimEnd('\n');
+                var content = (endsWithNewline ? normalized + "\n" : normalized)
+                    .Replace("\n", "\r\n", StringComparison.Ordinal);
 
-                File.WriteAllText(
-                    path,
-                    endsWithNewline ? normalized + "\n" : normalized,
-                    new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                File.WriteAllText(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
                 written.Add(path);
             }
             catch (Exception exception)
@@ -270,89 +272,89 @@ internal static class ProjectScaffolder
         {
             "<Project Sdk=\"Microsoft.NET.Sdk\">",
             string.Empty,
-            "    <PropertyGroup>",
-            $"        <TargetFramework>{TargetFramework}</TargetFramework>",
-            $"        <AssemblyName>{Xml(projectName)}</AssemblyName>",
-            $"        <RootNamespace>{Xml(rootNamespace)}</RootNamespace>",
-            "        <Nullable>enable</Nullable>",
-            "        <ImplicitUsings>enable</ImplicitUsings>",
-            "        <GenerateDocumentationFile>true</GenerateDocumentationFile>",
-            "    </PropertyGroup>",
+            "  <PropertyGroup>",
+            $"    <TargetFramework>{TargetFramework}</TargetFramework>",
+            $"    <AssemblyName>{Xml(projectName)}</AssemblyName>",
+            $"    <RootNamespace>{Xml(rootNamespace)}</RootNamespace>",
+            "    <Nullable>enable</Nullable>",
+            "    <ImplicitUsings>enable</ImplicitUsings>",
+            "    <GenerateDocumentationFile>true</GenerateDocumentationFile>",
+            "  </PropertyGroup>",
             string.Empty,
-            "    <PropertyGroup>",
-            $"        <PackageId>{Xml(projectName)}</PackageId>",
-            $"        <Version>{Xml(package.Version)}</Version>",
-            $"        <Authors>{Xml(package.Author)}</Authors>",
-            $"        <Description>{Xml(description)}</Description>",
+            "  <PropertyGroup>",
+            $"    <PackageId>{Xml(projectName)}</PackageId>",
+            $"    <Version>{Xml(package.Version)}</Version>",
+            $"    <Authors>{Xml(package.Author)}</Authors>",
+            $"    <Description>{Xml(description)}</Description>",
         };
 
         if (tags.Length > 0)
         {
-            lines.Add($"        <PackageTags>{Xml(tags)}</PackageTags>");
+            lines.Add($"    <PackageTags>{Xml(tags)}</PackageTags>");
         }
 
         if (package.License.Length > 0)
         {
-            lines.Add($"        <PackageLicenseExpression>{Xml(package.License)}</PackageLicenseExpression>");
+            lines.Add($"    <PackageLicenseExpression>{Xml(package.License)}</PackageLicenseExpression>");
         }
 
         if (package.Readme.Length > 0)
         {
-            lines.Add("        <PackageReadmeFile>README.md</PackageReadmeFile>");
+            lines.Add("    <PackageReadmeFile>README.md</PackageReadmeFile>");
         }
 
         if (package.Icon.Length > 0)
         {
-            lines.Add("        <PackageIcon>icon-128.png</PackageIcon>");
+            lines.Add("    <PackageIcon>icon-128.png</PackageIcon>");
         }
 
         if (package.Url.Length > 0)
         {
-            lines.Add($"        <PackageProjectUrl>{Xml(package.Url)}</PackageProjectUrl>");
-            lines.Add($"        <RepositoryUrl>{Xml(package.Url)}</RepositoryUrl>");
-            lines.Add("        <RepositoryType>git</RepositoryType>");
+            lines.Add($"    <PackageProjectUrl>{Xml(package.Url)}</PackageProjectUrl>");
+            lines.Add($"    <RepositoryUrl>{Xml(package.Url)}</RepositoryUrl>");
+            lines.Add("    <RepositoryType>git</RepositoryType>");
         }
 
-        lines.Add($"        <Copyright>{Xml(package.Copyright)}</Copyright>");
-        lines.Add("    </PropertyGroup>");
+        lines.Add($"    <Copyright>{Xml(package.Copyright)}</Copyright>");
+        lines.Add("  </PropertyGroup>");
         lines.Add(string.Empty);
 
         if (package.Readme.Length > 0 || package.Icon.Length > 0)
         {
-            lines.Add("    <ItemGroup>");
+            lines.Add("  <ItemGroup>");
             if (package.Readme.Length > 0)
             {
                 lines.Add(
-                    $"        <None Include=\"{Xml(package.Readme)}\" Pack=\"true\" PackagePath=\"README.md\" />");
+                    $"    <None Include=\"{Xml(package.Readme)}\" Pack=\"true\" PackagePath=\"README.md\" />");
             }
 
             if (package.Icon.Length > 0)
             {
                 lines.Add(
-                    $"        <None Include=\"{Xml(package.Icon)}\" Pack=\"true\" PackagePath=\"\\\" />");
+                    $"    <None Include=\"{Xml(package.Icon)}\" Pack=\"true\" PackagePath=\"\\\" />");
             }
 
-            lines.Add("    </ItemGroup>");
+            lines.Add("  </ItemGroup>");
             lines.Add(string.Empty);
         }
 
         if (referencedProjects.Count > 0)
         {
-            lines.Add("    <ItemGroup>");
+            lines.Add("  <ItemGroup>");
             foreach (var referenced in referencedProjects)
             {
                 lines.Add(
-                    $"        <ProjectReference Include=\"..\\{Xml(referenced)}\\{Xml(referenced)}.csproj\" />");
+                    $"    <ProjectReference Include=\"..\\{Xml(referenced)}\\{Xml(referenced)}.csproj\" />");
             }
 
-            lines.Add("    </ItemGroup>");
+            lines.Add("  </ItemGroup>");
             lines.Add(string.Empty);
 
             if (http)
             {
-                lines.Add("    <ItemGroup>");
-                lines.Add("        <PackageReference Include=\"Microsoft.Extensions.Http\" Version=\"11.0.0\" />");
-                lines.Add("    </ItemGroup>");
+                lines.Add("  <ItemGroup>");
+                lines.Add("    <PackageReference Include=\"Microsoft.Extensions.Http\" Version=\"11.0.0\" />");
+                lines.Add("  </ItemGroup>");
                 lines.Add(string.Empty);
             }
         }
@@ -365,17 +367,17 @@ internal static class ProjectScaffolder
     private static string ConsumerProjectFile(string projectName, string rootNamespace, string sdkProject) => $"""
         <Project Sdk="Microsoft.NET.Sdk">
 
-            <PropertyGroup>
-                <OutputType>Exe</OutputType>
-                <TargetFramework>net10.0</TargetFramework>
-                <Nullable>enable</Nullable>
-                <ImplicitUsings>enable</ImplicitUsings>
-                <RootNamespace>{Xml(rootNamespace)}</RootNamespace>
-            </PropertyGroup>
+          <PropertyGroup>
+            <OutputType>Exe</OutputType>
+            <TargetFramework>net10.0</TargetFramework>
+            <Nullable>enable</Nullable>
+            <ImplicitUsings>enable</ImplicitUsings>
+            <RootNamespace>{Xml(rootNamespace)}</RootNamespace>
+          </PropertyGroup>
 
-            <ItemGroup>
-                <ProjectReference Include="..\{Xml(sdkProject)}\{Xml(sdkProject)}.csproj" />
-            </ItemGroup>
+          <ItemGroup>
+            <ProjectReference Include="..\{Xml(sdkProject)}\{Xml(sdkProject)}.csproj" />
+          </ItemGroup>
 
         </Project>
 

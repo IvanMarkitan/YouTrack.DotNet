@@ -38,6 +38,11 @@ internal sealed class CodeWriter
     /// <summary>Appends already-formatted text, such as one writer's completed body.</summary>
     public void Append(string text) => _builder.Append(text);
 
+    /// <summary>
+    /// Writes the file. <see cref="Line"/> ends every line with a bare newline so the text the tests
+    /// read back is one convention, and the file gets CRLF, the line ending .editorconfig sets for
+    /// C# and the one the scaffold writes.
+    /// </summary>
     public void Write(string path)
     {
         var directory = Path.GetDirectoryName(path);
@@ -46,7 +51,12 @@ internal sealed class CodeWriter
             Directory.CreateDirectory(directory);
         }
 
-        File.WriteAllText(path, _builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        var content = _builder
+            .ToString()
+            .Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace("\n", "\r\n", StringComparison.Ordinal);
+
+        File.WriteAllText(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
     }
 
     public override string ToString() => _builder.ToString();

@@ -261,9 +261,9 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
     }
 
     /// <summary>
-    /// Sends the request and deserializes a body the signature cannot make nullable. A success that
-    /// carries no body, or one that names no value, is a contract violation, so it throws rather than
-    /// handing the caller a null the return type denies.
+    /// Sends the request and deserializes a body the signature cannot make nullable. A success
+    /// that carries no body, or one that names no value, is a contract violation, so it throws
+    /// rather than handing the caller a null the return type denies.
     /// </summary>
     private async Task<T> SendRequiredAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
     {
