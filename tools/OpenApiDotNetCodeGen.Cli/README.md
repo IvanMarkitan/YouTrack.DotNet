@@ -21,10 +21,13 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.jso
 
 The three positionals are the document, the SDK directory and the contracts directory. Give only the
 document and the run treats the working directory as the root and writes into `<cwd>/src/<cwd folder
-name>` with `<cwd folder name>.Contracts` beside it, so a probe run in a scratch folder stays in that
-folder. Give the SDK directory alone and the contracts directory defaults to a folder named after the
-contracts namespace next to it. A `--split-projects` run with no SDK directory reads `<cwd>/src` as its
-root, so its tree lands in `<cwd>/src/<name>Api`.
+name>Api` — the project `<cwd folder name>` with `<cwd folder name>.Contracts` inside it — so a probe
+run in a scratch folder stays in that folder. `--output <folder>` names that root instead, and the
+folder's own name is what the container and the projects take: `--output F:\work\Acme` writes
+`F:\work\Acme\src\AcmeApi\Acme` and `Acme.Contracts`. Give the SDK directory alone and the contracts
+directory defaults to a folder named after the contracts namespace next to it. A `--split-projects`
+run with no SDK directory puts its four dotted projects in that same `<cwd>/src/<cwd folder name>Api`
+container; a root given explicitly keeps the document's name instead.
 
 Nothing about YouTrack is built in: without a naming option the five names come from `info.title`,
 so the command above passes `--namespace` only to keep the namespace dotted, and `--model-domains
@@ -48,7 +51,8 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`; a scaffold needs a real one). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair, their solution and the runtime a tree lacks, keeping what already exists. |
-| `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service. Without one the root is the repository's `src`. |
+| `--output <directory>` | Root a run with no sdk directory writes into, and the name its container and projects take (default: the working directory). Cannot be given with an sdk directory. |
+| `--split-projects` | Treat the sdk directory as a root and write `<name>Api/<name>.Api`, `<name>.Sdk` and `<name>.Contracts`, named after the service; without one the root is the working directory's `src` and the names come from that folder. |
 
 ### Three projects instead of two
 
@@ -65,9 +69,10 @@ out\GitHubV3Api\
     GitHubV3.Consumer\     (only with --scaffold)
 ```
 
-Leave the path out and the root is the repository's `src`, so the same run inside a repository writes
-`src\GitHubV3Api\` with that same shape; the container is named after the service either way, so no
-repository folder name is involved.
+Leave the path out and the root is the working directory's `src`, so a bare run writes
+`src\<folder name>Api\` with that same shape and takes its names from the working folder — or from the
+`--output` folder when one is given — rather than from the service; only an explicit root keeps the
+document's name.
 
 | Project | Holds |
 | --- | --- |

@@ -16,6 +16,8 @@ internal sealed class GenerateArguments
 
     public string? ContractsDirectory { get; private set; }
 
+    public string? OutputDirectory { get; private set; }
+
     public bool ValidateSchema { get; private set; }
 
     public string? Namespace { get; private set; }
@@ -238,6 +240,19 @@ internal sealed class GenerateArguments
                 case "--split-projects":
                     SplitProjects = true;
                     break;
+                case "--output":
+                    if (!Take(args, ref index, out var outputDirectory))
+                    {
+                        return Fail("--output needs a directory.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(outputDirectory))
+                    {
+                        return Fail("--output must not be empty or whitespace.");
+                    }
+
+                    OutputDirectory = outputDirectory;
+                    break;
                 case "--package-version":
                     if (!Take(args, ref index, out var packageVersion))
                     {
@@ -402,6 +417,14 @@ internal sealed class GenerateArguments
             return Fail("--compact-model-domains needs --write-model-domains.");
         }
 
+        // --output stands in for the working directory of a run that gives no sdk path, and the sdk
+        // path is where that run would otherwise land, so the two cannot be given together.
+        if (OutputDirectory is not null && SdkDirectory is not null)
+        {
+            return Fail(
+                "--output chooses the root of a run with no sdk directory, so no sdk directory can be given with it.");
+        }
+
         // A split run names its three folders itself, so a contracts path has nowhere to go. The root
         // may be left out: the CLI falls back to the repository's src, as it does for the pair.
         if (SplitProjects && ContractsDirectory is not null)
@@ -416,7 +439,8 @@ internal sealed class GenerateArguments
     public GenerationOptions ToOptions(
         string specPath,
         string sdkDirectory,
-        string? contractsDirectory) => new()
+        string? contractsDirectory,
+        string? splitContainerName = null) => new()
         {
             SpecPath = specPath,
             SdkDirectory = sdkDirectory,
@@ -438,6 +462,7 @@ internal sealed class GenerateArguments
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
             SplitProjects = SplitProjects,
+            SplitContainerName = splitContainerName,
             PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,
             PackageAuthor = PackageAuthor ?? GenerationOptions.DefaultPackageAuthor,
             PackageCopyrightHolder = PackageCopyrightHolder ?? GenerationOptions.DefaultPackageCopyrightHolder,

@@ -26,6 +26,7 @@ switch (arguments.Parse(args))
 var specPath = Path.GetFullPath(arguments.SpecPath!);
 string sdkDirectory;
 string? contractsDirectory;
+string? splitContainerName = null;
 
 if (arguments.SdkDirectory is { } sdkArgument)
 {
@@ -37,35 +38,39 @@ if (arguments.SdkDirectory is { } sdkArgument)
 }
 else
 {
-    // No SDK path: the working directory is the anchor, so a run in a scratch folder stays there
-    // instead of writing into the repository around it. Both layouts write under <cwd>/src; a split
-    // run names its container after the service, while the pair takes the folder name for its
-    // projects.
-    var here = Directory.GetCurrentDirectory();
-    var sources = Path.Combine(here, "src");
+    // No SDK path: the working directory, or the folder --output names, is the anchor, so a run in a
+    // scratch folder stays there instead of writing into the repository around it. Both layouts name
+    // their projects after that folder and live in <root>/src/<name>Api: the pair puts <name> and
+    // <name>.Contracts there, a split run its four dotted projects.
+    var root = arguments.OutputDirectory is { } output
+        ? Path.GetFullPath(output)
+        : Directory.GetCurrentDirectory();
+    var project = Path.GetFileName(Path.TrimEndingDirectorySeparator(root));
+    if (project.Length == 0)
+    {
+        Console.Error.WriteLine(
+            $"cannot name a project after the drive root '{root}'; pass an sdk directory or --output <folder>.");
+        Console.Error.WriteLine(Usage.Text);
+        return 2;
+    }
+
+    var sources = Path.Combine(root, "src");
     if (arguments.SplitProjects)
     {
         sdkDirectory = sources;
         contractsDirectory = null;
+        splitContainerName = project;
     }
     else
     {
-        var project = Path.GetFileName(here);
-        if (project.Length == 0)
-        {
-            Console.Error.WriteLine(
-                $"cannot name a project after the drive root '{here}'; pass an sdk directory.");
-            Console.Error.WriteLine(Usage.Text);
-            return 2;
-        }
-
-        sdkDirectory = Path.Combine(sources, project);
-        contractsDirectory = Path.Combine(sources, project + ".Contracts");
+        var container = Path.Combine(sources, project + "Api");
+        sdkDirectory = Path.Combine(container, project);
+        contractsDirectory = Path.Combine(container, project + ".Contracts");
     }
 }
 
 var result = CodeGenerator.Generate(
-    arguments.ToOptions(specPath, sdkDirectory, contractsDirectory));
+    arguments.ToOptions(specPath, sdkDirectory, contractsDirectory, splitContainerName));
 
 if (result.Status == GenerationStatus.SchemaInvalid)
 {

@@ -91,6 +91,40 @@ public sealed class GenerateArgumentsTests
     }
 
     [Fact]
+    public void Output_NamesTheRootOfABareRun()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "--output", "out/Scratch"]);
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.Equal("out/Scratch", arguments.OutputDirectory);
+        Assert.Null(arguments.SdkDirectory);
+        Assert.Null(arguments.ContractsDirectory);
+    }
+
+    [Fact]
+    public void Output_NextToAnSdkDirectory_IsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "root", "--output", "elsewhere"]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Equal(
+            "--output chooses the root of a run with no sdk directory, so no sdk directory can be given with it.",
+            arguments.Error);
+    }
+
+    [Fact]
+    public void Output_WithABlankValue_IsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "--output", ""]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Equal("--output must not be empty or whitespace.", arguments.Error);
+    }
+
+    [Fact]
     public void ApiPackageDescription_IsRead()
     {
         var (outcome, arguments) = Parse("--package-api-description", "The Acme interfaces.");

@@ -9,10 +9,16 @@ internal static class Usage
 
         The document may be JSON or YAML. Generation reads OpenAPI 3.0.x, 3.1.x and 3.2.x.
 
-        Without <sdk-directory> the run writes into <working directory>/src/<working directory name> and
-        its contracts project beside it as <working directory name>.Contracts, so a run in a scratch
-        folder stays in that folder. A --split-projects run without one reads <working directory>/src
-        as its root, so the tree lands in <working directory>/src/<name>Api.
+        Without <sdk-directory> the run writes into <working directory>/src/<working directory name>Api/ with
+        the project <working directory name> and its contracts project <working directory name>.Contracts
+        inside, so a run in a scratch folder stays in that folder. A --split-projects run without one
+        reads <working directory>/src as its root and puts its four dotted projects in that same
+        container, so the tree lands in
+        <working directory>/src/<working directory name>Api/<working directory name>.Api.
+
+        --output <directory> names the folder such a run writes into instead of the working directory,
+        and that folder's name is what the container and its projects are called: --output F:\work\Acme
+        gives F:\work\Acme/src/AcmeApi/Acme and Acme.Contracts. It cannot be given with <sdk-directory>.
 
         Every product name defaults to the document: info.title with a version tail and words such as
         API and REST dropped, so "Stripe REST API" yields Stripe, StripeClient and IStripeApi; the
@@ -46,9 +52,12 @@ internal static class Usage
                                          (default: https://<service>.example.com/api/)
           --file-suffix <suffix>         file name tail (default: none, so <stem>.cs; .g.cs marks)
           --scaffold                     write the csproj pair, their solution and runtime when missing
+          --output <directory>           root a run with no sdk directory writes into, and the name
+                                         its container and projects take (default: the working
+                                         directory)
           --split-projects               write <name>Api/<name>.Api, <name>.Sdk and
-                                         <name>.Contracts under the sdk directory (default: the
-                                         repository's src), plus a <name>.Consumer project when
+                                         <name>.Contracts under the root (default: the working
+                                         directory's src), plus a <name>.Consumer project when
                                          scaffolding
 
         package options apply to --scaffold only; every package property is written, and a value the author

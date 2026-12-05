@@ -47,6 +47,13 @@ public sealed record GenerationOptions
     /// </summary>
     public bool SplitProjects { get; init; }
 
+    /// <summary>
+    /// The name a <see cref="SplitProjects"/> run gives its container and its projects, instead of
+    /// the one derived from the document. A bare run passes the working folder's name, so the tree
+    /// reads <c>src\&lt;name&gt;Api\&lt;name&gt;.Api</c> and its siblings.
+    /// </summary>
+    public string? SplitContainerName { get; init; }
+
     /// <summary>Check the document against the official OpenAPI JSON Schema before linting.</summary>
     public bool ValidateAgainstOfficialSchema { get; init; }
 

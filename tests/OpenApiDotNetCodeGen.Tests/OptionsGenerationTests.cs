@@ -193,6 +193,49 @@ public sealed class OptionsGenerationTests
     }
 
     [Fact]
+    public void Generate_NamesASplitTreeAfterTheContainerNameItIsGiven()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root);
+
+            // A bare run passes the working folder's name, so the container and the projects take it
+            // while the namespaces still come from the document.
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "src"),
+                SplitProjects = true,
+                SplitContainerName = "Structure",
+                Namespace = "Acme",
+                ContractsNamespace = "Acme.Contracts",
+                ServiceName = "Acme",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            var container = Path.Combine(root, "src", "StructureApi");
+            Assert.Equal(Path.Combine(container, "Structure.Api"), result.ApiDirectory);
+            Assert.Equal(Path.Combine(container, "Structure.Sdk"), result.SdkDirectory);
+            Assert.Equal(Path.Combine(container, "Structure.Contracts"), result.ContractsDirectory);
+            Assert.Equal(Path.Combine(container, "Structure.Consumer"), result.ConsumerDirectory);
+            Assert.Equal(Path.Combine(container, "StructureApi.slnx"), result.SolutionFile);
+
+            var sdkProject = File.ReadAllText(Path.Combine(container, "Structure.Sdk", "Structure.Sdk.csproj"));
+            Assert.Contains("<AssemblyName>Structure.Sdk</AssemblyName>", sdkProject);
+            Assert.Contains("<RootNamespace>Acme</RootNamespace>", sdkProject);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesPlainFileNamesWhenTheSuffixIsEmpty()
     {
         var root = Scratch();

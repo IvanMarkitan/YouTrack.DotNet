@@ -44,14 +44,18 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.jso
 ```
 
 Arguments are `<openapi.json|yaml> [sdk-directory] [contracts-directory]`. Omit the SDK directory and
-the run treats the working directory as the root, writing `<working directory>/src/<folder name>`
-with its contracts project beside it as `<folder name>.Contracts`; a run started in a scratch folder
-therefore stays in that folder instead of reaching up to the repository around it. Run from the
-repository root and the folder name is `YouTrackApi`, so a bare run scaffolds `src/YouTrackApi` rather
-than the checked-in `src/YouTrack.DotNet`; the project and package names follow the folder, while the
-product names are derived from the document. A `--split-projects` run with no root reads
-`<working directory>/src` as its root and names its container after the service, so it writes
-`src/<name>Api` and no folder-derived name is involved. Passing both paths, as above, is how the
+the run treats the working directory as the root, writing `<working directory>/src/<folder name>Api/`
+with the project `<folder name>` and its contracts project `<folder name>.Contracts` inside; a run
+started in a scratch folder therefore stays in that folder instead of reaching up to the repository
+around it. `--output <folder>` names that root instead of the working directory, and the folder's own
+name is what the container and the projects take: `--output F:\work\Acme` writes
+`F:\work\Acme/src/AcmeApi/Acme` and `Acme.Contracts`, and cannot be combined with an sdk directory.
+Run from the repository root and the folder name is `YouTrackApi`, so a bare run scaffolds
+`src/YouTrackApiApi/YouTrackApi` rather than the checked-in `src/YouTrack.DotNet`; the project and
+package names follow the folder, while the product names are derived from the document. A
+`--split-projects` run with no root reads `<working directory>/src` as its root and puts its
+`<folder name>.Api` and siblings in that same `<folder name>Api` container; a root given explicitly
+keeps the document's name instead. Passing both paths, as above, is how the
 checked-in pair is targeted. Run from outside the folders being replaced: Windows refuses to swap a
 directory that is the working directory, and the run then fails with
 `could not be generated: The process cannot access the file because it is being used by another process.`
