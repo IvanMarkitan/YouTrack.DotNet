@@ -18,5 +18,6 @@ __pycache__/
 .qwen/
 .qwen-dev/
 
-# Internal generator roadmap, kept beside the code and out of the repository
+# Internal generator roadmap and its archive, kept beside the code and out of the repository
 tools/OpenApiDotNetCodeGen/FEATURES.md
+tools/OpenApiDotNetCodeGen/archive/
