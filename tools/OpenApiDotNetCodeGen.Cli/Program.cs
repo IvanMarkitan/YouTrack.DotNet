@@ -182,6 +182,11 @@ if (result.SolutionFile is { } solutionFile)
 
 Console.WriteLine($"features:   {featuresDirectory}");
 Console.WriteLine($"models:     {result.ModelCount}");
+if (result.JsonSchemaDirectory is { } jsonSchemaDirectory)
+{
+    Console.WriteLine($"schemas:    {result.JsonSchemaCount} file(s) in {jsonSchemaDirectory}");
+}
+
 Console.WriteLine($"operations: {result.OperationCount}");
 
 if (result.ModelDomainsPolicy is { } modelDomainsPolicy)

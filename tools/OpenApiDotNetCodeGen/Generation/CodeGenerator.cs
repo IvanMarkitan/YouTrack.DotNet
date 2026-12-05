@@ -130,6 +130,44 @@ public static class CodeGenerator
         var modelsStaging = modelsDirectory + ".tmp";
         var featuresStaging = featuresDirectory + ".tmp";
         var endpointsStaging = endpointsDirectory is null ? null : endpointsDirectory + ".tmp";
+
+        string? jsonSchemaDirectory = null;
+        string? jsonSchemaStaging = null;
+        if (options.JsonSchemaDirectory is { } jsonSchema)
+        {
+            try
+            {
+                jsonSchemaDirectory = Path.GetFullPath(jsonSchema);
+            }
+            catch (Exception exception)
+                when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                return new GenerationResult
+                {
+                    Status = GenerationStatus.Failed,
+                    Error = $"json schema: '{jsonSchema}' is not a usable path: {exception.Message}",
+                };
+            }
+
+            // A destination that holds, or sits inside, a tree the run swaps would be deleted by
+            // that swap, so the two can never name the same folder.
+            foreach (var tree in new[] { modelsDirectory, featuresDirectory, endpointsDirectory })
+            {
+                if (tree is not null && Overlaps(jsonSchemaDirectory, tree))
+                {
+                    return new GenerationResult
+                    {
+                        Status = GenerationStatus.Failed,
+                        Error =
+                            $"json schema: '{jsonSchema}' overlaps the generated tree '{tree}'; " +
+                            "choose another folder.",
+                    };
+                }
+            }
+
+            jsonSchemaStaging = jsonSchemaDirectory + ".tmp";
+        }
+
         var warnings = new List<string>();
         LintReport? lint = null;
         var patch = new PatchSummary(0, 0, 0, 0);
@@ -138,6 +176,7 @@ public static class CodeGenerator
         string? baseUrl = null;
         var modelCount = 0;
         var operationCount = 0;
+        var jsonSchemaCount = 0;
         IReadOnlyList<string> untypedReferences = [];
 
         try
@@ -214,6 +253,11 @@ public static class CodeGenerator
                 OutputTree.Remove(endpointsStaging);
             }
 
+            if (jsonSchemaStaging is not null)
+            {
+                OutputTree.Remove(jsonSchemaStaging);
+            }
+
             OutputTree.Remove(Path.Combine(sdkDirectory, "Generated"));
 
             // The interfaces, endpoint constants and shared surface belong to the Api project in a
@@ -221,6 +265,11 @@ public static class CodeGenerator
             var surfaceStaging = endpointsStaging ?? featuresStaging;
 
             new ModelEmitter(spec, modelsStaging, warnings, settings).Emit();
+            if (jsonSchemaStaging is not null)
+            {
+                jsonSchemaCount = new JsonSchemaEmitter(spec, jsonSchemaStaging, warnings, settings).Emit();
+            }
+
             new ApiSurfaceEmitter(surfaceStaging, settings, namesClient: apiDirectory is null).Emit();
             new ApiEndpointsEmitter(spec, surfaceStaging, settings).Emit();
             var names = OperationNaming.Assign(spec.Operations);
@@ -254,6 +303,11 @@ public static class CodeGenerator
             if (endpointsStaging is not null && endpointsDirectory is not null)
             {
                 swaps.Add((endpointsStaging, endpointsDirectory));
+            }
+
+            if (jsonSchemaStaging is not null && jsonSchemaDirectory is not null)
+            {
+                swaps.Add((jsonSchemaStaging, jsonSchemaDirectory));
             }
 
             var kept = OutputTree.ReplaceAll([.. swaps]);
@@ -303,6 +357,8 @@ public static class CodeGenerator
                 SingleModelFolderCount = folders.Count(static group => group.Count() == 1),
                 LargestModelFolder = largest?.Key,
                 LargestModelFolderCount = largest?.Count() ?? 0,
+                JsonSchemaDirectory = jsonSchemaDirectory,
+                JsonSchemaCount = jsonSchemaCount,
             };
         }
         catch (Exception exception)
@@ -312,6 +368,11 @@ public static class CodeGenerator
             if (endpointsStaging is not null)
             {
                 RemoveStaging(endpointsStaging, warnings);
+            }
+
+            if (jsonSchemaStaging is not null)
+            {
+                RemoveStaging(jsonSchemaStaging, warnings);
             }
 
             return new GenerationResult
@@ -326,6 +387,7 @@ public static class CodeGenerator
                 ModelCount = modelCount,
                 OperationCount = operationCount,
                 ModelDomainsPolicy = modelDomainsPolicy,
+                JsonSchemaDirectory = jsonSchemaDirectory,
             };
         }
     }
@@ -409,6 +471,19 @@ public static class CodeGenerator
             OperatingSystem.IsWindows()
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal);
+
+    /// <summary>True when one path holds the other, or they are the same, so a swap of one hits the other.</summary>
+    private static bool Overlaps(string left, string right)
+    {
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        var one = Path.TrimEndingDirectorySeparator(Path.GetFullPath(left));
+        var two = Path.TrimEndingDirectorySeparator(Path.GetFullPath(right));
+        return one.Equals(two, comparison) ||
+            one.StartsWith(two + Path.DirectorySeparatorChar, comparison) ||
+            two.StartsWith(one + Path.DirectorySeparatorChar, comparison);
+    }
 
     /// <summary>Checks a document against the official schema without writing anything.</summary>
     public static SpecValidationResult Validate(string specPath)

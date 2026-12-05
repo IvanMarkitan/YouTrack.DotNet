@@ -100,6 +100,7 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--write-model-domains [<path>]` | Write the layout the run emitted as a rule file that `--model-domains` reads back; no path writes `<platform>.model-domains.json` beside the document. |
 | `--compact-model-domains` | With `--write-model-domains`, write one `prefix` rule per leading name run a folder holds instead of one `exact` rule per model. |
 | `--strict-model-domains` | Fail, naming the first ten unmatched models, instead of warning about the fallback. |
+| `--json-schema <directory>` | Write every component schema as a draft 2020-12 JSON Schema file under this tree, one per model folder and type name. |
 | `--base-url <url>` | Base URL used when the document has none (default `https://<service>.example.com/api/`, which a scaffolding run refuses). |
 | `--file-suffix <suffix>` | File-name tail; empty by default, so a slice reads `TagsClient.cs`, and `.g.cs` marks a file as generated. |
 | `--scaffold` | Write the csproj pair, their solution and the runtime a tree lacks, keeping what already exists. On by default. |
@@ -226,7 +227,8 @@ folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 `schema:` appears only with `--validate`, `lint:` only when the document produced a finding, `fixed:`
 only when the run repaired or removed something, and `warning:` once per item; `policy:` names what
 chose the model folders — `prefix`, `flat`, or the rule file it read — and `folders:` reports how the
-folders came out; `domains:` names the rule file `--write-model-domains` wrote;
+folders came out; `schemas:` appears only with `--json-schema` and names the schema tree with its file
+count; `domains:` names the rule file `--write-model-domains` wrote;
 A scaffolded run adds `scaffold:   wrote n file(s), kept m` and a `solution:` line naming the solution
 it wrote or kept, and a split run adds `api:` and `consumer:`. `refresh` prints its own block instead —
 `refresh:`, `api:` and
@@ -252,6 +254,28 @@ exception does not.
 
 A generation failure prints one `error:` line with the reason — no stack trace — and leaves the
 previous tree in place.
+
+## JSON Schema output
+
+`--json-schema <directory>` writes every component schema as its own draft 2020-12 file, in the folder
+`--model-domains` chose and under the type name the client uses, so the tree mirrors `Models/`.
+The YouTrack document writes 232 files in its 19 folders; Stripe writes 1,987 in its 123.
+
+The files are converted from the OpenAPI dialect, not copied: `nullable: true` becomes a `type` array
+carrying `"null"`, a boolean `exclusiveMinimum`/`exclusiveMaximum` becomes numeric, `example` becomes
+`examples`, and `discriminator`, `xml` and `externalDocs` are dropped. Everything a draft schema can
+carry — `title`, `description`, `format`, `default`, `deprecated`, `readOnly`, `writeOnly` — is kept.
+
+`$ref`s become relative paths between files (`../Customer/Customer.schema.json`), a schema naming
+itself is `#`, and a pointer into a component's `$defs` becomes
+`Invoice.schema.json#/$defs/Tag` — the `$defs` container stays inside its component, so the fragment
+resolves. Pointers inside a vendor extension are rewritten the same way; a pointer no written file
+holds is reported as `warning: schema $ref '<pointer>' names no component schema; written as {}.`
+
+The tree is staged and swapped with the others, so a failed run leaves the previous schema tree in
+place, and a destination that holds or sits inside the models, features or endpoints tree is refused
+before anything is written. Only `components/schemas` is exported: the inline bodies and responses that
+raise `models:` above the component count have no name in the document for a `$ref` to reach.
 
 ## Examples
 

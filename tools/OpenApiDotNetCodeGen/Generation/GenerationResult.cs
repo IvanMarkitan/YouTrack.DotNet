@@ -113,5 +113,14 @@ public sealed record GenerationResult
     /// <summary>The models in <see cref="LargestModelFolder"/>; the first folder by name on a tie.</summary>
     public int LargestModelFolderCount { get; init; }
 
+    /// <summary>
+    /// The tree of draft 2020-12 JSON Schema files the run wrote, or null when none was asked for;
+    /// it holds one file per component schema, in the folder the model tree used.
+    /// </summary>
+    public string? JsonSchemaDirectory { get; init; }
+
+    /// <summary>The schema files in <see cref="JsonSchemaDirectory"/>.</summary>
+    public int JsonSchemaCount { get; init; }
+
     public bool Succeeded => Status == GenerationStatus.Succeeded;
 }

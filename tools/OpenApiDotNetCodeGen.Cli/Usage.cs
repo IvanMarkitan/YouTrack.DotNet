@@ -63,6 +63,9 @@ internal static class Usage
           --compact-model-domains        with --write-model-domains, write one prefix rule per name
                                          run a folder holds instead of one exact rule per model
           --strict-model-domains         fail instead of warning when no rule matches a model
+          --json-schema <directory>      write every component schema as a draft 2020-12 JSON
+                                         Schema file under this tree, one per model folder and
+                                         type name
           --base-url <url>               base URL used when the document has none; a scaffolded run
                                          needs a real one (default:
                                          https://<service>.example.com/api/, which a scaffolding

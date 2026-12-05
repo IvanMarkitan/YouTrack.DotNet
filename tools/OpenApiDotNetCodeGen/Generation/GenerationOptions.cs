@@ -135,6 +135,13 @@ public sealed record GenerationOptions
     public bool StrictModelDomains { get; init; }
 
     /// <summary>
+    /// Writes every component schema as a draft 2020-12 JSON Schema file under this tree, one per
+    /// model folder and type name. Null (the default) writes none, so a run that wants only the
+    /// client pays nothing for it.
+    /// </summary>
+    public string? JsonSchemaDirectory { get; init; }
+
+    /// <summary>
     /// The tail appended to every generated file stem. Empty (the default) writes <c><stem>.cs</c>,
     /// <c>.g.cs</c> marks a file as generated, and any other extension replaces <c>.cs</c>.
     /// </summary>

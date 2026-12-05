@@ -133,6 +133,21 @@ F:\...\specs\YouTrack.model-domains.json` and `folders:    19 folder(s), 3 holdi
 CustomFields, 56)` — so a fragmenting default is visible without opening the tree; see
 [Choosing model folders](Choosing-model-folders.md) for the measured alternatives.
 
+`--json-schema <directory>` writes a second tree: every component schema as its own draft 2020-12
+JSON Schema file, in the folder `--model-domains` chose and under the type name the client uses, so
+`Models\Issues\Issue.cs` pairs with `Schemas\Issues\Issue.schema.json`. The files are converted rather
+than copied — `nullable` becomes a `type` array carrying `"null"`, boolean `exclusiveMinimum` and
+`exclusiveMaximum` become numeric, `example` becomes `examples`, and `discriminator`, `xml` and
+`externalDocs` are dropped — and a `$ref` becomes a relative path between files, while a pointer into
+a component's `$defs` keeps its fragment (`Invoice.schema.json#/$defs/Tag`). The run prints
+`schemas:    232 file(s) in <directory>`, and a destination that overlaps the models, features or
+endpoints tree is refused. Only components are exported: the inline bodies and responses behind
+Stripe's `models: 3474` have no document name a `$ref` could reach, so it writes 1,987 files.
+
+```
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/StripeRaw.json .temp/stripe/sdk .temp/stripe/contracts --json-schema .temp/stripe/schemas --no-scaffold
+```
+
 With an SDK path, the contracts directory defaults to a sibling folder named after the contracts
 namespace, which defaults to `<namespace>.Contracts`. The document may be OpenAPI
 3.0.x, 3.1.x or 3.2.x and JSON or YAML. The loader reads 3.1 `type` arrays such as

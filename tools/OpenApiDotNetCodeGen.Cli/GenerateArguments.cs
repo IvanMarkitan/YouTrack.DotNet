@@ -48,6 +48,8 @@ internal sealed class GenerateArguments
 
     public bool StrictModelDomains { get; private set; }
 
+    public string? JsonSchemaDirectory { get; private set; }
+
     public string FileSuffix { get; private set; } = GenerationOptions.DefaultFileSuffix;
 
     public bool Scaffold { get; private set; } = true;
@@ -240,6 +242,15 @@ internal sealed class GenerateArguments
                     break;
                 case "--strict-model-domains":
                     StrictModelDomains = true;
+                    break;
+                case "--json-schema":
+                    if (!Take(args, ref index, out var jsonSchema) ||
+                        string.IsNullOrWhiteSpace(jsonSchema))
+                    {
+                        return Fail("--json-schema needs a directory.");
+                    }
+
+                    JsonSchemaDirectory = jsonSchema;
                     break;
                 case "--scaffold":
                     Scaffold = true;
@@ -548,6 +559,7 @@ internal sealed class GenerateArguments
             WriteModelDomainsBeside = WriteModelDomainsBeside,
             CompactModelDomains = CompactModelDomains,
             StrictModelDomains = StrictModelDomains,
+            JsonSchemaDirectory = JsonSchemaDirectory,
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
             SplitProjects = SplitProjects,
