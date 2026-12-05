@@ -61,7 +61,10 @@ internal static class InitCommand
         var splitProjects = options.SplitProjects ?? saved?.SplitProjects ?? false;
         var container = options.Container ?? saved?.Container ?? true;
         var specPath = options.SpecPath ?? saved?.SpecPath;
-        var modelDomains = options.ModelDomains ?? saved?.ModelDomains ?? "prefix";
+        var modelDomains = options.ModelDomains
+            ?? saved?.ModelDomainsFile
+            ?? saved?.ModelDomains
+            ?? ModelDomainPolicy.Prefix;
         var fallbackModelDomain = options.FallbackModelDomain
             ?? saved?.FallbackModelDomain
             ?? GenerationOptions.DefaultFallbackModelDomain;

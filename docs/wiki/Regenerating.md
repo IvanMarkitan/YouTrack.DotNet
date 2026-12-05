@@ -54,7 +54,9 @@ from it, and the answers are written to `apigen.json` beside it:
 The `$schema` line names `apigen.schema.json`, which `init` writes beside the answers: a draft 2020-12
 schema over the keys the reader accepts, with `additionalProperties: false` at every level and patterns
 for the names and the file suffix, so an editor completes a key or flags a misspelt one before a run
-does. A rerun replaces the schema and keeps the answers.
+does. `Generation.ModelDomains` is an `enum` of `prefix`, `flat` and `beside`, and a rule file of your
+own is named in `Generation.ModelDomainsFile`, which wins over the policy. A rerun replaces the schema
+and keeps the answers.
 
 It writes nothing under `src/` and generates no sources, so a project can be configured before its
 document exists; a document it names is opened only to write the model-domain rule file beside it —

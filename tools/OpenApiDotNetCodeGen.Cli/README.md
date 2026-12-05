@@ -41,7 +41,9 @@ no secrets:
 The `$schema` line points at `apigen.schema.json`, which `init` writes beside the answers and which an
 editor reads to complete the keys and flag a misspelt one before the run does: the file is a draft
 2020-12 schema with `additionalProperties: false` at every level, a pattern for `Project.Name`,
-`FallbackModelDomain` and `FileSuffix`, and booleans `SplitProjects` and `Container`. A rerun replaces
+`FallbackModelDomain` and `FileSuffix`, and booleans `SplitProjects` and `Container`.
+`Generation.ModelDomains` is an `enum` of `prefix`, `flat` and `beside`; a rule file of your own is
+named in `Generation.ModelDomainsFile`, which wins over the policy. A rerun replaces
 the schema, since it describes the keys the installed build accepts; the answers themselves are kept.
 
 An answer left blank is not written, so the generator's own default applies, and answering `none`

@@ -95,6 +95,23 @@ public sealed class GenerateDefaultsTests
         Assert.Equal("MIT", options.PackageLicense);
     }
 
+    /// <summary>A rule file saved in its own key wins over the policy beside it.</summary>
+    [Fact]
+    public void ASavedRuleFileWinsOverThePolicyItSitsBeside()
+    {
+        var directory = Scratch();
+        var path = Path.Combine(directory, ProjectDefaults.FileName);
+        new ProjectDefaults { ModelDomains = "flat", ModelDomainsFile = "rules/acme.json" }.Write(path);
+
+        var arguments = new GenerateArguments();
+        Assert.Equal(ParseOutcome.Valid, arguments.Parse([]));
+        arguments.FillFrom(ProjectDefaults.Read(path), path);
+
+        Assert.Equal(
+            Path.Combine(directory, "rules", "acme.json"),
+            arguments.ModelDomains);
+    }
+
     [Fact]
     public void ASavedContainerAnswerDrivesTheRunAndAFlagWinsOverIt()
     {

@@ -41,6 +41,7 @@ internal sealed record ProjectDefaults
         "Namespaces:Client",
         "Namespaces:Contracts",
         "Generation:ModelDomains",
+        "Generation:ModelDomainsFile",
         "Generation:FallbackModelDomain",
         "Generation:FileSuffix",
         "Package:Version",
@@ -73,6 +74,12 @@ internal sealed record ProjectDefaults
     public string? ContractsNamespace { get; init; }
 
     public string? ModelDomains { get; init; }
+
+    /// <summary>
+    /// A rule file named instead of a policy; it wins over <see cref="ModelDomains"/>. Kept apart so
+    /// the policy answer stays the closed set the schema completes and checks.
+    /// </summary>
+    public string? ModelDomainsFile { get; init; }
 
     public string? FallbackModelDomain { get; init; }
 
@@ -152,6 +159,7 @@ internal sealed record ProjectDefaults
             Namespace = configuration["Namespaces:Client"],
             ContractsNamespace = configuration["Namespaces:Contracts"],
             ModelDomains = configuration["Generation:ModelDomains"],
+            ModelDomainsFile = configuration["Generation:ModelDomainsFile"],
             FallbackModelDomain = configuration["Generation:FallbackModelDomain"],
             FileSuffix = configuration["Generation:FileSuffix"],
             PackageVersion = configuration["Package:Version"],
@@ -193,7 +201,20 @@ internal sealed record ProjectDefaults
         Add(root, "Namespaces", namespaces);
 
         var generation = new JsonObject();
-        Add(generation, "ModelDomains", ModelDomains);
+        var domains = ModelDomains;
+        var domainsFile = ModelDomainsFile;
+
+        // An answer naming a rule file rather than one of the three policies moves to its own key,
+        // so the policy key stays the closed set the schema completes and checks.
+        if (domains is not null &&
+            domains is not (ModelDomainPolicy.Prefix or ModelDomainPolicy.Flat or ModelDomainPolicy.Beside))
+        {
+            domainsFile = domains;
+            domains = null;
+        }
+
+        Add(generation, "ModelDomains", domains);
+        Add(generation, "ModelDomainsFile", domainsFile);
         Add(generation, "FallbackModelDomain", FallbackModelDomain);
         Add(generation, "FileSuffix", FileSuffix);
         Add(root, "Generation", generation);

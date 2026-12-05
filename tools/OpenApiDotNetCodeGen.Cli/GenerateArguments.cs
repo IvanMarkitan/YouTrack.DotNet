@@ -557,7 +557,19 @@ internal sealed class GenerateArguments
             ContractsNamespace = savedContractsNamespace;
         }
 
-        ModelDomains ??= defaults.ModelDomains;
+        // A rule file saved in its own key wins over the policy; --model-domains wins over both. A path
+        // is read from the folder that holds the answers, like the document they name.
+        if (ModelDomains is null && (defaults.ModelDomainsFile ?? defaults.ModelDomains) is { } savedDomains)
+        {
+            ModelDomains = savedDomains is
+                ModelDomainPolicy.Prefix or ModelDomainPolicy.Flat or ModelDomainPolicy.Beside
+                    ? savedDomains
+                    : Path.IsPathRooted(savedDomains)
+                        ? savedDomains
+                        : Path.GetFullPath(
+                            savedDomains,
+                            Path.GetDirectoryName(Path.GetFullPath(configPath))!);
+        }
         FallbackModelDomain ??= defaults.FallbackModelDomain;
         if (!_fileSuffixGiven)
         {

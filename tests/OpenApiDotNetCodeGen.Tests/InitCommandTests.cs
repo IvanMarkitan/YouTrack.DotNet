@@ -247,6 +247,55 @@ public sealed class InitCommandTests
         Assert.Equal(keys, paths);
     }
 
+    /// <summary>
+    /// The policy answer is the closed set an editor completes, so the schema lists it as an enum;
+    /// a rule file has its own key rather than a fourth spelling of the policy.
+    /// </summary>
+    [Fact]
+    public void Schema_MarksTheModelDomainPolicyAsAnEnum()
+    {
+        var root = JsonNode.Parse(ProjectDefaults.SchemaText())!.AsObject();
+        var generation = root["properties"]!["Generation"]!["properties"]!.AsObject();
+
+        Assert.Equal(
+            new[] { ModelDomainPolicy.Prefix, ModelDomainPolicy.Flat, ModelDomainPolicy.Beside },
+            generation["ModelDomains"]!["enum"]!.AsArray()
+                .Select(static node => node!.GetValue<string>())
+                .ToArray());
+        Assert.Equal(
+            "string",
+            generation["ModelDomainsFile"]!["type"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Write_NamesARuleFileInItsOwnKey()
+    {
+        var directory = Scratch();
+        var path = Path.Combine(directory, ProjectDefaults.FileName);
+
+        new ProjectDefaults { ModelDomains = "rules/model.json" }.Write(path);
+
+        var generation = JsonNode.Parse(File.ReadAllText(path))!["Generation"]!.AsObject();
+        Assert.Null(generation["ModelDomains"]);
+        Assert.Equal("rules/model.json", generation["ModelDomainsFile"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Init_WritesARuleFilePathIntoItsOwnKey()
+    {
+        var directory = Scratch();
+
+        Assert.Equal(
+            0,
+            Run(directory, "", "--yes", "--model-domains", "rules/model.json").Code);
+
+        var generation = JsonNode.Parse(
+            File.ReadAllText(Path.Combine(directory, ProjectDefaults.FileName)))!
+            ["Generation"]!.AsObject();
+        Assert.Null(generation["ModelDomains"]);
+        Assert.Equal("rules/model.json", generation["ModelDomainsFile"]!.GetValue<string>());
+    }
+
     [Fact]
     public void Read_AcceptsTheSchemaReference()
     {

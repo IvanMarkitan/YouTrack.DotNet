@@ -53,9 +53,13 @@
       "additionalProperties": false,
       "properties": {
         "ModelDomains": {
+          "enum": ["prefix", "flat", "beside"],
+          "description": "How a model picks its folder: the leading word of the type name, the fallback folder for every model, or the rule file beside the document."
+        },
+        "ModelDomainsFile": {
           "type": "string",
           "minLength": 1,
-          "description": "'prefix', 'flat', 'beside' or the path of a rule file."
+          "description": "A JSON rule file, relative to the folder that holds this file; wins over ModelDomains."
         },
         "FallbackModelDomain": {
           "type": "string",
