@@ -174,10 +174,80 @@ public sealed class InitCommandTests
             as JsonObject;
         Assert.NotNull(root);
         Assert.Equal(
-            new[] { "Project", "Namespaces", "Generation", "Package" },
+            new[] { "$schema", "Project", "Namespaces", "Generation", "Package" },
             root.Select(static pair => pair.Key).ToArray());
+        Assert.Equal("./apigen.schema.json", root["$schema"]!.GetValue<string>());
         Assert.True(((JsonObject)root["Project"]!)["SplitProjects"]!.GetValue<bool>());
         Assert.Equal("sdk", ((JsonObject)root["Package"]!)["Tags"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Init_WritesTheSchemaBesideTheAnswers()
+    {
+        var directory = Scratch();
+
+        Assert.Equal(0, Run(directory, "", "--yes").Code);
+
+        var path = Path.Combine(directory, ProjectDefaults.SchemaFileName);
+        Assert.True(File.Exists(path));
+        var schema = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.Equal(
+            "https://json-schema.org/draft/2020-12/schema",
+            schema["$schema"]!.GetValue<string>());
+        Assert.Equal(
+            ProjectDefaults.SchemaReference,
+            JsonNode.Parse(File.ReadAllText(Path.Combine(directory, ProjectDefaults.FileName)))!
+                ["$schema"]!.GetValue<string>());
+
+        // A rerun replaces the schema, because it describes the keys this build accepts.
+        File.WriteAllText(path, "{}");
+        Assert.Equal(0, Run(directory, "", "--yes").Code);
+        Assert.Equal(
+            "https://json-schema.org/draft/2020-12/schema",
+            JsonNode.Parse(File.ReadAllText(path))!["$schema"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Schema_ListsEveryKeyTheReaderAccepts()
+    {
+        var root = JsonNode.Parse(ProjectDefaults.SchemaText())!.AsObject();
+        var paths = new List<string>();
+        foreach (var (section, node) in root["properties"]!.AsObject())
+        {
+            if (section == "$schema")
+            {
+                continue;
+            }
+
+            foreach (var (key, _) in node!.AsObject()["properties"]!.AsObject())
+            {
+                paths.Add($"{section}:{key}");
+            }
+        }
+
+        paths.Sort(StringComparer.Ordinal);
+        var keys = ProjectDefaults.Keys.Where(static key => key != "$schema").ToList();
+        keys.Sort(StringComparer.Ordinal);
+        Assert.Equal(keys, paths);
+    }
+
+    [Fact]
+    public void Read_AcceptsTheSchemaReference()
+    {
+        var directory = Scratch();
+        var path = Path.Combine(directory, ProjectDefaults.FileName);
+        File.WriteAllText(
+            path,
+            """
+            {
+              "$schema": "./apigen.schema.json",
+              "Project": { "Name": "Catalog" }
+            }
+            """);
+
+        var defaults = ProjectDefaults.Read(path);
+
+        Assert.Equal("Catalog", defaults.ProjectName);
     }
 
     [Fact]

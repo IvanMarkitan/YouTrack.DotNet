@@ -29,6 +29,7 @@ no secrets:
 
 ```json
 {
+  "$schema": "./apigen.schema.json",
   "Spec": { "Path": "specs/Acme.json" },
   "Project": { "Name": "Catalog", "SplitProjects": false },
   "Namespaces": { "Client": "Catalog", "Contracts": "Catalog.Contracts" },
@@ -36,6 +37,12 @@ no secrets:
   "Package": { "Version": "1.0.0", "Author": "Acme" }
 }
 ```
+
+The `$schema` line points at `apigen.schema.json`, which `init` writes beside the answers and which an
+editor reads to complete the keys and flag a misspelt one before the run does: the file is a draft
+2020-12 schema with `additionalProperties: false` at every level, a pattern for `Project.Name`,
+`FallbackModelDomain` and `FileSuffix`, and a boolean `SplitProjects`. A rerun replaces the schema, since
+it describes the keys the installed build accepts; the answers themselves are kept.
 
 An answer left blank is not written, so the generator's own default applies, and answering `none`
 clears a saved optional answer. A rerun updates the file in place, offering each saved answer as the

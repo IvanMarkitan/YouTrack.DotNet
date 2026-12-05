@@ -20,6 +20,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <None Remove="apigen.schema.json" />
+        <EmbeddedResource Include="apigen.schema.json" />
+    </ItemGroup>
+
+    <ItemGroup>
         <InternalsVisibleTo Include="OpenApiDotNetCodeGen.Tests" />
     </ItemGroup>
 

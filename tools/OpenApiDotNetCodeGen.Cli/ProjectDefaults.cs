@@ -14,6 +14,14 @@ internal sealed record ProjectDefaults
 {
     internal const string FileName = "apigen.json";
 
+    /// <summary>The schema <c>init</c> writes beside the answers, so an editor checks them.</summary>
+    internal const string SchemaFileName = "apigen.schema.json";
+
+    /// <summary>The value <see cref="Write"/> puts under <c>$schema</c>.</summary>
+    internal const string SchemaReference = "./" + SchemaFileName;
+
+    private const string SchemaResource = "OpenApiDotNetCodeGen.Cli." + SchemaFileName;
+
     /// <summary>The name <c>init</c> wrote before 2026-12-04, still read when no <see cref="FileName"/> sits beside it.</summary>
     internal const string LegacyFileName = "apigen.config";
 
@@ -21,9 +29,11 @@ internal sealed record ProjectDefaults
         ["Spec", "Project", "Namespaces", "Generation", "Package"];
 
     // The flattened keys the file may hold. Configuration reads a saved answer back by its
-    // "Section:Key" path, so every other path is a misspelt answer rather than a default.
-    private static readonly string[] Keys =
+    // "Section:Key" path, so every other path is a misspelt answer rather than a default. The
+    // schema reference is not an answer, but it is a key the file may carry.
+    internal static readonly string[] Keys =
     [
+        "$schema",
         "Spec:Path",
         "Project:Name",
         "Project:SplitProjects",
@@ -153,7 +163,7 @@ internal sealed record ProjectDefaults
     /// <summary>Writes the answers over <paramref name="path"/>, replacing what was there.</summary>
     public void Write(string path)
     {
-        var root = new JsonObject();
+        var root = new JsonObject { ["$schema"] = SchemaReference };
 
         var spec = new JsonObject();
         Add(spec, "Path", SpecPath);
@@ -192,6 +202,30 @@ internal sealed record ProjectDefaults
         var text = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
             .ReplaceLineEndings();
         File.WriteAllText(path, text + Environment.NewLine, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+    }
+
+    /// <summary>
+    /// Writes the schema beside the answers, replacing an older copy: the file describes the keys
+    /// this build accepts, so keeping a stale one would describe a shape the reader no longer has.
+    /// </summary>
+    internal static string WriteSchema(string directory)
+    {
+        var path = Path.Combine(directory, SchemaFileName);
+        File.WriteAllText(
+            path,
+            SchemaText().ReplaceLineEndings() + Environment.NewLine,
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        return path;
+    }
+
+    /// <summary>The schema this build carries, embedded from <c>apigen.schema.json</c> beside the project.</summary>
+    internal static string SchemaText()
+    {
+        using var stream = typeof(ProjectDefaults).Assembly.GetManifestResourceStream(SchemaResource)
+            ?? throw new InvalidOperationException(
+                $"the embedded {SchemaFileName} is missing from this build.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     private static Exception Innermost(Exception exception)

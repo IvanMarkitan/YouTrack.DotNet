@@ -147,6 +147,7 @@ internal static class InitCommand
         };
 
         defaults.Write(path);
+        var schemaPath = ProjectDefaults.WriteSchema(root);
 
         // The rule file a `beside` run reads is written once, beside the document, from the models
         // the document declares; a rerun keeps it so later hand edits survive.
@@ -156,6 +157,7 @@ internal static class InitCommand
         }
 
         output.WriteLine($"config:     {path}");
+        output.WriteLine($"schema:     {schemaPath}");
         output.WriteLine($"project:    {projectName}");
         output.WriteLine($"namespaces: {clientNamespace}, {contractsNamespace}");
         output.WriteLine($"layout:     {(splitProjects ? "split" : "two-tree")}");
