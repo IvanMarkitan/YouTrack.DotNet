@@ -130,6 +130,40 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
+    public void FindProblems_NamesASecurityValueWrittenAsAnObject()
+    {
+        var document = JsonNode.Parse(
+            """
+            { "security": { "apiToken": [ "read" ] }, "components": { "schemas": {} } }
+            """)!.AsObject();
+
+        Assert.Contains("security written as an object at /security", SpecPatcher.FindProblems(document));
+
+        var counts = SpecPatcher.Patch(document, new List<string>());
+
+        Assert.Equal(1, counts.SecurityFixed);
+        Assert.Empty(SpecPatcher.FindProblems(document));
+    }
+
+    [Fact]
+    public void FindProblems_NamesAScopeListWrittenAsOneString()
+    {
+        var document = JsonNode.Parse(
+            """
+            { "security": [ { "apiToken": "read" } ], "components": { "schemas": {} } }
+            """)!.AsObject();
+
+        Assert.Contains(
+            "scope list written as a string at /security[0]/apiToken",
+            SpecPatcher.FindProblems(document));
+
+        var counts = SpecPatcher.Patch(document, new List<string>());
+
+        Assert.Equal(1, counts.SecurityFixed);
+        Assert.Empty(SpecPatcher.FindProblems(document));
+    }
+
+    [Fact]
     public void Patch_RemovesTheScopesTheCallersPatternNames()
     {
         var document = JsonNode.Parse(
@@ -235,9 +269,12 @@ public sealed class SpecPatcherTests
 
         var problems = SpecPatcher.FindProblems(document, "^perm-");
 
-        Assert.Equal(
+        Assert.Contains(
             "credential still present at /paths//docs/get/security -> permanentToken",
-            Assert.Single(problems));
+            problems);
+        Assert.Contains(
+            "security written as an object at /paths//docs/get/security",
+            problems);
     }
 
     [Fact]
@@ -294,9 +331,11 @@ public sealed class SpecPatcherTests
             }
             """)!.AsObject();
 
-        Assert.Equal(
-            "credential still present at /security -> permanentToken",
-            Assert.Single(SpecPatcher.FindProblems(document, "^perm[-:]")));
+        var problems = SpecPatcher.FindProblems(document, "^perm[-:]");
+
+        Assert.Contains("credential still present at /security -> permanentToken", problems);
+        Assert.Contains("scope list written as a string at /security[0]/basic", problems);
+        Assert.Contains("scope list written as a string at /security[0]/permanentToken", problems);
 
         var counts = SpecPatcher.Patch(document, new List<string>(), "^perm[-:]");
 

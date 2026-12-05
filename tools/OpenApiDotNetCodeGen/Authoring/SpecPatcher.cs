@@ -88,6 +88,7 @@ internal static class SpecPatcher
     {
         var problems = new List<string>();
         FindCredentials(document, string.Empty, problems, Redaction(redactScopes));
+        FindSecurityShapes(document, string.Empty, problems);
 
         if (document["components"] is JsonObject components &&
             components["schemas"] is JsonObject schemas)
@@ -115,6 +116,73 @@ internal static class SpecPatcher
     /// <summary>Compiles the caller's scope pattern; null or blank removes nothing.</summary>
     private static Regex? Redaction(string? pattern) =>
         string.IsNullOrWhiteSpace(pattern) ? null : new Regex(pattern, RegexOptions.Compiled);
+
+    /// <summary>
+    /// Names the two security shapes <see cref="ScrubSecurityBlock"/> and
+    /// <see cref="NormalizeRequirement"/> wrap: a <c>security</c> value written as one object and a
+    /// scope list written as one string. The credential scan covers the tokens, not the containers,
+    /// so without this walk a scrub that stopped wrapping would leave the scan reporting clean.
+    /// </summary>
+    private static void FindSecurityShapes(
+        JsonNode? node,
+        string where,
+        List<string> problems,
+        bool schemaNames = false)
+    {
+        switch (node)
+        {
+            case JsonObject item:
+                foreach (var (key, value) in item.ToList())
+                {
+                    if (!schemaNames && key == "security")
+                    {
+                        if (value is JsonObject)
+                        {
+                            problems.Add($"security written as an object at {where}/security");
+                        }
+                        else if (value is JsonArray requirements)
+                        {
+                            for (var index = 0; index < requirements.Count; index++)
+                            {
+                                if (requirements[index] is not JsonObject requirement)
+                                {
+                                    continue;
+                                }
+
+                                foreach (var (scheme, scopes) in requirement)
+                                {
+                                    if (scopes is not JsonArray && StringValue(scopes) is not null)
+                                    {
+                                        problems.Add(
+                                            $"scope list written as a string at {where}/security[{index}]/{scheme}");
+                                    }
+                                }
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    if (schemaNames || !PayloadKeys.Contains(key))
+                    {
+                        FindSecurityShapes(
+                            item[key],
+                            $"{where}/{key}",
+                            problems,
+                            !schemaNames && NamesMap(key));
+                    }
+                }
+
+                break;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    FindSecurityShapes(array[index], $"{where}[{index}]", problems, schemaNames);
+                }
+
+                break;
+        }
+    }
 
     private static void ScrubSecurity(
         JsonNode? node,
