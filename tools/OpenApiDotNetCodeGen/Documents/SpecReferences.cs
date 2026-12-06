@@ -18,7 +18,7 @@ internal static class SpecReferences
     /// relative to the document that writes the reference. A remote URL is not fetched: fetching would
     /// make a run depend on the network, so it stays external and lint keeps warning about it.
     /// </summary>
-    public static void Resolve(JsonObject document, string path) =>
+    public static Result<JsonObject, DocumentFailure> Resolve(JsonObject document, string path) =>
         new Resolution(document, path).Run();
 
     /// <summary>The component tables an imported target can be placed in.</summary>
@@ -51,9 +51,14 @@ internal static class SpecReferences
             _documents[_path] = document;
         }
 
-        public void Run() => Walk(_document, Table.None, _path);
+        public Result<JsonObject, DocumentFailure> Run() =>
+            Walk(_document, Table.None, _path).Map(_ => _document);
 
-        private void Walk(JsonNode? node, Table table, string source)
+        /// <summary>
+        /// Rewrites every reference below <paramref name="node"/>, stopping at the first one that
+        /// cannot be read: the run has no document to generate from, so nothing below it matters.
+        /// </summary>
+        private Result<Unit, DocumentFailure> Walk(JsonNode? node, Table table, string source)
         {
             switch (node)
             {
@@ -63,9 +68,14 @@ internal static class SpecReferences
                         if (key == "$ref" && TryText(value, out var reference))
                         {
                             var local = Rewrite(reference, source, table);
-                            if (local != reference)
+                            if (local.Failed)
                             {
-                                item[key] = JsonValue.Create(local);
+                                return local.Map(static _ => Unit.Value);
+                            }
+
+                            if (local.Value != reference)
+                            {
+                                item[key] = JsonValue.Create(local.Value);
                             }
 
                             continue;
@@ -77,7 +87,11 @@ internal static class SpecReferences
                             value is JsonObject discriminator &&
                             discriminator["mapping"] is JsonObject mapping)
                         {
-                            Map(mapping, source);
+                            var mapped = Map(mapping, source);
+                            if (mapped.Failed)
+                            {
+                                return mapped;
+                            }
                         }
 
                         if (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks")
@@ -85,41 +99,61 @@ internal static class SpecReferences
                             continue;
                         }
 
-                        Walk(value, TableFor(key, table), source);
+                        var descended = Walk(value, TableFor(key, table), source);
+                        if (descended.Failed)
+                        {
+                            return descended;
+                        }
                     }
 
                     break;
                 case JsonArray array:
                     for (var index = 0; index < array.Count; index++)
                     {
-                        Walk(array[index], table, source);
+                        var descended = Walk(array[index], table, source);
+                        if (descended.Failed)
+                        {
+                            return descended;
+                        }
                     }
 
                     break;
             }
+
+            return Result<Unit, DocumentFailure>.Ok(Unit.Value);
         }
 
-        private void Map(JsonObject mapping, string source)
+        private Result<Unit, DocumentFailure> Map(JsonObject mapping, string source)
         {
             foreach (var (value, target) in mapping.ToList())
             {
-                if (TryText(target, out var reference))
+                if (!TryText(target, out var reference))
                 {
-                    var local = Rewrite(reference, source, Table.Schemas);
-                    if (local != reference)
-                    {
-                        mapping[value] = JsonValue.Create(local);
-                    }
+                    continue;
+                }
+
+                var local = Rewrite(reference, source, Table.Schemas);
+                if (local.Failed)
+                {
+                    return local.Map(static _ => Unit.Value);
+                }
+
+                if (local.Value != reference)
+                {
+                    mapping[value] = JsonValue.Create(local.Value);
                 }
             }
+
+            return Result<Unit, DocumentFailure>.Ok(Unit.Value);
         }
 
         /// <summary>
         /// The local reference that stands for <paramref name="reference"/> read in
         /// <paramref name="source"/>, or the reference itself when it stays external: a URL is not
-        /// fetched, and a target no component table can hold is left to lint.
+        /// fetched, and a target no component table can hold is left to lint. A reference that
+        /// names nothing is the failure the run reports.
         /// </summary>
-        private string Rewrite(string reference, string source, Table table)
+        private Result<string, DocumentFailure> Rewrite(string reference, string source, Table table)
         {
             var hash = reference.IndexOf('#');
             var file = hash < 0 ? reference : reference[..hash];
@@ -129,12 +163,14 @@ internal static class SpecReferences
             {
                 // The document's own pointers are local already; those of an imported file name its
                 // components and have to be imported beside it.
-                return source == _path ? reference : Import(source, fragment, table) ?? reference;
+                return source == _path
+                    ? Result<string, DocumentFailure>.Ok(reference)
+                    : Import(source, fragment, table).Map(local => local ?? reference);
             }
 
             if (IsRemote(file))
             {
-                return reference;
+                return Result<string, DocumentFailure>.Ok(reference);
             }
 
             string target;
@@ -144,42 +180,49 @@ internal static class SpecReferences
             }
             catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
             {
-                return reference;
+                return Result<string, DocumentFailure>.Ok(reference);
             }
 
-            return Import(target, fragment, table) ?? reference;
+            return Import(target, fragment, table).Map(local => local ?? reference);
         }
 
         /// <summary>
         /// The local reference that replaces <paramref name="source"/>'s <paramref name="fragment"/>,
-        /// or <see langword="null"/> when the target is not something a component table holds. The
+        /// or a succeeded result holding <see langword="null"/> when the target is not something a
+        /// component table holds, which leaves the reference as written for lint to report. The
         /// memo is written before the content is walked, so a file that references itself, directly or
         /// through another file, imports once.
         /// </summary>
-        private string? Import(string source, string fragment, Table table)
+        private Result<string?, DocumentFailure> Import(string source, string fragment, Table table)
         {
             var key = source + "#" + fragment;
             if (_imported.TryGetValue(key, out var known))
             {
-                return known;
+                return Result<string?, DocumentFailure>.Ok(known);
             }
 
-            var document = DocumentOf(source, key);
+            var read = DocumentOf(source, key);
+            if (read.Failed)
+            {
+                return read.Map<string?>(static _ => null);
+            }
+
+            var document = read.Value;
             var target = fragment.Length == 0 ? document : JsonPointers.Resolve(document, "#" + fragment);
             if (target is null)
             {
-                throw new InvalidOperationException(
-                    $"the reference '{key}' does not resolve.");
+                return Result<string?, DocumentFailure>.Fail(
+                    new DocumentFailure.UnresolvedReference(key));
             }
 
             if (source == _path && ComponentPath(fragment) is not null)
             {
-                return "#" + fragment;
+                return Result<string?, DocumentFailure>.Ok("#" + fragment);
             }
 
             if (target is not JsonObject && !IsBoolean(target))
             {
-                return null;
+                return Result<string?, DocumentFailure>.Ok(null);
             }
 
             var named = ComponentPath(fragment);
@@ -188,7 +231,7 @@ internal static class SpecReferences
             var placement = TableOf(TableKey(chosen));
             if (placement is null)
             {
-                return null;
+                return Result<string?, DocumentFailure>.Ok(null);
             }
 
             var imported = Unique(placement, Sanitize(name));
@@ -197,36 +240,45 @@ internal static class SpecReferences
 
             var copy = target.DeepClone();
             placement[imported] = copy;
-            Walk(copy, chosen, source);
-            return local;
+            var walked = Walk(copy, chosen, source);
+            return walked.Failed
+                ? walked.Map<string?>(static _ => null)
+                : Result<string?, DocumentFailure>.Ok(local);
         }
 
-        private JsonObject DocumentOf(string source, string reference)
+        private Result<JsonObject, DocumentFailure> DocumentOf(string source, string reference)
         {
             if (_documents.TryGetValue(source, out var document))
             {
-                return document;
+                return Result<JsonObject, DocumentFailure>.Ok(document);
             }
 
             if (!File.Exists(source))
             {
-                throw new InvalidOperationException(
-                    $"the reference '{reference}' names '{source}', which does not exist.");
+                return Result<JsonObject, DocumentFailure>.Fail(
+                    new DocumentFailure.MissingDocument(reference, source));
             }
 
+            Result<JsonObject, DocumentFailure> read;
             try
             {
-                document = SpecDocument.Load(source);
+                read = SpecDocument.Load(source);
             }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                throw new InvalidOperationException(
-                    $"the document '{source}' could not be read: {exception.Message}",
-                    exception);
+                return Result<JsonObject, DocumentFailure>.Fail(
+                    new DocumentFailure.UnreadableDocument(source, exception.Message));
             }
 
+            if (read.Failed)
+            {
+                return Result<JsonObject, DocumentFailure>.Fail(
+                    new DocumentFailure.UnreadableDocument(source, read.Failure!.Message));
+            }
+
+            document = read.Value;
             _documents[source] = document;
-            return document;
+            return Result<JsonObject, DocumentFailure>.Ok(document);
         }
 
         /// <summary>

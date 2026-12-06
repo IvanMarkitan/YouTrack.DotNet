@@ -1269,7 +1269,7 @@ public sealed class SpecConformanceTests
     public void Validate_AcceptsTheCheckedInSpec()
     {
         var path = Path.Combine(RepositoryRoot(), "specs", "YouTrack_2026.3.json");
-        var findings = SpecSchemaValidator.Validate(SpecDocument.Load(path));
+        var findings = SpecSchemaValidator.Validate(SpecDocument.Load(path).Value);
 
         Assert.Empty(findings);
     }
@@ -1366,9 +1366,10 @@ public sealed class SpecConformanceTests
     [Fact]
     public void SpecDocument_ReportsBothRepresentationsWhenNeitherParses()
     {
-        var exception = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse("{ not json"));
+        var result = SpecDocument.TryParse("{ not json");
 
-        Assert.Contains("neither valid JSON nor valid YAML", exception.Message);
+        Assert.True(result.Failed);
+        Assert.Contains("neither valid JSON nor valid YAML", result.Failure.Message);
     }
 
     [Fact]
@@ -1446,29 +1447,29 @@ public sealed class SpecConformanceTests
     [InlineData("null", "nothing")]
     public void SpecDocument_RejectsAnExplicitTagWhoseValueDoesNotFit(string tag, string value)
     {
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SpecDocument.Parse($"example: !!{tag} {value}\n"));
+        var result = SpecDocument.TryParse($"example: !!{tag} {value}\n");
 
-        Assert.Contains("not valid YAML", exception.Message);
-        Assert.Contains($"!!{tag} tag does not accept the value '{value}'", exception.Message);
+        Assert.True(result.Failed);
+        Assert.Contains("not valid YAML", result.Failure.Message);
+        Assert.Contains($"!!{tag} tag does not accept the value '{value}'", result.Failure.Message);
     }
 
     [Fact]
     public void SpecDocument_RejectsDuplicateYamlKeys()
     {
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SpecDocument.Parse("openapi: 3.2.1\nopenapi: 3.2.1\n"));
+        var result = SpecDocument.TryParse("openapi: 3.2.1\nopenapi: 3.2.1\n");
 
-        Assert.Contains("Duplicate", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.True(result.Failed);
+        Assert.Contains("Duplicate", result.Failure.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
     public void SpecDocument_ReportsTheLineOfAYamlDocumentItCannotRead()
     {
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SpecDocument.Parse("example: |+\n" + new string(' ', 12) + "\nnext: 1\n"));
+        var result = SpecDocument.TryParse("example: |+\n" + new string(' ', 12) + "\nnext: 1\n");
 
-        Assert.Contains("not valid YAML at line 3, column 1", exception.Message);
+        Assert.True(result.Failed);
+        Assert.Contains("not valid YAML at line 3, column 1", result.Failure.Message);
     }
 
     private const string OperationsDocument =
@@ -1516,7 +1517,7 @@ public sealed class SpecConformanceTests
         {
             var path = Path.Combine(directory, fileName);
             File.WriteAllText(path, text);
-            return SpecLoader.Load(path);
+            return SpecLoader.Load(path).Value;
         }
         finally
         {

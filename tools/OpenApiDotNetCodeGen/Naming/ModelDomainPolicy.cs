@@ -19,10 +19,6 @@ internal sealed class ModelDomainPolicy
     /// <summary>The rule file beside the document, named after its platform.</summary>
     public const string Beside = "beside";
 
-    private const string Usage =
-        "needs 'flat', 'prefix', 'beside', or a JSON file holding a \"rules\" array of " +
-        "{ \"prefix|suffix|contains|exact\": \"name\", \"folder\": \"folder\" } entries.";
-
     private readonly IReadOnlyList<Rule> _rules;
     private readonly bool _flat;
 
@@ -48,18 +44,24 @@ internal sealed class ModelDomainPolicy
 
     /// <summary>
     /// Reads one of the four policy words, or the rule file <paramref name="specPath"/> pairs with
-    /// when the word is <c>beside</c>.
+    /// when the word is <c>beside</c>. A rule file that cannot be used is a failure rather than an
+    /// exception, so the run reports it as one.
     /// </summary>
-    public static ModelDomainPolicy For(string? value, string fallback, string specPath)
+    public static Result<ModelDomainPolicy, ModelDomainFailure> For(
+        string? value,
+        string fallback,
+        string specPath)
     {
         if (string.IsNullOrWhiteSpace(value) || string.Equals(value, Prefix, StringComparison.Ordinal))
         {
-            return new ModelDomainPolicy(flat: false, rules: [], fallback, filePath: null);
+            return Result<ModelDomainPolicy, ModelDomainFailure>.Ok(
+                new ModelDomainPolicy(flat: false, rules: [], fallback, filePath: null));
         }
 
         if (string.Equals(value, Flat, StringComparison.Ordinal))
         {
-            return new ModelDomainPolicy(flat: true, rules: [], fallback, filePath: null);
+            return Result<ModelDomainPolicy, ModelDomainFailure>.Ok(
+                new ModelDomainPolicy(flat: true, rules: [], fallback, filePath: null));
         }
 
         if (string.Equals(value, Beside, StringComparison.Ordinal))
@@ -67,8 +69,8 @@ internal sealed class ModelDomainPolicy
             var beside = SpecCompanionFile.ModelDomains(specPath);
             if (!File.Exists(beside))
             {
-                throw new InvalidOperationException(
-                    $"model domains: no rule file beside the document; expected '{beside}'.");
+                return Result<ModelDomainPolicy, ModelDomainFailure>.Fail(
+                    new ModelDomainFailure.MissingRuleFile(beside));
             }
 
             return Load(beside, fallback);
@@ -78,7 +80,7 @@ internal sealed class ModelDomainPolicy
     }
 
     /// <summary>Reads an ordered rule list; the first matching rule names the folder.</summary>
-    public static ModelDomainPolicy Load(string path, string fallback)
+    public static Result<ModelDomainPolicy, ModelDomainFailure> Load(string path, string fallback)
     {
         string text;
         try
@@ -87,8 +89,8 @@ internal sealed class ModelDomainPolicy
         }
         catch (Exception exception)
         {
-            throw new InvalidOperationException(
-                $"model domains: '{path}' cannot be read: {exception.Message}", exception);
+            return Result<ModelDomainPolicy, ModelDomainFailure>.Fail(
+                new ModelDomainFailure.UnreadableFile(path, exception.Message));
         }
 
         JsonNode? root;
@@ -98,26 +100,34 @@ internal sealed class ModelDomainPolicy
         }
         catch (Exception exception)
         {
-            throw new InvalidOperationException(
-                $"model domains: '{path}' is not JSON: {exception.Message}", exception);
+            return Result<ModelDomainPolicy, ModelDomainFailure>.Fail(
+                new ModelDomainFailure.NotJson(path, exception.Message));
         }
 
         if (root is not JsonObject document || document["rules"] is not JsonArray entries)
         {
-            throw new InvalidOperationException($"model domains: '{path}' {Usage}");
+            return Result<ModelDomainPolicy, ModelDomainFailure>.Fail(
+                new ModelDomainFailure.NoRules(path));
         }
 
         var rules = new List<Rule>(entries.Count);
         for (var index = 0; index < entries.Count; index++)
         {
-            rules.Add(Rule.Parse(entries[index], path, index + 1));
+            var rule = Rule.Parse(entries[index], path, index + 1);
+            if (rule.Failed)
+            {
+                return Result<ModelDomainPolicy, ModelDomainFailure>.Fail(rule.Failure!);
+            }
+
+            rules.Add(rule.Value);
         }
 
-        return new ModelDomainPolicy(
-            flat: false,
-            rules,
-            fallback,
-            filePath: Path.GetFullPath(path));
+        return Result<ModelDomainPolicy, ModelDomainFailure>.Ok(
+            new ModelDomainPolicy(
+                flat: false,
+                rules,
+                fallback,
+                filePath: Path.GetFullPath(path)));
     }
 
     /// <summary>The folder for one C# type name.</summary>
@@ -208,12 +218,12 @@ internal sealed class ModelDomainPolicy
 
     private sealed record Rule(string Kind, string Value, string Folder)
     {
-        public static Rule Parse(JsonNode? node, string path, int position)
+        public static Result<Rule, ModelDomainFailure> Parse(JsonNode? node, string path, int position)
         {
             if (node is not JsonObject entry)
             {
-                throw new InvalidOperationException(
-                    $"model domains: '{path}' rule {position} is not an object; {Usage}");
+                return Result<Rule, ModelDomainFailure>.Fail(
+                    new ModelDomainFailure.RuleNotObject(path, position));
             }
 
             var kinds = new (string Kind, string? Value)[]
@@ -226,19 +236,18 @@ internal sealed class ModelDomainPolicy
             var given = kinds.Where(static kind => kind.Value is not null).ToList();
             if (given.Count != 1 || given[0].Value is not { Length: > 0 } value)
             {
-                throw new InvalidOperationException(
-                    $"model domains: '{path}' rule {position} needs exactly one of " +
-                    $"'exact', 'prefix', 'suffix' or 'contains'. {Usage}");
+                return Result<Rule, ModelDomainFailure>.Fail(
+                    new ModelDomainFailure.NoMatcher(path, position));
             }
 
             if (Text(entry["folder"]) is not { Length: > 0 } folder ||
                 FileNameRules.ContainsReserved(folder))
             {
-                throw new InvalidOperationException(
-                    $"model domains: '{path}' rule {position} needs a 'folder' with no path characters.");
+                return Result<Rule, ModelDomainFailure>.Fail(
+                    new ModelDomainFailure.NoFolder(path, position));
             }
 
-            return new Rule(given[0].Kind, value, folder);
+            return Result<Rule, ModelDomainFailure>.Ok(new Rule(given[0].Kind, value, folder));
         }
 
         public bool Matches(string name) => Kind switch

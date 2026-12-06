@@ -78,19 +78,33 @@ internal static class SpecDocument
             : null;
     }
 
-    public static JsonObject Load(string path) => Parse(File.ReadAllText(path));
+    /// <summary>
+    /// Reads the document at <paramref name="path"/>. A document that cannot be read is a failure
+    /// rather than an exception, so the caller decides what it is worth.
+    /// </summary>
+    public static Result<JsonObject, DocumentFailure> Load(string path) =>
+        TryParse(File.ReadAllText(path));
 
-    public static JsonObject Parse(string text)
+    /// <summary>
+    /// Reads a document the caller believes is valid — a fixture, or the text a run just wrote — and
+    /// throws when it is not. Text that comes from outside is read with <see cref="TryParse"/>.
+    /// </summary>
+    public static JsonObject Parse(string text) => TryParse(text).Value;
+
+    /// <summary>Reads a document from JSON or YAML, or reports why it cannot be read.</summary>
+    public static Result<JsonObject, DocumentFailure> TryParse(string text)
     {
         text = text.TrimStart('\uFEFF');
 
         var start = text.AsSpan().TrimStart();
-        Exception? jsonError = null;
+        JsonException? jsonError = null;
         if (start.Length > 0 && (start[0] == '{' || start[0] == '['))
         {
             try
             {
-                return ParseJson(text);
+                return JsonNode.Parse(text) is JsonObject parsed
+                    ? Result<JsonObject, DocumentFailure>.Ok(parsed)
+                    : Result<JsonObject, DocumentFailure>.Fail(new DocumentFailure.NotJsonObject());
             }
             catch (JsonException exception)
             {
@@ -98,46 +112,55 @@ internal static class SpecDocument
             }
         }
 
-        try
-        {
-            return ParseYaml(text);
-        }
-        catch (Exception exception) when (exception is YamlException or InvalidOperationException)
-        {
-            var where = exception is YamlException { Start.Line: > 0 } marked
-                ? $" at line {marked.Start.Line}, column {marked.Start.Column}"
-                : string.Empty;
-            throw new InvalidOperationException(
-                jsonError is null
-                    ? $"the document is not valid YAML{where}: {exception.Message}"
-                    : $"the document is neither valid JSON nor valid YAML: {jsonError.Message}; " +
-                      $"YAML{where}: {exception.Message}",
-                exception);
-        }
+        return ParseYaml(text, jsonError?.Message);
     }
 
-    private static JsonObject ParseJson(string text) =>
-        JsonNode.Parse(text) as JsonObject
-        ?? throw new InvalidOperationException("the document is not a JSON object.");
-
-    private static JsonObject ParseYaml(string text)
+    private static Result<JsonObject, DocumentFailure> ParseYaml(string text, string? jsonMessage)
     {
         var stream = new YamlStream();
-        stream.Load(new StringReader(text));
+        try
+        {
+            stream.Load(new StringReader(text));
+        }
+        catch (YamlException exception)
+        {
+            var where = exception.Start.Line > 0
+                ? $" at line {exception.Start.Line}, column {exception.Start.Column}"
+                : string.Empty;
+            return Result<JsonObject, DocumentFailure>.Fail(
+                new DocumentFailure.NotYaml(where, exception.Message, jsonMessage));
+        }
 
         if (stream.Documents.Count != 1)
         {
-            throw new InvalidOperationException(
-                stream.Documents.Count == 0
-                    ? "the document is empty."
-                    : $"the document has {stream.Documents.Count} YAML documents; OpenAPI expects one.");
+            DocumentFailure inner = stream.Documents.Count == 0
+                ? new DocumentFailure.Empty()
+                : new DocumentFailure.ManyDocuments(stream.Documents.Count);
+            return Unreadable(inner, jsonMessage);
         }
 
-        return Convert(stream.Documents[0].RootNode) as JsonObject
-            ?? throw new InvalidOperationException("the YAML document is not a mapping.");
+        var converted = Convert(stream.Documents[0].RootNode);
+        if (converted.Failed)
+        {
+            return Unreadable(converted.Failure!, jsonMessage);
+        }
+
+        return converted.Value is JsonObject mapping
+            ? Result<JsonObject, DocumentFailure>.Ok(mapping)
+            : Unreadable(new DocumentFailure.NotMapping(), jsonMessage);
     }
 
-    private static JsonNode? Convert(YamlNode node)
+    /// <summary>
+    /// A failure inside the YAML half, reported the way the run has always reported one: the reader's
+    /// complaint, plus the JSON parser's when the text also looked like JSON.
+    /// </summary>
+    private static Result<JsonObject, DocumentFailure> Unreadable(
+        DocumentFailure failure,
+        string? jsonMessage) =>
+        Result<JsonObject, DocumentFailure>.Fail(
+            new DocumentFailure.NotYaml(string.Empty, failure.Message, jsonMessage));
+
+    private static Result<JsonNode?, DocumentFailure> Convert(YamlNode node)
     {
         switch (node)
         {
@@ -147,94 +170,113 @@ internal static class SpecDocument
                 {
                     if (key is not YamlScalarNode scalarKey)
                     {
-                        throw new InvalidOperationException("a YAML mapping key is not a scalar.");
+                        return Failed(new DocumentFailure.NonScalarKey());
                     }
 
                     var name = scalarKey.Value ?? string.Empty;
                     if (result.ContainsKey(name))
                     {
-                        throw new InvalidOperationException($"duplicate mapping key '{name}'.");
+                        return Failed(new DocumentFailure.DuplicateKey(name));
                     }
 
-                    result[name] = Convert(value);
+                    var converted = Convert(value);
+                    if (converted.Failed)
+                    {
+                        return Failed(converted.Failure!);
+                    }
+
+                    result[name] = converted.Value;
                 }
 
-                return result;
+                return Converted(result);
             case YamlSequenceNode sequence:
                 var array = new JsonArray();
                 foreach (var item in sequence.Children)
                 {
-                    array.Add(Convert(item));
+                    var converted = Convert(item);
+                    if (converted.Failed)
+                    {
+                        return Failed(converted.Failure!);
+                    }
+
+                    array.Add(converted.Value);
                 }
 
-                return array;
+                return Converted(array);
             case YamlScalarNode scalar:
                 return Scalar(scalar);
             default:
-                throw new InvalidOperationException(
-                    $"YAML node '{node.GetType().Name}' is not supported.");
+                return Failed(new DocumentFailure.UnsupportedNode(node.GetType().Name));
         }
     }
 
-    private static JsonNode? Scalar(YamlScalarNode scalar)
+    private static Result<JsonNode?, DocumentFailure> Converted(JsonNode? value) =>
+        Result<JsonNode?, DocumentFailure>.Ok(value);
+
+    private static Result<JsonNode?, DocumentFailure> Failed(DocumentFailure failure) =>
+        Result<JsonNode?, DocumentFailure>.Fail(failure);
+
+    private static Result<JsonNode?, DocumentFailure> Scalar(YamlScalarNode scalar)
     {
         var value = scalar.Value ?? string.Empty;
         switch (ExplicitTag(scalar.Tag))
         {
             case "str":
-                return JsonValue.Create(value);
+                return Converted(JsonValue.Create(value));
             case "null":
-                return IsNull(value) ? null : throw InvalidTag("null", value);
+                return IsNull(value)
+                    ? Converted(null)
+                    : Failed(new DocumentFailure.InvalidTag("null", value));
             case "bool":
                 return value switch
                 {
-                    "true" or "True" or "TRUE" => JsonValue.Create(true),
-                    "false" or "False" or "FALSE" => JsonValue.Create(false),
-                    _ => throw InvalidTag("bool", value),
+                    "true" or "True" or "TRUE" => Converted(JsonValue.Create(true)),
+                    "false" or "False" or "FALSE" => Converted(JsonValue.Create(false)),
+                    _ => Failed(new DocumentFailure.InvalidTag("bool", value)),
                 };
             case "int":
                 return TryInteger(value, out var taggedInteger)
-                    ? JsonValue.Create(taggedInteger)
-                    : throw InvalidTag("int", value);
+                    ? Converted(JsonValue.Create(taggedInteger))
+                    : Failed(new DocumentFailure.InvalidTag("int", value));
             case "float":
                 return TryFloat(value, out var taggedReal)
-                    ? JsonValue.Create(taggedReal)
-                    : throw InvalidTag("float", value);
+                    ? Converted(JsonValue.Create(taggedReal))
+                    : Failed(new DocumentFailure.InvalidTag("float", value));
         }
 
         if (scalar.Style != ScalarStyle.Plain)
         {
-            return JsonValue.Create(value);
+            return Converted(JsonValue.Create(value));
         }
 
         if (IsNull(value))
         {
-            return null;
+            return Converted(null);
         }
 
         if (value is "true" or "True" or "TRUE")
         {
-            return JsonValue.Create(true);
+            return Converted(JsonValue.Create(true));
         }
 
         if (value is "false" or "False" or "FALSE")
         {
-            return JsonValue.Create(false);
+            return Converted(JsonValue.Create(false));
         }
 
         if (TryInteger(value, out var integer))
         {
-            return JsonValue.Create(integer);
+            return Converted(JsonValue.Create(integer));
         }
 
         if (TryFloat(value, out var real))
         {
-            return JsonValue.Create(real);
+            return Converted(JsonValue.Create(real));
         }
 
         // The core schema also types .inf and .nan as floats, but a JSON node cannot carry a
         // non-finite number, so those tokens stay the strings they were written as.
-        return JsonValue.Create(value);
+        return Converted(JsonValue.Create(value));
     }
 
     /// <summary>The core tag name after <c>tag:yaml.org,2002:</c>, or <see langword="null"/>.</summary>
@@ -246,13 +288,6 @@ internal static class SpecDocument
             ? text[prefix.Length..]
             : null;
     }
-
-    /// <summary>
-    /// An explicit core tag fixes the type of its scalar, so a value the tag cannot represent is a
-    /// document error rather than a string that silently contradicts the tag.
-    /// </summary>
-    private static InvalidOperationException InvalidTag(string tag, string value) =>
-        new($"the YAML !!{tag} tag does not accept the value '{value}'.");
 
     /// <summary>The YAML 1.2 core <c>null</c>: the empty scalar, <c>~</c> or one of the three spellings.</summary>
     private static bool IsNull(string value) =>

@@ -66,7 +66,7 @@ public sealed class ModelPlanTests
         {
             var path = Path.Combine(directory, "openapi.json");
             File.WriteAllText(path, json);
-            return SpecLoader.Load(path);
+            return SpecLoader.Load(path).Value;
         }
         finally
         {

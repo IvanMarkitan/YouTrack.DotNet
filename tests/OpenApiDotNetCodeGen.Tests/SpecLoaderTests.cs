@@ -1855,7 +1855,7 @@ public sealed class SpecLoaderTests
         {
             var path = Path.Combine(directory, "openapi.json");
             File.WriteAllText(path, json);
-            return SpecLoader.Load(path);
+            return SpecLoader.Load(path).Value;
         }
         finally
         {
@@ -4214,7 +4214,7 @@ public sealed class SpecLoaderTests
     [Fact]
     public void Load_ReportsAReferencedFileThatDoesNotExist()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => LoadFiles(
+        var failure = TryLoadFiles(
             """
             {
               "openapi": "3.0.3",
@@ -4226,13 +4226,76 @@ public sealed class SpecLoaderTests
                 }
               }
             }
-            """));
+            """);
 
-        Assert.Contains("missing.yaml", error.Message);
-        Assert.Contains("does not exist", error.Message);
+        Assert.True(failure.Failed);
+        Assert.IsType<DocumentFailure.MissingDocument>(failure.Failure);
+        Assert.Contains("missing.yaml", failure.Failure.Message);
+        Assert.Contains("does not exist", failure.Failure.Message);
     }
 
-    private static Spec LoadFiles(string root, params (string Path, string Text)[] files)
+    [Fact]
+    public void Load_ReportsAReferenceThatResolvesToNothing()
+    {
+        var failure = TryLoadFiles(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Split", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": { "$ref": "pet.yaml#/components/schemas/Nope" }
+                }
+              }
+            }
+            """,
+            ("pet.yaml",
+             """
+             components:
+               schemas:
+                 Pet:
+                   type: object
+             """));
+
+        Assert.True(failure.Failed);
+        Assert.IsType<DocumentFailure.UnresolvedReference>(failure.Failure);
+        Assert.Contains("pet.yaml#/components/schemas/Nope", failure.Failure.Message);
+        Assert.Contains("does not resolve", failure.Failure.Message);
+    }
+
+    [Fact]
+    public void Load_ReportsAReferencedFileThatIsNotADocument()
+    {
+        var failure = TryLoadFiles(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Split", "version": "1.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": { "$ref": "pet.yaml#/components/schemas/Pet" }
+                }
+              }
+            }
+            """,
+            ("pet.yaml", "!!int abc"));
+
+        Assert.True(failure.Failed);
+        Assert.IsType<DocumentFailure.UnreadableDocument>(failure.Failure);
+        Assert.Contains("pet.yaml", failure.Failure.Message);
+        Assert.Contains("could not be read", failure.Failure.Message);
+        Assert.Contains("the document is not valid YAML", failure.Failure.Message);
+    }
+
+    /// <summary>
+    /// Loads a document split across files and answers the failure rather than throwing, so a test
+    /// can read what a reference that names nothing reports.
+    /// </summary>
+    private static Result<Spec, DocumentFailure> TryLoadFiles(
+        string root,
+        params (string Path, string Text)[] files)
     {
         var directory = Scratch();
         try
@@ -4253,6 +4316,9 @@ public sealed class SpecLoaderTests
             Directory.Delete(directory, recursive: true);
         }
     }
+
+    private static Spec LoadFiles(string root, params (string Path, string Text)[] files) =>
+        TryLoadFiles(root, files).Value;
 
     /// <summary>The plain namespace imports a file carries, so an alias declaration is not one of them.</summary>
     private static string[] Imports(string text) => text
