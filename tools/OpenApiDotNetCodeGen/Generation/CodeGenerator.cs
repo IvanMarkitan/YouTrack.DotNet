@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -273,28 +274,37 @@ public static class CodeGenerator
             // split run; without it they share the SDK tree with the client, as they always have.
             var surfaceStaging = endpointsStaging ?? featuresStaging;
 
-            new ModelEmitter(spec, modelsStaging, warnings, settings).Emit();
+            var sources = new List<GeneratedSource>();
+            sources.AddRange(new ModelEmitter(spec, modelsStaging, warnings, settings).Emit());
             var names = OperationNaming.Assign(spec.Operations);
-            var parameterRecords = ParameterGroup.Emit(spec, modelsStaging, names, settings);
+            var (parameterSources, parameterRecords) =
+                ParameterGroup.Emit(spec, modelsStaging, names, settings);
+            sources.AddRange(parameterSources);
             if (jsonSchemaStaging is not null)
             {
-                jsonSchemaCount = new JsonSchemaEmitter(spec, jsonSchemaStaging, warnings, settings).Emit();
+                var schemaSources = new JsonSchemaEmitter(spec, jsonSchemaStaging, warnings, settings).Emit();
+                jsonSchemaCount = schemaSources.Count;
+                sources.AddRange(schemaSources);
             }
 
-            new ApiSurfaceEmitter(surfaceStaging, settings, namesClient: apiDirectory is null).Emit();
-            new ApiEndpointsEmitter(spec, surfaceStaging, settings).Emit();
+            sources.AddRange(
+                new ApiSurfaceEmitter(surfaceStaging, settings, namesClient: apiDirectory is null).Emit());
+            sources.AddRange(new ApiEndpointsEmitter(spec, surfaceStaging, settings).Emit());
             var security = SecurityPlan.For(spec, warnings);
-            new ClientEmitter(spec, featuresStaging, names, settings, security).Emit();
-            new InterfaceEmitter(spec, surfaceStaging, names, settings).Emit();
+            sources.AddRange(new ClientEmitter(spec, featuresStaging, names, settings, security).Emit());
+            sources.AddRange(new InterfaceEmitter(spec, surfaceStaging, names, settings).Emit());
 
             // The hoisted parameter defaults are one type shared by every slice, so they live in a
             // file of their own. A split run keeps a copy in each project that names them.
             var parameterDefaults = ParameterDefaults.For(spec.Operations).Declarations;
-            ParameterDefaults.Emit(featuresStaging, settings, parameterDefaults);
+            sources.AddRange(ParameterDefaults.Emit(featuresStaging, settings, parameterDefaults));
             if (!string.Equals(surfaceStaging, featuresStaging, StringComparison.OrdinalIgnoreCase))
             {
-                ParameterDefaults.Emit(surfaceStaging, settings, parameterDefaults);
+                sources.AddRange(ParameterDefaults.Emit(surfaceStaging, settings, parameterDefaults));
             }
+
+            // Every stage above answered with data; this is the run's only write.
+            WriteSources(sources);
 
             untypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList();
 
@@ -466,6 +476,27 @@ public static class CodeGenerator
                 ModelDomainsPolicy = modelDomainsPolicy,
                 JsonSchemaDirectory = jsonSchemaDirectory,
             };
+        }
+    }
+
+    /// <summary>
+    /// Writes the files the emit stages answered with. It is the one place a generated file is
+    /// opened, which is why no emitter under <c>Emitting</c> or <c>Planning</c> names
+    /// <see cref="File"/> or <see cref="Directory"/>.
+    /// </summary>
+    private static void WriteSources(IEnumerable<GeneratedSource> sources)
+    {
+        foreach (var source in sources)
+        {
+            if (Path.GetDirectoryName(source.Path) is { Length: > 0 } directory)
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.WriteAllText(
+                source.Path,
+                source.Text,
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
     }
 

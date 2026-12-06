@@ -126,17 +126,17 @@ internal static class ParameterDefaults
         reference[(reference.LastIndexOf('/') + 1)..];
 
     /// <summary>
-    /// Writes the shared constants file, or nothing when the document hoists no default. It lands
+    /// Renders the shared constants file, or nothing when the document hoists no default. It lands
     /// beside the other shared declarations, so no slice file declares a second type.
     /// </summary>
-    public static void Emit(
+    public static IReadOnlyList<GeneratedSource> Emit(
         string directory,
         CodeGenSettings settings,
         IReadOnlyList<Declaration> declarations)
     {
         if (declarations.Count == 0)
         {
-            return;
+            return [];
         }
 
         var writer = new CodeWriter();
@@ -148,10 +148,13 @@ internal static class ParameterDefaults
         }
 
         writer.Close();
-        GeneratedFile.Write(
-            writer,
-            Path.Combine(directory, "Shared", settings.FileName(ClassName)),
-            settings.Namespace);
+        return
+        [
+            GeneratedFile.Render(
+                writer,
+                Path.Combine(directory, "Shared", settings.FileName(ClassName)),
+                settings.Namespace),
+        ];
     }
 
     private static string Unique(string stem, HashSet<string> taken)

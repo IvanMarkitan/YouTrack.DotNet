@@ -82,18 +82,18 @@ internal sealed class JsonSchemaEmitter
         }
     }
 
-    /// <summary>Writes every component schema and answers how many files it wrote.</summary>
-    public int Emit()
+    /// <summary>Renders one file per component schema.</summary>
+    public IReadOnlyList<GeneratedSource> Emit()
     {
+        var sources = new List<GeneratedSource>();
         foreach (var (_, component) in _components)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(component.File)!);
-            File.WriteAllText(
+            sources.Add(new GeneratedSource(
                 component.File,
-                SpecDocumentWriter.Render(Root(component), crlf: true));
+                SpecDocumentWriter.Render(Root(component), crlf: true)));
         }
 
-        return _components.Count;
+        return sources;
     }
 
     /// <summary>The file body: the draft the file declares, then the schema itself.</summary>

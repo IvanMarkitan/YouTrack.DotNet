@@ -22,18 +22,23 @@ internal sealed class ApiSurfaceEmitter
         _namesClient = namesClient;
     }
 
-    public void Emit()
+    public IReadOnlyList<GeneratedSource> Emit() => [RenderEndpoints(), RenderInterface()];
+
+    private GeneratedSource RenderEndpoints()
     {
         var endpoints = new CodeWriter();
         endpoints.Line("/// <summary>Route templates for every operation, grouped by resource.</summary>");
         endpoints.Line("public static partial class ApiEndpoints");
         endpoints.Line("{");
         endpoints.Line("}");
-        GeneratedFile.Write(
+        return GeneratedFile.Render(
             endpoints,
             Path.Combine(_directory, "Shared", _settings.FileName("ApiEndpoints")),
             _settings.Namespace);
+    }
 
+    private GeneratedSource RenderInterface()
+    {
         var surface = new CodeWriter();
         surface.Line(
             _namesClient
@@ -44,7 +49,7 @@ internal sealed class ApiSurfaceEmitter
         surface.Line($"public partial interface {_settings.ApiInterfaceName}");
         surface.Line("{");
         surface.Line("}");
-        GeneratedFile.Write(
+        return GeneratedFile.Render(
             surface,
             Path.Combine(_directory, "Shared", _settings.FileName(_settings.ApiInterfaceName)),
             _settings.Namespace);

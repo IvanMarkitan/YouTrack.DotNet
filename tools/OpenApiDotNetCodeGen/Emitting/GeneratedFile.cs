@@ -1,7 +1,7 @@
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
-/// Writes one generated file: the tool header, the imports its body actually names and the
+/// Renders one generated file: the tool header, the imports its body actually names and the
 /// namespace. Computing the block keeps a file from carrying a namespace it never uses.
 /// </summary>
 internal static class GeneratedFile
@@ -38,12 +38,16 @@ internal static class GeneratedFile
         return required;
     }
 
-    /// <summary>Writes <paramref name="body"/> under the header and namespace at <paramref name="path"/>.</summary>
+    /// <summary>
+    /// Renders <paramref name="body"/> under the header and the namespace, beside the
+    /// <paramref name="path"/> it belongs at. The text carries CRLF, the line ending .editorconfig
+    /// sets for C# and the one the scaffold writes, so writing it changes no byte.
+    /// </summary>
     /// <param name="contractsImport">
     /// The alias declaration a file needs when it names a model the way
     /// <see cref="CodeGenSettings.Contract"/> writes it; null in a file that names no model.
     /// </param>
-    public static void Write(
+    public static GeneratedSource Render(
         CodeWriter body,
         string path,
         string targetNamespace,
@@ -85,6 +89,14 @@ internal static class GeneratedFile
         writer.Line($"namespace {targetNamespace};");
         writer.Line();
         writer.Append(text);
-        writer.Write(path);
+        return new GeneratedSource(path, Crlf(writer.ToString()));
     }
+
+    /// <summary>
+    /// <see cref="CodeWriter"/> ends every line with a bare newline, so one pass gives the file the
+    /// CRLF the repository's .editorconfig sets for C#.
+    /// </summary>
+    private static string Crlf(string text) =>
+        text.Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace("\n", "\r\n", StringComparison.Ordinal);
 }

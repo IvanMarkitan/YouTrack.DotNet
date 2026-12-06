@@ -27,19 +27,14 @@ internal sealed class InterfaceEmitter
         _defaults = ParameterDefaults.For(spec.Operations).Names;
     }
 
-    public void Emit()
-    {
-        var groups = _spec.Operations
+    public IReadOnlyList<GeneratedSource> Emit() =>
+        _spec.Operations
             .GroupBy(EndpointNaming.Group)
-            .OrderBy(static group => group.Key, StringComparer.Ordinal);
+            .OrderBy(static group => group.Key, StringComparer.Ordinal)
+            .Select(group => RenderSlice(group.Key, group.ToList()))
+            .ToList();
 
-        foreach (var group in groups)
-        {
-            WriteSlice(group.Key, group.ToList());
-        }
-    }
-
-    private void WriteSlice(string group, List<OperationInfo> operations)
+    private GeneratedSource RenderSlice(string group, List<OperationInfo> operations)
     {
         var writer = new CodeWriter();
         writer.Open($"public partial interface {_settings.ApiInterfaceName}");
@@ -67,7 +62,7 @@ internal sealed class InterfaceEmitter
         }
 
         writer.Close();
-        GeneratedFile.Write(
+        return GeneratedFile.Render(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Api")),
             _settings.Namespace,

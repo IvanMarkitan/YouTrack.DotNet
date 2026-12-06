@@ -27,8 +27,9 @@ internal sealed class ClientEmitter
         _defaults = ParameterDefaults.For(spec.Operations).Names;
     }
 
-    public void Emit()
+    public IReadOnlyList<GeneratedSource> Emit()
     {
+        var sources = new List<GeneratedSource>();
         var groups = _spec.Operations
             .GroupBy(EndpointNaming.Group)
             .OrderBy(static group => group.Key, StringComparer.Ordinal);
@@ -52,23 +53,28 @@ internal sealed class ClientEmitter
                             : null),
                     Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
                 .ToList();
-            WriteFile(group.Key, plans);
+            sources.Add(RenderFile(group.Key, plans));
         }
 
-        WriteCredentialDeclarations();
+        if (RenderCredentialDeclarations() is { } credentials)
+        {
+            sources.Add(credentials);
+        }
+
+        return sources;
     }
 
     /// <summary>
     /// Declares the settable credential of every scheme the operations name and the client's token
-    /// constructor does not carry. The file is written only when one exists, so a document whose
+    /// constructor does not carry. The file is rendered only when one exists, so a document whose
     /// security is one bearer token — or declares none — emits nothing here.
     /// </summary>
-    private void WriteCredentialDeclarations()
+    private GeneratedSource? RenderCredentialDeclarations()
     {
         var credentials = _security?.Credentials ?? [];
         if (credentials.Count == 0)
         {
-            return;
+            return null;
         }
 
         var writer = new CodeWriter();
@@ -101,14 +107,14 @@ internal sealed class ClientEmitter
         }
 
         writer.Close();
-        GeneratedFile.Write(
+        return GeneratedFile.Render(
             writer,
             Path.Combine(_directory, "Shared", _settings.FileName(_settings.ClientClassName + "Security")),
             _settings.Namespace,
             contractsImport: _settings.ContractsImport);
     }
 
-    private void WriteFile(
+    private GeneratedSource RenderFile(
         string group,
         List<(OperationPlan Plan, string Endpoint)> operations)
     {
@@ -128,7 +134,7 @@ internal sealed class ClientEmitter
         }
 
         writer.Close();
-        GeneratedFile.Write(
+        return GeneratedFile.Render(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Client")),
             _settings.Namespace,

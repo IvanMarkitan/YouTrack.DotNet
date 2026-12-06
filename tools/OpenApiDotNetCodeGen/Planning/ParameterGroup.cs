@@ -81,16 +81,18 @@ internal static class ParameterGroup
     }
 
     /// <summary>
-    /// Writes one record per qualifying operation into the request models, and answers the names it
-    /// wrote. The record is a request type the caller fills in, so it lands beside the inline request
-    /// bodies whatever the model-domain policy chose for the schemas.
+    /// Renders one record per qualifying operation into the request models, and answers the files it
+    /// rendered beside the names of the types they declare. The record is a request type the caller
+    /// fills in, so it lands beside the inline request bodies whatever the model-domain policy chose
+    /// for the schemas.
     /// </summary>
-    internal static IReadOnlyList<string> Emit(
+    internal static (IReadOnlyList<GeneratedSource> Sources, IReadOnlyList<string> Names) Emit(
         Spec spec,
         string directory,
         IReadOnlyDictionary<OperationInfo, string> names,
         CodeGenSettings settings)
     {
+        var sources = new List<GeneratedSource>();
         var written = new List<string>();
         foreach (var operation in spec.Operations)
         {
@@ -121,14 +123,14 @@ internal static class ParameterGroup
             }
 
             writer.Close();
-            GeneratedFile.Write(
+            sources.Add(GeneratedFile.Render(
                 writer,
                 Path.Combine(directory, ModelDirection.Requests, settings.FileName(name)),
-                settings.ContractsNamespace);
+                settings.ContractsNamespace));
             written.Add(name);
         }
 
-        return written;
+        return (sources, written);
     }
 
     /// <summary>The document's description of a parameter, or the tag the member already spells out.</summary>

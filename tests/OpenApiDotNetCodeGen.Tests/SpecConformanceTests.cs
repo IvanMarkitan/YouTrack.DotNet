@@ -1532,8 +1532,8 @@ public sealed class SpecConformanceTests
         var directory = Scratch();
         try
         {
-            new ApiSurfaceEmitter(directory).Emit();
-            new ClientEmitter(spec, directory, names).Emit();
+            Emitted.Write(new ApiSurfaceEmitter(directory).Emit());
+            Emitted.Write(new ClientEmitter(spec, directory, names).Emit());
             return string.Join(
                 Environment.NewLine,
                 Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories)
@@ -1552,11 +1552,11 @@ public sealed class SpecConformanceTests
         var directory = Scratch();
         try
         {
-            ParameterGroup.Emit(
+            Emitted.Write(ParameterGroup.Emit(
                 spec,
                 directory,
                 OperationNaming.Assign(spec.Operations),
-                CodeGenSettings.Default);
+                CodeGenSettings.Default).Sources);
             return string.Join(
                 Environment.NewLine,
                 Directory.GetFiles(directory, "*Parameters.cs", SearchOption.AllDirectories)

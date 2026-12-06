@@ -35,18 +35,21 @@ internal sealed class ModelEmitter
         }
     }
 
-    public void Emit()
+    public IReadOnlyList<GeneratedSource> Emit()
     {
+        var sources = new List<GeneratedSource>();
         foreach (var schema in _spec.Schemas)
         {
             if (!schema.MapsToJsonElement && !schema.IsScalarRoot)
             {
-                Write(schema);
+                sources.Add(Render(schema));
             }
         }
+
+        return sources;
     }
 
-    private void Write(SchemaInfo schema)
+    private GeneratedSource Render(SchemaInfo schema)
     {
         var writer = new CodeWriter();
         writer.Line(string.IsNullOrWhiteSpace(schema.Description)
@@ -82,7 +85,7 @@ internal sealed class ModelEmitter
             _warnings?.Add($"no model domain for {schema.Name}; writing it to {domain}.");
         }
 
-        GeneratedFile.Write(
+        return GeneratedFile.Render(
             writer,
             Path.Combine(_directory, domain, _settings.FileName(name)),
             _settings.ContractsNamespace,
