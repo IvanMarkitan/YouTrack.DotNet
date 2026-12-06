@@ -67,28 +67,9 @@ public static class CodeGenerator
         }
 
         SpecNames identity;
-        ModelDomainPolicy domains;
-        var direction = new ModelDirection();
-        string? modelDomainsFile = null;
-        string? modelDomainsPolicy = null;
         try
         {
             identity = SpecIdentity.Resolve(options, document);
-            var policy = ModelDomainPolicy.For(
-                options.ModelDomains,
-                options.FallbackModelDomain,
-                options.SpecPath);
-            if (policy.Failed)
-            {
-                return new GenerationResult
-                {
-                    Status = GenerationStatus.Failed,
-                    Error = policy.Failure!.Message,
-                };
-            }
-
-            domains = policy.Value;
-            modelDomainsFile = ValidateModelDomainsOutput(options);
         }
         catch (InvalidOperationException exception)
         {
@@ -99,12 +80,50 @@ public static class CodeGenerator
             };
         }
 
+        var policy = ModelDomainPolicy.For(
+            options.ModelDomains,
+            options.FallbackModelDomain,
+            options.SpecPath);
+        if (policy.Failed)
+        {
+            return new GenerationResult
+            {
+                Status = GenerationStatus.Failed,
+                Error = policy.Failure!.Message,
+            };
+        }
+
+        var domains = policy.Value;
+        var direction = new ModelDirection();
+        string? modelDomainsPolicy = null;
+        var output = ValidateModelDomainsOutput(options);
+        if (output.Failed)
+        {
+            return new GenerationResult
+            {
+                Status = GenerationStatus.Failed,
+                Error = output.Failure!.Message,
+            };
+        }
+
+        var modelDomainsFile = output.Value;
+
         // A document without a server still gets a base URL to report and to generate against: the
         // caller's value, or a reserved example.com host named after the service.
         var fallbackBaseUrl =
             options.FallbackBaseUrl ?? SpecIdentity.PlaceholderBaseUrl(identity.ServiceName);
 
-        CodeGenSettings settings;
+        var build = CodeGenSettings.From(options, identity, domains, direction);
+        if (build.Failed)
+        {
+            return new GenerationResult
+            {
+                Status = GenerationStatus.Failed,
+                Error = build.Failure!.Message,
+            };
+        }
+
+        var settings = build.Value;
         string sdkDirectory;
         string? apiDirectory = null;
         string? consumerDirectory = null;
@@ -112,7 +131,6 @@ public static class CodeGenerator
         string contractsDirectory;
         try
         {
-            settings = CodeGenSettings.From(options, identity, domains, direction);
             sdkDirectory = options.SdkDirectory;
             if (options.SplitProjects)
             {
@@ -561,13 +579,13 @@ public static class CodeGenerator
     /// Resolves the rule file to write, refusing a directory, the document the run reads and the rule
     /// file it reads: replacing either mid-run would turn an input into the layout it produced.
     /// </summary>
-    private static string? ValidateModelDomainsOutput(GenerationOptions options)
+    private static Result<string?, ModelDomainFailure> ValidateModelDomainsOutput(GenerationOptions options)
     {
         var path = options.WriteModelDomains ??
             (options.WriteModelDomainsBeside ? SpecCompanionFile.ModelDomains(options.SpecPath) : null);
         if (path is null)
         {
-            return null;
+            return Result<string?, ModelDomainFailure>.Ok(null);
         }
 
         string full;
@@ -578,29 +596,26 @@ public static class CodeGenerator
         catch (Exception exception)
             when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            throw new InvalidOperationException(
-                $"model domains: '{path}' is not a usable path: {exception.Message}", exception);
+            return Result<string?, ModelDomainFailure>.Fail(
+                new ModelDomainFailure.UnusableOutput(path, exception.Message));
         }
 
         if (Directory.Exists(full))
         {
-            throw new InvalidOperationException(
-                $"model domains: '{path}' is a directory; name the file to write.");
+            return Result<string?, ModelDomainFailure>.Fail(new ModelDomainFailure.OutputIsDirectory(path));
         }
 
         if (SameFile(options.SpecPath, full))
         {
-            throw new InvalidOperationException(
-                $"model domains: '{path}' is the document this run reads; name another file to write.");
+            return Result<string?, ModelDomainFailure>.Fail(new ModelDomainFailure.OutputIsDocument(path));
         }
 
         if (options.ModelDomains is { } policy && File.Exists(policy) && SameFile(policy, full))
         {
-            throw new InvalidOperationException(
-                $"model domains: '{path}' is the rule file this run reads; name another file to write.");
+            return Result<string?, ModelDomainFailure>.Fail(new ModelDomainFailure.OutputIsRuleFile(path));
         }
 
-        return full;
+        return Result<string?, ModelDomainFailure>.Ok(full);
     }
 
     private static bool SameFile(string left, string right) =>

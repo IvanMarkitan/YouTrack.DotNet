@@ -375,6 +375,30 @@ public sealed class OptionsGenerationTests
         }
     }
 
+    [Theory]
+    [InlineData(
+        "generated",
+        "the file suffix must be empty or an extension such as '.g.cs': 'generated'. (Parameter 'suffix')")]
+    [InlineData(
+        ".a/b",
+        "the file suffix cannot contain path characters: '.a/b'. (Parameter 'suffix')")]
+    public void NormalizeFileSuffix_ReadsTheFailureInsteadOfThrowing(string value, string message)
+    {
+        var result = CodeGenSettings.NormalizeFileSuffix(value);
+
+        Assert.True(result.Failed);
+        Assert.Equal(message, result.Failure!.Message);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(".g.cs")]
+    [InlineData(".json")]
+    public void NormalizeFileSuffix_KeepsAnExtensionItCanUse(string value)
+    {
+        Assert.Equal(value, CodeGenSettings.NormalizeFileSuffix(value).Value);
+    }
+
     [Fact]
     public void Generate_DerivesEveryNameFromTheDocument()
     {
@@ -1093,6 +1117,30 @@ public sealed class OptionsGenerationTests
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
             Assert.Contains("is a directory", result.Error, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ReportsAModelDomainsPathItCannotUse()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteNamedSpec(root, "ledger.json", LedgerSpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                WriteModelDomains = "bad\0name.json",
+            });
+
+            Assert.Equal(GenerationStatus.Failed, result.Status);
+            Assert.Contains("is not a usable path", result.Error, StringComparison.Ordinal);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally

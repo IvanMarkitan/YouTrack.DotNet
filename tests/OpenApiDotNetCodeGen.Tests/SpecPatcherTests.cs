@@ -933,7 +933,7 @@ public sealed class SpecPatcherTests
         var document = JsonNode.Parse(
             """{"info":{"title":"YouTrack REST API","version":"2026.3"}}""")!.AsObject();
 
-        Assert.Equal("YouTrack_2026.3.json", RefreshService.FileName(document));
+        Assert.Equal("YouTrack_2026.3.json", RefreshService.FileName(document).Value);
     }
 
     [Fact]
@@ -942,7 +942,7 @@ public sealed class SpecPatcherTests
         var document = JsonNode.Parse(
             """{"info":{"title":"You:Track/API 2","version":"2026.3/beta"}}""")!.AsObject();
 
-        Assert.Equal("YouTrackAPI_2026.3beta.json", RefreshService.FileName(document));
+        Assert.Equal("YouTrackAPI_2026.3beta.json", RefreshService.FileName(document).Value);
     }
 
     [Theory]
@@ -967,7 +967,79 @@ public sealed class SpecPatcherTests
             },
         };
 
-        Assert.Equal("ab_1.json", RefreshService.FileName(document));
+        Assert.Equal("ab_1.json", RefreshService.FileName(document).Value);
+    }
+
+    [Fact]
+    public void FileName_ReportsADocumentWithNoInfoBlock()
+    {
+        var document = JsonNode.Parse("""{}""")!.AsObject();
+
+        var result = RefreshService.FileName(document);
+
+        Assert.True(result.Failed);
+        Assert.IsType<ExportFailure.NoInfoBlock>(result.Failure);
+        Assert.Equal("the document has no info block.", result.Failure!.Message);
+    }
+
+    [Fact]
+    public void FileName_ReportsAnInfoBlockWithNoVersion()
+    {
+        var document = JsonNode.Parse("""{"info":{"title":"YouTrack REST API"}}""")!.AsObject();
+
+        var result = RefreshService.FileName(document);
+
+        Assert.IsType<ExportFailure.NoVersion>(result.Failure);
+        Assert.Equal("the document has no info.version.", result.Failure!.Message);
+    }
+
+    [Fact]
+    public void FileName_ReportsAnInfoBlockWithNoTitle()
+    {
+        var document = JsonNode.Parse("""{"info":{"version":"2026.3"}}""")!.AsObject();
+
+        var result = RefreshService.FileName(document);
+
+        Assert.IsType<ExportFailure.NoTitle>(result.Failure);
+        Assert.Equal("the document has no info.title to name the spec after.", result.Failure!.Message);
+    }
+
+    [Fact]
+    public void FileName_ReportsATitleNoFileCanBeNamedAfter()
+    {
+        var document = JsonNode.Parse("""{"info":{"title":"::","version":"1"}}""")!.AsObject();
+
+        var result = RefreshService.FileName(document);
+
+        var failure = Assert.IsType<ExportFailure.UnusableName>(result.Failure);
+        Assert.Equal("::", failure.Value);
+        Assert.Equal("'::' cannot be used in a file name.", failure.Message);
+    }
+
+    [Fact]
+    public void Parse_ReportsAResponseThatIsNotAJsonObject()
+    {
+        var result = RefreshService.Parse("[]"u8.ToArray());
+
+        Assert.True(result.Failed);
+        Assert.Equal("the response is not a JSON object.", result.Failure!.Message);
+    }
+
+    [Fact]
+    public void Stopped_PhrasesANameFailureAsTheRunReportsIt()
+    {
+        var result = RefreshService.Stopped(
+            RefreshFailure.Name,
+            new ExportFailure.NoVersion(),
+            null,
+            new PatchSummary(0, 0, 0, 0),
+            [],
+            []);
+
+        Assert.Equal(RefreshStatus.Failed, result.Status);
+        Assert.Equal(RefreshFailure.Name, result.Failure);
+        Assert.Equal("refresh failed: the document has no info.version.", result.Error);
+        Assert.Null(result.Destination);
     }
 
     [Fact]

@@ -30,7 +30,7 @@ internal sealed record CodeGenSettings(
         null,
         GenerationOptions.DefaultFileSuffix);
 
-    internal static CodeGenSettings From(
+    internal static Result<CodeGenSettings, CodeGenSettingsFailure> From(
         GenerationOptions options,
         SpecNames names,
         ModelDomainPolicy domains,
@@ -43,7 +43,7 @@ internal sealed record CodeGenSettings(
         Func<string, bool>? missed = options.ModelDomainSelector is null
             ? name => direction.Folder(name) is null && domains.FallsBack(name)
             : null;
-        return new(
+        return NormalizeFileSuffix(options.FileSuffix).Map(suffix => new CodeGenSettings(
             names.Namespace,
             names.ContractsNamespace,
             names.ClientClassName,
@@ -51,7 +51,7 @@ internal sealed record CodeGenSettings(
             names.ServiceName,
             domain,
             missed,
-            NormalizeFileSuffix(options.FileSuffix));
+            suffix));
     }
 
     /// <summary>
@@ -74,26 +74,26 @@ internal sealed record CodeGenSettings(
     /// An empty suffix emits plain <c>.cs</c> files; anything else is appended to the stem as given,
     /// so <c>.g.cs</c> marks a file as generated and <c>.json</c> replaces the extension.
     /// </summary>
-    internal static string NormalizeFileSuffix(string? suffix)
+    internal static Result<string, CodeGenSettingsFailure> NormalizeFileSuffix(string? suffix)
     {
         var value = (suffix ?? string.Empty).Trim();
         if (value.Length == 0)
         {
-            return string.Empty;
+            return Result<string, CodeGenSettingsFailure>.Ok(string.Empty);
         }
 
         if (value[0] != '.' || value.Length == 1)
         {
-            throw new ArgumentException(
-                $"the file suffix must be empty or an extension such as '.g.cs': '{value}'.", nameof(suffix));
+            return Result<string, CodeGenSettingsFailure>.Fail(
+                new CodeGenSettingsFailure.SuffixNotAnExtension(value));
         }
 
         if (FileNameRules.ContainsReserved(value))
         {
-            throw new ArgumentException(
-                $"the file suffix cannot contain path characters: '{value}'.", nameof(suffix));
+            return Result<string, CodeGenSettingsFailure>.Fail(
+                new CodeGenSettingsFailure.SuffixHasPathCharacters(value));
         }
 
-        return value;
+        return Result<string, CodeGenSettingsFailure>.Ok(value);
     }
 }

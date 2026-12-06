@@ -1,8 +1,8 @@
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
-/// Why a model-domain rule file could not be read, as data rather than as a sentence: each case
-/// carries the file, the rule position and whatever else it needs, and spells the message the run
+/// Why a model-domain rule file could not be read or written, as data rather than as a sentence: each
+/// case carries the file, the rule position and whatever else it needs, and spells the message the run
 /// reports.
 /// </summary>
 internal abstract record ModelDomainFailure
@@ -60,5 +60,33 @@ internal abstract record ModelDomainFailure
     {
         public override string Message =>
             $"model domains: '{Path}' rule {Position} needs a 'folder' with no path characters.";
+    }
+
+    /// <summary>The rule file the run was asked to write names a path the file system refuses.</summary>
+    public sealed record UnusableOutput(string Path, string Reason) : ModelDomainFailure
+    {
+        public override string Message =>
+            $"model domains: '{Path}' is not a usable path: {Reason}";
+    }
+
+    /// <summary>The rule file the run was asked to write is a directory.</summary>
+    public sealed record OutputIsDirectory(string Path) : ModelDomainFailure
+    {
+        public override string Message =>
+            $"model domains: '{Path}' is a directory; name the file to write.";
+    }
+
+    /// <summary>The rule file the run was asked to write is the document the run reads.</summary>
+    public sealed record OutputIsDocument(string Path) : ModelDomainFailure
+    {
+        public override string Message =>
+            $"model domains: '{Path}' is the document this run reads; name another file to write.";
+    }
+
+    /// <summary>The rule file the run was asked to write is the rule file the run reads.</summary>
+    public sealed record OutputIsRuleFile(string Path) : ModelDomainFailure
+    {
+        public override string Message =>
+            $"model domains: '{Path}' is the rule file this run reads; name another file to write.";
     }
 }

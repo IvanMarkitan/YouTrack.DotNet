@@ -38,7 +38,13 @@ public static class RefreshService
             }
 
             stage = RefreshFailure.Read;
-            var document = Parse(await response.Content.ReadAsByteArrayAsync());
+            var parsed = Parse(await response.Content.ReadAsByteArrayAsync());
+            if (parsed.Failed)
+            {
+                return Stopped(stage, parsed.Failure!, destination, patch, warnings, findings);
+            }
+
+            var document = parsed.Value;
 
             var lint = SpecLint.Analyze(document, fix: true);
             findings = lint.Findings;
@@ -64,7 +70,13 @@ public static class RefreshService
             }
 
             stage = RefreshFailure.Name;
-            destination = Path.GetFullPath(Path.Combine(specsDirectory, FileName(document)));
+            var name = FileName(document);
+            if (name.Failed)
+            {
+                return Stopped(stage, name.Failure!, destination, patch, warnings, findings);
+            }
+
+            destination = Path.GetFullPath(Path.Combine(specsDirectory, name.Value));
 
             stage = RefreshFailure.Write;
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
@@ -119,13 +131,37 @@ public static class RefreshService
         };
     }
 
+    /// <summary>
+    /// Builds the result of a stage that answered a failure, keeping what the run had already gathered
+    /// so the report still carries the lint findings it saw and the repairs it computed.
+    /// </summary>
+    internal static RefreshResult Stopped(
+        RefreshFailure stage,
+        ExportFailure failure,
+        string? destination,
+        PatchSummary patch,
+        IReadOnlyList<string> warnings,
+        IReadOnlyList<LintFinding> findings) =>
+        new()
+        {
+            Status = RefreshStatus.Failed,
+            Failure = stage,
+            Error = $"refresh failed: {failure.Message}",
+            Destination = stage == RefreshFailure.Scan ? destination : null,
+            Patch = patch,
+            Warnings = warnings,
+            LintFindings = findings,
+        };
+
     /// <summary>Names the file after the platform and the API version.</summary>
-    internal static string FileName(JsonObject document)
+    internal static Result<string, ExportFailure> FileName(JsonObject document) =>
+        Info(document).Bind(NameFrom);
+
+    private static Result<string, ExportFailure> NameFrom(JsonObject info)
     {
-        var info = Info(document);
         if (StringValue(info["version"])?.Trim() is not { Length: > 0 } version)
         {
-            throw new InvalidOperationException("the document has no info.version.");
+            return Result<string, ExportFailure>.Fail(new ExportFailure.NoVersion());
         }
 
         var platform = StringValue(info["title"])?
@@ -133,10 +169,10 @@ public static class RefreshService
             .FirstOrDefault();
         if (platform is null)
         {
-            throw new InvalidOperationException("the document has no info.title to name the spec after.");
+            return Result<string, ExportFailure>.Fail(new ExportFailure.NoTitle());
         }
 
-        return $"{Sanitize(platform)}_{Sanitize(version)}.json";
+        return Sanitize(platform).Bind(name => Sanitize(version).Map(suffix => $"{name}_{suffix}.json"));
     }
 
     /// <summary>
@@ -234,27 +270,34 @@ public static class RefreshService
         }
     }
 
-    private static JsonObject Parse(byte[] bytes)
+    /// <summary>Reads the response body as the document it should hold.</summary>
+    internal static Result<JsonObject, ExportFailure> Parse(byte[] bytes)
     {
         var text = bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF])
             ? Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3)
             : Encoding.UTF8.GetString(bytes);
-        return JsonNode.Parse(text) as JsonObject
-            ?? throw new InvalidOperationException("the response is not a JSON object.");
+        return JsonNode.Parse(text) is JsonObject document
+            ? Result<JsonObject, ExportFailure>.Ok(document)
+            : Result<JsonObject, ExportFailure>.Fail(new ExportFailure.NotJsonObject());
     }
 
-    private static JsonObject Info(JsonObject document) =>
-        document["info"] as JsonObject
-        ?? throw new InvalidOperationException("the document has no info block.");
+    private static Result<JsonObject, ExportFailure> Info(JsonObject document) =>
+        document["info"] is JsonObject info
+            ? Result<JsonObject, ExportFailure>.Ok(info)
+            : Result<JsonObject, ExportFailure>.Fail(new ExportFailure.NoInfoBlock());
 
-    private static string Describe(JsonObject document)
-    {
-        var info = Info(document);
-        return $"{StringValue(info["title"])} {StringValue(info["version"])}".Trim();
-    }
+    /// <summary>
+    /// The line that describes the export. It is read only after <see cref="FileName"/> answered a
+    /// name, so the info block is there; one that is not describes as an empty line rather than
+    /// making the successful path able to fail.
+    /// </summary>
+    private static string Describe(JsonObject document) =>
+        document["info"] is JsonObject info
+            ? $"{StringValue(info["title"])} {StringValue(info["version"])}".Trim()
+            : string.Empty;
 
     /// <summary>Drops every character no host's file system accepts and refuses an empty result.</summary>
-    private static string Sanitize(string value)
+    private static Result<string, ExportFailure> Sanitize(string value)
     {
         var builder = new StringBuilder(value.Length);
         foreach (var character in value)
@@ -266,8 +309,8 @@ public static class RefreshService
         }
 
         return builder.Length > 0
-            ? builder.ToString()
-            : throw new InvalidOperationException($"'{value}' cannot be used in a file name.");
+            ? Result<string, ExportFailure>.Ok(builder.ToString())
+            : Result<string, ExportFailure>.Fail(new ExportFailure.UnusableName(value));
     }
 
     private static string? StringValue(JsonNode? node) =>
