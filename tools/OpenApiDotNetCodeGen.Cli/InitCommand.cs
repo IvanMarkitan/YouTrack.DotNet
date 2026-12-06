@@ -252,19 +252,36 @@ internal static class InitCommand
         IReadOnlyList<(string Type, string Folder)> models;
         try
         {
-            var spec = SpecLoader.Load(documentPath);
+            var loaded = SpecLoader.Load(documentPath);
+            if (loaded.Failed)
+            {
+                // The answers are the product of init, so an unreadable document costs only the rules.
+                output.WriteLine(
+                    $"warning:    {documentPath}: {loaded.Failure!.Message}; no model-domain rules were written.");
+                return;
+            }
+
+            var spec = loaded.Value;
             // `beside` reads the very file being written, so the layout it is bootstrapped from is
             // the leading-word one.
             var policy = ModelDomainPolicy.For(
                 policyName == ModelDomainPolicy.Beside ? ModelDomainPolicy.Prefix : policyName,
                 fallback,
                 documentPath);
+            if (policy.Failed)
+            {
+                // The answers are the product of init, so an unusable policy costs only the rules.
+                output.WriteLine(
+                    $"warning:    {documentPath}: {policy.Failure!.Message}; no model-domain rules were written.");
+                return;
+            }
+
             models = spec.Schemas
                 .Where(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot)
                 // The folder is chosen from the class the emitter writes, not the raw key the
                 // document used, so `account_annual_revenue` lands in `Account`.
                 .Select(schema => Naming.Pascal(schema.Name))
-                .Select(name => (Type: name, Folder: policy.Resolve(name)))
+                .Select(name => (Type: name, Folder: policy.Value.Resolve(name)))
                 .Distinct()
                 .ToList();
         }

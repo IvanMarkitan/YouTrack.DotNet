@@ -15,7 +15,17 @@ public static class CodeGenerator
         JsonObject document;
         try
         {
-            document = SpecDocument.Load(options.SpecPath);
+            var loaded = SpecDocument.Load(options.SpecPath);
+            if (loaded.Failed)
+            {
+                return new GenerationResult
+                {
+                    Status = GenerationStatus.Failed,
+                    Error = loaded.Failure!.Message,
+                };
+            }
+
+            document = loaded.Value;
         }
         catch (Exception exception)
         {
@@ -42,20 +52,17 @@ public static class CodeGenerator
             }
         }
 
-        try
-        {
-            // After the schema check, which reads the document the user wrote: a reference to another
-            // file is imported so the lint and the loader read the whole of a split document.
-            SpecReferences.Resolve(document, options.SpecPath);
-        }
-        catch (Exception exception)
+        // After the schema check, which reads the document the user wrote: a reference to another
+        // file is imported so the lint and the loader read the whole of a split document.
+        var resolved = SpecReferences.Resolve(document, options.SpecPath);
+        if (resolved.Failed)
         {
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
                 SchemaChecked = options.ValidateAgainstOfficialSchema,
                 SchemaVersion = schemaVersion,
-                Error = exception.Message,
+                Error = resolved.Failure!.Message,
             };
         }
 
@@ -67,10 +74,20 @@ public static class CodeGenerator
         try
         {
             identity = SpecIdentity.Resolve(options, document);
-            domains = ModelDomainPolicy.For(
+            var policy = ModelDomainPolicy.For(
                 options.ModelDomains,
                 options.FallbackModelDomain,
                 options.SpecPath);
+            if (policy.Failed)
+            {
+                return new GenerationResult
+                {
+                    Status = GenerationStatus.Failed,
+                    Error = policy.Failure!.Message,
+                };
+            }
+
+            domains = policy.Value;
             modelDomainsFile = ValidateModelDomainsOutput(options);
         }
         catch (InvalidOperationException exception)
@@ -612,7 +629,13 @@ public static class CodeGenerator
         JsonObject document;
         try
         {
-            document = SpecDocument.Load(specPath);
+            var loaded = SpecDocument.Load(specPath);
+            if (loaded.Failed)
+            {
+                return new SpecValidationResult { Error = loaded.Failure!.Message };
+            }
+
+            document = loaded.Value;
         }
         catch (Exception exception)
         {
