@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -14,43 +15,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /savedQueries.</remarks>
     Task<IReadOnlyList<Contracts.SavedQuery>> GetSavedQueriesAsync(
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /savedQueries.</remarks>
     Task<Contracts.SavedQuery> PostSavedQueriesAsync(
         Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /savedQueries/{id}.</remarks>
     Task DeleteSavedQueriesByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /savedQueries/{id}.</remarks>
     Task<Contracts.SavedQuery> GetSavedQueriesByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -58,12 +67,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
     Task<Contracts.SavedQuery> PostSavedQueriesByIdAsync(
         string id,
         Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

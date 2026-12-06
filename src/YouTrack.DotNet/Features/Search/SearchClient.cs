@@ -16,6 +16,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.SearchSuggestions> PostSearchAssistAsync(
         Contracts.SearchSuggestions body,
         string? fields = ParameterDefaults.SearchSuggestionsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -25,6 +26,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.SearchSuggestions>(request, cancellationToken).ConfigureAwait(false);
     }
 }

@@ -18,6 +18,7 @@ public sealed partial class YouTrackClient
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -27,6 +28,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Roles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         var result = await SendAsync<List<Contracts.Role>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
@@ -36,6 +38,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Role> PostRolesAsync(
         Contracts.Role body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -45,6 +48,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -52,11 +56,13 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP DELETE /roles/{id}.</remarks>
     public async Task DeleteRolesByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
         var url = BuildUri(BuildPath(ApiEndpoints.Roles.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        configureRequest?.Invoke(request);
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -65,6 +71,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Role> GetRolesByIdAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -72,6 +79,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Roles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -81,6 +89,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Role body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -90,6 +99,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }
 }

@@ -15,6 +15,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /activitiesPage.</remarks>
     public async Task<Contracts.ActivityCursorPage> GetActivitiesPageAsync(
         Contracts.GetActivitiesPageParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -30,6 +31,7 @@ public sealed partial class YouTrackClient
         if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
         var url = BuildUri(ApiEndpoints.ActivitiesPage.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false);
     }
 }

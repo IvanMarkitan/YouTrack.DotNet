@@ -238,6 +238,10 @@ internal sealed class ClientEmitter
             }
         }
 
+        // The message is built by now, so the caller's hook sees the URL, headers, cookie and body
+        // it can amend.
+        writer.Line($"{plan.ConfigureRequest}?.Invoke(request);");
+
         if (plan.Response.HasHeaders)
         {
             switch (plan.Response.Kind)

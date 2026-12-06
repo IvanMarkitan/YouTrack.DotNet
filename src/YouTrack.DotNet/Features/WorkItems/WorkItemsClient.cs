@@ -16,6 +16,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /workItems.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueWorkItem>> GetWorkItemsAsync(
         Contracts.GetWorkItemsParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -36,6 +37,7 @@ public sealed partial class YouTrackClient
         if (parameters.Top is not null) queryParameters.Add(new("$top", parameters.Top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.WorkItems.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         var result = await SendAsync<List<Contracts.IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
@@ -45,6 +47,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
         string? fields = ParameterDefaults.IssueWorkItemFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -52,6 +55,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.WorkItems.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
     }
 }

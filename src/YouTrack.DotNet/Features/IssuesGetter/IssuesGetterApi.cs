@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -12,11 +13,13 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you get the number of issues returned by a search.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
     Task<Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
         Contracts.IssueCountResponse body,
         string? fields = "$type,count,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

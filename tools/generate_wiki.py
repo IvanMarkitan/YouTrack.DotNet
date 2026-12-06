@@ -147,6 +147,9 @@ def format_params(params: tuple[str, ...]) -> str:
     cells = []
     for raw in params:
         name, type_name, default = split_param(raw)
+        if name == "configureRequest":
+            # The hook is on every method, so the page states it once instead of in every row.
+            continue
         if type_name is None:
             cells.append(f"`{name}`")
         elif name == "fields" and default is not None:
@@ -295,7 +298,8 @@ def build_index(groups: dict[str, list[Operation]]) -> str:
         )
     lines += [
         "",
-        "Every method takes an optional `CancellationToken` last, sends through the shared "
+        "Every method takes an optional `Action<HttpRequestMessage>? configureRequest` hook and then "
+        "an optional `CancellationToken`, sends through the shared "
         "`HttpClient`, and throws [`YouTrackApiException`](Troubleshooting#reading-errors) for a "
         "non-success status.",
         "",

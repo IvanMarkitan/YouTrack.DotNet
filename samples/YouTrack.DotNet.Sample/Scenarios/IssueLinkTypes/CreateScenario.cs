@@ -29,7 +29,7 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteIssueLinkTypesByIdAsync(type.Id!, context.CancellationToken));
+                () => context.Api.DeleteIssueLinkTypesByIdAsync(type.Id!, cancellationToken: context.CancellationToken));
             context.WriteLine("  link type deleted");
         }
     }

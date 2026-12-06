@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -12,41 +13,49 @@ public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /groups.</summary>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups.</remarks>
     Task<IReadOnlyList<Contracts.UserGroup>> GetGroupsAsync(
         Contracts.GetGroupsParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends POST /groups.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups.</remarks>
     Task<Contracts.UserGroup> PostGroupsAsync(
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends DELETE /groups/{id}.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /groups/{id}.</remarks>
     Task DeleteGroupsByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends GET /groups/{id}.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}.</remarks>
     Task<Contracts.UserGroup> GetGroupsByIdAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -54,12 +63,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}.</remarks>
     Task<Contracts.UserGroup> PostGroupsByIdAsync(
         string id,
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -68,6 +79,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/ownUsers.</remarks>
     Task<IReadOnlyList<Contracts.User>> GetGroupsByIdOwnUsersAsync(
@@ -75,6 +87,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -83,6 +96,7 @@ public partial interface IYouTrackApi
     /// <param name="userId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /groups/{id}/ownUsers/{userId}.</remarks>
     Task<Contracts.User> PostGroupsByIdOwnUsersByUserIdAsync(
@@ -90,6 +104,7 @@ public partial interface IYouTrackApi
         string userId,
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -98,6 +113,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/subGroups.</remarks>
     Task<IReadOnlyList<Contracts.NestedGroup>> GetGroupsByIdSubGroupsAsync(
@@ -105,6 +121,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -113,6 +130,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups/{id}/users.</remarks>
     Task<IReadOnlyList<Contracts.User>> GetGroupsByIdUsersAsync(
@@ -120,6 +138,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

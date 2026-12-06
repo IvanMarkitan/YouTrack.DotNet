@@ -40,7 +40,7 @@ public sealed class CommandScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, context.CancellationToken));
+                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, cancellationToken: context.CancellationToken));
         }
     }
 }

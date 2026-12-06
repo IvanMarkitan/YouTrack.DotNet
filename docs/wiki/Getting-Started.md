@@ -204,7 +204,9 @@ var attachments = await client.PostIssuesByIdAttachmentsAsync(
 
 ## Cancellation and errors
 
-Every method takes an optional `CancellationToken` as its last parameter. A non-success status
+Every method takes an optional `Action<HttpRequestMessage>? configureRequest` before an optional
+`CancellationToken` last. The hook runs once the message carries its URL, headers, cookie and body,
+so it can amend any of them before the request is sent. A non-success status
 throws [`YouTrackApiException`](Troubleshooting#reading-errors) rather than returning `null`.
 
 ```csharp

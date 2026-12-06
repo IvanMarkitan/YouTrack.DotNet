@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -14,43 +15,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build.</remarks>
     Task<IReadOnlyList<Contracts.BuildBundle>> GetAdminCustomFieldSettingsBundlesBuildAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with sets of builds.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build.</remarks>
     Task<Contracts.BuildBundle> PostAdminCustomFieldSettingsBundlesBuildAsync(
         Contracts.BuildBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with sets of builds.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with sets of builds.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task<Contracts.BuildBundle> GetAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -58,12 +67,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task<Contracts.BuildBundle> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
         Contracts.BuildBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -72,6 +83,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
@@ -79,6 +91,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.BuildBundleElementFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -86,23 +99,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     Task<Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
         Contracts.BuildBundleElement body,
         string? fields = ParameterDefaults.BuildBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
     /// <param name="id"/>
     /// <param name="buildBundleElementId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -110,12 +127,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="buildBundleElementId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task<Contracts.BuildBundleElement> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
         string? fields = ParameterDefaults.BuildBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -124,6 +143,7 @@ public partial interface IYouTrackApi
     /// <param name="buildBundleElementId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task<Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
@@ -131,6 +151,7 @@ public partial interface IYouTrackApi
         string buildBundleElementId,
         Contracts.BuildBundleElement body,
         string? fields = ParameterDefaults.BuildBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -138,43 +159,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum.</remarks>
     Task<IReadOnlyList<Contracts.EnumBundle>> GetAdminCustomFieldSettingsBundlesEnumAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum.</remarks>
     Task<Contracts.EnumBundle> PostAdminCustomFieldSettingsBundlesEnumAsync(
         Contracts.EnumBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task<Contracts.EnumBundle> GetAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -182,12 +211,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task<Contracts.EnumBundle> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
         Contracts.EnumBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -196,6 +227,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
@@ -203,6 +235,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.EnumBundleElementFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -210,23 +243,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     Task<Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
         Contracts.EnumBundleElement body,
         string? fields = ParameterDefaults.EnumBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
     /// <param name="id"/>
     /// <param name="enumBundleElementId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -234,12 +271,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="enumBundleElementId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task<Contracts.EnumBundleElement> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
         string? fields = ParameterDefaults.EnumBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -248,6 +287,7 @@ public partial interface IYouTrackApi
     /// <param name="enumBundleElementId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task<Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
@@ -255,6 +295,7 @@ public partial interface IYouTrackApi
         string enumBundleElementId,
         Contracts.EnumBundleElement body,
         string? fields = ParameterDefaults.EnumBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -262,43 +303,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField.</remarks>
     Task<IReadOnlyList<Contracts.OwnedBundle>> GetAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField.</remarks>
     Task<Contracts.OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         Contracts.OwnedBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task<Contracts.OwnedBundle> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -306,12 +355,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task<Contracts.OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
         Contracts.OwnedBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -320,6 +371,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
@@ -327,6 +379,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.OwnedBundleElementFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -334,23 +387,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     Task<Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
         Contracts.OwnedBundleElement body,
         string? fields = ParameterDefaults.OwnedBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
     /// <param name="id"/>
     /// <param name="ownedBundleElementId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -358,12 +415,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="ownedBundleElementId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task<Contracts.OwnedBundleElement> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
         string? fields = ParameterDefaults.OwnedBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -372,6 +431,7 @@ public partial interface IYouTrackApi
     /// <param name="ownedBundleElementId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task<Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
@@ -379,6 +439,7 @@ public partial interface IYouTrackApi
         string ownedBundleElementId,
         Contracts.OwnedBundleElement body,
         string? fields = ParameterDefaults.OwnedBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -386,43 +447,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state.</remarks>
     Task<IReadOnlyList<Contracts.StateBundle>> GetAdminCustomFieldSettingsBundlesStateAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state.</remarks>
     Task<Contracts.StateBundle> PostAdminCustomFieldSettingsBundlesStateAsync(
         Contracts.StateBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task<Contracts.StateBundle> GetAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -430,12 +499,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task<Contracts.StateBundle> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
         Contracts.StateBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -444,6 +515,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
@@ -451,6 +523,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.StateBundleElementFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -458,23 +531,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     Task<Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
         Contracts.StateBundleElement body,
         string? fields = ParameterDefaults.StateBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
     /// <param name="id"/>
     /// <param name="stateBundleElementId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -482,12 +559,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="stateBundleElementId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task<Contracts.StateBundleElement> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
         string? fields = ParameterDefaults.StateBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -496,6 +575,7 @@ public partial interface IYouTrackApi
     /// <param name="stateBundleElementId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task<Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
@@ -503,6 +583,7 @@ public partial interface IYouTrackApi
         string stateBundleElementId,
         Contracts.StateBundleElement body,
         string? fields = ParameterDefaults.StateBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -510,43 +591,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user.</remarks>
     Task<IReadOnlyList<Contracts.UserBundle>> GetAdminCustomFieldSettingsBundlesUserAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user.</remarks>
     Task<Contracts.UserBundle> PostAdminCustomFieldSettingsBundlesUserAsync(
         Contracts.UserBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task<Contracts.UserBundle> GetAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -554,12 +643,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task<Contracts.UserBundle> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
         Contracts.UserBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -568,6 +659,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/aggregatedUsers.</remarks>
     Task<IReadOnlyList<Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync(
@@ -575,6 +667,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -583,6 +676,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     Task<IReadOnlyList<Contracts.UserGroup>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
@@ -590,6 +684,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -597,23 +692,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     Task<Contracts.UserGroup> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
     /// <param name="id"/>
     /// <param name="userGroupId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
         string userGroupId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -621,12 +720,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="userGroupId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     Task<Contracts.UserGroup> GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
         string userGroupId,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -635,6 +736,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     Task<IReadOnlyList<Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
@@ -642,6 +744,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -649,23 +752,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     Task<Contracts.User> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
     /// <param name="id"/>
     /// <param name="userId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
         string userId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -673,12 +780,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="userId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     Task<Contracts.User> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
         string userId,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -686,43 +795,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version.</remarks>
     Task<IReadOnlyList<Contracts.VersionBundle>> GetAdminCustomFieldSettingsBundlesVersionAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version.</remarks>
     Task<Contracts.VersionBundle> PostAdminCustomFieldSettingsBundlesVersionAsync(
         Contracts.VersionBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task<Contracts.VersionBundle> GetAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -730,12 +847,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task<Contracts.VersionBundle> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
         Contracts.VersionBundle body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -744,6 +863,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
@@ -751,6 +871,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.VersionBundleElementFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -758,23 +879,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     Task<Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
         Contracts.VersionBundleElement body,
         string? fields = ParameterDefaults.VersionBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
     /// <param name="id"/>
     /// <param name="versionBundleElementId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -782,12 +907,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="versionBundleElementId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task<Contracts.VersionBundleElement> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
         string? fields = ParameterDefaults.VersionBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -796,6 +923,7 @@ public partial interface IYouTrackApi
     /// <param name="versionBundleElementId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task<Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
@@ -803,6 +931,7 @@ public partial interface IYouTrackApi
         string versionBundleElementId,
         Contracts.VersionBundleElement body,
         string? fields = ParameterDefaults.VersionBundleElementFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -810,43 +939,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields.</remarks>
     Task<IReadOnlyList<Contracts.CustomField>> GetAdminCustomFieldSettingsCustomFieldsAsync(
         string? fields = ParameterDefaults.CustomFieldFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
     Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsAsync(
         Contracts.CustomField body,
         string? fields = ParameterDefaults.CustomFieldFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/customFields/{id}.</remarks>
     Task DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<Contracts.CustomField> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
         string? fields = ParameterDefaults.CustomFieldFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -854,23 +991,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
         Contracts.CustomField body,
         string? fields = ParameterDefaults.CustomFieldFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     Task<Contracts.CustomFieldDefaults> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
         string? fields = ParameterDefaults.CustomFieldDefaultsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -878,12 +1019,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     Task<Contracts.CustomFieldDefaults> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
         Contracts.CustomFieldDefaults body,
         string? fields = ParameterDefaults.CustomFieldDefaultsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -892,6 +1035,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/instances.</remarks>
     Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
@@ -899,6 +1043,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -906,12 +1051,14 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/types.</remarks>
     Task<IReadOnlyList<Contracts.FieldType>> GetAdminCustomFieldSettingsTypesAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -919,192 +1066,230 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/backups.</remarks>
     Task<IReadOnlyList<Contracts.BackupFile>> GetAdminDatabaseBackupBackupsAsync(
         string? fields = "$type,creationDate,id,link,name,size",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &lt;emphasis&gt;Low-level Read Administration&lt;/emphasis&gt; permissions.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/backups/{id}.</remarks>
     Task<Contracts.BackupFile> GetAdminDatabaseBackupBackupsByIdAsync(
         string id,
         string? fields = "$type,creationDate,id,link,name,size",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you configure settings of the database backup.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/settings.</remarks>
     Task<Contracts.DatabaseBackupSettings> GetAdminDatabaseBackupSettingsAsync(
         string? fields = ParameterDefaults.DatabaseBackupSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you configure settings of the database backup.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
     Task<Contracts.DatabaseBackupSettings> PostAdminDatabaseBackupSettingsAsync(
         Contracts.DatabaseBackupSettings body,
         string? fields = ParameterDefaults.DatabaseBackupSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you get the status of the back up process.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/settings/backupStatus.</remarks>
     Task<Contracts.BackupStatus> GetAdminDatabaseBackupSettingsBackupStatusAsync(
         string? fields = ParameterDefaults.BackupStatusFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Provides operations with global application settings.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings.</remarks>
     Task<Contracts.GlobalSettings> GetAdminGlobalSettingsAsync(
         string? fields = ParameterDefaults.GlobalSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Provides operations with global application settings.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
     Task<Contracts.GlobalSettings> PostAdminGlobalSettingsAsync(
         Contracts.GlobalSettings body,
         string? fields = ParameterDefaults.GlobalSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/appearanceSettings.</remarks>
     Task<Contracts.AppearanceSettings> GetAdminGlobalSettingsAppearanceSettingsAsync(
         string? fields = ParameterDefaults.AppearanceSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
     Task<Contracts.AppearanceSettings> PostAdminGlobalSettingsAppearanceSettingsAsync(
         Contracts.AppearanceSettings body,
         string? fields = ParameterDefaults.AppearanceSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/license.</remarks>
     Task<Contracts.License> GetAdminGlobalSettingsLicenseAsync(
         string? fields = "$type,error,id,license,username",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/license.</remarks>
     Task<Contracts.License> PostAdminGlobalSettingsLicenseAsync(
         Contracts.License body,
         string? fields = "$type,error,id,license,username",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/localeSettings.</remarks>
     Task<Contracts.LocaleSettings> GetAdminGlobalSettingsLocaleSettingsAsync(
         string? fields = ParameterDefaults.LocaleSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
     Task<Contracts.LocaleSettings> PostAdminGlobalSettingsLocaleSettingsAsync(
         Contracts.LocaleSettings body,
         string? fields = ParameterDefaults.LocaleSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/notificationSettings.</remarks>
     Task<Contracts.NotificationSettings> GetAdminGlobalSettingsNotificationSettingsAsync(
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/notificationSettings.</remarks>
     Task<Contracts.NotificationSettings> PostAdminGlobalSettingsNotificationSettingsAsync(
         Contracts.NotificationSettings body,
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/restSettings.</remarks>
     Task<Contracts.RestCorsSettings> GetAdminGlobalSettingsRestSettingsAsync(
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/restSettings.</remarks>
     Task<Contracts.RestCorsSettings> PostAdminGlobalSettingsRestSettingsAsync(
         Contracts.RestCorsSettings body,
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/systemSettings.</remarks>
     Task<Contracts.SystemSettings> GetAdminGlobalSettingsSystemSettingsAsync(
         string? fields = ParameterDefaults.SystemSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
     Task<Contracts.SystemSettings> PostAdminGlobalSettingsSystemSettingsAsync(
         Contracts.SystemSettings body,
         string? fields = ParameterDefaults.SystemSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1112,43 +1297,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/organizations.</remarks>
     Task<IReadOnlyList<Contracts.Organization>> GetAdminOrganizationsAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/organizations.</remarks>
     Task<Contracts.Organization> PostAdminOrganizationsAsync(
         Contracts.Organization body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/organizations/{id}.</remarks>
     Task DeleteAdminOrganizationsByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/organizations/{id}.</remarks>
     Task<Contracts.Organization> GetAdminOrganizationsByIdAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1156,12 +1349,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/organizations/{id}.</remarks>
     Task<Contracts.Organization> PostAdminOrganizationsByIdAsync(
         string id,
         Contracts.Organization body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1169,12 +1364,14 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects.</remarks>
     Task<IReadOnlyList<Contracts.Project>> GetAdminProjectsAsync(
         string? fields = ParameterDefaults.ProjectFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1182,32 +1379,38 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="template">If the `template` is not specified, then the new project will use the default settings. &lt;emphasis&gt;Optional&lt;/emphasis&gt;. Lets you specify the template to use for the new project. Possible values: `scrum`, `kanban`.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects.</remarks>
     Task<Contracts.Project> PostAdminProjectsAsync(
         Contracts.Project body,
         string? template = null,
         string? fields = ParameterDefaults.ProjectFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides access to projects.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}.</remarks>
     Task DeleteAdminProjectsByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides access to projects.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
     Task<Contracts.Project> GetAdminProjectsByIdAsync(
         string id,
         string? fields = ParameterDefaults.ProjectFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1215,12 +1418,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}.</remarks>
     Task<Contracts.Project> PostAdminProjectsByIdAsync(
         string id,
         Contracts.Project body,
         string? fields = ParameterDefaults.ProjectFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1229,6 +1434,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/articles.</remarks>
     Task<IReadOnlyList<Contracts.Article>> GetAdminProjectsByIdArticlesAsync(
@@ -1236,6 +1442,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.ArticleFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1244,6 +1451,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields.</remarks>
     Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminProjectsByIdCustomFieldsAsync(
@@ -1251,6 +1459,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1258,23 +1467,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields.</remarks>
     Task<Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
         Contracts.ProjectCustomField body,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
     /// <param name="id"/>
     /// <param name="projectCustomFieldId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1282,12 +1495,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="projectCustomFieldId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task<Contracts.ProjectCustomField> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1296,6 +1511,7 @@ public partial interface IYouTrackApi
     /// <param name="projectCustomFieldId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task<Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
@@ -1303,17 +1519,20 @@ public partial interface IYouTrackApi
         string projectCustomFieldId,
         Contracts.ProjectCustomField body,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
     /// <param name="id"/>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/issues.</remarks>
     Task<IReadOnlyList<Contracts.Issue>> GetAdminProjectsByIdIssuesAsync(
         string id,
         Contracts.GetAdminProjectsByIdIssuesParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1322,6 +1541,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/issues.</remarks>
     Task<Contracts.Issue> PostAdminProjectsByIdIssuesAsync(
@@ -1329,17 +1549,20 @@ public partial interface IYouTrackApi
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
     /// <param name="id"/>
     /// <param name="issueId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/issues/{issueId}.</remarks>
     Task DeleteAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1347,12 +1570,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/issues/{issueId}.</remarks>
     Task<Contracts.Issue> GetAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
         string? fields = ParameterDefaults.IssueFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1362,6 +1587,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/issues/{issueId}.</remarks>
     Task<Contracts.Issue> PostAdminProjectsByIdIssuesByIssueIdAsync(
@@ -1370,17 +1596,20 @@ public partial interface IYouTrackApi
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read and update the project team.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team.</remarks>
     Task<Contracts.ProjectTeam> GetAdminProjectsByIdTeamAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1388,12 +1617,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team.</remarks>
     Task<Contracts.ProjectTeam> PostAdminProjectsByIdTeamAsync(
         string id,
         Contracts.ProjectTeam body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1402,6 +1633,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/groups.</remarks>
     Task<IReadOnlyList<Contracts.UserGroup>> GetAdminProjectsByIdTeamGroupsAsync(
@@ -1409,6 +1641,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1416,23 +1649,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team/groups.</remarks>
     Task<Contracts.UserGroup> PostAdminProjectsByIdTeamGroupsAsync(
         string id,
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
     /// <param name="id"/>
     /// <param name="userGroupId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/groups/{userGroupId}.</remarks>
     Task DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync(
         string id,
         string userGroupId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1441,6 +1678,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/ownUsers.</remarks>
     Task<IReadOnlyList<Contracts.User>> GetAdminProjectsByIdTeamOwnUsersAsync(
@@ -1448,6 +1686,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1455,23 +1694,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/team/ownUsers.</remarks>
     Task<Contracts.User> PostAdminProjectsByIdTeamOwnUsersAsync(
         string id,
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
     /// <param name="id"/>
     /// <param name="userId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/ownUsers/{userId}.</remarks>
     Task DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync(
         string id,
         string userId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1480,6 +1723,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/team/users.</remarks>
     Task<IReadOnlyList<Contracts.User>> GetAdminProjectsByIdTeamUsersAsync(
@@ -1487,17 +1731,20 @@ public partial interface IYouTrackApi
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings.</remarks>
     Task<Contracts.ProjectTimeTrackingSettings> GetAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
         string? fields = ParameterDefaults.ProjectTimeTrackingSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1505,12 +1752,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings.</remarks>
     Task<Contracts.ProjectTimeTrackingSettings> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
         Contracts.ProjectTimeTrackingSettings body,
         string? fields = ParameterDefaults.ProjectTimeTrackingSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1519,6 +1768,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     Task<IReadOnlyList<Contracts.WorkItemType>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
@@ -1526,6 +1776,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,autoAttached,id,name",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1533,23 +1784,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     Task<Contracts.WorkItemType> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
         Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
     /// <param name="id"/>
     /// <param name="workItemTypeId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
         string workItemTypeId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1557,30 +1812,36 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="workItemTypeId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<Contracts.WorkItemType> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
         string workItemTypeId,
         string? fields = "$type,autoAttached,id,name",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you get telemetry data of your YouTrack service.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/telemetry.</remarks>
     Task<Contracts.Telemetry> GetAdminTelemetryAsync(
         string? fields = ParameterDefaults.TelemetryFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you configure system-wide time tracking settings.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings.</remarks>
     Task<Contracts.GlobalTimeTrackingSettings> GetAdminTimeTrackingSettingsAsync(
         string? fields = ParameterDefaults.GlobalTimeTrackingSettingsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1588,43 +1849,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes.</remarks>
     Task<IReadOnlyList<Contracts.WorkItemType>> GetAdminTimeTrackingSettingsWorkItemTypesAsync(
         string? fields = "$type,autoAttached,id,name",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes.</remarks>
     Task<Contracts.WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
         Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
     /// <param name="workItemTypeId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
     /// <param name="workItemTypeId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<Contracts.WorkItemType> GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
         string? fields = "$type,autoAttached,id,name",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -1632,32 +1901,38 @@ public partial interface IYouTrackApi
     /// <param name="workItemTypeId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<Contracts.WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
         Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you configure the system-wide work time settings.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workTimeSettings.</remarks>
     Task<Contracts.WorkTimeSettings> GetAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you configure the system-wide work time settings.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workTimeSettings.</remarks>
     Task<Contracts.WorkTimeSettings> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         Contracts.WorkTimeSettings body,
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

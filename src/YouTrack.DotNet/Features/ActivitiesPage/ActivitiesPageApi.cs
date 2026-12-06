@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -11,10 +12,12 @@ public partial interface IYouTrackApi
 {
     /// <summary>This resource provides access to issue-related activity that is wrapped inside a page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that supports iteration over the activities from the place the page is finished.</summary>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /activitiesPage.</remarks>
     Task<Contracts.ActivityCursorPage> GetActivitiesPageAsync(
         Contracts.GetActivitiesPageParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -12,41 +13,49 @@ public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags.</remarks>
     Task<IReadOnlyList<Contracts.Tag>> GetTagsAsync(
         Contracts.GetTagsParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags.</remarks>
     Task<Contracts.Tag> PostTagsAsync(
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /tags/{id}.</remarks>
     Task DeleteTagsByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
     Task<Contracts.Tag> GetTagsByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -54,23 +63,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /tags/{id}.</remarks>
     Task<Contracts.Tag> PostTagsByIdAsync(
         string id,
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you get a list of issues that the specific tag is added to. &lt;list&gt; The default issue sorting is `sort by: updated desc`. If you don't provide the `$top` parameter, the number of returned issues is limited to the Max issues to export value in the Global Settings of your YouTrack. &lt;/list&gt;</summary>
     /// <param name="id"/>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
     Task<IReadOnlyList<Contracts.Issue>> GetTagsByIdIssuesAsync(
         string id,
         Contracts.GetTagsByIdIssuesParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

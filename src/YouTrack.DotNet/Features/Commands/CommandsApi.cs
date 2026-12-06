@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -13,23 +14,27 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands.</remarks>
     Task<Contracts.CommandList> PostCommandsAsync(
         Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.CommandListFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Lets you get suggestions for the currently entered command.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /commands/assist.</remarks>
     Task<Contracts.CommandList> PostCommandsAssistAsync(
         Contracts.CommandList body,
         string? fields = ParameterDefaults.CommandListFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

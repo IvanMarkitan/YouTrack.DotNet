@@ -43,13 +43,13 @@ public sealed class LinkScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
             finally
             {
                 await context.DeleteIfPresentAsync(
-                    () => context.Api.DeleteIssuesByIdAsync(target.Id!, context.CancellationToken));
+                    () => context.Api.DeleteIssuesByIdAsync(target.Id!, cancellationToken: context.CancellationToken));
             }
         }
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteIssuesByIdAsync(source.Id!, context.CancellationToken));
+                () => context.Api.DeleteIssuesByIdAsync(source.Id!, cancellationToken: context.CancellationToken));
         }
     }
 }

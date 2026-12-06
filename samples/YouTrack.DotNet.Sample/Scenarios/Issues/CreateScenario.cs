@@ -25,7 +25,7 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, context.CancellationToken));
+                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, cancellationToken: context.CancellationToken));
             context.WriteLine("  probe issue deleted");
         }
     }

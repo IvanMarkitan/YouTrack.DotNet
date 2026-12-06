@@ -3952,7 +3952,8 @@ public sealed class SpecLoaderTests
                 Imports(Read(directory, "Shared", "Loose.cs")));
 
             Assert.Equal(new[] { "System.Net.Http" }, Imports(Read(directory, "Things", "ThingsClient.cs")));
-            Assert.Empty(Imports(Read(directory, "Things", "ThingsApi.cs")));
+            // The interface names the request hook, so it needs the same import the client does.
+            Assert.Equal(new[] { "System.Net.Http" }, Imports(Read(directory, "Things", "ThingsApi.cs")));
             Assert.Empty(Imports(Read(directory, "Things", "ThingsEndpoints.cs")));
             Assert.Empty(Imports(Read(directory, "Shared", "IApi.cs")));
         }

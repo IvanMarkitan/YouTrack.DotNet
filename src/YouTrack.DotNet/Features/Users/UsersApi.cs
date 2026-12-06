@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -14,43 +15,51 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users.</remarks>
     Task<IReadOnlyList<Contracts.User>> GetUsersAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends POST /users.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users.</remarks>
     Task<Contracts.User> PostUsersAsync(
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/me.</remarks>
     Task<Contracts.Me> GetUsersMeAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends GET /users/{id}.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}.</remarks>
     Task<Contracts.User> GetUsersByIdAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -58,23 +67,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}.</remarks>
     Task<Contracts.User> PostUsersByIdAsync(
         string id,
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
     Task<Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
         string? fields = ParameterDefaults.GeneralUserProfileFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -82,23 +95,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/general.</remarks>
     Task<Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
         Contracts.GeneralUserProfile body,
         string? fields = ParameterDefaults.GeneralUserProfileFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/notifications.</remarks>
     Task<Contracts.NotificationsUserProfile> GetUsersByIdProfilesNotificationsAsync(
         string id,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -106,23 +123,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/notifications.</remarks>
     Task<Contracts.NotificationsUserProfile> PostUsersByIdProfilesNotificationsAsync(
         string id,
         Contracts.NotificationsUserProfile body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/profiles/timetracking.</remarks>
     Task<Contracts.TimeTrackingUserProfile> GetUsersByIdProfilesTimetrackingAsync(
         string id,
         string? fields = "$type,id,periodFormat($type,id)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -130,12 +151,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /users/{id}/profiles/timetracking.</remarks>
     Task<Contracts.TimeTrackingUserProfile> PostUsersByIdProfilesTimetrackingAsync(
         string id,
         Contracts.TimeTrackingUserProfile body,
         string? fields = "$type,id,periodFormat($type,id)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -144,6 +167,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/savedQueries.</remarks>
     Task<IReadOnlyList<Contracts.SavedQuery>> GetUsersByIdSavedQueriesAsync(
@@ -151,6 +175,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -159,6 +184,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /users/{id}/tags.</remarks>
     Task<IReadOnlyList<Contracts.Tag>> GetUsersByIdTagsAsync(
@@ -166,6 +192,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

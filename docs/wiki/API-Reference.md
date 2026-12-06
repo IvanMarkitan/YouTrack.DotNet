@@ -23,4 +23,4 @@
 | [Users](API-Users) | 13 | `/users` |
 | [Work items](API-WorkItems) | 2 | `/workItems` |
 
-Every method takes an optional `CancellationToken` last, sends through the shared `HttpClient`, and throws [`YouTrackApiException`](Troubleshooting#reading-errors) for a non-success status.
+Every method takes an optional `Action<HttpRequestMessage>? configureRequest` hook and then an optional `CancellationToken`, sends through the shared `HttpClient`, and throws [`YouTrackApiException`](Troubleshooting#reading-errors) for a non-success status.

@@ -25,13 +25,13 @@ public sealed class CommentScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
             await context.Api.DeleteIssuesByIdCommentsByIssueCommentIdAsync(
                 issue.Id!,
                 comment.Id!,
-                context.CancellationToken);
+                cancellationToken: context.CancellationToken);
             context.WriteLine("  comment deleted");
         }
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, context.CancellationToken));
+                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, cancellationToken: context.CancellationToken));
         }
     }
 }

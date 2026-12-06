@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -14,12 +15,14 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles.</remarks>
     Task<IReadOnlyList<Contracts.Agile>> GetAgilesAsync(
         string? fields = ParameterDefaults.AgileFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -27,32 +30,38 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="template">The name of the board template that should be used. Possible values: `kanban`, `scrum`, `version`, `custom`, `personal`.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles.</remarks>
     Task<Contracts.Agile> PostAgilesAsync(
         Contracts.Agile body,
         string? template = null,
         string? fields = ParameterDefaults.AgileFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
     Task DeleteAgilesByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
     Task<Contracts.Agile> GetAgilesByIdAsync(
         string id,
         string? fields = ParameterDefaults.AgileFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -60,12 +69,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
     Task<Contracts.Agile> PostAgilesByIdAsync(
         string id,
         Contracts.Agile body,
         string? fields = ParameterDefaults.AgileFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -74,6 +85,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints.</remarks>
     Task<IReadOnlyList<Contracts.Sprint>> GetAgilesByIdSprintsAsync(
@@ -81,6 +93,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -89,6 +102,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
     Task<Contracts.Sprint> PostAgilesByIdSprintsAsync(
@@ -96,17 +110,20 @@ public partial interface IYouTrackApi
         Contracts.Sprint body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
     /// <param name="id"/>
     /// <param name="sprintId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
     Task DeleteAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -114,12 +131,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="sprintId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
     Task<Contracts.Sprint> GetAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -128,6 +147,7 @@ public partial interface IYouTrackApi
     /// <param name="sprintId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /agiles/{id}/sprints/{sprintId}.</remarks>
     Task<Contracts.Sprint> PostAgilesByIdSprintsBySprintIdAsync(
@@ -135,6 +155,7 @@ public partial interface IYouTrackApi
         string sprintId,
         Contracts.Sprint body,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

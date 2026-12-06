@@ -495,6 +495,193 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_EndsEverySignatureWithTheRequestHookBeforeTheToken()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/one": {
+                      "get": { "tags": [ "Probe" ], "responses": { "204": { "description": "done" } } }
+                    },
+                    "/two": {
+                      "get": {
+                        "tags": [ "Probe" ],
+                        "parameters": [
+                          { "name": "a", "in": "query", "schema": { "type": "string" } },
+                          { "name": "b", "in": "query", "schema": { "type": "string" } },
+                          { "name": "c", "in": "query", "schema": { "type": "string" } }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/three": {
+                      "get": {
+                        "tags": [ "Probe" ],
+                        "parameters": [
+                          { "name": "a", "in": "query", "schema": { "type": "string" } },
+                          { "name": "b", "in": "query", "schema": { "type": "string" } },
+                          { "name": "c", "in": "query", "schema": { "type": "string" } },
+                          { "name": "d", "in": "query", "schema": { "type": "string" } }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/four": {
+                      "post": {
+                        "tags": [ "Probe" ],
+                        "requestBody": {
+                          "content": {
+                            "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                          }
+                        },
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // A plain method, three flat arguments, a grouped record and a body: one shape each,
+            // and all four end the same way.
+            foreach (var fileName in new[] { "ProbeClient.cs", "ProbeApi.cs" })
+            {
+                var lines = ReadClient(sdk, fileName).Split('\n');
+                Assert.Equal(
+                    4,
+                    lines.Count(static line => line.Contains(
+                        "Action<HttpRequestMessage>? configureRequest = null",
+                        StringComparison.Ordinal)));
+                for (var index = 0; index + 2 < lines.Length; index++)
+                {
+                    if (!lines[index].Contains(
+                            "Action<HttpRequestMessage>? configureRequest = null",
+                            StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    Assert.Equal(
+                        "        CancellationToken cancellationToken = default",
+                        lines[index + 1].TrimEnd('\r'));
+                    Assert.Equal(
+                        fileName == "ProbeApi.cs" ? "    );" : "    )",
+                        lines[index + 2].TrimEnd('\r'));
+                }
+            }
+
+            Assert.Equal(
+                4,
+                ReadClient(sdk, "ProbeClient.cs")
+                    .Split("configureRequest?.Invoke(request);", StringSplitOptions.None)
+                    .Length - 1);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_RunsTheRequestHookAfterTheBodyAndBeforeTheSend()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/items": {
+                      "post": {
+                        "tags": [ "Probe" ],
+                        "parameters": [
+                          { "name": "configureRequest", "in": "query", "schema": { "type": "string" } }
+                        ],
+                        "requestBody": {
+                          "content": {
+                            "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                          }
+                        },
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            var client = ReadClient(sdk, "ProbeClient.cs");
+
+            // The document's own parameter keeps the name, and the hook takes the next one.
+            Assert.Contains("string? configureRequest = null,", client);
+            Assert.Contains("Action<HttpRequestMessage>? configureRequest2 = null,", client);
+
+            var content = client.IndexOf("request.Content = JsonBody(body);", StringComparison.Ordinal);
+            var hook = client.IndexOf("configureRequest2?.Invoke(request);", StringComparison.Ordinal);
+            var send = client.IndexOf(
+                "return await SendRequiredAsync<Contracts.Doc>(request, cancellationToken)",
+                StringComparison.Ordinal);
+            Assert.True(content >= 0, "the body is not written");
+            Assert.True(hook > content, "the hook runs before the body is written");
+            Assert.True(send > hook, "the hook runs after the request is sent");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesAModelForADefsMember()
     {
         var root = Scratch();

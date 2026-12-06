@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -12,11 +13,13 @@ public partial interface IYouTrackApi
     /// <summary>Lets you get suggestions for the currently entered search query.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /search/assist.</remarks>
     Task<Contracts.SearchSuggestions> PostSearchAssistAsync(
         Contracts.SearchSuggestions body,
         string? fields = ParameterDefaults.SearchSuggestionsFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

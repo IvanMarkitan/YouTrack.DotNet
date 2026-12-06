@@ -16,6 +16,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /groups.</remarks>
     public async Task<IReadOnlyList<Contracts.UserGroup>> GetGroupsAsync(
         Contracts.GetGroupsParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -26,6 +27,7 @@ public sealed partial class YouTrackClient
         if (parameters.Top is not null) queryParameters.Add(new("$top", parameters.Top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Groups.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         var result = await SendAsync<List<Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
@@ -35,6 +37,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.UserGroup> PostGroupsAsync(
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -44,6 +47,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -51,11 +55,13 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP DELETE /groups/{id}.</remarks>
     public async Task DeleteGroupsByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        configureRequest?.Invoke(request);
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -64,6 +70,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.UserGroup> GetGroupsByIdAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -71,6 +78,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -80,6 +88,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -89,6 +98,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -99,6 +109,7 @@ public sealed partial class YouTrackClient
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -108,6 +119,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdOwnUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
@@ -119,6 +131,7 @@ public sealed partial class YouTrackClient
         string userId,
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -128,6 +141,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -138,6 +152,7 @@ public sealed partial class YouTrackClient
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -147,6 +162,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdSubGroups, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         var result = await SendAsync<List<Contracts.NestedGroup>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
@@ -158,6 +174,7 @@ public sealed partial class YouTrackClient
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -167,6 +184,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }

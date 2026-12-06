@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -12,21 +13,25 @@ public partial interface IYouTrackApi
 {
     /// <summary>Resource that provides access to work items.</summary>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems.</remarks>
     Task<IReadOnlyList<Contracts.IssueWorkItem>> GetWorkItemsAsync(
         Contracts.GetWorkItemsParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Resource that provides access to work items.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
     Task<Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
         string? fields = ParameterDefaults.IssueWorkItemFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

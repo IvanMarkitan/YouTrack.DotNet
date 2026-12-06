@@ -18,6 +18,7 @@ public sealed partial class YouTrackClient
         string? fields = ParameterDefaults.AgileFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -27,6 +28,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Agiles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         var result = await SendAsync<List<Contracts.Agile>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
@@ -37,6 +39,7 @@ public sealed partial class YouTrackClient
         Contracts.Agile body,
         string? template = null,
         string? fields = ParameterDefaults.AgileFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -47,6 +50,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -54,11 +58,13 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
     public async Task DeleteAgilesByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        configureRequest?.Invoke(request);
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -67,6 +73,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Agile> GetAgilesByIdAsync(
         string id,
         string? fields = ParameterDefaults.AgileFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -74,6 +81,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -83,6 +91,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Agile body,
         string? fields = ParameterDefaults.AgileFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -92,6 +101,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -102,6 +112,7 @@ public sealed partial class YouTrackClient
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -111,6 +122,7 @@ public sealed partial class YouTrackClient
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprints, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         var result = await SendAsync<List<Contracts.Sprint>>(request, cancellationToken).ConfigureAwait(false);
         return result ?? [];
     }
@@ -122,6 +134,7 @@ public sealed partial class YouTrackClient
         Contracts.Sprint body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -132,6 +145,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -140,11 +154,13 @@ public sealed partial class YouTrackClient
     public async Task DeleteAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        configureRequest?.Invoke(request);
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -154,6 +170,7 @@ public sealed partial class YouTrackClient
         string id,
         string sprintId,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -161,6 +178,7 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -171,6 +189,7 @@ public sealed partial class YouTrackClient
         string sprintId,
         Contracts.Sprint body,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -180,6 +199,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
     }
 }

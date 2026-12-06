@@ -17,6 +17,7 @@ if (parameters.Query is not null) queryParameters.Add(new("query", parameters.Qu
 if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
 var url = BuildUri(ApiEndpoints.Issues.Base, queryParameters);
 using var request = new HttpRequestMessage(HttpMethod.Get, url);
+configureRequest?.Invoke(request);
 var result = await SendAsync<List<Issue>>(request, cancellationToken).ConfigureAwait(false);
 return result ?? (IReadOnlyList<Issue>)Array.Empty<Issue>();
 ```
@@ -29,8 +30,9 @@ The sequence is always:
 3. append the encoded query string and resolve it against the base address (`BuildUri`),
 4. add header and cookie parameters to the request,
 5. serialize the body, if there is one, as JSON, form data, text or a stream,
-6. `HttpClient.SendAsync` with `ResponseHeadersRead`, then read the body as a string, text or bytes,
-7. map a non-success status to `YouTrackApiException`, otherwise deserialize.
+6. run the caller's `configureRequest` hook, so it sees the finished URL, headers, cookie and body,
+7. `HttpClient.SendAsync` with `ResponseHeadersRead`, then read the body as a string, text or bytes,
+8. map a non-success status to `YouTrackApiException`, otherwise deserialize.
 
 There is no retry policy, no rate limiter, no logging and no telemetry in the client. Those belong
 to the `HttpClient` or the DI handler chain you configure around it.

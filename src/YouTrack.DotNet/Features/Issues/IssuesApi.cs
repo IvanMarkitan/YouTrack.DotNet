@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Net.Http;
 using Contracts = global::YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet;
@@ -12,10 +13,12 @@ public partial interface IYouTrackApi
 {
     /// <summary>Resource that provides access to issues.</summary>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues.</remarks>
     Task<IReadOnlyList<Contracts.Issue>> GetIssuesAsync(
         Contracts.GetIssuesParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -24,6 +27,7 @@ public partial interface IYouTrackApi
     /// <param name="draftId">ID of a draft to report as the new issue. If no `draftId` is provided, the issue is created from scratch. In this case, you must specify the summary and the project in the request payload.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues.</remarks>
     Task<Contracts.Issue> PostIssuesAsync(
@@ -31,26 +35,31 @@ public partial interface IYouTrackApi
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Resource that provides access to issues.</summary>
     /// <param name="id"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}.</remarks>
     Task DeleteIssuesByIdAsync(
         string id,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Resource that provides access to issues.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
     Task<Contracts.Issue> GetIssuesByIdAsync(
         string id,
         string? fields = ParameterDefaults.IssueFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -59,6 +68,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}.</remarks>
     Task<Contracts.Issue> PostIssuesByIdAsync(
@@ -66,17 +76,20 @@ public partial interface IYouTrackApi
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
     /// <param name="id"/>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
     Task<IReadOnlyList<Contracts.ActivityItem>> GetIssuesByIdActivitiesAsync(
         string id,
         Contracts.GetIssuesByIdActivitiesParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -84,23 +97,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="activityItemId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities/{activityItemId}.</remarks>
     Task<Contracts.ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
         string activityItemId,
         string? fields = ParameterDefaults.ActivityItemFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource provides access to the issue activities wrapping it to the page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that allows continuing iteration over the activities from the place the page is finished.</summary>
     /// <param name="id"/>
     /// <param name="parameters">The query and header parameters of the operation.</param>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
     Task<Contracts.ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
         string id,
         Contracts.GetIssuesByIdActivitiesPageParameters parameters,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -109,6 +126,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments.</remarks>
     Task<IReadOnlyList<Contracts.IssueAttachment>> GetIssuesByIdAttachmentsAsync(
@@ -116,6 +134,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.ArticlesFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -125,6 +144,7 @@ public partial interface IYouTrackApi
     /// <param name="fileName">File name sent with the attachment.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments.</remarks>
     Task<IReadOnlyList<Contracts.IssueAttachment>> PostIssuesByIdAttachmentsAsync(
@@ -133,17 +153,20 @@ public partial interface IYouTrackApi
         string fileName,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticlesFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with attachments in the specific issue.</summary>
     /// <param name="id"/>
     /// <param name="issueAttachmentId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -151,12 +174,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueAttachmentId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     Task<Contracts.IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
         string? fields = ParameterDefaults.ArticlesFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -165,6 +190,7 @@ public partial interface IYouTrackApi
     /// <param name="issueAttachmentId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/attachments/{issueAttachmentId}.</remarks>
     Task<Contracts.IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
@@ -172,6 +198,7 @@ public partial interface IYouTrackApi
         string issueAttachmentId,
         Contracts.IssueAttachment body,
         string? fields = ParameterDefaults.ArticlesFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -180,6 +207,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
     Task<IReadOnlyList<Contracts.IssueComment>> GetIssuesByIdCommentsAsync(
@@ -187,6 +215,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.IssueCommentFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -196,6 +225,7 @@ public partial interface IYouTrackApi
     /// <param name="draftId">ID of an existing draft that should be published. This parameter is optional.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
     Task<Contracts.IssueComment> PostIssuesByIdCommentsAsync(
@@ -204,17 +234,20 @@ public partial interface IYouTrackApi
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueCommentFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with comments of an issue.</summary>
     /// <param name="id"/>
     /// <param name="issueCommentId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
     Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -222,12 +255,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueCommentId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
     Task<Contracts.IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
         string? fields = ParameterDefaults.IssueCommentFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -237,6 +272,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}.</remarks>
     Task<Contracts.IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
@@ -245,6 +281,7 @@ public partial interface IYouTrackApi
         Contracts.IssueComment body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueCommentFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -254,6 +291,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
     Task<IReadOnlyList<Contracts.Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
@@ -262,6 +300,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -270,6 +309,7 @@ public partial interface IYouTrackApi
     /// <param name="issueCommentId"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
     Task<Contracts.Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
@@ -277,6 +317,7 @@ public partial interface IYouTrackApi
         string issueCommentId,
         Contracts.Reaction body,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -284,12 +325,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueCommentId"/>
     /// <param name="reactionId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
     Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
         string issueCommentId,
         string reactionId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -298,6 +341,7 @@ public partial interface IYouTrackApi
     /// <param name="issueCommentId"/>
     /// <param name="reactionId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
     Task<Contracts.Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
@@ -305,6 +349,7 @@ public partial interface IYouTrackApi
         string issueCommentId,
         string reactionId,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -313,6 +358,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields.</remarks>
     Task<IReadOnlyList<Contracts.IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
@@ -320,6 +366,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,id,name,value($type,id,name)",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -327,12 +374,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueCustomFieldId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
     Task<Contracts.IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
         string? fields = "$type,id,name,value($type,id,name)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -342,6 +391,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
     Task<Contracts.IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
@@ -350,6 +400,7 @@ public partial interface IYouTrackApi
         Contracts.IssueCustomField body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id,name,value($type,id,name)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -358,6 +409,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links.</remarks>
     Task<IReadOnlyList<Contracts.IssueLink>> GetIssuesByIdLinksAsync(
@@ -365,6 +417,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -372,12 +425,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueLinkId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}.</remarks>
     Task<Contracts.IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
         string id,
         string issueLinkId,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -387,6 +442,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}/issues.</remarks>
     Task<IReadOnlyList<Contracts.Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
@@ -395,6 +451,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.IssueFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -404,6 +461,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/links/{issueLinkId}/issues.</remarks>
     Task<Contracts.Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
@@ -412,6 +470,7 @@ public partial interface IYouTrackApi
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -419,23 +478,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueLinkId"/>
     /// <param name="issueId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/links/{issueLinkId}/issues/{issueId}.</remarks>
     Task DeleteIssuesByIdLinksByIssueLinkIdIssuesByIssueIdAsync(
         string id,
         string issueLinkId,
         string issueId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you read the project where the issue belongs, and move the issue to another project.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
     Task<Contracts.Project> GetIssuesByIdProjectAsync(
         string id,
         string? fields = ParameterDefaults.ProjectFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -444,6 +507,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
     Task<Contracts.Project> PostIssuesByIdProjectAsync(
@@ -451,6 +515,7 @@ public partial interface IYouTrackApi
         Contracts.Project body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ProjectFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -459,6 +524,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/sprints.</remarks>
     Task<IReadOnlyList<Contracts.Sprint>> GetIssuesByIdSprintsAsync(
@@ -466,6 +532,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -474,6 +541,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags.</remarks>
     Task<IReadOnlyList<Contracts.Tag>> GetIssuesByIdTagsAsync(
@@ -481,6 +549,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -488,23 +557,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
     Task<Contracts.Tag> PostIssuesByIdTagsAsync(
         string id,
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific issue.</summary>
     /// <param name="id"/>
     /// <param name="tagId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
     Task DeleteIssuesByIdTagsByTagIdAsync(
         string id,
         string tagId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -512,23 +585,27 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="tagId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
     Task<Contracts.Tag> GetIssuesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This sub-resource lets you read work items of an issue and time tracking status in the issue's project.</summary>
     /// <param name="id"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking.</remarks>
     Task<Contracts.IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
         string id,
         string? fields = "$type,enabled,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -537,6 +614,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
     Task<IReadOnlyList<Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
@@ -544,6 +622,7 @@ public partial interface IYouTrackApi
         string? fields = ParameterDefaults.IssueWorkItemFields,
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -552,6 +631,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
     Task<Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
@@ -559,17 +639,20 @@ public partial interface IYouTrackApi
         Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueWorkItemFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>This resource lets you work with work items in the specific issue.</summary>
     /// <param name="id"/>
     /// <param name="issueWorkItemId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -577,12 +660,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="issueWorkItemId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     Task<Contracts.IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
         string? fields = ParameterDefaults.IssueWorkItemFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -592,6 +677,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
     Task<Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
@@ -600,6 +686,7 @@ public partial interface IYouTrackApi
         Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueWorkItemFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -608,6 +695,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="skip"/>
     /// <param name="top"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges.</remarks>
     Task<IReadOnlyList<Contracts.VcsChange>> GetIssuesByIdVcsChangesAsync(
@@ -615,6 +703,7 @@ public partial interface IYouTrackApi
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -623,6 +712,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on issue changes caused by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
     Task<Contracts.VcsChange> PostIssuesByIdVcsChangesAsync(
@@ -630,17 +720,20 @@ public partial interface IYouTrackApi
         Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>Sends DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</summary>
     /// <param name="id"/>
     /// <param name="vcsChangeId"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -648,12 +741,14 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="vcsChangeId"/>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     Task<Contracts.VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 
@@ -663,6 +758,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields"/>
+    /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
     Task<Contracts.VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
@@ -671,6 +767,7 @@ public partial interface IYouTrackApi
         Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
 }

@@ -30,13 +30,13 @@ public sealed class WorkItemScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
             await context.Api.DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
                 issue.Id!,
                 workItem.Id!,
-                context.CancellationToken);
+                cancellationToken: context.CancellationToken);
             context.WriteLine("  work item deleted");
         }
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, context.CancellationToken));
+                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, cancellationToken: context.CancellationToken));
         }
     }
 }

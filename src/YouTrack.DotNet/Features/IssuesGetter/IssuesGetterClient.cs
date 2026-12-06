@@ -16,6 +16,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
         Contracts.IssueCountResponse body,
         string? fields = "$type,count,id",
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -25,6 +26,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.IssueCountResponse>(request, cancellationToken).ConfigureAwait(false);
     }
 }

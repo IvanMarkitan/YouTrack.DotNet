@@ -9,7 +9,8 @@ using var client = new YouTrackClient("https://youtrack.example.com/api", token)
 IYouTrackApi api = client;
 ```
 
-Every method takes a `CancellationToken` last; the examples pass `ct` where they loop. Method
+Every method takes a `CancellationToken` last, after an optional `configureRequest` hook that can
+amend the `HttpRequestMessage` before it is sent; the examples pass `ct` where they loop. Method
 signatures and the full parameter list of each group are in the [API reference](API-Reference).
 
 ## Find issues

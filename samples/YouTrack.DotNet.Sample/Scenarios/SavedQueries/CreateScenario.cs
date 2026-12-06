@@ -28,7 +28,7 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteSavedQueriesByIdAsync(query.Id!, context.CancellationToken));
+                () => context.Api.DeleteSavedQueriesByIdAsync(query.Id!, cancellationToken: context.CancellationToken));
             context.WriteLine("  saved query deleted");
         }
     }

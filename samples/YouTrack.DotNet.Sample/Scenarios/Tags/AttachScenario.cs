@@ -37,14 +37,14 @@ public sealed class AttachScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
             await context.Api.DeleteIssuesByIdTagsByTagIdAsync(
                 issue.Id!,
                 tag.Id!,
-                context.CancellationToken);
+                cancellationToken: context.CancellationToken);
         }
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, context.CancellationToken));
+                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, cancellationToken: context.CancellationToken));
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteTagsByIdAsync(tag.Id!, context.CancellationToken));
+                () => context.Api.DeleteTagsByIdAsync(tag.Id!, cancellationToken: context.CancellationToken));
             context.WriteLine("  tag and probe issue deleted");
         }
     }

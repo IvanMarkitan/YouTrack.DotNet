@@ -32,13 +32,13 @@ public sealed class AttachmentScenario() : ScenarioBase(ScenarioGroup.Prefix, Sc
             await context.Api.DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
                 issue.Id!,
                 attachment.Id!,
-                context.CancellationToken);
+                cancellationToken: context.CancellationToken);
             context.WriteLine("  attachment deleted");
         }
         finally
         {
             await context.DeleteIfPresentAsync(
-                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, context.CancellationToken));
+                () => context.Api.DeleteIssuesByIdAsync(issue.Id!, cancellationToken: context.CancellationToken));
         }
     }
 }

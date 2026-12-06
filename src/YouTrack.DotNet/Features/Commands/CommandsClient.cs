@@ -17,6 +17,7 @@ public sealed partial class YouTrackClient
         Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.CommandListFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -27,6 +28,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false);
     }
 
@@ -35,6 +37,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.CommandList> PostCommandsAssistAsync(
         Contracts.CommandList body,
         string? fields = ParameterDefaults.CommandListFields,
+        Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -44,6 +47,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
+        configureRequest?.Invoke(request);
         return await SendRequiredAsync<Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false);
     }
 }

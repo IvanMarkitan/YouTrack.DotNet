@@ -20,6 +20,7 @@ internal sealed class OperationPlan
         (ParameterInfo Parameter, string Name, string Type)? queryString,
         string? bodyName,
         IReadOnlyList<MultipartPart> multipartParts,
+        string configureRequest,
         string cancellationToken,
         ResponseTypeInfo response,
         Func<string, string?> typeName,
@@ -39,6 +40,7 @@ internal sealed class OperationPlan
         QueryString = queryString;
         BodyName = bodyName;
         MultipartParts = multipartParts;
+        ConfigureRequest = configureRequest;
         CancellationToken = cancellationToken;
         Response = response;
         _typeName = typeName;
@@ -100,6 +102,12 @@ internal sealed class OperationPlan
     public IReadOnlyList<MultipartPart> MultipartParts { get; }
 
     public string CancellationToken { get; }
+
+    /// <summary>
+    /// The name the caller's request hook argument is bound to. The hook runs once the message
+    /// carries its URL, headers, cookie and body, and before it is sent.
+    /// </summary>
+    public string ConfigureRequest { get; }
 
     public ResponseTypeInfo Response { get; }
 
@@ -193,6 +201,7 @@ internal sealed class OperationPlan
             queryString,
             bodyName,
             multipartParts,
+            Unique("configureRequest", used),
             Unique("cancellationToken", used),
             ResponseTyping.Response(operation.Response, typeName, unionType, typer, settings),
             typeName,
@@ -279,6 +288,8 @@ internal sealed class OperationPlan
             WriteParameter(writer, queryString.Parameter, queryString.Name);
         }
 
+        writer.Line(
+            $"/// <param name=\"{ConfigureRequest}\">Amends the request message before it is sent.</param>");
         writer.Line($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
         if (Response.HasHeaders)
         {
@@ -377,6 +388,7 @@ internal sealed class OperationPlan
         signature.AddRange(optional
             .OrderBy(static item => item.Required ? 0 : 1)
             .Select(static item => item.Line));
+        signature.Add($"Action<HttpRequestMessage>? {ConfigureRequest} = null");
         signature.Add($"CancellationToken {CancellationToken} = default");
         return signature;
     }
