@@ -11,10 +11,10 @@ public sealed class GeneratedFileTests
             "youtrack-generator-tests",
             Guid.NewGuid().ToString("N"));
         var path = Path.Combine(root, "Models", "Example.cs");
-        var body = new CodeWriter();
-        body.Line("public static class Example");
-        body.Line("{");
-        body.Line("}");
+        var body = CodeWriter.Empty
+            .WithLine("public static class Example")
+            .WithLine("{")
+            .WithLine("}");
 
         var source = GeneratedFile.Render(body, path, "Sample");
 

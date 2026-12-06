@@ -225,16 +225,16 @@ internal sealed class OperationPlan
         return properties;
     }
 
-    public void WriteDocumentation(CodeWriter writer)
+    public CodeWriter WriteDocumentation(CodeWriter writer)
     {
         var summary = string.IsNullOrWhiteSpace(Operation.Summary)
             ? $"Sends {Operation.Verb.ToUpperInvariant()} {Operation.Path}."
             : Operation.Summary;
-        writer.Line($"/// <summary>{Naming.Summary(summary)}</summary>");
+        writer = writer.WithLine($"/// <summary>{Naming.Summary(summary)}</summary>");
 
         foreach (var (parameter, name) in PathParameters)
         {
-            WriteParameter(writer, parameter, name);
+            writer = WriteParameter(writer, parameter, name);
         }
 
         if (Operation.Body is { IsMultipart: true })
@@ -243,25 +243,25 @@ internal sealed class OperationPlan
             {
                 // The one-file body reads as an attachment upload, which is what it is; naming the
                 // part would only repeat the property name the document gave it.
-                writer.Line($"/// <param name=\"{MultipartParts[0].Parameter.TrimStart('@')}\">Content of the attachment to upload.</param>");
-                writer.Line($"/// <param name=\"{MultipartParts[0].FileNameParameter!.TrimStart('@')}\">File name sent with the attachment.</param>");
+                writer = writer.WithLine($"/// <param name=\"{MultipartParts[0].Parameter.TrimStart('@')}\">Content of the attachment to upload.</param>");
+                writer = writer.WithLine($"/// <param name=\"{MultipartParts[0].FileNameParameter!.TrimStart('@')}\">File name sent with the attachment.</param>");
             }
             else
             {
                 foreach (var part in MultipartParts)
                 {
-                    WritePartDocumentation(writer, part);
+                    writer = WritePartDocumentation(writer, part);
                 }
             }
         }
         else if (BodyName is not null)
         {
-            writer.Line($"/// <param name=\"{BodyName}\">The request body.</param>");
+            writer = writer.WithLine($"/// <param name=\"{BodyName}\">The request body.</param>");
         }
 
         if (ParametersType is not null)
         {
-            writer.Line(
+            writer = writer.WithLine(
                 $"/// <param name=\"{ParameterGroup.Argument}\">The query and header parameters " +
                 "of the operation.</param>");
         }
@@ -269,43 +269,44 @@ internal sealed class OperationPlan
         {
             foreach (var (parameter, name) in QueryParameters)
             {
-                WriteParameter(writer, parameter, name);
+                writer = WriteParameter(writer, parameter, name);
             }
 
             foreach (var (parameter, name) in HeaderParameters)
             {
-                WriteParameter(writer, parameter, name);
+                writer = WriteParameter(writer, parameter, name);
             }
         }
 
         foreach (var (parameter, name) in CookieParameters)
         {
-            WriteParameter(writer, parameter, name);
+            writer = WriteParameter(writer, parameter, name);
         }
 
         if (QueryString is { } queryString)
         {
-            WriteParameter(writer, queryString.Parameter, queryString.Name);
+            writer = WriteParameter(writer, queryString.Parameter, queryString.Name);
         }
 
-        writer.Line(
+        writer = writer.WithLine(
             $"/// <param name=\"{ConfigureRequest}\">Amends the request message before it is sent.</param>");
-        writer.Line($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
-        writer.Line(Response.Kind == ResponseKind.Void
+        writer = writer.WithLine($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
+        writer = writer.WithLine(Response.Kind == ResponseKind.Void
             ? "/// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>"
             : "/// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>");
 
-        writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
+        writer = writer.WithLine($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
+        return writer;
     }
 
     /// <summary>
     /// The client's copy of the operation's description: the interface writes the text, so the
     /// implementation inherits it and keeps only the route beside it.
     /// </summary>
-    public void WriteInheritedDocumentation(CodeWriter writer, string interfaceName)
+    public CodeWriter WriteInheritedDocumentation(CodeWriter writer, string interfaceName)
     {
-        writer.Line($"/// <inheritdoc cref=\"{interfaceName}.{MethodName}\"/>");
-        writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
+        writer = writer.WithLine($"/// <inheritdoc cref=\"{interfaceName}.{MethodName}\"/>");
+        return writer.WithLine($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
     }
 
     /// <summary>
@@ -313,10 +314,10 @@ internal sealed class OperationPlan
     /// keeps an empty tag: the signature already spells the name out, and a member that documents
     /// one parameter must name them all.
     /// </summary>
-    private static void WriteParameter(CodeWriter writer, ParameterInfo parameter, string name)
+    private static CodeWriter WriteParameter(CodeWriter writer, ParameterInfo parameter, string name)
     {
         var escaped = name.TrimStart('@');
-        writer.Line(Describe(parameter) is { } description
+        return writer.WithLine(Describe(parameter) is { } description
             ? $"/// <param name=\"{escaped}\">{description}</param>"
             : $"/// <param name=\"{escaped}\"/>");
     }
@@ -460,30 +461,29 @@ internal sealed class OperationPlan
         return $"{query.Type} {query.Name} = null";
     }
 
-    private static void WritePartDocumentation(CodeWriter writer, MultipartPart part)
+    private static CodeWriter WritePartDocumentation(CodeWriter writer, MultipartPart part)
     {
         var name = Naming.Xml(part.Name);
         var parameter = part.Parameter.TrimStart('@');
         if (part.Kind == MultipartPartKind.File)
         {
-            writer.Line($"/// <param name=\"{parameter}\">Content of the <c>{name}</c> part.</param>");
-            writer.Line($"/// <param name=\"{part.FileNameParameter!.TrimStart('@')}\">File name sent with the <c>{name}</c> part.</param>");
-            return;
+            return writer
+                .WithLine($"/// <param name=\"{parameter}\">Content of the <c>{name}</c> part.</param>")
+                .WithLine($"/// <param name=\"{part.FileNameParameter!.TrimStart('@')}\">File name sent with the <c>{name}</c> part.</param>");
         }
 
         if (part.Kind == MultipartPartKind.Many)
         {
-            writer.Line((part.Explode, part.ItemKind) switch
+            return writer.WithLine((part.Explode, part.ItemKind) switch
             {
                 (true, _) => $"/// <param name=\"{parameter}\">The <c>{name}</c> parts, one per entry.</param>",
                 (false, MultipartPartKind.Json) =>
                     $"/// <param name=\"{parameter}\">The <c>{name}</c> part, the array as one JSON value.</param>",
                 _ => $"/// <param name=\"{parameter}\">The <c>{name}</c> part, its entries comma-joined.</param>",
             });
-            return;
         }
 
-        writer.Line($"/// <param name=\"{parameter}\">The <c>{name}</c> part.</param>");
+        return writer.WithLine($"/// <param name=\"{parameter}\">The <c>{name}</c> part.</param>");
     }
 
     private static string Unique(string name, HashSet<string> used)

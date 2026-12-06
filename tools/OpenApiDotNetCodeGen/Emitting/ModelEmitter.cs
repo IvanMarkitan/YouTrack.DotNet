@@ -51,8 +51,8 @@ internal sealed class ModelEmitter
 
     private GeneratedSource Render(SchemaInfo schema)
     {
-        var writer = new CodeWriter();
-        writer.Line(string.IsNullOrWhiteSpace(schema.Description)
+        var writer = CodeWriter.Empty;
+        writer = writer.WithLine(string.IsNullOrWhiteSpace(schema.Description)
             ? $"/// <summary>Model for the <c>{Naming.Xml(schema.Name)}</c> schema.</summary>"
             : $"/// <summary>{Naming.Summary(schema.Description)}</summary>");
 
@@ -61,24 +61,24 @@ internal sealed class ModelEmitter
         WarnAboutFurtherDiscriminatorBases(schema);
         if (polymorphic)
         {
-            writer.Line(
+            writer = writer.WithLine(
                 $"[JsonPolymorphic(TypeDiscriminatorPropertyName = \"{Naming.Literal(discriminator!)}\")]");
             foreach (var (type, value) in DerivedTypes(schema, discriminator!))
             {
-                writer.Line($"[JsonDerivedType(typeof({type}), \"{Naming.Literal(value)}\")]");
+                writer = writer.WithLine($"[JsonDerivedType(typeof({type}), \"{Naming.Literal(value)}\")]");
             }
         }
 
         if (schema.Deprecated)
         {
-            writer.Line(Deprecation.Attribute);
+            writer = writer.WithLine(Deprecation.Attribute);
         }
 
         var name = TypeName(schema.Name);
         var baseName = schema.BaseReference is null ? null : _spec.TypeNameOf(schema.BaseReference);
-        writer.Open(baseName is null ? $"public partial class {name}" : $"public partial class {name} : {baseName}");
-        WriteProperties(writer, schema, name, polymorphic);
-        writer.Close();
+        writer = writer.WithBlock(
+            baseName is null ? $"public partial class {name}" : $"public partial class {name} : {baseName}",
+            body => WriteProperties(body, schema, name, polymorphic));
         var domain = _settings.ModelDomain(name);
         if (_settings.ModelDomainMissed?.Invoke(name) == true)
         {
@@ -103,7 +103,7 @@ internal sealed class ModelEmitter
             _spec.ByName.GetValueOrDefault(descendant)?.Deprecated == true)) ||
         schema.Properties.Any(property => Deprecation.NamesDeprecatedModel(_spec, property.Schema));
 
-    private void WriteProperties(CodeWriter writer, SchemaInfo schema, string className, bool polymorphic)
+    private CodeWriter WriteProperties(CodeWriter writer, SchemaInfo schema, string className, bool polymorphic)
     {
         var inherited = InheritedPropertyNames(schema);
         var used = new HashSet<string>(inherited, StringComparer.Ordinal);
@@ -123,7 +123,7 @@ internal sealed class ModelEmitter
 
             if (wrote)
             {
-                writer.Line();
+                writer = writer.WithLine();
             }
 
             wrote = true;
@@ -144,7 +144,7 @@ internal sealed class ModelEmitter
             var typeName = optional ? type.Name + "?" : type.Name;
             var initializer = !optional && type.IsReference ? " = default!;" : string.Empty;
 
-            writer.Line(string.IsNullOrWhiteSpace(property.Description)
+            writer = writer.WithLine(string.IsNullOrWhiteSpace(property.Description)
                 ? $"/// <summary>The <c>{Naming.Xml(property.JsonName)}</c> field.</summary>"
                 : $"/// <summary>{Naming.Summary(property.Description)}</summary>");
 
@@ -172,17 +172,19 @@ internal sealed class ModelEmitter
 
             if (remarks.Count > 0)
             {
-                writer.Line($"/// <remarks>{Naming.Xml(string.Join(' ', remarks))}</remarks>");
+                writer = writer.WithLine($"/// <remarks>{Naming.Xml(string.Join(' ', remarks))}</remarks>");
             }
 
             if (property.Deprecated || referenced?.Deprecated == true)
             {
-                writer.Line(Deprecation.Attribute);
+                writer = writer.WithLine(Deprecation.Attribute);
             }
 
-            writer.Line($"[JsonPropertyName(\"{Naming.Literal(property.JsonName)}\")]");
-            writer.Line($"public {typeName} {name} {{ get; set; }}{initializer}");
+            writer = writer.WithLine($"[JsonPropertyName(\"{Naming.Literal(property.JsonName)}\")]");
+            writer = writer.WithLine($"public {typeName} {name} {{ get; set; }}{initializer}");
         }
+
+        return writer;
     }
 
     private HashSet<string> InheritedPropertyNames(SchemaInfo schema)

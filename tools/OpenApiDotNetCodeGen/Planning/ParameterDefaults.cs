@@ -139,15 +139,18 @@ internal static class ParameterDefaults
             return [];
         }
 
-        var writer = new CodeWriter();
-        writer.Line("/// <summary>The long parameter defaults the generated signatures carry.</summary>");
-        writer.Open($"internal static class {ClassName}");
-        foreach (var declaration in declarations)
-        {
-            writer.Line($"internal const string {declaration.Name} = {declaration.Expression};");
-        }
+        var writer = CodeWriter.Empty
+            .WithLine("/// <summary>The long parameter defaults the generated signatures carry.</summary>")
+            .WithBlock($"internal static class {ClassName}", body =>
+            {
+                foreach (var declaration in declarations)
+                {
+                    body = body.WithLine($"internal const string {declaration.Name} = {declaration.Expression};");
+                }
 
-        writer.Close();
+                return body;
+            });
+
         return
         [
             GeneratedFile.Render(

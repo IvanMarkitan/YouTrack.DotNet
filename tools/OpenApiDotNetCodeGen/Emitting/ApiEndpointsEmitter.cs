@@ -26,37 +26,41 @@ internal sealed class ApiEndpointsEmitter
 
     private GeneratedSource RenderSlice(string group, List<OperationInfo> operations)
     {
-        var writer = new CodeWriter();
-        writer.Open("public static partial class ApiEndpoints");
-
         var prefix = EndpointNaming.Prefix(operations[0]);
-        writer.Line(prefix.Length == 0
-            ? "/// <summary>Routes that do not start with a resource segment.</summary>"
-            : $"/// <summary>Routes under <c>/{Naming.Xml(prefix)}</c>.</summary>");
-        writer.Open($"public static class {group}");
-        writer.Line(prefix.Length == 0
-            ? "/// <summary>Empty prefix; the routes below are absolute.</summary>"
-            : $"/// <summary>Prefix shared by every route under <c>/{Naming.Xml(prefix)}</c>.</summary>");
-        writer.Line($"public const string Base = \"{Naming.Literal(prefix)}\";");
+        var writer = CodeWriter.Empty.WithBlock(
+            "public static partial class ApiEndpoints",
+            outer => outer
+                .WithLine(prefix.Length == 0
+                    ? "/// <summary>Routes that do not start with a resource segment.</summary>"
+                    : $"/// <summary>Routes under <c>/{Naming.Xml(prefix)}</c>.</summary>")
+                .WithBlock($"public static class {group}", inner =>
+                {
+                    inner = inner
+                        .WithLine(prefix.Length == 0
+                            ? "/// <summary>Empty prefix; the routes below are absolute.</summary>"
+                            : $"/// <summary>Prefix shared by every route under <c>/{Naming.Xml(prefix)}</c>.</summary>")
+                        .WithLine($"public const string Base = \"{Naming.Literal(prefix)}\";");
 
-        foreach (var (path, name) in EndpointNaming.ForGroup(operations, group))
-        {
-            if (name == "Base")
-            {
-                continue;
-            }
+                    foreach (var (path, name) in EndpointNaming.ForGroup(operations, group))
+                    {
+                        if (name == "Base")
+                        {
+                            continue;
+                        }
 
-            var template = EndpointNaming.Route(path);
-            var remainder = EndpointNaming.Remainder(template, prefix);
-            var value = remainder is null
-                ? $"\"{Naming.Literal(template)}\""
-                : $"Base + \"{Naming.Literal(remainder)}\"";
-            writer.Line($"/// <summary>Route template <c>{Naming.Xml(template)}</c>.</summary>");
-            writer.Line($"public const string {name} = {value};");
-        }
+                        var template = EndpointNaming.Route(path);
+                        var remainder = EndpointNaming.Remainder(template, prefix);
+                        var value = remainder is null
+                            ? $"\"{Naming.Literal(template)}\""
+                            : $"Base + \"{Naming.Literal(remainder)}\"";
+                        inner = inner
+                            .WithLine($"/// <summary>Route template <c>{Naming.Xml(template)}</c>.</summary>")
+                            .WithLine($"public const string {name} = {value};");
+                    }
 
-        writer.Close();
-        writer.Close();
+                    return inner;
+                }));
+
         return GeneratedFile.Render(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Endpoints")),

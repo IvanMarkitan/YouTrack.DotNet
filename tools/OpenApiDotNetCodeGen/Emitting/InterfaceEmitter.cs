@@ -36,32 +36,35 @@ internal sealed class InterfaceEmitter
 
     private GeneratedSource RenderSlice(string group, List<OperationInfo> operations)
     {
-        var writer = new CodeWriter();
-        writer.Open($"public partial interface {_settings.ApiInterfaceName}");
-
-        var first = true;
-        foreach (var operation in operations)
-        {
-            if (!first)
+        var writer = CodeWriter.Empty.WithBlock(
+            $"public partial interface {_settings.ApiInterfaceName}",
+            body =>
             {
-                writer.Line();
-            }
+                var first = true;
+                foreach (var operation in operations)
+                {
+                    if (!first)
+                    {
+                        body = body.WithLine();
+                    }
 
-            first = false;
-            WriteOperation(writer, OperationPlan.Create(
-                operation,
-                _names[operation],
-                _spec.TypeNameOf,
-                _spec.UnionTypeName,
-                _typer,
-                _settings,
-                _defaults,
-                ParameterGroup.Applies(operation)
-                    ? ParameterGroup.TypeName(_names[operation], _spec)
-                    : null));
-        }
+                    first = false;
+                    body = WriteOperation(body, OperationPlan.Create(
+                        operation,
+                        _names[operation],
+                        _spec.TypeNameOf,
+                        _spec.UnionTypeName,
+                        _typer,
+                        _settings,
+                        _defaults,
+                        ParameterGroup.Applies(operation)
+                            ? ParameterGroup.TypeName(_names[operation], _spec)
+                            : null));
+                }
 
-        writer.Close();
+                return body;
+            });
+
         return GeneratedFile.Render(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Api")),
@@ -70,23 +73,24 @@ internal sealed class InterfaceEmitter
             _settings.ContractsImport);
     }
 
-    private static void WriteOperation(CodeWriter writer, OperationPlan plan)
+    private static CodeWriter WriteOperation(CodeWriter writer, OperationPlan plan)
     {
-        plan.WriteDocumentation(writer);
+        writer = plan.WriteDocumentation(writer);
         if (plan.Operation.Deprecated)
         {
-            writer.Line(Deprecation.Attribute);
+            writer = writer.WithLine(Deprecation.Attribute);
         }
 
-        writer.Line($"{plan.Response.Signature} {plan.MethodName}(");
-        writer.Indent();
+        writer = writer.WithLine($"{plan.Response.Signature} {plan.MethodName}(");
+        writer = writer.WithIndent();
         var signature = plan.ParameterLines();
         for (var index = 0; index < signature.Count; index++)
         {
-            writer.Line(signature[index] + (index == signature.Count - 1 ? string.Empty : ","));
+            writer = writer.WithLine(signature[index] + (index == signature.Count - 1 ? string.Empty : ","));
         }
 
-        writer.Outdent();
-        writer.Line(");");
+        writer = writer.WithOutdent();
+        writer = writer.WithLine(");");
+        return writer;
     }
 }

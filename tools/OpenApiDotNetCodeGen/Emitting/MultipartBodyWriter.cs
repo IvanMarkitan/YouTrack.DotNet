@@ -14,24 +14,23 @@ internal static class MultipartBodyWriter
     /// and a model, map or raw value as JSON. An optional part is added only when the caller
     /// supplied it, so a missing optional part is simply absent.
     /// </summary>
-    public static void Write(CodeWriter writer, OperationPlan plan)
+    public static CodeWriter Write(CodeWriter writer, OperationPlan plan)
     {
-        writer.Line("var form = new MultipartFormDataContent();");
+        writer = writer.WithLine("var form = new MultipartFormDataContent();");
         foreach (var part in plan.MultipartParts)
         {
-            WriteMultipartPart(writer, part);
+            writer = WriteMultipartPart(writer, part);
         }
 
-        writer.Line("request.Content = form;");
+        return writer.WithLine("request.Content = form;");
     }
 
-    private static void WriteMultipartPart(CodeWriter writer, MultipartPart part)
+    private static CodeWriter WriteMultipartPart(CodeWriter writer, MultipartPart part)
     {
         var name = Naming.Literal(part.Name);
         if (part.Kind == MultipartPartKind.Many)
         {
-            WriteRepeatedPart(writer, part, name);
-            return;
+            return WriteRepeatedPart(writer, part, name);
         }
 
         var mediaType = MediaTypeLiteral(part);
@@ -54,7 +53,8 @@ internal static class MultipartBodyWriter
                 : $"form.Add(JsonBody({part.Parameter}, \"{mediaType}\"), \"{name}\");",
         };
 
-        writer.Line(part.Required ? value : $"if ({part.Parameter} is not null) {value}");
+        writer = writer.WithLine(part.Required ? value : $"if ({part.Parameter} is not null) {value}");
+        return writer;
     }
 
     /// <summary>
@@ -62,7 +62,7 @@ internal static class MultipartBodyWriter
     /// type as JSON — or, when the encoding turns <c>explode</c> off, one text part holding the
     /// scalars comma-joined.
     /// </summary>
-    private static void WriteRepeatedPart(CodeWriter writer, MultipartPart part, string name)
+    private static CodeWriter WriteRepeatedPart(CodeWriter writer, MultipartPart part, string name)
     {
         if (!part.Explode)
         {
@@ -70,10 +70,9 @@ internal static class MultipartBodyWriter
             if (part.ItemKind == MultipartPartKind.Json)
             {
                 var value = JsonPart(part, part.Parameter, name);
-                writer.Line(part.Required
+                return writer.WithLine(part.Required
                     ? value
                     : $"if ({part.Parameter} is not null) {value}");
-                return;
             }
 
             var joined = part.ItemKind switch
@@ -83,31 +82,32 @@ internal static class MultipartBodyWriter
                 MultipartPartKind.Text => $"string.Join(\",\", {part.Parameter})",
                 _ => $"string.Join(\",\", {part.Parameter}.Select(item => item.ToString(CultureInfo.InvariantCulture)))",
             };
-            writer.Line(part.Required
+            return writer.WithLine(part.Required
                 ? Content(part, joined, name)
                 : $"if ({part.Parameter} is not null) {Content(part, joined, name)}");
-            return;
         }
 
         if (!part.Required)
         {
-            writer.Line($"if ({part.Parameter} is not null)");
-            writer.Line("{");
-            writer.Indent();
+            writer = writer.WithLine($"if ({part.Parameter} is not null)");
+            writer = writer.WithLine("{");
+            writer = writer.WithIndent();
         }
 
-        writer.Line($"foreach (var item in {part.Parameter})");
-        writer.Line("{");
-        writer.Indent();
-        writer.Line(EntryPart(part, name));
-        writer.Outdent();
-        writer.Line("}");
+        writer = writer.WithLine($"foreach (var item in {part.Parameter})");
+        writer = writer.WithLine("{");
+        writer = writer.WithIndent();
+        writer = writer.WithLine(EntryPart(part, name));
+        writer = writer.WithOutdent();
+        writer = writer.WithLine("}");
 
         if (!part.Required)
         {
-            writer.Outdent();
-            writer.Line("}");
+            writer = writer.WithOutdent();
+            writer = writer.WithLine("}");
         }
+
+        return writer;
     }
 
     private static string ItemText(MultipartPart part) => part.ItemKind switch

@@ -26,11 +26,11 @@ internal sealed class ApiSurfaceEmitter
 
     private GeneratedSource RenderEndpoints()
     {
-        var endpoints = new CodeWriter();
-        endpoints.Line("/// <summary>Route templates for every operation, grouped by resource.</summary>");
-        endpoints.Line("public static partial class ApiEndpoints");
-        endpoints.Line("{");
-        endpoints.Line("}");
+        var endpoints = CodeWriter.Empty
+            .WithLine("/// <summary>Route templates for every operation, grouped by resource.</summary>")
+            .WithLine("public static partial class ApiEndpoints")
+            .WithLine("{")
+            .WithLine("}");
         return GeneratedFile.Render(
             endpoints,
             Path.Combine(_directory, "Shared", _settings.FileName("ApiEndpoints")),
@@ -39,16 +39,16 @@ internal sealed class ApiSurfaceEmitter
 
     private GeneratedSource RenderInterface()
     {
-        var surface = new CodeWriter();
-        surface.Line(
-            _namesClient
-                ? $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations implemented by " +
-                  $"<see cref=\"{_settings.ClientClassName}\"/>.</summary>"
-                : $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations the " +
-                  $"client implements.</summary>");
-        surface.Line($"public partial interface {_settings.ApiInterfaceName}");
-        surface.Line("{");
-        surface.Line("}");
+        var surface = CodeWriter.Empty
+            .WithLine(
+                _namesClient
+                    ? $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations implemented by " +
+                      $"<see cref=\"{_settings.ClientClassName}\"/>.</summary>"
+                    : $"/// <summary>The typed {Naming.Xml(_settings.ServiceName)} REST operations the " +
+                      $"client implements.</summary>")
+            .WithLine($"public partial interface {_settings.ApiInterfaceName}")
+            .WithLine("{")
+            .WithLine("}");
         return GeneratedFile.Render(
             surface,
             Path.Combine(_directory, "Shared", _settings.FileName(_settings.ApiInterfaceName)),

@@ -77,36 +77,40 @@ internal sealed class ClientEmitter
             return null;
         }
 
-        var writer = new CodeWriter();
-        writer.Open($"public sealed partial class {_settings.ClientClassName}");
-
-        var first = true;
-        foreach (var scheme in credentials)
-        {
-            if (!first)
+        var writer = CodeWriter.Empty.WithBlock(
+            $"public sealed partial class {_settings.ClientClassName}",
+            body =>
             {
-                writer.Line();
-            }
+                var first = true;
+                foreach (var scheme in credentials)
+                {
+                    if (!first)
+                    {
+                        body = body.WithLine();
+                    }
 
-            first = false;
-            var where = scheme.Kind switch
-            {
-                SecurityKind.QueryKey => " as one more query pair",
-                SecurityKind.HeaderKey => " in the request header it names",
-                SecurityKind.CookieKey => " in the request cookie it names",
-                SecurityKind.Basic => " as an Authorization: Basic header",
-                _ => string.Empty,
-            };
-            writer.Line(
-                $"/// <summary>The credential of the <c>{Naming.Xml(scheme.Name)}</c> security scheme " +
-                $"({Naming.Xml(scheme.Description)}), sent{where}.</summary>");
-            writer.Line(
-                "/// <remarks>Set it before calling an operation whose <c>security</c> names the scheme; " +
-                "a null value sends no credential.</remarks>");
-            writer.Line($"public string? {_security!.Property(scheme)} {{ get; set; }}");
-        }
+                    first = false;
+                    var where = scheme.Kind switch
+                    {
+                        SecurityKind.QueryKey => " as one more query pair",
+                        SecurityKind.HeaderKey => " in the request header it names",
+                        SecurityKind.CookieKey => " in the request cookie it names",
+                        SecurityKind.Basic => " as an Authorization: Basic header",
+                        _ => string.Empty,
+                    };
+                    body = body
+                        .WithLine(
+                            $"/// <summary>The credential of the <c>{Naming.Xml(scheme.Name)}</c> security scheme " +
+                            $"({Naming.Xml(scheme.Description)}), sent{where}.</summary>")
+                        .WithLine(
+                            "/// <remarks>Set it before calling an operation whose <c>security</c> names the scheme; " +
+                            "a null value sends no credential.</remarks>")
+                        .WithLine($"public string? {_security!.Property(scheme)} {{ get; set; }}");
+                }
 
-        writer.Close();
+                return body;
+            });
+
         return GeneratedFile.Render(
             writer,
             Path.Combine(_directory, "Shared", _settings.FileName(_settings.ClientClassName + "Security")),
@@ -118,22 +122,25 @@ internal sealed class ClientEmitter
         string group,
         List<(OperationPlan Plan, string Endpoint)> operations)
     {
-        var writer = new CodeWriter();
-        writer.Open($"public sealed partial class {_settings.ClientClassName}");
-
-        var first = true;
-        foreach (var (plan, endpoint) in operations)
-        {
-            if (!first)
+        var writer = CodeWriter.Empty.WithBlock(
+            $"public sealed partial class {_settings.ClientClassName}",
+            body =>
             {
-                writer.Line();
-            }
+                var first = true;
+                foreach (var (plan, endpoint) in operations)
+                {
+                    if (!first)
+                    {
+                        body = body.WithLine();
+                    }
 
-            first = false;
-            WriteOperation(writer, group, plan, endpoint);
-        }
+                    first = false;
+                    body = WriteOperation(body, group, plan, endpoint);
+                }
 
-        writer.Close();
+                return body;
+            });
+
         return GeneratedFile.Render(
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Client")),
@@ -142,7 +149,7 @@ internal sealed class ClientEmitter
             _settings.ContractsImport);
     }
 
-    private void WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)
+    private CodeWriter WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)
     {
         var credentials = _security?.Applied(plan.Operation) ?? [];
         var queryKeys = credentials
@@ -153,37 +160,37 @@ internal sealed class ClientEmitter
             .ToList();
         var sendsQuery = plan.QueryParameters.Count > 0 || queryKeys.Count > 0;
 
-        plan.WriteInheritedDocumentation(writer, _settings.ApiInterfaceName);
+        writer = plan.WriteInheritedDocumentation(writer, _settings.ApiInterfaceName);
 
         if (plan.Operation.Deprecated)
         {
-            writer.Line(Deprecation.Attribute);
+            writer = writer.WithLine(Deprecation.Attribute);
         }
 
-        writer.Line($"public async {plan.Response.Signature} {plan.MethodName}(");
-        writer.Indent();
+        writer = writer.WithLine($"public async {plan.Response.Signature} {plan.MethodName}(");
+        writer = writer.WithIndent();
         var signature = plan.ParameterLines();
         for (var index = 0; index < signature.Count; index++)
         {
-            writer.Line(signature[index] + (index == signature.Count - 1 ? string.Empty : ","));
+            writer = writer.WithLine(signature[index] + (index == signature.Count - 1 ? string.Empty : ","));
         }
 
-        writer.Outdent();
-        writer.Line(")");
-        writer.Line("{");
-        writer.Indent();
+        writer = writer.WithOutdent();
+        writer = writer.WithLine(")");
+        writer = writer.WithLine("{");
+        writer = writer.WithIndent();
 
         if (sendsQuery)
         {
-            writer.Line("var queryParameters = new List<KeyValuePair<string, string?>>();");
+            writer = writer.WithLine("var queryParameters = new List<KeyValuePair<string, string?>>();");
             foreach (var scheme in queryKeys)
             {
-                WriteQueryCredential(writer, scheme);
+                writer = WriteQueryCredential(writer, scheme);
             }
 
             foreach (var (parameter, name) in plan.QueryParameters)
             {
-                WriteQueryParameter(writer, parameter, name);
+                writer = WriteQueryParameter(writer, parameter, name);
             }
         }
 
@@ -205,40 +212,40 @@ internal sealed class ClientEmitter
             : reservedNames.Count > 0
                 ? $"BuildUriReserved({pathExpression}, queryParameters, {string.Join(", ", reservedNames)})"
                 : $"BuildUri({pathExpression}, {queryArgument})";
-        writer.Line($"var url = {urlExpression};");
-        writer.Line($"using var request = new HttpRequestMessage({HttpMethodExpression(plan.Operation.Verb)}, url);");
+        writer = writer.WithLine($"var url = {urlExpression};");
+        writer = writer.WithLine($"using var request = new HttpRequestMessage({HttpMethodExpression(plan.Operation.Verb)}, url);");
 
-        WriteHeaders(writer, plan);
-        WriteCookies(writer, plan, cookieKeys);
-        WriteCredentialLines(writer, credentials);
+        writer = WriteHeaders(writer, plan);
+        writer = WriteCookies(writer, plan, cookieKeys);
+        writer = WriteCredentialLines(writer, credentials);
 
         if (plan.Operation.Body is { } body)
         {
             switch (body.Kind)
             {
                 case BodyKind.Multipart:
-                    MultipartBodyWriter.Write(writer, plan);
+                    writer = MultipartBodyWriter.Write(writer, plan);
                     break;
                 case BodyKind.Json:
-                    writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+                    writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
                     var json = MediaTypes.Wire(body.ContentType);
-                    writer.Line(json == "application/json"
+                    writer = writer.WithLine(json == "application/json"
                         ? $"request.Content = JsonBody({plan.BodyName});"
                         : $"request.Content = JsonBody({plan.BodyName}, \"{Naming.Literal(json)}\");");
                     break;
                 case BodyKind.Form:
-                    writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-                    writer.Line($"request.Content = FormBody({plan.BodyName});");
+                    writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+                    writer = writer.WithLine($"request.Content = FormBody({plan.BodyName});");
                     break;
                 case BodyKind.Binary:
-                    writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-                    writer.Line($"request.Content = new StreamContent({plan.BodyName});");
-                    writer.Line(
+                    writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+                    writer = writer.WithLine($"request.Content = new StreamContent({plan.BodyName});");
+                    writer = writer.WithLine(
                         $"request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(\"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
                     break;
                 default:
-                    writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-                    writer.Line(
+                    writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+                    writer = writer.WithLine(
                         $"request.Content = new StringContent({plan.BodyName}, Encoding.UTF8, \"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
                     break;
             }
@@ -246,63 +253,64 @@ internal sealed class ClientEmitter
 
         // The message is built by now, so the caller's hook sees the URL, headers, cookie and body
         // it can amend.
-        writer.Line($"{plan.ConfigureRequest}?.Invoke(request);");
+        writer = writer.WithLine($"{plan.ConfigureRequest}?.Invoke(request);");
 
         // Every operation answers an envelope, so the body, its status code and its headers reach
         // the caller together whether or not the document declares a header.
         switch (plan.Response.Kind)
         {
             case ResponseKind.Void:
-                writer.Line($"return await SendEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Text:
-                writer.Line($"return await SendTextEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendTextEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Binary:
-                writer.Line($"return await SendBytesEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendBytesEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Single when plan.Response.Element == "JsonElement":
-                writer.Line($"return await SendEnvelopeAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendEnvelopeAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Single:
-                writer.Line($"return await SendRequiredEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendRequiredEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             default:
-                writer.Line($"return await SendArrayEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendArrayEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
         }
 
-        writer.Outdent();
-        writer.Line("}");
+        writer = writer.WithOutdent();
+        writer = writer.WithLine("}");
+        return writer;
     }
 
-    private static void WriteQueryParameter(CodeWriter writer, ParameterInfo parameter, string name)
+    private static CodeWriter WriteQueryParameter(CodeWriter writer, ParameterInfo parameter, string name)
     {
         var queryName = Naming.Literal(parameter.Name);
         var guard = Guard(parameter, name);
         switch (QueryTyping.KindOf(parameter))
         {
             case QueryKind.String:
-                writer.Line($"{guard}queryParameters.Add(new(\"{queryName}\", {name}));");
+                writer = writer.WithLine($"{guard}queryParameters.Add(new(\"{queryName}\", {name}));");
                 break;
             case QueryKind.DeepObject:
-                writer.Line(
+                writer = writer.WithLine(
                     $"{guard}foreach (var entry in {name}) " +
                     $"queryParameters.Add(new(\"{queryName}[\" + entry.Key + \"]\", entry.Value));");
                 break;
             case QueryKind.Boolean:
-                writer.Line(
+                writer = writer.WithLine(
                     $"{guard}queryParameters.Add(new(\"{queryName}\", " +
                     $"{(NonNullable(parameter) ? $"{name} ? \"true\" : \"false\"" : $"{name}.Value ? \"true\" : \"false\"")}));");
                 break;
             case QueryKind.Integer:
             case QueryKind.Long:
-                writer.Line(
+                writer = writer.WithLine(
                     $"{guard}queryParameters.Add(new(\"{queryName}\", " +
                     $"{(NonNullable(parameter) ? $"{name}.ToString(CultureInfo.InvariantCulture)" : $"{name}.Value.ToString(CultureInfo.InvariantCulture)")}));");
                 break;
             case QueryKind.Json:
-                writer.Line($"{guard}queryParameters.Add(new(\"{queryName}\", JsonQueryString({name})));");
+                writer = writer.WithLine($"{guard}queryParameters.Add(new(\"{queryName}\", JsonQueryString({name})));");
                 break;
             case QueryKind.StringArray:
             case QueryKind.BooleanArray:
@@ -316,27 +324,29 @@ internal sealed class ClientEmitter
                         "pipeDelimited" => "|",
                         _ => ",",
                     };
-                    writer.Line(
+                    writer = writer.WithLine(
                         $"{guard}queryParameters.Add(new(\"{queryName}\", " +
                         $"{ArrayValue(parameter, name, separator)}));");
                 }
                 else
                 {
-                    writer.Line($"{guard}foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", {ElementValue(parameter, "entry")}));");
+                    writer = writer.WithLine($"{guard}foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", {ElementValue(parameter, "entry")}));");
                 }
 
                 break;
         }
+
+        return writer;
     }
 
     /// <summary>
     /// Adds a query API key as one more pair, before the operation's own parameters, so a credential
     /// the document requires is sent the way an apiKey in the query is defined to be.
     /// </summary>
-    private void WriteQueryCredential(CodeWriter writer, SecurityScheme scheme)
+    private CodeWriter WriteQueryCredential(CodeWriter writer, SecurityScheme scheme)
     {
         var property = _security!.Property(scheme);
-        writer.Line(
+        return writer.WithLine(
             $"if ({property} is not null) queryParameters.Add(new(" +
             $"\"{Naming.Literal(scheme.ParameterName!)}\", {property}));");
     }
@@ -346,7 +356,7 @@ internal sealed class ClientEmitter
     /// from the property the caller set. A bearer token is not written here: the scaffolded client's
     /// token constructor owns that header.
     /// </summary>
-    private void WriteCredentialLines(CodeWriter writer, IReadOnlyList<SecurityScheme> credentials)
+    private CodeWriter WriteCredentialLines(CodeWriter writer, IReadOnlyList<SecurityScheme> credentials)
     {
         foreach (var scheme in credentials)
         {
@@ -354,45 +364,49 @@ internal sealed class ClientEmitter
             switch (scheme.Kind)
             {
                 case SecurityKind.HeaderKey:
-                    writer.Line(
+                    writer = writer.WithLine(
                         $"if ({property} is not null) request.Headers.TryAddWithoutValidation(" +
                         $"\"{Naming.Literal(scheme.ParameterName!)}\", {property});");
                     break;
                 case SecurityKind.Basic:
-                    writer.Line(
+                    writer = writer.WithLine(
                         $"if ({property} is not null) request.Headers.TryAddWithoutValidation(" +
                         $"\"Authorization\", \"Basic \" + Convert.ToBase64String(Encoding.UTF8.GetBytes({property})));");
                     break;
             }
         }
+
+        return writer;
     }
 
-    private static void WriteHeaders(CodeWriter writer, OperationPlan plan)
+    private static CodeWriter WriteHeaders(CodeWriter writer, OperationPlan plan)
     {
         foreach (var (parameter, name) in plan.HeaderParameters)
         {
-            writer.Line(
+            writer = writer.WithLine(
                 $"{Guard(parameter, name)}request.Headers.TryAddWithoutValidation(" +
                 $"\"{Naming.Literal(parameter.Name)}\", {HeaderValue(parameter, name)});");
         }
+
+        return writer;
     }
 
-    private void WriteCookies(
+    private CodeWriter WriteCookies(
         CodeWriter writer,
         OperationPlan plan,
         IReadOnlyList<SecurityScheme> cookieKeys)
     {
         if (plan.CookieParameters.Count == 0 && cookieKeys.Count == 0)
         {
-            return;
+            return writer;
         }
 
-        writer.Line("var cookies = new List<string>();");
+        writer = writer.WithLine("var cookies = new List<string>();");
         foreach (var scheme in cookieKeys)
         {
             var property = _security!.Property(scheme);
             var name = Naming.Literal(scheme.ParameterName + "=");
-            writer.Line($"if ({property} is not null) cookies.Add(\"{name}\" + {property});");
+            writer = writer.WithLine($"if ({property} is not null) cookies.Add(\"{name}\" + {property});");
         }
 
         foreach (var (parameter, name) in plan.CookieParameters)
@@ -404,19 +418,19 @@ internal sealed class ClientEmitter
                 or QueryKind.IntegerArray
                 or QueryKind.LongArray)
             {
-                writer.Line(
+                writer = writer.WithLine(
                     $"{Guard(parameter, name)}foreach (var entry in {name}) " +
                     $"cookies.Add(\"{cookieName}=\" + {ElementValue(parameter, "entry")});");
             }
             else
             {
-                writer.Line(
+                writer = writer.WithLine(
                     $"{Guard(parameter, name)}cookies.Add(\"{cookieName}=\" + " +
                     $"{HeaderValue(parameter, name)});");
             }
         }
 
-        writer.Line("if (cookies.Count > 0) request.Headers.TryAddWithoutValidation(\"Cookie\", string.Join(\"; \", cookies));");
+        return writer.WithLine("if (cookies.Count > 0) request.Headers.TryAddWithoutValidation(\"Cookie\", string.Join(\"; \", cookies));");
     }
 
     /// <summary>

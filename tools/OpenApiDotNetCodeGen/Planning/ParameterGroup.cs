@@ -102,27 +102,31 @@ internal static class ParameterGroup
             }
 
             var name = TypeName(names[operation], spec);
-            var writer = new CodeWriter();
-            writer.Line(
-                $"/// <summary>The query and header parameters of " +
-                $"<c>{Naming.Xml(operation.Verb.ToUpperInvariant() + " " + operation.Path)}</c>.</summary>");
-            writer.Open($"public sealed record {name}");
-            var first = true;
-            foreach (var member in Members(operation, name))
-            {
-                if (!first)
+            var writer = CodeWriter.Empty
+                .WithLine(
+                    $"/// <summary>The query and header parameters of " +
+                    $"<c>{Naming.Xml(operation.Verb.ToUpperInvariant() + " " + operation.Path)}</c>.</summary>")
+                .WithBlock($"public sealed record {name}", body =>
                 {
-                    writer.Line();
-                }
+                    var first = true;
+                    foreach (var member in Members(operation, name))
+                    {
+                        if (!first)
+                        {
+                            body = body.WithLine();
+                        }
 
-                first = false;
-                writer.Line($"/// <summary>{Describe(member.Parameter)}</summary>");
-                writer.Line(member.Required
-                    ? $"public required {member.Type} {member.Property} {{ get; init; }}"
-                    : $"public {member.Type} {member.Property} {{ get; init; }} = {member.Default};");
-            }
+                        first = false;
+                        body = body
+                            .WithLine($"/// <summary>{Describe(member.Parameter)}</summary>")
+                            .WithLine(member.Required
+                                ? $"public required {member.Type} {member.Property} {{ get; init; }}"
+                                : $"public {member.Type} {member.Property} {{ get; init; }} = {member.Default};");
+                    }
 
-            writer.Close();
+                    return body;
+                });
+
             sources.Add(GeneratedFile.Render(
                 writer,
                 Path.Combine(directory, ModelDirection.Requests, settings.FileName(name)),
