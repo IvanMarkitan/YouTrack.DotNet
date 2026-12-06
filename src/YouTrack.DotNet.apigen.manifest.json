@@ -14,7 +14,7 @@
       "sha256": "171ddcf79746e6a2d0e1406c3c3aac43ab6a0522887df1ea72e096f1e1dcde3f"
     },
     {
-      "path": "YouTrack.DotNet/ApiResponse.cs",
+      "path": "YouTrack.DotNet/Transport/ApiResponse.cs",
       "sha256": "a617f978989b88d0e4bae0bcae9caa1ec2ab44064ac52db9d2e6ca2925e4dc17"
     },
     {
@@ -46,14 +46,6 @@
     {
       "path": "YouTrack.DotNet.Contracts/Models/Activities/ActivityCategory.cs",
       "sha256": "3724d07575b2dc8862009d548c0b833481a8ce309e95e7fc1ab783b7bb8cf673"
-    },
-    {
-      "path": "YouTrack.DotNet.Contracts/Models/Activities/ActivityCursorPage.cs",
-      "sha256": "3a8048d5935a2df867a23484163e997e574ba5cf91070c0aae54e13c3aa8ed29"
-    },
-    {
-      "path": "YouTrack.DotNet.Contracts/Models/Activities/ActivityItem.cs",
-      "sha256": "66510a618a34bd9bf32d59f58ff17c28503d9bcdb298f95429ee8c55a4dc6e16"
     },
     {
       "path": "YouTrack.DotNet.Contracts/Models/Activities/AttachmentActivityItem.cs",
@@ -172,14 +164,6 @@
       "sha256": "6e52383ceaf9937bebac8dc8d4f685c5f75e346b91d3a7b4fa269d3e30aa9ab8"
     },
     {
-      "path": "YouTrack.DotNet.Contracts/Models/Admin/BackupFile.cs",
-      "sha256": "4956be11740139f3d87c0970b3433fcf95ac60f9fe062b2d45ed986bf0451bd0"
-    },
-    {
-      "path": "YouTrack.DotNet.Contracts/Models/Admin/BackupStatus.cs",
-      "sha256": "21eadd5a82d64a7b9e06b8d099a04a93dfb9bc25ebbacf8d73add1871f23d3ac"
-    },
-    {
       "path": "YouTrack.DotNet.Contracts/Models/Admin/DatabaseBackupSettings.cs",
       "sha256": "d7ac428d29838a780a716e9ecf22b57111c99a793809a1517f9e134c1c38e751"
     },
@@ -194,10 +178,6 @@
     {
       "path": "YouTrack.DotNet.Contracts/Models/Admin/StorageEntry.cs",
       "sha256": "0814df012efe7f2d51650174f66f5de76db99542b0bc366fc8b815a6118f5ca5"
-    },
-    {
-      "path": "YouTrack.DotNet.Contracts/Models/Admin/Telemetry.cs",
-      "sha256": "4845bf4af5be5d0df2959c7b563aae220a38365e73d659b3d53c89e240b1debf"
     },
     {
       "path": "YouTrack.DotNet.Contracts/Models/Agiles/Agile.cs",
@@ -632,14 +612,6 @@
       "sha256": "a7e59c0d59bcb46d745e2559796b4e876176143e473b11370e1d45c00817b17d"
     },
     {
-      "path": "YouTrack.DotNet.Contracts/Models/Issues/IssueLink.cs",
-      "sha256": "847fd0c6e42cdfadc1908c6b9f2209ce13a13b623a02ad19e0e826293fe4a8c8"
-    },
-    {
-      "path": "YouTrack.DotNet.Contracts/Models/Issues/IssueTimeTracker.cs",
-      "sha256": "e35ed72640ce744e416460ed1ccc0c8c429ec9485ae6ae67f1e087d9846cd955"
-    },
-    {
       "path": "YouTrack.DotNet.Contracts/Models/Issues/IssueVoters.cs",
       "sha256": "85fb028da55828560f10c61852a237b76cd1c421d1621562e36f314d47044e38"
     },
@@ -686,6 +658,42 @@
     {
       "path": "YouTrack.DotNet.Contracts/Models/Projects/ProjectTimeTrackingSettings.cs",
       "sha256": "09596d57983a55d86fcb2a2397172a9e325fed4b13951a5b808d088d68a63bae"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/ActivityCursorPage.cs",
+      "sha256": "3a8048d5935a2df867a23484163e997e574ba5cf91070c0aae54e13c3aa8ed29"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/ActivityItem.cs",
+      "sha256": "66510a618a34bd9bf32d59f58ff17c28503d9bcdb298f95429ee8c55a4dc6e16"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/BackupFile.cs",
+      "sha256": "4956be11740139f3d87c0970b3433fcf95ac60f9fe062b2d45ed986bf0451bd0"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/BackupStatus.cs",
+      "sha256": "21eadd5a82d64a7b9e06b8d099a04a93dfb9bc25ebbacf8d73add1871f23d3ac"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/GlobalTimeTrackingSettings.cs",
+      "sha256": "87d526110ef3624c61ce449d4898dfdbfdc7e016a4ed46c41ccd06f5ffd62a56"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/IssueLink.cs",
+      "sha256": "847fd0c6e42cdfadc1908c6b9f2209ce13a13b623a02ad19e0e826293fe4a8c8"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/IssueTimeTracker.cs",
+      "sha256": "e35ed72640ce744e416460ed1ccc0c8c429ec9485ae6ae67f1e087d9846cd955"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/Me.cs",
+      "sha256": "b282d0875221936b796130b499858c7cfbe0824a2ec1e497f786e2811c86c506"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Responses/Telemetry.cs",
+      "sha256": "4845bf4af5be5d0df2959c7b563aae220a38365e73d659b3d53c89e240b1debf"
     },
     {
       "path": "YouTrack.DotNet.Contracts/Models/Roles/AccessScope.cs",
@@ -752,10 +760,6 @@
       "sha256": "4695d3b9e1e91db4c69f45a75105b9e53c06f0bd838956c7bbbae22b844f67c4"
     },
     {
-      "path": "YouTrack.DotNet.Contracts/Models/Settings/GlobalTimeTrackingSettings.cs",
-      "sha256": "87d526110ef3624c61ce449d4898dfdbfdc7e016a4ed46c41ccd06f5ffd62a56"
-    },
-    {
       "path": "YouTrack.DotNet.Contracts/Models/Settings/LocaleDescriptor.cs",
       "sha256": "3f3b02334de8f1831fcef0d32fd9378971a9cf5c2a10e0547359fed50f33db0d"
     },
@@ -798,10 +802,6 @@
     {
       "path": "YouTrack.DotNet.Contracts/Models/Users/GeneralUserProfile.cs",
       "sha256": "556f4f2392c117bc5555ab4b2474e41cc879f0d34ffdcbf0796c1792c4a8abec"
-    },
-    {
-      "path": "YouTrack.DotNet.Contracts/Models/Users/Me.cs",
-      "sha256": "b282d0875221936b796130b499858c7cfbe0824a2ec1e497f786e2811c86c506"
     },
     {
       "path": "YouTrack.DotNet.Contracts/Models/Users/NotificationsUserProfile.cs",

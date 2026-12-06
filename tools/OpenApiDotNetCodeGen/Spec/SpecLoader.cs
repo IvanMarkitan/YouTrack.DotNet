@@ -624,7 +624,7 @@ internal static class SpecLoader
     /// schema a class can hold qualifies — an object written in place with a fixed set of
     /// properties — and only under a JSON representation: a form or multipart body keeps the shape
     /// it had. The name is the operation's method name without its <c>Async</c> ending, plus the
-    /// position, so <c>GET /things</c> names its response model <c>GetThingsResponse</c>.
+    /// position: <c>GetThingsResponse</c> for a response, <c>PostThingsRequest</c> for inline body.
     /// </summary>
     private static void RegisterInlineModels(Spec spec)
     {
@@ -637,7 +637,7 @@ internal static class SpecLoader
                     spec,
                     body.Schema,
                     body.SchemaPointer ?? "#/components/requestBodies/inline",
-                    stem + "Body",
+                    stem + "Request",
                     name => body.Model = name);
             }
 

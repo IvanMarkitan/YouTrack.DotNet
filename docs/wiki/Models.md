@@ -14,8 +14,8 @@ Three spec features shape the output:
 | --- | --- | --- | --- |
 | `AccessScope` | `Roles` | — | `$type` (3 subtypes) |
 | `ActivityCategory` | `Activities` | — | — |
-| `ActivityCursorPage` | `Activities` | — | — |
-| `ActivityItem` | `Activities` | — | `$type` (27 subtypes) |
+| `ActivityCursorPage` | `Responses` | — | — |
+| `ActivityItem` | `Responses` | — | `$type` (27 subtypes) |
 | `Agile` | `Agiles` | — | — |
 | `AgileColumn` | `Agiles` | — | — |
 | `AgileColumnFieldValue` | `Agiles` | `DatabaseAttributeValue` | — |
@@ -30,8 +30,8 @@ Three spec features shape the output:
 | `AttachmentActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
 | `AttributeBasedSwimlaneSettings` | `Agiles` | `SwimlaneSettings` | — |
 | `BackupError` | `Admin` | — | — |
-| `BackupFile` | `Admin` | — | — |
-| `BackupStatus` | `Admin` | — | — |
+| `BackupFile` | `Responses` | — | — |
+| `BackupStatus` | `Responses` | — | — |
 | `BaseArticle` | `Articles` | — | `$type` (1 subtypes) |
 | `BaseBundle` | `Bundles` | `Bundle` | `$type` (5 subtypes) |
 | `BaseWorkItem` | `WorkItems` | — | `$type` (1 subtypes) |
@@ -92,7 +92,7 @@ Three spec features shape the output:
 | `GiteaServer` | `Vcs` | `VcsHostingServer` | — |
 | `GlobalScope` | `Roles` | `AccessScope` | — |
 | `GlobalSettings` | `Settings` | — | — |
-| `GlobalTimeTrackingSettings` | `Settings` | — | — |
+| `GlobalTimeTrackingSettings` | `Responses` | — | — |
 | `GogsChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
 | `GogsServer` | `Vcs` | `VcsHostingServer` | — |
 | `GroupProjectCustomField` | `CustomFields` | `ProjectCustomField` | — |
@@ -105,11 +105,11 @@ Three spec features shape the output:
 | `IssueCustomField` | `CustomFields` | — | `$type` (20 subtypes) |
 | `IssueFolder` | `Issues` | — | `$type` (6 subtypes) |
 | `IssueKey` | `Issues` | — | — |
-| `IssueLink` | `Issues` | — | — |
+| `IssueLink` | `Responses` | — | — |
 | `IssueLinkType` | `IssueLinkTypes` | — | — |
 | `IssueResolvedActivityItem` | `Activities` | `SimpleValueActivityItem` | — |
 | `IssueTag` | `Tags` | `Tag` | — |
-| `IssueTimeTracker` | `Issues` | — | — |
+| `IssueTimeTracker` | `Responses` | — | — |
 | `IssueVoters` | `Issues` | — | — |
 | `IssueWatcher` | `Issues` | — | — |
 | `IssueWatchers` | `Issues` | — | — |
@@ -123,7 +123,7 @@ Three spec features shape the output:
 | `LocaleSettings` | `Settings` | — | — |
 | `LocalizableBundleElement` | `Bundles` | `BundleElement` | `$type` (2 subtypes) |
 | `Logo` | `Settings` | — | — |
-| `Me` | `Users` | `User` | — |
+| `Me` | `Responses` | `User` | — |
 | `MultiBuildIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
 | `MultiEnumIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
 | `MultiGroupIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
@@ -199,7 +199,7 @@ Three spec features shape the output:
 | `TagsActivityItem` | `Activities` | `MultiValueActivityItem` | — |
 | `TeamcityChangesProcessor` | `Vcs` | `ChangesProcessor` | — |
 | `TeamcityServer` | `Vcs` | `VcsServer` | — |
-| `Telemetry` | `Admin` | — | — |
+| `Telemetry` | `Responses` | — | — |
 | `TextCustomFieldActivityItem` | `Activities` | `CustomFieldActivityItem` | — |
 | `TextFieldValue` | `CustomFields` | — | — |
 | `TextIssueCustomField` | `CustomFields` | `IssueCustomField` | — |

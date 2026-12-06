@@ -108,7 +108,7 @@ public sealed class OptionsGenerationTests
             Assert.Contains("public partial interface IAcmeApi", ReadSingle(api, "DocumentsApi.cs"));
             Assert.Contains("class ApiEndpoints", ReadSingle(api, "DocumentsEndpoints.cs"));
             Assert.Empty(Directory.GetFiles(api, "*Client.cs", SearchOption.AllDirectories));
-            Assert.True(File.Exists(Path.Combine(api, "ApiResponse.cs")));
+            Assert.True(File.Exists(Path.Combine(api, "Transport", "ApiResponse.cs")));
 
             // The client implements them across the project reference, and names the models by their
             // contracts namespace, which the split leaves where it was.

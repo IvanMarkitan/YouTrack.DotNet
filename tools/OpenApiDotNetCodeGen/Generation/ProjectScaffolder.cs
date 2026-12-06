@@ -103,7 +103,7 @@ internal static class ProjectScaffolder
                     .Replace("{{baseUrl}}", Literal(ClientBaseUrl(baseUrl)), StringComparison.Ordinal),
                 false),
             (
-                Path.Combine(apiDirectory ?? sdkDirectory, "ApiResponse.cs"),
+                Path.Combine(apiDirectory ?? sdkDirectory, "Transport", "ApiResponse.cs"),
                 Fill(ApiResponse, settings, sdkProject, contractsProject),
                 false),
             (

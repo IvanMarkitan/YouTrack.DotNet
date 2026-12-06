@@ -298,11 +298,84 @@ public sealed class GenerationTests
 
             var models = Path.Combine(contracts, "Models");
             var body = File.ReadAllText(
-                Directory.GetFiles(models, "PostThingsBody.cs", SearchOption.AllDirectories).Single());
+                Path.Combine(models, "Requests", "PostThingsRequest.cs"));
             Assert.Contains("public string? Name { get; set; }", body);
             var response = File.ReadAllText(
-                Directory.GetFiles(models, "GetThingsResponse.cs", SearchOption.AllDirectories).Single());
+                Path.Combine(models, "Responses", "GetThingsResponse.cs"));
             Assert.Contains("public int? Id { get; set; }", response);
+            Assert.Single(Directory.GetFiles(models, "PostThingsRequest.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(models, "GetThingsResponse.cs", SearchOption.AllDirectories));
+            Assert.Contains("2 root model(s) by direction", result.ModelDomainsPolicy);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_KeepsASchemaUsedBothWaysInItsDomainFolder()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/gadgets": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Gadget" }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": { "$ref": "#/components/schemas/Gadget" }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "no content" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Gadget": {
+                        "type": "object",
+                        "properties": { "id": { "type": "integer" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.True(File.Exists(Path.Combine(contracts, "Models", "Gadget", "Gadget.cs")));
+            Assert.False(Directory.Exists(Path.Combine(contracts, "Models", "Requests")));
+            Assert.False(Directory.Exists(Path.Combine(contracts, "Models", "Responses")));
+            Assert.DoesNotContain("by direction", result.ModelDomainsPolicy);
         }
         finally
         {

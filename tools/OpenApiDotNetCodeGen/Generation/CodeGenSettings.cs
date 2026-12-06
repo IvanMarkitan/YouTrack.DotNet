@@ -35,16 +35,27 @@ internal sealed record CodeGenSettings(
     internal static CodeGenSettings From(
         GenerationOptions options,
         SpecNames names,
-        ModelDomainPolicy domains) => new(
-        names.Namespace,
-        names.ContractsNamespace,
-        names.ClientClassName,
-        names.ApiInterfaceName,
-        names.DiscriminatorAttributeName,
-        names.ServiceName,
-        options.ModelDomainSelector ?? domains.Resolve,
-        options.ModelDomainSelector is null ? domains.FallsBack : null,
-        NormalizeFileSuffix(options.FileSuffix));
+        ModelDomainPolicy domains,
+        ModelDirection direction)
+    {
+        // A caller that maps the folders itself keeps them: a request or response folder is this
+        // generator's own layout, and imposing it would overrule the caller's map.
+        Func<string, string> domain = options.ModelDomainSelector ??
+            (name => direction.Folder(name) ?? domains.Resolve(name));
+        Func<string, bool>? missed = options.ModelDomainSelector is null
+            ? name => direction.Folder(name) is null && domains.FallsBack(name)
+            : null;
+        return new(
+            names.Namespace,
+            names.ContractsNamespace,
+            names.ClientClassName,
+            names.ApiInterfaceName,
+            names.DiscriminatorAttributeName,
+            names.ServiceName,
+            domain,
+            missed,
+            NormalizeFileSuffix(options.FileSuffix));
+    }
 
     /// <summary>
     /// The alias a file imports the contracts namespace under. A reference stays qualified, so a BCL

@@ -882,7 +882,7 @@ public sealed class SpecLoaderTests
 
         Assert.True(spec.ByName["Legacy"].Deprecated);
         Assert.False(spec.ByName["Holder"].Deprecated);
-        Assert.True(spec.ByName["PostThingsBody"].Deprecated);
+        Assert.True(spec.ByName["PostThingsRequest"].Deprecated);
         Assert.True(spec.Operations.Single(static operation => operation.Verb == "get").Deprecated);
         Assert.False(spec.Operations.Single(static operation => operation.Verb == "post").Deprecated);
 
@@ -898,9 +898,9 @@ public sealed class SpecLoaderTests
         Assert.Contains("[JsonPropertyName(\"live\")]\n    public string? Live", holder);
         Assert.DoesNotContain("#pragma warning disable CS0618", EmitModel(spec, "Live"));
 
-        var body = EmitModel(spec, "PostThingsBody");
+        var body = EmitModel(spec, "PostThingsRequest");
         Assert.Contains("#pragma warning disable CS0618", body);
-        Assert.Contains($"{obsolete}\npublic partial class PostThingsBody", body);
+        Assert.Contains($"{obsolete}\npublic partial class PostThingsRequest", body);
 
         var client = EmitClient(spec);
         Assert.Contains("#pragma warning disable CS0618", client);
@@ -2736,19 +2736,57 @@ public sealed class SpecLoaderTests
             """);
 
         Assert.Equal(2, spec.Schemas.Count);
-        Assert.True(spec.ByName["PostThingsBody"].Properties
+        Assert.True(spec.ByName["PostThingsRequest"].Properties
             .Single(property => property.JsonName == "name").Required);
         Assert.True(spec.ByName["GetThingsResponse"].Properties
             .Single(property => property.JsonName == "label").ReadOnly);
 
         var client = EmitClient(spec);
         Assert.Contains("Task<Contracts.GetThingsResponse> GetThingsAsync(", client);
-        Assert.Contains("Contracts.PostThingsBody body", client);
+        Assert.Contains("Contracts.PostThingsRequest body", client);
 
-        var body = EmitModel(spec, "PostThingsBody");
+        var body = EmitModel(spec, "PostThingsRequest");
         Assert.Contains("public string Name { get; set; } = default!;", body);
         Assert.Contains("public int? Count { get; set; }", body);
         Assert.Contains("public int Id { get; set; }", EmitModel(spec, "GetThingsResponse"));
+    }
+
+    [Fact]
+    public void Emit_KeepsTheSchemaNameOfABodyThatNamesOne()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Things", "version": "1" },
+              "paths": {
+                "/things": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "schema": { "$ref": "#/components/schemas/NewThing" }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "no content" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "NewThing": {
+                    "type": "object",
+                    "properties": { "name": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Equal("NewThing", Assert.Single(spec.Schemas).Name);
+        Assert.False(spec.ByName.ContainsKey("PostThingsRequest"));
+        Assert.Contains("Contracts.NewThing body", EmitApi(spec, "Things"));
     }
 
     [Fact]
@@ -2904,7 +2942,7 @@ public sealed class SpecLoaderTests
         // A property, an items element and an allOf part each name a model of their own, so an
         // inline object is a class however deep the document writes it; only a union of inline
         // schemas has no discriminator to tell its shapes apart and stays raw JSON.
-        Assert.Contains("Contracts.PostAllofBody body", EmitApi(spec, "Allof"));
+        Assert.Contains("Contracts.PostAllofRequest body", EmitApi(spec, "Allof"));
         Assert.Contains("Task<Contracts.PostAllofResponse> PostAllofAsync(", EmitApi(spec, "Allof"));
         Assert.Contains("JsonElement body", EmitApi(spec, "Form"));
         Assert.Contains("Task<JsonElement> GetUnionAsync(", EmitApi(spec, "Union"));
@@ -2953,7 +2991,7 @@ public sealed class SpecLoaderTests
         // The method keeps the underscore so a digit cannot start its name, while the class drops it:
         // the signature has to spell the type the model emitter writes, or the tree does not compile.
         var api = EmitApi(spec, "Things");
-        Assert.Contains("Contracts.PutThingsById0Body body", api);
+        Assert.Contains("Contracts.PutThingsById0Request body", api);
         Assert.Contains("Task<Contracts.PutThingsById0Response> PutThingsById_0Async(", api);
     }
 
@@ -3251,7 +3289,7 @@ public sealed class SpecLoaderTests
         Assert.Contains("public NestOuter? O { get; set; }", EmitModel(spec, "Nest"));
         Assert.Contains("public NestOuterInner? I { get; set; }", EmitModel(spec, "Nest"));
 
-        Assert.Contains("public PostInlineBodyOwn? Own { get; set; }", EmitModel(spec, "PostInlineBody"));
+        Assert.Contains("public PostInlineRequestOwn? Own { get; set; }", EmitModel(spec, "PostInlineRequest"));
 
         var response = EmitModel(spec, "PostInlineResponse");
         Assert.Contains("public PostInlineResponseNested? Nested { get; set; }", response);
@@ -3340,10 +3378,10 @@ public sealed class SpecLoaderTests
         Assert.Equal(4, spec.Schemas.Count);
         Assert.NotNull(spec.SchemaOf("#/components/requestBodies/Form/content/application~1json/schema/$defs/Own"));
         Assert.NotNull(spec.SchemaOf("#/components/responses/Ok/content/application~1json/schema/$defs/Own"));
-        Assert.Contains("public PostOneBodyOwn? Own { get; set; }", EmitModel(spec, "PostOneBody"));
+        Assert.Contains("public PostOneRequestOwn? Own { get; set; }", EmitModel(spec, "PostOneRequest"));
         Assert.Contains("public PostOneResponseOwn? Own { get; set; }", EmitModel(spec, "PostOneResponse"));
-        Assert.Contains("Contracts.PostOneBody body", EmitApi(spec, "One"));
-        Assert.Contains("Contracts.PostOneBody body", EmitApi(spec, "Two"));
+        Assert.Contains("Contracts.PostOneRequest body", EmitApi(spec, "One"));
+        Assert.Contains("Contracts.PostOneRequest body", EmitApi(spec, "Two"));
         Assert.Empty(spec.UntypedReferences);
     }
 

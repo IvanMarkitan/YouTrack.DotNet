@@ -139,6 +139,14 @@ C# type name. Beside the document the file is named after the platform — the s
 version of the same API reads the same rules. This repository keeps its 19-folder grouping in
 `specs/YouTrack.model-domains.json`, so `src/` regenerates byte for byte.
 
+Two folders are decided before that policy. A schema an operation names as its JSON request body,
+and names nowhere as a response, is written to `Models/Requests/`; one it names as a response, and
+nowhere as a body, to `Models/Responses/`; a schema used both ways keeps its policy folder, because
+one class serves both directions and two copies would be free to drift apart. Only the roots move —
+a property type is reached from both sides far more often than not. The choice needs no option and
+shows up in the report as `9 root model(s) by direction`, which is why this repository's tree
+reads 20 folders rather than 19: nine YouTrack schemas are responses only.
+
 Four options complete that policy. `--fallback-model-domain <folder>` names the folder an
 unmatched model goes to (`Shared` by default) without editing the rule file, and
 `--strict-model-domains` turns that fallback into a failure: the run names the first ten models no
@@ -152,8 +160,9 @@ name run a folder holds, plus an `exact` rule wherever a prefix would take a mod
 rules are read from the staged tree before the swap, so a failed write leaves the previous tree in
 place, and the run refuses a directory, the document or the very rule file it reads. The run also
 reports the policy it used and what the layout came to — `policy:     87 rule(s) in
-F:\...\specs\YouTrack.model-domains.json` and `folders:    19 folder(s), 3 holding one (largest
-CustomFields, 56)` — so a fragmenting default is visible without opening the tree; see
+F:\...\specs\YouTrack.model-domains.json, 9 root model(s) by direction` and `folders:    20
+folder(s), 3 holding one (largest CustomFields, 56)` — so a fragmenting default is visible without
+opening the tree; see
 [Choosing model folders](Choosing-model-folders.md) for the measured alternatives.
 
 `--json-schema <directory>` writes a second tree: every component schema as its own draft 2020-12
@@ -209,7 +218,8 @@ The 3.2 constructs that change generated code are read too:
   value schema, are `Dictionary<string, JsonElement>`;
 - an object written in place — a property, an `items` element, an `allOf` part, a request body or a
   response — as a model named after its owner rather than raw JSON: `Doc.plain` is `DocPlain`, an
-  array's element `DocItemsItem`, an inline body `PostThingsBody`; a `$defs` container is read
+  array's element `DocItemsItem`, an inline body `PostThingsRequest` while a body that names a
+  schema keeps that schema's name; a `$defs` container is read
   wherever the document writes one, and a `$ref` into it resolves;
 - `deprecated: true` on a schema, a property or an operation, written as
   `[Obsolete("Deprecated by the OpenAPI document.")]` on the generated class, property, interface
@@ -324,8 +334,8 @@ no property and no line to the generated tree.
 ## Scaffolding a new project pair
 
 A generate run writes the generated sources and, by default, the files a fresh pair needs — only the
-ones that are missing: both `csproj` files with their package block, `<Client>.cs`, `ApiResponse.cs`,
-`<Service>ApiException.cs`, `<Service>Json.cs`,
+ones that are missing: both `csproj` files with their package block, `<Client>.cs`,
+`Transport/ApiResponse.cs`, `<Service>ApiException.cs`, `<Service>Json.cs`,
 `<Service>DiscriminatorConverterFactory.cs`, `<Service>ServiceCollectionExtensions.cs`,
 the contracts `<Discriminator>Attribute.cs` and the solution that lists the projects — ten files in
 all, thirteen when the run also splits the pair into three projects and writes their consumer.
@@ -422,9 +432,9 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold -
 
 | Project | Holds |
 | --- | --- |
-| `<name>.Api` | the `<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiEndpoints.cs`, `Shared/<Interface>.cs` and `ApiResponse.cs` |
+| `<name>.Api` | the `<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiEndpoints.cs`, `Shared/<Interface>.cs` and `Transport/ApiResponse.cs` |
 | `<name>.Sdk` | the `<Group>Client.cs` slices, the client class, the exception, the serializer options and the DI extension |
-| `<name>.Contracts` | `Models/<Domain>/` and the discriminator attribute |
+| `<name>.Contracts` | `Models/<Domain>/`, `Models/Requests/`, `Models/Responses/` and the discriminator attribute |
 | `<name>.Consumer` | a console `Program.cs` that builds the client from `<SERVICE>_URL` and `<SERVICE>_TOKEN` |
 
 `Api` references `Contracts`, `Sdk` references both and the consumer references `Sdk`, so the arrow
@@ -438,7 +448,8 @@ repository's `src` — the folder a bare pair run writes into — and the same r
 ## What a run does and does not touch
 
 1. Emits into `Models.tmp/` and `Features.tmp/` beside the targets: one model file per schema in its
-   domain folder under `Models/`, and one vertical slice folder per resource group in Features. Each
+   domain folder under `Models/`, or in `Requests` or `Responses` when only one direction names it,
+   and one vertical slice folder per resource group in Features. Each
    slice holds `<Group>Client.cs`, `<Group>Endpoints.cs` and `<Group>Api.cs`;
    `Features/Shared/ApiEndpoints.cs` and `Features/Shared/IYouTrackApi.cs` declare the partial types
    they extend, `Features/Shared/ParameterDefaults.cs` holds the long parameter defaults a signature

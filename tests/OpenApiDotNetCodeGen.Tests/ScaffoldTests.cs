@@ -86,7 +86,7 @@ public sealed class ScaffoldTests
             Assert.Contains("DefaultBaseUrl = new(\"https://acme.test/api/\");", client);
             Assert.DoesNotContain("YouTrack", client, StringComparison.Ordinal);
 
-            Assert.True(File.Exists(Path.Combine(sdk, "ApiResponse.cs")));
+            Assert.True(File.Exists(Path.Combine(sdk, "Transport", "ApiResponse.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeJson.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeDiscriminatorConverterFactory.cs")));
@@ -155,7 +155,7 @@ public sealed class ScaffoldTests
             Assert.Contains("\r\n  <ItemGroup>\r\n    <ProjectReference ", sdkProject);
             EndsEveryLineWithCrlf(sdkProject);
             EndsEveryLineWithCrlf(contractsProject);
-            EndsEveryLineWithCrlf(File.ReadAllText(Path.Combine(sdk, "ApiResponse.cs")));
+            EndsEveryLineWithCrlf(File.ReadAllText(Path.Combine(sdk, "Transport", "ApiResponse.cs")));
             EndsEveryLineWithCrlf(File.ReadAllText(Path.Combine(root, "Acme.Sdk.slnx")));
             EndsEveryLineWithCrlf(File.ReadAllText(
                 Directory.GetFiles(contracts, "Document.cs", SearchOption.AllDirectories).Single()));

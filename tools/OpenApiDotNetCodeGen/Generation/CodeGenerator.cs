@@ -60,6 +60,7 @@ public static class CodeGenerator
 
         SpecNames identity;
         ModelDomainPolicy domains;
+        var direction = new ModelDirection();
         string? modelDomainsFile = null;
         string? modelDomainsPolicy = null;
         try
@@ -69,9 +70,6 @@ public static class CodeGenerator
                 options.ModelDomains,
                 options.FallbackModelDomain,
                 options.SpecPath);
-            modelDomainsPolicy = options.ModelDomainSelector is null
-                ? DescribeModelDomains(domains)
-                : null;
             modelDomainsFile = ValidateModelDomainsOutput(options);
         }
         catch (InvalidOperationException exception)
@@ -96,7 +94,7 @@ public static class CodeGenerator
         string contractsDirectory;
         try
         {
-            settings = CodeGenSettings.From(options, identity, domains);
+            settings = CodeGenSettings.From(options, identity, domains, direction);
             sdkDirectory = options.SdkDirectory;
             if (options.SplitProjects)
             {
@@ -207,6 +205,13 @@ public static class CodeGenerator
             using var fixedDocument = JsonDocument.Parse(document.ToJsonString());
             var spec = SpecLoader.Load(fixedDocument, options.FallbackBaseUrl);
 
+            // The roots decide the folder of the models they name, so they are read before anything
+            // is written and before the policy line describes the layout.
+            direction.Read(spec);
+            modelDomainsPolicy = options.ModelDomainSelector is null
+                ? DescribeModelDomains(domains, direction)
+                : null;
+
             // The placeholder is only for reporting and for relative routes; a package must not ship it.
             var placeholder = spec.DefaultBaseUrl is null && options.FallbackBaseUrl is null;
             baseUrl = spec.DefaultBaseUrl ?? fallbackBaseUrl;
@@ -215,7 +220,7 @@ public static class CodeGenerator
 
             // A strict run refuses the fallback the warning would report, before anything is written.
             if (options.StrictModelDomains && options.ModelDomainSelector is null &&
-                UnmatchedModelDomains(spec, domains) is { Count: > 0 } unmatched)
+                UnmatchedModelDomains(spec, domains, direction) is { Count: > 0 } unmatched)
             {
                 return new GenerationResult
                 {
@@ -468,19 +473,28 @@ public static class CodeGenerator
         }
     }
 
-    /// <summary>The schema name of every emitted model no rule matches, in document order.</summary>
-    private static List<string> UnmatchedModelDomains(Spec spec, ModelDomainPolicy domains) =>
+    /// <summary>The schema name of every emitted model no rule matches and no root relocates.</summary>
+    private static List<string> UnmatchedModelDomains(
+        Spec spec,
+        ModelDomainPolicy domains,
+        ModelDirection direction) =>
         spec.Schemas
             .Where(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot)
+            .Where(schema => direction.Folder(Naming.Pascal(schema.Name)) is null)
             .Where(schema => domains.FallsBack(Naming.Pascal(schema.Name)))
             .Select(static schema => schema.Name)
             .ToList();
 
     /// <summary>What chose the folders, phrased for the run's <c>policy:</c> line.</summary>
-    private static string DescribeModelDomains(ModelDomainPolicy domains) =>
-        domains.IsFlat ? "flat"
-        : domains.FilePath is { } file ? $"{domains.RuleCount} rule(s) in {file}"
-        : "prefix";
+    private static string DescribeModelDomains(ModelDomainPolicy domains, ModelDirection direction)
+    {
+        var policy = domains.IsFlat ? "flat"
+            : domains.FilePath is { } file ? $"{domains.RuleCount} rule(s) in {file}"
+            : "prefix";
+        return direction.RelocatedModels == 0
+            ? policy
+            : $"{policy}, {direction.RelocatedModels} root model(s) by direction";
+    }
 
     /// <summary>
     /// Resolves the rule file to write, refusing a directory, the document the run reads and the rule

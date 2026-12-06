@@ -4,6 +4,11 @@
 namespaces never change — every model sits in `<contracts-namespace>` whatever its folder — so this
 is a question of how the tree reads, not of what it compiles to.
 
+Two folders come before the policy and need no option: a schema an operation names as its JSON
+request body and nowhere as a response goes to `Models/Requests/`, one it names only as a response
+to `Models/Responses/`, and a schema used both ways keeps the folder the policy chose, since one
+class serves both directions. Only the roots move; a property type usually belongs to both sides.
+
 ## The default
 
 `prefix` needs nothing from the caller. It takes the leading word of the C# type name, skipping a
@@ -22,13 +27,13 @@ curated layout.
 
 ## What the default produces
 
-Measured with this generator on 2026-12-04:
+Measured with this generator on 2026-12-05, direction folders included:
 
 | Document | Models | Folders | Folders holding one model | Largest |
 | --- | --- | --- | --- | --- |
-| YouTrack 2026.3 | 232 | 93 | 47 | `Issue`, 18 |
-| Stripe | 3474 | 123 | 47 | `Error`, 737 |
-| YouTrack, hand-grouped | 232 | 19 | 3 | `CustomFields`, 56 |
+| YouTrack 2026.3 | 232 | 92 | 47 | `Issue`, 16 |
+| Stripe | 3474 | 106 | 40 | `Error`, 737 |
+| YouTrack, hand-grouped | 232 | 20 | 3 | `CustomFields`, 56 |
 
 The third row is the checked-in `specs/YouTrack.model-domains.json`. The first two are what the
 default gives for the same documents.
@@ -45,12 +50,12 @@ The default is therefore a starting point, not a verdict. Every run says what it
 ```
 models:     232
 operations: 281
-policy:     87 rule(s) in F:\...\specs\YouTrack.model-domains.json
-folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
+policy:     87 rule(s) in F:\...\specs\YouTrack.model-domains.json, 9 root model(s) by direction
+folders:    20 folder(s), 3 holding one (largest CustomFields, 56)
 ```
 
 A folder count near the model count, or a `largest` that swallows a third of the document, is the
-signal to curate. On the default policy the same document reports 93 folders.
+signal to curate. On the default policy the same document reports 92 folders.
 
 ## Where the file lives
 
