@@ -2,6 +2,33 @@ using System.Text.Json;
 
 namespace OpenApiDotNetCodeGen;
 
+/// <summary>
+/// What a component root becomes: the one class it owns, or the reason it owns none. The case is
+/// derived from the schema's own shape and the subtypes that name it as a base, so nothing has to be
+/// filled in after the schema is read and no caller can observe a half-settled classification.
+/// </summary>
+internal abstract record SchemaRoot
+{
+    private SchemaRoot()
+    {
+    }
+
+    /// <summary>The root writes a class, so every reference to it names that class.</summary>
+    public sealed record Class : SchemaRoot;
+
+    /// <summary>
+    /// No class: the root declares a scalar, an array, a map, a boolean or an enum, so a reference
+    /// is typed from <see cref="SchemaInfo.Shape"/> instead.
+    /// </summary>
+    public sealed record Scalar : SchemaRoot;
+
+    /// <summary>
+    /// No class: a union nothing derives from, so a reference is raw JSON unless its members are
+    /// the subtypes of one discriminated base, which <see cref="Spec.UnionBase"/> then names.
+    /// </summary>
+    public sealed record Union : SchemaRoot;
+}
+
 internal sealed class SchemaInfo
 {
     public required string Name { get; init; }
@@ -10,12 +37,14 @@ internal sealed class SchemaInfo
     public bool IsUnion { get; init; }
 
     /// <summary>
-    /// True when the emitter writes no class for the schema: a union that nothing derives from, so
-    /// <c>JsonElement</c> is the only representation left unless its members are the subtypes of
-    /// one discriminated base, which <see cref="Spec.UnionBase"/> then names. A union some schema
-    /// derives from is the polymorphic base of a hierarchy and keeps its class.
+    /// What this root becomes. A union that some subtype names as its base is the polymorphic base
+    /// of a hierarchy and keeps its class; one nothing derives from has no class of its own, so it
+    /// is typed as raw JSON unless its members share a discriminated base.
     /// </summary>
-    public bool MapsToJsonElement { get; set; }
+    public SchemaRoot Root =>
+        IsUnion && Children.Count == 0 ? new SchemaRoot.Union()
+        : IsScalarRoot ? new SchemaRoot.Scalar()
+        : new SchemaRoot.Class();
 
     /// <summary>
     /// True when the root declares no member a class can hold — a scalar, an array, a map, or a

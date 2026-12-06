@@ -154,10 +154,10 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.True(spec.ByName["Whole"].MapsToJsonElement);
-        Assert.True(spec.ByName["Mixed"].MapsToJsonElement);
-        Assert.True(spec.ByName["Val"].MapsToJsonElement);
-        Assert.False(spec.ByName["Holder"].MapsToJsonElement);
+        Assert.IsType<SchemaRoot.Union>(spec.ByName["Whole"].Root);
+        Assert.IsType<SchemaRoot.Union>(spec.ByName["Mixed"].Root);
+        Assert.IsType<SchemaRoot.Union>(spec.ByName["Val"].Root);
+        Assert.IsType<SchemaRoot.Class>(spec.ByName["Holder"].Root);
 
         var holder = EmitModel(spec, "Holder");
         Assert.Contains("public JsonElement? Whole { get; set; }", holder);
@@ -197,7 +197,7 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.False(spec.ByName["Pet"].MapsToJsonElement);
+        Assert.IsType<SchemaRoot.Class>(spec.ByName["Pet"].Root);
 
         var pet = EmitModel(spec, "Pet");
         Assert.Contains("public partial class Pet", pet);
@@ -263,7 +263,7 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.True(spec.ByName["Pet"].MapsToJsonElement);
+        Assert.IsType<SchemaRoot.Union>(spec.ByName["Pet"].Root);
         Assert.Equal("Animal", spec.TypeNameOf("#/components/schemas/Pet"));
         Assert.Equal("Animal", spec.UnionTypeName(spec.ByName["Pet"].Shape));
 

@@ -277,7 +277,7 @@ internal static class InitCommand
             }
 
             models = spec.Schemas
-                .Where(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot)
+                .Where(static schema => schema.Root is SchemaRoot.Class)
                 // The folder is chosen from the class the emitter writes, not the raw key the
                 // document used, so `account_annual_revenue` lands in `Account`.
                 .Select(schema => Naming.Pascal(schema.Name))

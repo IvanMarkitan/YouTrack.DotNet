@@ -33,12 +33,12 @@ internal sealed class Spec
     {
         if (SchemaOf(reference) is { } schema)
         {
-            if (schema.MapsToJsonElement)
+            return schema.Root switch
             {
-                return UnionTypeName(schema.Shape);
-            }
-
-            return schema.IsScalarRoot ? null : Naming.Pascal(schema.Name);
+                SchemaRoot.Union => UnionTypeName(schema.Shape),
+                SchemaRoot.Class => Naming.Pascal(schema.Name),
+                _ => null,
+            };
         }
 
         UntypedReferences.Add(reference);
@@ -111,7 +111,7 @@ internal sealed class Spec
         // The common ancestors form one chain, so the nearest is the most specific base that still
         // holds every member.
         var root = common!.OrderByDescending(Depth).First();
-        return root.MapsToJsonElement || root.IsScalarRoot ? null : root;
+        return root.Root is SchemaRoot.Class ? root : null;
     }
 
     /// <summary>The class name <see cref="UnionBase"/> answers, for a caller that types a member.</summary>

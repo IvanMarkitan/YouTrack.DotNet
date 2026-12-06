@@ -249,7 +249,7 @@ public static class CodeGenerator
             // The placeholder is only for reporting and for relative routes; a package must not ship it.
             var placeholder = spec.DefaultBaseUrl is null && options.FallbackBaseUrl is null;
             baseUrl = spec.DefaultBaseUrl ?? fallbackBaseUrl;
-            modelCount = spec.Schemas.Count(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot);
+            modelCount = spec.Schemas.Count(static schema => schema.Root is SchemaRoot.Class);
             operationCount = spec.Operations.Count;
 
             // A strict run refuses the fallback the warning would report, before anything is written.
@@ -554,7 +554,7 @@ public static class CodeGenerator
         ModelDomainPolicy domains,
         ModelDirection direction) =>
         spec.Schemas
-            .Where(static schema => !schema.MapsToJsonElement && !schema.IsScalarRoot)
+            .Where(static schema => schema.Root is SchemaRoot.Class)
             .Where(schema => direction.Folder(Naming.Pascal(schema.Name)) is null)
             .Where(schema => domains.FallsBack(Naming.Pascal(schema.Name)))
             .Select(static schema => schema.Name)

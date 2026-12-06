@@ -20,7 +20,7 @@ internal static class ModelEmitter
         var sources = new List<GeneratedSource>();
         foreach (var schema in spec.Schemas)
         {
-            if (!schema.MapsToJsonElement && !schema.IsScalarRoot)
+            if (schema.Root is SchemaRoot.Class)
             {
                 sources.Add(Render(context, schema, warnings));
             }
@@ -131,9 +131,9 @@ internal static class ModelEmitter
             }
 
             var type = context.Typer.Map(property.Schema, inline: property.Model);
-            var optional = !property.Required || property.Nullable || type.AlwaysNullable;
-            var typeName = optional ? type.Name + "?" : type.Name;
-            var initializer = !optional && type.IsReference ? " = default!;" : string.Empty;
+            var optional = !property.Required || property.Nullable || type is CsType.RawJson;
+            var typeName = optional ? type.Text + "?" : type.Text;
+            var initializer = !optional && HoldsReference(type) ? " = default!;" : string.Empty;
 
             writer = writer.WithLine(string.IsNullOrWhiteSpace(property.Description)
                 ? $"/// <summary>The <c>{Naming.Xml(property.JsonName)}</c> field.</summary>"
@@ -177,6 +177,14 @@ internal static class ModelEmitter
 
         return writer;
     }
+
+    /// <summary>
+    /// True when a required member of this type needs a <c>= default!;</c> initializer: every C#
+    /// reference type does — a model, a list, a map and the string scalar — and no value type does.
+    /// </summary>
+    private static bool HoldsReference(CsType type) =>
+        type is CsType.Model or CsType.List or CsType.Map ||
+            type is CsType.Scalar { Kind: CsType.ScalarKind.String };
 
     private static HashSet<string> InheritedPropertyNames(Context context, SchemaInfo schema)
     {

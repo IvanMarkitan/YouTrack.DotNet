@@ -93,13 +93,6 @@ internal static class SpecLoader
             }
         }
 
-        // A union root cannot be a class of its own; only one that a subtype derives from is the
-        // base of a hierarchy and keeps it. Everything else becomes JsonElement at every reference.
-        foreach (var schema in spec.Schemas)
-        {
-            schema.MapsToJsonElement = schema.IsUnion && schema.Children.Count == 0;
-        }
-
         // C# has single inheritance, so properties of any further allOf base become own members.
         foreach (var schema in spec.Schemas)
         {

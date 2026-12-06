@@ -70,9 +70,9 @@ internal static class ResponseTyping
                 !SchemaTypes.IsBinary(typer.Dereference(body.Schema)))
             {
                 var shape = typer.Map(body.Schema, name => Contract(name, settings));
-                if (shape.Name != "JsonElement")
+                if (shape is not CsType.RawJson)
                 {
-                    return shape.Name;
+                    return shape.Text;
                 }
             }
         }
@@ -186,19 +186,13 @@ internal static class ResponseTyping
         var shape = SchemaTypes.Reference(schema.Value) is not null &&
             !SchemaTypes.IsBinary(typer.Dereference(schema.Value))
             ? typer.Map(schema.Value, name => Contract(name, settings))
-            : new CsType("JsonElement", IsReference: false, AlwaysNullable: true);
-        if (shape.Name != "JsonElement")
+            : CsType.Raw;
+        if (shape is CsType.List list)
         {
-            if (shape.Name.StartsWith("List<", StringComparison.Ordinal) &&
-                shape.Name.EndsWith('>'))
-            {
-                return (ResponseKind.Array, shape.Name["List<".Length..^1]);
-            }
-
-            return (ResponseKind.Single, shape.Name);
+            return (ResponseKind.Array, list.ElementText);
         }
 
-        return (ResponseKind.Single, "JsonElement");
+        return (ResponseKind.Single, shape.Text);
     }
 
     /// <summary>The SDK files import the contracts namespace, so a model named after a BCL type

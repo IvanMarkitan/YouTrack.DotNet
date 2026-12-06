@@ -102,8 +102,8 @@ internal static class MultipartPlan
             {
                 Name = name,
                 Parameter = Unique(Naming.Camel(name), used),
-                Kind = ScalarKind(mapped.Name) ?? MultipartPartKind.Json,
-                Type = mapped.Name,
+                Kind = ScalarKind(mapped) ?? MultipartPartKind.Json,
+                Type = mapped.Text,
                 MediaType = mediaType,
                 Required = required.Contains(name),
             });
@@ -178,22 +178,31 @@ internal static class MultipartPlan
         }
 
         var element = typer.Map(items, model => settings.Contract(model));
-        if (element.AlwaysNullable)
+        if (element is CsType.RawJson)
         {
             return null;
         }
 
-        return (ScalarKind(element.Name) ?? MultipartPartKind.Json, element.Name);
+        return (ScalarKind(element) ?? MultipartPartKind.Json, element.Text);
     }
 
     /// <summary>How a scalar type travels as a part, or <see langword="null"/> when it is not one.</summary>
-    private static MultipartPartKind? ScalarKind(string type) => type switch
+    private static MultipartPartKind? ScalarKind(CsType type)
     {
-        "string" => MultipartPartKind.Text,
-        "int" or "long" or "double" => MultipartPartKind.Number,
-        "bool" => MultipartPartKind.Boolean,
-        _ => null,
-    };
+        if (type is not CsType.Scalar scalar)
+        {
+            return null;
+        }
+
+        return scalar.Kind switch
+        {
+            CsType.ScalarKind.String => MultipartPartKind.Text,
+            CsType.ScalarKind.Bool => MultipartPartKind.Boolean,
+            CsType.ScalarKind.Int or CsType.ScalarKind.Long or CsType.ScalarKind.Double =>
+                MultipartPartKind.Number,
+            _ => null,
+        };
+    }
 
     /// <summary>The names a multipart schema's <c>required</c> list holds.</summary>
     private static HashSet<string> RequiredParts(JsonElement schema) =>
