@@ -11,17 +11,11 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
-    /// <param name="query">Tag search query. Use the name of the tag to filter the list of tags. To learn more about search queries, see Query Syntax (api-query-syntax.topic).</param>
-    /// <param name="fields"/>
-    /// <param name="skip"/>
-    /// <param name="top"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags.</remarks>
     Task<IReadOnlyList<Contracts.Tag>> GetTagsAsync(
-        string? query = null,
-        string? fields = "$type,id,name,owner($type,id,login,ringId)",
-        int? skip = null,
-        int? top = null,
+        Contracts.GetTagsParameters parameters,
         CancellationToken cancellationToken = default
     );
 
@@ -71,18 +65,12 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you get a list of issues that the specific tag is added to. &lt;list&gt; The default issue sorting is `sort by: updated desc`. If you don't provide the `$top` parameter, the number of returned issues is limited to the Max issues to export value in the Global Settings of your YouTrack. &lt;/list&gt;</summary>
     /// <param name="id"/>
-    /// <param name="customFields">The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them. To show more than one custom field, use this parameter several times. See Sample 2 for reference.</param>
-    /// <param name="fields"/>
-    /// <param name="skip"/>
-    /// <param name="top"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
     Task<IReadOnlyList<Contracts.Issue>> GetTagsByIdIssuesAsync(
         string id,
-        string? customFields = null,
-        string? fields = ParameterDefaults.IssueFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetTagsByIdIssuesParameters parameters,
         CancellationToken cancellationToken = default
     );
 }

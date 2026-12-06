@@ -9,7 +9,6 @@ namespace YouTrack.DotNet;
 internal static class ParameterDefaults
 {
     internal const string ActivityItemFields = "$type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp";
-    internal const string ActivityCursorPageFields = "$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,hasBefore,id";
     internal const string BuildBundleElementFields = "$type,assembleDate,color($type,background,foreground,id),id,name,ordinal";
     internal const string EnumBundleElementFields = "$type,color($type,background,foreground,id),id,localizedName,name,ordinal";
     internal const string OwnedBundleElementFields = "$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)";

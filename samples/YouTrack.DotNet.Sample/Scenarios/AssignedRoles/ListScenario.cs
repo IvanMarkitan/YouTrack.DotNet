@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.AssignedRoles;
 
 public sealed class ListScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,6 +9,7 @@ public sealed class ListScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
     public override async Task RunAsync(SampleContext context)
     {
         var assignments = await context.Api.GetAssignedRolesAsync(
+            new GetAssignedRolesParameters(),
             cancellationToken: context.CancellationToken);
 
         context.WriteLine($"  {assignments.Count} assignment(s)");

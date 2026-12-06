@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.Tags;
 
 public sealed class IssuesScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,8 +9,7 @@ public sealed class IssuesScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     public override async Task RunAsync(SampleContext context)
     {
         var tags = await context.Api.GetTagsAsync(
-            fields: "id,name",
-            top: 1,
+            new GetTagsParameters { Fields = "id,name", Top = 1 },
             cancellationToken: context.CancellationToken);
 
         var tag = tags.FirstOrDefault();
@@ -20,8 +21,7 @@ public sealed class IssuesScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
         var issues = await context.Api.GetTagsByIdIssuesAsync(
             tag.Id!,
-            fields: "id,idReadable,summary",
-            top: 10,
+            new GetTagsByIdIssuesParameters { Fields = "id,idReadable,summary", Top = 10 },
             cancellationToken: context.CancellationToken);
 
         context.WriteLine($"  {issues.Count} issue(s) tagged '{tag.Name}'");

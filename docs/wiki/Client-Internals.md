@@ -13,8 +13,8 @@ A generated method is a thin adapter:
 
 ```csharp
 var queryParameters = new List<KeyValuePair<string, string?>>();
-if (query is not null) queryParameters.Add(new("query", query));
-if (fields is not null) queryParameters.Add(new("fields", fields));
+if (parameters.Query is not null) queryParameters.Add(new("query", parameters.Query));
+if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
 var url = BuildUri(ApiEndpoints.Issues.Base, queryParameters);
 using var request = new HttpRequestMessage(HttpMethod.Get, url);
 var result = await SendAsync<List<Issue>>(request, cancellationToken).ConfigureAwait(false);
@@ -132,18 +132,22 @@ keeps ownership of them.
 ## Field selectors
 
 YouTrack returns only requested fields, so every generated method carries the spec's default
-selector in its signature. The generator copies the spec's `fields` default into the parameter
-value; the client itself has no opinion about it.
+selector. The generator copies the spec's `fields` default into the signature — or onto the
+`Fields` member of the `<Operation>Parameters` record when the operation carries four or more query
+and header parameters; the client itself has no opinion about it.
 
 That produces three distinct calls:
 
 ```csharp
-await api.GetIssuesAsync(query: "project: DEMO");                 // embedded default selector
-await api.GetIssuesAsync(query: "project: DEMO", fields: "id,summary");  // narrower
-await api.GetIssuesAsync(query: "project: DEMO", fields: null);   // no selector at all
+// embedded default selector
+await api.GetIssuesAsync(new GetIssuesParameters { Query = "project: DEMO" });
+// narrower
+await api.GetIssuesAsync(new GetIssuesParameters { Query = "project: DEMO", Fields = "id,summary" });
+// no selector at all
+await api.GetIssuesAsync(new GetIssuesParameters { Query = "project: DEMO", Fields = null });
 ```
 
-`fields: null` sends no `fields` parameter; the server applies its own default, which may differ
+`Fields = null` sends no `fields` parameter; the server applies its own default, which may differ
 from the spec's. The embedded default is a snapshot of the spec, not a guarantee that a new server
 version returns the same members.
 

@@ -8,6 +8,9 @@ Two folders come before the policy and need no option: a schema an operation nam
 request body and nowhere as a response goes to `Models/Requests/`, one it names only as a response
 to `Models/Responses/`, and a schema used both ways keeps the folder the policy chose, since one
 class serves both directions. Only the roots move; a property type usually belongs to both sides.
+`Models/Requests/` also holds the `<Operation>Parameters` records an operation with four or more
+query and header parameters takes; those are request types the run synthesizes, not schemas, so no
+rule names them and the model count leaves them out.
 
 ## The default
 

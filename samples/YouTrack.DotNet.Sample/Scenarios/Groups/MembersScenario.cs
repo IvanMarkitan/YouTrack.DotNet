@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.Groups;
 
 public sealed class MembersScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,8 +9,7 @@ public sealed class MembersScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
     public override async Task RunAsync(SampleContext context)
     {
         var groups = await context.Api.GetGroupsAsync(
-            fields: "id,name",
-            top: 1,
+            new GetGroupsParameters { Fields = "id,name", Top = 1 },
             cancellationToken: context.CancellationToken);
 
         var group = groups.FirstOrDefault()

@@ -6,14 +6,14 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `GetIssuesAsync` | `GET /issues` | `query: string?`<br>`customFields: string?`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.Issue>` |
+| `GetIssuesAsync` | `GET /issues` | `parameters: Contracts.GetIssuesParameters`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.Issue>` |
 | `PostIssuesAsync` | `POST /issues` | `body: Contracts.Issue`<br>`draftId: string?`<br>`muteUpdateNotifications: bool?`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.Issue` |
 | `DeleteIssuesByIdAsync` | `DELETE /issues/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
 | `GetIssuesByIdAsync` | `GET /issues/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.Issue` |
 | `PostIssuesByIdAsync` | `POST /issues/{id}` | `id: string`<br>`body: Contracts.Issue`<br>`muteUpdateNotifications: bool?`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.Issue` |
-| `GetIssuesByIdActivitiesAsync` | `GET /issues/{id}/activities` | `id: string`<br>`categories: string?`<br>`reverse: bool?`<br>`start: string?`<br>`end: string?`<br>`author: string?`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.ActivityItem>` |
+| `GetIssuesByIdActivitiesAsync` | `GET /issues/{id}/activities` | `id: string`<br>`parameters: Contracts.GetIssuesByIdActivitiesParameters`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.ActivityItem>` |
 | `GetIssuesByIdActivitiesByActivityItemIdAsync` | `GET /issues/{id}/activities/{activityItemId}` | `id: string`<br>`activityItemId: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.ActivityItem` |
-| `GetIssuesByIdActivitiesPageAsync` | `GET /issues/{id}/activitiesPage` | `id: string`<br>`categories: string?`<br>`reverse: bool?`<br>`start: string?`<br>`end: string?`<br>`author: string?`<br>`cursor: string?`<br>`activityId: string?`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.ActivityCursorPage` |
+| `GetIssuesByIdActivitiesPageAsync` | `GET /issues/{id}/activitiesPage` | `id: string`<br>`parameters: Contracts.GetIssuesByIdActivitiesPageParameters`<br>`cancellationToken: CancellationToken` | `Contracts.ActivityCursorPage` |
 | `GetIssuesByIdAttachmentsAsync` | `GET /issues/{id}/attachments` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.IssueAttachment>` |
 | `PostIssuesByIdAttachmentsAsync` | `POST /issues/{id}/attachments` | `id: string`<br>`file: Stream`<br>`fileName: string`<br>`muteUpdateNotifications: bool?`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.IssueAttachment>` |
 | `DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync` | `DELETE /issues/{id}/attachments/{issueAttachmentId}` | `id: string`<br>`issueAttachmentId: string`<br>`cancellationToken: CancellationToken` | `void` |

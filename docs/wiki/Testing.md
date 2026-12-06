@@ -20,7 +20,8 @@ var handler = new StubHttpMessageHandler(HttpStatusCode.OK, """[{"$type":"Issue"
 var http = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/api/") };
 using var client = new YouTrackClient(http);
 
-var issues = await client.GetIssuesAsync(query: "project: DEMO");
+var issues = await client.GetIssuesAsync(
+    new GetIssuesParameters { Query = "project: DEMO" });
 
 Assert.Equal("/api/issues", Assert.Single(handler.Requests).Uri.AbsolutePath);
 ```

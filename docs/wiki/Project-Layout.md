@@ -9,7 +9,9 @@ src/
 ├── YouTrack.DotNet.Contracts/
 │   ├── YouTrack.DotNet.Contracts.csproj  net10.0, no package references
 │   ├── YouTrackDiscriminatorAttribute.cs hand-written $type attribute
-│   └── Models/<Domain>/                232 generated files, grouped by domain
+│   ├── Models/<Domain>/                232 generated files, grouped by domain
+│   ├── Models/Requests/                9 request-only models and 11 <Operation>Parameters records
+│   └── Models/Responses/               9 response-only models
 └── YouTrack.DotNet/
     ├── YouTrack.DotNet.csproj         net10.0; references Contracts and Microsoft.Extensions.Http
     ├── YouTrackClient.cs              hand-written HTTP plumbing (partial class)

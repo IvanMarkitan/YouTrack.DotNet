@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.Activities;
 
 public sealed class FilteredScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,10 +9,13 @@ public sealed class FilteredScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
     public override async Task RunAsync(SampleContext context)
     {
         var items = await context.Api.GetActivitiesAsync(
-            categories: "IssueCreatedCategory",
-            issueQuery: $"project: {context.ProjectShortName}",
-            fields: "id,timestamp,author(login)",
-            top: 10,
+            new GetActivitiesParameters
+            {
+                Categories = "IssueCreatedCategory",
+                IssueQuery = $"project: {context.ProjectShortName}",
+                Fields = "id,timestamp,author(login)",
+                Top = 10,
+            },
             cancellationToken: context.CancellationToken);
 
         context.WriteLine($"  {items.Count} issue-creation activity item(s)");

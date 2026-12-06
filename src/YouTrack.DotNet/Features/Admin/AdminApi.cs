@@ -1308,18 +1308,12 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with issues within the particular project.</summary>
     /// <param name="id"/>
-    /// <param name="customFields">The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them. To show more than one custom field, use this parameter several times. See Sample 2 for reference.</param>
-    /// <param name="fields"/>
-    /// <param name="skip"/>
-    /// <param name="top"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects/{id}/issues.</remarks>
     Task<IReadOnlyList<Contracts.Issue>> GetAdminProjectsByIdIssuesAsync(
         string id,
-        string? customFields = null,
-        string? fields = ParameterDefaults.IssueFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetAdminProjectsByIdIssuesParameters parameters,
         CancellationToken cancellationToken = default
     );
 

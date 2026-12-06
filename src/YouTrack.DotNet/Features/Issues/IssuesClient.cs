@@ -15,20 +15,16 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetIssuesAsync"/>
     /// <remarks>HTTP GET /issues.</remarks>
     public async Task<IReadOnlyList<Contracts.Issue>> GetIssuesAsync(
-        string? query = null,
-        string? customFields = null,
-        string? fields = ParameterDefaults.IssueFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetIssuesParameters parameters,
         CancellationToken cancellationToken = default
     )
     {
         var queryParameters = new List<KeyValuePair<string, string?>>();
-        if (query is not null) queryParameters.Add(new("query", query));
-        if (customFields is not null) queryParameters.Add(new("customFields", customFields));
-        if (fields is not null) queryParameters.Add(new("fields", fields));
-        if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
-        if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Query is not null) queryParameters.Add(new("query", parameters.Query));
+        if (parameters.CustomFields is not null) queryParameters.Add(new("customFields", parameters.CustomFields));
+        if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
+        if (parameters.Skip is not null) queryParameters.Add(new("$skip", parameters.Skip.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Top is not null) queryParameters.Add(new("$top", parameters.Top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Issues.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         var result = await SendAsync<List<Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
@@ -107,26 +103,19 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
     public async Task<IReadOnlyList<Contracts.ActivityItem>> GetIssuesByIdActivitiesAsync(
         string id,
-        string? categories = null,
-        bool? reverse = null,
-        string? start = null,
-        string? end = null,
-        string? author = null,
-        string? fields = ParameterDefaults.ActivityItemFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetIssuesByIdActivitiesParameters parameters,
         CancellationToken cancellationToken = default
     )
     {
         var queryParameters = new List<KeyValuePair<string, string?>>();
-        if (categories is not null) queryParameters.Add(new("categories", categories));
-        if (reverse is not null) queryParameters.Add(new("reverse", reverse.Value ? "true" : "false"));
-        if (start is not null) queryParameters.Add(new("start", start));
-        if (end is not null) queryParameters.Add(new("end", end));
-        if (author is not null) queryParameters.Add(new("author", author));
-        if (fields is not null) queryParameters.Add(new("fields", fields));
-        if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
-        if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Categories is not null) queryParameters.Add(new("categories", parameters.Categories));
+        if (parameters.Reverse is not null) queryParameters.Add(new("reverse", parameters.Reverse.Value ? "true" : "false"));
+        if (parameters.Start is not null) queryParameters.Add(new("start", parameters.Start));
+        if (parameters.End is not null) queryParameters.Add(new("end", parameters.End));
+        if (parameters.Author is not null) queryParameters.Add(new("author", parameters.Author));
+        if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
+        if (parameters.Skip is not null) queryParameters.Add(new("$skip", parameters.Skip.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Top is not null) queryParameters.Add(new("$top", parameters.Top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdActivities, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         var result = await SendAsync<List<Contracts.ActivityItem>>(request, cancellationToken).ConfigureAwait(false);
@@ -153,26 +142,19 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
     public async Task<Contracts.ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
         string id,
-        string? categories = null,
-        bool? reverse = null,
-        string? start = null,
-        string? end = null,
-        string? author = null,
-        string? cursor = null,
-        string? activityId = null,
-        string? fields = ParameterDefaults.ActivityCursorPageFields,
+        Contracts.GetIssuesByIdActivitiesPageParameters parameters,
         CancellationToken cancellationToken = default
     )
     {
         var queryParameters = new List<KeyValuePair<string, string?>>();
-        if (categories is not null) queryParameters.Add(new("categories", categories));
-        if (reverse is not null) queryParameters.Add(new("reverse", reverse.Value ? "true" : "false"));
-        if (start is not null) queryParameters.Add(new("start", start));
-        if (end is not null) queryParameters.Add(new("end", end));
-        if (author is not null) queryParameters.Add(new("author", author));
-        if (cursor is not null) queryParameters.Add(new("cursor", cursor));
-        if (activityId is not null) queryParameters.Add(new("activityId", activityId));
-        if (fields is not null) queryParameters.Add(new("fields", fields));
+        if (parameters.Categories is not null) queryParameters.Add(new("categories", parameters.Categories));
+        if (parameters.Reverse is not null) queryParameters.Add(new("reverse", parameters.Reverse.Value ? "true" : "false"));
+        if (parameters.Start is not null) queryParameters.Add(new("start", parameters.Start));
+        if (parameters.End is not null) queryParameters.Add(new("end", parameters.End));
+        if (parameters.Author is not null) queryParameters.Add(new("author", parameters.Author));
+        if (parameters.Cursor is not null) queryParameters.Add(new("cursor", parameters.Cursor));
+        if (parameters.ActivityId is not null) queryParameters.Add(new("activityId", parameters.ActivityId));
+        if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdActivitiesPage, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         return await SendRequiredAsync<Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false);

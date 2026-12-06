@@ -11,19 +11,11 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>Resource that provides access to issues.</summary>
-    /// <param name="query">Issue search query. Read more about the search syntax here: Search Query Reference (https://www.jetbrains.com/help/youtrack/cloud/?Search-and-Command-Attributes)</param>
-    /// <param name="customFields">The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them. To show more than one custom field, use this parameter several times. See Sample 2 for reference.</param>
-    /// <param name="fields"/>
-    /// <param name="skip"/>
-    /// <param name="top"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues.</remarks>
     Task<IReadOnlyList<Contracts.Issue>> GetIssuesAsync(
-        string? query = null,
-        string? customFields = null,
-        string? fields = ParameterDefaults.IssueFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetIssuesParameters parameters,
         CancellationToken cancellationToken = default
     );
 
@@ -79,26 +71,12 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you get the history of operations for a specific issue. It provides access to the issue activities with the possibility to filter them by various parameters.</summary>
     /// <param name="id"/>
-    /// <param name="categories"/>
-    /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first. By default, `false`.</param>
-    /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
-    /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
-    /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
-    /// <param name="fields"/>
-    /// <param name="skip"/>
-    /// <param name="top"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
     Task<IReadOnlyList<Contracts.ActivityItem>> GetIssuesByIdActivitiesAsync(
         string id,
-        string? categories = null,
-        bool? reverse = null,
-        string? start = null,
-        string? end = null,
-        string? author = null,
-        string? fields = ParameterDefaults.ActivityItemFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetIssuesByIdActivitiesParameters parameters,
         CancellationToken cancellationToken = default
     );
 
@@ -117,26 +95,12 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides access to the issue activities wrapping it to the page object. The main advantage of the page in comparison to a list of activities is cursors. The page provides boundary marks that allows continuing iteration over the activities from the place the page is finished.</summary>
     /// <param name="id"/>
-    /// <param name="categories"/>
-    /// <param name="reverse">Indicates whether the order of returning activities is from newest to oldest or the opposite. If `false`, then the oldest activity item that matches a selected filter is returned first. If `true`, then the newest activity is returned first. By default, `false`.</param>
-    /// <param name="start">The timestamp in milliseconds indicating the start of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered to be 0.</param>
-    /// <param name="end">The timestamp in milliseconds indicating the end of the time interval the activity timestamp belongs to. Stored as a unix timestamp at UTC. If the parameter is not set, it is considered as `Long.MAX_VALUE`.</param>
-    /// <param name="author">Parameter to filter activities by the author. You can specify one of the following parameters: the database ID, login, Hub ID, or `me` for the currently logged in user.</param>
-    /// <param name="cursor"/>
-    /// <param name="activityId">ID of the activity that should be included in the page. The activity is allocated to the middle of the page.</param>
-    /// <param name="fields"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
     Task<Contracts.ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
         string id,
-        string? categories = null,
-        bool? reverse = null,
-        string? start = null,
-        string? end = null,
-        string? author = null,
-        string? cursor = null,
-        string? activityId = null,
-        string? fields = ParameterDefaults.ActivityCursorPageFields,
+        Contracts.GetIssuesByIdActivitiesPageParameters parameters,
         CancellationToken cancellationToken = default
     );
 

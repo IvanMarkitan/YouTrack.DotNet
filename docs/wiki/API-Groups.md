@@ -6,7 +6,7 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `GetGroupsAsync` | `GET /groups` | `query: string?`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.UserGroup>` |
+| `GetGroupsAsync` | `GET /groups` | `parameters: Contracts.GetGroupsParameters`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.UserGroup>` |
 | `PostGroupsAsync` | `POST /groups` | `body: Contracts.UserGroup`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.UserGroup` |
 | `DeleteGroupsByIdAsync` | `DELETE /groups/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
 | `GetGroupsByIdAsync` | `GET /groups/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.UserGroup` |

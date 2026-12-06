@@ -1492,7 +1492,7 @@ public sealed class SpecLoaderTests
     [Fact]
     public void Emit_WritesADeepObjectQueryParameterAsOnePairPerEntry()
     {
-        var client = EmitClient(
+        var spec = Load(
             """
             {
               "openapi": "3.1.0",
@@ -1512,16 +1512,18 @@ public sealed class SpecLoaderTests
               }
             }
             """);
+        var client = EmitClient(spec);
+        var record = EmitParameters(spec);
 
-        Assert.Contains("IReadOnlyDictionary<string, string?>? filter = null", client);
-        Assert.Contains("IReadOnlyDictionary<string, string?>? labels = null", client);
-        Assert.Contains("IReadOnlyDictionary<string, string?> scope,", client);
-        Assert.Contains("string? plain = null", client);
+        Assert.Contains("IReadOnlyDictionary<string, string?>? Filter { get; init; } = null;", record);
+        Assert.Contains("IReadOnlyDictionary<string, string?>? Labels { get; init; } = null;", record);
+        Assert.Contains("public required IReadOnlyDictionary<string, string?> Scope { get; init; }", record);
+        Assert.Contains("string? Plain { get; init; } = null;", record);
         Assert.Contains(
-            """if (filter is not null) foreach (var entry in filter) queryParameters.Add(new("filter[" + entry.Key + "]", entry.Value));""",
+            """if (parameters.Filter is not null) foreach (var entry in parameters.Filter) queryParameters.Add(new("filter[" + entry.Key + "]", entry.Value));""",
             client);
         Assert.Contains(
-            """if (labels is not null) foreach (var entry in labels) queryParameters.Add(new("labels[" + entry.Key + "]", entry.Value));""",
+            """if (parameters.Labels is not null) foreach (var entry in parameters.Labels) queryParameters.Add(new("labels[" + entry.Key + "]", entry.Value));""",
             client);
     }
 
@@ -2017,12 +2019,12 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        var client = EmitClient(spec);
+        var record = EmitParameters(spec);
 
-        Assert.Contains("bool? flag = null", client);
-        Assert.Contains("IReadOnlyList<string>? ids = null", client);
-        Assert.Contains("int? chain = null", client);
-        Assert.Contains("JsonElement? either = null", client);
+        Assert.Contains("bool? Flag { get; init; } = null;", record);
+        Assert.Contains("IReadOnlyList<string>? Ids { get; init; } = null;", record);
+        Assert.Contains("int? Chain { get; init; } = null;", record);
+        Assert.Contains("JsonElement? Either { get; init; } = null;", record);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -4666,13 +4668,15 @@ public sealed class SpecLoaderTests
             }
             """);
         var api = EmitApi(spec);
+        var record = EmitParameters(spec);
 
-        Assert.Contains("/// <param name=\"query\">First part. Second &amp; last.</param>", api);
-        Assert.Contains("/// <param name=\"silent\">Needs Apply Commands Silently permission.</param>", api);
-        Assert.Contains("/// <param name=\"docs\">See the docs (https://example.com/docs) for more.</param>", api);
-        Assert.Contains("/// <param name=\"escaped\">Escaped markup.</param>", api);
-        Assert.DoesNotContain("&lt;p&gt;", api);
-        Assert.DoesNotContain("<control>", api);
+        Assert.Contains("/// <summary>First part. Second &amp; last.</summary>", record);
+        Assert.Contains("/// <summary>Needs Apply Commands Silently permission.</summary>", record);
+        Assert.Contains("/// <summary>See the docs (https://example.com/docs) for more.</summary>", record);
+        Assert.Contains("/// <summary>Escaped markup.</summary>", record);
+        Assert.Contains("/// <param name=\"parameters\">The query and header parameters of the operation.</param>", api);
+        Assert.DoesNotContain("&lt;p&gt;", record);
+        Assert.DoesNotContain("<control>", record);
     }
 
     [Fact]
@@ -4850,6 +4854,23 @@ public sealed class SpecLoaderTests
             new ModelEmitter(spec, directory).Emit();
             return ReadGenerated(
                 Directory.GetFiles(directory, $"{schemaName}.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>The parameter record the document's grouped operation writes.</summary>
+    private static string EmitParameters(Spec spec)
+    {
+        var directory = Scratch();
+        try
+        {
+            ParameterGroup.Emit(
+                spec, directory, OperationNaming.Assign(spec.Operations), CodeGenSettings.Default);
+            return ReadGenerated(
+                Directory.GetFiles(directory, "*Parameters.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {

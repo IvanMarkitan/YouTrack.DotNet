@@ -18,6 +18,25 @@ internal static class QueryTyping
             ? QueryKind.DeepObject
             : KindOf(parameter.Schema);
 
+    /// <summary>
+    /// The C# type a query, header or cookie parameter is carried as, written nullable because the
+    /// caller may leave it out; a required parameter drops the <c>?</c> unless the document allows a
+    /// null value.
+    /// </summary>
+    internal static string Type(QueryKind kind) => kind switch
+    {
+        QueryKind.Boolean => "bool?",
+        QueryKind.Integer => "int?",
+        QueryKind.Long => "long?",
+        QueryKind.StringArray => "IReadOnlyList<string>?",
+        QueryKind.BooleanArray => "IReadOnlyList<bool>?",
+        QueryKind.IntegerArray => "IReadOnlyList<int>?",
+        QueryKind.LongArray => "IReadOnlyList<long>?",
+        QueryKind.Json => "JsonElement?",
+        QueryKind.DeepObject => "IReadOnlyDictionary<string, string?>?",
+        _ => "string?",
+    };
+
     internal static QueryKind KindOf(JsonElement schema)
     {
         // The loader follows a parameter schema's $ref to the component schema it names, so a

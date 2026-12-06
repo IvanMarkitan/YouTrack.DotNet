@@ -11,37 +11,11 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>Resource that provides access to work items.</summary>
-    /// <param name="query">Issue search query. Read more about the search syntax here: Search Query Reference (https://www.jetbrains.com/help/youtrack/cloud/?Search-and-Command-Attributes)</param>
-    /// <param name="startDate">The start date of the time interval where the work item dates belong. Accepts a date in a string format: `YYYY-MM-DD`.</param>
-    /// <param name="endDate">The end date of the time interval where the work item dates belong. Accepts a date in a string format: `YYYY-MM-DD`.</param>
-    /// <param name="start">A timestamp in milliseconds indicating the start of the interval where the work item dates belong.</param>
-    /// <param name="end">A timestamp in milliseconds indicating the end of the interval where the work item dates belong.</param>
-    /// <param name="createdStart">A timestamp in milliseconds indicating the start of the interval during which work items were created.</param>
-    /// <param name="createdEnd">A timestamp in milliseconds indicating the end of the interval during which work items were created.</param>
-    /// <param name="updatedStart">A timestamp in milliseconds indicating the start of the interval during which work items were updated.</param>
-    /// <param name="updatedEnd">A timestamp in milliseconds indicating the end of the interval during which work items were updated.</param>
-    /// <param name="author"/>
-    /// <param name="creator"/>
-    /// <param name="fields"/>
-    /// <param name="skip"/>
-    /// <param name="top"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /workItems.</remarks>
     Task<IReadOnlyList<Contracts.IssueWorkItem>> GetWorkItemsAsync(
-        string? query = null,
-        string? startDate = null,
-        string? endDate = null,
-        long? start = null,
-        long? end = null,
-        long? createdStart = null,
-        long? createdEnd = null,
-        long? updatedStart = null,
-        long? updatedEnd = null,
-        string? author = null,
-        string? creator = null,
-        string? fields = ParameterDefaults.IssueWorkItemFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetWorkItemsParameters parameters,
         CancellationToken cancellationToken = default
     );
 

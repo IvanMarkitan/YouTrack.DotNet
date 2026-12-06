@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.Activities;
 
 public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,9 +9,12 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     public override async Task RunAsync(SampleContext context)
     {
         var items = await context.Api.GetActivitiesAsync(
-            categories: "IssueCreatedCategory,CommentsCategory",
-            fields: "id",
-            top: 1,
+            new GetActivitiesParameters
+            {
+                Categories = "IssueCreatedCategory,CommentsCategory",
+                Fields = "id",
+                Top = 1,
+            },
             cancellationToken: context.CancellationToken);
 
         var first = items.FirstOrDefault()

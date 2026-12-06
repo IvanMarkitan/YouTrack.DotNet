@@ -37,6 +37,9 @@ SKIP_DIRS = {"bin", "obj"}
 METHOD_RE = re.compile(r"^    public async Task(?:<(?P<ret>.+)>)? (?P<name>\w+)\($")
 REMARKS_RE = re.compile(r"/// <remarks>HTTP (?P<verb>[A-Z]+) (?P<path>\S+)\.</remarks>")
 CLASS_RE = re.compile(r"^public partial class (?P<name>\w+)(?: : (?P<base>\w+))?$")
+MEMBER_RE = re.compile(
+    r"^    public (?:required )?(?P<type>[^\s]+) (?P<name>\w+) \{ get; init; \}"
+)
 DISCRIMINATOR_RE = re.compile(r"^\[YouTrackDiscriminator\(")
 
 # Editorial names for the resource groups. A group the map does not know falls
@@ -193,12 +196,18 @@ def read_models(directory: Path) -> list[Model]:
         name = path.stem
         base = ""
         derived = 0
+        declared = False
         for line in read_text(path).splitlines():
             declaration = CLASS_RE.match(line)
             if declaration is not None:
+                declared = True
                 base = declaration.group("base") or ""
             if DISCRIMINATOR_RE.match(line):
                 derived = line.count("typeof(")
+        if not declared:
+            # A `<Operation>Parameters` record is a request type, not a schema of the
+            # document, so it is not part of the model table.
+            continue
         models.append(Model(name=name, domain=path.parent.name, base=base, derived=derived))
     return models
 
@@ -294,7 +303,24 @@ def build_index(groups: dict[str, list[Operation]]) -> str:
     return "\n".join(lines)
 
 
-def build_models_page(models: list[Model]) -> str:
+def read_parameter_records(directory: Path) -> list[tuple[str, list[str]]]:
+    """The `<Operation>Parameters` records and the members each one carries."""
+    records = []
+    for path in source_files(directory, "*Parameters.cs"):
+        members = []
+        for line in read_text(path).splitlines():
+            member = MEMBER_RE.match(line)
+            if member is not None:
+                members.append(f"{member.group('name')}: {member.group('type')}")
+        if members:
+            records.append((path.stem, members))
+    return records
+
+
+def build_models_page(
+    models: list[Model],
+    records: list[tuple[str, list[str]]],
+) -> str:
     lines = [
         "# Models",
         "",
@@ -319,6 +345,11 @@ def build_models_page(models: list[Model]) -> str:
         "`ActivityItem.added`. `List<T>?` appears for arrays. A required reference property is "
         "non-nullable and initialized with `default!`; everything else is nullable.",
         "",
+        "An operation that carries four or more query and header parameters takes one "
+        "`public sealed record <Operation>Parameters` instead of a flat signature, written to "
+        "`Models/Requests/` beside the inline request bodies. The record is a request type the "
+        "caller fills in, not a schema of the document, so it is listed below the model table.",
+        "",
         "| Model | Domain | Base class | Discriminator |",
         "| --- | --- | --- | --- |",
     ]
@@ -332,6 +363,17 @@ def build_models_page(models: list[Model]) -> str:
         "discriminator — see [Polymorphism](Polymorphism) for the mechanism and its caveats.",
         "",
     ]
+    if records:
+        lines += [
+            "## Parameter records",
+            "",
+            "| Record | Members |",
+            "| --- | --- |",
+        ]
+        for name, members in records:
+            cells = "<br>".join(f"`{member}`" for member in members)
+            lines.append(f"| `{name}` | {cells} |")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -360,13 +402,14 @@ def build_pages(client: Path, contracts: Path) -> tuple[dict[str, str], dict[str
     models = read_models(models_directory)
     if not models:
         raise SystemExit(f"error: no *.cs files under {models_directory}")
+    records = read_parameter_records(models_directory)
 
     pages = {
         f"API-{group}.md": build_group_page(group, operations)
         for group, operations in groups.items()
     }
     pages["API-Reference.md"] = build_index(groups)
-    pages["Models.md"] = build_models_page(models)
+    pages["Models.md"] = build_models_page(models, records)
     pages["_Sidebar.md"] = build_sidebar(groups)
     return pages, groups
 

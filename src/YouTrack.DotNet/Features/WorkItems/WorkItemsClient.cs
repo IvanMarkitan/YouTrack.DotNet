@@ -15,38 +15,25 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetWorkItemsAsync"/>
     /// <remarks>HTTP GET /workItems.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueWorkItem>> GetWorkItemsAsync(
-        string? query = null,
-        string? startDate = null,
-        string? endDate = null,
-        long? start = null,
-        long? end = null,
-        long? createdStart = null,
-        long? createdEnd = null,
-        long? updatedStart = null,
-        long? updatedEnd = null,
-        string? author = null,
-        string? creator = null,
-        string? fields = ParameterDefaults.IssueWorkItemFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetWorkItemsParameters parameters,
         CancellationToken cancellationToken = default
     )
     {
         var queryParameters = new List<KeyValuePair<string, string?>>();
-        if (query is not null) queryParameters.Add(new("query", query));
-        if (startDate is not null) queryParameters.Add(new("startDate", startDate));
-        if (endDate is not null) queryParameters.Add(new("endDate", endDate));
-        if (start is not null) queryParameters.Add(new("start", start.Value.ToString(CultureInfo.InvariantCulture)));
-        if (end is not null) queryParameters.Add(new("end", end.Value.ToString(CultureInfo.InvariantCulture)));
-        if (createdStart is not null) queryParameters.Add(new("createdStart", createdStart.Value.ToString(CultureInfo.InvariantCulture)));
-        if (createdEnd is not null) queryParameters.Add(new("createdEnd", createdEnd.Value.ToString(CultureInfo.InvariantCulture)));
-        if (updatedStart is not null) queryParameters.Add(new("updatedStart", updatedStart.Value.ToString(CultureInfo.InvariantCulture)));
-        if (updatedEnd is not null) queryParameters.Add(new("updatedEnd", updatedEnd.Value.ToString(CultureInfo.InvariantCulture)));
-        if (author is not null) queryParameters.Add(new("author", author));
-        if (creator is not null) queryParameters.Add(new("creator", creator));
-        if (fields is not null) queryParameters.Add(new("fields", fields));
-        if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
-        if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Query is not null) queryParameters.Add(new("query", parameters.Query));
+        if (parameters.StartDate is not null) queryParameters.Add(new("startDate", parameters.StartDate));
+        if (parameters.EndDate is not null) queryParameters.Add(new("endDate", parameters.EndDate));
+        if (parameters.Start is not null) queryParameters.Add(new("start", parameters.Start.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.End is not null) queryParameters.Add(new("end", parameters.End.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.CreatedStart is not null) queryParameters.Add(new("createdStart", parameters.CreatedStart.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.CreatedEnd is not null) queryParameters.Add(new("createdEnd", parameters.CreatedEnd.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.UpdatedStart is not null) queryParameters.Add(new("updatedStart", parameters.UpdatedStart.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.UpdatedEnd is not null) queryParameters.Add(new("updatedEnd", parameters.UpdatedEnd.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Author is not null) queryParameters.Add(new("author", parameters.Author));
+        if (parameters.Creator is not null) queryParameters.Add(new("creator", parameters.Creator));
+        if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
+        if (parameters.Skip is not null) queryParameters.Add(new("$skip", parameters.Skip.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Top is not null) queryParameters.Add(new("$top", parameters.Top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.WorkItems.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         var result = await SendAsync<List<Contracts.IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);

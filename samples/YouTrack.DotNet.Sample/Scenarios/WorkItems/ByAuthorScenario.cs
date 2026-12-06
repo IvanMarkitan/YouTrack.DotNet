@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.WorkItems;
 
 public sealed class ByAuthorScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -11,10 +13,13 @@ public sealed class ByAuthorScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
             cancellationToken: context.CancellationToken);
 
         var items = await context.Api.GetWorkItemsAsync(
-            query: $"project: {context.ProjectShortName}",
-            author: me.Login,
-            fields: "id,text,date,duration(minutes)",
-            top: 20,
+            new GetWorkItemsParameters
+            {
+                Query = $"project: {context.ProjectShortName}",
+                Author = me.Login,
+                Fields = "id,text,date,duration(minutes)",
+                Top = 20,
+            },
             cancellationToken: context.CancellationToken);
 
         context.WriteLine($"  {items.Count} work item(s) by {me.Login}");

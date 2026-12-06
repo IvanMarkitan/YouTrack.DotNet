@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.Issues;
 
 public sealed class SearchScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,9 +9,12 @@ public sealed class SearchScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     public override async Task RunAsync(SampleContext context)
     {
         var issues = await context.Api.GetIssuesAsync(
-            query: $"project: {context.ProjectShortName} #Unresolved",
-            fields: "$type,id,idReadable,summary,project(id,shortName)",
-            top: 10,
+            new GetIssuesParameters
+            {
+                Query = $"project: {context.ProjectShortName} #Unresolved",
+                Fields = "$type,id,idReadable,summary,project(id,shortName)",
+                Top = 10,
+            },
             cancellationToken: context.CancellationToken);
 
         context.WriteLine($"  {issues.Count} matching issue(s)");

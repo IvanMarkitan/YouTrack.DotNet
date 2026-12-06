@@ -383,6 +383,117 @@ public sealed class GenerationTests
         }
     }
 
+    /// <summary>
+    /// Four query and header parameters become one record, and their defaults and descriptions
+    /// move onto its members; three stay arguments, so the threshold is the pair this pins.
+    /// </summary>
+    [Fact]
+    public void Generate_GroupsFourQueryAndHeaderParametersAndKeepsThreeAsArguments()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/three": {
+                      "get": {
+                        "parameters": [
+                          { "name": "one", "in": "query", "schema": { "type": "string" } },
+                          { "name": "two", "in": "query", "schema": { "type": "string" } },
+                          { "name": "three", "in": "query", "schema": { "type": "string" } }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/four": {
+                      "get": {
+                        "parameters": [
+                          {
+                            "name": "fields",
+                            "in": "query",
+                            "description": "The fields to return.",
+                            "schema": {
+                              "type": "string",
+                              "default": "$type,id,created,updated,summary,description,project,reporter,attachments"
+                            }
+                          },
+                          { "name": "query", "in": "query", "schema": { "type": "string" } },
+                          { "name": "top", "in": "query", "schema": { "type": "integer", "default": 10 } },
+                          {
+                            "name": "X-Ticket",
+                            "in": "header",
+                            "required": true,
+                            "schema": { "type": "string" }
+                          }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // Four parameters are one required record argument; a required header and an optional
+            // query parameter are members of it, carrying the document's default and description.
+            var record = File.ReadAllText(
+                Path.Combine(contracts, "Models", "Requests", "GetFourParameters.cs"));
+            Assert.Contains("public sealed record GetFourParameters", record);
+            Assert.Contains("/// <summary>The fields to return.</summary>", record);
+            Assert.Contains("/// <summary>The <c>query</c> parameter.</summary>", record);
+            Assert.Contains(
+                "public string? Fields { get; init; } = \"$type,id,created,updated,summary,description," +
+                "project,reporter,attachments\";",
+                record);
+            Assert.Contains("public int? Top { get; init; } = 10;", record);
+            Assert.Contains("public required string XTicket { get; init; }", record);
+
+            var client = ReadClient(sdk, "FourClient.cs");
+            var threeClient = ReadClient(sdk, "ThreeClient.cs");
+            var api = ReadClient(sdk, "FourApi.cs");
+            Assert.Contains("Contracts.GetFourParameters parameters", client);
+            Assert.Contains("Contracts.GetFourParameters parameters", api);
+            Assert.Contains("if (parameters.Fields is not null) queryParameters.Add(new(\"fields\", parameters.Fields));", client);
+            Assert.Contains(
+                "if (parameters.XTicket is not null) request.Headers.TryAddWithoutValidation" +
+                "(\"X-Ticket\", parameters.XTicket);",
+                client);
+            Assert.Contains("/// <param name=\"parameters\">The query and header parameters of the operation.</param>", api);
+            Assert.DoesNotContain("/// <param name=\"fields\">", api);
+
+            // Three parameters stay arguments, and no record is written for them.
+            Assert.Contains("string? one = null,", threeClient);
+            Assert.Contains("string? three = null,", threeClient);
+            Assert.DoesNotContain("GetThreeParameters", threeClient);
+            Assert.False(File.Exists(
+                Path.Combine(contracts, "Models", "Requests", "GetThreeParameters.cs")));
+
+            // The grouped defaults sit on the record instead of a shared constant nobody reads.
+            Assert.False(File.Exists(
+                Path.Combine(sdk, "Features", "Shared", "ParameterDefaults.cs")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     [Fact]
     public void Generate_WritesAModelForADefsMember()
     {

@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.AssignedRoles;
 
 public sealed class PermissionsScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,7 +9,7 @@ public sealed class PermissionsScenario() : ScenarioBase(ScenarioGroup.Prefix, S
     public override async Task RunAsync(SampleContext context)
     {
         var assignments = await context.Api.GetAssignedRolesAsync(
-            fields: "id,role(name,permissions(name))",
+            new GetAssignedRolesParameters { Fields = "id,role(name,permissions(name))" },
             cancellationToken: context.CancellationToken);
 
         context.WriteLine($"  {assignments.Count} assignment(s)");

@@ -11,17 +11,11 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /assignedRoles.</summary>
-    /// <param name="query"/>
-    /// <param name="fields"/>
-    /// <param name="skip"/>
-    /// <param name="top"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /assignedRoles.</remarks>
     Task<IReadOnlyList<Contracts.AssignedRole>> GetAssignedRolesAsync(
-        string? query = null,
-        string? fields = "$type,id",
-        int? skip = null,
-        int? top = null,
+        Contracts.GetAssignedRolesParameters parameters,
         CancellationToken cancellationToken = default
     );
 

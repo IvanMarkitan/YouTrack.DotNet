@@ -274,6 +274,8 @@ public static class CodeGenerator
             var surfaceStaging = endpointsStaging ?? featuresStaging;
 
             new ModelEmitter(spec, modelsStaging, warnings, settings).Emit();
+            var names = OperationNaming.Assign(spec.Operations);
+            var parameterRecords = ParameterGroup.Emit(spec, modelsStaging, names, settings);
             if (jsonSchemaStaging is not null)
             {
                 jsonSchemaCount = new JsonSchemaEmitter(spec, jsonSchemaStaging, warnings, settings).Emit();
@@ -281,7 +283,6 @@ public static class CodeGenerator
 
             new ApiSurfaceEmitter(surfaceStaging, settings, namesClient: apiDirectory is null).Emit();
             new ApiEndpointsEmitter(spec, surfaceStaging, settings).Emit();
-            var names = OperationNaming.Assign(spec.Operations);
             var security = SecurityPlan.For(spec, warnings);
             new ClientEmitter(spec, featuresStaging, names, settings, security).Emit();
             new InterfaceEmitter(spec, surfaceStaging, names, settings).Emit();
@@ -299,7 +300,15 @@ public static class CodeGenerator
 
             // Read from the staged tree, so the rule file and the folder counts only ever describe a
             // layout that then replaces the target: a failed write leaves the previous tree in place.
+            // A parameter record is not a schema, so no rule file names it and no folder count of
+            // the document's models includes it.
             var emitted = ModelDomainFile.Read(modelsStaging, settings.FileSuffix);
+            if (parameterRecords.Count > 0)
+            {
+                emitted = emitted
+                    .Where(model => !parameterRecords.Contains(model.Type, StringComparer.Ordinal))
+                    .ToList();
+            }
             var modelDomainRuleCount = modelDomainsFile switch
             {
                 null => 0,

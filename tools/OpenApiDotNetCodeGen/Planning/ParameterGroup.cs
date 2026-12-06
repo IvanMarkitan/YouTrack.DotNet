@@ -1,0 +1,147 @@
+using System.Globalization;
+
+namespace OpenApiDotNetCodeGen;
+
+/// <summary>
+/// The query and header parameters of one operation, carried as a record of their own once there
+/// are enough of them for a flat signature to bury the arguments the caller chooses. Fewer than
+/// <see cref="Threshold"/> stay direct arguments; a cookie parameter always does, because the
+/// document's wording groups query and header parameters only.
+/// </summary>
+internal static class ParameterGroup
+{
+    /// <summary>The number of query and header parameters at which they become one record.</summary>
+    internal const int Threshold = 4;
+
+    /// <summary>The name the record takes in every signature that carries it.</summary>
+    internal const string Argument = "parameters";
+
+    /// <summary>True when the operation carries its query and header parameters in a record.</summary>
+    internal static bool Applies(OperationInfo operation) =>
+        operation.QueryParameters.Count + operation.HeaderParameters.Count >= Threshold;
+
+    /// <summary>
+    /// The record an operation's parameters are carried in: the method name without its
+    /// <c>Async</c> ending, plus <c>Parameters</c>. A component schema already named that keeps its
+    /// name, the way an inline model does, so the record takes a numeric suffix instead.
+    /// </summary>
+    internal static string TypeName(string methodName, Spec spec)
+    {
+        const string ending = "Async";
+        var stem = methodName.EndsWith(ending, StringComparison.Ordinal)
+            ? methodName[..^ending.Length]
+            : methodName;
+        var candidate = stem + "Parameters";
+        var used = new HashSet<string>(
+            spec.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            StringComparer.Ordinal);
+        for (var suffix = 2; !used.Add(candidate); suffix++)
+        {
+            candidate = stem + suffix.ToString(CultureInfo.InvariantCulture);
+        }
+
+        return candidate;
+    }
+
+    /// <summary>
+    /// The members a grouped operation's record declares, in document order: the property each
+    /// parameter is read by, the type it is carried as, and the initializer an optional one keeps.
+    /// A query and a header parameter of the same name would give one property, so the second takes
+    /// an underscore, and a property named after its own record takes one too.
+    /// </summary>
+    internal static IReadOnlyList<Member> Members(OperationInfo operation, string recordName)
+    {
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        var members = new List<Member>();
+        foreach (var parameter in operation.QueryParameters.Concat(operation.HeaderParameters))
+        {
+            var property = Naming.Pascal(parameter.Name.TrimStart('@'));
+            if (string.Equals(property, recordName, StringComparison.Ordinal))
+            {
+                property += "_";
+            }
+
+            while (!used.Add(property))
+            {
+                property += "_";
+            }
+
+            var kind = QueryTyping.KindOf(parameter);
+            var type = QueryTyping.Type(kind);
+            var required = parameter.Required && !parameter.Nullable;
+            members.Add(new Member(
+                parameter,
+                property,
+                required ? type.TrimEnd('?') : type,
+                required,
+                parameter.Required ? null : QueryTyping.Default(parameter, kind)));
+        }
+
+        return members;
+    }
+
+    /// <summary>
+    /// Writes one record per qualifying operation into the request models, and answers the names it
+    /// wrote. The record is a request type the caller fills in, so it lands beside the inline request
+    /// bodies whatever the model-domain policy chose for the schemas.
+    /// </summary>
+    internal static IReadOnlyList<string> Emit(
+        Spec spec,
+        string directory,
+        IReadOnlyDictionary<OperationInfo, string> names,
+        CodeGenSettings settings)
+    {
+        var written = new List<string>();
+        foreach (var operation in spec.Operations)
+        {
+            if (!Applies(operation))
+            {
+                continue;
+            }
+
+            var name = TypeName(names[operation], spec);
+            var writer = new CodeWriter();
+            writer.Line(
+                $"/// <summary>The query and header parameters of " +
+                $"<c>{Naming.Xml(operation.Verb.ToUpperInvariant() + " " + operation.Path)}</c>.</summary>");
+            writer.Open($"public sealed record {name}");
+            var first = true;
+            foreach (var member in Members(operation, name))
+            {
+                if (!first)
+                {
+                    writer.Line();
+                }
+
+                first = false;
+                writer.Line($"/// <summary>{Describe(member.Parameter)}</summary>");
+                writer.Line(member.Required
+                    ? $"public required {member.Type} {member.Property} {{ get; init; }}"
+                    : $"public {member.Type} {member.Property} {{ get; init; }} = {member.Default};");
+            }
+
+            writer.Close();
+            GeneratedFile.Write(
+                writer,
+                Path.Combine(directory, ModelDirection.Requests, settings.FileName(name)),
+                settings.ContractsNamespace);
+            written.Add(name);
+        }
+
+        return written;
+    }
+
+    /// <summary>The document's description of a parameter, or the tag the member already spells out.</summary>
+    private static string Describe(ParameterInfo parameter) =>
+        string.IsNullOrWhiteSpace(parameter.Description)
+            ? $"The <c>{Naming.Xml(parameter.Name)}</c> parameter."
+            : Naming.Summary(parameter.Description);
+
+    /// <summary>One property of a parameter record.</summary>
+    internal sealed record Member(
+        ParameterInfo Parameter,
+        string Property,
+        string Type,
+        bool Required,
+        string? Default);
+}

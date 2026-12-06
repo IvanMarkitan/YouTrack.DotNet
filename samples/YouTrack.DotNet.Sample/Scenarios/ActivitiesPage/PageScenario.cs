@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.ActivitiesPage;
 
 public sealed class PageScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,8 +9,11 @@ public sealed class PageScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
     public override async Task RunAsync(SampleContext context)
     {
         var page = await context.Api.GetActivitiesPageAsync(
-            categories: "IssueCreatedCategory,CommentsCategory",
-            fields: "id,afterCursor,hasAfter,activities(id,timestamp)",
+            new GetActivitiesPageParameters
+            {
+                Categories = "IssueCreatedCategory,CommentsCategory",
+                Fields = "id,afterCursor,hasAfter,activities(id,timestamp)",
+            },
             cancellationToken: context.CancellationToken);
 
         context.WriteLine(

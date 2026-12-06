@@ -10,6 +10,8 @@ Three spec features shape the output:
 
 `JsonElement?` appears where the spec leaves a property untyped, for example `ActivityItem.added`. `List<T>?` appears for arrays. A required reference property is non-nullable and initialized with `default!`; everything else is nullable.
 
+An operation that carries four or more query and header parameters takes one `public sealed record <Operation>Parameters` instead of a flat signature, written to `Models/Requests/` beside the inline request bodies. The record is a request type the caller fills in, not a schema of the document, so it is listed below the model table.
+
 | Model | Domain | Base class | Discriminator |
 | --- | --- | --- | --- |
 | `AccessScope` | `Roles` | — | `$type` (3 subtypes) |
@@ -246,3 +248,19 @@ Three spec features shape the output:
 | `WorkTimeSettings` | `WorkItems` | — | — |
 
 Polymorphic roots are dispatched at read time and written back with their discriminator — see [Polymorphism](Polymorphism) for the mechanism and its caveats.
+
+## Parameter records
+
+| Record | Members |
+| --- | --- |
+| `GetActivitiesPageParameters` | `Categories: string?`<br>`Reverse: bool?`<br>`Start: string?`<br>`End: string?`<br>`Author: string?`<br>`IssueQuery: string?`<br>`Cursor: string?`<br>`ActivityId: string?`<br>`Fields: string?` |
+| `GetActivitiesParameters` | `Categories: string?`<br>`Reverse: bool?`<br>`Start: string?`<br>`End: string?`<br>`Author: string?`<br>`IssueQuery: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |
+| `GetAdminProjectsByIdIssuesParameters` | `CustomFields: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |
+| `GetAssignedRolesParameters` | `Query: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |
+| `GetGroupsParameters` | `Query: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |
+| `GetIssuesByIdActivitiesPageParameters` | `Categories: string?`<br>`Reverse: bool?`<br>`Start: string?`<br>`End: string?`<br>`Author: string?`<br>`Cursor: string?`<br>`ActivityId: string?`<br>`Fields: string?` |
+| `GetIssuesByIdActivitiesParameters` | `Categories: string?`<br>`Reverse: bool?`<br>`Start: string?`<br>`End: string?`<br>`Author: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |
+| `GetIssuesParameters` | `Query: string?`<br>`CustomFields: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |
+| `GetTagsByIdIssuesParameters` | `CustomFields: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |
+| `GetTagsParameters` | `Query: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |
+| `GetWorkItemsParameters` | `Query: string?`<br>`StartDate: string?`<br>`EndDate: string?`<br>`Start: long?`<br>`End: long?`<br>`CreatedStart: long?`<br>`CreatedEnd: long?`<br>`UpdatedStart: long?`<br>`UpdatedEnd: long?`<br>`Author: string?`<br>`Creator: string?`<br>`Fields: string?`<br>`Skip: int?`<br>`Top: int?` |

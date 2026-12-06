@@ -19,9 +19,12 @@ signatures and the full parameter list of each group are in the [API reference](
 
 ```csharp
 var issues = await api.GetIssuesAsync(
-    query: "project: DEMO #Unresolved",
-    fields: "$type,id,idReadable,summary,project(id,shortName),customFields(name,value(name))",
-    top: 50);
+    new GetIssuesParameters
+    {
+        Query = "project: DEMO #Unresolved",
+        Fields = "$type,id,idReadable,summary,project(id,shortName),customFields(name,value(name))",
+        Top = 50,
+    });
 
 foreach (var issue in issues)
 {
@@ -47,7 +50,7 @@ Console.WriteLine(issue.Summary);
 
 ## Page through a result set
 
-Collection operations accept `skip` and `top`, sent as `$skip` and `$top`. Loop until a page comes
+Collection operations accept `Skip` and `Top`, sent as `$skip` and `$top`. Loop until a page comes
 back shorter than the page size:
 
 ```csharp
@@ -57,10 +60,13 @@ var all = new List<Issue>();
 for (var skip = 0; ; skip += pageSize)
 {
     var page = await api.GetIssuesAsync(
-        query: "project: DEMO",
-        fields: "$type,id,idReadable,summary",
-        skip: skip,
-        top: pageSize,
+        new GetIssuesParameters
+        {
+            Query = "project: DEMO",
+            Fields = "$type,id,idReadable,summary",
+            Skip = skip,
+            Top = pageSize,
+        },
         cancellationToken: ct);
 
     all.AddRange(page);
@@ -105,7 +111,8 @@ var project = projects.Single(p => p.ShortName == "DEMO");
 take the project id from an existing issue instead:
 
 ```csharp
-var sample = await api.GetIssuesAsync(query: "project: DEMO", top: 1, fields: "project(id)");
+var sample = await api.GetIssuesAsync(
+    new GetIssuesParameters { Query = "project: DEMO", Top = 1, Fields = "project(id)" });
 var projectId = sample[0].Project!.Id!;
 ```
 

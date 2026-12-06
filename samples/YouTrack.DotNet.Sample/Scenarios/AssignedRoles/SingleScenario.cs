@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.AssignedRoles;
 
 public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,8 +9,7 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     public override async Task RunAsync(SampleContext context)
     {
         var assignments = await context.Api.GetAssignedRolesAsync(
-            fields: "id",
-            top: 1,
+            new GetAssignedRolesParameters { Fields = "id", Top = 1 },
             cancellationToken: context.CancellationToken);
 
         var first = assignments.FirstOrDefault()

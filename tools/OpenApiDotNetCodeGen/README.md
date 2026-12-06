@@ -61,7 +61,11 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
 4. **Read the API.** `Spec/` turns the document into schemas, operations, parameters — all five
    locations, including 3.2's `querystring` — bodies, media types and responses.
 5. **Plan.** `Planning/OperationPlan` holds everything one operation needs, so the client class and
-   the interface are emitted from one description and cannot disagree. `Naming/` assigns the globally
+   the interface are emitted from one description and cannot disagree. `Planning/ParameterGroup`
+   decides the one shape that is not a direct argument: an operation with four or more query and
+   header parameters carries them in a `public sealed record <Operation>Parameters`, written beside
+   the inline request bodies, whose members keep the document's defaults and descriptions.
+   `Naming/` assigns the globally
    unique method names, the resource group and route constant for each path, the model domain folder
    and the C# and XML escaping of every name.
 6. **Emit.** `Emitting/` writes one vertical slice per resource group: `Features/<Group>/` holds
@@ -92,7 +96,7 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
 | `Emitting/` | `ModelEmitter`, `ClientEmitter`, `InterfaceEmitter`, `ApiEndpointsEmitter`, `ApiSurfaceEmitter`, plus `CodeWriter` and `GeneratedFile` |
 | `Generation/` | `CodeGenerator` (the entry point), `GenerationOptions`, `CodeGenSettings`, `GenerationResult`, `OutputTree`, `ProjectScaffolder` and `OutputManifest` |
 | `Naming/` | `Naming` (identifiers, keywords and XML text), `OperationNaming`, `EndpointNaming`, `SpecIdentity` (the names derived from `info.title`) and `ModelDomainPolicy` (the `flat`/`prefix`/rule-file folder policy) |
-| `Planning/` | `OperationPlan`, the shared description of one emitted operation; `ModelDirection` puts a request- or response-only root in its own folder ahead of the policy |
+| `Planning/` | `OperationPlan`, the shared description of one emitted operation; `ParameterGroup` groups four or more query and header parameters into a `<Operation>Parameters` record; `ModelDirection` puts a request- or response-only root in its own folder ahead of the policy |
 | `Refresh/` | `RefreshService` and `RefreshResult` |
 | `Schemas/` | The official OpenAPI schemas for 3.0, 3.1 and 3.2 embedded into the assembly; see [its README](Schemas/README.md) |
 | `Spec/` | `Spec`/`SpecLoader` and the `SchemaInfo`, `OperationInfo`, `ParameterInfo`, `BodyInfo`, `ResponseInfo` and `PropertyInfo` shapes |

@@ -1805,18 +1805,15 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /admin/projects/{id}/issues.</remarks>
     public async Task<IReadOnlyList<Contracts.Issue>> GetAdminProjectsByIdIssuesAsync(
         string id,
-        string? customFields = null,
-        string? fields = ParameterDefaults.IssueFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetAdminProjectsByIdIssuesParameters parameters,
         CancellationToken cancellationToken = default
     )
     {
         var queryParameters = new List<KeyValuePair<string, string?>>();
-        if (customFields is not null) queryParameters.Add(new("customFields", customFields));
-        if (fields is not null) queryParameters.Add(new("fields", fields));
-        if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
-        if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.CustomFields is not null) queryParameters.Add(new("customFields", parameters.CustomFields));
+        if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
+        if (parameters.Skip is not null) queryParameters.Add(new("$skip", parameters.Skip.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Top is not null) queryParameters.Add(new("$top", parameters.Top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdIssues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         var result = await SendAsync<List<Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);

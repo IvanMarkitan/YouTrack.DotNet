@@ -66,9 +66,12 @@ public sealed class SampleContext
         {
             // No administration access: fall back to an issue that already lives there.
             var issues = await Api.GetIssuesAsync(
-                query: $"project: {ProjectShortName}",
-                fields: "project(id)",
-                top: 1,
+                new GetIssuesParameters
+                {
+                    Query = $"project: {ProjectShortName}",
+                    Fields = "project(id)",
+                    Top = 1,
+                },
                 cancellationToken: CancellationToken);
 
             _projectId = issues.FirstOrDefault()?.Project?.Id
@@ -88,9 +91,12 @@ public sealed class SampleContext
         }
 
         var issues = await Api.GetIssuesAsync(
-            query: $"project: {ProjectShortName}",
-            fields: "$type,id,idReadable",
-            top: 1,
+            new GetIssuesParameters
+            {
+                Query = $"project: {ProjectShortName}",
+                Fields = "$type,id,idReadable",
+                Top = 1,
+            },
             cancellationToken: CancellationToken);
 
         _issueId = issues.FirstOrDefault()?.Id

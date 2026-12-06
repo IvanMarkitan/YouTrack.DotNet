@@ -449,11 +449,13 @@ repository's `src` — the folder a bare pair run writes into — and the same r
 
 1. Emits into `Models.tmp/` and `Features.tmp/` beside the targets: one model file per schema in its
    domain folder under `Models/`, or in `Requests` or `Responses` when only one direction names it,
-   and one vertical slice folder per resource group in Features. Each
+   plus one `Requests/<Operation>Parameters.cs` record for an operation that carries four or more
+   query and header parameters, and one vertical slice folder per resource group in Features. Each
    slice holds `<Group>Client.cs`, `<Group>Endpoints.cs` and `<Group>Api.cs`;
    `Features/Shared/ApiEndpoints.cs` and `Features/Shared/IYouTrackApi.cs` declare the partial types
    they extend, `Features/Shared/ParameterDefaults.cs` holds the long parameter defaults a signature
-   names, one declaration per file. Files carry no marker
+   names, one declaration per file — a grouped operation's defaults sit on its record instead. Files
+   carry no marker
    unless `--file-suffix` gives one. A slice is named after the operation's first `tags` entry;
    without one, after the first path segment that names a resource, skipping leading `v1`, `v2`,
    `v1.0`, `api` and `rest` segments — `/api/v1/pets` lands in `Pets` — while a path that opens with

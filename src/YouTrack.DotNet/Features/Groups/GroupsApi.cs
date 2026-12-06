@@ -11,17 +11,11 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /groups.</summary>
-    /// <param name="query">A search query.</param>
-    /// <param name="fields"/>
-    /// <param name="skip"/>
-    /// <param name="top"/>
+    /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /groups.</remarks>
     Task<IReadOnlyList<Contracts.UserGroup>> GetGroupsAsync(
-        string? query = null,
-        string? fields = "$type,allUsersGroup,id,name,ringId",
-        int? skip = null,
-        int? top = null,
+        Contracts.GetGroupsParameters parameters,
         CancellationToken cancellationToken = default
     );
 

@@ -131,30 +131,46 @@ Console.WriteLine($"{me.Login} ({me.Id})");
 ## Field selectors
 
 YouTrack returns only the fields you ask for. The generator embeds the spec's `fields` default in
-each signature, so a call without a selector still returns a usable payload:
+each signature, so a call without a selector still returns a usable payload. An operation that
+carries four or more query and header parameters takes one `<Operation>Parameters` record instead of
+a long argument list — `GetIssuesAsync` takes `GetIssuesParameters` — and the default sits on that
+record's `Fields` member:
 
 ```csharp
 // Uses the embedded selector: id, summary, project, reporter, customFields, ...
-var issues = await client.GetIssuesAsync(query: "project: DEMO");
+var issues = await client.GetIssuesAsync(new GetIssuesParameters { Query = "project: DEMO" });
 
 // Narrower payload, faster response.
-var slim = await client.GetIssuesAsync(query: "project: DEMO", fields: "$type,id,idReadable,summary");
+var slim = await client.GetIssuesAsync(new GetIssuesParameters
+{
+    Query = "project: DEMO",
+    Fields = "$type,id,idReadable,summary",
+});
 ```
 
-Pass `fields:` explicitly when you need a property the default does not include — for example
-`fields: "id,description"` to fetch issue descriptions. Omitting `fields` entirely
-(`fields: null`) sends no selector and lets the server pick its own default.
+Set `Fields` explicitly when you need a property the default does not include — for example
+`Fields = "id,description"` to fetch issue descriptions. Setting it to `null` sends no selector and
+lets the server pick its own default.
+
+An operation below the threshold still takes its query and header parameters as direct arguments,
+such as `GetIssuesByIdAsync("DEMO-1", fields: "id,summary")`; the [API reference](API-Reference)
+shows which shape each method has.
 
 ## Paging
 
-Collection operations that the spec marks as pageable accept `skip` and `top`. They are sent as
+Collection operations that the spec marks as pageable accept `Skip` and `Top`. They are sent as
 `$skip` and `$top`, and only when set:
 
 ```csharp
-var page = await client.GetIssuesAsync(query: "project: DEMO", skip: 100, top: 50);
+var page = await client.GetIssuesAsync(new GetIssuesParameters
+{
+    Query = "project: DEMO",
+    Skip = 100,
+    Top = 50,
+});
 ```
 
-`skip`/`top` are `int?`, so leaving them out (rather than passing `0`) is what keeps the query
+`Skip`/`Top` are `int?`, so leaving them out (rather than setting `0`) is what keeps the query
 string clean.
 
 ## Sending a body
@@ -193,5 +209,7 @@ throws [`YouTrackApiException`](Troubleshooting#reading-errors) rather than retu
 
 ```csharp
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-var issues = await client.GetIssuesAsync(query: "project: DEMO", cancellationToken: cts.Token);
+var issues = await client.GetIssuesAsync(
+    new GetIssuesParameters { Query = "project: DEMO" },
+    cancellationToken: cts.Token);
 ```

@@ -868,9 +868,9 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
-    public void Emit_SeedsAScalarDefaultIntoTheSignature()
+    public void Emit_SeedsAScalarDefaultIntoTheParametersRecord()
     {
-        var client = EmitClient(
+        var spec = LoadJson(
             """
             {
               "openapi": "3.2.1",
@@ -908,16 +908,17 @@ public sealed class SpecConformanceTests
             }
             """);
 
-        Assert.Contains("bool? flag = true", client);
-        Assert.Contains("int? page = 3", client);
-        Assert.Contains("long? since = -5L", client);
-        Assert.Contains("string? ratio = \"1.5\"", client);
+        var record = EmitParameters(spec);
+        Assert.Contains("bool? Flag { get; init; } = true;", record);
+        Assert.Contains("int? Page { get; init; } = 3;", record);
+        Assert.Contains("long? Since { get; init; } = -5L;", record);
+        Assert.Contains("string? Ratio { get; init; } = \"1.5\";", record);
     }
 
     [Fact]
     public void Emit_LeavesADefaultTheParameterTypeCannotHold()
     {
-        var client = EmitClient(
+        var spec = LoadJson(
             """
             {
               "openapi": "3.2.1",
@@ -959,10 +960,11 @@ public sealed class SpecConformanceTests
             }
             """);
 
-        Assert.Contains("IReadOnlyList<string>? tags = null", client);
-        Assert.Contains("string? shape = null", client);
-        Assert.Contains("int? huge = null", client);
-        Assert.Contains("string? none = null", client);
+        var record = EmitParameters(spec);
+        Assert.Contains("IReadOnlyList<string>? Tags { get; init; } = null;", record);
+        Assert.Contains("string? Shape { get; init; } = null;", record);
+        Assert.Contains("int? Huge { get; init; } = null;", record);
+        Assert.Contains("string? None { get; init; } = null;", record);
     }
 
     [Fact]
@@ -1535,6 +1537,29 @@ public sealed class SpecConformanceTests
             return string.Join(
                 Environment.NewLine,
                 Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories)
+                    .OrderBy(path => path, StringComparer.Ordinal)
+                    .Select(File.ReadAllText));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>The parameter records a document's grouped operations write, in file order.</summary>
+    private static string EmitParameters(Spec spec)
+    {
+        var directory = Scratch();
+        try
+        {
+            ParameterGroup.Emit(
+                spec,
+                directory,
+                OperationNaming.Assign(spec.Operations),
+                CodeGenSettings.Default);
+            return string.Join(
+                Environment.NewLine,
+                Directory.GetFiles(directory, "*Parameters.cs", SearchOption.AllDirectories)
                     .OrderBy(path => path, StringComparer.Ordinal)
                     .Select(File.ReadAllText));
         }

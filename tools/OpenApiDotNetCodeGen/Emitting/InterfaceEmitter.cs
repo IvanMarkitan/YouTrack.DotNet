@@ -60,7 +60,10 @@ internal sealed class InterfaceEmitter
                 _spec.UnionTypeName,
                 _typer,
                 _settings,
-                _defaults));
+                _defaults,
+                ParameterGroup.Applies(operation)
+                    ? ParameterGroup.TypeName(_names[operation], _spec)
+                    : null));
         }
 
         writer.Close();

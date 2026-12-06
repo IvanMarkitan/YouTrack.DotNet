@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.WorkItems;
 
 public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,9 +9,12 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     public override async Task RunAsync(SampleContext context)
     {
         var items = await context.Api.GetWorkItemsAsync(
-            query: $"project: {context.ProjectShortName}",
-            fields: "id",
-            top: 1,
+            new GetWorkItemsParameters
+            {
+                Query = $"project: {context.ProjectShortName}",
+                Fields = "id",
+                Top = 1,
+            },
             cancellationToken: context.CancellationToken);
 
         var first = items.FirstOrDefault();

@@ -41,6 +41,13 @@ internal static class ParameterDefaults
         var hoisted = new List<(OperationInfo Operation, ParameterInfo Parameter, string Expression)>();
         foreach (var operation in operations)
         {
+            // A grouped operation carries its defaults in the record, so a constant named here
+            // would be declared and never read.
+            if (ParameterGroup.Applies(operation))
+            {
+                continue;
+            }
+
             foreach (var parameter in operation.QueryParameters
                 .Concat(operation.HeaderParameters)
                 .Concat(operation.CookieParameters))

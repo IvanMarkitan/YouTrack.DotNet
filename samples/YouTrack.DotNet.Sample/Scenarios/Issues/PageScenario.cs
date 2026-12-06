@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.Issues;
 
 public sealed class PageScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -12,10 +14,13 @@ public sealed class PageScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
         for (var skip = 0; ; skip += pageSize)
         {
             var page = await context.Api.GetIssuesAsync(
-                query: $"project: {context.ProjectShortName}",
-                fields: "id,idReadable",
-                skip: skip,
-                top: pageSize,
+                new GetIssuesParameters
+                {
+                    Query = $"project: {context.ProjectShortName}",
+                    Fields = "id,idReadable",
+                    Skip = skip,
+                    Top = pageSize,
+                },
                 cancellationToken: context.CancellationToken);
 
             seen += page.Count;

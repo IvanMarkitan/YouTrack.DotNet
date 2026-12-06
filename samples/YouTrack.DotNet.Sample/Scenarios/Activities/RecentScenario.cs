@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.Activities;
 
 public sealed class RecentScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,9 +9,12 @@ public sealed class RecentScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     public override async Task RunAsync(SampleContext context)
     {
         var items = await context.Api.GetActivitiesAsync(
-            categories: "IssueCreatedCategory,CommentsCategory",
-            fields: "id,timestamp,author(login)",
-            top: 10,
+            new GetActivitiesParameters
+            {
+                Categories = "IssueCreatedCategory,CommentsCategory",
+                Fields = "id,timestamp,author(login)",
+                Top = 10,
+            },
             cancellationToken: context.CancellationToken);
 
         context.WriteLine($"  {items.Count} activity item(s)");

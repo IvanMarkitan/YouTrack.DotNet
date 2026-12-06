@@ -1,3 +1,5 @@
+using YouTrack.DotNet.Contracts;
+
 namespace YouTrack.DotNet.Sample.Scenarios.Tags;
 
 public sealed class ListScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGroup.Name)
@@ -7,7 +9,7 @@ public sealed class ListScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
     public override async Task RunAsync(SampleContext context)
     {
         var tags = await context.Api.GetTagsAsync(
-            fields: "id,name",
+            new GetTagsParameters { Fields = "id,name" },
             cancellationToken: context.CancellationToken);
 
         context.WriteLine($"  {tags.Count} tag(s)");

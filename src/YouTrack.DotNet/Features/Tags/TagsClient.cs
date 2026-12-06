@@ -15,18 +15,15 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetTagsAsync"/>
     /// <remarks>HTTP GET /tags.</remarks>
     public async Task<IReadOnlyList<Contracts.Tag>> GetTagsAsync(
-        string? query = null,
-        string? fields = "$type,id,name,owner($type,id,login,ringId)",
-        int? skip = null,
-        int? top = null,
+        Contracts.GetTagsParameters parameters,
         CancellationToken cancellationToken = default
     )
     {
         var queryParameters = new List<KeyValuePair<string, string?>>();
-        if (query is not null) queryParameters.Add(new("query", query));
-        if (fields is not null) queryParameters.Add(new("fields", fields));
-        if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
-        if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Query is not null) queryParameters.Add(new("query", parameters.Query));
+        if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
+        if (parameters.Skip is not null) queryParameters.Add(new("$skip", parameters.Skip.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Top is not null) queryParameters.Add(new("$top", parameters.Top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(ApiEndpoints.Tags.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         var result = await SendAsync<List<Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
@@ -99,18 +96,15 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
     public async Task<IReadOnlyList<Contracts.Issue>> GetTagsByIdIssuesAsync(
         string id,
-        string? customFields = null,
-        string? fields = ParameterDefaults.IssueFields,
-        int? skip = null,
-        int? top = null,
+        Contracts.GetTagsByIdIssuesParameters parameters,
         CancellationToken cancellationToken = default
     )
     {
         var queryParameters = new List<KeyValuePair<string, string?>>();
-        if (customFields is not null) queryParameters.Add(new("customFields", customFields));
-        if (fields is not null) queryParameters.Add(new("fields", fields));
-        if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
-        if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.CustomFields is not null) queryParameters.Add(new("customFields", parameters.CustomFields));
+        if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.Fields));
+        if (parameters.Skip is not null) queryParameters.Add(new("$skip", parameters.Skip.Value.ToString(CultureInfo.InvariantCulture)));
+        if (parameters.Top is not null) queryParameters.Add(new("$top", parameters.Top.Value.ToString(CultureInfo.InvariantCulture)));
         var url = BuildUri(BuildPath(ApiEndpoints.Tags.ByIdIssues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         var result = await SendAsync<List<Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);

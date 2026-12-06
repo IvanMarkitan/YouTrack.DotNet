@@ -23,10 +23,13 @@ public sealed class YouTrackClientTests
             """[{"$type":"Issue","id":"1-1","summary":"Hello"}]""");
 
         var issues = await client.GetIssuesAsync(
-            query: "project: DEMO",
-            fields: "$type,id,summary",
-            skip: 5,
-            top: 10);
+            new GetIssuesParameters
+            {
+                Query = "project: DEMO",
+                Fields = "$type,id,summary",
+                Skip = 5,
+                Top = 10,
+            });
 
         var request = Assert.Single(handler.Requests);
         Assert.Equal(HttpMethod.Get, request.Method);
@@ -84,7 +87,9 @@ public sealed class YouTrackClientTests
             HttpStatusCode.OK,
             """[{"id":"a-1","timestamp":123,"$type":"CreatedDeletedActivityItem"}]""");
 
-        var activities = await client.GetIssuesByIdActivitiesAsync("DEMO-1", fields: "$type,id,timestamp");
+        var activities = await client.GetIssuesByIdActivitiesAsync(
+            "DEMO-1",
+            new GetIssuesByIdActivitiesParameters { Fields = "$type,id,timestamp" });
 
         var activity = Assert.Single(activities);
         Assert.IsType<CreatedDeletedActivityItem>(activity);
@@ -99,7 +104,9 @@ public sealed class YouTrackClientTests
             HttpStatusCode.OK,
             """[{"id":"a-2","targetMember":"summary"}]""");
 
-        var activities = await client.GetIssuesByIdActivitiesAsync("DEMO-1", fields: "$type,id,targetMember");
+        var activities = await client.GetIssuesByIdActivitiesAsync(
+            "DEMO-1",
+            new GetIssuesByIdActivitiesParameters { Fields = "$type,id,targetMember" });
 
         var activity = Assert.Single(activities);
         Assert.IsType<ActivityItem>(activity);

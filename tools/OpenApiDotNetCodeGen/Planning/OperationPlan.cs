@@ -26,7 +26,9 @@ internal sealed class OperationPlan
         Func<JsonElement, string?> unionType,
         SchemaTyper typer,
         CodeGenSettings settings,
-        IReadOnlyDictionary<ParameterInfo, string>? defaultNames)
+        IReadOnlyDictionary<ParameterInfo, string>? defaultNames,
+        string? parametersType,
+        IReadOnlyDictionary<ParameterInfo, string>? properties)
     {
         Operation = operation;
         MethodName = methodName;
@@ -44,6 +46,8 @@ internal sealed class OperationPlan
         _typer = typer;
         _settings = settings;
         _defaultNames = defaultNames;
+        _properties = properties;
+        ParametersType = parametersType;
     }
 
     private readonly Func<string, string?> _typeName;
@@ -57,9 +61,21 @@ internal sealed class OperationPlan
     /// </summary>
     private readonly IReadOnlyDictionary<ParameterInfo, string>? _defaultNames;
 
+    /// <summary>
+    /// The property each grouped parameter is read by, keyed the way the default names are. Null
+    /// when the operation's query and header parameters are direct arguments.
+    /// </summary>
+    private readonly IReadOnlyDictionary<ParameterInfo, string>? _properties;
+
     public OperationInfo Operation { get; }
 
     public string MethodName { get; }
+
+    /// <summary>
+    /// The record the query and header parameters are carried in, written as its C# type, or
+    /// <see langword="null"/> when each of them is an argument of its own.
+    /// </summary>
+    public string? ParametersType { get; }
 
     public IReadOnlyList<(ParameterInfo Parameter, string Name)> PathParameters { get; }
 
@@ -94,7 +110,8 @@ internal sealed class OperationPlan
         Func<JsonElement, string?> unionType,
         SchemaTyper typer,
         CodeGenSettings? settings = null,
-        IReadOnlyDictionary<ParameterInfo, string>? defaultNames = null)
+        IReadOnlyDictionary<ParameterInfo, string>? defaultNames = null,
+        string? parametersType = null)
     {
         settings ??= CodeGenSettings.Default;
         var pathParameters = new List<(ParameterInfo Parameter, string Name)>();
@@ -104,6 +121,20 @@ internal sealed class OperationPlan
         {
             "queryParameters", "url", "request", "form", "result", "entry", "item", "cookies",
         };
+        if (parametersType is not null)
+        {
+            used.Add(ParameterGroup.Argument);
+        }
+
+        // A grouped parameter is read from the record instead of a local the method declares, so
+        // the emitters write one expression either way.
+        var properties = parametersType is null
+            ? null
+            : Properties(operation, parametersType);
+        string Access(ParameterInfo parameter, string name) =>
+            properties is not null && properties.TryGetValue(parameter, out var property)
+                ? $"{ParameterGroup.Argument}.{property}"
+                : name;
 
         foreach (var parameter in operation.PathParameters)
         {
@@ -112,11 +143,13 @@ internal sealed class OperationPlan
 
         foreach (var parameter in operation.QueryParameters)
         {
-            queryParameters.Add((parameter, Unique(Naming.Camel(parameter.Name), used)));
+            queryParameters.Add(
+                (parameter, Access(parameter, Unique(Naming.Camel(parameter.Name), used))));
         }
 
         var headerParameters = operation.HeaderParameters
-            .Select(parameter => (Parameter: parameter, Name: Unique(Naming.Camel(parameter.Name), used)))
+            .Select(parameter => (Parameter: parameter, Name: Access(
+                parameter, Unique(Naming.Camel(parameter.Name), used))))
             .ToList();
         var cookieParameters = operation.CookieParameters
             .Select(parameter => (Parameter: parameter, Name: Unique(Naming.Camel(parameter.Name), used)))
@@ -166,7 +199,21 @@ internal sealed class OperationPlan
             unionType,
             typer,
             settings,
-            defaultNames);
+            defaultNames,
+            parametersType,
+            properties);
+    }
+
+    /// <summary>The property each of an operation's grouped parameters is read by.</summary>
+    private static Dictionary<ParameterInfo, string> Properties(OperationInfo operation, string recordName)
+    {
+        var properties = new Dictionary<ParameterInfo, string>(ReferenceEqualityComparer.Instance);
+        foreach (var member in ParameterGroup.Members(operation, recordName))
+        {
+            properties[member.Parameter] = member.Property;
+        }
+
+        return properties;
     }
 
     public void WriteDocumentation(CodeWriter writer)
@@ -203,14 +250,23 @@ internal sealed class OperationPlan
             writer.Line($"/// <param name=\"{BodyName}\">The request body.</param>");
         }
 
-        foreach (var (parameter, name) in QueryParameters)
+        if (ParametersType is not null)
         {
-            WriteParameter(writer, parameter, name);
+            writer.Line(
+                $"/// <param name=\"{ParameterGroup.Argument}\">The query and header parameters " +
+                "of the operation.</param>");
         }
-
-        foreach (var (parameter, name) in HeaderParameters)
+        else
         {
-            WriteParameter(writer, parameter, name);
+            foreach (var (parameter, name) in QueryParameters)
+            {
+                WriteParameter(writer, parameter, name);
+            }
+
+            foreach (var (parameter, name) in HeaderParameters)
+            {
+                WriteParameter(writer, parameter, name);
+            }
         }
 
         foreach (var (parameter, name) in CookieParameters)
@@ -286,6 +342,20 @@ internal sealed class OperationPlan
         }
 
         var optional = new List<(string Line, bool Required)>();
+        if (ParametersType is not null)
+        {
+            // The record replaces the direct arguments, and it is required, so it comes before
+            // every optional part.
+            signature.Add($"{_settings.Contract(ParametersType)} {ParameterGroup.Argument}");
+        }
+        else
+        {
+            optional.AddRange(QueryParameters.Select(item =>
+                (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
+            optional.AddRange(HeaderParameters.Select(item =>
+                (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
+        }
+
         if (Operation.Body is { IsMultipart: true })
         {
             // An optional part is sorted with the other optional parameters, so a required query,
@@ -296,10 +366,6 @@ internal sealed class OperationPlan
                 .Select(static line => (line, Required: false)));
         }
 
-        optional.AddRange(QueryParameters.Select(item =>
-            (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
-        optional.AddRange(HeaderParameters.Select(item =>
-            (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
         optional.AddRange(CookieParameters.Select(item =>
             (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
         if (QueryString is { } queryString)
@@ -350,19 +416,7 @@ internal sealed class OperationPlan
         }
 
         var kind = QueryTyping.KindOf(parameter);
-        var type = kind switch
-        {
-            QueryKind.Boolean => "bool?",
-            QueryKind.Integer => "int?",
-            QueryKind.Long => "long?",
-            QueryKind.StringArray => "IReadOnlyList<string>?",
-            QueryKind.BooleanArray => "IReadOnlyList<bool>?",
-            QueryKind.IntegerArray => "IReadOnlyList<int>?",
-            QueryKind.LongArray => "IReadOnlyList<long>?",
-            QueryKind.Json => "JsonElement?",
-            QueryKind.DeepObject => "IReadOnlyDictionary<string, string?>?",
-            _ => "string?",
-        };
+        var type = QueryTyping.Type(kind);
 
         // A default would make a required parameter optional, so it is dropped rather than emitted
         // ahead of the other required parameters. A document that allows a null value keeps the
