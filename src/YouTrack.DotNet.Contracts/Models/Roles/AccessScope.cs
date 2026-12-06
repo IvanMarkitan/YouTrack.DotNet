@@ -8,7 +8,11 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>AccessScope</c> schema.</summary>
-[YouTrackDiscriminator("$type", "GlobalScope", typeof(GlobalScope), "OrganizationScope", typeof(OrganizationScope), "ProjectScope", typeof(ProjectScope))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(AccessScope), "AccessScope")]
+[JsonDerivedType(typeof(GlobalScope), "GlobalScope")]
+[JsonDerivedType(typeof(OrganizationScope), "OrganizationScope")]
+[JsonDerivedType(typeof(ProjectScope), "ProjectScope")]
 public partial class AccessScope
 {
     /// <summary>The <c>id</c> field.</summary>

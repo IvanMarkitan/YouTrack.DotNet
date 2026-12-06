@@ -8,7 +8,14 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an issue folder, such as a project, a saved search, or a tag.</summary>
-[YouTrackDiscriminator("$type", "Project", typeof(Project), "WatchFolder", typeof(WatchFolder), "SavedQuery", typeof(SavedQuery), "StarWatchFolder", typeof(StarWatchFolder), "Tag", typeof(Tag), "IssueTag", typeof(IssueTag))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(IssueFolder), "IssueFolder")]
+[JsonDerivedType(typeof(Project), "Project")]
+[JsonDerivedType(typeof(WatchFolder), "WatchFolder")]
+[JsonDerivedType(typeof(SavedQuery), "SavedQuery")]
+[JsonDerivedType(typeof(StarWatchFolder), "StarWatchFolder")]
+[JsonDerivedType(typeof(Tag), "Tag")]
+[JsonDerivedType(typeof(IssueTag), "IssueTag")]
 public partial class IssueFolder
 {
     /// <summary>The <c>id</c> field.</summary>

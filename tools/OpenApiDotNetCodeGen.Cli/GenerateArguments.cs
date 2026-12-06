@@ -30,8 +30,6 @@ internal sealed class GenerateArguments
 
     public string? ApiInterfaceName { get; private set; }
 
-    public string? DiscriminatorAttributeName { get; private set; }
-
     public string? ServiceName { get; private set; }
 
     public string? FallbackBaseUrl { get; private set; }
@@ -156,19 +154,6 @@ internal sealed class GenerateArguments
                     }
 
                     ApiInterfaceName = api;
-                    break;
-                case "--discriminator":
-                    if (!Take(args, ref index, out var discriminator))
-                    {
-                        return Fail("--discriminator needs a value.");
-                    }
-
-                    if (!Naming.IsIdentifier(discriminator))
-                    {
-                        return Fail("--discriminator must be a C# identifier, for example AcmeDiscriminator.");
-                    }
-
-                    DiscriminatorAttributeName = discriminator;
                     break;
                 case "--service":
                     if (!Take(args, ref index, out var service))
@@ -612,7 +597,6 @@ internal sealed class GenerateArguments
             ContractsNamespace = ContractsNamespace,
             ClientClassName = ClientClassName,
             ApiInterfaceName = ApiInterfaceName,
-            DiscriminatorAttributeName = DiscriminatorAttributeName,
             ServiceName = ServiceName,
             FallbackBaseUrl = FallbackBaseUrl,
             ModelDomains = ModelDomains,

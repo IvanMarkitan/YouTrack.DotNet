@@ -3,10 +3,14 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a simple-type custom field in the issue.</summary>
-[YouTrackDiscriminator("$type", "DateIssueCustomField", typeof(DateIssueCustomField))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(SimpleIssueCustomField), "SimpleIssueCustomField")]
+[JsonDerivedType(typeof(DateIssueCustomField), "DateIssueCustomField")]
 public partial class SimpleIssueCustomField : IssueCustomField
 {
 }

@@ -8,7 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents field value that can be localized.</summary>
-[YouTrackDiscriminator("$type", "EnumBundleElement", typeof(EnumBundleElement), "StateBundleElement", typeof(StateBundleElement))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(LocalizableBundleElement), "LocalizableBundleElement")]
+[JsonDerivedType(typeof(EnumBundleElement), "EnumBundleElement")]
+[JsonDerivedType(typeof(StateBundleElement), "StateBundleElement")]
 public partial class LocalizableBundleElement : BundleElement
 {
     /// <summary>The <c>localizedName</c> field.</summary>

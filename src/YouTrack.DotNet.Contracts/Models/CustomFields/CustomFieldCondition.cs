@@ -8,7 +8,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the condition for showing a custom field.</summary>
-[YouTrackDiscriminator("$type", "FieldBasedCondition", typeof(FieldBasedCondition))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(CustomFieldCondition), "CustomFieldCondition")]
+[JsonDerivedType(typeof(FieldBasedCondition), "FieldBasedCondition")]
 public partial class CustomFieldCondition
 {
     /// <summary>The <c>id</c> field.</summary>

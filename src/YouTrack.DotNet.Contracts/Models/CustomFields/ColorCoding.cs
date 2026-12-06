@@ -8,7 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Describes rules that define which colors are used for cards on the agile board.</summary>
-[YouTrackDiscriminator("$type", "FieldBasedColorCoding", typeof(FieldBasedColorCoding), "ProjectBasedColorCoding", typeof(ProjectBasedColorCoding))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(ColorCoding), "ColorCoding")]
+[JsonDerivedType(typeof(FieldBasedColorCoding), "FieldBasedColorCoding")]
+[JsonDerivedType(typeof(ProjectBasedColorCoding), "ProjectBasedColorCoding")]
 public partial class ColorCoding
 {
     /// <summary>The <c>id</c> field.</summary>

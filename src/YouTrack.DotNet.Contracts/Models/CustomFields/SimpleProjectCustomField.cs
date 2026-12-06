@@ -3,10 +3,14 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents project settings for the fields of the following types: `integer`, `float`, `date`, `date and time`, `string`.</summary>
-[YouTrackDiscriminator("$type", "TextProjectCustomField", typeof(TextProjectCustomField))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(SimpleProjectCustomField), "SimpleProjectCustomField")]
+[JsonDerivedType(typeof(TextProjectCustomField), "TextProjectCustomField")]
 public partial class SimpleProjectCustomField : ProjectCustomField
 {
 }

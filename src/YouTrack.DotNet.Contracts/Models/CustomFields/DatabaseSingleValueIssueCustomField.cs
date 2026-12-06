@@ -3,10 +3,21 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a a single-value custom field in the issue.</summary>
-[YouTrackDiscriminator("$type", "SingleBuildIssueCustomField", typeof(SingleBuildIssueCustomField), "SingleEnumIssueCustomField", typeof(SingleEnumIssueCustomField), "SingleGroupIssueCustomField", typeof(SingleGroupIssueCustomField), "SingleOwnedIssueCustomField", typeof(SingleOwnedIssueCustomField), "SingleUserIssueCustomField", typeof(SingleUserIssueCustomField), "SingleVersionIssueCustomField", typeof(SingleVersionIssueCustomField), "StateIssueCustomField", typeof(StateIssueCustomField), "StateMachineIssueCustomField", typeof(StateMachineIssueCustomField))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(DatabaseSingleValueIssueCustomField), "SingleValueIssueCustomField")]
+[JsonDerivedType(typeof(SingleBuildIssueCustomField), "SingleBuildIssueCustomField")]
+[JsonDerivedType(typeof(SingleEnumIssueCustomField), "SingleEnumIssueCustomField")]
+[JsonDerivedType(typeof(SingleGroupIssueCustomField), "SingleGroupIssueCustomField")]
+[JsonDerivedType(typeof(SingleOwnedIssueCustomField), "SingleOwnedIssueCustomField")]
+[JsonDerivedType(typeof(SingleUserIssueCustomField), "SingleUserIssueCustomField")]
+[JsonDerivedType(typeof(SingleVersionIssueCustomField), "SingleVersionIssueCustomField")]
+[JsonDerivedType(typeof(StateIssueCustomField), "StateIssueCustomField")]
+[JsonDerivedType(typeof(StateMachineIssueCustomField), "StateMachineIssueCustomField")]
 public partial class DatabaseSingleValueIssueCustomField : IssueCustomField
 {
 }

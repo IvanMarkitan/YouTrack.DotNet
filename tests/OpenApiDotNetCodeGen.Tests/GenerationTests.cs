@@ -226,6 +226,15 @@ public sealed class GenerationTests
             var holder = File.ReadAllText(
                 Directory.GetFiles(models, "Holder.cs", SearchOption.AllDirectories).Single());
             Assert.Contains("public Animal? Pet { get; set; }", holder);
+
+            // The base names its own subtypes, so System.Text.Json resolves the union without the
+            // hand-written converter the generator used to scaffold.
+            var animal = File.ReadAllText(
+                Directory.GetFiles(models, "Animal.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("using System.Text.Json.Serialization;", animal);
+            Assert.Contains("[JsonPolymorphic(TypeDiscriminatorPropertyName = \"kind\")]", animal);
+            Assert.Contains("[JsonDerivedType(typeof(Cat), \"Cat\")]", animal);
+            Assert.Contains("[JsonDerivedType(typeof(Dog), \"Dog\")]", animal);
         }
         finally
         {

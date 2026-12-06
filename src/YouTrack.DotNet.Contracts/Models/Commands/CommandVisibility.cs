@@ -8,7 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Visibility settings of the comment that is added along with the command.</summary>
-[YouTrackDiscriminator("$type", "CommandLimitedVisibility", typeof(CommandLimitedVisibility), "CommandUnlimitedVisibility", typeof(CommandUnlimitedVisibility))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(CommandVisibility), "CommandVisibility")]
+[JsonDerivedType(typeof(CommandLimitedVisibility), "CommandLimitedVisibility")]
+[JsonDerivedType(typeof(CommandUnlimitedVisibility), "CommandUnlimitedVisibility")]
 public partial class CommandVisibility
 {
     /// <summary>The <c>id</c> field.</summary>

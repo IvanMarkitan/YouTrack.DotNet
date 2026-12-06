@@ -3,10 +3,19 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a custom field that may have multiple values in the issue.</summary>
-[YouTrackDiscriminator("$type", "MultiBuildIssueCustomField", typeof(MultiBuildIssueCustomField), "MultiEnumIssueCustomField", typeof(MultiEnumIssueCustomField), "MultiGroupIssueCustomField", typeof(MultiGroupIssueCustomField), "MultiOwnedIssueCustomField", typeof(MultiOwnedIssueCustomField), "MultiUserIssueCustomField", typeof(MultiUserIssueCustomField), "MultiVersionIssueCustomField", typeof(MultiVersionIssueCustomField))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(DatabaseMultiValueIssueCustomField), "MultiValueIssueCustomField")]
+[JsonDerivedType(typeof(MultiBuildIssueCustomField), "MultiBuildIssueCustomField")]
+[JsonDerivedType(typeof(MultiEnumIssueCustomField), "MultiEnumIssueCustomField")]
+[JsonDerivedType(typeof(MultiGroupIssueCustomField), "MultiGroupIssueCustomField")]
+[JsonDerivedType(typeof(MultiOwnedIssueCustomField), "MultiOwnedIssueCustomField")]
+[JsonDerivedType(typeof(MultiUserIssueCustomField), "MultiUserIssueCustomField")]
+[JsonDerivedType(typeof(MultiVersionIssueCustomField), "MultiVersionIssueCustomField")]
 public partial class DatabaseMultiValueIssueCustomField : IssueCustomField
 {
 }

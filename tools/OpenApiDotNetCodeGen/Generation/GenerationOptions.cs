@@ -80,9 +80,6 @@ public sealed record GenerationOptions
     /// <summary>The API interface; derived from the service name when omitted.</summary>
     public string? ApiInterfaceName { get; init; }
 
-    /// <summary>The discriminator attribute; derived from the service name when omitted.</summary>
-    public string? DiscriminatorAttributeName { get; init; }
-
     /// <summary>
     /// The product name used in generated documentation text; derived from the document's
     /// <c>info.title</c> when omitted, with a version tail and words such as <c>API</c> dropped.

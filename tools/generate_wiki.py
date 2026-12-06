@@ -40,7 +40,8 @@ CLASS_RE = re.compile(r"^public partial class (?P<name>\w+)(?: : (?P<base>\w+))?
 MEMBER_RE = re.compile(
     r"^    public (?:required )?(?P<type>[^\s]+) (?P<name>\w+) \{ get; init; \}"
 )
-DISCRIMINATOR_RE = re.compile(r"^\[YouTrackDiscriminator\(")
+DISCRIMINATOR_RE = re.compile(r"^\[JsonPolymorphic\(")
+DERIVED_TYPE_RE = re.compile(r"^\[JsonDerivedType\(")
 
 # Editorial names for the resource groups. A group the map does not know falls
 # back to a camel-case split, so a new spec still produces a usable page.
@@ -199,6 +200,7 @@ def read_models(directory: Path) -> list[Model]:
         name = path.stem
         base = ""
         derived = 0
+        polymorphic = False
         declared = False
         for line in read_text(path).splitlines():
             declaration = CLASS_RE.match(line)
@@ -206,7 +208,12 @@ def read_models(directory: Path) -> list[Model]:
                 declared = True
                 base = declaration.group("base") or ""
             if DISCRIMINATOR_RE.match(line):
-                derived = line.count("typeof(")
+                polymorphic = True
+            elif DERIVED_TYPE_RE.match(line):
+                derived += 1
+        if polymorphic:
+            # The first entry names the base itself, so the table counts its subtypes.
+            derived = max(derived - 1, 0)
         if not declared:
             # A `<Operation>Parameters` record is a request type, not a schema of the
             # document, so it is not part of the model table.
@@ -340,8 +347,9 @@ def build_models_page(
         "* `allOf` with a single `$ref` becomes C# inheritance — the child class declares only "
         "its own properties, so inherited members are set through the base type.",
         "* A schema with a discriminator and descendants is marked "
-        "[`[YouTrackDiscriminator]`](Polymorphism) and its *own* `$type` property is dropped, "
-        "because the converter writes the discriminator.",
+        "[`[JsonPolymorphic]`](Polymorphism) with one `[JsonDerivedType]` per schema in the "
+        "hierarchy, and its *own* `$type` property is dropped, because `System.Text.Json` owns "
+        "that member.",
         "* `readOnly`, `writeOnly` and `enum` annotations are documented in `<remarks>`; they are "
         "not enforced at runtime, so a read-only property is still settable and simply ignored by "
         "the server, and a write-only one is still sent in a request and read from a response.",

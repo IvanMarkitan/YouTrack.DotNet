@@ -8,7 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents visibility settings of an entity, for example, an issue or a comment.</summary>
-[YouTrackDiscriminator("$type", "LimitedVisibility", typeof(LimitedVisibility), "UnlimitedVisibility", typeof(UnlimitedVisibility))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(Visibility), "Visibility")]
+[JsonDerivedType(typeof(LimitedVisibility), "LimitedVisibility")]
+[JsonDerivedType(typeof(UnlimitedVisibility), "UnlimitedVisibility")]
 public partial class Visibility
 {
     /// <summary>The <c>id</c> field.</summary>

@@ -8,7 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Base entity for different swimlane settings</summary>
-[YouTrackDiscriminator("$type", "AttributeBasedSwimlaneSettings", typeof(AttributeBasedSwimlaneSettings), "IssueBasedSwimlaneSettings", typeof(IssueBasedSwimlaneSettings))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(SwimlaneSettings), "SwimlaneSettings")]
+[JsonDerivedType(typeof(AttributeBasedSwimlaneSettings), "AttributeBasedSwimlaneSettings")]
+[JsonDerivedType(typeof(IssueBasedSwimlaneSettings), "IssueBasedSwimlaneSettings")]
 public partial class SwimlaneSettings
 {
     /// <summary>The <c>enabled</c> field.</summary>

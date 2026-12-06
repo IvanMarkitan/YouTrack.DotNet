@@ -8,7 +8,15 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Bundle</c> schema.</summary>
-[YouTrackDiscriminator("$type", "BaseBundle", typeof(BaseBundle), "UserBundle", typeof(UserBundle), "BuildBundle", typeof(BuildBundle), "EnumBundle", typeof(EnumBundle), "OwnedBundle", typeof(OwnedBundle), "StateBundle", typeof(StateBundle), "VersionBundle", typeof(VersionBundle))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(Bundle), "Bundle")]
+[JsonDerivedType(typeof(BaseBundle), "BaseBundle")]
+[JsonDerivedType(typeof(UserBundle), "UserBundle")]
+[JsonDerivedType(typeof(BuildBundle), "BuildBundle")]
+[JsonDerivedType(typeof(EnumBundle), "EnumBundle")]
+[JsonDerivedType(typeof(OwnedBundle), "OwnedBundle")]
+[JsonDerivedType(typeof(StateBundle), "StateBundle")]
+[JsonDerivedType(typeof(VersionBundle), "VersionBundle")]
 public partial class Bundle
 {
     /// <summary>The <c>id</c> field.</summary>

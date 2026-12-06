@@ -3,10 +3,18 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents custom field default settings for enumerated fields.</summary>
-[YouTrackDiscriminator("$type", "BuildBundleCustomFieldDefaults", typeof(BuildBundleCustomFieldDefaults), "EnumBundleCustomFieldDefaults", typeof(EnumBundleCustomFieldDefaults), "OwnedBundleCustomFieldDefaults", typeof(OwnedBundleCustomFieldDefaults), "StateBundleCustomFieldDefaults", typeof(StateBundleCustomFieldDefaults), "VersionBundleCustomFieldDefaults", typeof(VersionBundleCustomFieldDefaults))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(BundleCustomFieldDefaults), "BundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(BuildBundleCustomFieldDefaults), "BuildBundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(EnumBundleCustomFieldDefaults), "EnumBundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(OwnedBundleCustomFieldDefaults), "OwnedBundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(StateBundleCustomFieldDefaults), "StateBundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(VersionBundleCustomFieldDefaults), "VersionBundleCustomFieldDefaults")]
 public partial class BundleCustomFieldDefaults : CustomFieldDefaults
 {
 }

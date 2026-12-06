@@ -23,7 +23,6 @@ public sealed class ScaffoldTests
                 ContractsNamespace = "Acme.Contracts",
                 ClientClassName = "AcmeClient",
                 ApiInterfaceName = "IAcmeApi",
-                DiscriminatorAttributeName = "AcmeDiscriminator",
                 ServiceName = "Acme",
                 FallbackBaseUrl = "https://acme.test/api/",
                 Scaffold = true,
@@ -42,7 +41,7 @@ public sealed class ScaffoldTests
             var result = CodeGenerator.Generate(options);
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
-            Assert.Equal(10, result.ScaffoldedFiles.Count);
+            Assert.Equal(8, result.ScaffoldedFiles.Count);
             Assert.Empty(result.KeptScaffoldFiles);
             Assert.DoesNotContain(
                 result.Warnings,
@@ -90,9 +89,15 @@ public sealed class ScaffoldTests
             Assert.True(File.Exists(Path.Combine(sdk, "Transport", "ApiError.cs")));
             Assert.False(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeJson.cs")));
-            Assert.True(File.Exists(Path.Combine(sdk, "AcmeDiscriminatorConverterFactory.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));
-            Assert.True(File.Exists(Path.Combine(contracts, "AcmeDiscriminatorAttribute.cs")));
+            Assert.False(File.Exists(Path.Combine(sdk, "AcmeDiscriminatorConverterFactory.cs")));
+            Assert.False(File.Exists(Path.Combine(contracts, "AcmeDiscriminatorAttribute.cs")));
+
+            // The runtime hands polymorphism to System.Text.Json, so the discriminator may sit
+            // anywhere in the object and no converter reads attributes by reflection.
+            var json = File.ReadAllText(Path.Combine(sdk, "AcmeJson.cs"));
+            Assert.Contains("AllowOutOfOrderMetadataProperties = true", json);
+            Assert.DoesNotContain("Discriminator", json, StringComparison.Ordinal);
 
             // The solution sits beside the pair, is named after the SDK project, and lists both
             // projects the pass wrote with the relative paths a solution file reads.
@@ -109,7 +114,7 @@ public sealed class ScaffoldTests
 
             Assert.Equal(GenerationStatus.Succeeded, again.Status);
             Assert.Empty(again.ScaffoldedFiles);
-            Assert.Equal(10, again.KeptScaffoldFiles.Count);
+            Assert.Equal(8, again.KeptScaffoldFiles.Count);
             Assert.Equal(solutionPath, again.SolutionFile);
             Assert.Equal(client, File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs")));
         }
@@ -137,7 +142,6 @@ public sealed class ScaffoldTests
                 ContractsNamespace = "Acme.Contracts",
                 ClientClassName = "AcmeClient",
                 ApiInterfaceName = "IAcmeApi",
-                DiscriminatorAttributeName = "AcmeDiscriminator",
                 ServiceName = "Acme",
                 FallbackBaseUrl = "https://acme.test/api/",
                 Scaffold = true,
@@ -266,7 +270,6 @@ public sealed class ScaffoldTests
                 ContractsNamespace = "Acme.Contracts",
                 ClientClassName = "AcmeClient",
                 ApiInterfaceName = "IAcmeApi",
-                DiscriminatorAttributeName = "AcmeDiscriminator",
                 ServiceName = "Acme",
                 FallbackBaseUrl = "https://acme.test/api/",
                 Scaffold = true,
@@ -311,7 +314,6 @@ public sealed class ScaffoldTests
                 ContractsNamespace = "Acme.Contracts",
                 ClientClassName = "AcmeClient",
                 ApiInterfaceName = "IAcmeApi",
-                DiscriminatorAttributeName = "AcmeDiscriminator",
                 ServiceName = "Acme",
                 FallbackBaseUrl = "https://acme.test/api/",
                 Scaffold = true,
@@ -395,7 +397,6 @@ public sealed class ScaffoldTests
                 ContractsNamespace = "Acme.Contracts",
                 ClientClassName = "AcmeClient",
                 ApiInterfaceName = "IAcmeApi",
-                DiscriminatorAttributeName = "AcmeDiscriminator",
                 ServiceName = "Acme",
                 FallbackBaseUrl = "https://acme.test/api/",
                 Scaffold = false,
@@ -441,7 +442,7 @@ public sealed class ScaffoldTests
             Assert.Equal(GenerationStatus.Succeeded, first.Status);
             var manifest = Assert.IsType<string>(first.OutputManifestFile);
             Assert.EndsWith("Acme.Sdk.apigen.manifest.json", manifest);
-            Assert.Equal(10, Entries(manifest, "scaffold").Count);
+            Assert.Equal(8, Entries(manifest, "scaffold").Count);
             Assert.Contains(
                 Entries(manifest, "generated"),
                 entry => entry["path"]!.GetValue<string>().EndsWith("Document.cs", StringComparison.Ordinal));
@@ -453,7 +454,7 @@ public sealed class ScaffoldTests
             Assert.Equal(GenerationStatus.Succeeded, second.Status);
             Assert.Equal(["Acme.Sdk/RetiredRuntime.cs"], second.RemovedScaffoldFiles);
             Assert.False(File.Exists(Path.Combine(sdk, "RetiredRuntime.cs")));
-            Assert.Equal(10, Entries(manifest, "scaffold").Count);
+            Assert.Equal(8, Entries(manifest, "scaffold").Count);
         }
         finally
         {
@@ -677,7 +678,6 @@ public sealed class ScaffoldTests
         ContractsNamespace = "Acme.Contracts",
         ClientClassName = "AcmeClient",
         ApiInterfaceName = "IAcmeApi",
-        DiscriminatorAttributeName = "AcmeDiscriminator",
         ServiceName = "Acme",
         FallbackBaseUrl = "https://acme.test/api/",
         Scaffold = true,

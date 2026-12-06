@@ -8,7 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents string reference to the value.</summary>
-[YouTrackDiscriminator("$type", "AgileColumnFieldValue", typeof(AgileColumnFieldValue), "SwimlaneEntityAttributeValue", typeof(SwimlaneEntityAttributeValue))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(DatabaseAttributeValue), "DatabaseAttributeValue")]
+[JsonDerivedType(typeof(AgileColumnFieldValue), "AgileColumnFieldValue")]
+[JsonDerivedType(typeof(SwimlaneEntityAttributeValue), "SwimlaneEntityAttributeValue")]
 public partial class DatabaseAttributeValue
 {
     /// <summary>The <c>id</c> field.</summary>

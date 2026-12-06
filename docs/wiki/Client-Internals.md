@@ -190,25 +190,24 @@ part built from the `Stream` and file-name arguments.
 
 ## Discriminator handling
 
-`YouTrackDiscriminatorConverterFactory` claims every type marked with
-`[YouTrackDiscriminator]`. On read it buffers the object as a `JsonDocument`, looks for the
-discriminator anywhere in it, deserializes into the mapped subtype, and falls back to the declared
-type when the property is absent or unknown. On write it serializes the runtime type with the
-non-discriminating options and then emits `$type` first, which is why round-tripping a derived
-instance preserves its schema name without duplicating the property.
+The generated models use `System.Text.Json`'s own polymorphism: a union base carries
+`[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]` and one `[JsonDerivedType]` per schema in
+the hierarchy, the base included. No converter is installed and no attribute is read by reflection.
 
-The non-discriminating `Fallback` options exist only to stop the converter from recursing into
-itself when it re-serializes or re-deserializes the same object. They are not part of the public
-surface.
+`YouTrackJson.Options` adds the one setting the wire format needs:
+
+```csharp
+AllowOutOfOrderMetadataProperties = true,
+```
+
+Without it the built-in support insists the discriminator be the first property, and YouTrack writes
+it late (see [Polymorphism](Polymorphism) for the live failure that motivates the setting).
 
 Two limitations follow from the design:
 
-* A property typed as a base class only dispatches when that base class carries the attribute.
-  Properties typed `JsonElement?` stay raw JSON.
-* Buffering the object means a polymorphic payload is parsed twice and held in memory once. This is
-  the price of accepting a discriminator that is not the first property; the built-in
-  `[JsonPolymorphic]` cannot do it (see [Polymorphism](Polymorphism) for the live failure that
-  motivated the converter).
+* A property typed as a base class dispatches on its `$type`; a property typed `JsonElement?` stays
+  raw JSON.
+* An unrecognized `$type` value throws `JsonException` instead of falling back to the declared type.
 
 ## Responses and failures
 

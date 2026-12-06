@@ -10,7 +10,28 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>IssueCustomField</c> schema.</summary>
-[YouTrackDiscriminator("$type", "MultiValueIssueCustomField", typeof(DatabaseMultiValueIssueCustomField), "SingleValueIssueCustomField", typeof(DatabaseSingleValueIssueCustomField), "PeriodIssueCustomField", typeof(PeriodIssueCustomField), "SimpleIssueCustomField", typeof(SimpleIssueCustomField), "TextIssueCustomField", typeof(TextIssueCustomField), "MultiBuildIssueCustomField", typeof(MultiBuildIssueCustomField), "MultiEnumIssueCustomField", typeof(MultiEnumIssueCustomField), "MultiGroupIssueCustomField", typeof(MultiGroupIssueCustomField), "MultiOwnedIssueCustomField", typeof(MultiOwnedIssueCustomField), "MultiUserIssueCustomField", typeof(MultiUserIssueCustomField), "MultiVersionIssueCustomField", typeof(MultiVersionIssueCustomField), "SingleBuildIssueCustomField", typeof(SingleBuildIssueCustomField), "SingleEnumIssueCustomField", typeof(SingleEnumIssueCustomField), "SingleGroupIssueCustomField", typeof(SingleGroupIssueCustomField), "SingleOwnedIssueCustomField", typeof(SingleOwnedIssueCustomField), "SingleUserIssueCustomField", typeof(SingleUserIssueCustomField), "SingleVersionIssueCustomField", typeof(SingleVersionIssueCustomField), "StateIssueCustomField", typeof(StateIssueCustomField), "StateMachineIssueCustomField", typeof(StateMachineIssueCustomField), "DateIssueCustomField", typeof(DateIssueCustomField))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(IssueCustomField), "IssueCustomField")]
+[JsonDerivedType(typeof(DatabaseMultiValueIssueCustomField), "MultiValueIssueCustomField")]
+[JsonDerivedType(typeof(DatabaseSingleValueIssueCustomField), "SingleValueIssueCustomField")]
+[JsonDerivedType(typeof(PeriodIssueCustomField), "PeriodIssueCustomField")]
+[JsonDerivedType(typeof(SimpleIssueCustomField), "SimpleIssueCustomField")]
+[JsonDerivedType(typeof(TextIssueCustomField), "TextIssueCustomField")]
+[JsonDerivedType(typeof(MultiBuildIssueCustomField), "MultiBuildIssueCustomField")]
+[JsonDerivedType(typeof(MultiEnumIssueCustomField), "MultiEnumIssueCustomField")]
+[JsonDerivedType(typeof(MultiGroupIssueCustomField), "MultiGroupIssueCustomField")]
+[JsonDerivedType(typeof(MultiOwnedIssueCustomField), "MultiOwnedIssueCustomField")]
+[JsonDerivedType(typeof(MultiUserIssueCustomField), "MultiUserIssueCustomField")]
+[JsonDerivedType(typeof(MultiVersionIssueCustomField), "MultiVersionIssueCustomField")]
+[JsonDerivedType(typeof(SingleBuildIssueCustomField), "SingleBuildIssueCustomField")]
+[JsonDerivedType(typeof(SingleEnumIssueCustomField), "SingleEnumIssueCustomField")]
+[JsonDerivedType(typeof(SingleGroupIssueCustomField), "SingleGroupIssueCustomField")]
+[JsonDerivedType(typeof(SingleOwnedIssueCustomField), "SingleOwnedIssueCustomField")]
+[JsonDerivedType(typeof(SingleUserIssueCustomField), "SingleUserIssueCustomField")]
+[JsonDerivedType(typeof(SingleVersionIssueCustomField), "SingleVersionIssueCustomField")]
+[JsonDerivedType(typeof(StateIssueCustomField), "StateIssueCustomField")]
+[JsonDerivedType(typeof(StateMachineIssueCustomField), "StateMachineIssueCustomField")]
+[JsonDerivedType(typeof(DateIssueCustomField), "DateIssueCustomField")]
 public partial class IssueCustomField
 {
     /// <summary>The <c>id</c> field.</summary>

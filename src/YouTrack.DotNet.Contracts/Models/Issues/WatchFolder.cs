@@ -8,7 +8,12 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>`WatchFolder` is a common abstract ancestor for saved searches and tags.</summary>
-[YouTrackDiscriminator("$type", "SavedQuery", typeof(SavedQuery), "StarWatchFolder", typeof(StarWatchFolder), "Tag", typeof(Tag), "IssueTag", typeof(IssueTag))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(WatchFolder), "WatchFolder")]
+[JsonDerivedType(typeof(SavedQuery), "SavedQuery")]
+[JsonDerivedType(typeof(StarWatchFolder), "StarWatchFolder")]
+[JsonDerivedType(typeof(Tag), "Tag")]
+[JsonDerivedType(typeof(IssueTag), "IssueTag")]
 public partial class WatchFolder : IssueFolder
 {
     /// <summary>The <c>owner</c> field.</summary>

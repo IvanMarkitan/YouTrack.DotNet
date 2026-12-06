@@ -3,10 +3,16 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the change in attributes of a simple type in the target entity: Issue, IssueComment, WorkItem, IssueAttachment.</summary>
-[YouTrackDiscriminator("$type", "IssueResolvedActivityItem", typeof(IssueResolvedActivityItem), "TextMarkupActivityItem", typeof(TextMarkupActivityItem), "UsesMarkupActivityItem", typeof(UsesMarkupActivityItem))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(SimpleValueActivityItem), "SimpleValueActivityItem")]
+[JsonDerivedType(typeof(IssueResolvedActivityItem), "IssueResolvedActivityItem")]
+[JsonDerivedType(typeof(TextMarkupActivityItem), "TextMarkupActivityItem")]
+[JsonDerivedType(typeof(UsesMarkupActivityItem), "UsesMarkupActivityItem")]
 public partial class SimpleValueActivityItem : SingleValueActivityItem
 {
 }

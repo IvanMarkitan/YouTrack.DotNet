@@ -9,7 +9,18 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>The basic entity that represents a VCS or a build server integration configured for a project.</summary>
-[YouTrackDiscriminator("$type", "JenkinsChangesProcessor", typeof(JenkinsChangesProcessor), "TeamcityChangesProcessor", typeof(TeamcityChangesProcessor), "VcsHostingChangesProcessor", typeof(VcsHostingChangesProcessor), "BitBucketChangesProcessor", typeof(BitBucketChangesProcessor), "BitbucketStandaloneChangesProcessor", typeof(BitbucketStandaloneChangesProcessor), "GitHubChangesProcessor", typeof(GitHubChangesProcessor), "GitLabChangesProcessor", typeof(GitLabChangesProcessor), "GiteaChangesProcessor", typeof(GiteaChangesProcessor), "GogsChangesProcessor", typeof(GogsChangesProcessor), "SpaceChangesProcessor", typeof(SpaceChangesProcessor))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(ChangesProcessor), "ChangesProcessor")]
+[JsonDerivedType(typeof(JenkinsChangesProcessor), "JenkinsChangesProcessor")]
+[JsonDerivedType(typeof(TeamcityChangesProcessor), "TeamcityChangesProcessor")]
+[JsonDerivedType(typeof(VcsHostingChangesProcessor), "VcsHostingChangesProcessor")]
+[JsonDerivedType(typeof(BitBucketChangesProcessor), "BitBucketChangesProcessor")]
+[JsonDerivedType(typeof(BitbucketStandaloneChangesProcessor), "BitbucketStandaloneChangesProcessor")]
+[JsonDerivedType(typeof(GitHubChangesProcessor), "GitHubChangesProcessor")]
+[JsonDerivedType(typeof(GitLabChangesProcessor), "GitLabChangesProcessor")]
+[JsonDerivedType(typeof(GiteaChangesProcessor), "GiteaChangesProcessor")]
+[JsonDerivedType(typeof(GogsChangesProcessor), "GogsChangesProcessor")]
+[JsonDerivedType(typeof(SpaceChangesProcessor), "SpaceChangesProcessor")]
 public partial class ChangesProcessor
 {
     /// <summary>The <c>addComments</c> field.</summary>

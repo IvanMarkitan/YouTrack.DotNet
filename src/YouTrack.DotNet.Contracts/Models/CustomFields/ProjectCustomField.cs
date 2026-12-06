@@ -8,7 +8,19 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>ProjectCustomField</c> schema.</summary>
-[YouTrackDiscriminator("$type", "BundleProjectCustomField", typeof(BundleProjectCustomField), "GroupProjectCustomField", typeof(GroupProjectCustomField), "PeriodProjectCustomField", typeof(PeriodProjectCustomField), "SimpleProjectCustomField", typeof(SimpleProjectCustomField), "BuildProjectCustomField", typeof(BuildProjectCustomField), "EnumProjectCustomField", typeof(EnumProjectCustomField), "OwnedProjectCustomField", typeof(OwnedProjectCustomField), "StateProjectCustomField", typeof(StateProjectCustomField), "UserProjectCustomField", typeof(UserProjectCustomField), "VersionProjectCustomField", typeof(VersionProjectCustomField), "TextProjectCustomField", typeof(TextProjectCustomField))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(ProjectCustomField), "ProjectCustomField")]
+[JsonDerivedType(typeof(BundleProjectCustomField), "BundleProjectCustomField")]
+[JsonDerivedType(typeof(GroupProjectCustomField), "GroupProjectCustomField")]
+[JsonDerivedType(typeof(PeriodProjectCustomField), "PeriodProjectCustomField")]
+[JsonDerivedType(typeof(SimpleProjectCustomField), "SimpleProjectCustomField")]
+[JsonDerivedType(typeof(BuildProjectCustomField), "BuildProjectCustomField")]
+[JsonDerivedType(typeof(EnumProjectCustomField), "EnumProjectCustomField")]
+[JsonDerivedType(typeof(OwnedProjectCustomField), "OwnedProjectCustomField")]
+[JsonDerivedType(typeof(StateProjectCustomField), "StateProjectCustomField")]
+[JsonDerivedType(typeof(UserProjectCustomField), "UserProjectCustomField")]
+[JsonDerivedType(typeof(VersionProjectCustomField), "VersionProjectCustomField")]
+[JsonDerivedType(typeof(TextProjectCustomField), "TextProjectCustomField")]
 public partial class ProjectCustomField
 {
     /// <summary>The <c>canBeEmpty</c> field.</summary>

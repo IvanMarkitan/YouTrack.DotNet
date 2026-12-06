@@ -9,7 +9,12 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>UserGroup</c> schema.</summary>
-[YouTrackDiscriminator("$type", "AllUsersGroup", typeof(AllUsersGroup), "NestedGroup", typeof(NestedGroup), "ProjectTeam", typeof(ProjectTeam), "RegisteredUsersGroup", typeof(RegisteredUsersGroup))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(UserGroup), "UserGroup")]
+[JsonDerivedType(typeof(AllUsersGroup), "AllUsersGroup")]
+[JsonDerivedType(typeof(NestedGroup), "NestedGroup")]
+[JsonDerivedType(typeof(ProjectTeam), "ProjectTeam")]
+[JsonDerivedType(typeof(RegisteredUsersGroup), "RegisteredUsersGroup")]
 public partial class UserGroup
 {
     /// <summary>The <c>allUsersGroup</c> field.</summary>

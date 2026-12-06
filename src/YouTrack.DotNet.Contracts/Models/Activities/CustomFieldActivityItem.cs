@@ -3,10 +3,14 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an activity that affects a custom field of an issue.</summary>
-[YouTrackDiscriminator("$type", "TextCustomFieldActivityItem", typeof(TextCustomFieldActivityItem))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(CustomFieldActivityItem), "CustomFieldActivityItem")]
+[JsonDerivedType(typeof(TextCustomFieldActivityItem), "TextCustomFieldActivityItem")]
 public partial class CustomFieldActivityItem : ActivityItem
 {
 }

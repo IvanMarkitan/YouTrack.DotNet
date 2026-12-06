@@ -8,7 +8,6 @@ src/
 ├── YouTrack.DotNet.apigen.manifest.json  the scaffold record --clean prunes from
 ├── YouTrack.DotNet.Contracts/
 │   ├── YouTrack.DotNet.Contracts.csproj  net10.0, no package references
-│   ├── YouTrackDiscriminatorAttribute.cs hand-written $type attribute
 │   ├── Models/<Domain>/                232 generated files, grouped by domain
 │   ├── Models/Requests/                9 request-only models and 11 <Operation>Parameters records
 │   └── Models/Responses/               9 response-only models
@@ -18,7 +17,6 @@ src/
     ├── Transport/ApiResponse.cs       hand-written response envelope
     ├── Transport/ApiError.cs          hand-written failed-response record
     ├── YouTrackJson.cs                hand-written serializer options
-    ├── YouTrackDiscriminatorConverterFactory.cs  hand-written $type converter
     ├── YouTrackServiceCollectionExtensions.cs   hand-written AddYouTrackApi registration
     └── Features/                      one vertical slice per resource group
         ├── Shared/ApiEndpoints.cs     the partial ApiEndpoints declaration
@@ -69,12 +67,10 @@ alone.
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Endpoints.cs` | generator | the slice's nested `ApiEndpoints` class |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Api.cs` | generator | the slice's members on `partial IYouTrackApi` |
 | `src/YouTrack.DotNet.apigen.manifest.json` | generator | the scaffold record `--clean` reads; rewritten by every scaffolded run |
-| `src/YouTrack.DotNet.Contracts/YouTrackDiscriminatorAttribute.cs` | hand | the `$type` attribute the models carry |
 | `src/YouTrack.DotNet/YouTrackClient.cs` | hand | base URL, bearer header, URI and query building, JSON, failure mapping |
 | `src/YouTrack.DotNet/Transport/ApiResponse.cs` | hand | the envelope every method returns |
 | `src/YouTrack.DotNet/Transport/ApiError.cs` | hand | status code, request URI, raw body, parsed JSON |
-| `src/YouTrack.DotNet/YouTrackJson.cs` | hand | serializer options and their fallback pair |
-| `src/YouTrack.DotNet/YouTrackDiscriminatorConverterFactory.cs` | hand | the converter that reads and writes `$type` |
+| `src/YouTrack.DotNet/YouTrackJson.cs` | hand | serializer options, including out-of-order discriminator metadata |
 | `src/YouTrack.DotNet/YouTrackServiceCollectionExtensions.cs` | hand | `AddYouTrackApi` typed-client registration |
 | `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj` | hand | target framework, nullable, implicit usings |
 | `src/YouTrack.DotNet/YouTrack.DotNet.csproj` | hand | Contracts reference, `Microsoft.Extensions.Http` |
@@ -127,10 +123,10 @@ The CLI project adds only `Program.cs`, `GenerateArguments.cs`, `CliOutput.cs`, 
 counts instead of captured output.
 
 The defaults reproduce the YouTrack.DotNet SDK. `GenerationOptions` overrides `Namespace`,
-`ContractsNamespace`, `ClientClassName`, `ApiInterfaceName`, `DiscriminatorAttributeName`,
+`ContractsNamespace`, `ClientClassName`, `ApiInterfaceName`,
 `ServiceName`, `FallbackBaseUrl`, `FallbackModelDomain`, `FileSuffix` and `ModelDomainSelector`; the
 CLI exposes all but the last two as `--namespace`, `--contracts-namespace`, `--client`, `--interface`,
-`--discriminator`, `--service`, `--base-url` and `--file-suffix`. `FileSuffix` defaults to empty, so
+`--service`, `--base-url` and `--file-suffix`. `FileSuffix` defaults to empty, so
 files keep plain `.cs` names; `.g.cs` marks them as generated and any other extension replaces `.cs`.
 
 Output is deterministic: the same spec produces byte-identical files, so `git diff` after a

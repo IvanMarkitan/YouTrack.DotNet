@@ -9,7 +9,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>User</c> schema.</summary>
-[YouTrackDiscriminator("$type", "Me", typeof(Me), "VcsUnresolvedUser", typeof(VcsUnresolvedUser))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(User), "User")]
+[JsonDerivedType(typeof(Me), "Me")]
+[JsonDerivedType(typeof(VcsUnresolvedUser), "VcsUnresolvedUser")]
 public partial class User
 {
     /// <summary>The <c>avatarUrl</c> field.</summary>

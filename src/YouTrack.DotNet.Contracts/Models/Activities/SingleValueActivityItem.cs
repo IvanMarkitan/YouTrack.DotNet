@@ -3,10 +3,20 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Describe change of properties that can have single value.</summary>
-[YouTrackDiscriminator("$type", "ProjectActivityItem", typeof(ProjectActivityItem), "SimpleValueActivityItem", typeof(SimpleValueActivityItem), "WorkItemAuthorActivityItem", typeof(WorkItemAuthorActivityItem), "WorkItemDurationActivityItem", typeof(WorkItemDurationActivityItem), "IssueResolvedActivityItem", typeof(IssueResolvedActivityItem), "TextMarkupActivityItem", typeof(TextMarkupActivityItem), "UsesMarkupActivityItem", typeof(UsesMarkupActivityItem))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(SingleValueActivityItem), "SingleValueActivityItem")]
+[JsonDerivedType(typeof(ProjectActivityItem), "ProjectActivityItem")]
+[JsonDerivedType(typeof(SimpleValueActivityItem), "SimpleValueActivityItem")]
+[JsonDerivedType(typeof(WorkItemAuthorActivityItem), "WorkItemAuthorActivityItem")]
+[JsonDerivedType(typeof(WorkItemDurationActivityItem), "WorkItemDurationActivityItem")]
+[JsonDerivedType(typeof(IssueResolvedActivityItem), "IssueResolvedActivityItem")]
+[JsonDerivedType(typeof(TextMarkupActivityItem), "TextMarkupActivityItem")]
+[JsonDerivedType(typeof(UsesMarkupActivityItem), "UsesMarkupActivityItem")]
 public partial class SingleValueActivityItem : ActivityItem
 {
 }

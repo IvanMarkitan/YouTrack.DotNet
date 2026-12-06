@@ -1,4 +1,8 @@
 using System.Net;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using YouTrack.DotNet.Contracts;
 
 namespace YouTrack.DotNet.Tests;
@@ -112,6 +116,44 @@ public sealed class YouTrackClientTests
         Assert.IsType<ActivityItem>(activity);
         Assert.Equal("a-2", activity.Id);
         Assert.Equal("summary", activity.TargetMember);
+    }
+
+    [Fact]
+    public void EveryGeneratedUnionBuildsMetadataWithoutAConverter()
+    {
+        var options = new JsonSerializerOptions
+        {
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+            AllowOutOfOrderMetadataProperties = true,
+        };
+
+        var unions = typeof(ActivityItem).Assembly.GetTypes()
+            .Where(type => type.GetCustomAttribute<JsonPolymorphicAttribute>(inherit: false) is not null)
+            .ToList();
+
+        Assert.NotEmpty(unions);
+        foreach (var union in unions)
+        {
+            var info = options.GetTypeInfo(union);
+            Assert.NotNull(info.PolymorphismOptions);
+            Assert.NotEmpty(info.PolymorphismOptions.DerivedTypes);
+        }
+    }
+
+    [Fact]
+    public void Activities_DeserializeThroughPlainSystemTextJsonPolymorphism()
+    {
+        var options = new JsonSerializerOptions
+        {
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+            AllowOutOfOrderMetadataProperties = true,
+        };
+
+        var activity = JsonSerializer.Deserialize<ActivityItem>(
+            """{"$type":"CreatedDeletedActivityItem","id":"a-3"}""",
+            options);
+
+        Assert.IsType<CreatedDeletedActivityItem>(activity);
     }
 
     [Fact]

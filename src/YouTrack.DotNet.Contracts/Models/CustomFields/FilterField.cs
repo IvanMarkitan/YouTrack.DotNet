@@ -8,7 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an issue property, which can be a predefined field, a custom field, a link, and so on.</summary>
-[YouTrackDiscriminator("$type", "CustomFilterField", typeof(CustomFilterField), "PredefinedFilterField", typeof(PredefinedFilterField))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(FilterField), "FilterField")]
+[JsonDerivedType(typeof(CustomFilterField), "CustomFilterField")]
+[JsonDerivedType(typeof(PredefinedFilterField), "PredefinedFilterField")]
 public partial class FilterField
 {
     /// <summary>The <c>id</c> field.</summary>

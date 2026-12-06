@@ -9,7 +9,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Tag</c> schema.</summary>
-[YouTrackDiscriminator("$type", "IssueTag", typeof(IssueTag))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(Tag), "Tag")]
+[JsonDerivedType(typeof(IssueTag), "IssueTag")]
 public partial class Tag : WatchFolder
 {
     /// <summary>The <c>color</c> field.</summary>

@@ -10,7 +10,35 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>ActivityItem</c> schema.</summary>
-[YouTrackDiscriminator("$type", "CreatedDeletedActivityItem", typeof(CreatedDeletedActivityItem), "CustomFieldActivityItem", typeof(CustomFieldActivityItem), "MultiValueActivityItem", typeof(MultiValueActivityItem), "SingleValueActivityItem", typeof(SingleValueActivityItem), "AttachmentActivityItem", typeof(AttachmentActivityItem), "CommentActivityItem", typeof(CommentActivityItem), "IssueCreatedActivityItem", typeof(IssueCreatedActivityItem), "PullRequestChangeActivityItem", typeof(PullRequestChangeActivityItem), "VcsChangeActivityItem", typeof(VcsChangeActivityItem), "WorkItemActivityItem", typeof(WorkItemActivityItem), "TextCustomFieldActivityItem", typeof(TextCustomFieldActivityItem), "CommentAttachmentsActivityItem", typeof(CommentAttachmentsActivityItem), "LinksActivityItem", typeof(LinksActivityItem), "SprintActivityItem", typeof(SprintActivityItem), "TagsActivityItem", typeof(TagsActivityItem), "VisibilityActivityItem", typeof(VisibilityActivityItem), "VotersActivityItem", typeof(VotersActivityItem), "WorkItemTypeActivityItem", typeof(WorkItemTypeActivityItem), "ProjectActivityItem", typeof(ProjectActivityItem), "SimpleValueActivityItem", typeof(SimpleValueActivityItem), "WorkItemAuthorActivityItem", typeof(WorkItemAuthorActivityItem), "WorkItemDurationActivityItem", typeof(WorkItemDurationActivityItem), "VisibilityGroupActivityItem", typeof(VisibilityGroupActivityItem), "VisibilityUserActivityItem", typeof(VisibilityUserActivityItem), "IssueResolvedActivityItem", typeof(IssueResolvedActivityItem), "TextMarkupActivityItem", typeof(TextMarkupActivityItem), "UsesMarkupActivityItem", typeof(UsesMarkupActivityItem))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(ActivityItem), "ActivityItem")]
+[JsonDerivedType(typeof(CreatedDeletedActivityItem), "CreatedDeletedActivityItem")]
+[JsonDerivedType(typeof(CustomFieldActivityItem), "CustomFieldActivityItem")]
+[JsonDerivedType(typeof(MultiValueActivityItem), "MultiValueActivityItem")]
+[JsonDerivedType(typeof(SingleValueActivityItem), "SingleValueActivityItem")]
+[JsonDerivedType(typeof(AttachmentActivityItem), "AttachmentActivityItem")]
+[JsonDerivedType(typeof(CommentActivityItem), "CommentActivityItem")]
+[JsonDerivedType(typeof(IssueCreatedActivityItem), "IssueCreatedActivityItem")]
+[JsonDerivedType(typeof(PullRequestChangeActivityItem), "PullRequestChangeActivityItem")]
+[JsonDerivedType(typeof(VcsChangeActivityItem), "VcsChangeActivityItem")]
+[JsonDerivedType(typeof(WorkItemActivityItem), "WorkItemActivityItem")]
+[JsonDerivedType(typeof(TextCustomFieldActivityItem), "TextCustomFieldActivityItem")]
+[JsonDerivedType(typeof(CommentAttachmentsActivityItem), "CommentAttachmentsActivityItem")]
+[JsonDerivedType(typeof(LinksActivityItem), "LinksActivityItem")]
+[JsonDerivedType(typeof(SprintActivityItem), "SprintActivityItem")]
+[JsonDerivedType(typeof(TagsActivityItem), "TagsActivityItem")]
+[JsonDerivedType(typeof(VisibilityActivityItem), "VisibilityActivityItem")]
+[JsonDerivedType(typeof(VotersActivityItem), "VotersActivityItem")]
+[JsonDerivedType(typeof(WorkItemTypeActivityItem), "WorkItemTypeActivityItem")]
+[JsonDerivedType(typeof(ProjectActivityItem), "ProjectActivityItem")]
+[JsonDerivedType(typeof(SimpleValueActivityItem), "SimpleValueActivityItem")]
+[JsonDerivedType(typeof(WorkItemAuthorActivityItem), "WorkItemAuthorActivityItem")]
+[JsonDerivedType(typeof(WorkItemDurationActivityItem), "WorkItemDurationActivityItem")]
+[JsonDerivedType(typeof(VisibilityGroupActivityItem), "VisibilityGroupActivityItem")]
+[JsonDerivedType(typeof(VisibilityUserActivityItem), "VisibilityUserActivityItem")]
+[JsonDerivedType(typeof(IssueResolvedActivityItem), "IssueResolvedActivityItem")]
+[JsonDerivedType(typeof(TextMarkupActivityItem), "TextMarkupActivityItem")]
+[JsonDerivedType(typeof(UsesMarkupActivityItem), "UsesMarkupActivityItem")]
 public partial class ActivityItem
 {
     /// <summary>The <c>added</c> field.</summary>

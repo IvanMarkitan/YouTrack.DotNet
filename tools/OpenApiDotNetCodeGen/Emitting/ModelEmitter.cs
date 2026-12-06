@@ -58,14 +58,12 @@ internal sealed class ModelEmitter
         WarnAboutFurtherDiscriminatorBases(schema);
         if (polymorphic)
         {
-            var entries = new List<string> { $"\"{Naming.Literal(discriminator!)}\"" };
+            writer.Line(
+                $"[JsonPolymorphic(TypeDiscriminatorPropertyName = \"{Naming.Literal(discriminator!)}\")]");
             foreach (var (type, value) in DerivedTypes(schema, discriminator!))
             {
-                entries.Add($"\"{Naming.Literal(value)}\"");
-                entries.Add($"typeof({type})");
+                writer.Line($"[JsonDerivedType(typeof({type}), \"{Naming.Literal(value)}\")]");
             }
-
-            writer.Line($"[{_settings.DiscriminatorAttributeName}({string.Join(", ", entries)})]");
         }
 
         if (schema.Deprecated)
@@ -294,7 +292,11 @@ internal sealed class ModelEmitter
 
     private IEnumerable<(string Type, string Value)> DerivedTypes(SchemaInfo root, string discriminator)
     {
-        var used = new HashSet<string>(StringComparer.Ordinal) { discriminator };
+        // The document names the base itself in the discriminator — a User-typed property carries
+        // "$type": "User" — so the base answers to its own value before any subtype does.
+        var own = _discriminatorValues.GetValueOrDefault(root.Name, root.Name);
+        var used = new HashSet<string>(StringComparer.Ordinal) { own, discriminator };
+        yield return (TypeName(root.Name), own);
         foreach (var descendant in Descendants(root))
         {
             var type = TypeName(descendant);

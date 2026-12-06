@@ -8,7 +8,15 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>CustomFieldDefaults</c> schema.</summary>
-[YouTrackDiscriminator("$type", "BundleCustomFieldDefaults", typeof(BundleCustomFieldDefaults), "UserCustomFieldDefaults", typeof(UserCustomFieldDefaults), "BuildBundleCustomFieldDefaults", typeof(BuildBundleCustomFieldDefaults), "EnumBundleCustomFieldDefaults", typeof(EnumBundleCustomFieldDefaults), "OwnedBundleCustomFieldDefaults", typeof(OwnedBundleCustomFieldDefaults), "StateBundleCustomFieldDefaults", typeof(StateBundleCustomFieldDefaults), "VersionBundleCustomFieldDefaults", typeof(VersionBundleCustomFieldDefaults))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(CustomFieldDefaults), "CustomFieldDefaults")]
+[JsonDerivedType(typeof(BundleCustomFieldDefaults), "BundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(UserCustomFieldDefaults), "UserCustomFieldDefaults")]
+[JsonDerivedType(typeof(BuildBundleCustomFieldDefaults), "BuildBundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(EnumBundleCustomFieldDefaults), "EnumBundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(OwnedBundleCustomFieldDefaults), "OwnedBundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(StateBundleCustomFieldDefaults), "StateBundleCustomFieldDefaults")]
+[JsonDerivedType(typeof(VersionBundleCustomFieldDefaults), "VersionBundleCustomFieldDefaults")]
 public partial class CustomFieldDefaults
 {
     /// <summary>The <c>canBeEmpty</c> field.</summary>

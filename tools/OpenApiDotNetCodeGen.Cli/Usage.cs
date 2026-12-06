@@ -48,7 +48,6 @@ internal static class Usage
           --contracts-namespace <name>   emitted model namespace (default: <namespace>.Contracts)
           --client <name>                emitted client class (default: <Service>Client)
           --interface <name>             emitted interface (default: I<Service>Api)
-          --discriminator <name>         emitted attribute (default: <Service>Discriminator)
           --service <name>               product name in generated docs (default: from info.title)
           --model-domains <policy>       model folder policy: 'prefix' (default, the leading word of
                                          the type name past a leading version word), 'flat' (every

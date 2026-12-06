@@ -8,7 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the changes of properties responsible for visibility restriction. Can be VisibilityGroupActivityItem (api-entity-VisibilityGroupActivityItem.topic) or VisibilityUserActivityItem (api-entity-VisibilityUserActivityItem.topic)</summary>
-[YouTrackDiscriminator("$type", "VisibilityGroupActivityItem", typeof(VisibilityGroupActivityItem), "VisibilityUserActivityItem", typeof(VisibilityUserActivityItem))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(VisibilityActivityItem), "VisibilityActivityItem")]
+[JsonDerivedType(typeof(VisibilityGroupActivityItem), "VisibilityGroupActivityItem")]
+[JsonDerivedType(typeof(VisibilityUserActivityItem), "VisibilityUserActivityItem")]
 public partial class VisibilityActivityItem : MultiValueActivityItem
 {
     /// <summary>The <c>targetSubMember</c> field.</summary>

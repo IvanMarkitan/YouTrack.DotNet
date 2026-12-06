@@ -3,10 +3,19 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an action when an entity is created or deleted in an issue. For example, a new comment is created in the issue.</summary>
-[YouTrackDiscriminator("$type", "AttachmentActivityItem", typeof(AttachmentActivityItem), "CommentActivityItem", typeof(CommentActivityItem), "IssueCreatedActivityItem", typeof(IssueCreatedActivityItem), "PullRequestChangeActivityItem", typeof(PullRequestChangeActivityItem), "VcsChangeActivityItem", typeof(VcsChangeActivityItem), "WorkItemActivityItem", typeof(WorkItemActivityItem))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(CreatedDeletedActivityItem), "CreatedDeletedActivityItem")]
+[JsonDerivedType(typeof(AttachmentActivityItem), "AttachmentActivityItem")]
+[JsonDerivedType(typeof(CommentActivityItem), "CommentActivityItem")]
+[JsonDerivedType(typeof(IssueCreatedActivityItem), "IssueCreatedActivityItem")]
+[JsonDerivedType(typeof(PullRequestChangeActivityItem), "PullRequestChangeActivityItem")]
+[JsonDerivedType(typeof(VcsChangeActivityItem), "VcsChangeActivityItem")]
+[JsonDerivedType(typeof(WorkItemActivityItem), "WorkItemActivityItem")]
 public partial class CreatedDeletedActivityItem : ActivityItem
 {
 }

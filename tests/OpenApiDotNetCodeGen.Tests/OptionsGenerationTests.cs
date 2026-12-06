@@ -24,7 +24,6 @@ public sealed class OptionsGenerationTests
                 ContractsNamespace = "Acme.Api.Models",
                 ClientClassName = "AcmeClient",
                 ApiInterfaceName = "IAcmeApi",
-                DiscriminatorAttributeName = "AcmeDiscriminator",
                 ServiceName = "Acme",
                 FallbackBaseUrl = "https://acme.test/api/",
                 FallbackModelDomain = "Entities",
@@ -54,7 +53,10 @@ public sealed class OptionsGenerationTests
 
             var baseModel = ReadSingle(contracts, "Document.cs");
             Assert.Contains("namespace Acme.Api.Models;", baseModel);
-            Assert.Contains("[AcmeDiscriminator(", baseModel);
+            Assert.Contains(
+                "[JsonPolymorphic(TypeDiscriminatorPropertyName = \"$type\")]",
+                baseModel);
+            Assert.Contains("[JsonDerivedType(typeof(Doc), \"Doc\")]", baseModel);
 
             foreach (var file in Directory.GetFiles(sdk, "*.cs", SearchOption.AllDirectories)
                 .Concat(Directory.GetFiles(contracts, "*.cs", SearchOption.AllDirectories)))
@@ -147,7 +149,7 @@ public sealed class OptionsGenerationTests
                 "</Solution>\r\n",
                 File.ReadAllText(solutionPath));
 
-            Assert.Equal(13, result.ScaffoldedFiles.Count);
+            Assert.Equal(11, result.ScaffoldedFiles.Count);
         }
         finally
         {

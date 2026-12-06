@@ -9,7 +9,6 @@ internal readonly record struct SpecNames(
     string ContractsNamespace,
     string ClientClassName,
     string ApiInterfaceName,
-    string DiscriminatorAttributeName,
     string ServiceName);
 
 /// <summary>
@@ -37,13 +36,12 @@ internal static class SpecIdentity
             options.ContractsNamespace ?? name + ".Contracts",
             options.ClientClassName ?? service + "Client",
             options.ApiInterfaceName ?? "I" + service + "Api",
-            options.DiscriminatorAttributeName ?? service + "Discriminator",
             service);
     }
 
     /// <summary>
     /// One PascalCase word for the product: <c>info.title</c> first, then the spec file stem, then
-    /// <c>Api</c>. Any of the five names can still be overridden.
+    /// <c>Api</c>. Any of the four names can still be overridden.
     /// </summary>
     public static string ServiceName(JsonObject document, string specPath)
     {

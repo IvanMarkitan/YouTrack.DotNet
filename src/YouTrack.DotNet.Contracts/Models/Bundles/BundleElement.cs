@@ -8,7 +8,14 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a field value in YouTrack.</summary>
-[YouTrackDiscriminator("$type", "BuildBundleElement", typeof(BuildBundleElement), "LocalizableBundleElement", typeof(LocalizableBundleElement), "OwnedBundleElement", typeof(OwnedBundleElement), "VersionBundleElement", typeof(VersionBundleElement), "EnumBundleElement", typeof(EnumBundleElement), "StateBundleElement", typeof(StateBundleElement))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(BundleElement), "BundleElement")]
+[JsonDerivedType(typeof(BuildBundleElement), "BuildBundleElement")]
+[JsonDerivedType(typeof(LocalizableBundleElement), "LocalizableBundleElement")]
+[JsonDerivedType(typeof(OwnedBundleElement), "OwnedBundleElement")]
+[JsonDerivedType(typeof(VersionBundleElement), "VersionBundleElement")]
+[JsonDerivedType(typeof(EnumBundleElement), "EnumBundleElement")]
+[JsonDerivedType(typeof(StateBundleElement), "StateBundleElement")]
 public partial class BundleElement
 {
     /// <summary>The <c>archived</c> field.</summary>

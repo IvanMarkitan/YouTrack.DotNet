@@ -201,7 +201,7 @@ public sealed class SpecLoaderTests
 
         var pet = EmitModel(spec, "Pet");
         Assert.Contains("public partial class Pet", pet);
-        Assert.Contains("[ApiDiscriminator(", pet);
+        Assert.Contains("[JsonPolymorphic(", pet);
         Assert.Contains("typeof(Cat)", pet);
 
         var cat = EmitModel(spec, "Cat");
@@ -2191,7 +2191,7 @@ public sealed class SpecLoaderTests
                 Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
             var sub = File.ReadAllText(
                 Directory.GetFiles(directory, "Sub.cs", SearchOption.AllDirectories).Single());
-            Assert.DoesNotContain("[ApiDiscriminator(", root);
+            Assert.DoesNotContain("[JsonPolymorphic(", root);
             Assert.Contains("public partial class Sub : Other", sub);
             Assert.Contains("public string Type { get; set; } = default!;", sub);
         }
@@ -2258,9 +2258,9 @@ public sealed class SpecLoaderTests
 
             var root = File.ReadAllText(
                 Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
-            Assert.Contains(
-                "[ApiDiscriminator(\"$type\", \"Mid\", typeof(Mid), \"Reached\", typeof(Reached))]",
-                root);
+            Assert.Contains("[JsonPolymorphic(TypeDiscriminatorPropertyName = \"$type\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Mid), \"Mid\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Reached), \"Reached\")]", root);
             Assert.DoesNotContain("public string Type", root);
 
             var reached = File.ReadAllText(
@@ -2328,10 +2328,9 @@ public sealed class SpecLoaderTests
 
             var root = File.ReadAllText(
                 Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
-            Assert.Contains(
-                "[ApiDiscriminator(\"$type\", \"pet\", typeof(Cat), \"pet_2\", typeof(Pet), "
-                + "\"pet_2_2\", typeof(Pet2))]",
-                root);
+            Assert.Contains("[JsonDerivedType(typeof(Cat), \"pet\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Pet), \"pet_2\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Pet2), \"pet_2_2\")]", root);
         }
         finally
         {
@@ -2392,10 +2391,9 @@ public sealed class SpecLoaderTests
 
             var root = File.ReadAllText(
                 Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
-            Assert.Contains(
-                "[ApiDiscriminator(\"$type\", \"pet\", typeof(Cat), \"Mid\", typeof(Mid), "
-                + "\"Dog\", typeof(Dog))]",
-                root);
+            Assert.Contains("[JsonDerivedType(typeof(Cat), \"pet\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Mid), \"Mid\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Dog), \"Dog\")]", root);
         }
         finally
         {
@@ -3439,7 +3437,7 @@ public sealed class SpecLoaderTests
             """);
 
         Assert.Contains(
-            "\"circle\", typeof(ShapeCircle)",
+            "typeof(ShapeCircle), \"circle\"",
             EmitModel(spec, "Shape"));
 
         var derived = EmitModel(spec, "Derived");
@@ -3547,7 +3545,7 @@ public sealed class SpecLoaderTests
             spec.ByName["Pet"].DiscriminatorMapping["feathers"]);
 
         var pet = EmitModel(spec, "Pet");
-        Assert.Contains("\"Bird\", typeof(Bird)", pet);
+        Assert.Contains("typeof(Bird), \"Bird\"", pet);
         Assert.DoesNotContain("feathers", pet);
     }
 

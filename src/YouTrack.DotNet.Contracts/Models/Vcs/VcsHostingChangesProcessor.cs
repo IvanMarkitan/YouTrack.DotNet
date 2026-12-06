@@ -8,7 +8,15 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>The basic entity that represents a VCS integration configured for a project.</summary>
-[YouTrackDiscriminator("$type", "BitBucketChangesProcessor", typeof(BitBucketChangesProcessor), "BitbucketStandaloneChangesProcessor", typeof(BitbucketStandaloneChangesProcessor), "GitHubChangesProcessor", typeof(GitHubChangesProcessor), "GitLabChangesProcessor", typeof(GitLabChangesProcessor), "GiteaChangesProcessor", typeof(GiteaChangesProcessor), "GogsChangesProcessor", typeof(GogsChangesProcessor), "SpaceChangesProcessor", typeof(SpaceChangesProcessor))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(VcsHostingChangesProcessor), "VcsHostingChangesProcessor")]
+[JsonDerivedType(typeof(BitBucketChangesProcessor), "BitBucketChangesProcessor")]
+[JsonDerivedType(typeof(BitbucketStandaloneChangesProcessor), "BitbucketStandaloneChangesProcessor")]
+[JsonDerivedType(typeof(GitHubChangesProcessor), "GitHubChangesProcessor")]
+[JsonDerivedType(typeof(GitLabChangesProcessor), "GitLabChangesProcessor")]
+[JsonDerivedType(typeof(GiteaChangesProcessor), "GiteaChangesProcessor")]
+[JsonDerivedType(typeof(GogsChangesProcessor), "GogsChangesProcessor")]
+[JsonDerivedType(typeof(SpaceChangesProcessor), "SpaceChangesProcessor")]
 public partial class VcsHostingChangesProcessor : ChangesProcessor
 {
     /// <summary>The <c>branchSpecification</c> field.</summary>

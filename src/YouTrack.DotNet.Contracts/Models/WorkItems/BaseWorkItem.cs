@@ -8,7 +8,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a basic ancestor for work items.</summary>
-[YouTrackDiscriminator("$type", "IssueWorkItem", typeof(IssueWorkItem))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(BaseWorkItem), "BaseWorkItem")]
+[JsonDerivedType(typeof(IssueWorkItem), "IssueWorkItem")]
 public partial class BaseWorkItem
 {
     /// <summary>The <c>id</c> field.</summary>

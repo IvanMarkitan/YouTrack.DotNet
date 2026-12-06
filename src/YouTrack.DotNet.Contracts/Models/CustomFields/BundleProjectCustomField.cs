@@ -3,10 +3,19 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents project settings for a custom field with a defined set of values.</summary>
-[YouTrackDiscriminator("$type", "BuildProjectCustomField", typeof(BuildProjectCustomField), "EnumProjectCustomField", typeof(EnumProjectCustomField), "OwnedProjectCustomField", typeof(OwnedProjectCustomField), "StateProjectCustomField", typeof(StateProjectCustomField), "UserProjectCustomField", typeof(UserProjectCustomField), "VersionProjectCustomField", typeof(VersionProjectCustomField))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(BundleProjectCustomField), "BundleProjectCustomField")]
+[JsonDerivedType(typeof(BuildProjectCustomField), "BuildProjectCustomField")]
+[JsonDerivedType(typeof(EnumProjectCustomField), "EnumProjectCustomField")]
+[JsonDerivedType(typeof(OwnedProjectCustomField), "OwnedProjectCustomField")]
+[JsonDerivedType(typeof(StateProjectCustomField), "StateProjectCustomField")]
+[JsonDerivedType(typeof(UserProjectCustomField), "UserProjectCustomField")]
+[JsonDerivedType(typeof(VersionProjectCustomField), "VersionProjectCustomField")]
 public partial class BundleProjectCustomField : ProjectCustomField
 {
 }

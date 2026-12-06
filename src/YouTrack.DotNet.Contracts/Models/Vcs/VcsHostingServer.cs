@@ -3,10 +3,20 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>The basic entity that represents a VCS server.</summary>
-[YouTrackDiscriminator("$type", "BitBucketServer", typeof(BitBucketServer), "BitbucketStandaloneServer", typeof(BitbucketStandaloneServer), "GitHubServer", typeof(GitHubServer), "GitLabServer", typeof(GitLabServer), "GiteaServer", typeof(GiteaServer), "GogsServer", typeof(GogsServer), "SpaceServer", typeof(SpaceServer))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(VcsHostingServer), "VcsHostingServer")]
+[JsonDerivedType(typeof(BitBucketServer), "BitBucketServer")]
+[JsonDerivedType(typeof(BitbucketStandaloneServer), "BitbucketStandaloneServer")]
+[JsonDerivedType(typeof(GitHubServer), "GitHubServer")]
+[JsonDerivedType(typeof(GitLabServer), "GitLabServer")]
+[JsonDerivedType(typeof(GiteaServer), "GiteaServer")]
+[JsonDerivedType(typeof(GogsServer), "GogsServer")]
+[JsonDerivedType(typeof(SpaceServer), "SpaceServer")]
 public partial class VcsHostingServer : VcsServer
 {
 }

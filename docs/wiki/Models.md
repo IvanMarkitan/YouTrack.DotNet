@@ -5,7 +5,7 @@ All **232** schemas of the OpenAPI document are emitted as `public partial class
 Three spec features shape the output:
 
 * `allOf` with a single `$ref` becomes C# inheritance — the child class declares only its own properties, so inherited members are set through the base type.
-* A schema with a discriminator and descendants is marked [`[YouTrackDiscriminator]`](Polymorphism) and its *own* `$type` property is dropped, because the converter writes the discriminator.
+* A schema with a discriminator and descendants is marked [`[JsonPolymorphic]`](Polymorphism) with one `[JsonDerivedType]` per schema in the hierarchy, and its *own* `$type` property is dropped, because `System.Text.Json` owns that member.
 * `readOnly`, `writeOnly` and `enum` annotations are documented in `<remarks>`; they are not enforced at runtime, so a read-only property is still settable and simply ignored by the server, and a write-only one is still sent in a request and read from a response.
 
 `JsonElement?` appears where the spec leaves a property untyped, for example `ActivityItem.added`. `List<T>?` appears for arrays. A required reference property is non-nullable and initialized with `default!`; everything else is nullable.

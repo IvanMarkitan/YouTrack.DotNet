@@ -10,10 +10,11 @@ between 1 and 27 subtypes each.
 A schema that has both a discriminator and descendants becomes
 
 ```csharp
-[YouTrackDiscriminator("$type",
-    "CreatedDeletedActivityItem", typeof(CreatedDeletedActivityItem),
-    "CommentActivityItem", typeof(CommentActivityItem),
-    /* ... */)]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(ActivityItem), "ActivityItem")]
+[JsonDerivedType(typeof(CreatedDeletedActivityItem), "CreatedDeletedActivityItem")]
+[JsonDerivedType(typeof(CommentActivityItem), "CommentActivityItem")]
+// one line per schema in the hierarchy
 public partial class ActivityItem
 {
     public string? Id { get; set; }
@@ -21,70 +22,80 @@ public partial class ActivityItem
 }
 ```
 
-The attribute takes a property name followed by alternating `value`/`Type` pairs. The schema's own
-`$type` property is **not** emitted on such a class, because the converter owns that member.
+The list names every schema in the hierarchy, **the base first**: YouTrack writes the base's own name
+on a base-typed value (`"$type":"User"` on a `User` property), so the base has to answer to that
+value. The list is flattened, not just the direct children — the deepest subtype is declared on the
+root as well as on its nearest polymorphic base, so a payload can be read through either type.
 
-Schemas without descendants keep a normal `public string Type { get; set; }` property bound to
+A polymorphic class does not emit the schema's own `$type` property; `System.Text.Json` owns that
+member. Schemas without descendants keep a normal `public string Type { get; set; }` property bound to
 `$type` — `Issue` is an example.
 
 ## Reading
 
-`YouTrackDiscriminatorConverterFactory` installs a converter for every type carrying the attribute.
-On read it:
-
-1. parses the whole object into a `JsonDocument` first,
-2. looks up `$type` wherever it appears in that object,
-3. maps the value to a CLR type and deserializes the same JSON into that type,
-4. if `$type` is missing or unknown, deserializes into the declared type instead.
-
-```csharp
-var activities = await client.GetIssuesByIdActivitiesAsync("DEMO-1");
-// elements are CreatedDeletedActivityItem, CommentActivityItem, ... depending on $type
-```
-
-Because the object is buffered before dispatch, the discriminator may be the **last** property.
-That is not optional: YouTrack returns it late, and `System.Text.Json`'s built-in
-`[JsonPolymorphic]` rejects exactly that shape (see below).
-
-## Writing
-
-On write the converter serializes the runtime type, then emits `{ "$type": "...", ...properties }`
-with the discriminator first. The value written is the schema name from the attribute map, so a
-`CommentActivityItem` sent back to the server carries `"$type":"CommentActivityItem"`.
+`YouTrackJson.Options` sets `AllowOutOfOrderMetadataProperties = true`, so the discriminator may be
+the **last** property of the object:
 
 ```json
-{"$type":"CreatedDeletedActivityItem","id":"a-1","timestamp":123}
+{"id":"a-1","timestamp":123,"$type":"CreatedDeletedActivityItem"}
 ```
 
-Members that are `null` are dropped by the shared options (`DefaultIgnoreCondition = WhenWritingNull`),
-and the discriminator is never duplicated.
-
-## Why not `[JsonPolymorphic]`
-
-`[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]` requires the discriminator to be the
-**first** property of every object. A live `GET /issues` failed with
+That setting is not optional. Without it `System.Text.Json` rejects exactly the shape YouTrack sends;
+a live `GET /issues` failed with
 
 ```
 System.Text.Json.JsonException: The metadata property is either not supported by the type
 or is not the first property in the deserialized JSON object. Path: $[0].updater.$type
 ```
 
-even though a hand-written stub with `$type` first worked. The converter removes the ordering
-constraint and additionally tolerates a missing discriminator, which the built-in support does not.
+A payload with **no** `$type` deserializes into the declared type, which is what a field selection
+that omits `$type` produces.
+
+```csharp
+var activities = await client.GetIssuesByIdActivitiesAsync("DEMO-1");
+// elements are CreatedDeletedActivityItem, CommentActivityItem, ... depending on $type
+```
+
+## Writing
+
+Serializing through a base-typed variable writes the runtime type's discriminator first:
+
+```json
+{"$type":"CreatedDeletedActivityItem","id":"a-1","timestamp":123}
+```
+
+`null` members are dropped by the shared options (`DefaultIgnoreCondition = WhenWritingNull`), and
+`$type` is never duplicated.
+
+## Reading without the client
+
+The attributes are the contract, so a caller can deserialize a payload with its own options:
+
+```csharp
+var options = new JsonSerializerOptions
+{
+    TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+    AllowOutOfOrderMetadataProperties = true,
+};
+
+var activity = JsonSerializer.Deserialize<ActivityItem>(json, options);
+```
+
+Both lines matter: the first keeps reflection-based metadata available when the app defaults to
+trimming or AOT, and the second lifts the discriminator-order rule. The client's own options already
+do both.
 
 ## Caveats
 
-* **Unknown `$type` values** deserialize as the declared base class. The base properties are
-  populated and the subtype's own properties are discarded. If YouTrack returns a type the spec
-  does not list, extend the attribute map in the generator — not in the generated file.
-* **Nested objects** go through the converter only when the declaring property uses a type that
-  carries the attribute. A property typed `JsonElement?` keeps raw JSON by design.
-* **Serialization of a derived instance through a base-typed variable** still uses the runtime
-  type, because the converter serializes `value.GetType()` before writing.
-* A converter is registered only for types with the attribute (`inherit: false`), so derived
-  classes without their own `[YouTrackDiscriminator]` are serialized by the default contract —
-  their inherited `$type` is not written, and the base's converter is not applied to them.
+* **Unknown `$type` values throw.** `System.Text.Json` raises `JsonException: Read unrecognized type
+  discriminator id '...'` when the value names no declared type. The client used to fall back to the
+  base class instead. If YouTrack returns a type the spec does not list, extend the generated
+  hierarchy — change the document and regenerate, never the generated file.
+* **Nested objects** dispatch only where the declaring property's type is one of these classes. A
+  property typed `JsonElement?` keeps raw JSON by design.
+* **A property typed as a base class** dispatches on its own `$type`; a property typed as a concrete
+  subtype does not look at the discriminator at all.
 
 See [Models](Models) for the list of roots and their subtype counts, and the
-[test suite](Testing) for the regression tests covering both the late-discriminator and
+[test suite](Testing) for the regression tests covering the late-discriminator and
 missing-discriminator paths.

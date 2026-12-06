@@ -9,7 +9,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a base article entity.</summary>
-[YouTrackDiscriminator("$type", "Article", typeof(Article))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(BaseArticle), "BaseArticle")]
+[JsonDerivedType(typeof(Article), "Article")]
 public partial class BaseArticle
 {
     /// <summary>The <c>attachments</c> field.</summary>

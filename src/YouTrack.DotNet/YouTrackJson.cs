@@ -6,26 +6,16 @@ namespace YouTrack.DotNet;
 /// <summary>Serializer settings shared by the generated client.</summary>
 internal static class YouTrackJson
 {
-    internal static readonly JsonSerializerOptions Options = Create(discriminating: true);
-
-    /// <summary>Same settings without the discriminating converter, used to avoid recursion.</summary>
-    internal static readonly JsonSerializerOptions Fallback = Create(discriminating: false);
-
-    private static JsonSerializerOptions Create(bool discriminating)
+    internal static readonly JsonSerializerOptions Options = new()
     {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            ReadCommentHandling = JsonCommentHandling.Skip,
-            AllowTrailingCommas = true,
-        };
+        PropertyNameCaseInsensitive = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
 
-        if (discriminating)
-        {
-            options.Converters.Add(new YouTrackDiscriminatorConverterFactory());
-        }
-
-        return options;
-    }
+        // A union declares its types with [JsonPolymorphic] and [JsonDerivedType], and
+        // System.Text.Json otherwise insists the discriminator be the first property;
+        // YouTrack may write it anywhere in the object.
+        AllowOutOfOrderMetadataProperties = true,
+    };
 }

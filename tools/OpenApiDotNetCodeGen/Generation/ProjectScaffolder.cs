@@ -61,10 +61,6 @@ internal static class ProjectScaffolder
                     http: false,
                     package),
                 true),
-            (
-                Path.Combine(contractsDirectory, settings.DiscriminatorAttributeName + "Attribute.cs"),
-                Fill(Attribute, settings, sdkProject, contractsProject),
-                false),
         };
 
         if (apiProject is not null)
@@ -113,10 +109,6 @@ internal static class ProjectScaffolder
             (
                 Path.Combine(sdkDirectory, settings.ServiceName + "Json.cs"),
                 Fill(JsonSettings, settings, sdkProject, contractsProject),
-                false),
-            (
-                Path.Combine(sdkDirectory, settings.ServiceName + "DiscriminatorConverterFactory.cs"),
-                Fill(DiscriminatorFactory, settings, sdkProject, contractsProject),
                 false),
             (
                 Path.Combine(sdkDirectory, settings.ServiceName + "ServiceCollectionExtensions.cs"),
@@ -273,7 +265,6 @@ internal static class ProjectScaffolder
             .Replace("{{contractsNamespace}}", settings.ContractsNamespace, StringComparison.Ordinal)
             .Replace("{{client}}", settings.ClientClassName, StringComparison.Ordinal)
             .Replace("{{interface}}", settings.ApiInterfaceName, StringComparison.Ordinal)
-            .Replace("{{attribute}}", settings.DiscriminatorAttributeName, StringComparison.Ordinal)
             .Replace("{{service}}", settings.ServiceName, StringComparison.Ordinal)
             .Replace("{{targetFramework}}", TargetFramework, StringComparison.Ordinal)
             .Replace("{{sdkProject}}", sdkProject, StringComparison.Ordinal)
@@ -460,45 +451,6 @@ internal static class ProjectScaffolder
                 ? Tags
                 : Tags + ";" + tail;
     }
-
-    private const string Attribute = """
-        namespace {{contractsNamespace}};
-
-        /// <summary>
-        /// Marks a model that {{service}} discriminates with a type property such as
-        /// <c>$type</c>. Unlike <see cref="System.Text.Json.Serialization.JsonPolymorphicAttribute"/>,
-        /// the converter does not require the discriminator to be the first JSON property and
-        /// falls back to the declared type when it is missing.
-        /// </summary>
-        [AttributeUsage(AttributeTargets.Class, Inherited = false)]
-        public sealed class {{attribute}}Attribute : Attribute
-        {
-            /// <summary>Creates the mapping from discriminator values to CLR types.</summary>
-            /// <param name="propertyName">JSON property that carries the type name, usually <c>$type</c>.</param>
-            /// <param name="entries">Alternating discriminator values and <see cref="Type"/> objects.</param>
-            /// <remarks>
-            /// A trailing value without a type, or a pair whose first element is not a string, is ignored.
-            /// The map is ordinal and case-sensitive, matching the schema names {{service}} sends.
-            /// </remarks>
-            public {{attribute}}Attribute(string propertyName, params object[] entries)
-            {
-                PropertyName = propertyName;
-                for (var index = 0; index + 1 < entries.Length; index += 2)
-                {
-                    if (entries[index] is string value && entries[index + 1] is Type type)
-                    {
-                        Types[value] = type;
-                    }
-                }
-            }
-
-            /// <summary>JSON property that carries the type name.</summary>
-            public string PropertyName { get; }
-
-            /// <summary>Discriminator value to CLR type map.</summary>
-            public Dictionary<string, Type> Types { get; } = new(StringComparer.Ordinal);
-        }
-        """;
 
     private const string Client = """
         using System.Globalization;
@@ -1077,103 +1029,18 @@ internal static class ProjectScaffolder
         /// <summary>Serializer settings shared by the generated client.</summary>
         internal static class {{service}}Json
         {
-            internal static readonly JsonSerializerOptions Options = Create(discriminating: true);
-
-            /// <summary>Same settings without the discriminating converter, used to avoid recursion.</summary>
-            internal static readonly JsonSerializerOptions Fallback = Create(discriminating: false);
-
-            private static JsonSerializerOptions Create(bool discriminating)
+            internal static readonly JsonSerializerOptions Options = new()
             {
-                var options = new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true,
-                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-                    ReadCommentHandling = JsonCommentHandling.Skip,
-                    AllowTrailingCommas = true,
-                };
+                PropertyNameCaseInsensitive = true,
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                ReadCommentHandling = JsonCommentHandling.Skip,
+                AllowTrailingCommas = true,
 
-                if (discriminating)
-                {
-                    options.Converters.Add(new {{service}}DiscriminatorConverterFactory());
-                }
-
-                return options;
-            }
-        }
-        """;
-
-    private const string DiscriminatorFactory = """
-        using System.Reflection;
-        using System.Text.Json;
-        using System.Text.Json.Serialization;
-        using {{contractsNamespace}};
-
-        namespace {{sdkNamespace}};
-
-        internal sealed class {{service}}DiscriminatorConverterFactory : JsonConverterFactory
-        {
-            public override bool CanConvert(Type typeToConvert) =>
-                typeToConvert.GetCustomAttribute<{{attribute}}Attribute>(inherit: false) is not null;
-
-            public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
-                (JsonConverter)Activator.CreateInstance(
-                    typeof(Converter<>).MakeGenericType(typeToConvert),
-                    typeToConvert.GetCustomAttribute<{{attribute}}Attribute>(inherit: false))!;
-
-            private sealed class Converter<T> : JsonConverter<T>
-                where T : class
-            {
-                private readonly string _propertyName;
-                private readonly Dictionary<string, Type> _types;
-                private readonly Dictionary<Type, string> _values;
-
-                public Converter({{attribute}}Attribute attribute)
-                {
-                    _propertyName = attribute.PropertyName;
-                    _types = attribute.Types;
-                    _values = attribute.Types
-                        .GroupBy(static pair => pair.Value)
-                        .ToDictionary(static group => group.Key, static group => group.First().Key);
-                }
-
-                public override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-                {
-                    using var document = JsonDocument.ParseValue(ref reader);
-                    var element = document.RootElement;
-                    var target = typeof(T);
-
-                    if (element.ValueKind == JsonValueKind.Object &&
-                        element.TryGetProperty(_propertyName, out var discriminator) &&
-                        discriminator.ValueKind == JsonValueKind.String &&
-                        discriminator.GetString() is { } value &&
-                        _types.TryGetValue(value, out var mapped))
-                    {
-                        target = mapped;
-                    }
-
-                    var settings = target == typeof(T) ? {{service}}Json.Fallback : options;
-                    return (T?)element.Deserialize(target, settings);
-                }
-
-                public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
-                {
-                    var actual = value.GetType();
-                    var settings = actual == typeof(T) ? {{service}}Json.Fallback : options;
-                    var element = JsonSerializer.SerializeToElement(value, actual, settings);
-
-                    writer.WriteStartObject();
-                    writer.WriteString(_propertyName, _values.TryGetValue(actual, out var discriminant) ? discriminant : actual.Name);
-                    foreach (var property in element.EnumerateObject())
-                    {
-                        if (!property.NameEquals(_propertyName))
-                        {
-                            property.WriteTo(writer);
-                        }
-                    }
-
-                    writer.WriteEndObject();
-                }
-            }
+                // A union declares its types with [JsonPolymorphic] and [JsonDerivedType], and
+                // System.Text.Json otherwise insists the discriminator be the first property;
+                // {{service}} may write it anywhere in the object.
+                AllowOutOfOrderMetadataProperties = true,
+            };
         }
         """;
 

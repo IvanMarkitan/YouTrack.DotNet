@@ -3,10 +3,22 @@
 // </auto-generated>
 #nullable enable
 
+using System.Text.Json.Serialization;
+
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in an entity attribute that has type of `Array of &lt;Entities&gt;`.</summary>
-[YouTrackDiscriminator("$type", "CommentAttachmentsActivityItem", typeof(CommentAttachmentsActivityItem), "LinksActivityItem", typeof(LinksActivityItem), "SprintActivityItem", typeof(SprintActivityItem), "TagsActivityItem", typeof(TagsActivityItem), "VisibilityActivityItem", typeof(VisibilityActivityItem), "VotersActivityItem", typeof(VotersActivityItem), "WorkItemTypeActivityItem", typeof(WorkItemTypeActivityItem), "VisibilityGroupActivityItem", typeof(VisibilityGroupActivityItem), "VisibilityUserActivityItem", typeof(VisibilityUserActivityItem))]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(MultiValueActivityItem), "MultiValueActivityItem")]
+[JsonDerivedType(typeof(CommentAttachmentsActivityItem), "CommentAttachmentsActivityItem")]
+[JsonDerivedType(typeof(LinksActivityItem), "LinksActivityItem")]
+[JsonDerivedType(typeof(SprintActivityItem), "SprintActivityItem")]
+[JsonDerivedType(typeof(TagsActivityItem), "TagsActivityItem")]
+[JsonDerivedType(typeof(VisibilityActivityItem), "VisibilityActivityItem")]
+[JsonDerivedType(typeof(VotersActivityItem), "VotersActivityItem")]
+[JsonDerivedType(typeof(WorkItemTypeActivityItem), "WorkItemTypeActivityItem")]
+[JsonDerivedType(typeof(VisibilityGroupActivityItem), "VisibilityGroupActivityItem")]
+[JsonDerivedType(typeof(VisibilityUserActivityItem), "VisibilityUserActivityItem")]
 public partial class MultiValueActivityItem : ActivityItem
 {
 }

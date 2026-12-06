@@ -114,7 +114,6 @@ beside` reads this repository's 19-folder rule file from beside the document. A 
 | `--contracts-namespace <name>` | Namespace of the models (default `<namespace>.Contracts`). |
 | `--client <name>` | Emitted client class (default `<Service>Client`). |
 | `--interface <name>` | Emitted interface (default `I<Service>Api`). |
-| `--discriminator <name>` | Emitted discriminator attribute (default `<Service>Discriminator`). |
 | `--service <name>` | Product name in the generated documentation (default: `info.title`). |
 | `--model-domains <policy>` | `prefix` (default, the leading word of the type name after any leading version word), `flat` (every model in the fallback folder), `beside` (the rule file beside the document, `<platform>.model-domains.json`), or a JSON rule file. |
 | `--fallback-model-domain <folder>` | Folder an unmatched model goes to (default `Shared`). |
@@ -161,8 +160,8 @@ names the solution `out\GitHubV3.slnx`.
 | Project | Holds |
 | --- | --- |
 | `<name>.Api` | `Features/<Group>/<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiEndpoints.cs`, `Shared/<Interface>.cs` and `ApiResponse.cs` |
-| `<name>.Sdk` | `Features/<Group>/<Group>Client.cs`, the client class, the exception, the serializer options and the DI extension |
-| `<name>.Contracts` | `Models/<Domain>/` and the discriminator attribute |
+| `<name>.Sdk` | `Features/<Group>/<Group>Client.cs`, the client class, the serializer options and the DI extension |
+| `<name>.Contracts` | `Models/<Domain>/` |
 | `<name>.Consumer` | a console `Program.cs` that builds the client and prints its type and base address |
 
 `Api` references `Contracts`, `Sdk` references both, and the consumer references `Sdk`, so the

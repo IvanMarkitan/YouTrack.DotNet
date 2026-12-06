@@ -124,10 +124,10 @@ checked-in pair is targeted. Run from outside the folders being replaced: Window
 directory that is the working directory, and the run then fails with
 `could not be generated: The process cannot access the file because it is being used by another process.`
 
-The generator carries no product names. Without `--namespace`, `--client`, `--interface`,
-`--discriminator` or `--service` it derives all five from `info.title`, dropping a version tail and
-words such as `API` or `REST`: `"YouTrack REST API"` yields `YouTrack`, `YouTrackClient`,
-`IYouTrackApi` and `YouTrackDiscriminator`, and the spec file name is used when the title is missing.
+The generator carries no product names. Without `--namespace`, `--client`, `--interface` or
+`--service` it derives all four from `info.title`, dropping a version tail and
+words such as `API` or `REST`: `"YouTrack REST API"` yields `YouTrack`, `YouTrackClient` and
+`IYouTrackApi`, and the spec file name is used when the title is missing.
 The checked-in pair is generated with `--namespace YouTrack.DotNet` so the namespace stays dotted.
 
 `--model-domains` picks the model folder. `prefix`, the default, uses the leading word of the type
@@ -271,14 +271,14 @@ code. Lint remains the default gate, and it now accepts 3.2 and the five paramet
 ## Another API
 
 Nothing about YouTrack is built into the generator. With no naming options, `info.title` names the
-tree: a document titled `"Stripe REST API"` writes `namespace Stripe`, `StripeClient`, `IStripeApi`,
-`StripeDiscriminator` and `The typed Stripe REST operations`, and its models are grouped by the
+tree: a document titled `"Stripe REST API"` writes `namespace Stripe`, `StripeClient`, `IStripeApi`
+and `The typed Stripe REST operations`, and its models are grouped by the
 leading word of each type name. The spec file name is used when the title is missing.
 
 Every derived name is still an option, so a document can also be renamed as it is generated:
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --discriminator AcmeDiscriminator --service Acme
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --service Acme
 ```
 
 `--model-domains` replaces the folder policy: `prefix` (the default) uses the leading word of the
@@ -336,9 +336,8 @@ no property and no line to the generated tree.
 A generate run writes the generated sources and, by default, the files a fresh pair needs — only the
 ones that are missing: both `csproj` files with their package block, `<Client>.cs`,
 `Transport/ApiResponse.cs`, `Transport/ApiError.cs`, `<Service>Json.cs`,
-`<Service>DiscriminatorConverterFactory.cs`, `<Service>ServiceCollectionExtensions.cs`,
-the contracts `<Discriminator>Attribute.cs` and the solution that lists the projects — ten files in
-all, thirteen when the run also splits the pair into three projects and writes their consumer.
+`<Service>ServiceCollectionExtensions.cs` and the solution that lists the projects — eight files in
+all, eleven when the run also splits the pair into three projects and writes their consumer.
 `--no-scaffold` writes the generated sources alone, and `--scaffold` remains accepted as the default.
 
 The solution sits beside the sdk folder and is named after the sdk project, so this repository's pair
@@ -350,7 +349,7 @@ slashes, in dependency order — contracts, interfaces, client, consumer — so
 scaffold it is written once and kept after that, so hand edits to it survive a regeneration.
 
 ```
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --discriminator AcmeDiscriminator --service Acme --package-tags acme --scaffold
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --service Acme --package-tags acme --scaffold
 ```
 
 The run ends with `scaffold:   wrote 10 file(s), kept 0`; an identical second run prints
@@ -433,8 +432,8 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold -
 | Project | Holds |
 | --- | --- |
 | `<name>.Api` | the `<Group>Api.cs` interfaces, `<Group>Endpoints.cs` route constants, `Shared/ApiEndpoints.cs`, `Shared/<Interface>.cs` and `Transport/ApiResponse.cs` |
-| `<name>.Sdk` | the `<Group>Client.cs` slices, the client class, the exception, the serializer options and the DI extension |
-| `<name>.Contracts` | `Models/<Domain>/`, `Models/Requests/`, `Models/Responses/` and the discriminator attribute |
+| `<name>.Sdk` | the `<Group>Client.cs` slices, the client class, the serializer options and the DI extension |
+| `<name>.Contracts` | `Models/<Domain>/`, `Models/Requests/` and `Models/Responses/` |
 | `<name>.Consumer` | a console `Program.cs` that builds the client from `<SERVICE>_URL` and `<SERVICE>_TOKEN` |
 
 `Api` references `Contracts`, `Sdk` references both and the consumer references `Sdk`, so the arrow
@@ -470,8 +469,7 @@ repository's `src` — the folder a bare pair run writes into — and the same r
    tree untouched and deletes the staging folders.
 
 It leaves alone: `YouTrackClient.cs`, `Transport/ApiResponse.cs`, `Transport/ApiError.cs`,
-`YouTrackJson.cs`, `YouTrackDiscriminatorConverterFactory.cs`,
-`YouTrackServiceCollectionExtensions.cs`, `YouTrackDiscriminatorAttribute.cs`, both `csproj` files,
+`YouTrackJson.cs`, `YouTrackServiceCollectionExtensions.cs`, both `csproj` files,
 `src/YouTrack.DotNet.slnx` once it exists, the repository's own root solution, the tests and this
 wiki. Anything you add to a generated file is lost. With `--scaffold` those files are written instead
 of left alone, and only where none exist.
