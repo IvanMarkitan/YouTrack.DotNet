@@ -14,7 +14,7 @@ public static class RefreshService
         string? serverHost = null,
         string? redactScopes = null)
     {
-        var stage = RefreshFailure.Download;
+        var stage = RefreshStage.Download;
         var warnings = new List<string>();
         var patch = new PatchSummary(0, 0, 0, 0);
         IReadOnlyList<LintFinding> findings = [];
@@ -32,12 +32,15 @@ public static class RefreshService
                 return new RefreshResult
                 {
                     Status = RefreshStatus.Failed,
-                    Failure = stage,
-                    Error = $"GET {url} failed: {(int)response.StatusCode} {response.ReasonPhrase}",
+                    Stage = stage,
+                    Failure = new RefreshFailure.Download(
+                        url,
+                        (int)response.StatusCode,
+                        response.ReasonPhrase),
                 };
             }
 
-            stage = RefreshFailure.Read;
+            stage = RefreshStage.Read;
             var parsed = Parse(await response.Content.ReadAsByteArrayAsync());
             if (parsed.Failed)
             {
@@ -57,7 +60,7 @@ public static class RefreshService
                 };
             }
 
-            stage = RefreshFailure.Patch;
+            stage = RefreshStage.Patch;
             var counts = SpecPatcher.Patch(document, warnings, redactScopes);
             patch = new PatchSummary(
                 counts.SecurityFixed,
@@ -69,7 +72,7 @@ public static class RefreshService
                 NormalizeServer(document, warnings, serverHost);
             }
 
-            stage = RefreshFailure.Name;
+            stage = RefreshStage.Name;
             var name = FileName(document);
             if (name.Failed)
             {
@@ -78,11 +81,11 @@ public static class RefreshService
 
             destination = Path.GetFullPath(Path.Combine(specsDirectory, name.Value));
 
-            stage = RefreshFailure.Write;
+            stage = RefreshStage.Write;
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             WriteAtomic(destination, SpecDocumentWriter.Render(document, crlf: true));
 
-            stage = RefreshFailure.Scan;
+            stage = RefreshStage.Scan;
             var problems = SpecPatcher.FindProblems(document, redactScopes);
 
             return new RefreshResult
@@ -108,23 +111,23 @@ public static class RefreshService
     /// file it could not replace, which <see cref="File.Move(string, string, bool)"/> does not.
     /// </summary>
     internal static RefreshResult Failed(
-        RefreshFailure failure,
+        RefreshStage stage,
         Exception exception,
         string? destination,
         PatchSummary patch,
         IReadOnlyList<string> warnings,
         IReadOnlyList<LintFinding> findings)
     {
-        var message = failure == RefreshFailure.Write && destination is not null
-            ? $"cannot write '{destination}': {exception.Message}"
-            : exception.Message;
+        CodeGenFailure failure = stage == RefreshStage.Write && destination is not null
+            ? new RefreshFailure.Write(destination, exception.Message)
+            : new CodeGenFailure.Unhandled(exception.Message);
 
         return new RefreshResult
         {
             Status = RefreshStatus.Failed,
+            Stage = stage,
             Failure = failure,
-            Error = $"refresh failed: {message}",
-            Destination = failure == RefreshFailure.Scan ? destination : null,
+            Destination = stage == RefreshStage.Scan ? destination : null,
             Patch = patch,
             Warnings = warnings,
             LintFindings = findings,
@@ -136,7 +139,7 @@ public static class RefreshService
     /// so the report still carries the lint findings it saw and the repairs it computed.
     /// </summary>
     internal static RefreshResult Stopped(
-        RefreshFailure stage,
+        RefreshStage stage,
         ExportFailure failure,
         string? destination,
         PatchSummary patch,
@@ -145,9 +148,9 @@ public static class RefreshService
         new()
         {
             Status = RefreshStatus.Failed,
-            Failure = stage,
-            Error = $"refresh failed: {failure.Message}",
-            Destination = stage == RefreshFailure.Scan ? destination : null,
+            Stage = stage,
+            Failure = failure,
+            Destination = stage == RefreshStage.Scan ? destination : null,
             Patch = patch,
             Warnings = warnings,
             LintFindings = findings,

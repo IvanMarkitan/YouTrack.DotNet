@@ -169,7 +169,8 @@ public sealed class JsonSchemaTests
                 models);
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("overlaps the generated tree", result.Error, StringComparison.Ordinal);
+            var overlap = Assert.IsType<GenerationFailure.OverlappingFolder>(result.Failure);
+            Assert.Contains("overlaps the generated tree", overlap.Message, StringComparison.Ordinal);
             Assert.False(Directory.Exists(models));
 
             // The other direction is the same hazard: a parent of the models tree would be moved.
@@ -180,7 +181,11 @@ public sealed class JsonSchemaTests
                 contracts);
 
             Assert.Equal(GenerationStatus.Failed, parent.Status);
-            Assert.Contains("overlaps the generated tree", parent.Error, StringComparison.Ordinal);
+            var parentOverlap = Assert.IsType<GenerationFailure.OverlappingFolder>(parent.Failure);
+            Assert.Contains(
+                "overlaps the generated tree",
+                parentOverlap.Message,
+                StringComparison.Ordinal);
         }
         finally
         {

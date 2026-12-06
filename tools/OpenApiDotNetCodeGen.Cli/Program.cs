@@ -149,7 +149,7 @@ if (result.Status == GenerationStatus.LintFailed)
 if (result.Status == GenerationStatus.Failed)
 {
     CliOutput.WritePatch(result.Patch, result.Warnings, Console.Out);
-    Console.Error.WriteLine($"{CliStyle.Label("error", Console.Error)}{specPath}: {result.Error}");
+    Console.Error.WriteLine($"{CliStyle.Label("error", Console.Error)}{specPath}: {result.Failure?.Message}");
     return 2;
 }
 

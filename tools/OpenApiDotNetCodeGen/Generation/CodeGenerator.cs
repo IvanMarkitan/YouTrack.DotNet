@@ -21,7 +21,7 @@ public static class CodeGenerator
                 return new GenerationResult
                 {
                     Status = GenerationStatus.Failed,
-                    Error = loaded.Failure!.Message,
+                    Failure = loaded.Failure,
                 };
             }
 
@@ -32,7 +32,7 @@ public static class CodeGenerator
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
-                Error = exception.Message,
+                Failure = new CodeGenFailure.Unhandled(exception.Message),
             };
         }
 
@@ -62,7 +62,7 @@ public static class CodeGenerator
                 Status = GenerationStatus.Failed,
                 SchemaChecked = options.ValidateAgainstOfficialSchema,
                 SchemaVersion = schemaVersion,
-                Error = resolved.Failure!.Message,
+                Failure = resolved.Failure,
             };
         }
 
@@ -76,7 +76,7 @@ public static class CodeGenerator
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
-                Error = exception.Message,
+                Failure = new CodeGenFailure.Unhandled(exception.Message),
             };
         }
 
@@ -89,7 +89,7 @@ public static class CodeGenerator
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
-                Error = policy.Failure!.Message,
+                Failure = policy.Failure,
             };
         }
 
@@ -102,7 +102,7 @@ public static class CodeGenerator
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
-                Error = output.Failure!.Message,
+                Failure = output.Failure,
             };
         }
 
@@ -119,7 +119,7 @@ public static class CodeGenerator
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
-                Error = build.Failure!.Message,
+                Failure = build.Failure,
             };
         }
 
@@ -159,7 +159,7 @@ public static class CodeGenerator
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
-                Error = exception.Message,
+                Failure = new CodeGenFailure.Unhandled(exception.Message),
             };
         }
         var modelsDirectory = Path.Combine(contractsDirectory, "Models");
@@ -183,7 +183,7 @@ public static class CodeGenerator
                 return new GenerationResult
                 {
                     Status = GenerationStatus.Failed,
-                    Error = $"json schema: '{jsonSchema}' is not a usable path: {exception.Message}",
+                    Failure = new GenerationFailure.UnusablePath(jsonSchema, exception.Message),
                 };
             }
 
@@ -196,9 +196,7 @@ public static class CodeGenerator
                     return new GenerationResult
                     {
                         Status = GenerationStatus.Failed,
-                        Error =
-                            $"json schema: '{jsonSchema}' overlaps the generated tree '{tree}'; " +
-                            "choose another folder.",
+                        Failure = new GenerationFailure.OverlappingFolder(jsonSchema, tree),
                     };
                 }
             }
@@ -261,11 +259,10 @@ public static class CodeGenerator
                 return new GenerationResult
                 {
                     Status = GenerationStatus.Failed,
-                    Error =
-                        $"strict model domains: {unmatched.Count} model(s) match no rule and would be " +
-                        $"written to '{domains.Fallback}': {string.Join(", ", unmatched.Take(10))}" +
-                        (unmatched.Count > 10 ? $" and {unmatched.Count - 10} more" : string.Empty) +
-                        ". Add a rule or drop --strict-model-domains.",
+                    Failure = new GenerationFailure.UnmatchedDomains(
+                        unmatched.Count,
+                        domains.Fallback,
+                        unmatched),
                     LintFindings = lint.Findings,
                     Patch = patch,
                     ModelCount = modelCount,
@@ -280,8 +277,7 @@ public static class CodeGenerator
                 return new GenerationResult
                 {
                     Status = GenerationStatus.Failed,
-                    Error = "the document has no absolute servers[0].url and no base URL was given; " +
-                            "a scaffolded client needs a real one.",
+                    Failure = new GenerationFailure.NoBaseUrlForScaffold(),
                     LintFindings = lint.Findings,
                     Patch = patch,
                     ModelCount = modelCount,
@@ -504,7 +500,7 @@ public static class CodeGenerator
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
-                Error = $"could not be generated: {exception.Message}",
+                Failure = new GenerationFailure.SwapFailed(exception.Message),
                 LintFindings = lint?.Findings ?? [],
                 Patch = patch,
                 Warnings = warnings,

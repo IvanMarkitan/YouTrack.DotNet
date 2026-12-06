@@ -25,8 +25,11 @@ public sealed record GenerationResult
 {
     public required GenerationStatus Status { get; init; }
 
-    /// <summary>A load or emission failure, already phrased for the <c>error:</c> line.</summary>
-    public string? Error { get; init; }
+    /// <summary>
+    /// The failure that stopped the run, or null when nothing did; the CLI spells the <c>error:</c>
+    /// line and the exit code from it.
+    /// </summary>
+    public CodeGenFailure? Failure { get; init; }
 
     public bool SchemaChecked { get; init; }
 

@@ -5,7 +5,7 @@ namespace OpenApiDotNetCodeGen;
 /// case carries the file, the rule position and whatever else it needs, and spells the message the run
 /// reports.
 /// </summary>
-internal abstract record ModelDomainFailure
+public abstract record ModelDomainFailure : CodeGenFailure
 {
     /// <summary>What a rule file may hold, spelled after the file's name when it holds something else.</summary>
     internal const string Usage =
@@ -13,7 +13,7 @@ internal abstract record ModelDomainFailure
         "{ \"prefix|suffix|contains|exact\": \"name\", \"folder\": \"folder\" } entries.";
 
     /// <summary>The line the run prints for this failure.</summary>
-    public abstract string Message { get; }
+    public abstract override string Message { get; }
 
     /// <summary><c>beside</c> was asked for, and no rule file sits next to the document.</summary>
     public sealed record MissingRuleFile(string Beside) : ModelDomainFailure

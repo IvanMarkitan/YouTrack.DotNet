@@ -4,10 +4,10 @@ namespace OpenApiDotNetCodeGen;
 /// Why a downloaded export could not be read or named, as data rather than as a sentence: each case
 /// spells the message the run reports.
 /// </summary>
-internal abstract record ExportFailure
+public abstract record ExportFailure : CodeGenFailure
 {
     /// <summary>The line the run prints for this failure.</summary>
-    public abstract string Message { get; }
+    public abstract override string Message { get; }
 
     /// <summary>The response body parsed, but it is not an object, and an OpenAPI document is one.</summary>
     public sealed record NotJsonObject : ExportFailure

@@ -366,7 +366,8 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("file suffix", result.Error, StringComparison.OrdinalIgnoreCase);
+            Assert.IsType<CodeGenSettingsFailure.SuffixNotAnExtension>(result.Failure);
+            Assert.Contains("file suffix", result.Failure!.Message, StringComparison.OrdinalIgnoreCase);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally
@@ -591,7 +592,7 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains(expected, result.Error, StringComparison.Ordinal);
+            Assert.Contains(expected, result.Failure!.Message, StringComparison.Ordinal);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally
@@ -615,7 +616,7 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("cannot be read", result.Error, StringComparison.Ordinal);
+            Assert.Contains("cannot be read", result.Failure!.Message, StringComparison.Ordinal);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally
@@ -914,8 +915,8 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("no rule file beside the document", result.Error);
-            Assert.Contains(Path.Combine(root, "ledger.model-domains.json"), result.Error);
+            Assert.Contains("no rule file beside the document", result.Failure!.Message);
+            Assert.Contains(Path.Combine(root, "ledger.model-domains.json"), result.Failure!.Message);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally
@@ -984,7 +985,8 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("is the document this run reads", result.Error);
+            Assert.IsType<ModelDomainFailure.OutputIsDocument>(result.Failure);
+            Assert.Contains("is the document this run reads", result.Failure!.Message);
             Assert.Equal(LedgerSpec, File.ReadAllText(specPath));
         }
         finally
@@ -1054,10 +1056,11 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("strict model domains", result.Error, StringComparison.Ordinal);
-            Assert.Contains("payment_intent", result.Error, StringComparison.Ordinal);
-            Assert.Contains("misc_thing", result.Error, StringComparison.Ordinal);
-            Assert.Contains("'Other'", result.Error, StringComparison.Ordinal);
+            Assert.IsType<GenerationFailure.UnmatchedDomains>(result.Failure);
+            Assert.Contains("strict model domains", result.Failure!.Message, StringComparison.Ordinal);
+            Assert.Contains("payment_intent", result.Failure!.Message, StringComparison.Ordinal);
+            Assert.Contains("misc_thing", result.Failure!.Message, StringComparison.Ordinal);
+            Assert.Contains("'Other'", result.Failure!.Message, StringComparison.Ordinal);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
             Assert.False(Directory.Exists(Path.Combine(root, "contracts")));
         }
@@ -1087,7 +1090,7 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("is the rule file this run reads", result.Error, StringComparison.Ordinal);
+            Assert.Contains("is the rule file this run reads", result.Failure!.Message, StringComparison.Ordinal);
             Assert.Equal(Content, File.ReadAllText(rules));
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
@@ -1116,7 +1119,7 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("is a directory", result.Error, StringComparison.Ordinal);
+            Assert.Contains("is a directory", result.Failure!.Message, StringComparison.Ordinal);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally
@@ -1140,7 +1143,7 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("is not a usable path", result.Error, StringComparison.Ordinal);
+            Assert.Contains("is not a usable path", result.Failure!.Message, StringComparison.Ordinal);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally
@@ -1208,7 +1211,8 @@ public sealed class OptionsGenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("needs a real one", result.Error, StringComparison.Ordinal);
+            Assert.IsType<GenerationFailure.NoBaseUrlForScaffold>(result.Failure);
+            Assert.Contains("needs a real one", result.Failure!.Message, StringComparison.Ordinal);
             Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
         }
         finally

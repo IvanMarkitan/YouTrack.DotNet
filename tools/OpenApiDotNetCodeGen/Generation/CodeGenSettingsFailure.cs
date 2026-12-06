@@ -4,10 +4,10 @@ namespace OpenApiDotNetCodeGen;
 /// Why the settings a run is built from could not be made, as data rather than as a sentence: each
 /// case spells the message the run reports.
 /// </summary>
-internal abstract record CodeGenSettingsFailure
+public abstract record CodeGenSettingsFailure : CodeGenFailure
 {
     /// <summary>The line the run prints for this failure.</summary>
-    public abstract string Message { get; }
+    public abstract override string Message { get; }
 
     /// <summary>
     /// A suffix that is neither empty nor one extension. The message keeps the parameter name its

@@ -4,10 +4,10 @@ namespace OpenApiDotNetCodeGen;
 /// Why a document could not be read, as data rather than as a sentence: each case carries what it
 /// needs — a key, a count, a line — and spells the message the run reports.
 /// </summary>
-internal abstract record DocumentFailure
+public abstract record DocumentFailure : CodeGenFailure
 {
     /// <summary>The line the run prints for this failure.</summary>
-    public abstract string Message { get; }
+    public abstract override string Message { get; }
 
     /// <summary>The text parsed but was not an object, and a document is one.</summary>
     public sealed record NotJsonObject : DocumentFailure

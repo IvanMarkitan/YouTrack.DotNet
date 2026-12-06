@@ -799,7 +799,7 @@ public sealed class SpecPatcherTests
         var destination = Path.Combine("specs", "Probe_2026.3.json");
 
         var result = RefreshService.Failed(
-            RefreshFailure.Write,
+            RefreshStage.Write,
             new UnauthorizedAccessException("Access to the path is denied."),
             destination,
             new PatchSummary(0, 0, 0, 0),
@@ -807,10 +807,10 @@ public sealed class SpecPatcherTests
             []);
 
         Assert.Equal(RefreshStatus.Failed, result.Status);
-        Assert.Equal(RefreshFailure.Write, result.Failure);
-        Assert.Equal(
-            $"refresh failed: cannot write '{destination}': Access to the path is denied.",
-            result.Error);
+        Assert.Equal(RefreshStage.Write, result.Stage);
+        var failure = Assert.IsType<RefreshFailure.Write>(result.Failure);
+        Assert.Equal(destination, failure.Destination);
+        Assert.Equal("Access to the path is denied.", failure.Reason);
         Assert.Null(result.Destination);
     }
 
@@ -821,15 +821,16 @@ public sealed class SpecPatcherTests
         var finding = new LintFinding(LintSeverity.Warning, "servers[0].url is a template");
 
         var result = RefreshService.Failed(
-            RefreshFailure.Scan,
+            RefreshStage.Scan,
             new NullReferenceException("Object reference not set to an instance of an object."),
             destination,
             new PatchSummary(1, 2, 3, 4),
             ["left alone"],
             [finding]);
 
-        Assert.Equal(RefreshFailure.Scan, result.Failure);
-        Assert.Equal("refresh failed: Object reference not set to an instance of an object.", result.Error);
+        Assert.Equal(RefreshStage.Scan, result.Stage);
+        Assert.IsType<CodeGenFailure.Unhandled>(result.Failure);
+        Assert.Equal("Object reference not set to an instance of an object.", result.Failure!.Message);
         Assert.Equal(new PatchSummary(1, 2, 3, 4), result.Patch);
         Assert.Equal(new[] { "left alone" }, result.Warnings);
         Assert.Equal(new[] { finding }, result.LintFindings);
@@ -840,18 +841,26 @@ public sealed class SpecPatcherTests
     public void Failed_LeavesADownloadMessageAsTheExceptionWroteIt()
     {
         var result = RefreshService.Failed(
-            RefreshFailure.Download,
+            RefreshStage.Download,
             new HttpRequestException("No such host is known. (no-such-host.invalid:80)"),
             null,
             new PatchSummary(0, 0, 0, 0),
             [],
             []);
 
-        Assert.Equal(RefreshFailure.Download, result.Failure);
+        Assert.Equal(RefreshStage.Download, result.Stage);
         Assert.Equal(
-            "refresh failed: No such host is known. (no-such-host.invalid:80)",
-            result.Error);
+            "No such host is known. (no-such-host.invalid:80)",
+            result.Failure!.Message);
         Assert.Null(result.Destination);
+    }
+
+    [Fact]
+    public void Download_SpellsTheStatusTheServerAnsweredWith()
+    {
+        var failure = new RefreshFailure.Download("https://youtrack.example/api", 404, "Not Found");
+
+        Assert.Equal("GET https://youtrack.example/api failed: 404 Not Found", failure.Message);
     }
 
     [Fact]
@@ -1029,7 +1038,7 @@ public sealed class SpecPatcherTests
     public void Stopped_PhrasesANameFailureAsTheRunReportsIt()
     {
         var result = RefreshService.Stopped(
-            RefreshFailure.Name,
+            RefreshStage.Name,
             new ExportFailure.NoVersion(),
             null,
             new PatchSummary(0, 0, 0, 0),
@@ -1037,8 +1046,9 @@ public sealed class SpecPatcherTests
             []);
 
         Assert.Equal(RefreshStatus.Failed, result.Status);
-        Assert.Equal(RefreshFailure.Name, result.Failure);
-        Assert.Equal("refresh failed: the document has no info.version.", result.Error);
+        Assert.Equal(RefreshStage.Name, result.Stage);
+        var failure = Assert.IsType<ExportFailure.NoVersion>(result.Failure);
+        Assert.Equal("the document has no info.version.", failure.Message);
         Assert.Null(result.Destination);
     }
 

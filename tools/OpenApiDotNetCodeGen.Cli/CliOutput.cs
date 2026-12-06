@@ -58,14 +58,14 @@ internal static class CliOutput
     }
 
     /// <summary>Names the step a failed refresh stopped at, as the stable word a script can read.</summary>
-    public static string FailureWord(RefreshFailure failure) => failure switch
+    public static string FailureWord(RefreshStage stage) => stage switch
     {
-        RefreshFailure.Download => "download",
-        RefreshFailure.Read => "read",
-        RefreshFailure.Patch => "patch",
-        RefreshFailure.Name => "name",
-        RefreshFailure.Write => "write",
-        RefreshFailure.Scan => "scan",
+        RefreshStage.Download => "download",
+        RefreshStage.Read => "read",
+        RefreshStage.Patch => "patch",
+        RefreshStage.Name => "name",
+        RefreshStage.Write => "write",
+        RefreshStage.Scan => "scan",
         _ => "unknown",
     };
 

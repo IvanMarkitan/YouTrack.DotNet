@@ -9,10 +9,10 @@ public enum RefreshStatus
 }
 
 /// <summary>
-/// The step a failed refresh stopped at, so a caller need not read the message to tell a dropped
-/// connection from a defect in the generator itself.
+/// The step a refresh stopped at, so a caller need not read the failure to tell a dropped connection
+/// from a defect in the generator itself.
 /// </summary>
-public enum RefreshFailure
+public enum RefreshStage
 {
     None,
     Download,
@@ -29,13 +29,15 @@ public sealed record RefreshResult
     public required RefreshStatus Status { get; init; }
 
     /// <summary>
-    /// The step that threw when <see cref="Status"/> is <see cref="RefreshStatus.Failed"/>; the message
-    /// names the file a write could not replace but not the stage it came from.
+    /// The step the run had reached when <see cref="Status"/> became <see cref="RefreshStatus.Failed"/>.
     /// </summary>
-    public RefreshFailure Failure { get; init; }
+    public RefreshStage Stage { get; init; }
 
-    /// <summary>A transport or write failure, already phrased for the <c>error:</c> line.</summary>
-    public string? Error { get; init; }
+    /// <summary>
+    /// The failure that stopped the run, or null when nothing did; a download, a write or a document
+    /// the run could not name or read, and the CLI spells the <c>error:</c> line from it.
+    /// </summary>
+    public CodeGenFailure? Failure { get; init; }
 
     /// <summary>The file that was written; set on a failure only when the write itself completed.</summary>
     public string? Destination { get; init; }

@@ -1054,8 +1054,8 @@ public sealed class GenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, second.Status);
-            Assert.Contains("Document.cs", second.Error);
-            Assert.Contains("denied", second.Error, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Document.cs", second.Failure!.Message);
+            Assert.Contains("denied", second.Failure.Message, StringComparison.OrdinalIgnoreCase);
             Assert.Equal([model], Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories));
             Assert.Equal(before, File.ReadAllText(model));
             Assert.False(Directory.Exists(models + ".tmp"));
@@ -1112,7 +1112,7 @@ public sealed class GenerationTests
             var second = CodeGenerator.Generate(options);
 
             Assert.Equal(GenerationStatus.Failed, second.Status);
-            Assert.Contains("could not be generated:", second.Error);
+            Assert.Contains("could not be generated:", second.Failure!.Message);
             Assert.Equal(3, second.ModelCount);
             Assert.Equal(3, second.OperationCount);
             Assert.Equal(first.BaseUrl, second.BaseUrl);
@@ -1187,8 +1187,8 @@ public sealed class GenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.Contains("could not be generated:", result.Error);
-            Assert.Contains("Access to the path", result.Error);
+            Assert.Contains("could not be generated:", result.Failure!.Message);
+            Assert.Contains("Access to the path", result.Failure.Message);
             Assert.Contains(result.Warnings, warning =>
                 warning.Contains("staging tree") && warning.Contains("Models.tmp"));
         }
@@ -1213,7 +1213,8 @@ public sealed class GenerationTests
             });
 
             Assert.Equal(GenerationStatus.Failed, result.Status);
-            Assert.False(string.IsNullOrWhiteSpace(result.Error));
+            Assert.NotNull(result.Failure);
+            Assert.False(string.IsNullOrWhiteSpace(result.Failure.Message));
         }
         finally
         {

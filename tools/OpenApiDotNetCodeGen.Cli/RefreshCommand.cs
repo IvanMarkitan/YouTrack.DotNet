@@ -98,12 +98,15 @@ internal static class RefreshCommand
             }
 
             CliOutput.WritePatch(result.Patch, result.Warnings, output);
-            if (result.Failure != RefreshFailure.None)
+            if (result.Stage != RefreshStage.None)
             {
-                error.WriteLine($"failed:     {CliOutput.FailureWord(result.Failure)}");
+                error.WriteLine($"failed:     {CliOutput.FailureWord(result.Stage)}");
             }
 
-            error.WriteLine(result.Error);
+            // The download stage's line has never carried the prefix, so it keeps its shape.
+            error.WriteLine(result.Failure is RefreshFailure.Download
+                ? result.Failure.Message
+                : $"refresh failed: {result.Failure?.Message}");
             return 1;
         }
 
