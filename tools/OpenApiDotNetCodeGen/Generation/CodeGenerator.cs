@@ -275,7 +275,11 @@ public static class CodeGenerator
             var surfaceStaging = endpointsStaging ?? featuresStaging;
 
             var sources = new List<GeneratedSource>();
-            sources.AddRange(new ModelEmitter(spec, modelsStaging, warnings, settings).Emit());
+            var modelPlan = ModelPlan.From(spec);
+            var (modelSources, modelWarnings) =
+                ModelEmitter.Emit(spec, modelsStaging, modelPlan, settings);
+            sources.AddRange(modelSources);
+            warnings.AddRange(modelWarnings);
             var names = OperationNaming.Assign(spec.Operations);
             var (parameterSources, parameterRecords) =
                 ParameterGroup.Emit(spec, modelsStaging, names, settings);

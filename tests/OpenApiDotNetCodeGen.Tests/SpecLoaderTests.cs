@@ -427,7 +427,8 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory).Emit());
+            Emitted.Write(ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             var edge = File.ReadAllText(
                 Directory.GetFiles(directory, "Edge.cs", SearchOption.AllDirectories).Single());
 
@@ -529,7 +530,8 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory).Emit());
+            Emitted.Write(ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             var holder = File.ReadAllText(
                 Directory.GetFiles(directory, "Holder.cs", SearchOption.AllDirectories).Single());
 
@@ -775,7 +777,8 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory).Emit());
+            Emitted.Write(ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             var doc = File.ReadAllText(
                 Directory.GetFiles(directory, "Doc.cs", SearchOption.AllDirectories).Single());
 
@@ -2178,7 +2181,10 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory, warnings).Emit());
+            var (sources, emitted) = ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default);
+            Emitted.Write(sources);
+            warnings.AddRange(emitted);
 
             // A C# class cannot take the second base, so the edge Root → Sub is what the run has to
             // say out loud; the class shape itself stays what single inheritance allows.
@@ -2250,7 +2256,10 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory, warnings).Emit());
+            var (sources, emitted) = ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default);
+            Emitted.Write(sources);
+            warnings.AddRange(emitted);
 
             // Mid is Root's C# base for Reached, so the extra Root base loses nothing; Plain names no
             // discriminator base at all.
@@ -2313,7 +2322,10 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory, warnings).Emit());
+            var (sources, emitted) = ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default);
+            Emitted.Write(sources);
+            warnings.AddRange(emitted);
 
             // Both the schema name and its first suffix are already spoken for, so the message names
             // the second suffix the attribute actually carries, and the attribute keeps one value
@@ -2382,7 +2394,10 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory, warnings).Emit());
+            var (sources, emitted) = ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default);
+            Emitted.Write(sources);
+            warnings.AddRange(emitted);
 
             // Dog's schema name is free, so the fallback is the name itself and the message names it.
             Assert.Equal(
@@ -3938,7 +3953,8 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory).Emit());
+            Emitted.Write(ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             Emitted.Write(new ApiSurfaceEmitter(directory).Emit());
             Emitted.Write(new ApiEndpointsEmitter(spec, directory).Emit());
             Emitted.Write(new InterfaceEmitter(spec, directory, names).Emit());
@@ -4859,7 +4875,8 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ModelEmitter(spec, directory).Emit());
+            Emitted.Write(ModelEmitter.Emit(
+                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             return ReadGenerated(
                 Directory.GetFiles(directory, $"{schemaName}.cs", SearchOption.AllDirectories).Single());
         }
