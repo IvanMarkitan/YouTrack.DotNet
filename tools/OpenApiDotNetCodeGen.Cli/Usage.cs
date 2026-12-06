@@ -10,11 +10,12 @@ internal static class Usage
 
         The document may be JSON or YAML. Generation reads OpenAPI 3.0.x, 3.1.x and 3.2.x.
 
-        A run reads apigen.json, the file init writes, from the folder it writes into — the --output
-        folder, the sdk directory it is given, or the working directory, never one of its parents — and
-        treats its answers as the run's defaults: a flag wins over the file, and the file wins over the
-        document or folder derivation. A folder that still holds the older apigen.config is read from it
-        when no apigen.json sits beside it. With no <openapi.json|yaml> the document comes from the
+        A run reads apigen.config.json, the file init writes, from the folder it writes into — the
+        --output folder, the sdk directory it is given, or the working directory, never one of its
+        parents — and treats its answers as the run's defaults: a flag wins over the file, and the file
+        wins over the document or folder derivation. A folder that still holds an older apigen.json, or
+        the earlier apigen.config, is read from it when no apigen.config.json sits beside it. With no
+        <openapi.json|yaml> the document comes from the
         file's "Spec": { "Path": ... }, read relative to that folder, so a configured project
         regenerates with no arguments. A file that cannot be read, or carries an unknown key, exits 2
         and names the file.
@@ -136,9 +137,10 @@ internal static class Usage
     internal const string Init = """
         usage: OpenApiDotNetCodeGen.Cli init [<directory>] [--yes] [options]
 
-        Asks the questions a project needs answered and writes them to <directory>/apigen.json
-        (default: the working directory). A folder holding the older apigen.config is read from it, and
-        the answers are written to apigen.json beside it. The body is shaped like an appsettings.json —
+        Asks the questions a project needs answered and writes them to <directory>/apigen.config.json
+        (default: the working directory). A folder holding an older apigen.json or apigen.config is read
+        from it, and the answers are written to apigen.config.json beside it. The body is shaped like an
+        appsettings.json —
         PascalCase sections, real booleans, no secrets — so a later generate run in that folder reads
         the saved answers as its defaults. A document the answers name is opened only to write the
         model-domain rule file beside it: nothing is written under src/, no generate runs, and no

@@ -316,7 +316,7 @@ public sealed class InitCommandTests
     }
 
     [Fact]
-    public void Init_WritesApigenJsonBesideAnOldApigenConfigItRead()
+    public void Init_WritesTheAnswersBesideAnOldApigenConfigItRead()
     {
         var directory = Scratch();
         new ProjectDefaults { SpecPath = "specs/legacy.json", PackageVersion = "9.9.9" }
@@ -328,7 +328,7 @@ public sealed class InitCommandTests
         Assert.Empty(error);
         var written = Path.Combine(directory, ProjectDefaults.FileName);
         Assert.True(File.Exists(written));
-        Assert.Equal("apigen.json", Path.GetFileName(written));
+        Assert.Equal(ProjectDefaults.FileName, Path.GetFileName(written));
 
         var defaults = ProjectDefaults.Read(written);
         Assert.Equal("specs/legacy.json", defaults.SpecPath);

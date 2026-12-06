@@ -449,7 +449,7 @@ internal sealed class GenerateArguments
             }
         }
 
-        // No positional is valid here: a run whose folder carries an apigen.config takes the document
+        // No positional is valid here: a run whose folder carries an apigen.config.json takes the document
         // from that file, and the caller reports the missing document when the file offers none.
         if (positional.Count > 3)
         {
@@ -512,7 +512,7 @@ internal sealed class GenerateArguments
     }
 
     /// <summary>
-    /// Fills the answers the run did not give from the <c>apigen.config</c> it read, so an explicit
+    /// Fills the answers the run did not give from the <c>apigen.config.json</c> it read, so an explicit
     /// flag wins over the file and the file wins over the derivation the run would otherwise make.
     /// </summary>
     public void FillFrom(ProjectDefaults defaults, string configPath)

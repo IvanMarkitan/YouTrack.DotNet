@@ -20,9 +20,10 @@ generation run. The document may be JSON or YAML, and may be OpenAPI 3.0.x, 3.1.
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- init.
 ```
 
-`init [<directory>] [--yes] [options]` asks the project questions and writes `apigen.json` into that
-folder (default: the working directory). A folder that still holds the older `apigen.config` is read
-from it, and its answers are written to `apigen.json` beside it. The body is shaped like an
+`init [<directory>] [--yes] [options]` asks the project questions and writes `apigen.config.json` into
+that folder (default: the working directory). A folder that still holds an older `apigen.json`, or the
+earlier `apigen.config`, is read from it, and its answers are written to `apigen.config.json` beside
+it. The body is shaped like an
 `appsettings.json` and read back with `Microsoft.Extensions.Configuration`, the same way such a file is:
 PascalCase sections `Spec`, `Project`, `Namespaces`, `Generation` and `Package`, real booleans, strings,
 no secrets:
@@ -72,10 +73,11 @@ configured folder's terms, so the later generate run resolves it.
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
 
-The run reads `apigen.json` from the folder it writes into — the `--output` folder, the sdk
+The run reads `apigen.config.json` from the folder it writes into — the `--output` folder, the sdk
 directory it is given, or the working directory, never a parent — and treats its answers as defaults:
 a flag wins over the file, and the file wins over the document or folder derivation. A folder that
-still holds an older `apigen.config` is read from it when no `apigen.json` sits beside it. Given no
+still holds an older `apigen.json` or `apigen.config` is read from it when no `apigen.config.json`
+sits beside it. Given no
 document, the run starts from the file's `"Spec": { "Path": ... }`, resolved against that folder, so a
 project configured with `init` regenerates with no arguments. A file that cannot be read, or carries
 an unknown key, exits 2 naming it.

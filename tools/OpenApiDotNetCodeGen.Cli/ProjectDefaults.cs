@@ -12,7 +12,7 @@ namespace OpenApiDotNetCodeGen.Cli;
 /// </summary>
 internal sealed record ProjectDefaults
 {
-    internal const string FileName = "apigen.json";
+    internal const string FileName = "apigen.config.json";
 
     /// <summary>The schema <c>init</c> writes beside the answers, so an editor checks them.</summary>
     internal const string SchemaFileName = "apigen.schema.json";
@@ -22,7 +22,10 @@ internal sealed record ProjectDefaults
 
     private const string SchemaResource = "OpenApiDotNetCodeGen.Cli." + SchemaFileName;
 
-    /// <summary>The name <c>init</c> wrote before 2026-12-04, still read when no <see cref="FileName"/> sits beside it.</summary>
+    /// <summary>The name <c>init</c> wrote before 2026-12-05, still read when no <see cref="FileName"/> sits beside it.</summary>
+    internal const string PreviousFileName = "apigen.json";
+
+    /// <summary>The name <c>init</c> wrote before 2026-12-04, still read when neither newer name sits beside it.</summary>
     internal const string LegacyFileName = "apigen.config";
 
     private static readonly string[] Sections =
@@ -108,20 +111,23 @@ internal sealed record ProjectDefaults
     public string? PackageIcon { get; init; }
 
     /// <summary>
-    /// The answers a run in <paramref name="root"/> should read: <c>apigen.json</c>, or the older
-    /// <c>apigen.config</c> a folder carried before the rename, or null when the folder has neither.
-    /// A folder holding both reads the current name.
+    /// The answers a run in <paramref name="root"/> should read: <c>apigen.config.json</c>, the
+    /// <c>apigen.json</c> a folder carried before the 2026-12-05 rename, or the older
+    /// <c>apigen.config</c> from before 2026-12-04; null when the folder has none. A folder holding
+    /// several reads the newest.
     /// </summary>
     public static string? Find(string root)
     {
-        var path = Path.Combine(root, FileName);
-        if (File.Exists(path))
+        foreach (var name in new[] { FileName, PreviousFileName, LegacyFileName })
         {
-            return path;
+            var path = Path.Combine(root, name);
+            if (File.Exists(path))
+            {
+                return path;
+            }
         }
 
-        path = Path.Combine(root, LegacyFileName);
-        return File.Exists(path) ? path : null;
+        return null;
     }
 
     /// <summary>

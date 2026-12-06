@@ -2,7 +2,7 @@ using OpenApiDotNetCodeGen.Cli;
 
 namespace OpenApiDotNetCodeGen.Tests;
 
-/// <summary>Guards how a generate run reads the answers init saved to apigen.config.</summary>
+/// <summary>Guards how a generate run reads the answers init saved to apigen.config.json.</summary>
 public sealed class GenerateDefaultsTests
 {
     [Fact]
@@ -137,7 +137,7 @@ public sealed class GenerateDefaultsTests
         var arguments = new GenerateArguments();
         Assert.Equal(ParseOutcome.Valid, arguments.Parse(["openapi.json"]));
 
-        arguments.FillFrom(new ProjectDefaults { ProjectName = "Acme" }, "apigen.json");
+        arguments.FillFrom(new ProjectDefaults { ProjectName = "Acme" }, "apigen.config.json");
 
         Assert.True(arguments.Container);
         Assert.True(arguments.ToOptions("openapi.json", "root", null).Container);
@@ -174,9 +174,9 @@ public sealed class GenerateDefaultsTests
         var arguments = new GenerateArguments();
 
         var exception = Assert.Throws<ProjectDefaultsException>(() =>
-            arguments.FillFrom(new ProjectDefaults { Namespace = "Acme..Sdk" }, "out/apigen.json"));
+            arguments.FillFrom(new ProjectDefaults { Namespace = "Acme..Sdk" }, "out/apigen.config.json"));
 
-        Assert.Contains("out/apigen.json", exception.Message);
+        Assert.Contains("out/apigen.config.json", exception.Message);
         Assert.Contains("'Namespaces.Client'", exception.Message);
     }
 
@@ -188,9 +188,9 @@ public sealed class GenerateDefaultsTests
         var exception = Assert.Throws<ProjectDefaultsException>(() =>
             arguments.FillFrom(
                 new ProjectDefaults { ContractsNamespace = "Acme.Sdk..Contracts" },
-                "out/apigen.json"));
+                "out/apigen.config.json"));
 
-        Assert.Contains("out/apigen.json", exception.Message);
+        Assert.Contains("out/apigen.config.json", exception.Message);
         Assert.Contains("'Namespaces.Contracts'", exception.Message);
     }
 
@@ -235,6 +235,10 @@ public sealed class GenerateDefaultsTests
         var legacy = Path.Combine(directory, ProjectDefaults.LegacyFileName);
         new ProjectDefaults { ProjectName = "Old" }.Write(legacy);
         Assert.Equal(legacy, ProjectDefaults.Find(directory));
+
+        var previous = Path.Combine(directory, ProjectDefaults.PreviousFileName);
+        new ProjectDefaults { ProjectName = "Earlier" }.Write(previous);
+        Assert.Equal(previous, ProjectDefaults.Find(directory));
 
         new ProjectDefaults { ProjectName = "New" }
             .Write(Path.Combine(directory, ProjectDefaults.FileName));

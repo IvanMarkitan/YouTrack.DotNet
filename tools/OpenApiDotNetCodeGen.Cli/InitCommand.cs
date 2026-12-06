@@ -1,7 +1,7 @@
 namespace OpenApiDotNetCodeGen.Cli;
 
 /// <summary>
-/// The <c>init</c> verb: a questionnaire whose answers are saved to <c>apigen.config</c> so later
+/// The <c>init</c> verb: a questionnaire whose answers are saved to <c>apigen.config.json</c> so later
 /// generate runs need no flags. It reads no document, writes nothing under <c>src/</c> and asks for
 /// no token or credential. An explicit flag wins over the saved answer, which wins over the
 /// documented default — the order a generate run reads the same file in.
@@ -671,7 +671,7 @@ internal sealed class InitOptions
 
         if (positional.Count > 1)
         {
-            return Fail("expected at most one directory to write apigen.config into.");
+            return Fail("expected at most one directory to write apigen.config.json into.");
         }
 
         if (positional.Exists(static value => string.IsNullOrWhiteSpace(value)))

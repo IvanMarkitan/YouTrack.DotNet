@@ -37,11 +37,12 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
 
 ## Init
 
-`init [<directory>] [--yes]` writes the answers a project needs to `apigen.json` in that folder
+`init [<directory>] [--yes]` writes the answers a project needs to `apigen.config.json` in that folder
 (default: the working directory), in the shape of an `appsettings.json` read back with
 `Microsoft.Extensions.Configuration`: PascalCase sections `Spec`, `Project`, `Namespaces`, `Generation`
-and `Package`, real booleans, no secrets. A folder that still holds the older `apigen.config` is read
-from it, and the answers are written to `apigen.json` beside it:
+and `Package`, real booleans, no secrets. A folder that still holds an older `apigen.json`, or the
+earlier `apigen.config`, is read from it, and the answers are written to `apigen.config.json` beside
+it:
 
 ```json
 {
@@ -82,7 +83,7 @@ From the repository root:
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
 
-The repository's own `apigen.json` carries those answers, so the shorter `dotnet run --project
+The repository's own `apigen.config.json` carries those answers, so the shorter `dotnet run --project
 tools/OpenApiDotNetCodeGen.Cli` regenerates the same pair in place: `Project.Container` is false, which
 puts the projects in `src` itself rather than a `src/YouTrack.DotNetApi` folder, and
 `Generation.ModelDomains` is `beside`, which reads the 87-rule file and keeps the 19 model folders.
@@ -101,13 +102,13 @@ names and refuses the two together. `--no-container` drops the `<name>Api` level
 writes its projects straight into `<working directory>/src` — `src/Catalog` and `src/Catalog.Contracts`,
 or the four dotted projects and `src/Catalog.slnx` — and the answer is saved as `Project.Container`.
 
-A run that gives no document starts from the `apigen.json` in the folder it writes into — the
+A run that gives no document starts from the `apigen.config.json` in the folder it writes into — the
 `--output` folder, the sdk directory it was given, or the working directory, never one of their parents
 — and takes the file's answers as defaults for every naming, layout and package value: an explicit flag
 wins, then the file, then the derivation above, and the file's `Spec.Path` is read relative to its own
-folder. A folder still holding the older `apigen.config` is read from it when no `apigen.json` sits
-beside it. `init` writes that file, so a configured project regenerates with no arguments; a file that
-cannot be read, or carries an unknown key, stops the run at exit 2 naming it.
+folder. A folder still holding the older `apigen.json` or `apigen.config` is read from it when no
+`apigen.config.json` sits beside it. `init` writes that file, so a configured project regenerates with
+no arguments; a file that cannot be read, or carries an unknown key, stops the run at exit 2 naming it.
 
 Run from the repository root and the folder name is `YouTrackApi`, so a bare run scaffolds
 `src/YouTrackApiApi/YouTrackApi` rather than the checked-in `src/YouTrack.DotNet`; the project and

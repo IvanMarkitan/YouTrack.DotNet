@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "apigen.json",
+  "title": "apigen.config.json",
   "description": "The answers init saves and a generate run reads as its defaults.",
   "type": "object",
   "additionalProperties": false,
