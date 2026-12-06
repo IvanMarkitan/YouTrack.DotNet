@@ -327,13 +327,31 @@ public static class CodeGenerator
             var kept = OutputTree.ReplaceAll([.. swaps]);
             warnings.AddRange(kept.Select(path => $"the previous tree is kept at '{path}'"));
 
+            // What the swapped trees hold now: the record covers them, so a tree a later run stops
+            // writing (a dropped --json-schema, say) can be pruned file by file.
+            var generated = new List<string>();
+            foreach (var tree in new[] { modelsDirectory, featuresDirectory, endpointsDirectory })
+            {
+                if (tree is not null)
+                {
+                    generated.AddRange(Directory.EnumerateFiles(tree, "*", SearchOption.AllDirectories));
+                }
+            }
+
+            if (jsonSchemaDirectory is not null)
+            {
+                generated.AddRange(
+                    Directory.EnumerateFiles(jsonSchemaDirectory, "*", SearchOption.AllDirectories));
+            }
+
             var scaffolded = new List<string>();
             var keptScaffold = new List<string>();
             var scaffoldProduced = new List<string>();
             var scaffoldOwned = new List<(string Path, string Sha256)>();
             string? solutionFile = null;
-            string? scaffoldManifest = null;
+            string? manifestFile = null;
             IReadOnlyList<string> removedScaffold = [];
+            IReadOnlyList<string> removedGenerated = [];
             if (options.Scaffold)
             {
                 solutionFile = ProjectScaffolder.Write(
@@ -351,23 +369,26 @@ public static class CodeGenerator
                     warnings,
                     solutionName);
 
-                if (options.Clean)
+                manifestFile = OutputManifest.PathFor(solutionFile);
+                var owned = new Dictionary<string, string>(OutputManifest.PathComparer);
+                foreach (var (path, hash) in scaffoldOwned)
                 {
-                    scaffoldManifest = ScaffoldManifest.PathFor(solutionFile);
-                    var owned = new Dictionary<string, string>(ScaffoldManifest.PathComparer);
-                    foreach (var (path, hash) in scaffoldOwned)
-                    {
-                        owned[ScaffoldManifest.Relative(scaffoldManifest, path)] = hash;
-                    }
-
-                    removedScaffold = ScaffoldManifest.Sync(
-                        scaffoldManifest,
-                        scaffoldProduced
-                            .Select(path => ScaffoldManifest.Relative(scaffoldManifest, path))
-                            .ToList(),
-                        owned,
-                        warnings);
+                    owned[OutputManifest.Relative(manifestFile, path)] = hash;
                 }
+
+                var removed = OutputManifest.Sync(
+                    manifestFile,
+                    scaffoldProduced
+                        .Select(path => OutputManifest.Relative(manifestFile, path))
+                        .ToList(),
+                    owned,
+                    generated
+                        .Select(path => OutputManifest.Relative(manifestFile, path))
+                        .ToList(),
+                    options.Clean,
+                    warnings);
+                removedScaffold = removed.Scaffold;
+                removedGenerated = removed.Generated;
             }
 
             return new GenerationResult
@@ -382,7 +403,8 @@ public static class CodeGenerator
                 ScaffoldedFiles = scaffolded,
                 KeptScaffoldFiles = keptScaffold,
                 RemovedScaffoldFiles = removedScaffold,
-                ScaffoldManifestFile = scaffoldManifest,
+                RemovedGeneratedFiles = removedGenerated,
+                OutputManifestFile = manifestFile,
                 SolutionFile = solutionFile,
                 BaseUrl = baseUrl ?? string.Empty,
                 ModelCount = modelCount,

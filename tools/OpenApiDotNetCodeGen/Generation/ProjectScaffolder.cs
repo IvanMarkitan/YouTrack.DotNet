@@ -165,7 +165,7 @@ internal static class ProjectScaffolder
                     // generator's own, so the manifest may later delete it; an edited one is not.
                     if (File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes))
                     {
-                        owned.Add((path, ScaffoldManifest.HashOf(bytes)));
+                        owned.Add((path, OutputManifest.HashOf(bytes)));
                     }
 
                     continue;
@@ -174,7 +174,7 @@ internal static class ProjectScaffolder
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 File.WriteAllBytes(path, bytes);
                 written.Add(path);
-                owned.Add((path, ScaffoldManifest.HashOf(bytes)));
+                owned.Add((path, OutputManifest.HashOf(bytes)));
             }
             catch (Exception exception)
             {

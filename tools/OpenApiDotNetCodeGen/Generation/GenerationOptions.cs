@@ -161,10 +161,10 @@ public sealed record GenerationOptions
     public bool Scaffold { get; init; }
 
     /// <summary>
-    /// Keeps a manifest of the scaffold files a run wrote beside its solution and, on the next run,
-    /// deletes the ones it no longer writes while they are unchanged. A file edited since it was
-    /// written is kept and reported, so a scaffold change never destroys hand work. The CLI turns
-    /// this on by default.
+    /// Keeps a record of every file a run wrote beside its solution and, on the next run, deletes the
+    /// scaffold and generated files it no longer writes while they are unchanged. A file edited since
+    /// it was written is kept and reported, so a change never destroys hand work. The CLI turns this
+    /// on by default; off, the record is still rewritten but nothing is deleted.
     /// </summary>
     public bool Clean { get; init; }
 

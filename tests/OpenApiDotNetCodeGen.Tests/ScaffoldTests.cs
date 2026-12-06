@@ -438,9 +438,12 @@ public sealed class ScaffoldTests
             var first = CodeGenerator.Generate(options);
 
             Assert.Equal(GenerationStatus.Succeeded, first.Status);
-            var manifest = Assert.IsType<string>(first.ScaffoldManifestFile);
+            var manifest = Assert.IsType<string>(first.OutputManifestFile);
             Assert.EndsWith("Acme.Sdk.apigen.manifest.json", manifest);
-            Assert.Equal(10, Entries(manifest).Count);
+            Assert.Equal(10, Entries(manifest, "scaffold").Count);
+            Assert.Contains(
+                Entries(manifest, "generated"),
+                entry => entry["path"]!.GetValue<string>().EndsWith("Document.cs", StringComparison.Ordinal));
 
             Record(manifest, "Acme.Sdk/RetiredRuntime.cs", "// retired\r\n");
 
@@ -449,7 +452,7 @@ public sealed class ScaffoldTests
             Assert.Equal(GenerationStatus.Succeeded, second.Status);
             Assert.Equal(["Acme.Sdk/RetiredRuntime.cs"], second.RemovedScaffoldFiles);
             Assert.False(File.Exists(Path.Combine(sdk, "RetiredRuntime.cs")));
-            Assert.Equal(10, Entries(manifest).Count);
+            Assert.Equal(10, Entries(manifest, "scaffold").Count);
         }
         finally
         {
@@ -470,7 +473,7 @@ public sealed class ScaffoldTests
             var options = Scaffolding(root, sdk, Path.Combine(root, "Acme.Contracts"));
 
             var first = CodeGenerator.Generate(options);
-            var manifest = Assert.IsType<string>(first.ScaffoldManifestFile);
+            var manifest = Assert.IsType<string>(first.OutputManifestFile);
 
             var retired = Path.Combine(sdk, "RetiredRuntime.cs");
             Record(manifest, "Acme.Sdk/RetiredRuntime.cs", "// retired\r\n");
@@ -483,7 +486,8 @@ public sealed class ScaffoldTests
             Assert.Equal("// edited by hand\r\n", File.ReadAllText(retired));
             Assert.Contains(
                 second.Warnings,
-                warning => warning.Contains("was edited and is left alone", StringComparison.Ordinal));
+                warning => warning.Contains("stale scaffold file", StringComparison.Ordinal) &&
+                           warning.Contains("was edited and is left alone", StringComparison.Ordinal));
         }
         finally
         {
@@ -491,9 +495,12 @@ public sealed class ScaffoldTests
         }
     }
 
-    /// <summary>The opt-out leaves the destination alone and records nothing for a later run.</summary>
+    /// <summary>
+    /// The opt-out deletes nothing, but still rewrites the record and keeps the stale entry, so a
+    /// later clean run can remove it.
+    /// </summary>
     [Fact]
-    public void NoClean_LeavesTheStaleScaffoldFileAndRecordsNoManifest()
+    public void NoClean_LeavesTheStaleScaffoldFileAndStillRecordsIt()
     {
         var root = Scratch();
         try
@@ -502,18 +509,156 @@ public sealed class ScaffoldTests
             var options = Scaffolding(root, sdk, Path.Combine(root, "Acme.Contracts"));
 
             var first = CodeGenerator.Generate(options);
-            var manifest = Assert.IsType<string>(first.ScaffoldManifestFile);
+            var manifest = Assert.IsType<string>(first.OutputManifestFile);
             var retired = Path.Combine(sdk, "RetiredRuntime.cs");
             Record(manifest, "Acme.Sdk/RetiredRuntime.cs", "// retired\r\n");
-            var recorded = File.ReadAllText(manifest);
 
             var second = CodeGenerator.Generate(options with { Clean = false });
 
             Assert.Equal(GenerationStatus.Succeeded, second.Status);
-            Assert.Null(second.ScaffoldManifestFile);
+            Assert.NotNull(second.OutputManifestFile);
             Assert.Empty(second.RemovedScaffoldFiles);
             Assert.True(File.Exists(retired));
-            Assert.Equal(recorded, File.ReadAllText(manifest));
+            Assert.Contains(
+                Entries(manifest, "scaffold"),
+                entry => entry["path"]!.GetValue<string>() == "Acme.Sdk/RetiredRuntime.cs");
+
+            var third = CodeGenerator.Generate(options);
+
+            Assert.Equal(["Acme.Sdk/RetiredRuntime.cs"], third.RemovedScaffoldFiles);
+            Assert.False(File.Exists(retired));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The manifest records every file the emitted trees hold, not just the scaffold, so the record
+    /// describes the whole output.
+    /// </summary>
+    [Fact]
+    public void Generate_RecordsTheGeneratedTreesInTheManifest()
+    {
+        var root = Scratch();
+        try
+        {
+            var options = Scaffolding(
+                root,
+                Path.Combine(root, "Acme.Sdk"),
+                Path.Combine(root, "Acme.Contracts"));
+
+            var result = CodeGenerator.Generate(options);
+
+            var manifest = Assert.IsType<string>(result.OutputManifestFile);
+            var generated = Entries(manifest, "generated")
+                .Select(entry => entry["path"]!.GetValue<string>())
+                .ToList();
+
+            Assert.Contains("Acme.Contracts/Models/Document/Document.cs", generated);
+            Assert.Contains(
+                generated,
+                path => path.StartsWith("Acme.Sdk/Features/", StringComparison.Ordinal) &&
+                        path.EndsWith("Client.cs", StringComparison.Ordinal));
+            Assert.DoesNotContain(generated, path => path.EndsWith(".apigen.manifest.json", StringComparison.Ordinal));
+
+            var second = CodeGenerator.Generate(options);
+
+            Assert.Equal(manifest, second.OutputManifestFile);
+            Assert.Equal(
+                File.ReadAllText(manifest),
+                File.ReadAllText(Assert.IsType<string>(second.OutputManifestFile)));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// A json-schema tree a later run no longer asks for is stale generated output: it is pruned file
+    /// by file while unchanged, and an edited schema is kept with a warning.
+    /// </summary>
+    [Fact]
+    public void Generate_PrunesAJsonSchemaTreeTheRunNoLongerWrites()
+    {
+        var root = Scratch();
+        try
+        {
+            var schemas = Path.Combine(root, "schemas");
+            var options = Scaffolding(
+                root,
+                Path.Combine(root, "Acme.Sdk"),
+                Path.Combine(root, "Acme.Contracts")) with
+            {
+                JsonSchemaDirectory = schemas,
+            };
+
+            var first = CodeGenerator.Generate(options);
+
+            var manifest = Assert.IsType<string>(first.OutputManifestFile);
+            var schemaFiles = Directory.GetFiles(schemas, "*.schema.json", SearchOption.AllDirectories);
+            Assert.Equal(2, schemaFiles.Length);
+            Assert.Contains(
+                Entries(manifest, "generated"),
+                entry => entry["path"]!.GetValue<string>().EndsWith(".schema.json", StringComparison.Ordinal));
+
+            File.WriteAllText(schemaFiles[0], "{ \"edited\": true }");
+
+            var second = CodeGenerator.Generate(options with { JsonSchemaDirectory = null });
+
+            Assert.Single(second.RemovedGeneratedFiles);
+            Assert.Single(Directory.GetFiles(schemas, "*.schema.json", SearchOption.AllDirectories));
+            Assert.Contains(
+                second.Warnings,
+                warning => warning.Contains("stale generated file", StringComparison.Ordinal) &&
+                           warning.Contains("was edited and is left alone", StringComparison.Ordinal));
+            Assert.DoesNotContain(
+                Entries(manifest, "generated"),
+                entry => entry["path"]!.GetValue<string>().EndsWith(".schema.json", StringComparison.Ordinal));
+
+            // The edited schema stays where it is; it was the author's the moment it changed.
+            Assert.Equal(
+                "{ \"edited\": true }",
+                File.ReadAllText(Directory.GetFiles(schemas, "*.schema.json", SearchOption.AllDirectories).Single()));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>A version 1 manifest kept one <c>files</c> array; it is read as the scaffold half.</summary>
+    [Fact]
+    public void Generate_ReadsAVersionOneManifestAsTheScaffoldHalf()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var options = Scaffolding(root, sdk, Path.Combine(root, "Acme.Contracts"));
+
+            var first = CodeGenerator.Generate(options);
+            var manifest = Assert.IsType<string>(first.OutputManifestFile);
+            var retired = Path.Combine(sdk, "RetiredRuntime.cs");
+            Record(manifest, "Acme.Sdk/RetiredRuntime.cs", "// retired\r\n");
+
+            var current = JsonNode.Parse(File.ReadAllText(manifest))!.AsObject();
+            var files = new JsonArray();
+            foreach (var entry in current["scaffold"]!.AsArray())
+            {
+                files.Add(entry!.DeepClone());
+            }
+
+            File.WriteAllText(
+                manifest,
+                new JsonObject { ["version"] = 1, ["files"] = files }.ToJsonString());
+
+            var second = CodeGenerator.Generate(options);
+
+            Assert.Equal(["Acme.Sdk/RetiredRuntime.cs"], second.RemovedScaffoldFiles);
+            Assert.False(File.Exists(retired));
         }
         finally
         {
@@ -538,8 +683,8 @@ public sealed class ScaffoldTests
         Clean = true,
     };
 
-    private static List<JsonObject> Entries(string manifest) =>
-        JsonNode.Parse(File.ReadAllText(manifest))!["files"]!.AsArray()
+    private static List<JsonObject> Entries(string manifest, string section) =>
+        JsonNode.Parse(File.ReadAllText(manifest))![section]!.AsArray()
             .Select(node => node!.AsObject())
             .ToList();
 
@@ -551,7 +696,7 @@ public sealed class ScaffoldTests
         File.WriteAllText(file, text);
 
         var document = JsonNode.Parse(File.ReadAllText(manifest))!.AsObject();
-        document["files"]!.AsArray().Add(new JsonObject
+        document["scaffold"]!.AsArray().Add(new JsonObject
         {
             ["path"] = relative,
             ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file))),

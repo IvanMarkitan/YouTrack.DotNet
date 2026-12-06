@@ -51,9 +51,10 @@ file declares exactly one top-level type, models and runtime alike, so a type is
 a generic and its non-generic counterpart are one family and share a file, as `ApiResponse` and
 `ApiResponse<T>` do.
 
-The scaffold keeps a record of its own: `<solution>.apigen.manifest.json` beside the solution lists
-every scaffold file it wrote with a SHA-256, so a run with `--clean` deletes the ones it no longer
-writes while they are unchanged and leaves an edited one alone.
+The generator keeps a record of its own: `<solution>.apigen.manifest.json` beside the solution lists
+every scaffold file it owns and every generated file it wrote, each with a SHA-256. A run with
+`--clean` deletes the entries it no longer writes while they are unchanged and leaves an edited one
+alone.
 
 | Path | Owner | Notes |
 | --- | --- | --- |

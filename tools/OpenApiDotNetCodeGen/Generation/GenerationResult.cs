@@ -56,10 +56,15 @@ public sealed record GenerationResult
     public IReadOnlyList<string> RemovedScaffoldFiles { get; init; } = [];
 
     /// <summary>
-    /// The manifest the run read and rewrote beside its solution, or null when no scaffold ran or
-    /// <see cref="GenerationOptions.Clean"/> was off.
+    /// Stale generated files the run deleted for the same reason — a json-schema tree a later run no
+    /// longer asks for, say; empty without <c>--clean</c>.
     /// </summary>
-    public string? ScaffoldManifestFile { get; init; }
+    public IReadOnlyList<string> RemovedGeneratedFiles { get; init; } = [];
+
+    /// <summary>
+    /// The manifest the run read and rewrote beside its solution, or null without a scaffold.
+    /// </summary>
+    public string? OutputManifestFile { get; init; }
 
     /// <summary>
     /// The absolute solution file the scaffold pass wrote or kept, listing the projects it laid out;

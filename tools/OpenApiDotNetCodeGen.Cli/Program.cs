@@ -220,6 +220,11 @@ if (result.RemovedScaffoldFiles.Count > 0)
     Console.WriteLine($"removed:    {result.RemovedScaffoldFiles.Count} stale scaffold file(s)");
 }
 
+if (result.RemovedGeneratedFiles.Count > 0)
+{
+    Console.WriteLine($"removed:    {result.RemovedGeneratedFiles.Count} stale generated file(s)");
+}
+
 return 0;
 
 static int Validate(string[] args)

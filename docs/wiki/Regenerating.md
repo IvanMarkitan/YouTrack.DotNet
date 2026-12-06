@@ -342,25 +342,38 @@ The run ends with `scaffold:   wrote 10 file(s), kept 0`; an identical second ru
 `wrote 0 file(s), kept 10` and leaves the files alone, so hand edits and a later version bump
 survive. The `solution:` line names the file either way.
 
-### Cleaning what a previous run wrote
+### The output record and what a run cleans
 
-The generated `Models/` and `Features/` trees are replaced wholesale on every run, but a scaffold
-file is written once and then kept, so a file the generator stops producing would stay forever. A
-scaffolded run therefore records every file it wrote in `<solution>.apigen.manifest.json` beside the
-solution — `src/YouTrack.DotNet.apigen.manifest.json` here — with the SHA-256 of the bytes it wrote.
-The next run reads it and deletes the recorded files it no longer writes, as long as their bytes
-still match; a file that changed since is the author's, so it is kept and reported:
+A scaffolded run writes `<solution>.apigen.manifest.json` beside the solution —
+`src/YouTrack.DotNet.apigen.manifest.json` here — with two arrays, each entry a path and the SHA-256
+of its bytes:
+
+- `scaffold` — the project files the run owns. A file written once and then kept, so a file the
+  generator stops producing would otherwise stay forever.
+- `generated` — every file the emitted trees hold after the swap: the models, the feature slices, the
+  Api project's features and, when `--json-schema` ran, the schema tree. It is a record of what the
+  run wrote, not an ownership claim.
+
+Entries are relative to the manifest with forward slashes, sorted; the file is two-space indented,
+CRLF and BOM-free, so a second run over an unchanged tree leaves it byte-identical. A file this run
+keeps because it already exists enters `scaffold` too when its bytes are exactly what the scaffold
+would have written, so the checked-in pair is covered without a first run having to rewrite anything.
+
+`--clean` (the default) deletes a recorded path the run no longer writes, as long as its bytes still
+match; a file that changed since is the author's, so it is kept and reported. For the scaffold that
+is a runtime file a newer generator dropped; for the generated half it is the case the swap cannot
+reach, such as a json-schema tree a later run stops asking for:
 
 ```
 removed:    1 stale scaffold file(s)
-warning:    stale scaffold file 'YouTrack.DotNet/OldRuntime.cs' was edited and is left alone.
+removed:    2 stale generated file(s)
+warning:    stale generated file 'schemas/Doc/Doc.schema.json' was edited and is left alone.
 ```
 
-A file this run keeps because it already exists is recorded too when its bytes are exactly what the
-scaffold would have written, so the checked-in pair is covered without a first run having to rewrite
-anything. `--clean` is on by default; `--no-clean` leaves stale files in place and writes no
-manifest, for a run that does not own the scaffold. The manifest is sorted and rewritten in place, so
-a second run over the same tree leaves it byte-identical.
+`--no-clean` deletes nothing but still rewrites the record, keeping the stale entries it could not
+remove so a later clean run can. A missing manifest means nothing to prune; an unreadable one is
+reported, treated as empty and replaced. A version 1 manifest, which held one `files` array, is read
+as the scaffold half.
 
 Every package property is written, and every value the author does not supply is a
 placeholder, so a scaffolded pair has the same shape as the checked-in one without claiming a

@@ -77,8 +77,9 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
    kept and reported as a warning. A failed run therefore leaves the checked-in output intact. With
    `--scaffold`, `Generation/ProjectScaffolder` then adds the csproj pair, the runtime files and the
    package metadata a tree from a foreign spec lacks, keeping any file that already exists.
-   `Generation/ScaffoldManifest` records what the pass wrote in `<solution>.apigen.manifest.json`, and
-   a run with `--clean` deletes the recorded files it no longer writes while they are unchanged.
+   `Generation/OutputManifest` records what the pass wrote and what the emitted trees hold in
+   `<solution>.apigen.manifest.json`, and a run with `--clean` deletes the recorded files it no longer
+   writes while they are unchanged.
 
 ## Folders
 
@@ -87,7 +88,7 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
 | `Authoring/` | `SpecLint` (the checks and the fixes it may apply), `SpecPatcher` (the credential, discriminator and `$ref` repairs) and `LintReport` with `LintFinding`/`LintSeverity` |
 | `Documents/` | `SpecDocument` (JSON/YAML reader), `SpecDocumentWriter`, `SpecSchemaValidator` and `JsonPointers` |
 | `Emitting/` | `ModelEmitter`, `ClientEmitter`, `InterfaceEmitter`, `ApiEndpointsEmitter`, `ApiSurfaceEmitter`, plus `CodeWriter` and `GeneratedFile` |
-| `Generation/` | `CodeGenerator` (the entry point), `GenerationOptions`, `CodeGenSettings`, `GenerationResult`, `OutputTree`, `ProjectScaffolder` and `ScaffoldManifest` |
+| `Generation/` | `CodeGenerator` (the entry point), `GenerationOptions`, `CodeGenSettings`, `GenerationResult`, `OutputTree`, `ProjectScaffolder` and `OutputManifest` |
 | `Naming/` | `Naming` (identifiers, keywords and XML text), `OperationNaming`, `EndpointNaming`, `SpecIdentity` (the names derived from `info.title`) and `ModelDomainPolicy` (the `flat`/`prefix`/rule-file folder policy) |
 | `Planning/` | `OperationPlan`, the shared description of one emitted operation |
 | `Refresh/` | `RefreshService` and `RefreshResult` |
