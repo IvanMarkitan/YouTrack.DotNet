@@ -6,10 +6,10 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var queries = await context.Api.GetSavedQueriesAsync(
+        var queries = (await context.Api.GetSavedQueriesAsync(
             fields: "id,name",
             top: 1,
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var first = queries.FirstOrDefault();
         if (first is null)
@@ -18,10 +18,10 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
             return;
         }
 
-        var query = await context.Api.GetSavedQueriesByIdAsync(
+        var query = (await context.Api.GetSavedQueriesByIdAsync(
             first.Id!,
             fields: "id,name,query",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {query.Name}: {query.Query}");
     }

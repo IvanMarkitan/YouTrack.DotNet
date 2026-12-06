@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetUsersAsync"/>
     /// <remarks>HTTP GET /users.</remarks>
-    public async Task<IReadOnlyList<Contracts.User>> GetUsersAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetUsersAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
         int? top = null,
@@ -29,13 +29,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Users.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostUsersAsync"/>
     /// <remarks>HTTP POST /users.</remarks>
-    public async Task<Contracts.User> PostUsersAsync(
+    public async Task<ApiResponse<Contracts.User>> PostUsersAsync(
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -49,12 +48,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetUsersMeAsync"/>
     /// <remarks>HTTP GET /users/me.</remarks>
-    public async Task<Contracts.Me> GetUsersMeAsync(
+    public async Task<ApiResponse<Contracts.Me>> GetUsersMeAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -65,12 +64,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Users.Me, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Me>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Me>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetUsersByIdAsync"/>
     /// <remarks>HTTP GET /users/{id}.</remarks>
-    public async Task<Contracts.User> GetUsersByIdAsync(
+    public async Task<ApiResponse<Contracts.User>> GetUsersByIdAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -82,12 +81,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostUsersByIdAsync"/>
     /// <remarks>HTTP POST /users/{id}.</remarks>
-    public async Task<Contracts.User> PostUsersByIdAsync(
+    public async Task<ApiResponse<Contracts.User>> PostUsersByIdAsync(
         string id,
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -102,12 +101,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetUsersByIdProfilesGeneralAsync"/>
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
-    public async Task<Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
+    public async Task<ApiResponse<Contracts.GeneralUserProfile>> GetUsersByIdProfilesGeneralAsync(
         string id,
         string? fields = ParameterDefaults.GeneralUserProfileFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -119,12 +118,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesGeneral, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostUsersByIdProfilesGeneralAsync"/>
     /// <remarks>HTTP POST /users/{id}/profiles/general.</remarks>
-    public async Task<Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
+    public async Task<ApiResponse<Contracts.GeneralUserProfile>> PostUsersByIdProfilesGeneralAsync(
         string id,
         Contracts.GeneralUserProfile body,
         string? fields = ParameterDefaults.GeneralUserProfileFields,
@@ -139,12 +138,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetUsersByIdProfilesNotificationsAsync"/>
     /// <remarks>HTTP GET /users/{id}/profiles/notifications.</remarks>
-    public async Task<Contracts.NotificationsUserProfile> GetUsersByIdProfilesNotificationsAsync(
+    public async Task<ApiResponse<Contracts.NotificationsUserProfile>> GetUsersByIdProfilesNotificationsAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -156,12 +155,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesNotifications, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostUsersByIdProfilesNotificationsAsync"/>
     /// <remarks>HTTP POST /users/{id}/profiles/notifications.</remarks>
-    public async Task<Contracts.NotificationsUserProfile> PostUsersByIdProfilesNotificationsAsync(
+    public async Task<ApiResponse<Contracts.NotificationsUserProfile>> PostUsersByIdProfilesNotificationsAsync(
         string id,
         Contracts.NotificationsUserProfile body,
         string? fields = "$type,id",
@@ -176,12 +175,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetUsersByIdProfilesTimetrackingAsync"/>
     /// <remarks>HTTP GET /users/{id}/profiles/timetracking.</remarks>
-    public async Task<Contracts.TimeTrackingUserProfile> GetUsersByIdProfilesTimetrackingAsync(
+    public async Task<ApiResponse<Contracts.TimeTrackingUserProfile>> GetUsersByIdProfilesTimetrackingAsync(
         string id,
         string? fields = "$type,id,periodFormat($type,id)",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -193,12 +192,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesTimetracking, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostUsersByIdProfilesTimetrackingAsync"/>
     /// <remarks>HTTP POST /users/{id}/profiles/timetracking.</remarks>
-    public async Task<Contracts.TimeTrackingUserProfile> PostUsersByIdProfilesTimetrackingAsync(
+    public async Task<ApiResponse<Contracts.TimeTrackingUserProfile>> PostUsersByIdProfilesTimetrackingAsync(
         string id,
         Contracts.TimeTrackingUserProfile body,
         string? fields = "$type,id,periodFormat($type,id)",
@@ -213,12 +212,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetUsersByIdSavedQueriesAsync"/>
     /// <remarks>HTTP GET /users/{id}/savedQueries.</remarks>
-    public async Task<IReadOnlyList<Contracts.SavedQuery>> GetUsersByIdSavedQueriesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.SavedQuery>>> GetUsersByIdSavedQueriesAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
@@ -234,13 +233,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdSavedQueries, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.SavedQuery>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetUsersByIdTagsAsync"/>
     /// <remarks>HTTP GET /users/{id}/tags.</remarks>
-    public async Task<IReadOnlyList<Contracts.Tag>> GetUsersByIdTagsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Tag>>> GetUsersByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -256,7 +254,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdTags, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
 }

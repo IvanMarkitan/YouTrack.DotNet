@@ -20,7 +20,7 @@ public sealed class CommandScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
 
         try
         {
-            var result = await context.Api.PostCommandsAsync(
+            var result = (await context.Api.PostCommandsAsync(
                 new CommandList
                 {
                     Query = query,
@@ -28,7 +28,7 @@ public sealed class CommandScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
                     Silent = true,
                 },
                 fields: "$type,commands(description,error),issues(id,idReadable)",
-                cancellationToken: context.CancellationToken);
+                cancellationToken: context.CancellationToken)).Data;
 
             foreach (var command in result.Commands ?? [])
             {

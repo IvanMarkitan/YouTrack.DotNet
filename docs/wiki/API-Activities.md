@@ -6,7 +6,7 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `GetActivitiesAsync` | `GET /activities` | `parameters: Contracts.GetActivitiesParameters`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.ActivityItem>` |
-| `GetActivitiesByIdAsync` | `GET /activities/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.ActivityItem` |
+| `GetActivitiesAsync` | `GET /activities` | `parameters: Contracts.GetActivitiesParameters`<br>`cancellationToken: CancellationToken` | `ApiResponse<IReadOnlyList<Contracts.ActivityItem>>` |
+| `GetActivitiesByIdAsync` | `GET /activities/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.ActivityItem>` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload.

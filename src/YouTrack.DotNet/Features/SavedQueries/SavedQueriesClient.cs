@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetSavedQueriesAsync"/>
     /// <remarks>HTTP GET /savedQueries.</remarks>
-    public async Task<IReadOnlyList<Contracts.SavedQuery>> GetSavedQueriesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.SavedQuery>>> GetSavedQueriesAsync(
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
         int? top = null,
@@ -29,13 +29,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.SavedQueries.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.SavedQuery>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostSavedQueriesAsync"/>
     /// <remarks>HTTP POST /savedQueries.</remarks>
-    public async Task<Contracts.SavedQuery> PostSavedQueriesAsync(
+    public async Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesAsync(
         Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -49,12 +48,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteSavedQueriesByIdAsync"/>
     /// <remarks>HTTP DELETE /savedQueries/{id}.</remarks>
-    public async Task DeleteSavedQueriesByIdAsync(
+    public async Task<ApiResponse> DeleteSavedQueriesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -63,12 +62,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.SavedQueries.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetSavedQueriesByIdAsync"/>
     /// <remarks>HTTP GET /savedQueries/{id}.</remarks>
-    public async Task<Contracts.SavedQuery> GetSavedQueriesByIdAsync(
+    public async Task<ApiResponse<Contracts.SavedQuery>> GetSavedQueriesByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -80,12 +79,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.SavedQueries.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostSavedQueriesByIdAsync"/>
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
-    public async Task<Contracts.SavedQuery> PostSavedQueriesByIdAsync(
+    public async Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesByIdAsync(
         string id,
         Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
@@ -100,6 +99,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
 }

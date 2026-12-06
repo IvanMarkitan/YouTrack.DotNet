@@ -15,10 +15,10 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
         {
             context.WriteLine($"  created {issue.IdReadable} ({issue.Id})");
 
-            var reread = await context.Api.GetIssuesByIdAsync(
+            var reread = (await context.Api.GetIssuesByIdAsync(
                 issue.Id!,
                 fields: "$type,id,idReadable,summary",
-                cancellationToken: context.CancellationToken);
+                cancellationToken: context.CancellationToken)).Data;
 
             context.WriteLine($"  read back: {reread.Summary}");
         }

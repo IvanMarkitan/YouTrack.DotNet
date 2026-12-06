@@ -6,9 +6,9 @@ public sealed class ListScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
     public override async Task RunAsync(SampleContext context)
     {
-        var queries = await context.Api.GetSavedQueriesAsync(
+        var queries = (await context.Api.GetSavedQueriesAsync(
             fields: "id,name,query",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {queries.Count} saved quer(ies)");
         foreach (var query in queries.Take(10))

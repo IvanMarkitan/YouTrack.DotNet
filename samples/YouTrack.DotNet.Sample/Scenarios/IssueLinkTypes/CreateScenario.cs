@@ -12,7 +12,7 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     {
         var name = $"sample-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}";
 
-        var type = await context.Api.PostIssueLinkTypesAsync(
+        var type = (await context.Api.PostIssueLinkTypesAsync(
             new IssueLinkType
             {
                 Name = name,
@@ -20,7 +20,7 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
                 TargetToSource = "tests",
             },
             fields: "$type,id,name,sourceToTarget,targetToSource",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         try
         {

@@ -7,7 +7,7 @@ Every non-success response throws `YouTrackApiException`:
 ```csharp
 try
 {
-    var issue = await client.GetIssuesByIdAsync("DEMO-404");
+    await client.GetIssuesByIdAsync("DEMO-404");
 }
 catch (YouTrackApiException ex)
 {

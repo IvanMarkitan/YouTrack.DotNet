@@ -8,7 +8,7 @@ public sealed class FilteredScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
 
     public override async Task RunAsync(SampleContext context)
     {
-        var items = await context.Api.GetActivitiesAsync(
+        var items = (await context.Api.GetActivitiesAsync(
             new GetActivitiesParameters
             {
                 Categories = "IssueCreatedCategory",
@@ -16,7 +16,7 @@ public sealed class FilteredScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
                 Fields = "id,timestamp,author(login)",
                 Top = 10,
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {items.Count} issue-creation activity item(s)");
         foreach (var item in items.Take(5))

@@ -14,8 +14,9 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /activitiesPage.</remarks>
-    Task<Contracts.ActivityCursorPage> GetActivitiesPageAsync(
+    Task<ApiResponse<Contracts.ActivityCursorPage>> GetActivitiesPageAsync(
         Contracts.GetActivitiesPageParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

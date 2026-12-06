@@ -18,9 +18,9 @@ public sealed class LinkScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
             try
             {
-                var types = await context.Api.GetIssueLinkTypesAsync(
+                var types = (await context.Api.GetIssueLinkTypesAsync(
                     fields: "id,name",
-                    cancellationToken: context.CancellationToken);
+                    cancellationToken: context.CancellationToken)).Data;
 
                 var type = types.FirstOrDefault(candidate => candidate.Id is not null)
                     ?? throw new InvalidOperationException("This installation defines no issue link types.");
@@ -32,10 +32,10 @@ public sealed class LinkScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
                     fields: "$type,id,idReadable",
                     cancellationToken: context.CancellationToken);
 
-                var links = await context.Api.GetIssuesByIdLinksAsync(
+                var links = (await context.Api.GetIssuesByIdLinksAsync(
                     source.Id!,
                     fields: "id,direction",
-                    cancellationToken: context.CancellationToken);
+                    cancellationToken: context.CancellationToken)).Data;
 
                 context.WriteLine(
                     $"  linked {source.IdReadable} to {target.IdReadable} with '{type.Name}'; {links.Count} link(s) on the source");

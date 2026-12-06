@@ -6,4 +6,4 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `GetActivitiesPageAsync` | `GET /activitiesPage` | `parameters: Contracts.GetActivitiesPageParameters`<br>`cancellationToken: CancellationToken` | `Contracts.ActivityCursorPage` |
+| `GetActivitiesPageAsync` | `GET /activitiesPage` | `parameters: Contracts.GetActivitiesPageParameters`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.ActivityCursorPage>` |

@@ -6,10 +6,10 @@ public sealed class CommentsScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
 
     public override async Task RunAsync(SampleContext context)
     {
-        var articles = await context.Api.GetArticlesAsync(
+        var articles = (await context.Api.GetArticlesAsync(
             fields: "id",
             top: 1,
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var article = articles.FirstOrDefault();
         if (article is null)
@@ -18,10 +18,10 @@ public sealed class CommentsScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
             return;
         }
 
-        var comments = await context.Api.GetArticlesByIdCommentsAsync(
+        var comments = (await context.Api.GetArticlesByIdCommentsAsync(
             article.Id!,
             fields: "id,text,created,author(login)",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {comments.Count} comment(s) on {article.Id}");
         foreach (var comment in comments.Take(5))

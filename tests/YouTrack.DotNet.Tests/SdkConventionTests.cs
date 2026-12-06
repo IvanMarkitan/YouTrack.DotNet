@@ -42,7 +42,7 @@ public sealed class SdkConventionTests
         await using var provider = services.BuildServiceProvider();
         var api = provider.GetRequiredService<IYouTrackApi>();
 
-        var me = await api.GetUsersMeAsync(fields: "$type,id,login");
+        var me = (await api.GetUsersMeAsync(fields: "$type,id,login")).Data;
 
         var request = Assert.Single(handler.Requests);
         Assert.Equal(

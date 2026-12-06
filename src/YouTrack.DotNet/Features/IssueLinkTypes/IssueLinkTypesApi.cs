@@ -17,8 +17,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
-    Task<IReadOnlyList<Contracts.IssueLinkType>> GetIssueLinkTypesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.IssueLinkType>>> GetIssueLinkTypesAsync(
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         int? skip = null,
         int? top = null,
@@ -31,8 +32,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
-    Task<Contracts.IssueLinkType> PostIssueLinkTypesAsync(
+    Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesAsync(
         Contracts.IssueLinkType body,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -43,8 +45,9 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issueLinkTypes/{id}.</remarks>
-    Task DeleteIssueLinkTypesByIdAsync(
+    Task<ApiResponse> DeleteIssueLinkTypesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -55,8 +58,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
-    Task<Contracts.IssueLinkType> GetIssueLinkTypesByIdAsync(
+    Task<ApiResponse<Contracts.IssueLinkType>> GetIssueLinkTypesByIdAsync(
         string id,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -69,8 +73,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
-    Task<Contracts.IssueLinkType> PostIssueLinkTypesByIdAsync(
+    Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesByIdAsync(
         string id,
         Contracts.IssueLinkType body,
         string? fields = ParameterDefaults.IssueLinkTypeFields,

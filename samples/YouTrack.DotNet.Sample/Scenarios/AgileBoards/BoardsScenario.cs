@@ -6,9 +6,9 @@ public sealed class BoardsScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var boards = await context.Api.GetAgilesAsync(
+        var boards = (await context.Api.GetAgilesAsync(
             fields: "id,name",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {boards.Count} board(s)");
         foreach (var board in boards.Take(10))

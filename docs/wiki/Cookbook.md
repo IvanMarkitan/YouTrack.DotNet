@@ -19,13 +19,13 @@ signatures and the full parameter list of each group are in the [API reference](
 `fields` decides what comes back. `#Unresolved` is the built-in unresolved predicate.
 
 ```csharp
-var issues = await api.GetIssuesAsync(
+var issues = (await api.GetIssuesAsync(
     new GetIssuesParameters
     {
         Query = "project: DEMO #Unresolved",
         Fields = "$type,id,idReadable,summary,project(id,shortName),customFields(name,value(name))",
         Top = 50,
-    });
+    })).Data;
 
 foreach (var issue in issues)
 {
@@ -42,9 +42,9 @@ Use the readable id (`DEMO-1`) or the database id (`1-1`). Requesting a narrow s
 response small; properties you do not select are `null`, not an error.
 
 ```csharp
-var issue = await api.GetIssuesByIdAsync(
+var issue = (await api.GetIssuesByIdAsync(
     "DEMO-1",
-    fields: "$type,id,idReadable,summary,description,created,updated,project(id,shortName),reporter(login)");
+    fields: "$type,id,idReadable,summary,description,created,updated,project(id,shortName),reporter(login)")).Data;
 
 Console.WriteLine(issue.Summary);
 ```
@@ -60,7 +60,7 @@ var all = new List<Issue>();
 
 for (var skip = 0; ; skip += pageSize)
 {
-    var page = await api.GetIssuesAsync(
+    var page = (await api.GetIssuesAsync(
         new GetIssuesParameters
         {
             Query = "project: DEMO",
@@ -68,7 +68,7 @@ for (var skip = 0; ; skip += pageSize)
             Skip = skip,
             Top = pageSize,
         },
-        cancellationToken: ct);
+        cancellationToken: ct)).Data;
 
     all.AddRange(page);
     if (page.Count < pageSize)
@@ -89,14 +89,14 @@ are sent only when non-null. Custom fields are applied with a command afterwards
 which is how YouTrack itself models field changes.
 
 ```csharp
-var created = await api.PostIssuesAsync(
+var created = (await api.PostIssuesAsync(
     new Issue
     {
         Project = new Project { Id = projectId },
         Summary = "Checkout fails on Safari",
         Description = "Steps:\n1. Open the cart\n2. Press Pay",
     },
-    fields: "$type,id,idReadable,summary");
+    fields: "$type,id,idReadable,summary")).Data;
 
 Console.WriteLine($"Created {created.IdReadable}");
 ```
@@ -104,7 +104,7 @@ Console.WriteLine($"Created {created.IdReadable}");
 To resolve `projectId` from a short name:
 
 ```csharp
-var projects = await api.GetAdminProjectsAsync(fields: "id,shortName,name");
+var projects = (await api.GetAdminProjectsAsync(fields: "id,shortName,name")).Data;
 var project = projects.Single(p => p.ShortName == "DEMO");
 ```
 
@@ -112,8 +112,8 @@ var project = projects.Single(p => p.ShortName == "DEMO");
 take the project id from an existing issue instead:
 
 ```csharp
-var sample = await api.GetIssuesAsync(
-    new GetIssuesParameters { Query = "project: DEMO", Top = 1, Fields = "project(id)" });
+var sample = (await api.GetIssuesAsync(
+    new GetIssuesParameters { Query = "project: DEMO", Top = 1, Fields = "project(id)" })).Data;
 var projectId = sample[0].Project!.Id!;
 ```
 
@@ -124,7 +124,7 @@ issue back. `CommandList.Query` holds the command text; `Issues` holds the targe
 added in the same operation.
 
 ```csharp
-var result = await api.PostCommandsAsync(
+var result = (await api.PostCommandsAsync(
     new CommandList
     {
         Query = "State Fixed",
@@ -132,7 +132,7 @@ var result = await api.PostCommandsAsync(
         Comment = "Verified on staging.",
         Silent = true,
     },
-    fields: "$type,commands(description,error),issues(id,idReadable)");
+    fields: "$type,commands(description,error),issues(id,idReadable)")).Data;
 
 foreach (var command in result.Commands ?? [])
 {
@@ -153,10 +153,10 @@ problem still throws `YouTrackApiException`.
 ## Comment on an issue
 
 ```csharp
-var comment = await api.PostIssuesByIdCommentsAsync(
+var comment = (await api.PostIssuesByIdCommentsAsync(
     "DEMO-1",
     new IssueComment { Text = "Reproduced with the 2026.3 build." },
-    fields: "$type,id,text,created,author(login)");
+    fields: "$type,id,text,created,author(login)")).Data;
 ```
 
 Edit or delete with `PostIssuesByIdCommentsByIssueCommentIdAsync` and
@@ -169,11 +169,11 @@ The only multipart operation takes the stream and the file name; the stream stay
 ```csharp
 await using var file = File.OpenRead("screenshot.png");
 
-var attachments = await api.PostIssuesByIdAttachmentsAsync(
+var attachments = (await api.PostIssuesByIdAttachmentsAsync(
     "DEMO-1",
     file,
     Path.GetFileName(file.Name),
-    fields: "$type,id,name,size,mimeType,url");
+    fields: "$type,id,name,size,mimeType,url")).Data;
 ```
 
 Delete one with `DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync`.
@@ -184,7 +184,7 @@ Work items are created through the issue's time-tracking sub-resource. `duration
 amount to record; `date` is an epoch-milliseconds timestamp.
 
 ```csharp
-var workItem = await api.PostIssuesByIdTimeTrackingWorkItemsAsync(
+var workItem = (await api.PostIssuesByIdTimeTrackingWorkItemsAsync(
     "DEMO-1",
     new IssueWorkItem
     {
@@ -192,7 +192,7 @@ var workItem = await api.PostIssuesByIdTimeTrackingWorkItemsAsync(
         Duration = new DurationValue { Minutes = 90 },
         Date = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
     },
-    fields: "$type,id,text,date,duration(minutes,presentation),author(login)");
+    fields: "$type,id,text,date,duration(minutes,presentation),author(login)")).Data;
 ```
 
 The default selector for work items requests only `duration(id)`, so pass `fields` explicitly when
@@ -204,7 +204,7 @@ filters by `query`, `author`, `creator`, date ranges and `created`/`updated` ran
 Tags are attached per issue; the tag is matched or created by name.
 
 ```csharp
-var tag = await api.PostIssuesByIdTagsAsync("DEMO-1", new Tag { Name = "regression" });
+var tag = (await api.PostIssuesByIdTagsAsync("DEMO-1", new Tag { Name = "regression" })).Data;
 
 await api.DeleteIssuesByIdTagsByTagIdAsync("DEMO-1", tag.Id!);
 ```

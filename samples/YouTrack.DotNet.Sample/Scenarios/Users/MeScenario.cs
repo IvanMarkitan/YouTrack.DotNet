@@ -6,9 +6,9 @@ public sealed class MeScenario() : ScenarioBase(ScenarioGroup.Prefix, ScenarioGr
 
     public override async Task RunAsync(SampleContext context)
     {
-        var me = await context.Api.GetUsersMeAsync(
+        var me = (await context.Api.GetUsersMeAsync(
             fields: "id,login,fullName,email",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {me.Login} ({me.FullName}, {me.Email})");
     }

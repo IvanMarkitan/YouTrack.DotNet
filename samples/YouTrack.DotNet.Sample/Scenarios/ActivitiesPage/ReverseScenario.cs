@@ -8,14 +8,14 @@ public sealed class ReverseScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
 
     public override async Task RunAsync(SampleContext context)
     {
-        var page = await context.Api.GetActivitiesPageAsync(
+        var page = (await context.Api.GetActivitiesPageAsync(
             new GetActivitiesPageParameters
             {
                 Categories = "IssueCreatedCategory,CommentsCategory",
                 Reverse = true,
                 Fields = "id,hasBefore,activities(id,timestamp)",
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine(
             $"  {page.Activities?.Count ?? 0} item(s), hasBefore={page.HasBefore}");

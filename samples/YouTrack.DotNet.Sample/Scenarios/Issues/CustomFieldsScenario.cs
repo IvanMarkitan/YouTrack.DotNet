@@ -8,9 +8,9 @@ public sealed class CustomFieldsScenario() : ScenarioBase(ScenarioGroup.Prefix, 
     {
         var issueId = await context.AnyIssueIdAsync();
 
-        var fields = await context.Api.GetIssuesByIdCustomFieldsAsync(
+        var fields = (await context.Api.GetIssuesByIdCustomFieldsAsync(
             issueId,
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {fields.Count} custom field(s) on issue {issueId}");
         foreach (var field in fields.Take(5))

@@ -6,8 +6,8 @@ public sealed class TelemetryScenario() : ScenarioBase(ScenarioGroup.Prefix, Sce
 
     public override async Task RunAsync(SampleContext context)
     {
-        var telemetry = await context.Api.GetAdminTelemetryAsync(
-            cancellationToken: context.CancellationToken);
+        var telemetry = (await context.Api.GetAdminTelemetryAsync(
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  telemetry received ({telemetry.GetType().Name})");
     }

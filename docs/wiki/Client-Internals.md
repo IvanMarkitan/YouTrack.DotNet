@@ -18,8 +18,7 @@ if (parameters.Fields is not null) queryParameters.Add(new("fields", parameters.
 var url = BuildUri(ApiEndpoints.Issues.Base, queryParameters);
 using var request = new HttpRequestMessage(HttpMethod.Get, url);
 configureRequest?.Invoke(request);
-var result = await SendAsync<List<Issue>>(request, cancellationToken).ConfigureAwait(false);
-return result ?? (IReadOnlyList<Issue>)Array.Empty<Issue>();
+return await SendArrayEnvelopeAsync<Issue>(request, cancellationToken).ConfigureAwait(false);
 ```
 
 The sequence is always:
@@ -32,7 +31,8 @@ The sequence is always:
 5. serialize the body, if there is one, as JSON, form data, text or a stream,
 6. run the caller's `configureRequest` hook, so it sees the finished URL, headers, cookie and body,
 7. `HttpClient.SendAsync` with `ResponseHeadersRead`, then read the body as a string, text or bytes,
-8. map a non-success status to `YouTrackApiException`, otherwise deserialize.
+8. map a non-success status to `YouTrackApiException`, otherwise deserialize the body and hand back
+   the `ApiResponse` envelope that carries it with the status code and headers.
 
 There is no retry policy, no rate limiter, no logging and no telemetry in the client. Those belong
 to the `HttpClient` or the DI handler chain you configure around it.
@@ -229,15 +229,15 @@ Status handling is entirely status-code based. There is no special case for `401
 `429` (no backoff), or for `5xx` (no retry). A cancelled request throws
 `OperationCanceledException` from `HttpClient` and is not wrapped.
 
-Non-JSON responses take a parallel path: `SendTextAsync` returns the body as a string and
-`SendBytesAsync` reads it as a byte array. Both still map a non-success status to
-`YouTrackApiException`; the bytes path does not decode the payload as text first.
+Non-JSON responses take a parallel path: `SendTextEnvelopeAsync` returns the body as a string and
+`SendBytesEnvelopeAsync` reads it as a byte array, each inside the same `ApiResponse` envelope. Both
+still map a non-success status to `YouTrackApiException`; the bytes path does not decode the payload
+as text first.
 
-Empty bodies are tolerated: `SendAsync<T>` returns `default` when the payload is empty or
-whitespace. Generated collection methods convert that to `Array.Empty<T>()`, so a delete-style
-`204` or an empty collection never throws a JSON error. Single-object methods use `?? default!`,
-which means an empty body yields `null` at runtime even though the return type is non-nullable —
-treat a single-object response as untrusted if the server can answer without a body.
+An empty body is tolerated for a collection: `SendArrayEnvelopeAsync<T>` answers an empty list, so a
+delete-style `204` or an empty collection never throws a JSON error. A single-object method uses
+`SendRequiredEnvelopeAsync<T>`, which throws `InvalidOperationException` when a success carries no
+body or deserializes to null, because the signature promises data rather than a null.
 
 There is no streaming API. `ResponseHeadersRead` avoids buffering the response inside `HttpClient`,
 but the client then reads the entire content into a string to deserialize it, so peak memory is

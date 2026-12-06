@@ -8,13 +8,13 @@ public sealed class CursorScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var first = await context.Api.GetActivitiesPageAsync(
+        var first = (await context.Api.GetActivitiesPageAsync(
             new GetActivitiesPageParameters
             {
                 Categories = "IssueCreatedCategory,CommentsCategory",
                 Fields = "id,afterCursor,hasAfter,activities(id)",
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  page 1: {first.Activities?.Count ?? 0} item(s), hasAfter={first.HasAfter}");
 
@@ -24,14 +24,14 @@ public sealed class CursorScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
             return;
         }
 
-        var second = await context.Api.GetActivitiesPageAsync(
+        var second = (await context.Api.GetActivitiesPageAsync(
             new GetActivitiesPageParameters
             {
                 Categories = "IssueCreatedCategory,CommentsCategory",
                 Cursor = first.AfterCursor,
                 Fields = "id,afterCursor,hasAfter,activities(id)",
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  page 2: {second.Activities?.Count ?? 0} item(s), hasAfter={second.HasAfter}");
     }

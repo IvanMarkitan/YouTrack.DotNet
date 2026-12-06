@@ -12,14 +12,14 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     {
         var name = $"Sample saved query {DateTimeOffset.UtcNow:yyyyMMddHHmmss}";
 
-        var query = await context.Api.PostSavedQueriesAsync(
+        var query = (await context.Api.PostSavedQueriesAsync(
             new SavedQuery
             {
                 Name = name,
                 Query = $"project: {context.ProjectShortName} #Unresolved",
             },
             fields: "$type,id,name,query",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         try
         {

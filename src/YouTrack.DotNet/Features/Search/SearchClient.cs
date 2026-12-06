@@ -13,7 +13,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.PostSearchAssistAsync"/>
     /// <remarks>HTTP POST /search/assist.</remarks>
-    public async Task<Contracts.SearchSuggestions> PostSearchAssistAsync(
+    public async Task<ApiResponse<Contracts.SearchSuggestions>> PostSearchAssistAsync(
         Contracts.SearchSuggestions body,
         string? fields = ParameterDefaults.SearchSuggestionsFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -27,6 +27,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.SearchSuggestions>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.SearchSuggestions>(request, cancellationToken).ConfigureAwait(false);
     }
 }

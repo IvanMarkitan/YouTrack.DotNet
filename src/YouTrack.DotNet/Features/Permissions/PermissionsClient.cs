@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetPermissionsAsync"/>
     /// <remarks>HTTP GET /permissions.</remarks>
-    public async Task<IReadOnlyList<Contracts.Permission>> GetPermissionsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Permission>>> GetPermissionsAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -29,7 +29,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Permissions.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Permission>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Permission>(request, cancellationToken).ConfigureAwait(false);
     }
 }

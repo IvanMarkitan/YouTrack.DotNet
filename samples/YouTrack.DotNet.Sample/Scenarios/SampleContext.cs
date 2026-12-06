@@ -51,9 +51,9 @@ public sealed class SampleContext
 
         try
         {
-            var projects = await Api.GetAdminProjectsAsync(
+            var projects = (await Api.GetAdminProjectsAsync(
                 fields: "id,shortName,name",
-                cancellationToken: CancellationToken);
+                cancellationToken: CancellationToken)).Data;
 
             var project = projects.FirstOrDefault(
                 candidate => string.Equals(candidate.ShortName, ProjectShortName, StringComparison.OrdinalIgnoreCase));
@@ -65,14 +65,14 @@ public sealed class SampleContext
         catch (YouTrackApiException)
         {
             // No administration access: fall back to an issue that already lives there.
-            var issues = await Api.GetIssuesAsync(
+            var issues = (await Api.GetIssuesAsync(
                 new GetIssuesParameters
                 {
                     Query = $"project: {ProjectShortName}",
                     Fields = "project(id)",
                     Top = 1,
                 },
-                cancellationToken: CancellationToken);
+                cancellationToken: CancellationToken)).Data;
 
             _projectId = issues.FirstOrDefault()?.Project?.Id
                 ?? throw new InvalidOperationException(
@@ -90,14 +90,14 @@ public sealed class SampleContext
             return _issueId;
         }
 
-        var issues = await Api.GetIssuesAsync(
+        var issues = (await Api.GetIssuesAsync(
             new GetIssuesParameters
             {
                 Query = $"project: {ProjectShortName}",
                 Fields = "$type,id,idReadable",
                 Top = 1,
             },
-            cancellationToken: CancellationToken);
+            cancellationToken: CancellationToken)).Data;
 
         _issueId = issues.FirstOrDefault()?.Id
             ?? throw new InvalidOperationException(
@@ -112,7 +112,7 @@ public sealed class SampleContext
     /// </summary>
     public async Task<Issue> CreateProbeIssueAsync(string summary)
     {
-        return await Api.PostIssuesAsync(
+        return (await Api.PostIssuesAsync(
             new Issue
             {
                 Project = new Project { Id = await ProjectIdAsync() },
@@ -120,7 +120,7 @@ public sealed class SampleContext
                 Description = "Created by the YouTrack.DotNet sample and deleted when the scenario finishes.",
             },
             fields: "$type,id,idReadable",
-            cancellationToken: CancellationToken);
+            cancellationToken: CancellationToken)).Data;
     }
 
     /// <summary>Deletes an entity whose absence is already the desired state.</summary>

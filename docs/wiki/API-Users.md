@@ -6,18 +6,18 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `GetUsersAsync` | `GET /users` | `fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.User>` |
-| `PostUsersAsync` | `POST /users` | `body: Contracts.User`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.User` |
-| `GetUsersMeAsync` | `GET /users/me` | `fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.Me` |
-| `GetUsersByIdAsync` | `GET /users/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.User` |
-| `PostUsersByIdAsync` | `POST /users/{id}` | `id: string`<br>`body: Contracts.User`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.User` |
-| `GetUsersByIdProfilesGeneralAsync` | `GET /users/{id}/profiles/general` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.GeneralUserProfile` |
-| `PostUsersByIdProfilesGeneralAsync` | `POST /users/{id}/profiles/general` | `id: string`<br>`body: Contracts.GeneralUserProfile`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.GeneralUserProfile` |
-| `GetUsersByIdProfilesNotificationsAsync` | `GET /users/{id}/profiles/notifications` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.NotificationsUserProfile` |
-| `PostUsersByIdProfilesNotificationsAsync` | `POST /users/{id}/profiles/notifications` | `id: string`<br>`body: Contracts.NotificationsUserProfile`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.NotificationsUserProfile` |
-| `GetUsersByIdProfilesTimetrackingAsync` | `GET /users/{id}/profiles/timetracking` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.TimeTrackingUserProfile` |
-| `PostUsersByIdProfilesTimetrackingAsync` | `POST /users/{id}/profiles/timetracking` | `id: string`<br>`body: Contracts.TimeTrackingUserProfile`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.TimeTrackingUserProfile` |
-| `GetUsersByIdSavedQueriesAsync` | `GET /users/{id}/savedQueries` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.SavedQuery>` |
-| `GetUsersByIdTagsAsync` | `GET /users/{id}/tags` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.Tag>` |
+| `GetUsersAsync` | `GET /users` | `fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `ApiResponse<IReadOnlyList<Contracts.User>>` |
+| `PostUsersAsync` | `POST /users` | `body: Contracts.User`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.User>` |
+| `GetUsersMeAsync` | `GET /users/me` | `fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.Me>` |
+| `GetUsersByIdAsync` | `GET /users/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.User>` |
+| `PostUsersByIdAsync` | `POST /users/{id}` | `id: string`<br>`body: Contracts.User`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.User>` |
+| `GetUsersByIdProfilesGeneralAsync` | `GET /users/{id}/profiles/general` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.GeneralUserProfile>` |
+| `PostUsersByIdProfilesGeneralAsync` | `POST /users/{id}/profiles/general` | `id: string`<br>`body: Contracts.GeneralUserProfile`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.GeneralUserProfile>` |
+| `GetUsersByIdProfilesNotificationsAsync` | `GET /users/{id}/profiles/notifications` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.NotificationsUserProfile>` |
+| `PostUsersByIdProfilesNotificationsAsync` | `POST /users/{id}/profiles/notifications` | `id: string`<br>`body: Contracts.NotificationsUserProfile`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.NotificationsUserProfile>` |
+| `GetUsersByIdProfilesTimetrackingAsync` | `GET /users/{id}/profiles/timetracking` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.TimeTrackingUserProfile>` |
+| `PostUsersByIdProfilesTimetrackingAsync` | `POST /users/{id}/profiles/timetracking` | `id: string`<br>`body: Contracts.TimeTrackingUserProfile`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.TimeTrackingUserProfile>` |
+| `GetUsersByIdSavedQueriesAsync` | `GET /users/{id}/savedQueries` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `ApiResponse<IReadOnlyList<Contracts.SavedQuery>>` |
+| `GetUsersByIdTagsAsync` | `GET /users/{id}/tags` | `id: string`<br>`fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `ApiResponse<IReadOnlyList<Contracts.Tag>>` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload. `skip` and `top` are sent as `$skip` and `$top`, and only when set.

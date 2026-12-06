@@ -6,7 +6,7 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `GetWorkItemsAsync` | `GET /workItems` | `parameters: Contracts.GetWorkItemsParameters`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.IssueWorkItem>` |
-| `GetWorkItemsByIdAsync` | `GET /workItems/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.IssueWorkItem` |
+| `GetWorkItemsAsync` | `GET /workItems` | `parameters: Contracts.GetWorkItemsParameters`<br>`cancellationToken: CancellationToken` | `ApiResponse<IReadOnlyList<Contracts.IssueWorkItem>>` |
+| `GetWorkItemsByIdAsync` | `GET /workItems/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.IssueWorkItem>` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload.

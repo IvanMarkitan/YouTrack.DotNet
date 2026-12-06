@@ -6,10 +6,10 @@ public sealed class ReadScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
     public override async Task RunAsync(SampleContext context)
     {
-        var issue = await context.Api.GetIssuesByIdAsync(
+        var issue = (await context.Api.GetIssuesByIdAsync(
             await context.AnyIssueIdAsync(),
             fields: "$type,id,idReadable,summary,description,created,updated,project(id,shortName),reporter(login)",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {issue.IdReadable}  {issue.Summary}");
         context.WriteLine($"  project: {issue.Project?.ShortName}, reporter: {issue.Reporter?.Login}");

@@ -6,10 +6,10 @@ public sealed class ReadScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
     public override async Task RunAsync(SampleContext context)
     {
-        var articles = await context.Api.GetArticlesAsync(
+        var articles = (await context.Api.GetArticlesAsync(
             fields: "id",
             top: 1,
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var article = articles.FirstOrDefault();
         if (article is null)
@@ -18,10 +18,10 @@ public sealed class ReadScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
             return;
         }
 
-        var full = await context.Api.GetArticlesByIdAsync(
+        var full = (await context.Api.GetArticlesByIdAsync(
             article.Id!,
             fields: "id,idReadable,summary,content",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {full.IdReadable}  {full.Summary}");
         context.WriteLine($"  content length: {full.Content?.Length ?? 0}");

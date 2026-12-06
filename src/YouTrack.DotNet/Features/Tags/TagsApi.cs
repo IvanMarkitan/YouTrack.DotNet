@@ -15,8 +15,9 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /tags.</remarks>
-    Task<IReadOnlyList<Contracts.Tag>> GetTagsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Tag>>> GetTagsAsync(
         Contracts.GetTagsParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -27,8 +28,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /tags.</remarks>
-    Task<Contracts.Tag> PostTagsAsync(
+    Task<ApiResponse<Contracts.Tag>> PostTagsAsync(
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -39,8 +41,9 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /tags/{id}.</remarks>
-    Task DeleteTagsByIdAsync(
+    Task<ApiResponse> DeleteTagsByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -51,8 +54,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
-    Task<Contracts.Tag> GetTagsByIdAsync(
+    Task<ApiResponse<Contracts.Tag>> GetTagsByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -65,8 +69,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /tags/{id}.</remarks>
-    Task<Contracts.Tag> PostTagsByIdAsync(
+    Task<ApiResponse<Contracts.Tag>> PostTagsByIdAsync(
         string id,
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -79,8 +84,9 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
-    Task<IReadOnlyList<Contracts.Issue>> GetTagsByIdIssuesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Issue>>> GetTagsByIdIssuesAsync(
         string id,
         Contracts.GetTagsByIdIssuesParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,

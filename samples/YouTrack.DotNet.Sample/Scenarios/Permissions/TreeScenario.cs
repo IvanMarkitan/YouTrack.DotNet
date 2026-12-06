@@ -6,10 +6,10 @@ public sealed class TreeScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
     public override async Task RunAsync(SampleContext context)
     {
-        var permissions = await context.Api.GetPermissionsAsync(
+        var permissions = (await context.Api.GetPermissionsAsync(
             fields: "id,name,impliedPermissions(name),dependentPermissions(name)",
             top: 10,
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {permissions.Count} permission(s) with their relationships");
         foreach (var permission in permissions.Take(5))

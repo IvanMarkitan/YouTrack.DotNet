@@ -13,7 +13,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.PostIssuesGetterCountAsync"/>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
-    public async Task<Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
+    public async Task<ApiResponse<Contracts.IssueCountResponse>> PostIssuesGetterCountAsync(
         Contracts.IssueCountResponse body,
         string? fields = "$type,count,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -27,6 +27,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.IssueCountResponse>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueCountResponse>(request, cancellationToken).ConfigureAwait(false);
     }
 }

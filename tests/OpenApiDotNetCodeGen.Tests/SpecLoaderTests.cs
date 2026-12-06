@@ -709,9 +709,9 @@ public sealed class SpecLoaderTests
         Assert.Contains("Dictionary<string, Dictionary<string, string>> body,", api);
         Assert.Contains("Dictionary<string, JsonElement> body,", api);
         Assert.Contains("Contracts.Mixed body,", api);
-        Assert.Contains("Task<Dictionary<string, string>> GetMapsRespMapAsync(", api);
-        Assert.Contains("Task<Dictionary<string, long>> GetMapsRespInlineMapAsync(", api);
-        Assert.Contains("Task<Dictionary<string, Contracts.Pet>> GetMapsRespMapOfModelAsync(", api);
+        Assert.Contains("Task<ApiResponse<Dictionary<string, string>>> GetMapsRespMapAsync(", api);
+        Assert.Contains("Task<ApiResponse<Dictionary<string, long>>> GetMapsRespInlineMapAsync(", api);
+        Assert.Contains("Task<ApiResponse<Dictionary<string, Contracts.Pet>>> GetMapsRespMapOfModelAsync(", api);
 
         // A map is a container the client can send or read; an object query parameter is one value
         // on the wire, so the parameter position keeps its string.
@@ -789,7 +789,7 @@ public sealed class SpecLoaderTests
             Directory.Delete(directory, recursive: true);
         }
 
-        Assert.Contains("Task<JsonElement> GetXAsync(", EmitApi(spec, "X"));
+        Assert.Contains("Task<ApiResponse<JsonElement>> GetXAsync(", EmitApi(spec, "X"));
         Assert.Contains("JsonElement body", EmitApi(spec, "Y"));
     }
 
@@ -905,13 +905,13 @@ public sealed class SpecLoaderTests
         var client = EmitClient(spec);
         Assert.Contains("#pragma warning disable CS0618", client);
         Assert.Equal(1, client.Split(obsolete).Length - 1);
-        Assert.Contains($"{obsolete}\n    public async Task GetThingsAsync(", client);
-        Assert.Contains("public async Task PostThingsAsync(", client);
+        Assert.Contains($"{obsolete}\n    public async Task<ApiResponse> GetThingsAsync(", client);
+        Assert.Contains("public async Task<ApiResponse> PostThingsAsync(", client);
 
         var api = EmitApi(spec, "Things");
         Assert.Contains("#pragma warning disable CS0618", api);
         Assert.Equal(1, api.Split(obsolete).Length - 1);
-        Assert.Contains($"{obsolete}\n    Task GetThingsAsync(", api);
+        Assert.Contains($"{obsolete}\n    Task<ApiResponse> GetThingsAsync(", api);
     }
 
     [Fact]
@@ -1528,7 +1528,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_CarriesTheDeclaredResponseHeadersOnAnEnvelope()
+    public void Emit_WrapsEveryResponseInAnEnvelope()
     {
         var spec = Load(
             """
@@ -1589,16 +1589,21 @@ public sealed class SpecLoaderTests
         Assert.Contains(
             "return await SendArrayEnvelopeAsync<Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains("/// <returns>The body and the response headers the document declares.</returns>", api);
+        Assert.Contains("/// <returns>The response body with its status code and headers.</returns>", api);
 
         Assert.Contains("public async Task<ApiResponse> DeleteDocumentsByIdAsync(", client);
         Assert.Contains(
             "return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains("/// <returns>The response headers the document declares.</returns>", api);
+        Assert.Contains("/// <returns>The status code and headers of the response.</returns>", api);
 
+        // A response that declares no header is wrapped the same way, so the status code is
+        // always available and the two paths never differ.
         Assert.Contains(
-            "public async Task<Contracts.Doc> GetDocumentsPlainAsync(",
+            "public async Task<ApiResponse<Contracts.Doc>> GetDocumentsPlainAsync(",
+            client);
+        Assert.Contains(
+            "return await SendRequiredEnvelopeAsync<Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
             client);
     }
 
@@ -2583,13 +2588,13 @@ public sealed class SpecLoaderTests
 
         var client = EmitClient(spec);
 
-        Assert.Contains("Task<Contracts.Pet> PostPetsAsync(", client);
+        Assert.Contains("Task<ApiResponse<Contracts.Pet>> PostPetsAsync(", client);
         Assert.Contains("Contracts.Pet body", client);
-        Assert.Contains("IReadOnlyList<Contracts.Pet>> GetPetsAsync(", client);
+        Assert.Contains("IReadOnlyList<Contracts.Pet>>> GetPetsAsync(", client);
         Assert.Contains("int? limit = null", client);
 
         // A union names no class, so a sibling beside its reference still yields JsonElement.
-        Assert.Contains("Task<JsonElement> GetPetsClashAsync(", client);
+        Assert.Contains("Task<ApiResponse<JsonElement>> GetPetsClashAsync(", client);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -2681,9 +2686,9 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<Contracts.Animal> PostPetsAsync(", client);
+        Assert.Contains("Task<ApiResponse<Contracts.Animal>> PostPetsAsync(", client);
         Assert.Contains("Contracts.Animal body", client);
-        Assert.Contains("Task<IReadOnlyList<Contracts.Animal>> GetPetsAllAsync(", client);
+        Assert.Contains("Task<ApiResponse<IReadOnlyList<Contracts.Animal>>> GetPetsAllAsync(", client);
     }
 
     [Fact]
@@ -2744,7 +2749,7 @@ public sealed class SpecLoaderTests
             .Single(property => property.JsonName == "label").ReadOnly);
 
         var client = EmitClient(spec);
-        Assert.Contains("Task<Contracts.GetThingsResponse> GetThingsAsync(", client);
+        Assert.Contains("Task<ApiResponse<Contracts.GetThingsResponse>> GetThingsAsync(", client);
         Assert.Contains("Contracts.PostThingsRequest body", client);
 
         var body = EmitModel(spec, "PostThingsRequest");
@@ -2831,7 +2836,7 @@ public sealed class SpecLoaderTests
 
         // A free-form object is a map whose keys the document never names, and an array names the
         // model its elements are written as.
-        Assert.Contains("Task<IReadOnlyList<Contracts.PostLooseResponseItem>> PostLooseAsync(", client);
+        Assert.Contains("Task<ApiResponse<IReadOnlyList<Contracts.PostLooseResponseItem>>> PostLooseAsync(", client);
         Assert.Contains("Dictionary<string, JsonElement> body", client);
     }
 
@@ -2945,9 +2950,9 @@ public sealed class SpecLoaderTests
         // inline object is a class however deep the document writes it; only a union of inline
         // schemas has no discriminator to tell its shapes apart and stays raw JSON.
         Assert.Contains("Contracts.PostAllofRequest body", EmitApi(spec, "Allof"));
-        Assert.Contains("Task<Contracts.PostAllofResponse> PostAllofAsync(", EmitApi(spec, "Allof"));
+        Assert.Contains("Task<ApiResponse<Contracts.PostAllofResponse>> PostAllofAsync(", EmitApi(spec, "Allof"));
         Assert.Contains("JsonElement body", EmitApi(spec, "Form"));
-        Assert.Contains("Task<JsonElement> GetUnionAsync(", EmitApi(spec, "Union"));
+        Assert.Contains("Task<ApiResponse<JsonElement>> GetUnionAsync(", EmitApi(spec, "Union"));
 
         // An allOf whose part names a component is that component, so its base is kept.
         Assert.Contains("Contracts.Base body", EmitApi(spec, "ComposedBase"));
@@ -2994,7 +2999,7 @@ public sealed class SpecLoaderTests
         // the signature has to spell the type the model emitter writes, or the tree does not compile.
         var api = EmitApi(spec, "Things");
         Assert.Contains("Contracts.PutThingsById0Request body", api);
-        Assert.Contains("Task<Contracts.PutThingsById0Response> PutThingsById_0Async(", api);
+        Assert.Contains("Task<ApiResponse<Contracts.PutThingsById0Response>> PutThingsById_0Async(", api);
     }
 
     [Fact]
@@ -3035,7 +3040,7 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<Contracts.GetThingsResponse2> GetThingsAsync(", EmitClient(spec));
+        Assert.Contains("Task<ApiResponse<Contracts.GetThingsResponse2>> GetThingsAsync(", EmitClient(spec));
         Assert.Contains("public int? Id { get; set; }", EmitModel(spec, "GetThingsResponse2"));
     }
 
@@ -3310,9 +3315,9 @@ public sealed class SpecLoaderTests
 
         // Two path groups, so the surface is read per group rather than from one client file.
         Assert.Contains(
-            "Task<Contracts.PostInlineResponse> PostInlineAsync(",
+            "Task<ApiResponse<Contracts.PostInlineResponse>> PostInlineAsync(",
             EmitApi(spec, "Inline"));
-        Assert.Contains("Task<Contracts.Thing> GetRootAsync(", EmitApi(spec, "Root"));
+        Assert.Contains("Task<ApiResponse<Contracts.Thing>> GetRootAsync(", EmitApi(spec, "Root"));
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -3573,7 +3578,7 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<JsonElement> GetXAsync(", client);
+        Assert.Contains("Task<ApiResponse<JsonElement>> GetXAsync(", client);
     }
 
     [Fact]
@@ -3603,9 +3608,9 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<Contracts.Document> PostDocumentsAsync(", client);
+        Assert.Contains("Task<ApiResponse<Contracts.Document>> PostDocumentsAsync(", client);
         Assert.Contains("Contracts.Document body", client);
-        Assert.Contains("SendRequiredAsync<Contracts.Document>(request, cancellationToken)", client);
+        Assert.Contains("SendRequiredEnvelopeAsync<Contracts.Document>(request, cancellationToken)", client);
         Assert.DoesNotContain("using Api.Contracts;", client);
     }
 
@@ -3687,8 +3692,8 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<JsonElement> GetXAsync(", client);
-        Assert.Contains("return await SendAsync<JsonElement>(request, cancellationToken).ConfigureAwait(false);", client);
+        Assert.Contains("Task<ApiResponse<JsonElement>> GetXAsync(", client);
+        Assert.Contains("return await SendEnvelopeAsync<JsonElement>(request, cancellationToken).ConfigureAwait(false);", client);
         Assert.DoesNotContain("?? default!", client);
     }
 
@@ -4304,9 +4309,9 @@ public sealed class SpecLoaderTests
 
         var client = EmitClient(spec);
 
-        Assert.Contains("Task<IReadOnlyList<string>> GetRootsAsync(", client);
-        Assert.Contains("Task<bool> PostRootsAsync(", client);
-        Assert.Contains("Task<int> PutRootsAsync(", client);
+        Assert.Contains("Task<ApiResponse<IReadOnlyList<string>>> GetRootsAsync(", client);
+        Assert.Contains("Task<ApiResponse<bool>> PostRootsAsync(", client);
+        Assert.Contains("Task<ApiResponse<int>> PutRootsAsync(", client);
         Assert.Contains("List<string> body", client);
     }
 
@@ -4777,7 +4782,7 @@ public sealed class SpecLoaderTests
             """);
 
         Assert.Contains("using Contracts = global::Api.Contracts;", client);
-        Assert.Contains("Task<Contracts.Pet> PostPetsAsync(", client);
+        Assert.Contains("Task<ApiResponse<Contracts.Pet>> PostPetsAsync(", client);
         Assert.Contains("Contracts.Pet body,", client);
         Assert.DoesNotContain("global::Api.Contracts.", client);
     }
@@ -4829,12 +4834,12 @@ public sealed class SpecLoaderTests
 
         // A list keeps the tolerant reading: an empty body names no entry.
         Assert.Contains(
-            "var result = await SendAsync<List<Contracts.Pet>>(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendArrayEnvelopeAsync<Contracts.Pet>(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains("return result ?? [];", client);
+        Assert.DoesNotContain("return result ?? [];", client);
         // A single value cannot be expressed as null, so its read refuses an empty body.
         Assert.Contains(
-            "return await SendRequiredAsync<Contracts.Pet>(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendRequiredEnvelopeAsync<Contracts.Pet>(request, cancellationToken).ConfigureAwait(false);",
             client);
         Assert.DoesNotContain("?? default!", client);
         Assert.DoesNotContain("Array.Empty", client);

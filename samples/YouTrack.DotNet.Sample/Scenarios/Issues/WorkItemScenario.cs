@@ -14,7 +14,7 @@ public sealed class WorkItemScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
 
         try
         {
-            var workItem = await context.Api.PostIssuesByIdTimeTrackingWorkItemsAsync(
+            var workItem = (await context.Api.PostIssuesByIdTimeTrackingWorkItemsAsync(
                 issue.Id!,
                 new IssueWorkItem
                 {
@@ -23,7 +23,7 @@ public sealed class WorkItemScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
                     Date = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 },
                 fields: "$type,id,text,date,duration(minutes,presentation)",
-                cancellationToken: context.CancellationToken);
+                cancellationToken: context.CancellationToken)).Data;
 
             context.WriteLine($"  logged {workItem.Duration?.Minutes} minute(s) on {issue.IdReadable}");
 

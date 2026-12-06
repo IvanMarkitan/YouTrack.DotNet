@@ -8,14 +8,14 @@ public sealed class RecentScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var items = await context.Api.GetActivitiesAsync(
+        var items = (await context.Api.GetActivitiesAsync(
             new GetActivitiesParameters
             {
                 Categories = "IssueCreatedCategory,CommentsCategory",
                 Fields = "id,timestamp,author(login)",
                 Top = 10,
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {items.Count} activity item(s)");
         foreach (var item in items.Take(5))

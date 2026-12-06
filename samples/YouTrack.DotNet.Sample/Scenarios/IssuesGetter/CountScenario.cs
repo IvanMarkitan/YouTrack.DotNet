@@ -8,13 +8,13 @@ public sealed class CountScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenari
 
     public override async Task RunAsync(SampleContext context)
     {
-        var response = await context.Api.PostIssuesGetterCountAsync(
+        var response = (await context.Api.PostIssuesGetterCountAsync(
             new IssueCountResponse
             {
                 Query = $"project: {context.ProjectShortName} #Unresolved",
             },
             fields: "$type,count,query",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {response.Count} unresolved issue(s) for '{response.Query}'");
     }

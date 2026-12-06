@@ -421,10 +421,10 @@ public sealed class SpecConformanceTests
             }
             """);
 
-        Assert.Contains("Task<string> GetReportAsync(", client);
-        Assert.Contains("SendTextAsync(request", client);
-        Assert.Contains("Task<byte[]> GetArchiveAsync(", client);
-        Assert.Contains("SendBytesAsync(request", client);
+        Assert.Contains("Task<ApiResponse<string>> GetReportAsync(", client);
+        Assert.Contains("SendTextEnvelopeAsync(request", client);
+        Assert.Contains("Task<ApiResponse<byte[]>> GetArchiveAsync(", client);
+        Assert.Contains("SendBytesEnvelopeAsync(request", client);
     }
 
     [Fact]
@@ -502,12 +502,12 @@ public sealed class SpecConformanceTests
         Assert.Contains("request.Content = new StreamContent(body);", client);
         Assert.Contains("MediaTypeHeaderValue.Parse(\"image/png\")", client);
         Assert.Contains("MediaTypeHeaderValue.Parse(\"application/pdf\")", client);
-        Assert.Contains("Task<byte[]> GetDownloadPngAsync(", client);
-        Assert.Contains("Task<byte[]> GetDownloadPdfAsync(", client);
-        Assert.Contains("SendBytesAsync(request", client);
+        Assert.Contains("Task<ApiResponse<byte[]>> GetDownloadPngAsync(", client);
+        Assert.Contains("Task<ApiResponse<byte[]>> GetDownloadPdfAsync(", client);
+        Assert.Contains("SendBytesEnvelopeAsync(request", client);
         Assert.Contains("JsonElement body,", client);
         Assert.Contains("JsonBody(body)", client);
-        Assert.Contains("Task<string> GetNoteAsync(", client);
+        Assert.Contains("Task<ApiResponse<string>> GetNoteAsync(", client);
         Assert.DoesNotContain("StringContent(body, Encoding.UTF8, \"image/png\")", client);
     }
 
@@ -558,13 +558,13 @@ public sealed class SpecConformanceTests
             }
             """);
 
-        Assert.Contains("Task<JsonElement> GetJsonAsync(", client);
-        Assert.Contains("Task<JsonElement> GetVendoredAsync(", client);
-        Assert.Contains("SendAsync<JsonElement>(request", client);
-        Assert.Contains("Task<string> GetTextAsync(", client);
-        Assert.Contains("SendTextAsync(request", client);
-        Assert.Contains("Task GetEmptyAsync(", client);
-        Assert.Contains("Task GetNoneAsync(", client);
+        Assert.Contains("Task<ApiResponse<JsonElement>> GetJsonAsync(", client);
+        Assert.Contains("Task<ApiResponse<JsonElement>> GetVendoredAsync(", client);
+        Assert.Contains("SendEnvelopeAsync<JsonElement>(request", client);
+        Assert.Contains("Task<ApiResponse<string>> GetTextAsync(", client);
+        Assert.Contains("SendTextEnvelopeAsync(request", client);
+        Assert.Contains("Task<ApiResponse> GetEmptyAsync(", client);
+        Assert.Contains("Task<ApiResponse> GetNoneAsync(", client);
         Assert.DoesNotContain("Task GetJsonAsync(", client);
     }
 

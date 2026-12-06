@@ -6,17 +6,17 @@ public sealed class SprintsScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
 
     public override async Task RunAsync(SampleContext context)
     {
-        var boards = await context.Api.GetAgilesAsync(
+        var boards = (await context.Api.GetAgilesAsync(
             fields: "id,name",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var board = boards.FirstOrDefault()
             ?? throw new InvalidOperationException("This installation has no agile boards.");
 
-        var sprints = await context.Api.GetAgilesByIdSprintsAsync(
+        var sprints = (await context.Api.GetAgilesByIdSprintsAsync(
             board.Id!,
             fields: "id,name,start,finish",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  '{board.Name}' has {sprints.Count} sprint(s)");
         foreach (var sprint in sprints.Take(5))

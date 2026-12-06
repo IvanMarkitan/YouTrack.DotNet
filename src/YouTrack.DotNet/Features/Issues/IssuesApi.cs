@@ -15,8 +15,9 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues.</remarks>
-    Task<IReadOnlyList<Contracts.Issue>> GetIssuesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Issue>>> GetIssuesAsync(
         Contracts.GetIssuesParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -29,8 +30,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues.</remarks>
-    Task<Contracts.Issue> PostIssuesAsync(
+    Task<ApiResponse<Contracts.Issue>> PostIssuesAsync(
         Contracts.Issue body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
@@ -43,8 +45,9 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issues/{id}.</remarks>
-    Task DeleteIssuesByIdAsync(
+    Task<ApiResponse> DeleteIssuesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -55,8 +58,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}.</remarks>
-    Task<Contracts.Issue> GetIssuesByIdAsync(
+    Task<ApiResponse<Contracts.Issue>> GetIssuesByIdAsync(
         string id,
         string? fields = ParameterDefaults.IssueFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -70,8 +74,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}.</remarks>
-    Task<Contracts.Issue> PostIssuesByIdAsync(
+    Task<ApiResponse<Contracts.Issue>> PostIssuesByIdAsync(
         string id,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
@@ -85,8 +90,9 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/activities.</remarks>
-    Task<IReadOnlyList<Contracts.ActivityItem>> GetIssuesByIdActivitiesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.ActivityItem>>> GetIssuesByIdActivitiesAsync(
         string id,
         Contracts.GetIssuesByIdActivitiesParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -99,8 +105,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/activities/{activityItemId}.</remarks>
-    Task<Contracts.ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
+    Task<ApiResponse<Contracts.ActivityItem>> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
         string activityItemId,
         string? fields = ParameterDefaults.ActivityItemFields,
@@ -113,8 +120,9 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/activitiesPage.</remarks>
-    Task<Contracts.ActivityCursorPage> GetIssuesByIdActivitiesPageAsync(
+    Task<ApiResponse<Contracts.ActivityCursorPage>> GetIssuesByIdActivitiesPageAsync(
         string id,
         Contracts.GetIssuesByIdActivitiesPageParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -128,8 +136,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/attachments.</remarks>
-    Task<IReadOnlyList<Contracts.IssueAttachment>> GetIssuesByIdAttachmentsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.IssueAttachment>>> GetIssuesByIdAttachmentsAsync(
         string id,
         string? fields = ParameterDefaults.ArticlesFields,
         int? skip = null,
@@ -146,8 +155,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/attachments.</remarks>
-    Task<IReadOnlyList<Contracts.IssueAttachment>> PostIssuesByIdAttachmentsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.IssueAttachment>>> PostIssuesByIdAttachmentsAsync(
         string id,
         Stream file,
         string fileName,
@@ -162,8 +172,9 @@ public partial interface IYouTrackApi
     /// <param name="issueAttachmentId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    Task DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    Task<ApiResponse> DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -176,8 +187,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    Task<Contracts.IssueAttachment> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    Task<ApiResponse<Contracts.IssueAttachment>> GetIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
         string? fields = ParameterDefaults.ArticlesFields,
@@ -192,8 +204,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/attachments/{issueAttachmentId}.</remarks>
-    Task<Contracts.IssueAttachment> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
+    Task<ApiResponse<Contracts.IssueAttachment>> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
         Contracts.IssueAttachment body,
@@ -209,8 +222,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
-    Task<IReadOnlyList<Contracts.IssueComment>> GetIssuesByIdCommentsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.IssueComment>>> GetIssuesByIdCommentsAsync(
         string id,
         string? fields = ParameterDefaults.IssueCommentFields,
         int? skip = null,
@@ -227,8 +241,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
-    Task<Contracts.IssueComment> PostIssuesByIdCommentsAsync(
+    Task<ApiResponse<Contracts.IssueComment>> PostIssuesByIdCommentsAsync(
         string id,
         Contracts.IssueComment body,
         string? draftId = null,
@@ -243,8 +258,9 @@ public partial interface IYouTrackApi
     /// <param name="issueCommentId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}.</remarks>
-    Task DeleteIssuesByIdCommentsByIssueCommentIdAsync(
+    Task<ApiResponse> DeleteIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -257,8 +273,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}.</remarks>
-    Task<Contracts.IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
+    Task<ApiResponse<Contracts.IssueComment>> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
         string? fields = ParameterDefaults.IssueCommentFields,
@@ -274,8 +291,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}.</remarks>
-    Task<Contracts.IssueComment> PostIssuesByIdCommentsByIssueCommentIdAsync(
+    Task<ApiResponse<Contracts.IssueComment>> PostIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
         Contracts.IssueComment body,
@@ -293,8 +311,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
-    Task<IReadOnlyList<Contracts.Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Reaction>>> GetIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
         string? fields = "$type,id",
@@ -311,8 +330,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/comments/{issueCommentId}/reactions.</remarks>
-    Task<Contracts.Reaction> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
+    Task<ApiResponse<Contracts.Reaction>> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
         Contracts.Reaction body,
@@ -327,8 +347,9 @@ public partial interface IYouTrackApi
     /// <param name="reactionId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
-    Task DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
+    Task<ApiResponse> DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
         string issueCommentId,
         string reactionId,
@@ -343,8 +364,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/comments/{issueCommentId}/reactions/{reactionId}.</remarks>
-    Task<Contracts.Reaction> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
+    Task<ApiResponse<Contracts.Reaction>> GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync(
         string id,
         string issueCommentId,
         string reactionId,
@@ -360,8 +382,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/customFields.</remarks>
-    Task<IReadOnlyList<Contracts.IssueCustomField>> GetIssuesByIdCustomFieldsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.IssueCustomField>>> GetIssuesByIdCustomFieldsAsync(
         string id,
         string? fields = "$type,id,name,value($type,id,name)",
         int? skip = null,
@@ -376,8 +399,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
-    Task<Contracts.IssueCustomField> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
+    Task<ApiResponse<Contracts.IssueCustomField>> GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
         string? fields = "$type,id,name,value($type,id,name)",
@@ -393,8 +417,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/customFields/{issueCustomFieldId}.</remarks>
-    Task<Contracts.IssueCustomField> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
+    Task<ApiResponse<Contracts.IssueCustomField>> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
         Contracts.IssueCustomField body,
@@ -411,8 +436,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/links.</remarks>
-    Task<IReadOnlyList<Contracts.IssueLink>> GetIssuesByIdLinksAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.IssueLink>>> GetIssuesByIdLinksAsync(
         string id,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
         int? skip = null,
@@ -427,8 +453,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}.</remarks>
-    Task<Contracts.IssueLink> GetIssuesByIdLinksByIssueLinkIdAsync(
+    Task<ApiResponse<Contracts.IssueLink>> GetIssuesByIdLinksByIssueLinkIdAsync(
         string id,
         string issueLinkId,
         string? fields = "$type,direction,id,linkType($type,id,localizedName,name)",
@@ -444,8 +471,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/links/{issueLinkId}/issues.</remarks>
-    Task<IReadOnlyList<Contracts.Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Issue>>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
         string? fields = ParameterDefaults.IssueFields,
@@ -463,8 +491,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/links/{issueLinkId}/issues.</remarks>
-    Task<Contracts.Issue> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
+    Task<ApiResponse<Contracts.Issue>> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
         Contracts.Issue body,
@@ -480,8 +509,9 @@ public partial interface IYouTrackApi
     /// <param name="issueId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issues/{id}/links/{issueLinkId}/issues/{issueId}.</remarks>
-    Task DeleteIssuesByIdLinksByIssueLinkIdIssuesByIssueIdAsync(
+    Task<ApiResponse> DeleteIssuesByIdLinksByIssueLinkIdIssuesByIssueIdAsync(
         string id,
         string issueLinkId,
         string issueId,
@@ -494,8 +524,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
-    Task<Contracts.Project> GetIssuesByIdProjectAsync(
+    Task<ApiResponse<Contracts.Project>> GetIssuesByIdProjectAsync(
         string id,
         string? fields = ParameterDefaults.ProjectFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -509,8 +540,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
-    Task<Contracts.Project> PostIssuesByIdProjectAsync(
+    Task<ApiResponse<Contracts.Project>> PostIssuesByIdProjectAsync(
         string id,
         Contracts.Project body,
         bool? muteUpdateNotifications = null,
@@ -526,8 +558,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/sprints.</remarks>
-    Task<IReadOnlyList<Contracts.Sprint>> GetIssuesByIdSprintsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Sprint>>> GetIssuesByIdSprintsAsync(
         string id,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
@@ -543,8 +576,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/tags.</remarks>
-    Task<IReadOnlyList<Contracts.Tag>> GetIssuesByIdTagsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Tag>>> GetIssuesByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -559,8 +593,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
-    Task<Contracts.Tag> PostIssuesByIdTagsAsync(
+    Task<ApiResponse<Contracts.Tag>> PostIssuesByIdTagsAsync(
         string id,
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -573,8 +608,9 @@ public partial interface IYouTrackApi
     /// <param name="tagId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issues/{id}/tags/{tagId}.</remarks>
-    Task DeleteIssuesByIdTagsByTagIdAsync(
+    Task<ApiResponse> DeleteIssuesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -587,8 +623,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/tags/{tagId}.</remarks>
-    Task<Contracts.Tag> GetIssuesByIdTagsByTagIdAsync(
+    Task<ApiResponse<Contracts.Tag>> GetIssuesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -601,8 +638,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/timeTracking.</remarks>
-    Task<Contracts.IssueTimeTracker> GetIssuesByIdTimeTrackingAsync(
+    Task<ApiResponse<Contracts.IssueTimeTracker>> GetIssuesByIdTimeTrackingAsync(
         string id,
         string? fields = "$type,enabled,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -616,8 +654,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
-    Task<IReadOnlyList<Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.IssueWorkItem>>> GetIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
         string? fields = ParameterDefaults.IssueWorkItemFields,
         int? skip = null,
@@ -633,8 +672,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
-    Task<Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsAsync(
+    Task<ApiResponse<Contracts.IssueWorkItem>> PostIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
         Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
@@ -648,8 +688,9 @@ public partial interface IYouTrackApi
     /// <param name="issueWorkItemId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    Task DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    Task<ApiResponse> DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -662,8 +703,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    Task<Contracts.IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    Task<ApiResponse<Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
         string? fields = ParameterDefaults.IssueWorkItemFields,
@@ -679,8 +721,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems/{issueWorkItemId}.</remarks>
-    Task<Contracts.IssueWorkItem> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
+    Task<ApiResponse<Contracts.IssueWorkItem>> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
         Contracts.IssueWorkItem body,
@@ -697,8 +740,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges.</remarks>
-    Task<IReadOnlyList<Contracts.VcsChange>> GetIssuesByIdVcsChangesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.VcsChange>>> GetIssuesByIdVcsChangesAsync(
         string id,
         string? fields = "$type,id",
         int? skip = null,
@@ -714,8 +758,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
-    Task<Contracts.VcsChange> PostIssuesByIdVcsChangesAsync(
+    Task<ApiResponse<Contracts.VcsChange>> PostIssuesByIdVcsChangesAsync(
         string id,
         Contracts.VcsChange body,
         bool? muteUpdateNotifications = null,
@@ -729,8 +774,9 @@ public partial interface IYouTrackApi
     /// <param name="vcsChangeId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    Task DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
+    Task<ApiResponse> DeleteIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -743,8 +789,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    Task<Contracts.VcsChange> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
+    Task<ApiResponse<Contracts.VcsChange>> GetIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
         string? fields = "$type,id",
@@ -760,8 +807,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issues/{id}/vcsChanges/{vcsChangeId}.</remarks>
-    Task<Contracts.VcsChange> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
+    Task<ApiResponse<Contracts.VcsChange>> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
         Contracts.VcsChange body,

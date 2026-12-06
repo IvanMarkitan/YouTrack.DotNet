@@ -12,10 +12,10 @@ public sealed class AttachScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
     {
         var name = $"sample-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}";
 
-        var tag = await context.Api.PostTagsAsync(
+        var tag = (await context.Api.PostTagsAsync(
             new Tag { Name = name },
             fields: "$type,id,name",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var issue = await context.CreateProbeIssueAsync("Tag target for the sample");
 
@@ -27,10 +27,10 @@ public sealed class AttachScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
                 fields: "$type,id,name",
                 cancellationToken: context.CancellationToken);
 
-            var attached = await context.Api.GetIssuesByIdTagsAsync(
+            var attached = (await context.Api.GetIssuesByIdTagsAsync(
                 issue.Id!,
                 fields: "id,name",
-                cancellationToken: context.CancellationToken);
+                cancellationToken: context.CancellationToken)).Data;
 
             context.WriteLine($"  {attached.Count} tag(s) on {issue.IdReadable}");
 

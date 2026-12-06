@@ -17,12 +17,12 @@ public sealed class AttachmentScenario() : ScenarioBase(ScenarioGroup.Prefix, Sc
             await using var payload = new MemoryStream(
                 Encoding.UTF8.GetBytes("Uploaded by the YouTrack.DotNet sample.\n"));
 
-            var attachments = await context.Api.PostIssuesByIdAttachmentsAsync(
+            var attachments = (await context.Api.PostIssuesByIdAttachmentsAsync(
                 issue.Id!,
                 payload,
                 "sample.txt",
                 fields: "$type,id,name,size",
-                cancellationToken: context.CancellationToken);
+                cancellationToken: context.CancellationToken)).Data;
 
             var attachment = attachments.FirstOrDefault()
                 ?? throw new InvalidOperationException("The server returned no attachment.");

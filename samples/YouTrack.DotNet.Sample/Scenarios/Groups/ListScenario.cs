@@ -8,9 +8,9 @@ public sealed class ListScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
     public override async Task RunAsync(SampleContext context)
     {
-        var groups = await context.Api.GetGroupsAsync(
+        var groups = (await context.Api.GetGroupsAsync(
             new GetGroupsParameters { Fields = "id,name,usersCount" },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {groups.Count} group(s)");
         foreach (var group in groups.Take(10))

@@ -17,8 +17,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /savedQueries.</remarks>
-    Task<IReadOnlyList<Contracts.SavedQuery>> GetSavedQueriesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.SavedQuery>>> GetSavedQueriesAsync(
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         int? skip = null,
         int? top = null,
@@ -31,8 +32,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /savedQueries.</remarks>
-    Task<Contracts.SavedQuery> PostSavedQueriesAsync(
+    Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesAsync(
         Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -43,8 +45,9 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /savedQueries/{id}.</remarks>
-    Task DeleteSavedQueriesByIdAsync(
+    Task<ApiResponse> DeleteSavedQueriesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -55,8 +58,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /savedQueries/{id}.</remarks>
-    Task<Contracts.SavedQuery> GetSavedQueriesByIdAsync(
+    Task<ApiResponse<Contracts.SavedQuery>> GetSavedQueriesByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -69,8 +73,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
-    Task<Contracts.SavedQuery> PostSavedQueriesByIdAsync(
+    Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesByIdAsync(
         string id,
         Contracts.SavedQuery body,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",

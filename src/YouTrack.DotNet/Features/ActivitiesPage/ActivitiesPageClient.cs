@@ -13,7 +13,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetActivitiesPageAsync"/>
     /// <remarks>HTTP GET /activitiesPage.</remarks>
-    public async Task<Contracts.ActivityCursorPage> GetActivitiesPageAsync(
+    public async Task<ApiResponse<Contracts.ActivityCursorPage>> GetActivitiesPageAsync(
         Contracts.GetActivitiesPageParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -32,6 +32,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.ActivitiesPage.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false);
     }
 }

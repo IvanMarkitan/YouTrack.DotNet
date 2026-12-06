@@ -13,7 +13,7 @@ public sealed class PageScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
         for (var skip = 0; ; skip += pageSize)
         {
-            var page = await context.Api.GetIssuesAsync(
+            var page = (await context.Api.GetIssuesAsync(
                 new GetIssuesParameters
                 {
                     Query = $"project: {context.ProjectShortName}",
@@ -21,7 +21,7 @@ public sealed class PageScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
                     Skip = skip,
                     Top = pageSize,
                 },
-                cancellationToken: context.CancellationToken);
+                cancellationToken: context.CancellationToken)).Data;
 
             seen += page.Count;
             context.WriteLine($"  page at skip={skip}: {page.Count} issue(s)");

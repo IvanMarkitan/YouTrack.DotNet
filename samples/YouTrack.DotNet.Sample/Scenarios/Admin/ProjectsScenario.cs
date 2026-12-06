@@ -6,9 +6,9 @@ public sealed class ProjectsScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
 
     public override async Task RunAsync(SampleContext context)
     {
-        var projects = await context.Api.GetAdminProjectsAsync(
+        var projects = (await context.Api.GetAdminProjectsAsync(
             fields: "id,shortName,name",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {projects.Count} project(s)");
         foreach (var project in projects.Take(10))

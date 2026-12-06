@@ -23,12 +23,12 @@ using YouTrack.DotNet.Contracts;
 
 using var client = new YouTrackClient("https://youtrack.example.com/api", token);
 
-var issues = await client.GetIssuesAsync(
+var issues = (await client.GetIssuesAsync(
     new GetIssuesParameters
     {
         Query = "project: DEMO #Unresolved",
         Fields = "$type,id,idReadable,summary,project(id,name)",
-    });
+    })).Data;
 
 foreach (var issue in issues)
 {

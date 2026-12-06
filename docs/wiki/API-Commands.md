@@ -6,7 +6,7 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `PostCommandsAsync` | `POST /commands` | `body: Contracts.CommandList`<br>`muteUpdateNotifications: bool?`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.CommandList` |
-| `PostCommandsAssistAsync` | `POST /commands/assist` | `body: Contracts.CommandList`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.CommandList` |
+| `PostCommandsAsync` | `POST /commands` | `body: Contracts.CommandList`<br>`muteUpdateNotifications: bool?`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.CommandList>` |
+| `PostCommandsAssistAsync` | `POST /commands/assist` | `body: Contracts.CommandList`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.CommandList>` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload.

@@ -8,11 +8,11 @@ public sealed class ByAuthorScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
 
     public override async Task RunAsync(SampleContext context)
     {
-        var me = await context.Api.GetUsersMeAsync(
+        var me = (await context.Api.GetUsersMeAsync(
             fields: "id,login",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
-        var items = await context.Api.GetWorkItemsAsync(
+        var items = (await context.Api.GetWorkItemsAsync(
             new GetWorkItemsParameters
             {
                 Query = $"project: {context.ProjectShortName}",
@@ -20,7 +20,7 @@ public sealed class ByAuthorScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
                 Fields = "id,text,date,duration(minutes)",
                 Top = 20,
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {items.Count} work item(s) by {me.Login}");
         foreach (var item in items.Take(5))

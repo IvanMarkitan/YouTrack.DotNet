@@ -669,11 +669,142 @@ public sealed class GenerationTests
             var content = client.IndexOf("request.Content = JsonBody(body);", StringComparison.Ordinal);
             var hook = client.IndexOf("configureRequest2?.Invoke(request);", StringComparison.Ordinal);
             var send = client.IndexOf(
-                "return await SendRequiredAsync<Contracts.Doc>(request, cancellationToken)",
+                "return await SendRequiredEnvelopeAsync<Contracts.Doc>(request, cancellationToken)",
                 StringComparison.Ordinal);
             Assert.True(content >= 0, "the body is not written");
             Assert.True(hook > content, "the hook runs before the body is written");
             Assert.True(send > hook, "the hook runs after the request is sent");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ReturnsAnEnvelopeFromEveryMethod()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/doc": {
+                      "get": {
+                        "tags": [ "Probe" ],
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "/docs": {
+                      "get": {
+                        "tags": [ "Probe" ],
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Doc" } }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "/docs/{id}": {
+                      "delete": {
+                        "tags": [ "Probe" ],
+                        "parameters": [
+                          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/note": {
+                      "get": {
+                        "tags": [ "Probe" ],
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": { "text/plain": { "schema": { "type": "string" } } }
+                          }
+                        }
+                      }
+                    },
+                    "/download": {
+                      "get": {
+                        "tags": [ "Probe" ],
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/pdf": { "schema": { "type": "string", "format": "binary" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var client = ReadClient(sdk, "ProbeClient.cs");
+            var api = ReadClient(sdk, "ProbeApi.cs");
+
+            // One shape per response kind, and every one of them names the envelope.
+            Assert.Contains("public async Task<ApiResponse<Contracts.Doc>> GetDocAsync(", client);
+            Assert.Contains("public async Task<ApiResponse<IReadOnlyList<Contracts.Doc>>> GetDocsAsync(", client);
+            Assert.Contains("public async Task<ApiResponse> DeleteDocsByIdAsync(", client);
+            Assert.Contains("public async Task<ApiResponse<string>> GetNoteAsync(", client);
+            Assert.Contains("public async Task<ApiResponse<byte[]>> GetDownloadAsync(", client);
+
+            // No signature escapes: the interface and the client state the same envelope.
+            foreach (var file in new[] { client, api })
+            {
+                foreach (var line in file.Split('\n'))
+                {
+                    if (!line.Contains("Async(", StringComparison.Ordinal) ||
+                        !line.Contains("Task<", StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    Assert.Contains("Task<ApiResponse", line);
+                }
+            }
+
+            var envelope = File.ReadAllText(Path.Combine(sdk, "Transport", "ApiResponse.cs"));
+            Assert.Contains("public HttpStatusCode StatusCode { get; }", envelope);
+            Assert.Contains("public bool IsSuccess =>", envelope);
+            Assert.Contains("public string? Error { get; }", envelope);
+            Assert.Contains("public IReadOnlyDictionary<string, string> Headers { get; }", envelope);
+            Assert.Contains("public T Data { get; }", envelope);
         }
         finally
         {
@@ -2129,7 +2260,7 @@ public sealed class GenerationTests
 
             var reference = File.ReadAllText(Path.Combine(sdk, "Features", "Ref", "RefClient.cs"))
                 .Replace("\r\n", "\n");
-            Assert.Contains("Contracts.Doc> PostRefAsync(", reference);
+            Assert.Contains("Contracts.Doc>> PostRefAsync(", reference);
             Assert.Contains("Contracts.Doc body,", reference);
             Assert.Contains("request.Content = JsonBody(body);", reference);
 

@@ -8,9 +8,9 @@ public sealed class AssistScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var result = await context.Api.PostSearchAssistAsync(
+        var result = (await context.Api.PostSearchAssistAsync(
             new SearchSuggestions { Query = "pro", Caret = 3 },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {result.Suggestions?.Count ?? 0} suggestion(s) for 'pro'");
     }

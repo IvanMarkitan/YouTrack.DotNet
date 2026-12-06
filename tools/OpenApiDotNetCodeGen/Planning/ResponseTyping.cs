@@ -11,14 +11,7 @@ internal enum ResponseKind
     Binary,
 }
 
-internal readonly record struct ResponseTypeInfo(ResponseKind Kind, string Element, string Signature)
-{
-    /// <summary>
-    /// True when the selected response declares headers, so the signature names an
-    /// <c>ApiResponse</c> envelope rather than the body alone.
-    /// </summary>
-    public bool HasHeaders { get; init; }
-}
+internal readonly record struct ResponseTypeInfo(ResponseKind Kind, string Element, string Signature);
 
 
 /// <summary>
@@ -102,10 +95,9 @@ internal static class ResponseTyping
             : unionType(items));
 
     /// <summary>
-    /// The signature of the selected response. A response that declares a non-empty
-    /// <c>headers</c> map is wrapped in an <c>ApiResponse</c> envelope, because a bare return type
-    /// has nowhere to put a header; a response with headers and no body is no longer void for the
-    /// same reason.
+    /// The signature of the selected response. Every operation answers an <c>ApiResponse</c> envelope,
+    /// which carries the status code and headers beside the body, so a caller always has the status
+    /// available and a header has somewhere to go whether or not the document declares one.
     /// </summary>
     public static ResponseTypeInfo Response(
         ResponseInfo response,
@@ -114,22 +106,19 @@ internal static class ResponseTyping
         SchemaTyper typer,
         CodeGenSettings settings)
     {
-        var body = Body(response, typeName, unionType, typer, settings);
-        if (!response.HasHeaders)
-        {
-            return body;
-        }
-
-        var signature = body.Kind switch
+        var (kind, element) = Body(response, typeName, unionType, typer, settings);
+        var signature = kind switch
         {
             ResponseKind.Void => "Task<ApiResponse>",
-            ResponseKind.Array => $"Task<ApiResponse<IReadOnlyList<{body.Element}>>>",
-            _ => $"Task<ApiResponse<{body.Element}>>",
+            ResponseKind.Array => $"Task<ApiResponse<IReadOnlyList<{element}>>>",
+            ResponseKind.Text => "Task<ApiResponse<string>>",
+            ResponseKind.Binary => "Task<ApiResponse<byte[]>>",
+            _ => $"Task<ApiResponse<{element}>>",
         };
-        return body with { HasHeaders = true, Signature = signature };
+        return new ResponseTypeInfo(kind, element, signature);
     }
 
-    private static ResponseTypeInfo Body(
+    private static (ResponseKind Kind, string Element) Body(
         ResponseInfo response,
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
@@ -139,9 +128,9 @@ internal static class ResponseTyping
         switch (MediaTypes.KindOf(response.ContentType, response.Schema ?? default))
         {
             case BodyKind.Binary:
-                return new ResponseTypeInfo(ResponseKind.Binary, "byte[]", "Task<byte[]>");
+                return (ResponseKind.Binary, "byte[]");
             case BodyKind.Text or BodyKind.Form or BodyKind.Multipart or BodyKind.Other:
-                return new ResponseTypeInfo(ResponseKind.Text, "string", "Task<string>");
+                return (ResponseKind.Text, "string");
         }
 
         var schema = response.Schema;
@@ -150,24 +139,24 @@ internal static class ResponseTyping
             // A selected JSON representation without a schema still declares a body, so it is
             // carried as JsonElement; only a response that selected nothing is void.
             return response.HasContent
-                ? new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>")
-                : new ResponseTypeInfo(ResponseKind.Void, string.Empty, "Task");
+                ? (ResponseKind.Single, "JsonElement")
+                : (ResponseKind.Void, string.Empty);
         }
 
         if (schema.Value.ValueKind != JsonValueKind.Object)
         {
-            return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
+            return (ResponseKind.Single, "JsonElement");
         }
 
         if (SchemaTypes.Reference(schema.Value) is { } reference &&
             typeName(reference) is { } referenced)
         {
-            return new ResponseTypeInfo(ResponseKind.Single, Contract(referenced, settings), $"Task<{Contract(referenced, settings)}>");
+            return (ResponseKind.Single, Contract(referenced, settings));
         }
 
         if (unionType(schema.Value) is { } union)
         {
-            return new ResponseTypeInfo(ResponseKind.Single, Contract(union, settings), $"Task<{Contract(union, settings)}>");
+            return (ResponseKind.Single, Contract(union, settings));
         }
 
         // An inline object response is registered as a model of its own by the loader.
@@ -178,18 +167,18 @@ internal static class ResponseTyping
                     ? Contract(named, settings)
                     : "JsonElement"
                 : "JsonElement";
-            return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
+            return (ResponseKind.Array, element);
         }
 
         if (response.Model is { } inline)
         {
-            return new ResponseTypeInfo(ResponseKind.Single, Contract(inline, settings), $"Task<{Contract(inline, settings)}>");
+            return (ResponseKind.Single, Contract(inline, settings));
         }
 
         // A map root writes no class, so the response is typed from its value schema.
         if (typer.Dictionary(schema.Value, name => Contract(name, settings)) is { } mapped)
         {
-            return new ResponseTypeInfo(ResponseKind.Single, mapped, $"Task<{mapped}>");
+            return (ResponseKind.Single, mapped);
         }
 
         // A scalar, enum, boolean or array root writes no class either; the reference is typed by
@@ -203,14 +192,13 @@ internal static class ResponseTyping
             if (shape.Name.StartsWith("List<", StringComparison.Ordinal) &&
                 shape.Name.EndsWith('>'))
             {
-                var element = shape.Name["List<".Length..^1];
-                return new ResponseTypeInfo(ResponseKind.Array, element, $"Task<IReadOnlyList<{element}>>");
+                return (ResponseKind.Array, shape.Name["List<".Length..^1]);
             }
 
-            return new ResponseTypeInfo(ResponseKind.Single, shape.Name, $"Task<{shape.Name}>");
+            return (ResponseKind.Single, shape.Name);
         }
 
-        return new ResponseTypeInfo(ResponseKind.Single, "JsonElement", "Task<JsonElement>");
+        return (ResponseKind.Single, "JsonElement");
     }
 
     /// <summary>The SDK files import the contracts namespace, so a model named after a BCL type

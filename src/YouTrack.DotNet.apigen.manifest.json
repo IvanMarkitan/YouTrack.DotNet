@@ -15,7 +15,7 @@
     },
     {
       "path": "YouTrack.DotNet/Transport/ApiResponse.cs",
-      "sha256": "a617f978989b88d0e4bae0bcae9caa1ec2ab44064ac52db9d2e6ca2925e4dc17"
+      "sha256": "cefa61e1afd356786585a07a1e002177a57074766836d72a8fd4d071f2694d96"
     },
     {
       "path": "YouTrack.DotNet/YouTrack.DotNet.csproj",
@@ -27,7 +27,7 @@
     },
     {
       "path": "YouTrack.DotNet/YouTrackClient.cs",
-      "sha256": "611daf8a6ca7dfed53a6ac4ff7d57c3b08925390d1eee51fff68e86fc1ff9886"
+      "sha256": "1637748b234a6478b3520cb5f5483d124c9a2dfe9447e643135e36b462528738"
     },
     {
       "path": "YouTrack.DotNet/YouTrackDiscriminatorConverterFactory.cs",
@@ -1017,11 +1017,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Activities/ActivitiesApi.cs",
-      "sha256": "bcea9b89ae1291b5286923b18e8e25a1f1aa9c571300e983d83be4e7bb165af8"
+      "sha256": "44c5a6af97e1ca71f59f7ba9f74943f863dac7d7763dd88b04ab69013861bdc3"
     },
     {
       "path": "YouTrack.DotNet/Features/Activities/ActivitiesClient.cs",
-      "sha256": "125e0da0f5d325a19d41bde0aed066ce886d27e347c0a8aaafb079b93a0d37c1"
+      "sha256": "b992c6f77a177a7d3de310006fbb33370e17a9620da62a37a745c94f9f7ce8b0"
     },
     {
       "path": "YouTrack.DotNet/Features/Activities/ActivitiesEndpoints.cs",
@@ -1029,11 +1029,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/ActivitiesPage/ActivitiesPageApi.cs",
-      "sha256": "acefde5937eaad9961f9520e36bc1b333fa2c08a14d658d6d8532fd63d36eb45"
+      "sha256": "e1e5017038dd289d4f307b5f7fae0507926b796d276eb6ec5902fa224a7e9567"
     },
     {
       "path": "YouTrack.DotNet/Features/ActivitiesPage/ActivitiesPageClient.cs",
-      "sha256": "adf8234d9c2a67c2aa354b88da403340717412f3cd6dff9d63f588226cac14e8"
+      "sha256": "2b69bbbb2a21502c524e37d8573c0afc280c6ec1c17864af2dbb5bb6072bdf51"
     },
     {
       "path": "YouTrack.DotNet/Features/ActivitiesPage/ActivitiesPageEndpoints.cs",
@@ -1041,11 +1041,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Admin/AdminApi.cs",
-      "sha256": "f7949b9a155524d87ffe9fe88ed5021ec85e1617c8921e0394e5ab5bfe677bab"
+      "sha256": "764d127a6f2c3e5edb20f1bcdf1235b1167d31ee54385f0e85c9f7d591137eb3"
     },
     {
       "path": "YouTrack.DotNet/Features/Admin/AdminClient.cs",
-      "sha256": "c8b26db87ea9696add7b233fb47e087cee144421df9efbf4fd0b2f0d05c1f818"
+      "sha256": "b6458a751cdc5488a98a3edc52a2b238241aea62c96c67f38894d334d6fa1293"
     },
     {
       "path": "YouTrack.DotNet/Features/Admin/AdminEndpoints.cs",
@@ -1053,11 +1053,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Agiles/AgilesApi.cs",
-      "sha256": "63de9f7033cdbb449c182d031073bf037cf524801ea85b059d497738d9539778"
+      "sha256": "b52b590ab0ef74e17962f1c5cf720ec3d82cbc21aa6733daf082a291cf9b9005"
     },
     {
       "path": "YouTrack.DotNet/Features/Agiles/AgilesClient.cs",
-      "sha256": "57e2bccc9ec18b444b41b1a927c55fcbbf71e8e5f7df4ac03860536c313cae6b"
+      "sha256": "79443feadb42cd9bae65a8bc2776018b799fcdc8fa631f2c2b75121662ce5a98"
     },
     {
       "path": "YouTrack.DotNet/Features/Agiles/AgilesEndpoints.cs",
@@ -1065,11 +1065,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Articles/ArticlesApi.cs",
-      "sha256": "d5e5bf8286581e188a494b098573ca739af43106432aa3fd3fb6e7e4a2d0f010"
+      "sha256": "bac68066a84cc02aa50d5b43c40b317289e6d012c8eaac0dc4accafdc06ddafd"
     },
     {
       "path": "YouTrack.DotNet/Features/Articles/ArticlesClient.cs",
-      "sha256": "b5a9b06d8fa08b8d51791c6b2c8cc68dbb333e9cbc10471b79442e96c6776826"
+      "sha256": "d0793621f0bc2b1417bce654ee8ae4d4bbdf83e069268219943dfe70f4a87a31"
     },
     {
       "path": "YouTrack.DotNet/Features/Articles/ArticlesEndpoints.cs",
@@ -1077,11 +1077,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/AssignedRoles/AssignedRolesApi.cs",
-      "sha256": "6dce0fe7d918a8bb4b8e673439e0037d927d1386e8dcfd490bc05724a5bd1ad1"
+      "sha256": "edcda1fe2b8f1ade4493e620ca55d97311dde9311935af9045b91dddbff3b1b0"
     },
     {
       "path": "YouTrack.DotNet/Features/AssignedRoles/AssignedRolesClient.cs",
-      "sha256": "58a7de1c309ecd3a6b3562bdabd021932bb36bb18cafa69a7ddbfcbf59be3281"
+      "sha256": "608c37b0160d8105aad478dad7387a65d747383eb8ae6724f48cad6ac9272394"
     },
     {
       "path": "YouTrack.DotNet/Features/AssignedRoles/AssignedRolesEndpoints.cs",
@@ -1089,11 +1089,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Commands/CommandsApi.cs",
-      "sha256": "0e0f9f7a6b38e0973ef292d040498c967b08c2ce2a872e51da72714bfc84b8e9"
+      "sha256": "87721334e8211424916a97a60ca1c6a7ddce8be5967c8d791291af8c75736968"
     },
     {
       "path": "YouTrack.DotNet/Features/Commands/CommandsClient.cs",
-      "sha256": "dcc607e58e3f1407ae72595c437ffa984141b3ac2ff4ff113a54331b8affa14e"
+      "sha256": "cf7a1ee946c50018576d32e427f5f6328dfe2d456b5bb826f311579886af781b"
     },
     {
       "path": "YouTrack.DotNet/Features/Commands/CommandsEndpoints.cs",
@@ -1101,11 +1101,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Groups/GroupsApi.cs",
-      "sha256": "a3f41551aeb737864eb9435c579853bb748b1ba919e6b32ac08792320b686224"
+      "sha256": "dc7c83c642441e9ed352bc980ffcffd47b99a1f2a6321ac4e5c285207f70828a"
     },
     {
       "path": "YouTrack.DotNet/Features/Groups/GroupsClient.cs",
-      "sha256": "4b898228a00d9f94f6d42e638ef31583dfbf4d3e92668fec6fb852f2e4cb26ac"
+      "sha256": "4728c07ebc3504c60b07b7cf4f87b9cee2abf6e715ea5c4be8254942b0b84620"
     },
     {
       "path": "YouTrack.DotNet/Features/Groups/GroupsEndpoints.cs",
@@ -1113,11 +1113,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/IssueLinkTypes/IssueLinkTypesApi.cs",
-      "sha256": "45f301c4ada7a0ae8ceb1cdd8ffd5ee785a67f5f82cabe29d33f56d4f14279cc"
+      "sha256": "2787eb65506cb70b58b09fc9a181d1ff3cd960a2ef130dec48be73ea5eb235f8"
     },
     {
       "path": "YouTrack.DotNet/Features/IssueLinkTypes/IssueLinkTypesClient.cs",
-      "sha256": "4e92decbaeab66c2193acb521d3c9f0ba1e87dd9dbbd6ed3288526b2449d7a32"
+      "sha256": "ed455111327410d33dd61f395c9887c6a845bd55d92a4627092e769ecbe5db91"
     },
     {
       "path": "YouTrack.DotNet/Features/IssueLinkTypes/IssueLinkTypesEndpoints.cs",
@@ -1125,11 +1125,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Issues/IssuesApi.cs",
-      "sha256": "fd85f7d57bbaa5a2c1a2a9a3fb280714c11bf3e2d07fc32472812ebc38fceec5"
+      "sha256": "fc886ab98aca449a492d43c3878013f49c8fb54450367b5ee4ecdd2fc3b9d1e3"
     },
     {
       "path": "YouTrack.DotNet/Features/Issues/IssuesClient.cs",
-      "sha256": "e0a55e3bef9084215341b31f1f36df43c7ac3356c87f858066982aff0393c7fd"
+      "sha256": "534880681d451bc57bf86b220e6a07f34571311a83944a83bdb88103d9c733bd"
     },
     {
       "path": "YouTrack.DotNet/Features/Issues/IssuesEndpoints.cs",
@@ -1137,11 +1137,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/IssuesGetter/IssuesGetterApi.cs",
-      "sha256": "d81d042972ee3b669b0c98266a260b7fe48bc8cf7f58fbdd0775ef96d080e4f8"
+      "sha256": "5d33219c2cc21eebcd81d8bc8b622e4cedd3ebfe63247d7f3e61e9d414372b9d"
     },
     {
       "path": "YouTrack.DotNet/Features/IssuesGetter/IssuesGetterClient.cs",
-      "sha256": "d48ecfb0a2cdf53e73166b725ddb37337c0706af83d98c8d6800ba392447230d"
+      "sha256": "bc18ccf568f974c9552a6c096e78dfbca52fce302d18b955e6838cef48ccc03a"
     },
     {
       "path": "YouTrack.DotNet/Features/IssuesGetter/IssuesGetterEndpoints.cs",
@@ -1149,11 +1149,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Permissions/PermissionsApi.cs",
-      "sha256": "8b25601f4d33eda58ea50d41d2524ced00532d969ed76d405e414257af86ee57"
+      "sha256": "ec39870da5b8831940d7d08d372136db954efa4b5a53631f4bc311d513b969b7"
     },
     {
       "path": "YouTrack.DotNet/Features/Permissions/PermissionsClient.cs",
-      "sha256": "83c03ae496d532465126f7f9af1f01cca9790e214e8ae085b67f02d22858f79a"
+      "sha256": "1bbd75f47fb33ffb570f6b53c67b1986f25ab9d761b8b800c91bae9535a2ff24"
     },
     {
       "path": "YouTrack.DotNet/Features/Permissions/PermissionsEndpoints.cs",
@@ -1161,11 +1161,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Roles/RolesApi.cs",
-      "sha256": "9b4a1ab309decbd93df663b3430399afa66ffe5a0ade29ce97abf530f69ec67d"
+      "sha256": "cd5bb6db19f5704918607cd8e5e1be93e3a6de6a4894eafe8789baf849d210d9"
     },
     {
       "path": "YouTrack.DotNet/Features/Roles/RolesClient.cs",
-      "sha256": "8aa5d4732f81cb132010e696918106787c92b0ee9edc56922a03676d432f947d"
+      "sha256": "e392f560aa33d9308ba6ca595d8957a0fc69fc13423c467f7c438988bdfcfc65"
     },
     {
       "path": "YouTrack.DotNet/Features/Roles/RolesEndpoints.cs",
@@ -1173,11 +1173,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/SavedQueries/SavedQueriesApi.cs",
-      "sha256": "5c57b5b683c586b120fbd83a69bcfac4445806e8c66fea9884534c9337a8599e"
+      "sha256": "aa1b15c863638e3092e5bf8559be795802df8ee9a979ff9dea14aebb4dea0e6a"
     },
     {
       "path": "YouTrack.DotNet/Features/SavedQueries/SavedQueriesClient.cs",
-      "sha256": "5eb850561ce89c9f7cd2331d8c94adb978bbfb2c3242dc392cafe31a923f52bc"
+      "sha256": "1e87abb2d7cb285e4cd7a9c8004f725be2b5943238aff99739b067d9c4f48cc8"
     },
     {
       "path": "YouTrack.DotNet/Features/SavedQueries/SavedQueriesEndpoints.cs",
@@ -1185,11 +1185,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Search/SearchApi.cs",
-      "sha256": "e3e3260527cfd40a04b9bdf7b46cfffd6d46fd91652c9d62bc7b48ca381147a5"
+      "sha256": "ffa4bb442e674d2cfcbb63bb7c19d62d614b9c8c8ba2953183891f9126659b86"
     },
     {
       "path": "YouTrack.DotNet/Features/Search/SearchClient.cs",
-      "sha256": "07291de7345442f0a2fecd0c45972ca64399e7f14cc971b520e69cb7018c536d"
+      "sha256": "b33cb09c06161adb5b8c8011b3064c94a0718c65659acc58f2134f21b64e0cb1"
     },
     {
       "path": "YouTrack.DotNet/Features/Search/SearchEndpoints.cs",
@@ -1209,11 +1209,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Tags/TagsApi.cs",
-      "sha256": "d85645ee2f8329c8b4d4d2ac8a1a068b5f2c8ea3e1607bae732de631daec03e7"
+      "sha256": "eda4da6ab5d73c7ad0540f69751cb59e12ef1de7c7e140d0828542c9de3a6ac2"
     },
     {
       "path": "YouTrack.DotNet/Features/Tags/TagsClient.cs",
-      "sha256": "bc0fb1a8ecaed7b6b251bdcafb66f3d50223bd7333e09660484772e14dceb9d0"
+      "sha256": "4a36af7f2fcc9c554d239b7c09c0e4547ea1d81cd011404eb2b3a59e7d19cdb9"
     },
     {
       "path": "YouTrack.DotNet/Features/Tags/TagsEndpoints.cs",
@@ -1221,11 +1221,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Users/UsersApi.cs",
-      "sha256": "3aa710d22bf994e7c90a636c028b418fad99e5840842279e3d4964d46ff55727"
+      "sha256": "2d41ab0673944156359e300af5d4b62848237dff6367b3b6e41a2b79f5d04dea"
     },
     {
       "path": "YouTrack.DotNet/Features/Users/UsersClient.cs",
-      "sha256": "00828f392ed32e64e3ce7362340537a7566752202c9b6d6d1d0761e48f699365"
+      "sha256": "fd3c6bae904079ee9320965e6016de801d5dc3b05d799f864d45052b52149903"
     },
     {
       "path": "YouTrack.DotNet/Features/Users/UsersEndpoints.cs",
@@ -1233,11 +1233,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/WorkItems/WorkItemsApi.cs",
-      "sha256": "90c4f4be1f962ec8816cdc0f15188c0139deb6a201b1b1ba3d2add759633c8fa"
+      "sha256": "257a90a4d3d3be3d30725b0d3e424e24a17056692a0793f77949f7dca4644908"
     },
     {
       "path": "YouTrack.DotNet/Features/WorkItems/WorkItemsClient.cs",
-      "sha256": "f34a2ece88dd2a483b64e924fdc4220c0d4b0ae724e1e26f45838dbdce706713"
+      "sha256": "48e32b6e7ec033103b1a4c4c3eb241670fca2c19b66810a9106811aec0c25d80"
     },
     {
       "path": "YouTrack.DotNet/Features/WorkItems/WorkItemsEndpoints.cs",

@@ -17,8 +17,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /roles.</remarks>
-    Task<IReadOnlyList<Contracts.Role>> GetRolesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Role>>> GetRolesAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -31,8 +32,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /roles.</remarks>
-    Task<Contracts.Role> PostRolesAsync(
+    Task<ApiResponse<Contracts.Role>> PostRolesAsync(
         Contracts.Role body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -43,8 +45,9 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /roles/{id}.</remarks>
-    Task DeleteRolesByIdAsync(
+    Task<ApiResponse> DeleteRolesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -55,8 +58,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /roles/{id}.</remarks>
-    Task<Contracts.Role> GetRolesByIdAsync(
+    Task<ApiResponse<Contracts.Role>> GetRolesByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -69,8 +73,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /roles/{id}.</remarks>
-    Task<Contracts.Role> PostRolesByIdAsync(
+    Task<ApiResponse<Contracts.Role>> PostRolesByIdAsync(
         string id,
         Contracts.Role body,
         string? fields = "$type,id",

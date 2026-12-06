@@ -8,13 +8,13 @@ public sealed class PageScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
     public override async Task RunAsync(SampleContext context)
     {
-        var page = await context.Api.GetActivitiesPageAsync(
+        var page = (await context.Api.GetActivitiesPageAsync(
             new GetActivitiesPageParameters
             {
                 Categories = "IssueCreatedCategory,CommentsCategory",
                 Fields = "id,afterCursor,hasAfter,activities(id,timestamp)",
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine(
             $"  {page.Activities?.Count ?? 0} item(s), hasAfter={page.HasAfter}, after={page.AfterCursor}");

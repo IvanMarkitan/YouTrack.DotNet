@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetWorkItemsAsync"/>
     /// <remarks>HTTP GET /workItems.</remarks>
-    public async Task<IReadOnlyList<Contracts.IssueWorkItem>> GetWorkItemsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.IssueWorkItem>>> GetWorkItemsAsync(
         Contracts.GetWorkItemsParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -38,13 +38,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.WorkItems.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.IssueWorkItem>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetWorkItemsByIdAsync"/>
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
-    public async Task<Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
+    public async Task<ApiResponse<Contracts.IssueWorkItem>> GetWorkItemsByIdAsync(
         string id,
         string? fields = ParameterDefaults.IssueWorkItemFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -56,6 +55,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.WorkItems.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
     }
 }

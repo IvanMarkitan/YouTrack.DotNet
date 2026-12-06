@@ -13,7 +13,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.PostCommandsAsync"/>
     /// <remarks>HTTP POST /commands.</remarks>
-    public async Task<Contracts.CommandList> PostCommandsAsync(
+    public async Task<ApiResponse<Contracts.CommandList>> PostCommandsAsync(
         Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.CommandListFields,
@@ -29,12 +29,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostCommandsAssistAsync"/>
     /// <remarks>HTTP POST /commands/assist.</remarks>
-    public async Task<Contracts.CommandList> PostCommandsAssistAsync(
+    public async Task<ApiResponse<Contracts.CommandList>> PostCommandsAssistAsync(
         Contracts.CommandList body,
         string? fields = ParameterDefaults.CommandListFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -48,6 +48,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false);
     }
 }

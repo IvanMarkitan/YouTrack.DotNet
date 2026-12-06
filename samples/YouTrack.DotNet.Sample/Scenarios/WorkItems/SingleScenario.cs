@@ -8,14 +8,14 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var items = await context.Api.GetWorkItemsAsync(
+        var items = (await context.Api.GetWorkItemsAsync(
             new GetWorkItemsParameters
             {
                 Query = $"project: {context.ProjectShortName}",
                 Fields = "id",
                 Top = 1,
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var first = items.FirstOrDefault();
         if (first is null)
@@ -24,10 +24,10 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
             return;
         }
 
-        var workItem = await context.Api.GetWorkItemsByIdAsync(
+        var workItem = (await context.Api.GetWorkItemsByIdAsync(
             first.Id!,
             fields: "id,text,date,duration(minutes),author(login)",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine(
             $"  {workItem.Duration?.Minutes} min  {workItem.Author?.Login}  {workItem.Text}");

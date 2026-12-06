@@ -242,50 +242,28 @@ internal sealed class ClientEmitter
         // it can amend.
         writer.Line($"{plan.ConfigureRequest}?.Invoke(request);");
 
-        if (plan.Response.HasHeaders)
+        // Every operation answers an envelope, so the body, its status code and its headers reach
+        // the caller together whether or not the document declares a header.
+        switch (plan.Response.Kind)
         {
-            switch (plan.Response.Kind)
-            {
-                case ResponseKind.Void:
-                    writer.Line($"return await SendEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-                case ResponseKind.Text:
-                    writer.Line($"return await SendTextEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-                case ResponseKind.Binary:
-                    writer.Line($"return await SendBytesEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-                case ResponseKind.Single:
-                    writer.Line($"return await SendEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-                default:
-                    writer.Line($"return await SendArrayEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-            }
-        }
-        else
-        {
-            switch (plan.Response.Kind)
-            {
-                case ResponseKind.Void:
-                    writer.Line($"await SendAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-                case ResponseKind.Text:
-                    writer.Line($"return await SendTextAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-                case ResponseKind.Binary:
-                    writer.Line($"return await SendBytesAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-                case ResponseKind.Single:
-                    writer.Line(plan.Response.Element == "JsonElement"
-                        ? $"return await SendAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);"
-                        : $"return await SendRequiredAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    break;
-                default:
-                    writer.Line($"var result = await SendAsync<List<{plan.Response.Element}>>(request, {plan.CancellationToken}).ConfigureAwait(false);");
-                    writer.Line("return result ?? [];");
-                    break;
-            }
+            case ResponseKind.Void:
+                writer.Line($"return await SendEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                break;
+            case ResponseKind.Text:
+                writer.Line($"return await SendTextEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                break;
+            case ResponseKind.Binary:
+                writer.Line($"return await SendBytesEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                break;
+            case ResponseKind.Single when plan.Response.Element == "JsonElement":
+                writer.Line($"return await SendEnvelopeAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                break;
+            case ResponseKind.Single:
+                writer.Line($"return await SendRequiredEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                break;
+            default:
+                writer.Line($"return await SendArrayEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                break;
         }
 
         writer.Outdent();

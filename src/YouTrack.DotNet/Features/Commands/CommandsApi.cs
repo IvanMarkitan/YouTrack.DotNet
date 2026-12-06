@@ -16,8 +16,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /commands.</remarks>
-    Task<Contracts.CommandList> PostCommandsAsync(
+    Task<ApiResponse<Contracts.CommandList>> PostCommandsAsync(
         Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.CommandListFields,
@@ -30,8 +31,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /commands/assist.</remarks>
-    Task<Contracts.CommandList> PostCommandsAssistAsync(
+    Task<ApiResponse<Contracts.CommandList>> PostCommandsAssistAsync(
         Contracts.CommandList body,
         string? fields = ParameterDefaults.CommandListFields,
         Action<HttpRequestMessage>? configureRequest = null,

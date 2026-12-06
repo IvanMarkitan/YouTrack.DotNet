@@ -8,14 +8,14 @@ public sealed class ReportScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var items = await context.Api.GetWorkItemsAsync(
+        var items = (await context.Api.GetWorkItemsAsync(
             new GetWorkItemsParameters
             {
                 Query = $"project: {context.ProjectShortName}",
                 Fields = "id,text,date,duration(minutes),author(login)",
                 Top = 20,
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {items.Count} work item(s)");
         foreach (var item in items.Take(10))

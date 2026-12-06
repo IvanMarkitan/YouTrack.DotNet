@@ -6,18 +6,18 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var types = await context.Api.GetIssueLinkTypesAsync(
+        var types = (await context.Api.GetIssueLinkTypesAsync(
             fields: "id",
             top: 1,
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var first = types.FirstOrDefault()
             ?? throw new InvalidOperationException("This installation defines no issue link types.");
 
-        var type = await context.Api.GetIssueLinkTypesByIdAsync(
+        var type = (await context.Api.GetIssueLinkTypesByIdAsync(
             first.Id!,
             fields: "id,name,sourceToTarget,targetToSource",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {type.Name}: {type.SourceToTarget} / {type.TargetToSource}");
     }

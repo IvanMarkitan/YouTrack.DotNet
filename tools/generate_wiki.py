@@ -299,7 +299,8 @@ def build_index(groups: dict[str, list[Operation]]) -> str:
     lines += [
         "",
         "Every method takes an optional `Action<HttpRequestMessage>? configureRequest` hook and then "
-        "an optional `CancellationToken`, sends through the shared "
+        "an optional `CancellationToken`, answers an `ApiResponse` envelope carrying the body with "
+        "its status code and headers, sends through the shared "
         "`HttpClient`, and throws [`YouTrackApiException`](Troubleshooting#reading-errors) for a "
         "non-success status.",
         "",

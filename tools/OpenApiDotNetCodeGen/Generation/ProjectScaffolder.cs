@@ -757,56 +757,6 @@ internal static class ProjectScaffolder
                         : Uri.EscapeDataString(element.GetRawText())
                     : null;
 
-            private async Task<T?> SendAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
-            {
-                var payload = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
-                return string.IsNullOrWhiteSpace(payload) ? default : JsonSerializer.Deserialize<T>(payload, SerializerOptions);
-            }
-
-            /// <summary>
-            /// Sends the request and deserializes a body the signature cannot make nullable. A success
-            /// that carries no body, or one that names no value, is a contract violation, so it throws
-            /// rather than handing the caller a null the return type denies.
-            /// </summary>
-            private async Task<T> SendRequiredAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
-            {
-                var payload = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
-                if (string.IsNullOrWhiteSpace(payload))
-                {
-                    throw new InvalidOperationException(
-                        $"The response to {request.Method} {request.RequestUri} carried no body.");
-                }
-
-                return JsonSerializer.Deserialize<T>(payload, SerializerOptions)
-                    ?? throw new InvalidOperationException(
-                        $"The response to {request.Method} {request.RequestUri} deserialized to null.");
-            }
-
-            private async Task SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-                _ = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
-
-            private async Task<string> SendTextAsync(
-                HttpRequestMessage request,
-                CancellationToken cancellationToken) =>
-                await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
-
-            private async Task<byte[]> SendBytesAsync(
-                HttpRequestMessage request,
-                CancellationToken cancellationToken)
-            {
-                using var response = await _httpClient
-                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
-                    .ConfigureAwait(false);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                    throw new {{service}}ApiException(response.StatusCode, request.RequestUri, payload);
-                }
-
-                return await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
-            }
-
             private async Task<ApiResponse> SendEnvelopeAsync(
                 HttpRequestMessage request,
                 CancellationToken cancellationToken)
@@ -820,10 +770,32 @@ internal static class ProjectScaffolder
                 CancellationToken cancellationToken)
             {
                 var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-                var value = string.IsNullOrWhiteSpace(envelope.Payload)
+                var data = string.IsNullOrWhiteSpace(envelope.Payload)
                     ? default!
                     : JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)!;
-                return new ApiResponse<T>(value, envelope.StatusCode, envelope.Headers);
+                return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
+            }
+
+            /// <summary>
+            /// Sends the request and reads a body the signature cannot make nullable. A success that
+            /// carries no body, or one that deserializes to null, is a contract violation, so it throws
+            /// rather than handing the caller an envelope whose data the return type denies.
+            /// </summary>
+            private async Task<ApiResponse<T>> SendRequiredEnvelopeAsync<T>(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                if (string.IsNullOrWhiteSpace(envelope.Payload))
+                {
+                    throw new InvalidOperationException(
+                        $"The response to {request.Method} {request.RequestUri} carried no body.");
+                }
+
+                var data = JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)
+                    ?? throw new InvalidOperationException(
+                        $"The response to {request.Method} {request.RequestUri} deserialized to null.");
+                return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
             }
 
             private async Task<ApiResponse<IReadOnlyList<T>>> SendArrayEnvelopeAsync<T>(
@@ -951,17 +923,15 @@ internal static class ProjectScaffolder
         namespace {{sdkNamespace}};
 
         /// <summary>
-        /// The status code and headers of a response whose OpenAPI document declares response headers,
-        /// for a method that carries no body.
+        /// The status code and headers of a response, for a method whose response carries no body.
         /// </summary>
         /// <remarks>
-        /// A generated method returns this envelope only when the response its document selects declares
-        /// a non-empty <c>headers</c> map; every other method keeps its bare return type, so the envelope
-        /// costs nothing on a document that declares none.
+        /// Every generated method answers an envelope, so the status code is always available and a
+        /// response header has somewhere to go even when the document declares none.
         /// </remarks>
         public class ApiResponse
         {
-            /// <summary>Creates the envelope of a response that carries headers but no body.</summary>
+            /// <summary>Creates the envelope of a response that carries no body.</summary>
             /// <param name="statusCode">The HTTP status code the server answered with.</param>
             /// <param name="headers">The response headers, keyed case-insensitively.</param>
             public ApiResponse(HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
@@ -979,27 +949,36 @@ internal static class ProjectScaffolder
             /// specification gives a repeated header value.
             /// </summary>
             public IReadOnlyDictionary<string, string> Headers { get; }
+
+            /// <summary>True when <see cref="StatusCode"/> is a 2xx success.</summary>
+            public bool IsSuccess => (int)StatusCode is >= 200 and < 300;
+
+            /// <summary>
+            /// The raw body of a failed response. The client throws <see cref="{{service}}ApiException"/>
+            /// on a non-success status instead of returning a failed envelope, so this is null.
+            /// </summary>
+            public string? Error { get; }
         }
 
         /// <summary>
-        /// A generated method's response when its OpenAPI document declares response headers: the
-        /// deserialized body together with the headers beside it.
+        /// A generated method's response: the deserialized body together with its status code and
+        /// headers.
         /// </summary>
         /// <typeparam name="T">The type the response body is deserialized as.</typeparam>
         public sealed class ApiResponse<T> : ApiResponse
         {
-            /// <summary>Creates the envelope of a response that carries a body and headers.</summary>
-            /// <param name="value">The deserialized response body.</param>
+            /// <summary>Creates the envelope of a response that carries a body.</summary>
+            /// <param name="data">The deserialized response body.</param>
             /// <param name="statusCode">The HTTP status code the server answered with.</param>
             /// <param name="headers">The response headers, keyed case-insensitively.</param>
-            public ApiResponse(T value, HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
+            public ApiResponse(T data, HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
                 : base(statusCode, headers)
             {
-                Value = value;
+                Data = data;
             }
 
             /// <summary>The deserialized response body.</summary>
-            public T Value { get; }
+            public T Data { get; }
         }
         """;
 

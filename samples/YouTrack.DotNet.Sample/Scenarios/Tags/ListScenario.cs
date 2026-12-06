@@ -8,9 +8,9 @@ public sealed class ListScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
     public override async Task RunAsync(SampleContext context)
     {
-        var tags = await context.Api.GetTagsAsync(
+        var tags = (await context.Api.GetTagsAsync(
             new GetTagsParameters { Fields = "id,name" },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {tags.Count} tag(s)");
         foreach (var tag in tags.Take(10))

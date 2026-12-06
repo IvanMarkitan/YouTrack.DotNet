@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetTagsAsync"/>
     /// <remarks>HTTP GET /tags.</remarks>
-    public async Task<IReadOnlyList<Contracts.Tag>> GetTagsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Tag>>> GetTagsAsync(
         Contracts.GetTagsParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -28,13 +28,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Tags.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostTagsAsync"/>
     /// <remarks>HTTP POST /tags.</remarks>
-    public async Task<Contracts.Tag> PostTagsAsync(
+    public async Task<ApiResponse<Contracts.Tag>> PostTagsAsync(
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -48,12 +47,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteTagsByIdAsync"/>
     /// <remarks>HTTP DELETE /tags/{id}.</remarks>
-    public async Task DeleteTagsByIdAsync(
+    public async Task<ApiResponse> DeleteTagsByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -62,12 +61,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Tags.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetTagsByIdAsync"/>
     /// <remarks>HTTP GET /tags/{id}.</remarks>
-    public async Task<Contracts.Tag> GetTagsByIdAsync(
+    public async Task<ApiResponse<Contracts.Tag>> GetTagsByIdAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -79,12 +78,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Tags.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostTagsByIdAsync"/>
     /// <remarks>HTTP POST /tags/{id}.</remarks>
-    public async Task<Contracts.Tag> PostTagsByIdAsync(
+    public async Task<ApiResponse<Contracts.Tag>> PostTagsByIdAsync(
         string id,
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -99,12 +98,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetTagsByIdIssuesAsync"/>
     /// <remarks>HTTP GET /tags/{id}/issues.</remarks>
-    public async Task<IReadOnlyList<Contracts.Issue>> GetTagsByIdIssuesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Issue>>> GetTagsByIdIssuesAsync(
         string id,
         Contracts.GetTagsByIdIssuesParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -119,7 +118,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Tags.ByIdIssues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
 }

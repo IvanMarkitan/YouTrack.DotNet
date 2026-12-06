@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetActivitiesAsync"/>
     /// <remarks>HTTP GET /activities.</remarks>
-    public async Task<IReadOnlyList<Contracts.ActivityItem>> GetActivitiesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.ActivityItem>>> GetActivitiesAsync(
         Contracts.GetActivitiesParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -33,13 +33,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Activities.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.ActivityItem>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.ActivityItem>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetActivitiesByIdAsync"/>
     /// <remarks>HTTP GET /activities/{id}.</remarks>
-    public async Task<Contracts.ActivityItem> GetActivitiesByIdAsync(
+    public async Task<ApiResponse<Contracts.ActivityItem>> GetActivitiesByIdAsync(
         string id,
         string? fields = ParameterDefaults.ActivityItemFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -51,6 +50,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Activities.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ActivityItem>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ActivityItem>(request, cancellationToken).ConfigureAwait(false);
     }
 }

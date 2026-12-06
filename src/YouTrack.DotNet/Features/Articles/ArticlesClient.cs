@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetArticlesAsync"/>
     /// <remarks>HTTP GET /articles.</remarks>
-    public async Task<IReadOnlyList<Contracts.Article>> GetArticlesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Article>>> GetArticlesAsync(
         string? fields = ParameterDefaults.ArticleFields,
         int? skip = null,
         int? top = null,
@@ -29,13 +29,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Articles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Article>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesAsync"/>
     /// <remarks>HTTP POST /articles.</remarks>
-    public async Task<Contracts.Article> PostArticlesAsync(
+    public async Task<ApiResponse<Contracts.Article>> PostArticlesAsync(
         Contracts.Article body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
@@ -53,12 +52,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteArticlesByIdAsync"/>
     /// <remarks>HTTP DELETE /articles/{id}.</remarks>
-    public async Task DeleteArticlesByIdAsync(
+    public async Task<ApiResponse> DeleteArticlesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -67,12 +66,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdAsync"/>
     /// <remarks>HTTP GET /articles/{id}.</remarks>
-    public async Task<Contracts.Article> GetArticlesByIdAsync(
+    public async Task<ApiResponse<Contracts.Article>> GetArticlesByIdAsync(
         string id,
         string? fields = ParameterDefaults.ArticleFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -84,12 +83,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdAsync"/>
     /// <remarks>HTTP POST /articles/{id}.</remarks>
-    public async Task<Contracts.Article> PostArticlesByIdAsync(
+    public async Task<ApiResponse<Contracts.Article>> PostArticlesByIdAsync(
         string id,
         Contracts.Article body,
         bool? muteUpdateNotifications = null,
@@ -106,12 +105,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdAttachmentsAsync"/>
     /// <remarks>HTTP GET /articles/{id}/attachments.</remarks>
-    public async Task<IReadOnlyList<Contracts.ArticleAttachment>> GetArticlesByIdAttachmentsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.ArticleAttachment>>> GetArticlesByIdAttachmentsAsync(
         string id,
         string? fields = ParameterDefaults.ArticlesFields,
         int? skip = null,
@@ -127,13 +126,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.ArticleAttachment>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdAttachmentsAsync"/>
     /// <remarks>HTTP POST /articles/{id}/attachments.</remarks>
-    public async Task<Contracts.ArticleAttachment> PostArticlesByIdAttachmentsAsync(
+    public async Task<ApiResponse<Contracts.ArticleAttachment>> PostArticlesByIdAttachmentsAsync(
         string id,
         Contracts.ArticleAttachment body,
         bool? muteUpdateNotifications = null,
@@ -150,12 +148,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync"/>
     /// <remarks>HTTP DELETE /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    public async Task DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+    public async Task<ApiResponse> DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -165,12 +163,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachmentsByArticleAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleAttachmentId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdAttachmentsByArticleAttachmentIdAsync"/>
     /// <remarks>HTTP GET /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    public async Task<Contracts.ArticleAttachment> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+    public async Task<ApiResponse<Contracts.ArticleAttachment>> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
         string? fields = ParameterDefaults.ArticlesFields,
@@ -183,12 +181,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachmentsByArticleAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleAttachmentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdAttachmentsByArticleAttachmentIdAsync"/>
     /// <remarks>HTTP POST /articles/{id}/attachments/{articleAttachmentId}.</remarks>
-    public async Task<Contracts.ArticleAttachment> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
+    public async Task<ApiResponse<Contracts.ArticleAttachment>> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
         Contracts.ArticleAttachment body,
@@ -204,12 +202,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ArticleAttachment>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdChildArticlesAsync"/>
     /// <remarks>HTTP GET /articles/{id}/childArticles.</remarks>
-    public async Task<IReadOnlyList<Contracts.Article>> GetArticlesByIdChildArticlesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Article>>> GetArticlesByIdChildArticlesAsync(
         string id,
         string? fields = ParameterDefaults.ArticleFields,
         int? skip = null,
@@ -225,13 +223,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticles, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Article>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdChildArticlesAsync"/>
     /// <remarks>HTTP POST /articles/{id}/childArticles.</remarks>
-    public async Task<Contracts.Article> PostArticlesByIdChildArticlesAsync(
+    public async Task<ApiResponse<Contracts.Article>> PostArticlesByIdChildArticlesAsync(
         string id,
         Contracts.Article body,
         bool? muteUpdateNotifications = null,
@@ -248,12 +245,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteArticlesByIdChildArticlesByArticleIdAsync"/>
     /// <remarks>HTTP DELETE /articles/{id}/childArticles/{articleId}.</remarks>
-    public async Task DeleteArticlesByIdChildArticlesByArticleIdAsync(
+    public async Task<ApiResponse> DeleteArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -263,12 +260,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticlesByArticleId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdChildArticlesByArticleIdAsync"/>
     /// <remarks>HTTP GET /articles/{id}/childArticles/{articleId}.</remarks>
-    public async Task<Contracts.Article> GetArticlesByIdChildArticlesByArticleIdAsync(
+    public async Task<ApiResponse<Contracts.Article>> GetArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
         string? fields = ParameterDefaults.ArticleFields,
@@ -281,12 +278,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticlesByArticleId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdChildArticlesByArticleIdAsync"/>
     /// <remarks>HTTP POST /articles/{id}/childArticles/{articleId}.</remarks>
-    public async Task<Contracts.Article> PostArticlesByIdChildArticlesByArticleIdAsync(
+    public async Task<ApiResponse<Contracts.Article>> PostArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
         Contracts.Article body,
@@ -304,12 +301,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdCommentsAsync"/>
     /// <remarks>HTTP GET /articles/{id}/comments.</remarks>
-    public async Task<IReadOnlyList<Contracts.ArticleComment>> GetArticlesByIdCommentsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.ArticleComment>>> GetArticlesByIdCommentsAsync(
         string id,
         string? fields = ParameterDefaults.ArticleCommentFields,
         int? skip = null,
@@ -325,13 +322,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdComments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.ArticleComment>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdCommentsAsync"/>
     /// <remarks>HTTP POST /articles/{id}/comments.</remarks>
-    public async Task<Contracts.ArticleComment> PostArticlesByIdCommentsAsync(
+    public async Task<ApiResponse<Contracts.ArticleComment>> PostArticlesByIdCommentsAsync(
         string id,
         Contracts.ArticleComment body,
         string? draftId = null,
@@ -350,12 +346,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteArticlesByIdCommentsByArticleCommentIdAsync"/>
     /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}.</remarks>
-    public async Task DeleteArticlesByIdCommentsByArticleCommentIdAsync(
+    public async Task<ApiResponse> DeleteArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -365,12 +361,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdCommentsByArticleCommentIdAsync"/>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}.</remarks>
-    public async Task<Contracts.ArticleComment> GetArticlesByIdCommentsByArticleCommentIdAsync(
+    public async Task<ApiResponse<Contracts.ArticleComment>> GetArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
         string? fields = ParameterDefaults.ArticleCommentFields,
@@ -383,12 +379,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdCommentsByArticleCommentIdAsync"/>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}.</remarks>
-    public async Task<Contracts.ArticleComment> PostArticlesByIdCommentsByArticleCommentIdAsync(
+    public async Task<ApiResponse<Contracts.ArticleComment>> PostArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
         Contracts.ArticleComment body,
@@ -406,12 +402,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ArticleComment>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdCommentsByArticleCommentIdReactionsAsync"/>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
-    public async Task<IReadOnlyList<Contracts.Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Reaction>>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
         string articleCommentId,
         string? fields = "$type,id",
@@ -428,13 +424,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactions, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Reaction>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdCommentsByArticleCommentIdReactionsAsync"/>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
-    public async Task<Contracts.Reaction> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
+    public async Task<ApiResponse<Contracts.Reaction>> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
         string articleCommentId,
         Contracts.Reaction body,
@@ -450,12 +445,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync"/>
     /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
-    public async Task DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
+    public async Task<ApiResponse> DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
         string articleCommentId,
         string reactionId,
@@ -466,12 +461,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId), Uri.EscapeDataString(reactionId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync"/>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
-    public async Task<Contracts.Reaction> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
+    public async Task<ApiResponse<Contracts.Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
         string articleCommentId,
         string reactionId,
@@ -485,12 +480,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId), Uri.EscapeDataString(reactionId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdParentArticleAsync"/>
     /// <remarks>HTTP GET /articles/{id}/parentArticle.</remarks>
-    public async Task<Contracts.Article> GetArticlesByIdParentArticleAsync(
+    public async Task<ApiResponse<Contracts.Article>> GetArticlesByIdParentArticleAsync(
         string id,
         string? fields = ParameterDefaults.ArticleFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -502,12 +497,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdParentArticle, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdTagsAsync"/>
     /// <remarks>HTTP GET /articles/{id}/tags.</remarks>
-    public async Task<IReadOnlyList<Contracts.Tag>> GetArticlesByIdTagsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Tag>>> GetArticlesByIdTagsAsync(
         string id,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         int? skip = null,
@@ -523,13 +518,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTags, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Tag>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostArticlesByIdTagsAsync"/>
     /// <remarks>HTTP POST /articles/{id}/tags.</remarks>
-    public async Task<Contracts.Tag> PostArticlesByIdTagsAsync(
+    public async Task<ApiResponse<Contracts.Tag>> PostArticlesByIdTagsAsync(
         string id,
         Contracts.Tag body,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -544,12 +538,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteArticlesByIdTagsByTagIdAsync"/>
     /// <remarks>HTTP DELETE /articles/{id}/tags/{tagId}.</remarks>
-    public async Task DeleteArticlesByIdTagsByTagIdAsync(
+    public async Task<ApiResponse> DeleteArticlesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -559,12 +553,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetArticlesByIdTagsByTagIdAsync"/>
     /// <remarks>HTTP GET /articles/{id}/tags/{tagId}.</remarks>
-    public async Task<Contracts.Tag> GetArticlesByIdTagsByTagIdAsync(
+    public async Task<ApiResponse<Contracts.Tag>> GetArticlesByIdTagsByTagIdAsync(
         string id,
         string tagId,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
@@ -577,6 +571,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
 }

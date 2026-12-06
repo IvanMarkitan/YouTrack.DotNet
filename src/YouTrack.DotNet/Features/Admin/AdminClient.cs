@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesBuildAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build.</remarks>
-    public async Task<IReadOnlyList<Contracts.BuildBundle>> GetAdminCustomFieldSettingsBundlesBuildAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.BuildBundle>>> GetAdminCustomFieldSettingsBundlesBuildAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -29,13 +29,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuild, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.BuildBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesBuildAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build.</remarks>
-    public async Task<Contracts.BuildBundle> PostAdminCustomFieldSettingsBundlesBuildAsync(
+    public async Task<ApiResponse<Contracts.BuildBundle>> PostAdminCustomFieldSettingsBundlesBuildAsync(
         Contracts.BuildBundle body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -49,12 +48,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -63,12 +62,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuildById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesBuildByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}.</remarks>
-    public async Task<Contracts.BuildBundle> GetAdminCustomFieldSettingsBundlesBuildByIdAsync(
+    public async Task<ApiResponse<Contracts.BuildBundle>> GetAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -80,12 +79,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuildById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesBuildByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}.</remarks>
-    public async Task<Contracts.BuildBundle> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
+    public async Task<ApiResponse<Contracts.BuildBundle>> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
         Contracts.BuildBundle body,
         string? fields = "$type,id",
@@ -100,12 +99,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.BuildBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
-    public async Task<IReadOnlyList<Contracts.BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.BuildBundleElement>>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
         string? fields = ParameterDefaults.BuildBundleElementFields,
         int? skip = null,
@@ -121,13 +120,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuildByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.BuildBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
-    public async Task<Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
+    public async Task<ApiResponse<Contracts.BuildBundleElement>> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
         Contracts.BuildBundleElement body,
         string? fields = ParameterDefaults.BuildBundleElementFields,
@@ -142,12 +140,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -157,12 +155,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(buildBundleElementId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
-    public async Task<Contracts.BuildBundleElement> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
         string? fields = ParameterDefaults.BuildBundleElementFields,
@@ -175,12 +173,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(buildBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
-    public async Task<Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.BuildBundleElement>> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
         Contracts.BuildBundleElement body,
@@ -196,12 +194,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.BuildBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesEnumAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum.</remarks>
-    public async Task<IReadOnlyList<Contracts.EnumBundle>> GetAdminCustomFieldSettingsBundlesEnumAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.EnumBundle>>> GetAdminCustomFieldSettingsBundlesEnumAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -216,13 +214,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnum, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.EnumBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesEnumAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum.</remarks>
-    public async Task<Contracts.EnumBundle> PostAdminCustomFieldSettingsBundlesEnumAsync(
+    public async Task<ApiResponse<Contracts.EnumBundle>> PostAdminCustomFieldSettingsBundlesEnumAsync(
         Contracts.EnumBundle body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -236,12 +233,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -250,12 +247,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnumById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesEnumByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}.</remarks>
-    public async Task<Contracts.EnumBundle> GetAdminCustomFieldSettingsBundlesEnumByIdAsync(
+    public async Task<ApiResponse<Contracts.EnumBundle>> GetAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -267,12 +264,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnumById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesEnumByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}.</remarks>
-    public async Task<Contracts.EnumBundle> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
+    public async Task<ApiResponse<Contracts.EnumBundle>> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
         Contracts.EnumBundle body,
         string? fields = "$type,id",
@@ -287,12 +284,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.EnumBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
-    public async Task<IReadOnlyList<Contracts.EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.EnumBundleElement>>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
         string? fields = ParameterDefaults.EnumBundleElementFields,
         int? skip = null,
@@ -308,13 +305,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnumByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.EnumBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
-    public async Task<Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
+    public async Task<ApiResponse<Contracts.EnumBundleElement>> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
         Contracts.EnumBundleElement body,
         string? fields = ParameterDefaults.EnumBundleElementFields,
@@ -329,12 +325,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -344,12 +340,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(enumBundleElementId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
-    public async Task<Contracts.EnumBundleElement> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
         string? fields = ParameterDefaults.EnumBundleElementFields,
@@ -362,12 +358,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(enumBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
-    public async Task<Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.EnumBundleElement>> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
         Contracts.EnumBundleElement body,
@@ -383,12 +379,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.EnumBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesOwnedFieldAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField.</remarks>
-    public async Task<IReadOnlyList<Contracts.OwnedBundle>> GetAdminCustomFieldSettingsBundlesOwnedFieldAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.OwnedBundle>>> GetAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -403,13 +399,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedField, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.OwnedBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesOwnedFieldAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField.</remarks>
-    public async Task<Contracts.OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
+    public async Task<ApiResponse<Contracts.OwnedBundle>> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         Contracts.OwnedBundle body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -423,12 +418,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -437,12 +432,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedFieldById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
-    public async Task<Contracts.OwnedBundle> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
+    public async Task<ApiResponse<Contracts.OwnedBundle>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -454,12 +449,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedFieldById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
-    public async Task<Contracts.OwnedBundle> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
+    public async Task<ApiResponse<Contracts.OwnedBundle>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
         Contracts.OwnedBundle body,
         string? fields = "$type,id",
@@ -474,12 +469,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.OwnedBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
-    public async Task<IReadOnlyList<Contracts.OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.OwnedBundleElement>>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
         string? fields = ParameterDefaults.OwnedBundleElementFields,
         int? skip = null,
@@ -495,13 +490,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedFieldByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.OwnedBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
-    public async Task<Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
+    public async Task<ApiResponse<Contracts.OwnedBundleElement>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
         Contracts.OwnedBundleElement body,
         string? fields = ParameterDefaults.OwnedBundleElementFields,
@@ -516,12 +510,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -531,12 +525,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(ownedBundleElementId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
-    public async Task<Contracts.OwnedBundleElement> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
         string? fields = ParameterDefaults.OwnedBundleElementFields,
@@ -549,12 +543,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(ownedBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
-    public async Task<Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.OwnedBundleElement>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
         Contracts.OwnedBundleElement body,
@@ -570,12 +564,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.OwnedBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesStateAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state.</remarks>
-    public async Task<IReadOnlyList<Contracts.StateBundle>> GetAdminCustomFieldSettingsBundlesStateAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.StateBundle>>> GetAdminCustomFieldSettingsBundlesStateAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -590,13 +584,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesState, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.StateBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesStateAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state.</remarks>
-    public async Task<Contracts.StateBundle> PostAdminCustomFieldSettingsBundlesStateAsync(
+    public async Task<ApiResponse<Contracts.StateBundle>> PostAdminCustomFieldSettingsBundlesStateAsync(
         Contracts.StateBundle body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -610,12 +603,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesStateByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -624,12 +617,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesStateById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesStateByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}.</remarks>
-    public async Task<Contracts.StateBundle> GetAdminCustomFieldSettingsBundlesStateByIdAsync(
+    public async Task<ApiResponse<Contracts.StateBundle>> GetAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -641,12 +634,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesStateById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesStateByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}.</remarks>
-    public async Task<Contracts.StateBundle> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
+    public async Task<ApiResponse<Contracts.StateBundle>> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
         Contracts.StateBundle body,
         string? fields = "$type,id",
@@ -661,12 +654,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.StateBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
-    public async Task<IReadOnlyList<Contracts.StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.StateBundleElement>>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
         string? fields = ParameterDefaults.StateBundleElementFields,
         int? skip = null,
@@ -682,13 +675,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesStateByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.StateBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
-    public async Task<Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
+    public async Task<ApiResponse<Contracts.StateBundleElement>> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
         Contracts.StateBundleElement body,
         string? fields = ParameterDefaults.StateBundleElementFields,
@@ -703,12 +695,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -718,12 +710,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesStateByIdValuesByStateBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(stateBundleElementId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
-    public async Task<Contracts.StateBundleElement> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
         string? fields = ParameterDefaults.StateBundleElementFields,
@@ -736,12 +728,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesStateByIdValuesByStateBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(stateBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
-    public async Task<Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.StateBundleElement>> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
         Contracts.StateBundleElement body,
@@ -757,12 +749,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.StateBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user.</remarks>
-    public async Task<IReadOnlyList<Contracts.UserBundle>> GetAdminCustomFieldSettingsBundlesUserAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.UserBundle>>> GetAdminCustomFieldSettingsBundlesUserAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -777,13 +769,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesUser, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.UserBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesUserAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user.</remarks>
-    public async Task<Contracts.UserBundle> PostAdminCustomFieldSettingsBundlesUserAsync(
+    public async Task<ApiResponse<Contracts.UserBundle>> PostAdminCustomFieldSettingsBundlesUserAsync(
         Contracts.UserBundle body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -797,12 +788,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesUserByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -811,12 +802,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}.</remarks>
-    public async Task<Contracts.UserBundle> GetAdminCustomFieldSettingsBundlesUserByIdAsync(
+    public async Task<ApiResponse<Contracts.UserBundle>> GetAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -828,12 +819,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesUserByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}.</remarks>
-    public async Task<Contracts.UserBundle> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
+    public async Task<ApiResponse<Contracts.UserBundle>> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
         Contracts.UserBundle body,
         string? fields = "$type,id",
@@ -848,12 +839,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/aggregatedUsers.</remarks>
-    public async Task<IReadOnlyList<Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -869,13 +860,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdAggregatedUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
-    public async Task<IReadOnlyList<Contracts.UserGroup>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.UserGroup>>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -891,13 +881,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdGroups, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
-    public async Task<Contracts.UserGroup> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
+    public async Task<ApiResponse<Contracts.UserGroup>> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
@@ -912,12 +901,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
         string userGroupId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -927,12 +916,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdGroupsByUserGroupId, Uri.EscapeDataString(id), Uri.EscapeDataString(userGroupId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
-    public async Task<Contracts.UserGroup> GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
+    public async Task<ApiResponse<Contracts.UserGroup>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
         string userGroupId,
         string? fields = "$type,allUsersGroup,id,name,ringId",
@@ -945,12 +934,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdGroupsByUserGroupId, Uri.EscapeDataString(id), Uri.EscapeDataString(userGroupId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
-    public async Task<IReadOnlyList<Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -966,13 +955,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdIndividuals, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
-    public async Task<Contracts.User> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
+    public async Task<ApiResponse<Contracts.User>> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -987,12 +975,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
         string userId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1002,12 +990,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdIndividualsByUserId, Uri.EscapeDataString(id), Uri.EscapeDataString(userId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
-    public async Task<Contracts.User> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
+    public async Task<ApiResponse<Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
         string userId,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -1020,12 +1008,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesUserByIdIndividualsByUserId, Uri.EscapeDataString(id), Uri.EscapeDataString(userId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesVersionAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version.</remarks>
-    public async Task<IReadOnlyList<Contracts.VersionBundle>> GetAdminCustomFieldSettingsBundlesVersionAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.VersionBundle>>> GetAdminCustomFieldSettingsBundlesVersionAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -1040,13 +1028,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersion, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.VersionBundle>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesVersionAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version.</remarks>
-    public async Task<Contracts.VersionBundle> PostAdminCustomFieldSettingsBundlesVersionAsync(
+    public async Task<ApiResponse<Contracts.VersionBundle>> PostAdminCustomFieldSettingsBundlesVersionAsync(
         Contracts.VersionBundle body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1060,12 +1047,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1074,12 +1061,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersionById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesVersionByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}.</remarks>
-    public async Task<Contracts.VersionBundle> GetAdminCustomFieldSettingsBundlesVersionByIdAsync(
+    public async Task<ApiResponse<Contracts.VersionBundle>> GetAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1091,12 +1078,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersionById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesVersionByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}.</remarks>
-    public async Task<Contracts.VersionBundle> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
+    public async Task<ApiResponse<Contracts.VersionBundle>> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
         Contracts.VersionBundle body,
         string? fields = "$type,id",
@@ -1111,12 +1098,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VersionBundle>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
-    public async Task<IReadOnlyList<Contracts.VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.VersionBundleElement>>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
         string? fields = ParameterDefaults.VersionBundleElementFields,
         int? skip = null,
@@ -1132,13 +1119,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersionByIdValues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.VersionBundleElement>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
-    public async Task<Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
+    public async Task<ApiResponse<Contracts.VersionBundleElement>> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
         Contracts.VersionBundleElement body,
         string? fields = ParameterDefaults.VersionBundleElementFields,
@@ -1153,12 +1139,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1168,12 +1154,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(versionBundleElementId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
-    public async Task<Contracts.VersionBundleElement> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
         string? fields = ParameterDefaults.VersionBundleElementFields,
@@ -1186,12 +1172,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementId, Uri.EscapeDataString(id), Uri.EscapeDataString(versionBundleElementId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
-    public async Task<Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
+    public async Task<ApiResponse<Contracts.VersionBundleElement>> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
         Contracts.VersionBundleElement body,
@@ -1207,12 +1193,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VersionBundleElement>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields.</remarks>
-    public async Task<IReadOnlyList<Contracts.CustomField>> GetAdminCustomFieldSettingsCustomFieldsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.CustomField>>> GetAdminCustomFieldSettingsCustomFieldsAsync(
         string? fields = ParameterDefaults.CustomFieldFields,
         int? skip = null,
         int? top = null,
@@ -1227,13 +1213,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsCustomFields, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.CustomField>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsCustomFieldsAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
-    public async Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsAsync(
+    public async Task<ApiResponse<Contracts.CustomField>> PostAdminCustomFieldSettingsCustomFieldsAsync(
         Contracts.CustomField body,
         string? fields = ParameterDefaults.CustomFieldFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1247,12 +1232,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/customFields/{id}.</remarks>
-    public async Task DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
+    public async Task<ApiResponse> DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1261,12 +1246,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsCustomFieldsById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsByIdAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
-    public async Task<Contracts.CustomField> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
+    public async Task<ApiResponse<Contracts.CustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
         string? fields = ParameterDefaults.CustomFieldFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1278,12 +1263,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsCustomFieldsById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsCustomFieldsByIdAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}.</remarks>
-    public async Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
+    public async Task<ApiResponse<Contracts.CustomField>> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
         Contracts.CustomField body,
         string? fields = ParameterDefaults.CustomFieldFields,
@@ -1298,12 +1283,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.CustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
-    public async Task<Contracts.CustomFieldDefaults> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
+    public async Task<ApiResponse<Contracts.CustomFieldDefaults>> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
         string? fields = ParameterDefaults.CustomFieldDefaultsFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1315,12 +1300,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsCustomFieldsByIdFieldDefaults, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.CustomFieldDefaults>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.CustomFieldDefaults>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync"/>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
-    public async Task<Contracts.CustomFieldDefaults> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
+    public async Task<ApiResponse<Contracts.CustomFieldDefaults>> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
         Contracts.CustomFieldDefaults body,
         string? fields = ParameterDefaults.CustomFieldDefaultsFields,
@@ -1335,12 +1320,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.CustomFieldDefaults>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.CustomFieldDefaults>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/instances.</remarks>
-    public async Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.ProjectCustomField>>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
         string id,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
         int? skip = null,
@@ -1356,13 +1341,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.CustomFieldSettingsCustomFieldsByIdInstances, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.ProjectCustomField>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminCustomFieldSettingsTypesAsync"/>
     /// <remarks>HTTP GET /admin/customFieldSettings/types.</remarks>
-    public async Task<IReadOnlyList<Contracts.FieldType>> GetAdminCustomFieldSettingsTypesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.FieldType>>> GetAdminCustomFieldSettingsTypesAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -1377,13 +1361,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.CustomFieldSettingsTypes, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.FieldType>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.FieldType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupBackupsAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/backups.</remarks>
-    public async Task<IReadOnlyList<Contracts.BackupFile>> GetAdminDatabaseBackupBackupsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.BackupFile>>> GetAdminDatabaseBackupBackupsAsync(
         string? fields = "$type,creationDate,id,link,name,size",
         int? skip = null,
         int? top = null,
@@ -1398,13 +1381,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.DatabaseBackupBackups, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.BackupFile>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.BackupFile>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupBackupsByIdAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/backups/{id}.</remarks>
-    public async Task<Contracts.BackupFile> GetAdminDatabaseBackupBackupsByIdAsync(
+    public async Task<ApiResponse<Contracts.BackupFile>> GetAdminDatabaseBackupBackupsByIdAsync(
         string id,
         string? fields = "$type,creationDate,id,link,name,size",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1416,12 +1398,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.DatabaseBackupBackupsById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.BackupFile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.BackupFile>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupSettingsAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/settings.</remarks>
-    public async Task<Contracts.DatabaseBackupSettings> GetAdminDatabaseBackupSettingsAsync(
+    public async Task<ApiResponse<Contracts.DatabaseBackupSettings>> GetAdminDatabaseBackupSettingsAsync(
         string? fields = ParameterDefaults.DatabaseBackupSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1432,12 +1414,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.DatabaseBackupSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.DatabaseBackupSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.DatabaseBackupSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminDatabaseBackupSettingsAsync"/>
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
-    public async Task<Contracts.DatabaseBackupSettings> PostAdminDatabaseBackupSettingsAsync(
+    public async Task<ApiResponse<Contracts.DatabaseBackupSettings>> PostAdminDatabaseBackupSettingsAsync(
         Contracts.DatabaseBackupSettings body,
         string? fields = ParameterDefaults.DatabaseBackupSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1451,12 +1433,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.DatabaseBackupSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.DatabaseBackupSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminDatabaseBackupSettingsBackupStatusAsync"/>
     /// <remarks>HTTP GET /admin/databaseBackup/settings/backupStatus.</remarks>
-    public async Task<Contracts.BackupStatus> GetAdminDatabaseBackupSettingsBackupStatusAsync(
+    public async Task<ApiResponse<Contracts.BackupStatus>> GetAdminDatabaseBackupSettingsBackupStatusAsync(
         string? fields = ParameterDefaults.BackupStatusFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1467,12 +1449,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.DatabaseBackupSettingsBackupStatus, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.BackupStatus>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.BackupStatus>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings.</remarks>
-    public async Task<Contracts.GlobalSettings> GetAdminGlobalSettingsAsync(
+    public async Task<ApiResponse<Contracts.GlobalSettings>> GetAdminGlobalSettingsAsync(
         string? fields = ParameterDefaults.GlobalSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1483,12 +1465,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.GlobalSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.GlobalSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
-    public async Task<Contracts.GlobalSettings> PostAdminGlobalSettingsAsync(
+    public async Task<ApiResponse<Contracts.GlobalSettings>> PostAdminGlobalSettingsAsync(
         Contracts.GlobalSettings body,
         string? fields = ParameterDefaults.GlobalSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1502,12 +1484,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.GlobalSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.GlobalSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsAppearanceSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/appearanceSettings.</remarks>
-    public async Task<Contracts.AppearanceSettings> GetAdminGlobalSettingsAppearanceSettingsAsync(
+    public async Task<ApiResponse<Contracts.AppearanceSettings>> GetAdminGlobalSettingsAppearanceSettingsAsync(
         string? fields = ParameterDefaults.AppearanceSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1518,12 +1500,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsAppearanceSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.AppearanceSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.AppearanceSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsAppearanceSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
-    public async Task<Contracts.AppearanceSettings> PostAdminGlobalSettingsAppearanceSettingsAsync(
+    public async Task<ApiResponse<Contracts.AppearanceSettings>> PostAdminGlobalSettingsAppearanceSettingsAsync(
         Contracts.AppearanceSettings body,
         string? fields = ParameterDefaults.AppearanceSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1537,12 +1519,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.AppearanceSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.AppearanceSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsLicenseAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/license.</remarks>
-    public async Task<Contracts.License> GetAdminGlobalSettingsLicenseAsync(
+    public async Task<ApiResponse<Contracts.License>> GetAdminGlobalSettingsLicenseAsync(
         string? fields = "$type,error,id,license,username",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1553,12 +1535,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsLicense, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.License>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.License>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsLicenseAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/license.</remarks>
-    public async Task<Contracts.License> PostAdminGlobalSettingsLicenseAsync(
+    public async Task<ApiResponse<Contracts.License>> PostAdminGlobalSettingsLicenseAsync(
         Contracts.License body,
         string? fields = "$type,error,id,license,username",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1572,12 +1554,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.License>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.License>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsLocaleSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/localeSettings.</remarks>
-    public async Task<Contracts.LocaleSettings> GetAdminGlobalSettingsLocaleSettingsAsync(
+    public async Task<ApiResponse<Contracts.LocaleSettings>> GetAdminGlobalSettingsLocaleSettingsAsync(
         string? fields = ParameterDefaults.LocaleSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1588,12 +1570,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsLocaleSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.LocaleSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.LocaleSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsLocaleSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
-    public async Task<Contracts.LocaleSettings> PostAdminGlobalSettingsLocaleSettingsAsync(
+    public async Task<ApiResponse<Contracts.LocaleSettings>> PostAdminGlobalSettingsLocaleSettingsAsync(
         Contracts.LocaleSettings body,
         string? fields = ParameterDefaults.LocaleSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1607,12 +1589,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.LocaleSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.LocaleSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsNotificationSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/notificationSettings.</remarks>
-    public async Task<Contracts.NotificationSettings> GetAdminGlobalSettingsNotificationSettingsAsync(
+    public async Task<ApiResponse<Contracts.NotificationSettings>> GetAdminGlobalSettingsNotificationSettingsAsync(
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1623,12 +1605,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsNotificationSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.NotificationSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.NotificationSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsNotificationSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/notificationSettings.</remarks>
-    public async Task<Contracts.NotificationSettings> PostAdminGlobalSettingsNotificationSettingsAsync(
+    public async Task<ApiResponse<Contracts.NotificationSettings>> PostAdminGlobalSettingsNotificationSettingsAsync(
         Contracts.NotificationSettings body,
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1642,12 +1624,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.NotificationSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.NotificationSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsRestSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/restSettings.</remarks>
-    public async Task<Contracts.RestCorsSettings> GetAdminGlobalSettingsRestSettingsAsync(
+    public async Task<ApiResponse<Contracts.RestCorsSettings>> GetAdminGlobalSettingsRestSettingsAsync(
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1658,12 +1640,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsRestSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.RestCorsSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.RestCorsSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsRestSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/restSettings.</remarks>
-    public async Task<Contracts.RestCorsSettings> PostAdminGlobalSettingsRestSettingsAsync(
+    public async Task<ApiResponse<Contracts.RestCorsSettings>> PostAdminGlobalSettingsRestSettingsAsync(
         Contracts.RestCorsSettings body,
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1677,12 +1659,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.RestCorsSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.RestCorsSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminGlobalSettingsSystemSettingsAsync"/>
     /// <remarks>HTTP GET /admin/globalSettings/systemSettings.</remarks>
-    public async Task<Contracts.SystemSettings> GetAdminGlobalSettingsSystemSettingsAsync(
+    public async Task<ApiResponse<Contracts.SystemSettings>> GetAdminGlobalSettingsSystemSettingsAsync(
         string? fields = ParameterDefaults.SystemSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1693,12 +1675,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.GlobalSettingsSystemSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.SystemSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.SystemSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminGlobalSettingsSystemSettingsAsync"/>
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
-    public async Task<Contracts.SystemSettings> PostAdminGlobalSettingsSystemSettingsAsync(
+    public async Task<ApiResponse<Contracts.SystemSettings>> PostAdminGlobalSettingsSystemSettingsAsync(
         Contracts.SystemSettings body,
         string? fields = ParameterDefaults.SystemSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1712,12 +1694,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.SystemSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.SystemSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminOrganizationsAsync"/>
     /// <remarks>HTTP GET /admin/organizations.</remarks>
-    public async Task<IReadOnlyList<Contracts.Organization>> GetAdminOrganizationsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Organization>>> GetAdminOrganizationsAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -1732,13 +1714,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.Organizations, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Organization>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminOrganizationsAsync"/>
     /// <remarks>HTTP POST /admin/organizations.</remarks>
-    public async Task<Contracts.Organization> PostAdminOrganizationsAsync(
+    public async Task<ApiResponse<Contracts.Organization>> PostAdminOrganizationsAsync(
         Contracts.Organization body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1752,12 +1733,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminOrganizationsByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/organizations/{id}.</remarks>
-    public async Task DeleteAdminOrganizationsByIdAsync(
+    public async Task<ApiResponse> DeleteAdminOrganizationsByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1766,12 +1747,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.OrganizationsById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminOrganizationsByIdAsync"/>
     /// <remarks>HTTP GET /admin/organizations/{id}.</remarks>
-    public async Task<Contracts.Organization> GetAdminOrganizationsByIdAsync(
+    public async Task<ApiResponse<Contracts.Organization>> GetAdminOrganizationsByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1783,12 +1764,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.OrganizationsById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminOrganizationsByIdAsync"/>
     /// <remarks>HTTP POST /admin/organizations/{id}.</remarks>
-    public async Task<Contracts.Organization> PostAdminOrganizationsByIdAsync(
+    public async Task<ApiResponse<Contracts.Organization>> PostAdminOrganizationsByIdAsync(
         string id,
         Contracts.Organization body,
         string? fields = "$type,id",
@@ -1803,12 +1784,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Organization>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsAsync"/>
     /// <remarks>HTTP GET /admin/projects.</remarks>
-    public async Task<IReadOnlyList<Contracts.Project>> GetAdminProjectsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Project>>> GetAdminProjectsAsync(
         string? fields = ParameterDefaults.ProjectFields,
         int? skip = null,
         int? top = null,
@@ -1823,13 +1804,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.Projects, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Project>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsAsync"/>
     /// <remarks>HTTP POST /admin/projects.</remarks>
-    public async Task<Contracts.Project> PostAdminProjectsAsync(
+    public async Task<ApiResponse<Contracts.Project>> PostAdminProjectsAsync(
         Contracts.Project body,
         string? template = null,
         string? fields = ParameterDefaults.ProjectFields,
@@ -1845,12 +1825,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}.</remarks>
-    public async Task DeleteAdminProjectsByIdAsync(
+    public async Task<ApiResponse> DeleteAdminProjectsByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1859,12 +1839,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
-    public async Task<Contracts.Project> GetAdminProjectsByIdAsync(
+    public async Task<ApiResponse<Contracts.Project>> GetAdminProjectsByIdAsync(
         string id,
         string? fields = ParameterDefaults.ProjectFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1876,12 +1856,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}.</remarks>
-    public async Task<Contracts.Project> PostAdminProjectsByIdAsync(
+    public async Task<ApiResponse<Contracts.Project>> PostAdminProjectsByIdAsync(
         string id,
         Contracts.Project body,
         string? fields = ParameterDefaults.ProjectFields,
@@ -1896,12 +1876,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdArticlesAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/articles.</remarks>
-    public async Task<IReadOnlyList<Contracts.Article>> GetAdminProjectsByIdArticlesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Article>>> GetAdminProjectsByIdArticlesAsync(
         string id,
         string? fields = ParameterDefaults.ArticleFields,
         int? skip = null,
@@ -1917,13 +1897,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdArticles, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Article>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Article>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdCustomFieldsAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields.</remarks>
-    public async Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminProjectsByIdCustomFieldsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.ProjectCustomField>>> GetAdminProjectsByIdCustomFieldsAsync(
         string id,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
         int? skip = null,
@@ -1939,13 +1918,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdCustomFields, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.ProjectCustomField>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdCustomFieldsAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields.</remarks>
-    public async Task<Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsAsync(
+    public async Task<ApiResponse<Contracts.ProjectCustomField>> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
         Contracts.ProjectCustomField body,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
@@ -1960,12 +1938,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
-    public async Task DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
+    public async Task<ApiResponse> DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1975,12 +1953,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdCustomFieldsByProjectCustomFieldId, Uri.EscapeDataString(id), Uri.EscapeDataString(projectCustomFieldId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
-    public async Task<Contracts.ProjectCustomField> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
+    public async Task<ApiResponse<Contracts.ProjectCustomField>> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
@@ -1993,12 +1971,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdCustomFieldsByProjectCustomFieldId, Uri.EscapeDataString(id), Uri.EscapeDataString(projectCustomFieldId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
-    public async Task<Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
+    public async Task<ApiResponse<Contracts.ProjectCustomField>> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
         Contracts.ProjectCustomField body,
@@ -2014,12 +1992,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ProjectCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdIssuesAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/issues.</remarks>
-    public async Task<IReadOnlyList<Contracts.Issue>> GetAdminProjectsByIdIssuesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Issue>>> GetAdminProjectsByIdIssuesAsync(
         string id,
         Contracts.GetAdminProjectsByIdIssuesParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2034,13 +2012,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdIssues, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Issue>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdIssuesAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/issues.</remarks>
-    public async Task<Contracts.Issue> PostAdminProjectsByIdIssuesAsync(
+    public async Task<ApiResponse<Contracts.Issue>> PostAdminProjectsByIdIssuesAsync(
         string id,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
@@ -2057,12 +2034,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdIssuesByIssueIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/issues/{issueId}.</remarks>
-    public async Task DeleteAdminProjectsByIdIssuesByIssueIdAsync(
+    public async Task<ApiResponse> DeleteAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2072,12 +2049,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdIssuesByIssueId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdIssuesByIssueIdAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/issues/{issueId}.</remarks>
-    public async Task<Contracts.Issue> GetAdminProjectsByIdIssuesByIssueIdAsync(
+    public async Task<ApiResponse<Contracts.Issue>> GetAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
         string? fields = ParameterDefaults.IssueFields,
@@ -2090,12 +2067,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdIssuesByIssueId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdIssuesByIssueIdAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/issues/{issueId}.</remarks>
-    public async Task<Contracts.Issue> PostAdminProjectsByIdIssuesByIssueIdAsync(
+    public async Task<ApiResponse<Contracts.Issue>> PostAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
         Contracts.Issue body,
@@ -2113,12 +2090,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTeamAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/team.</remarks>
-    public async Task<Contracts.ProjectTeam> GetAdminProjectsByIdTeamAsync(
+    public async Task<ApiResponse<Contracts.ProjectTeam>> GetAdminProjectsByIdTeamAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2130,12 +2107,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeam, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ProjectTeam>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ProjectTeam>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTeamAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/team.</remarks>
-    public async Task<Contracts.ProjectTeam> PostAdminProjectsByIdTeamAsync(
+    public async Task<ApiResponse<Contracts.ProjectTeam>> PostAdminProjectsByIdTeamAsync(
         string id,
         Contracts.ProjectTeam body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
@@ -2150,12 +2127,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ProjectTeam>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ProjectTeam>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTeamGroupsAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/team/groups.</remarks>
-    public async Task<IReadOnlyList<Contracts.UserGroup>> GetAdminProjectsByIdTeamGroupsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.UserGroup>>> GetAdminProjectsByIdTeamGroupsAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -2171,13 +2148,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeamGroups, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTeamGroupsAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/team/groups.</remarks>
-    public async Task<Contracts.UserGroup> PostAdminProjectsByIdTeamGroupsAsync(
+    public async Task<ApiResponse<Contracts.UserGroup>> PostAdminProjectsByIdTeamGroupsAsync(
         string id,
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
@@ -2192,12 +2168,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/groups/{userGroupId}.</remarks>
-    public async Task DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync(
+    public async Task<ApiResponse> DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync(
         string id,
         string userGroupId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2207,12 +2183,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeamGroupsByUserGroupId, Uri.EscapeDataString(id), Uri.EscapeDataString(userGroupId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTeamOwnUsersAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/team/ownUsers.</remarks>
-    public async Task<IReadOnlyList<Contracts.User>> GetAdminProjectsByIdTeamOwnUsersAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetAdminProjectsByIdTeamOwnUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -2228,13 +2204,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeamOwnUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTeamOwnUsersAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/team/ownUsers.</remarks>
-    public async Task<Contracts.User> PostAdminProjectsByIdTeamOwnUsersAsync(
+    public async Task<ApiResponse<Contracts.User>> PostAdminProjectsByIdTeamOwnUsersAsync(
         string id,
         Contracts.User body,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -2249,12 +2224,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/ownUsers/{userId}.</remarks>
-    public async Task DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync(
+    public async Task<ApiResponse> DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync(
         string id,
         string userId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2264,12 +2239,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeamOwnUsersByUserId, Uri.EscapeDataString(id), Uri.EscapeDataString(userId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTeamUsersAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/team/users.</remarks>
-    public async Task<IReadOnlyList<Contracts.User>> GetAdminProjectsByIdTeamUsersAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetAdminProjectsByIdTeamUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -2285,13 +2260,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTeamUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTimeTrackingSettingsAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings.</remarks>
-    public async Task<Contracts.ProjectTimeTrackingSettings> GetAdminProjectsByIdTimeTrackingSettingsAsync(
+    public async Task<ApiResponse<Contracts.ProjectTimeTrackingSettings>> GetAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
         string? fields = ParameterDefaults.ProjectTimeTrackingSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2303,12 +2277,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTimeTrackingSettings, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ProjectTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ProjectTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTimeTrackingSettingsAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings.</remarks>
-    public async Task<Contracts.ProjectTimeTrackingSettings> PostAdminProjectsByIdTimeTrackingSettingsAsync(
+    public async Task<ApiResponse<Contracts.ProjectTimeTrackingSettings>> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
         Contracts.ProjectTimeTrackingSettings body,
         string? fields = ParameterDefaults.ProjectTimeTrackingSettingsFields,
@@ -2323,12 +2297,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.ProjectTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ProjectTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
-    public async Task<IReadOnlyList<Contracts.WorkItemType>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.WorkItemType>>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
         string? fields = "$type,autoAttached,id,name",
         int? skip = null,
@@ -2344,13 +2318,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTimeTrackingSettingsWorkItemTypes, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.WorkItemType>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync"/>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
-    public async Task<Contracts.WorkItemType> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
+    public async Task<ApiResponse<Contracts.WorkItemType>> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
         Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
@@ -2365,12 +2338,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP DELETE /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    public async Task DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+    public async Task<ApiResponse> DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
         string workItemTypeId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2380,12 +2353,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeId, Uri.EscapeDataString(id), Uri.EscapeDataString(workItemTypeId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    public async Task<Contracts.WorkItemType> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+    public async Task<ApiResponse<Contracts.WorkItemType>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
         string workItemTypeId,
         string? fields = "$type,autoAttached,id,name",
@@ -2398,12 +2371,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.ProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeId, Uri.EscapeDataString(id), Uri.EscapeDataString(workItemTypeId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminTelemetryAsync"/>
     /// <remarks>HTTP GET /admin/telemetry.</remarks>
-    public async Task<Contracts.Telemetry> GetAdminTelemetryAsync(
+    public async Task<ApiResponse<Contracts.Telemetry>> GetAdminTelemetryAsync(
         string? fields = ParameterDefaults.TelemetryFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -2414,12 +2387,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.Telemetry, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Telemetry>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Telemetry>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings.</remarks>
-    public async Task<Contracts.GlobalTimeTrackingSettings> GetAdminTimeTrackingSettingsAsync(
+    public async Task<ApiResponse<Contracts.GlobalTimeTrackingSettings>> GetAdminTimeTrackingSettingsAsync(
         string? fields = ParameterDefaults.GlobalTimeTrackingSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -2430,12 +2403,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.TimeTrackingSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.GlobalTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.GlobalTimeTrackingSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsWorkItemTypesAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes.</remarks>
-    public async Task<IReadOnlyList<Contracts.WorkItemType>> GetAdminTimeTrackingSettingsWorkItemTypesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.WorkItemType>>> GetAdminTimeTrackingSettingsWorkItemTypesAsync(
         string? fields = "$type,autoAttached,id,name",
         int? skip = null,
         int? top = null,
@@ -2450,13 +2423,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.TimeTrackingSettingsWorkItemTypes, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.WorkItemType>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminTimeTrackingSettingsWorkItemTypesAsync"/>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes.</remarks>
-    public async Task<Contracts.WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
+    public async Task<ApiResponse<Contracts.WorkItemType>> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
         Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2470,12 +2442,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP DELETE /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    public async Task DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+    public async Task<ApiResponse> DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -2484,12 +2456,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.TimeTrackingSettingsWorkItemTypesByWorkItemTypeId, Uri.EscapeDataString(workItemTypeId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    public async Task<Contracts.WorkItemType> GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+    public async Task<ApiResponse<Contracts.WorkItemType>> GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
         string? fields = "$type,autoAttached,id,name",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2501,12 +2473,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Admin.TimeTrackingSettingsWorkItemTypesByWorkItemTypeId, Uri.EscapeDataString(workItemTypeId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync"/>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
-    public async Task<Contracts.WorkItemType> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
+    public async Task<ApiResponse<Contracts.WorkItemType>> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
         Contracts.WorkItemType body,
         string? fields = "$type,autoAttached,id,name",
@@ -2521,12 +2493,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.WorkItemType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAdminTimeTrackingSettingsWorkTimeSettingsAsync"/>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workTimeSettings.</remarks>
-    public async Task<Contracts.WorkTimeSettings> GetAdminTimeTrackingSettingsWorkTimeSettingsAsync(
+    public async Task<ApiResponse<Contracts.WorkTimeSettings>> GetAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -2537,12 +2509,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Admin.TimeTrackingSettingsWorkTimeSettings, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAdminTimeTrackingSettingsWorkTimeSettingsAsync"/>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workTimeSettings.</remarks>
-    public async Task<Contracts.WorkTimeSettings> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
+    public async Task<ApiResponse<Contracts.WorkTimeSettings>> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         Contracts.WorkTimeSettings body,
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -2556,6 +2528,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.WorkTimeSettings>(request, cancellationToken).ConfigureAwait(false);
     }
 }

@@ -6,8 +6,8 @@ public sealed class CustomFieldsScenario() : ScenarioBase(ScenarioGroup.Prefix, 
 
     public override async Task RunAsync(SampleContext context)
     {
-        var fields = await context.Api.GetAdminCustomFieldSettingsCustomFieldsAsync(
-            cancellationToken: context.CancellationToken);
+        var fields = (await context.Api.GetAdminCustomFieldSettingsCustomFieldsAsync(
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {fields.Count} custom field definition(s)");
         foreach (var field in fields.Take(5))

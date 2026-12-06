@@ -17,8 +17,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /agiles.</remarks>
-    Task<IReadOnlyList<Contracts.Agile>> GetAgilesAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Agile>>> GetAgilesAsync(
         string? fields = ParameterDefaults.AgileFields,
         int? skip = null,
         int? top = null,
@@ -32,8 +33,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /agiles.</remarks>
-    Task<Contracts.Agile> PostAgilesAsync(
+    Task<ApiResponse<Contracts.Agile>> PostAgilesAsync(
         Contracts.Agile body,
         string? template = null,
         string? fields = ParameterDefaults.AgileFields,
@@ -45,8 +47,9 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
-    Task DeleteAgilesByIdAsync(
+    Task<ApiResponse> DeleteAgilesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -57,8 +60,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
-    Task<Contracts.Agile> GetAgilesByIdAsync(
+    Task<ApiResponse<Contracts.Agile>> GetAgilesByIdAsync(
         string id,
         string? fields = ParameterDefaults.AgileFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -71,8 +75,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
-    Task<Contracts.Agile> PostAgilesByIdAsync(
+    Task<ApiResponse<Contracts.Agile>> PostAgilesByIdAsync(
         string id,
         Contracts.Agile body,
         string? fields = ParameterDefaults.AgileFields,
@@ -87,8 +92,9 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /agiles/{id}/sprints.</remarks>
-    Task<IReadOnlyList<Contracts.Sprint>> GetAgilesByIdSprintsAsync(
+    Task<ApiResponse<IReadOnlyList<Contracts.Sprint>>> GetAgilesByIdSprintsAsync(
         string id,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         int? skip = null,
@@ -104,8 +110,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
-    Task<Contracts.Sprint> PostAgilesByIdSprintsAsync(
+    Task<ApiResponse<Contracts.Sprint>> PostAgilesByIdSprintsAsync(
         string id,
         Contracts.Sprint body,
         bool? muteUpdateNotifications = null,
@@ -119,8 +126,9 @@ public partial interface IYouTrackApi
     /// <param name="sprintId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The status code and headers of the response.</returns>
     /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
-    Task DeleteAgilesByIdSprintsBySprintIdAsync(
+    Task<ApiResponse> DeleteAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -133,8 +141,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
-    Task<Contracts.Sprint> GetAgilesByIdSprintsBySprintIdAsync(
+    Task<ApiResponse<Contracts.Sprint>> GetAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
@@ -149,8 +158,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /agiles/{id}/sprints/{sprintId}.</remarks>
-    Task<Contracts.Sprint> PostAgilesByIdSprintsBySprintIdAsync(
+    Task<ApiResponse<Contracts.Sprint>> PostAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
         Contracts.Sprint body,

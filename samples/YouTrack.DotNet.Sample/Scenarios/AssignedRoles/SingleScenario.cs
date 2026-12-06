@@ -8,17 +8,17 @@ public sealed class SingleScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var assignments = await context.Api.GetAssignedRolesAsync(
+        var assignments = (await context.Api.GetAssignedRolesAsync(
             new GetAssignedRolesParameters { Fields = "id", Top = 1 },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var first = assignments.FirstOrDefault()
             ?? throw new InvalidOperationException("This installation has no role assignments.");
 
-        var assignment = await context.Api.GetAssignedRolesByIdAsync(
+        var assignment = (await context.Api.GetAssignedRolesByIdAsync(
             first.Id!,
             fields: "id,role(name,description)",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {assignment.Id}  {assignment.Role?.Name}  {assignment.Role?.Description}");
     }

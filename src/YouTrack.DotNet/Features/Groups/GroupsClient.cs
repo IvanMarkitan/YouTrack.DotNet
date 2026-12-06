@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetGroupsAsync"/>
     /// <remarks>HTTP GET /groups.</remarks>
-    public async Task<IReadOnlyList<Contracts.UserGroup>> GetGroupsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.UserGroup>>> GetGroupsAsync(
         Contracts.GetGroupsParameters parameters,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -28,13 +28,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Groups.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.UserGroup>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostGroupsAsync"/>
     /// <remarks>HTTP POST /groups.</remarks>
-    public async Task<Contracts.UserGroup> PostGroupsAsync(
+    public async Task<ApiResponse<Contracts.UserGroup>> PostGroupsAsync(
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -48,12 +47,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteGroupsByIdAsync"/>
     /// <remarks>HTTP DELETE /groups/{id}.</remarks>
-    public async Task DeleteGroupsByIdAsync(
+    public async Task<ApiResponse> DeleteGroupsByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -62,12 +61,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetGroupsByIdAsync"/>
     /// <remarks>HTTP GET /groups/{id}.</remarks>
-    public async Task<Contracts.UserGroup> GetGroupsByIdAsync(
+    public async Task<ApiResponse<Contracts.UserGroup>> GetGroupsByIdAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -79,12 +78,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostGroupsByIdAsync"/>
     /// <remarks>HTTP POST /groups/{id}.</remarks>
-    public async Task<Contracts.UserGroup> PostGroupsByIdAsync(
+    public async Task<ApiResponse<Contracts.UserGroup>> PostGroupsByIdAsync(
         string id,
         Contracts.UserGroup body,
         string? fields = "$type,allUsersGroup,id,name,ringId",
@@ -99,12 +98,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetGroupsByIdOwnUsersAsync"/>
     /// <remarks>HTTP GET /groups/{id}/ownUsers.</remarks>
-    public async Task<IReadOnlyList<Contracts.User>> GetGroupsByIdOwnUsersAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetGroupsByIdOwnUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -120,13 +119,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdOwnUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostGroupsByIdOwnUsersByUserIdAsync"/>
     /// <remarks>HTTP POST /groups/{id}/ownUsers/{userId}.</remarks>
-    public async Task<Contracts.User> PostGroupsByIdOwnUsersByUserIdAsync(
+    public async Task<ApiResponse<Contracts.User>> PostGroupsByIdOwnUsersByUserIdAsync(
         string id,
         string userId,
         Contracts.User body,
@@ -142,12 +140,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetGroupsByIdSubGroupsAsync"/>
     /// <remarks>HTTP GET /groups/{id}/subGroups.</remarks>
-    public async Task<IReadOnlyList<Contracts.NestedGroup>> GetGroupsByIdSubGroupsAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.NestedGroup>>> GetGroupsByIdSubGroupsAsync(
         string id,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         int? skip = null,
@@ -163,13 +161,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdSubGroups, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.NestedGroup>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.NestedGroup>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetGroupsByIdUsersAsync"/>
     /// <remarks>HTTP GET /groups/{id}/users.</remarks>
-    public async Task<IReadOnlyList<Contracts.User>> GetGroupsByIdUsersAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetGroupsByIdUsersAsync(
         string id,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         int? skip = null,
@@ -185,7 +182,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdUsers, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.User>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
 }

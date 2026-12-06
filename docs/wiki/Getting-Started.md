@@ -91,6 +91,7 @@ using var client = new YouTrackClient("https://youtrack.example.com/api", token)
 IYouTrackApi api = client;
 
 var me = await api.GetUsersMeAsync();
+Console.WriteLine(me.Data.Login);
 ```
 
 Every route is also a constant on `ApiEndpoints`, grouped by resource. The generated client builds
@@ -121,12 +122,14 @@ The base address is the API root; `AddYouTrackApi` does not add `/api` for you. 
 
 ```csharp
 var me = await client.GetUsersMeAsync();
-Console.WriteLine($"{me.Login} ({me.Id})");
+Console.WriteLine($"{me.Data.Login} ({me.Data.Id})");
 ```
 
-`GetUsersMeAsync` is `GET /users/me`. Every operation returns either a single model,
-`IReadOnlyList<T>` for collection endpoints, or `Task` (rendered as `void` in the
-[API reference](API-Reference)) when the spec declares no response body.
+`GetUsersMeAsync` is `GET /users/me`. Every operation answers an `ApiResponse` envelope: an
+`ApiResponse<T>` carries the deserialized body in `Data` beside `StatusCode`, `Headers` and
+`IsSuccess`, and a response with no body gives the non-generic `ApiResponse`. So a caller reads the
+payload through `Data` and the status through the same object, without a special case per response
+kind.
 
 ## Field selectors
 
@@ -138,14 +141,14 @@ record's `Fields` member:
 
 ```csharp
 // Uses the embedded selector: id, summary, project, reporter, customFields, ...
-var issues = await client.GetIssuesAsync(new GetIssuesParameters { Query = "project: DEMO" });
+var issues = (await client.GetIssuesAsync(new GetIssuesParameters { Query = "project: DEMO" })).Data;
 
 // Narrower payload, faster response.
-var slim = await client.GetIssuesAsync(new GetIssuesParameters
+var slim = (await client.GetIssuesAsync(new GetIssuesParameters
 {
     Query = "project: DEMO",
     Fields = "$type,id,idReadable,summary",
-});
+})).Data;
 ```
 
 Set `Fields` explicitly when you need a property the default does not include — for example
@@ -162,12 +165,12 @@ Collection operations that the spec marks as pageable accept `Skip` and `Top`. T
 `$skip` and `$top`, and only when set:
 
 ```csharp
-var page = await client.GetIssuesAsync(new GetIssuesParameters
+var page = (await client.GetIssuesAsync(new GetIssuesParameters
 {
     Query = "project: DEMO",
     Skip = 100,
     Top = 50,
-});
+})).Data;
 ```
 
 `Skip`/`Top` are `int?`, so leaving them out (rather than setting `0`) is what keeps the query
@@ -178,12 +181,12 @@ string clean.
 Request bodies are typed models. Nulls are omitted, so you only send what you set:
 
 ```csharp
-var created = await client.PostIssuesAsync(new Issue
+var created = (await client.PostIssuesAsync(new Issue
 {
     Project = new Project { Id = "0-0" },   // project database id
     Summary = "Created from YouTrack.DotNet",
     Description = "Body set through the generated model.",
-});
+})).Data;
 ```
 
 This serializes to `{"project":{"id":"0-0"},"summary":"...","description":"..."}` — no `null`
@@ -196,10 +199,10 @@ name and posts them as `files[0]`:
 
 ```csharp
 await using var file = File.OpenRead("screenshot.png");
-var attachments = await client.PostIssuesByIdAttachmentsAsync(
+var attachments = (await client.PostIssuesByIdAttachmentsAsync(
     "DEMO-1",
     file,
-    "screenshot.png");
+    "screenshot.png")).Data;
 ```
 
 ## Cancellation and errors
@@ -207,11 +210,12 @@ var attachments = await client.PostIssuesByIdAttachmentsAsync(
 Every method takes an optional `Action<HttpRequestMessage>? configureRequest` before an optional
 `CancellationToken` last. The hook runs once the message carries its URL, headers, cookie and body,
 so it can amend any of them before the request is sent. A non-success status
-throws [`YouTrackApiException`](Troubleshooting#reading-errors) rather than returning `null`.
+throws [`YouTrackApiException`](Troubleshooting#reading-errors) rather than returning a failed
+envelope, so every envelope a caller receives has `IsSuccess` true.
 
 ```csharp
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-var issues = await client.GetIssuesAsync(
+var issues = (await client.GetIssuesAsync(
     new GetIssuesParameters { Query = "project: DEMO" },
-    cancellationToken: cts.Token);
+    cancellationToken: cts.Token)).Data;
 ```

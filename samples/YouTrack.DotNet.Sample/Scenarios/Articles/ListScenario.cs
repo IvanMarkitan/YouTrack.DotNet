@@ -6,9 +6,9 @@ public sealed class ListScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
 
     public override async Task RunAsync(SampleContext context)
     {
-        var articles = await context.Api.GetArticlesAsync(
+        var articles = (await context.Api.GetArticlesAsync(
             fields: "id,idReadable,summary",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {articles.Count} article(s)");
         foreach (var article in articles.Take(10))

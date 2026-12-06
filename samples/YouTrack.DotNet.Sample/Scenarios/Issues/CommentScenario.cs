@@ -14,11 +14,11 @@ public sealed class CommentScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
 
         try
         {
-            var comment = await context.Api.PostIssuesByIdCommentsAsync(
+            var comment = (await context.Api.PostIssuesByIdCommentsAsync(
                 issue.Id!,
                 new IssueComment { Text = "Posted by the YouTrack.DotNet sample." },
                 fields: "$type,id,text,created,author(login)",
-                cancellationToken: context.CancellationToken);
+                cancellationToken: context.CancellationToken)).Data;
 
             context.WriteLine($"  comment {comment.Id}: {comment.Text}");
 

@@ -254,56 +254,6 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
                 : Uri.EscapeDataString(element.GetRawText())
             : null;
 
-    private async Task<T?> SendAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
-    {
-        var payload = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
-        return string.IsNullOrWhiteSpace(payload) ? default : JsonSerializer.Deserialize<T>(payload, SerializerOptions);
-    }
-
-    /// <summary>
-    /// Sends the request and deserializes a body the signature cannot make nullable. A success
-    /// that carries no body, or one that names no value, is a contract violation, so it throws
-    /// rather than handing the caller a null the return type denies.
-    /// </summary>
-    private async Task<T> SendRequiredAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
-    {
-        var payload = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
-        if (string.IsNullOrWhiteSpace(payload))
-        {
-            throw new InvalidOperationException(
-                $"The response to {request.Method} {request.RequestUri} carried no body.");
-        }
-
-        return JsonSerializer.Deserialize<T>(payload, SerializerOptions)
-            ?? throw new InvalidOperationException(
-                $"The response to {request.Method} {request.RequestUri} deserialized to null.");
-    }
-
-    private async Task SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-        _ = await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
-
-    private async Task<string> SendTextAsync(
-        HttpRequestMessage request,
-        CancellationToken cancellationToken) =>
-        await ExecuteAsync(request, cancellationToken).ConfigureAwait(false);
-
-    private async Task<byte[]> SendBytesAsync(
-        HttpRequestMessage request,
-        CancellationToken cancellationToken)
-    {
-        using var response = await _httpClient
-            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            throw new YouTrackApiException(response.StatusCode, request.RequestUri, payload);
-        }
-
-        return await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
-    }
-
     private async Task<ApiResponse> SendEnvelopeAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
@@ -317,10 +267,32 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
         CancellationToken cancellationToken)
     {
         var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-        var value = string.IsNullOrWhiteSpace(envelope.Payload)
+        var data = string.IsNullOrWhiteSpace(envelope.Payload)
             ? default!
             : JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)!;
-        return new ApiResponse<T>(value, envelope.StatusCode, envelope.Headers);
+        return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
+    }
+
+    /// <summary>
+    /// Sends the request and reads a body the signature cannot make nullable. A success that
+    /// carries no body, or one that deserializes to null, is a contract violation, so it throws
+    /// rather than handing the caller an envelope whose data the return type denies.
+    /// </summary>
+    private async Task<ApiResponse<T>> SendRequiredEnvelopeAsync<T>(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(envelope.Payload))
+        {
+            throw new InvalidOperationException(
+                $"The response to {request.Method} {request.RequestUri} carried no body.");
+        }
+
+        var data = JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)
+            ?? throw new InvalidOperationException(
+                $"The response to {request.Method} {request.RequestUri} deserialized to null.");
+        return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
     }
 
     private async Task<ApiResponse<IReadOnlyList<T>>> SendArrayEnvelopeAsync<T>(

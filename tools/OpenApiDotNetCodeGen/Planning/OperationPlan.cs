@@ -291,12 +291,9 @@ internal sealed class OperationPlan
         writer.Line(
             $"/// <param name=\"{ConfigureRequest}\">Amends the request message before it is sent.</param>");
         writer.Line($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
-        if (Response.HasHeaders)
-        {
-            writer.Line(Response.Kind == ResponseKind.Void
-                ? "/// <returns>The response headers the document declares.</returns>"
-                : "/// <returns>The body and the response headers the document declares.</returns>");
-        }
+        writer.Line(Response.Kind == ResponseKind.Void
+            ? "/// <returns>The status code and headers of the response.</returns>"
+            : "/// <returns>The response body with its status code and headers.</returns>");
 
         writer.Line($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
     }

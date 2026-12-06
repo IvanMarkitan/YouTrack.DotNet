@@ -10,14 +10,14 @@ public sealed class ParseAssigneeScenario() : ScenarioBase(ScenarioGroup.Prefix,
     {
         var issueId = await context.AnyIssueIdAsync();
 
-        var result = await context.Api.PostCommandsAssistAsync(
+        var result = (await context.Api.PostCommandsAssistAsync(
             new CommandList
             {
                 Query = "assignee me",
                 Caret = 11,
                 Issues = [new Issue { Id = issueId }],
             },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {result.Suggestions?.Count ?? 0} suggestion(s) for 'assignee me'");
     }

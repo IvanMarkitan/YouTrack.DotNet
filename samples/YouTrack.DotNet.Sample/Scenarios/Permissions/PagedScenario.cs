@@ -10,11 +10,11 @@ public sealed class PagedScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenari
 
         for (var skip = 0; skip < 2 * pageSize; skip += pageSize)
         {
-            var page = await context.Api.GetPermissionsAsync(
+            var page = (await context.Api.GetPermissionsAsync(
                 fields: "id,name",
                 skip: skip,
                 top: pageSize,
-                cancellationToken: context.CancellationToken);
+                cancellationToken: context.CancellationToken)).Data;
 
             context.WriteLine($"  page at skip={skip}: {page.Count} permission(s)");
 

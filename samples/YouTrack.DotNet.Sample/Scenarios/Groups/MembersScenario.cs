@@ -8,18 +8,18 @@ public sealed class MembersScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
 
     public override async Task RunAsync(SampleContext context)
     {
-        var groups = await context.Api.GetGroupsAsync(
+        var groups = (await context.Api.GetGroupsAsync(
             new GetGroupsParameters { Fields = "id,name", Top = 1 },
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         var group = groups.FirstOrDefault()
             ?? throw new InvalidOperationException("This installation has no user groups.");
 
-        var users = await context.Api.GetGroupsByIdUsersAsync(
+        var users = (await context.Api.GetGroupsByIdUsersAsync(
             group.Id!,
             fields: "id,login,fullName",
             top: 10,
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  '{group.Name}' has {users.Count} direct member(s)");
         foreach (var user in users)

@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetIssueLinkTypesAsync"/>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
-    public async Task<IReadOnlyList<Contracts.IssueLinkType>> GetIssueLinkTypesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.IssueLinkType>>> GetIssueLinkTypesAsync(
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         int? skip = null,
         int? top = null,
@@ -29,13 +29,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.IssueLinkTypes.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.IssueLinkType>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssueLinkTypesAsync"/>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
-    public async Task<Contracts.IssueLinkType> PostIssueLinkTypesAsync(
+    public async Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesAsync(
         Contracts.IssueLinkType body,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -49,12 +48,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssueLinkTypesByIdAsync"/>
     /// <remarks>HTTP DELETE /issueLinkTypes/{id}.</remarks>
-    public async Task DeleteIssueLinkTypesByIdAsync(
+    public async Task<ApiResponse> DeleteIssueLinkTypesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -63,12 +62,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.IssueLinkTypes.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssueLinkTypesByIdAsync"/>
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
-    public async Task<Contracts.IssueLinkType> GetIssueLinkTypesByIdAsync(
+    public async Task<ApiResponse<Contracts.IssueLinkType>> GetIssueLinkTypesByIdAsync(
         string id,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -80,12 +79,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.IssueLinkTypes.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssueLinkTypesByIdAsync"/>
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
-    public async Task<Contracts.IssueLinkType> PostIssueLinkTypesByIdAsync(
+    public async Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesByIdAsync(
         string id,
         Contracts.IssueLinkType body,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
@@ -100,6 +99,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
     }
 }

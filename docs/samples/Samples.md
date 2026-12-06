@@ -161,11 +161,11 @@ public sealed class SearchScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 
     public override async Task RunAsync(SampleContext context)
     {
-        var issues = await context.Api.GetIssuesAsync(
+        var issues = (await context.Api.GetIssuesAsync(
             query: $"project: {context.ProjectShortName} #Unresolved",
             fields: "$type,id,idReadable,summary,project(id,shortName)",
             top: 10,
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         foreach (var issue in issues)
         {
@@ -187,16 +187,16 @@ var issue = await context.CreateProbeIssueAsync("Comment target for the sample")
 
 try
 {
-    var comment = await context.Api.PostIssuesByIdCommentsAsync(
+    var comment = (await context.Api.PostIssuesByIdCommentsAsync(
         issue.Id!,
         new IssueComment { Text = "Posted by the YouTrack.DotNet sample." },
         fields: "$type,id,text",
-        cancellationToken: context.CancellationToken);
+        cancellationToken: context.CancellationToken)).Data;
 }
 finally
 {
     await context.DeleteIfPresentAsync(
-        () => context.Api.DeleteIssuesByIdAsync(issue.Id!, context.CancellationToken));
+        () => context.Api.DeleteIssuesByIdAsync(issue.Id!, cancellationToken: context.CancellationToken));
 }
 ```
 

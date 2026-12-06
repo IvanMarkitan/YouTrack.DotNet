@@ -15,8 +15,9 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
+    /// <returns>The response body with its status code and headers.</returns>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
-    Task<Contracts.IssueCountResponse> PostIssuesGetterCountAsync(
+    Task<ApiResponse<Contracts.IssueCountResponse>> PostIssuesGetterCountAsync(
         Contracts.IssueCountResponse body,
         string? fields = "$type,count,id",
         Action<HttpRequestMessage>? configureRequest = null,

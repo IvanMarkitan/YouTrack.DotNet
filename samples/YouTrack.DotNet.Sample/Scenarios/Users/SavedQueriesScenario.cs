@@ -6,14 +6,14 @@ public sealed class SavedQueriesScenario() : ScenarioBase(ScenarioGroup.Prefix, 
 
     public override async Task RunAsync(SampleContext context)
     {
-        var me = await context.Api.GetUsersMeAsync(
+        var me = (await context.Api.GetUsersMeAsync(
             fields: "id,login",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
-        var queries = await context.Api.GetUsersByIdSavedQueriesAsync(
+        var queries = (await context.Api.GetUsersByIdSavedQueriesAsync(
             me.Id!,
             fields: "id,name",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {queries.Count} saved quer(ies) for {me.Login}");
         foreach (var query in queries.Take(5))

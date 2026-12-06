@@ -10,14 +10,14 @@ public sealed class CountFolderScenario() : ScenarioBase(ScenarioGroup.Prefix, S
     {
         var projectId = await context.ProjectIdAsync();
 
-        var response = await context.Api.PostIssuesGetterCountAsync(
+        var response = (await context.Api.PostIssuesGetterCountAsync(
             new IssueCountResponse
             {
                 Folder = new Project { Id = projectId },
                 Query = "#Unresolved",
             },
             fields: "$type,count",
-            cancellationToken: context.CancellationToken);
+            cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {response.Count} unresolved issue(s) in {context.ProjectShortName}");
     }

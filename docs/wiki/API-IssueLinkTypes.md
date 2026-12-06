@@ -6,10 +6,10 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `GetIssueLinkTypesAsync` | `GET /issueLinkTypes` | `fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `IReadOnlyList<Contracts.IssueLinkType>` |
-| `PostIssueLinkTypesAsync` | `POST /issueLinkTypes` | `body: Contracts.IssueLinkType`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.IssueLinkType` |
-| `DeleteIssueLinkTypesByIdAsync` | `DELETE /issueLinkTypes/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `void` |
-| `GetIssueLinkTypesByIdAsync` | `GET /issueLinkTypes/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.IssueLinkType` |
-| `PostIssueLinkTypesByIdAsync` | `POST /issueLinkTypes/{id}` | `id: string`<br>`body: Contracts.IssueLinkType`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `Contracts.IssueLinkType` |
+| `GetIssueLinkTypesAsync` | `GET /issueLinkTypes` | `fields: string? = <spec selector>`<br>`skip: int?`<br>`top: int?`<br>`cancellationToken: CancellationToken` | `ApiResponse<IReadOnlyList<Contracts.IssueLinkType>>` |
+| `PostIssueLinkTypesAsync` | `POST /issueLinkTypes` | `body: Contracts.IssueLinkType`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.IssueLinkType>` |
+| `DeleteIssueLinkTypesByIdAsync` | `DELETE /issueLinkTypes/{id}` | `id: string`<br>`cancellationToken: CancellationToken` | `ApiResponse` |
+| `GetIssueLinkTypesByIdAsync` | `GET /issueLinkTypes/{id}` | `id: string`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.IssueLinkType>` |
+| `PostIssueLinkTypesByIdAsync` | `POST /issueLinkTypes/{id}` | `id: string`<br>`body: Contracts.IssueLinkType`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.IssueLinkType>` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload. `skip` and `top` are sent as `$skip` and `$top`, and only when set.

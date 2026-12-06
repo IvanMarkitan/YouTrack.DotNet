@@ -25,9 +25,9 @@ internal sealed class ResponseInfo
     public bool HasContent { get; init; }
 
     /// <summary>
-    /// True when the selected response declares a non-empty <c>headers</c> map. The method then
-    /// hands its caller the headers beside the body through an <c>ApiResponse</c> envelope, and a
-    /// response with headers but no body still stops being void.
+    /// True when the selected response declares a non-empty <c>headers</c> map. Every method hands
+    /// its caller an <c>ApiResponse</c> envelope, so these headers reach it; a response with headers
+    /// but no body still stops being void.
     /// </summary>
     public bool HasHeaders { get; init; }
 

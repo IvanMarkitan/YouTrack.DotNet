@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
 {
     /// <inheritdoc cref="IYouTrackApi.GetRolesAsync"/>
     /// <remarks>HTTP GET /roles.</remarks>
-    public async Task<IReadOnlyList<Contracts.Role>> GetRolesAsync(
+    public async Task<ApiResponse<IReadOnlyList<Contracts.Role>>> GetRolesAsync(
         string? fields = "$type,id",
         int? skip = null,
         int? top = null,
@@ -29,13 +29,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Roles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        var result = await SendAsync<List<Contracts.Role>>(request, cancellationToken).ConfigureAwait(false);
-        return result ?? [];
+        return await SendArrayEnvelopeAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostRolesAsync"/>
     /// <remarks>HTTP POST /roles.</remarks>
-    public async Task<Contracts.Role> PostRolesAsync(
+    public async Task<ApiResponse<Contracts.Role>> PostRolesAsync(
         Contracts.Role body,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -49,12 +48,12 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteRolesByIdAsync"/>
     /// <remarks>HTTP DELETE /roles/{id}.</remarks>
-    public async Task DeleteRolesByIdAsync(
+    public async Task<ApiResponse> DeleteRolesByIdAsync(
         string id,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -63,12 +62,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Roles.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        await SendAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetRolesByIdAsync"/>
     /// <remarks>HTTP GET /roles/{id}.</remarks>
-    public async Task<Contracts.Role> GetRolesByIdAsync(
+    public async Task<ApiResponse<Contracts.Role>> GetRolesByIdAsync(
         string id,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -80,12 +79,12 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Roles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostRolesByIdAsync"/>
     /// <remarks>HTTP POST /roles/{id}.</remarks>
-    public async Task<Contracts.Role> PostRolesByIdAsync(
+    public async Task<ApiResponse<Contracts.Role>> PostRolesByIdAsync(
         string id,
         Contracts.Role body,
         string? fields = "$type,id",
@@ -100,6 +99,6 @@ public sealed partial class YouTrackClient
         ArgumentNullException.ThrowIfNull(body);
         request.Content = JsonBody(body);
         configureRequest?.Invoke(request);
-        return await SendRequiredAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }
 }
