@@ -23,4 +23,4 @@
 | [Users](API-Users) | 13 | `/users` |
 | [Work items](API-WorkItems) | 2 | `/workItems` |
 
-Every method takes an optional `Action<HttpRequestMessage>? configureRequest` hook and then an optional `CancellationToken`, answers an `ApiResponse` envelope carrying the body with its status code and headers, sends through the shared `HttpClient`, and throws [`YouTrackApiException`](Troubleshooting#reading-errors) for a non-success status.
+Every method takes an optional `Action<HttpRequestMessage>? configureRequest` hook and then an optional `CancellationToken`, answers an `ApiResponse` envelope carrying the body or an `ApiError` with its status code and headers, and sends through the shared `HttpClient`. A non-success status does not throw: the envelope carries [`ApiError`](Troubleshooting#reading-errors) and `IsSuccess` is false.

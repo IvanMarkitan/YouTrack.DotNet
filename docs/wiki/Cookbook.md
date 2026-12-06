@@ -145,7 +145,7 @@ foreach (var command in result.Commands ?? [])
 
 The same shape updates many issues at once — put every target in `Issues`. An illegal transition is
 usually reported as `error` on the parsed command rather than as an HTTP failure; a permission
-problem still throws `YouTrackApiException`.
+problem comes back as a failed envelope.
 
 `Silent = true` suppresses notifications from the command. The query parameters named
 `muteUpdateNotifications` do the same for a single request without setting it in the body.
@@ -212,41 +212,39 @@ await api.DeleteIssuesByIdTagsByTagIdAsync("DEMO-1", tag.Id!);
 ## Delete an issue
 
 ```csharp
-await api.DeleteIssuesByIdAsync("DEMO-1");
+var response = await api.DeleteIssuesByIdAsync("DEMO-1");
 ```
 
-Deletes return `Task`, not a body. A missing issue surfaces as `YouTrackApiException` with
-`404 NotFound`; the call does not silently succeed.
+Deletes return `Task<ApiResponse>`, not a body. A missing issue comes back as `404 NotFound` with
+`IsSuccess` false, so the call does not silently succeed.
 
 ## Handle failures
 
-Non-success statuses throw `YouTrackApiException`; the raw body is where YouTrack explains what it
-disliked.
+A non-success status returns the envelope with an `ApiError`; nothing throws. The raw body is where
+YouTrack explains what it disliked, and `Content` is that body already parsed.
 
 ```csharp
 using System.Net;
 
-try
+var response = await api.PostCommandsAsync(new CommandList
 {
-    await api.PostCommandsAsync(new CommandList
-    {
-        Query = "State Done",
-        Issues = [new Issue { Id = issueId }],
-    });
+    Query = "State Done",
+    Issues = [new Issue { Id = issueId }],
+});
+
+if (response.StatusCode == HttpStatusCode.NotFound)
+{
+    Console.WriteLine($"Issue disappeared: {response.Error!.RequestUri}");
 }
-catch (YouTrackApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+else if (!response.IsSuccess)
 {
-    Console.WriteLine($"Issue disappeared: {ex.RequestUri}");
-}
-catch (YouTrackApiException ex)
-{
-    Console.WriteLine($"{ex.StatusCode}: {ex.ResponseBody}");
-    throw;
+    Console.WriteLine($"{response.Error!.StatusCode}: {response.Error.Body}");
+    throw new InvalidOperationException(response.Error.Message);
 }
 ```
 
-`OperationCanceledException` means the token fired or `HttpClient.Timeout` elapsed; it is not
-wrapped. See [Troubleshooting](Troubleshooting#reading-errors) for the status table.
+`OperationCanceledException` means the token fired or `HttpClient.Timeout` elapsed; it is not turned
+into an envelope. See [Troubleshooting](Troubleshooting#reading-errors) for the status table.
 
 ## Test a recipe offline
 

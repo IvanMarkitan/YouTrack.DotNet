@@ -126,10 +126,10 @@ Console.WriteLine($"{me.Data.Login} ({me.Data.Id})");
 ```
 
 `GetUsersMeAsync` is `GET /users/me`. Every operation answers an `ApiResponse` envelope: an
-`ApiResponse<T>` carries the deserialized body in `Data` beside `StatusCode`, `Headers` and
-`IsSuccess`, and a response with no body gives the non-generic `ApiResponse`. So a caller reads the
+`ApiResponse<T>` carries the deserialized body in `Data` beside `StatusCode`, `Headers`, `IsSuccess`
+and `Error`, and a response with no body gives the non-generic `ApiResponse`. So a caller reads the
 payload through `Data` and the status through the same object, without a special case per response
-kind.
+kind. A non-success status leaves `Data` unreadable — it throws — and puts the details in `Error`.
 
 ## Field selectors
 
@@ -209,9 +209,22 @@ var attachments = (await client.PostIssuesByIdAttachmentsAsync(
 
 Every method takes an optional `Action<HttpRequestMessage>? configureRequest` before an optional
 `CancellationToken` last. The hook runs once the message carries its URL, headers, cookie and body,
-so it can amend any of them before the request is sent. A non-success status
-throws [`YouTrackApiException`](Troubleshooting#reading-errors) rather than returning a failed
-envelope, so every envelope a caller receives has `IsSuccess` true.
+so it can amend any of them before the request is sent. A non-success status returns the envelope
+with an `Error` instead of throwing, so read `IsSuccess` before `Data`:
+
+```csharp
+var response = await client.GetIssuesAsync(new GetIssuesParameters { Query = "project: DEMO" });
+if (!response.IsSuccess)
+{
+    Console.Error.WriteLine(response.Error!.Message);
+    return;
+}
+
+foreach (var issue in response.Data)
+{
+    Console.WriteLine(issue.IdReadable);
+}
+```
 
 ```csharp
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));

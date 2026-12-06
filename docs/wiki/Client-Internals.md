@@ -31,8 +31,8 @@ The sequence is always:
 5. serialize the body, if there is one, as JSON, form data, text or a stream,
 6. run the caller's `configureRequest` hook, so it sees the finished URL, headers, cookie and body,
 7. `HttpClient.SendAsync` with `ResponseHeadersRead`, then read the body as a string, text or bytes,
-8. map a non-success status to `YouTrackApiException`, otherwise deserialize the body and hand back
-   the `ApiResponse` envelope that carries it with the status code and headers.
+8. build an `ApiError` for a non-success status, otherwise deserialize the body, and hand back the
+   `ApiResponse` envelope that carries either the data or the error with the status code and headers.
 
 There is no retry policy, no rate limiter, no logging and no telemetry in the client. Those belong
 to the `HttpClient` or the DI handler chain you configure around it.
@@ -212,27 +212,29 @@ Two limitations follow from the design:
 
 ## Responses and failures
 
-`ExecuteAsync` disposes the `HttpResponseMessage` after reading the body as a string. It then throws
-for any non-success status:
+`SendAndReadAsync` disposes the `HttpResponseMessage` after reading the body as a string. It then
+builds an `ApiError` for any non-success status instead of throwing:
 
 ```csharp
-if (!response.IsSuccessStatusCode)
-{
-    throw new YouTrackApiException(response.StatusCode, request.RequestUri, payload);
-}
+return response.IsSuccessStatusCode
+    ? new ResponseEnvelope(payload, response.StatusCode, headers, Error: null)
+    : new ResponseEnvelope(payload, response.StatusCode, headers,
+        ApiError.Read(response.StatusCode, request.RequestUri, payload));
 ```
 
-`YouTrackApiException` carries the status code, the full request URI and the raw body. The message
-is a one-line summary; the body is where YouTrack puts `error` and `error_description`.
+`ApiError` carries the status code, the full request URI, the raw body and that body parsed as a
+`JsonElement` (`Content`), so YouTrack's `error` and `error_description` are readable without a
+second parse. `ApiResponse<T>.Data` throws `InvalidOperationException` when `Error` is set, which is
+the one failure that is not a value.
 
 Status handling is entirely status-code based. There is no special case for `401` (no re-auth), for
 `429` (no backoff), or for `5xx` (no retry). A cancelled request throws
-`OperationCanceledException` from `HttpClient` and is not wrapped.
+`OperationCanceledException` from `HttpClient` and is not turned into an envelope.
 
 Non-JSON responses take a parallel path: `SendTextEnvelopeAsync` returns the body as a string and
 `SendBytesEnvelopeAsync` reads it as a byte array, each inside the same `ApiResponse` envelope. Both
-still map a non-success status to `YouTrackApiException`; the bytes path does not decode the payload
-as text first.
+also build an `ApiError` rather than throwing; the bytes path does not decode the payload as text
+first.
 
 An empty body is tolerated for a collection: `SendArrayEnvelopeAsync<T>` answers an empty list, so a
 delete-style `204` or an empty collection never throws a JSON error. A single-object method uses

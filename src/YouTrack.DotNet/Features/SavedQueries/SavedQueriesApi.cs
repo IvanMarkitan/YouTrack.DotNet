@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /savedQueries.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.SavedQuery>>> GetSavedQueriesAsync(
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
@@ -32,7 +32,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /savedQueries.</remarks>
     Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesAsync(
         Contracts.SavedQuery body,
@@ -45,7 +45,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /savedQueries/{id}.</remarks>
     Task<ApiResponse> DeleteSavedQueriesByIdAsync(
         string id,
@@ -58,7 +58,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /savedQueries/{id}.</remarks>
     Task<ApiResponse<Contracts.SavedQuery>> GetSavedQueriesByIdAsync(
         string id,
@@ -73,7 +73,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
     Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesByIdAsync(
         string id,

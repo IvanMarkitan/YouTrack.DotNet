@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /agiles.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Agile>>> GetAgilesAsync(
         string? fields = ParameterDefaults.AgileFields,
@@ -33,7 +33,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /agiles.</remarks>
     Task<ApiResponse<Contracts.Agile>> PostAgilesAsync(
         Contracts.Agile body,
@@ -47,7 +47,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /agiles/{id}.</remarks>
     Task<ApiResponse> DeleteAgilesByIdAsync(
         string id,
@@ -60,7 +60,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
     Task<ApiResponse<Contracts.Agile>> GetAgilesByIdAsync(
         string id,
@@ -75,7 +75,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
     Task<ApiResponse<Contracts.Agile>> PostAgilesByIdAsync(
         string id,
@@ -92,7 +92,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /agiles/{id}/sprints.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Sprint>>> GetAgilesByIdSprintsAsync(
         string id,
@@ -110,7 +110,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
     Task<ApiResponse<Contracts.Sprint>> PostAgilesByIdSprintsAsync(
         string id,
@@ -126,7 +126,7 @@ public partial interface IYouTrackApi
     /// <param name="sprintId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /agiles/{id}/sprints/{sprintId}.</remarks>
     Task<ApiResponse> DeleteAgilesByIdSprintsBySprintIdAsync(
         string id,
@@ -141,7 +141,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /agiles/{id}/sprints/{sprintId}.</remarks>
     Task<ApiResponse<Contracts.Sprint>> GetAgilesByIdSprintsBySprintIdAsync(
         string id,
@@ -158,7 +158,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /agiles/{id}/sprints/{sprintId}.</remarks>
     Task<ApiResponse<Contracts.Sprint>> PostAgilesByIdSprintsBySprintIdAsync(
         string id,

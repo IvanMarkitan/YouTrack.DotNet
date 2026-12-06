@@ -15,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /groups.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.UserGroup>>> GetGroupsAsync(
         Contracts.GetGroupsParameters parameters,
@@ -28,7 +28,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /groups.</remarks>
     Task<ApiResponse<Contracts.UserGroup>> PostGroupsAsync(
         Contracts.UserGroup body,
@@ -41,7 +41,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /groups/{id}.</remarks>
     Task<ApiResponse> DeleteGroupsByIdAsync(
         string id,
@@ -54,7 +54,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /groups/{id}.</remarks>
     Task<ApiResponse<Contracts.UserGroup>> GetGroupsByIdAsync(
         string id,
@@ -69,7 +69,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /groups/{id}.</remarks>
     Task<ApiResponse<Contracts.UserGroup>> PostGroupsByIdAsync(
         string id,
@@ -86,7 +86,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /groups/{id}/ownUsers.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetGroupsByIdOwnUsersAsync(
         string id,
@@ -104,7 +104,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /groups/{id}/ownUsers/{userId}.</remarks>
     Task<ApiResponse<Contracts.User>> PostGroupsByIdOwnUsersByUserIdAsync(
         string id,
@@ -122,7 +122,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /groups/{id}/subGroups.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.NestedGroup>>> GetGroupsByIdSubGroupsAsync(
         string id,
@@ -140,7 +140,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /groups/{id}/users.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetGroupsByIdUsersAsync(
         string id,

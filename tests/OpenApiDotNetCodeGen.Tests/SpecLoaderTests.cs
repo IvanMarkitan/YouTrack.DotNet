@@ -1589,13 +1589,17 @@ public sealed class SpecLoaderTests
         Assert.Contains(
             "return await SendArrayEnvelopeAsync<Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains("/// <returns>The response body with its status code and headers.</returns>", api);
+        Assert.Contains(
+            "/// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>",
+            api);
 
         Assert.Contains("public async Task<ApiResponse> DeleteDocumentsByIdAsync(", client);
         Assert.Contains(
             "return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains("/// <returns>The status code and headers of the response.</returns>", api);
+        Assert.Contains(
+            "/// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>",
+            api);
 
         // A response that declares no header is wrapped the same way, so the status code is
         // always available and the two paths never differ.

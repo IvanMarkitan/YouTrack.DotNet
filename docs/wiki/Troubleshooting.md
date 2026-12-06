@@ -2,36 +2,37 @@
 
 ## Reading errors
 
-Every non-success response throws `YouTrackApiException`:
+Every method returns an `ApiResponse` envelope, and a non-success status does not throw. Check
+`IsSuccess`, then read `Error`:
 
 ```csharp
-try
+var response = await client.GetIssuesByIdAsync("DEMO-404");
+if (!response.IsSuccess)
 {
-    await client.GetIssuesByIdAsync("DEMO-404");
-}
-catch (YouTrackApiException ex)
-{
-    Console.WriteLine($"{ex.StatusCode} for {ex.RequestUri}");
-    Console.WriteLine(ex.ResponseBody);   // YouTrack's own message
+    var error = response.Error!;
+    Console.WriteLine($"{error.StatusCode} for {error.RequestUri}");
+    Console.WriteLine(error.Body);      // YouTrack's own message, raw
+    Console.WriteLine(error.Content);   // the same body, parsed as JSON
 }
 ```
 
-`StatusCode`, `RequestUri` and `ResponseBody` are the three members you need. The message on the
-exception is a one-line summary; parse `ResponseBody` for details (`error`,
-`error_description`).
+`StatusCode`, `RequestUri` and `Body` are the three members you need; `Content` is the body parsed
+as a `JsonElement`, so `error.Content?.GetProperty("error_description").GetString()` reads
+YouTrack's own message without parsing twice. `ApiResponse<T>.Data` throws
+`InvalidOperationException` when `Error` is set, so a call that skips the `IsSuccess` check fails at
+the read rather than handing you a default value.
 
 | Status | Usual cause |
 | --- | --- |
 | `401 Unauthorized` | missing, revoked or mistyped token |
 | `403 Forbidden` | token exists but lacks the permission or the resource scope |
 | `404 Not Found` | wrong issue id, project id, or a base URL pointing at the wrong instance |
-| `400 Bad Request` | body does not satisfy a required property; read `ResponseBody` |
+| `400 Bad Request` | body does not satisfy a required property; read `Error.Body` |
 | `500` / `502` | server-side; retrying the same call rarely helps |
 
 ## The client returns an empty list
 
-* The response body was empty or whitespace — `SendAsync<T>` returns `default` and collection
-  methods turn that into `Array.Empty<T>()`.
+* The response body was empty or whitespace — the collection senders turn that into `Array.Empty<T>()`.
 * Your `fields` selector did not include the collection itself. Selecting `$type,id` on
   `GET /issues` returns objects with only those members, not nested collections.
 * The query filtered everything out. A query that names an unknown project matches nothing rather
@@ -90,7 +91,7 @@ The stream is not disposed by the client — the `await using` is yours.
 
 `HttpClient`'s default timeout (100 s) still applies when you wrap your own client. Pass a
 `CancellationToken` for shorter deadlines; a cancelled request surfaces as
-`OperationCanceledException`, not `YouTrackApiException`.
+`OperationCanceledException`, not as a failed envelope.
 
 ## A call is unexpectedly slow
 

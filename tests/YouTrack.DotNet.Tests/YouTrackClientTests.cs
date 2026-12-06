@@ -115,16 +115,44 @@ public sealed class YouTrackClientTests
     }
 
     [Fact]
-    public async Task FailedResponse_ThrowsYouTrackApiException()
+    public async Task FailedResponse_ReturnsAFailedEnvelopeWithAnApiError()
     {
         const string payload = """{"error":"Unauthorized","error_description":"Token is invalid"}""";
         var (client, _) = CreateClient(HttpStatusCode.Unauthorized, payload);
 
-        var exception = await Assert.ThrowsAsync<YouTrackApiException>(() => client.GetUsersMeAsync());
+        var response = await client.GetUsersMeAsync();
 
-        Assert.Equal(HttpStatusCode.Unauthorized, exception.StatusCode);
-        Assert.Equal("https://example.test/api/users/me?fields=%24type%2Cbanned%2Cemail%2CfullName%2Cguest%2Cid%2Clogin%2CringId", exception.RequestUri?.AbsoluteUri);
-        Assert.Equal(payload, exception.ResponseBody);
+        Assert.False(response.IsSuccess);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var error = Assert.IsType<ApiError>(response.Error);
+        Assert.Equal(HttpStatusCode.Unauthorized, error.StatusCode);
+        Assert.Equal("https://example.test/api/users/me?fields=%24type%2Cbanned%2Cemail%2CfullName%2Cguest%2Cid%2Clogin%2CringId", error.RequestUri?.AbsoluteUri);
+        Assert.Equal(payload, error.Body);
+        Assert.Equal("Unauthorized", error.Content?.GetProperty("error").GetString());
+        Assert.Contains("YouTrack returned 401 (Unauthorized)", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FailedResponse_DataThrowsWithTheFailureMessage()
+    {
+        var (client, _) = CreateClient(HttpStatusCode.Unauthorized, """{"error":"Unauthorized"}""");
+
+        var response = await client.GetUsersMeAsync();
+
+        var exception = Assert.Throws<InvalidOperationException>(() => response.Data);
+        Assert.Contains("401 (Unauthorized)", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FailedDelete_ReturnsAFailedEnvelopeWithoutAJsonBody()
+    {
+        var (client, _) = CreateClient(HttpStatusCode.InternalServerError, string.Empty);
+
+        var response = await client.DeleteIssuesByIdAsync("DEMO-1");
+
+        Assert.False(response.IsSuccess);
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Null(response.Error?.Content);
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /commands.</remarks>
     Task<ApiResponse<Contracts.CommandList>> PostCommandsAsync(
         Contracts.CommandList body,
@@ -31,7 +31,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /commands/assist.</remarks>
     Task<ApiResponse<Contracts.CommandList>> PostCommandsAssistAsync(
         Contracts.CommandList body,

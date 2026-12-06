@@ -802,9 +802,21 @@ public sealed class GenerationTests
             var envelope = File.ReadAllText(Path.Combine(sdk, "Transport", "ApiResponse.cs"));
             Assert.Contains("public HttpStatusCode StatusCode { get; }", envelope);
             Assert.Contains("public bool IsSuccess =>", envelope);
-            Assert.Contains("public string? Error { get; }", envelope);
+            Assert.Contains("public ApiError? Error { get; }", envelope);
             Assert.Contains("public IReadOnlyDictionary<string, string> Headers { get; }", envelope);
-            Assert.Contains("public T Data { get; }", envelope);
+            Assert.Contains("public T Data => Error is null", envelope);
+
+            // A failure is a value, not an exception: the transport builds an ApiError and the
+            // method hands back the envelope.
+            var error = File.ReadAllText(Path.Combine(sdk, "Transport", "ApiError.cs"));
+            Assert.Contains("public sealed record ApiError(HttpStatusCode StatusCode, Uri? RequestUri, string Body)", error);
+            Assert.Contains("public static ApiError Read(", error);
+            Assert.Contains("public JsonElement? Content { get; init; }", error);
+            var runtime = File.ReadAllText(Path.Combine(sdk, "ProbeClient.cs"));
+            Assert.Contains("ApiError.Read(response.StatusCode, request.RequestUri, payload)", runtime);
+            Assert.Contains("ApiError.Read(response.StatusCode, request.RequestUri, body)", runtime);
+            Assert.DoesNotContain("ApiException", runtime, StringComparison.Ordinal);
+            Assert.False(File.Exists(Path.Combine(sdk, "ProbeApiException.cs")));
         }
         finally
         {

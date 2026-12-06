@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Article>>> GetArticlesAsync(
         string? fields = ParameterDefaults.ArticleFields,
@@ -34,7 +34,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles.</remarks>
     Task<ApiResponse<Contracts.Article>> PostArticlesAsync(
         Contracts.Article body,
@@ -49,7 +49,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /articles/{id}.</remarks>
     Task<ApiResponse> DeleteArticlesByIdAsync(
         string id,
@@ -62,7 +62,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}.</remarks>
     Task<ApiResponse<Contracts.Article>> GetArticlesByIdAsync(
         string id,
@@ -78,7 +78,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}.</remarks>
     Task<ApiResponse<Contracts.Article>> PostArticlesByIdAsync(
         string id,
@@ -96,7 +96,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/attachments.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.ArticleAttachment>>> GetArticlesByIdAttachmentsAsync(
         string id,
@@ -114,7 +114,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}/attachments.</remarks>
     Task<ApiResponse<Contracts.ArticleAttachment>> PostArticlesByIdAttachmentsAsync(
         string id,
@@ -130,7 +130,7 @@ public partial interface IYouTrackApi
     /// <param name="articleAttachmentId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     Task<ApiResponse> DeleteArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -145,7 +145,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     Task<ApiResponse<Contracts.ArticleAttachment>> GetArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -162,7 +162,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}/attachments/{articleAttachmentId}.</remarks>
     Task<ApiResponse<Contracts.ArticleAttachment>> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
@@ -180,7 +180,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/childArticles.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Article>>> GetArticlesByIdChildArticlesAsync(
         string id,
@@ -198,7 +198,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}/childArticles.</remarks>
     Task<ApiResponse<Contracts.Article>> PostArticlesByIdChildArticlesAsync(
         string id,
@@ -214,7 +214,7 @@ public partial interface IYouTrackApi
     /// <param name="articleId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /articles/{id}/childArticles/{articleId}.</remarks>
     Task<ApiResponse> DeleteArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -229,7 +229,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/childArticles/{articleId}.</remarks>
     Task<ApiResponse<Contracts.Article>> GetArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -247,7 +247,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}/childArticles/{articleId}.</remarks>
     Task<ApiResponse<Contracts.Article>> PostArticlesByIdChildArticlesByArticleIdAsync(
         string id,
@@ -266,7 +266,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/comments.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.ArticleComment>>> GetArticlesByIdCommentsAsync(
         string id,
@@ -285,7 +285,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}/comments.</remarks>
     Task<ApiResponse<Contracts.ArticleComment>> PostArticlesByIdCommentsAsync(
         string id,
@@ -302,7 +302,7 @@ public partial interface IYouTrackApi
     /// <param name="articleCommentId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}.</remarks>
     Task<ApiResponse> DeleteArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -317,7 +317,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}.</remarks>
     Task<ApiResponse<Contracts.ArticleComment>> GetArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -335,7 +335,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}.</remarks>
     Task<ApiResponse<Contracts.ArticleComment>> PostArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
@@ -355,7 +355,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Reaction>>> GetArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
@@ -374,7 +374,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}/comments/{articleCommentId}/reactions.</remarks>
     Task<ApiResponse<Contracts.Reaction>> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
@@ -391,7 +391,7 @@ public partial interface IYouTrackApi
     /// <param name="reactionId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
     Task<ApiResponse> DeleteArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
@@ -408,7 +408,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/comments/{articleCommentId}/reactions/{reactionId}.</remarks>
     Task<ApiResponse<Contracts.Reaction>> GetArticlesByIdCommentsByArticleCommentIdReactionsByReactionIdAsync(
         string id,
@@ -424,7 +424,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/parentArticle.</remarks>
     Task<ApiResponse<Contracts.Article>> GetArticlesByIdParentArticleAsync(
         string id,
@@ -440,7 +440,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/tags.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Tag>>> GetArticlesByIdTagsAsync(
         string id,
@@ -457,7 +457,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP POST /articles/{id}/tags.</remarks>
     Task<ApiResponse<Contracts.Tag>> PostArticlesByIdTagsAsync(
         string id,
@@ -472,7 +472,7 @@ public partial interface IYouTrackApi
     /// <param name="tagId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response.</returns>
+    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP DELETE /articles/{id}/tags/{tagId}.</remarks>
     Task<ApiResponse> DeleteArticlesByIdTagsByTagIdAsync(
         string id,
@@ -487,7 +487,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers.</returns>
+    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
     /// <remarks>HTTP GET /articles/{id}/tags/{tagId}.</remarks>
     Task<ApiResponse<Contracts.Tag>> GetArticlesByIdTagsByTagIdAsync(
         string id,

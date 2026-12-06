@@ -87,7 +87,8 @@ public sealed class ScaffoldTests
             Assert.DoesNotContain("YouTrack", client, StringComparison.Ordinal);
 
             Assert.True(File.Exists(Path.Combine(sdk, "Transport", "ApiResponse.cs")));
-            Assert.True(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
+            Assert.True(File.Exists(Path.Combine(sdk, "Transport", "ApiError.cs")));
+            Assert.False(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeJson.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeDiscriminatorConverterFactory.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));

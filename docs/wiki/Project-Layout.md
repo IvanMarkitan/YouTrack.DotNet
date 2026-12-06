@@ -15,7 +15,8 @@ src/
 └── YouTrack.DotNet/
     ├── YouTrack.DotNet.csproj         net10.0; references Contracts and Microsoft.Extensions.Http
     ├── YouTrackClient.cs              hand-written HTTP plumbing (partial class)
-    ├── YouTrackApiException.cs        hand-written error type
+    ├── Transport/ApiResponse.cs       hand-written response envelope
+    ├── Transport/ApiError.cs          hand-written failed-response record
     ├── YouTrackJson.cs                hand-written serializer options
     ├── YouTrackDiscriminatorConverterFactory.cs  hand-written $type converter
     ├── YouTrackServiceCollectionExtensions.cs   hand-written AddYouTrackApi registration
@@ -69,8 +70,9 @@ alone.
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Api.cs` | generator | the slice's members on `partial IYouTrackApi` |
 | `src/YouTrack.DotNet.apigen.manifest.json` | generator | the scaffold record `--clean` reads; rewritten by every scaffolded run |
 | `src/YouTrack.DotNet.Contracts/YouTrackDiscriminatorAttribute.cs` | hand | the `$type` attribute the models carry |
-| `src/YouTrack.DotNet/YouTrackClient.cs` | hand | base URL, bearer header, URI and query building, JSON, error mapping |
-| `src/YouTrack.DotNet/YouTrackApiException.cs` | hand | status code, request URI, raw body |
+| `src/YouTrack.DotNet/YouTrackClient.cs` | hand | base URL, bearer header, URI and query building, JSON, failure mapping |
+| `src/YouTrack.DotNet/Transport/ApiResponse.cs` | hand | the envelope every method returns |
+| `src/YouTrack.DotNet/Transport/ApiError.cs` | hand | status code, request URI, raw body, parsed JSON |
 | `src/YouTrack.DotNet/YouTrackJson.cs` | hand | serializer options and their fallback pair |
 | `src/YouTrack.DotNet/YouTrackDiscriminatorConverterFactory.cs` | hand | the converter that reads and writes `$type` |
 | `src/YouTrack.DotNet/YouTrackServiceCollectionExtensions.cs` | hand | `AddYouTrackApi` typed-client registration |
@@ -94,10 +96,11 @@ generator (see [Regenerating](Regenerating)).
 * `JsonBody<T>` — serializes with the shared options and `application/json`; `FormBody<T>` writes
   `application/x-www-form-urlencoded` from the object's properties.
 * `FormQueryString` and `JsonQueryString` — build the raw query for a 3.2 `querystring` parameter.
-* `SendAsync<T>` — sends, reads the payload, maps a non-success status to
-  `YouTrackApiException`, and deserializes with the shared options. A whitespace-only payload
-  yields `default` instead of a JSON error. `SendTextAsync` and `SendBytesAsync` serve text and
-  binary responses.
+* `SendAndReadAsync` — sends, reads the payload and, for a non-success status, builds an
+  `ApiError` instead of throwing. The envelope senders wrap its result: `ApiResponse` for a
+  bodyless response, `ApiResponse<T>` for one value or a schema-less `JsonElement`,
+  `ApiResponse<IReadOnlyList<T>>` for an array, and one sender each for text and bytes. An empty
+  payload is an empty list, while a single value that carries no body is a contract violation.
 * `Dispose` — disposes the `HttpClient` only when the client created it.
 
 ## The generator

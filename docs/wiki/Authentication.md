@@ -52,10 +52,9 @@ the provider or configuring a handler that reads the current value.
 
 ## What failure looks like
 
-An invalid or expired token produces `401 Unauthorized`, surfaced as
-[`YouTrackApiException`](Troubleshooting#reading-errors) with `StatusCode == HttpStatusCode.Unauthorized`
-and YouTrack's message in `ResponseBody` — typically
-`{"error":"Unauthorized","error_description":"..."}`.
+An invalid or expired token produces `401 Unauthorized`, returned as a failed envelope whose
+`Error.StatusCode` is `HttpStatusCode.Unauthorized` and whose `Error.Body` holds YouTrack's message
+— typically `{"error":"Unauthorized","error_description":"..."}`.
 
 A valid token without permission for the resource produces `403 Forbidden` instead. Both are
 configuration problems: check the token's scope before suspecting the client.

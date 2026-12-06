@@ -40,7 +40,7 @@ and deserialization all run; only the socket is stubbed.
 | Late `$type` dispatch | the live server puts the discriminator last |
 | Missing `$type` fallback | field selectors can omit it; deserialization must not throw |
 | Empty response body | delete-style responses and empty collections |
-| `YouTrackApiException` | status code, request URI and raw body reach the caller |
+| `ApiError` | status code, request URI, raw body and parsed JSON reach the caller |
 | Base address normalization | a base URL without a trailing slash must not drop `api` |
 | Bearer header | the wrapped `HttpClient`'s header reaches the request |
 | Interface implementation | `YouTrackClient` must stay assignable to `IYouTrackApi` |
@@ -61,7 +61,7 @@ Assert request URLs with `request.Uri.AbsoluteUri`, not `ToString()`: `ToString(
 percent-escapes for display (`%20` becomes a space) and would hide an encoding regression.
 
 For a failed call, pass the status code and body to the handler and assert
-`YouTrackApiException.StatusCode` / `ResponseBody`.
+`response.IsSuccess` is false and `response.Error!.StatusCode` / `.Body` / `.Content`.
 
 ## The sample suite
 

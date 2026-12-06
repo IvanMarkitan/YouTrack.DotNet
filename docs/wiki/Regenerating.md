@@ -335,7 +335,7 @@ no property and no line to the generated tree.
 
 A generate run writes the generated sources and, by default, the files a fresh pair needs — only the
 ones that are missing: both `csproj` files with their package block, `<Client>.cs`,
-`Transport/ApiResponse.cs`, `<Service>ApiException.cs`, `<Service>Json.cs`,
+`Transport/ApiResponse.cs`, `Transport/ApiError.cs`, `<Service>Json.cs`,
 `<Service>DiscriminatorConverterFactory.cs`, `<Service>ServiceCollectionExtensions.cs`,
 the contracts `<Discriminator>Attribute.cs` and the solution that lists the projects — ten files in
 all, thirteen when the run also splits the pair into three projects and writes their consumer.
@@ -469,8 +469,8 @@ repository's `src` — the folder a bare pair run writes into — and the same r
    step — and removes the leftover `Generated/`. A failure before the swap leaves the previous
    tree untouched and deletes the staging folders.
 
-It leaves alone: `YouTrackClient.cs`, `YouTrackApiException.cs`, `YouTrackJson.cs`,
-`YouTrackDiscriminatorConverterFactory.cs`,
+It leaves alone: `YouTrackClient.cs`, `Transport/ApiResponse.cs`, `Transport/ApiError.cs`,
+`YouTrackJson.cs`, `YouTrackDiscriminatorConverterFactory.cs`,
 `YouTrackServiceCollectionExtensions.cs`, `YouTrackDiscriminatorAttribute.cs`, both `csproj` files,
 `src/YouTrack.DotNet.slnx` once it exists, the repository's own root solution, the tests and this
 wiki. Anything you add to a generated file is lost. With `--scaffold` those files are written instead

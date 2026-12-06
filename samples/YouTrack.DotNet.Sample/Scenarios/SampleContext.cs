@@ -49,35 +49,35 @@ public sealed class SampleContext
             return _projectId;
         }
 
-        try
-        {
-            var projects = (await Api.GetAdminProjectsAsync(
-                fields: "id,shortName,name",
-                cancellationToken: CancellationToken)).Data;
+        var projectsResponse = await Api.GetAdminProjectsAsync(
+            fields: "id,shortName,name",
+            cancellationToken: CancellationToken);
 
-            var project = projects.FirstOrDefault(
+        if (projectsResponse.IsSuccess)
+        {
+            var project = projectsResponse.Data.FirstOrDefault(
                 candidate => string.Equals(candidate.ShortName, ProjectShortName, StringComparison.OrdinalIgnoreCase));
 
             _projectId = project?.Id
                 ?? throw new InvalidOperationException(
                     $"Project '{ProjectShortName}' was not found. Set YOUTRACK_PROJECT to an existing short name.");
-        }
-        catch (YouTrackApiException)
-        {
-            // No administration access: fall back to an issue that already lives there.
-            var issues = (await Api.GetIssuesAsync(
-                new GetIssuesParameters
-                {
-                    Query = $"project: {ProjectShortName}",
-                    Fields = "project(id)",
-                    Top = 1,
-                },
-                cancellationToken: CancellationToken)).Data;
 
-            _projectId = issues.FirstOrDefault()?.Project?.Id
-                ?? throw new InvalidOperationException(
-                    $"Could not resolve project '{ProjectShortName}'. Set YOUTRACK_PROJECT to an existing short name.");
+            return _projectId;
         }
+
+        // No administration access: fall back to an issue that already lives there.
+        var issues = (await Api.GetIssuesAsync(
+            new GetIssuesParameters
+            {
+                Query = $"project: {ProjectShortName}",
+                Fields = "project(id)",
+                Top = 1,
+            },
+            cancellationToken: CancellationToken)).Data;
+
+        _projectId = issues.FirstOrDefault()?.Project?.Id
+            ?? throw new InvalidOperationException(
+                $"Could not resolve project '{ProjectShortName}'. Set YOUTRACK_PROJECT to an existing short name.");
 
         return _projectId;
     }
@@ -124,14 +124,13 @@ public sealed class SampleContext
     }
 
     /// <summary>Deletes an entity whose absence is already the desired state.</summary>
-    public async Task DeleteIfPresentAsync(Func<Task> delete)
+    public async Task DeleteIfPresentAsync(Func<Task<ApiResponse>> delete)
     {
-        try
+        var response = await delete();
+        if (!response.IsSuccess && response.StatusCode != HttpStatusCode.NotFound)
         {
-            await delete();
-        }
-        catch (YouTrackApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
-        {
+            throw new InvalidOperationException(
+                response.Error?.Message ?? $"Delete failed with status {(int)response.StatusCode}.");
         }
     }
 }

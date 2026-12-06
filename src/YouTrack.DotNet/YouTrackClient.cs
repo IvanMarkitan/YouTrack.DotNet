@@ -259,7 +259,7 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
         CancellationToken cancellationToken)
     {
         var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-        return new ApiResponse(envelope.StatusCode, envelope.Headers);
+        return new ApiResponse(envelope.StatusCode, envelope.Headers, envelope.Error);
     }
 
     private async Task<ApiResponse<T>> SendEnvelopeAsync<T>(
@@ -267,22 +267,29 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
         CancellationToken cancellationToken)
     {
         var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-        var data = string.IsNullOrWhiteSpace(envelope.Payload)
+        var data = envelope.Error is not null || string.IsNullOrWhiteSpace(envelope.Payload)
             ? default!
             : JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)!;
-        return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
+        return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers, envelope.Error);
     }
 
     /// <summary>
-    /// Sends the request and reads a body the signature cannot make nullable. A success that
-    /// carries no body, or one that deserializes to null, is a contract violation, so it throws
-    /// rather than handing the caller an envelope whose data the return type denies.
+    /// Sends the request and reads a body the signature cannot make nullable. A failed
+    /// response carries an error instead of this type, so the envelope keeps its data at the
+    /// default; a success that carries no body, or one that deserializes to null, is a
+    /// contract violation, so it throws rather than handing the caller an envelope whose data
+    /// the return type denies.
     /// </summary>
     private async Task<ApiResponse<T>> SendRequiredEnvelopeAsync<T>(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
         var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+        if (envelope.Error is not null)
+        {
+            return new ApiResponse<T>(default!, envelope.StatusCode, envelope.Headers, envelope.Error);
+        }
+
         if (string.IsNullOrWhiteSpace(envelope.Payload))
         {
             throw new InvalidOperationException(
@@ -301,12 +308,12 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
     {
         var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
         IReadOnlyList<T> items = Array.Empty<T>();
-        if (!string.IsNullOrWhiteSpace(envelope.Payload))
+        if (envelope.Error is null && !string.IsNullOrWhiteSpace(envelope.Payload))
         {
             items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, SerializerOptions) ?? items;
         }
 
-        return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers);
+        return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers, envelope.Error);
     }
 
     private async Task<ApiResponse<string>> SendTextEnvelopeAsync(
@@ -314,7 +321,7 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
         CancellationToken cancellationToken)
     {
         var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-        return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers);
+        return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers, envelope.Error);
     }
 
     private async Task<ApiResponse<byte[]>> SendBytesEnvelopeAsync(
@@ -328,15 +335,16 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
         if (!response.IsSuccessStatusCode)
         {
             var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            throw new YouTrackApiException(response.StatusCode, request.RequestUri, body);
+            return new ApiResponse<byte[]>(
+                Array.Empty<byte>(),
+                response.StatusCode,
+                CollectHeaders(response),
+                ApiError.Read(response.StatusCode, request.RequestUri, body));
         }
 
         var payload = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
         return new ApiResponse<byte[]>(payload, response.StatusCode, CollectHeaders(response));
     }
-
-    private async Task<string> ExecuteAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-        (await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false)).Payload;
 
     private async Task<ResponseEnvelope> SendAndReadAsync(
         HttpRequestMessage request,
@@ -346,13 +354,14 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
         var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            throw new YouTrackApiException(response.StatusCode, request.RequestUri, payload);
-        }
-
-        return new ResponseEnvelope(payload, response.StatusCode, CollectHeaders(response));
+        var headers = CollectHeaders(response);
+        return response.IsSuccessStatusCode
+            ? new ResponseEnvelope(payload, response.StatusCode, headers, Error: null)
+            : new ResponseEnvelope(
+                payload,
+                response.StatusCode,
+                headers,
+                ApiError.Read(response.StatusCode, request.RequestUri, payload));
     }
 
     /// <summary>
@@ -378,7 +387,8 @@ public sealed partial class YouTrackClient : IYouTrackApi, IDisposable
     private readonly record struct ResponseEnvelope(
         string Payload,
         HttpStatusCode StatusCode,
-        IReadOnlyDictionary<string, string> Headers);
+        IReadOnlyDictionary<string, string> Headers,
+        ApiError? Error);
 
     /// <summary>
     /// Disposes the underlying <see cref="HttpClient"/> when this instance created it. A wrapped

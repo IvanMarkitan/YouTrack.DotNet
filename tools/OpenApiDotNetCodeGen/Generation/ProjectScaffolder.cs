@@ -107,8 +107,8 @@ internal static class ProjectScaffolder
                 Fill(ApiResponse, settings, sdkProject, contractsProject),
                 false),
             (
-                Path.Combine(sdkDirectory, settings.ServiceName + "ApiException.cs"),
-                Fill(ApiException, settings, sdkProject, contractsProject),
+                Path.Combine(apiDirectory ?? sdkDirectory, "Transport", "ApiError.cs"),
+                Fill(ApiError, settings, sdkProject, contractsProject),
                 false),
             (
                 Path.Combine(sdkDirectory, settings.ServiceName + "Json.cs"),
@@ -762,7 +762,7 @@ internal static class ProjectScaffolder
                 CancellationToken cancellationToken)
             {
                 var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-                return new ApiResponse(envelope.StatusCode, envelope.Headers);
+                return new ApiResponse(envelope.StatusCode, envelope.Headers, envelope.Error);
             }
 
             private async Task<ApiResponse<T>> SendEnvelopeAsync<T>(
@@ -770,22 +770,29 @@ internal static class ProjectScaffolder
                 CancellationToken cancellationToken)
             {
                 var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-                var data = string.IsNullOrWhiteSpace(envelope.Payload)
+                var data = envelope.Error is not null || string.IsNullOrWhiteSpace(envelope.Payload)
                     ? default!
                     : JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)!;
-                return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
+                return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers, envelope.Error);
             }
 
             /// <summary>
-            /// Sends the request and reads a body the signature cannot make nullable. A success that
-            /// carries no body, or one that deserializes to null, is a contract violation, so it throws
-            /// rather than handing the caller an envelope whose data the return type denies.
+            /// Sends the request and reads a body the signature cannot make nullable. A failed
+            /// response carries an error instead of this type, so the envelope keeps its data at the
+            /// default; a success that carries no body, or one that deserializes to null, is a
+            /// contract violation, so it throws rather than handing the caller an envelope whose data
+            /// the return type denies.
             /// </summary>
             private async Task<ApiResponse<T>> SendRequiredEnvelopeAsync<T>(
                 HttpRequestMessage request,
                 CancellationToken cancellationToken)
             {
                 var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                if (envelope.Error is not null)
+                {
+                    return new ApiResponse<T>(default!, envelope.StatusCode, envelope.Headers, envelope.Error);
+                }
+
                 if (string.IsNullOrWhiteSpace(envelope.Payload))
                 {
                     throw new InvalidOperationException(
@@ -804,12 +811,12 @@ internal static class ProjectScaffolder
             {
                 var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
                 IReadOnlyList<T> items = Array.Empty<T>();
-                if (!string.IsNullOrWhiteSpace(envelope.Payload))
+                if (envelope.Error is null && !string.IsNullOrWhiteSpace(envelope.Payload))
                 {
                     items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, SerializerOptions) ?? items;
                 }
 
-                return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers);
+                return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers, envelope.Error);
             }
 
             private async Task<ApiResponse<string>> SendTextEnvelopeAsync(
@@ -817,7 +824,7 @@ internal static class ProjectScaffolder
                 CancellationToken cancellationToken)
             {
                 var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-                return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers);
+                return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers, envelope.Error);
             }
 
             private async Task<ApiResponse<byte[]>> SendBytesEnvelopeAsync(
@@ -831,15 +838,16 @@ internal static class ProjectScaffolder
                 if (!response.IsSuccessStatusCode)
                 {
                     var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                    throw new {{service}}ApiException(response.StatusCode, request.RequestUri, body);
+                    return new ApiResponse<byte[]>(
+                        Array.Empty<byte>(),
+                        response.StatusCode,
+                        CollectHeaders(response),
+                        ApiError.Read(response.StatusCode, request.RequestUri, body));
                 }
 
                 var payload = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
                 return new ApiResponse<byte[]>(payload, response.StatusCode, CollectHeaders(response));
             }
-
-            private async Task<string> ExecuteAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-                (await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false)).Payload;
 
             private async Task<ResponseEnvelope> SendAndReadAsync(
                 HttpRequestMessage request,
@@ -849,13 +857,14 @@ internal static class ProjectScaffolder
                     .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
                     .ConfigureAwait(false);
                 var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    throw new {{service}}ApiException(response.StatusCode, request.RequestUri, payload);
-                }
-
-                return new ResponseEnvelope(payload, response.StatusCode, CollectHeaders(response));
+                var headers = CollectHeaders(response);
+                return response.IsSuccessStatusCode
+                    ? new ResponseEnvelope(payload, response.StatusCode, headers, Error: null)
+                    : new ResponseEnvelope(
+                        payload,
+                        response.StatusCode,
+                        headers,
+                        ApiError.Read(response.StatusCode, request.RequestUri, payload));
             }
 
             /// <summary>
@@ -881,7 +890,8 @@ internal static class ProjectScaffolder
             private readonly record struct ResponseEnvelope(
                 string Payload,
                 HttpStatusCode StatusCode,
-                IReadOnlyDictionary<string, string> Headers);
+                IReadOnlyDictionary<string, string> Headers,
+                ApiError? Error);
 
             /// <summary>
             /// Disposes the underlying <see cref="HttpClient"/> when this instance created it. A wrapped
@@ -923,21 +933,28 @@ internal static class ProjectScaffolder
         namespace {{sdkNamespace}};
 
         /// <summary>
-        /// The status code and headers of a response, for a method whose response carries no body.
+        /// The status code, headers and failure of a response, for a method whose response carries no
+        /// body.
         /// </summary>
         /// <remarks>
         /// Every generated method answers an envelope, so the status code is always available and a
-        /// response header has somewhere to go even when the document declares none.
+        /// response header has somewhere to go even when the document declares none. A non-success
+        /// status does not throw: it fills <see cref="Error"/> instead.
         /// </remarks>
         public class ApiResponse
         {
             /// <summary>Creates the envelope of a response that carries no body.</summary>
             /// <param name="statusCode">The HTTP status code the server answered with.</param>
             /// <param name="headers">The response headers, keyed case-insensitively.</param>
-            public ApiResponse(HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
+            /// <param name="error">The failure, when the status code is not a 2xx success.</param>
+            public ApiResponse(
+                HttpStatusCode statusCode,
+                IReadOnlyDictionary<string, string> headers,
+                ApiError? error = null)
             {
                 StatusCode = statusCode;
                 Headers = headers;
+                Error = error;
             }
 
             /// <summary>The HTTP status code the server answered with.</summary>
@@ -954,10 +971,11 @@ internal static class ProjectScaffolder
             public bool IsSuccess => (int)StatusCode is >= 200 and < 300;
 
             /// <summary>
-            /// The raw body of a failed response. The client throws <see cref="{{service}}ApiException"/>
-            /// on a non-success status instead of returning a failed envelope, so this is null.
+            /// The failure a non-2xx status produces: the status code, the request URI, the raw body
+            /// and that body parsed as JSON. It is null for a successful response, and a failed method
+            /// returns its envelope rather than throwing.
             /// </summary>
-            public string? Error { get; }
+            public ApiError? Error { get; }
         }
 
         /// <summary>
@@ -967,54 +985,86 @@ internal static class ProjectScaffolder
         /// <typeparam name="T">The type the response body is deserialized as.</typeparam>
         public sealed class ApiResponse<T> : ApiResponse
         {
+            private readonly T _data;
+
             /// <summary>Creates the envelope of a response that carries a body.</summary>
             /// <param name="data">The deserialized response body.</param>
             /// <param name="statusCode">The HTTP status code the server answered with.</param>
             /// <param name="headers">The response headers, keyed case-insensitively.</param>
-            public ApiResponse(T data, HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
-                : base(statusCode, headers)
+            /// <param name="error">The failure, when the status code is not a 2xx success.</param>
+            public ApiResponse(
+                T data,
+                HttpStatusCode statusCode,
+                IReadOnlyDictionary<string, string> headers,
+                ApiError? error = null)
+                : base(statusCode, headers, error)
             {
-                Data = data;
+                _data = data;
             }
 
-            /// <summary>The deserialized response body.</summary>
-            public T Data { get; }
+            /// <summary>
+            /// The deserialized response body. A failed response carries no body of this type, so
+            /// reading this throws: check <see cref="ApiResponse.IsSuccess"/>, or read
+            /// <see cref="ApiResponse.Error"/>, when the status may be a failure.
+            /// </summary>
+            /// <exception cref="InvalidOperationException">
+            /// <see cref="ApiResponse.Error"/> is not null, so the response carries no body of this type.
+            /// </exception>
+            public T Data => Error is null
+                ? _data
+                : throw new InvalidOperationException(Error.Message);
         }
         """;
 
-    private const string ApiException = """
+    private const string ApiError = """
         using System.Net;
+        using System.Text.Json;
 
         namespace {{sdkNamespace}};
 
-        /// <summary>Thrown when {{service}} answers with a non-success status code.</summary>
-        /// <remarks>
-        /// The message is a one-line summary; <see cref="ResponseBody"/> carries {{service}}'s own error
-        /// payload, usually <c>{"error":"...","error_description":"..."}</c>. The client does not retry or
-        /// translate status codes, so the exception is the only failure signal.
-        /// </remarks>
-        public sealed class {{service}}ApiException : Exception
+        /// <summary>
+        /// The failure a generated method returns for a non-success status: the status code, the
+        /// request URI and the raw body, with the body parsed when it is JSON.
+        /// </summary>
+        /// <param name="StatusCode">The HTTP status code the server answered with.</param>
+        /// <param name="RequestUri">The full request URI, when known.</param>
+        /// <param name="Body">The raw response body, which usually carries the error message.</param>
+        public sealed record ApiError(HttpStatusCode StatusCode, Uri? RequestUri, string Body)
         {
-            /// <summary>Creates the exception for a failed API response.</summary>
-            /// <param name="statusCode">The HTTP status code returned by the server.</param>
+            /// <summary>
+            /// The body parsed as a JSON value, or null when it is empty or not JSON. {{service}}
+            /// usually answers with <c>{"error":"...","error_description":"..."}</c>, so the text is
+            /// read from the payload rather than guessed at here.
+            /// </summary>
+            public JsonElement? Content { get; init; }
+
+            /// <summary>A one-line summary of the failure.</summary>
+            public string Message => $"{{service}} returned {(int)StatusCode} ({StatusCode}) for {RequestUri}.";
+
+            /// <summary>Reads a failure, parsing its body when the body is JSON.</summary>
+            /// <param name="statusCode">The HTTP status code the server answered with.</param>
             /// <param name="requestUri">The full request URI, when known.</param>
-            /// <param name="responseBody">The raw response body, which usually carries the error message.</param>
-            public {{service}}ApiException(HttpStatusCode statusCode, Uri? requestUri, string responseBody)
-                : base($"{{service}} returned {(int)statusCode} ({statusCode}) for {requestUri}.")
+            /// <param name="body">The raw response body.</param>
+            public static ApiError Read(HttpStatusCode statusCode, Uri? requestUri, string body) =>
+                new(statusCode, requestUri, body) { Content = Parse(body) };
+
+            private static JsonElement? Parse(string body)
             {
-                StatusCode = statusCode;
-                RequestUri = requestUri;
-                ResponseBody = responseBody;
+                if (string.IsNullOrWhiteSpace(body))
+                {
+                    return null;
+                }
+
+                try
+                {
+                    using var document = JsonDocument.Parse(body);
+                    return document.RootElement.Clone();
+                }
+                catch (JsonException)
+                {
+                    return null;
+                }
             }
-
-            /// <summary>The HTTP status code returned by the server.</summary>
-            public HttpStatusCode StatusCode { get; }
-
-            /// <summary>The request URI that failed, when known.</summary>
-            public Uri? RequestUri { get; }
-
-            /// <summary>The raw response body, which usually carries {{service}}'s error message.</summary>
-            public string ResponseBody { get; }
         }
         """;
 

@@ -3,21 +3,28 @@ using System.Net;
 namespace YouTrack.DotNet;
 
 /// <summary>
-/// The status code and headers of a response, for a method whose response carries no body.
+/// The status code, headers and failure of a response, for a method whose response carries no
+/// body.
 /// </summary>
 /// <remarks>
 /// Every generated method answers an envelope, so the status code is always available and a
-/// response header has somewhere to go even when the document declares none.
+/// response header has somewhere to go even when the document declares none. A non-success
+/// status does not throw: it fills <see cref="Error"/> instead.
 /// </remarks>
 public class ApiResponse
 {
     /// <summary>Creates the envelope of a response that carries no body.</summary>
     /// <param name="statusCode">The HTTP status code the server answered with.</param>
     /// <param name="headers">The response headers, keyed case-insensitively.</param>
-    public ApiResponse(HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
+    /// <param name="error">The failure, when the status code is not a 2xx success.</param>
+    public ApiResponse(
+        HttpStatusCode statusCode,
+        IReadOnlyDictionary<string, string> headers,
+        ApiError? error = null)
     {
         StatusCode = statusCode;
         Headers = headers;
+        Error = error;
     }
 
     /// <summary>The HTTP status code the server answered with.</summary>
@@ -34,10 +41,11 @@ public class ApiResponse
     public bool IsSuccess => (int)StatusCode is >= 200 and < 300;
 
     /// <summary>
-    /// The raw body of a failed response. The client throws <see cref="YouTrackApiException"/>
-    /// on a non-success status instead of returning a failed envelope, so this is null.
+    /// The failure a non-2xx status produces: the status code, the request URI, the raw body
+    /// and that body parsed as JSON. It is null for a successful response, and a failed method
+    /// returns its envelope rather than throwing.
     /// </summary>
-    public string? Error { get; }
+    public ApiError? Error { get; }
 }
 
 /// <summary>
@@ -47,16 +55,32 @@ public class ApiResponse
 /// <typeparam name="T">The type the response body is deserialized as.</typeparam>
 public sealed class ApiResponse<T> : ApiResponse
 {
+    private readonly T _data;
+
     /// <summary>Creates the envelope of a response that carries a body.</summary>
     /// <param name="data">The deserialized response body.</param>
     /// <param name="statusCode">The HTTP status code the server answered with.</param>
     /// <param name="headers">The response headers, keyed case-insensitively.</param>
-    public ApiResponse(T data, HttpStatusCode statusCode, IReadOnlyDictionary<string, string> headers)
-        : base(statusCode, headers)
+    /// <param name="error">The failure, when the status code is not a 2xx success.</param>
+    public ApiResponse(
+        T data,
+        HttpStatusCode statusCode,
+        IReadOnlyDictionary<string, string> headers,
+        ApiError? error = null)
+        : base(statusCode, headers, error)
     {
-        Data = data;
+        _data = data;
     }
 
-    /// <summary>The deserialized response body.</summary>
-    public T Data { get; }
+    /// <summary>
+    /// The deserialized response body. A failed response carries no body of this type, so
+    /// reading this throws: check <see cref="ApiResponse.IsSuccess"/>, or read
+    /// <see cref="ApiResponse.Error"/>, when the status may be a failure.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// <see cref="ApiResponse.Error"/> is not null, so the response carries no body of this type.
+    /// </exception>
+    public T Data => Error is null
+        ? _data
+        : throw new InvalidOperationException(Error.Message);
 }

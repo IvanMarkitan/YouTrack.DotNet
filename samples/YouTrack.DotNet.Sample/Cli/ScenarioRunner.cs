@@ -75,11 +75,6 @@ public sealed class ScenarioRunner
             _error.WriteLine("  cancelled");
             return Outcome.Cancelled;
         }
-        catch (YouTrackApiException exception)
-        {
-            _error.WriteLine($"  failed: {(int)exception.StatusCode} {exception.StatusCode} - {exception.ResponseBody}");
-            return Outcome.Failed;
-        }
         catch (Exception exception)
         {
             _error.WriteLine($"  failed: {exception.GetType().Name}: {exception.Message}");
