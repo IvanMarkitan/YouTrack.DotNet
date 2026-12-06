@@ -77,18 +77,71 @@
     "Package": {
       "type": "object",
       "additionalProperties": false,
+      "description": "The values both packages declare; a key left out takes the generator's placeholder, and an empty Url, Tags, License, Readme or Icon leaves that property out of the csproj.",
       "properties": {
-        "Version": { "type": "string" },
-        "Author": { "type": "string" },
-        "CopyrightHolder": { "type": "string" },
-        "Url": { "type": "string" },
-        "Tags": { "type": "string" },
-        "License": { "type": "string" },
-        "Description": { "type": "string" },
-        "ContractsDescription": { "type": "string" },
-        "ApiDescription": { "type": "string" },
-        "Readme": { "type": "string" },
-        "Icon": { "type": "string" }
+        "Version": {
+          "type": "string",
+          "pattern": "^[0-9][0-9A-Za-z.+-]*$",
+          "description": "The NuGet version both packages declare, such as 1.2.3; 0.0.0 until you supply one."
+        },
+        "Author": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "The Authors value both packages declare; a TODO placeholder until you supply one."
+        },
+        "CopyrightHolder": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "The name in the Copyright line, which reads Copyright (c) <year> <holder>; a TODO placeholder until you supply one."
+        },
+        "Url": {
+          "type": "string",
+          "pattern": "^$|^https?://\\S+$",
+          "description": "Written to both PackageProjectUrl and RepositoryUrl; an absolute http or https URL, or empty to leave both properties out."
+        },
+        "Tags": {
+          "type": "string",
+          "pattern": "^$|^[^;]+(;[^;]+)*$",
+          "description": "Semicolon-separated PackageTags, such as api;httpclient; empty leaves the property out."
+        },
+        "License": {
+          "anyOf": [
+            { "enum": ["MIT", "Apache-2.0", "BSD-3-Clause", "GPL-3.0-or-later"] },
+            { "type": "string", "minLength": 1, "pattern": "\\S" }
+          ],
+          "default": "MIT",
+          "description": "The SPDX license written to PackageLicenseExpression: one of the listed ids, or a custom expression such as MPL-2.0."
+        },
+        "Description": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "The SDK package's Description, plain text rather than a URL; a TODO placeholder until you supply one."
+        },
+        "ContractsDescription": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "The contracts package's Description, plain text; a TODO placeholder until you supply one."
+        },
+        "ApiDescription": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "The Api package's Description in a split run, plain text; a TODO placeholder until you supply one."
+        },
+        "Readme": {
+          "type": "string",
+          "pattern": "^$|^(?![\\\\/])(?!.*:)[^<>:\"|?*]+$",
+          "description": "The readme packed into both packages, relative to the project and always named README.md inside the package; empty packs none."
+        },
+        "Icon": {
+          "type": "string",
+          "pattern": "^$|^(?![\\\\/])(?!.*:)[^<>:\"|?*]+$",
+          "description": "The PNG or JPEG icon packed into both packages, relative to the project and always named icon-128.png inside the package; empty packs none, and NuGet refuses an SVG."
+        }
       }
     }
   }

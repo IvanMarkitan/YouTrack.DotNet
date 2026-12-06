@@ -248,6 +248,62 @@ public sealed class InitCommandTests
     }
 
     /// <summary>
+    /// The schema describes every package value the reader accepts and keeps the empty string the
+    /// writer allows for the five optional ones, while refusing a blank value and a rooted pack path.
+    /// </summary>
+    [Fact]
+    public void Schema_DescribesEveryPackageValue()
+    {
+        var package = JsonNode.Parse(ProjectDefaults.SchemaText())!
+            ["properties"]!["Package"]!["properties"]!.AsObject();
+
+        Assert.Equal(
+            ProjectDefaults.Keys
+                .Where(static key => key.StartsWith("Package:", StringComparison.Ordinal))
+                .Select(static key => key["Package:".Length..])
+                .Order(StringComparer.Ordinal),
+            package.Select(static pair => pair.Key).Order(StringComparer.Ordinal));
+
+        foreach (var (name, node) in package)
+        {
+            Assert.False(
+                string.IsNullOrWhiteSpace(node!["description"]?.GetValue<string>()),
+                $"Package.{name} carries no description.");
+        }
+
+        foreach (var name in new[]
+                 {
+                     "ApiDescription", "Author", "ContractsDescription", "CopyrightHolder", "Description",
+                 })
+        {
+            Assert.Equal(1, package[name]!["minLength"]!.GetValue<int>());
+            Assert.Matches(package[name]!["pattern"]!.GetValue<string>(), "A value");
+            Assert.DoesNotMatch(package[name]!["pattern"]!.GetValue<string>(), " ");
+        }
+
+        foreach (var name in new[] { "Icon", "Readme", "Tags", "Url" })
+        {
+            Assert.Null(package[name]!["minLength"]);
+            if (package[name]!["pattern"] is { } pattern)
+            {
+                Assert.Matches(pattern.GetValue<string>(), string.Empty);
+            }
+        }
+
+        var url = package["Url"]!["pattern"]!.GetValue<string>();
+        Assert.Matches(url, "https://github.com/IvanMarkitan/YouTrack.DotNet");
+        Assert.DoesNotMatch(url, "TODO: project URL");
+
+        var path = package["Readme"]!["pattern"]!.GetValue<string>();
+        Assert.Matches(path, "docs/package-readme.md");
+        Assert.DoesNotMatch(path, "C:/readme.md");
+        Assert.DoesNotMatch(path, "/readme.md");
+        Assert.Equal(
+            path,
+            package["Icon"]!["pattern"]!.GetValue<string>());
+    }
+
+    /// <summary>
     /// The policy answer is the closed set an editor completes, so the schema lists it as an enum;
     /// a rule file has its own key rather than a fourth spelling of the policy.
     /// </summary>
@@ -267,6 +323,29 @@ public sealed class InitCommandTests
             generation["ModelDomainsFile"]!["type"]!.GetValue<string>());
     }
 
+    /// <summary>
+    /// The license offers the four ids an editor completes, MIT by default, and still accepts a custom
+    /// SPDX expression such as MPL-2.0.
+    /// </summary>
+    [Fact]
+    public void Schema_OffersTheLicensesAndAllowsACustomOne()
+    {
+        var license = JsonNode.Parse(ProjectDefaults.SchemaText())!
+            ["properties"]!["Package"]!["properties"]!["License"]!;
+
+        Assert.Equal(
+            new[] { "MIT", "Apache-2.0", "BSD-3-Clause", "GPL-3.0-or-later" },
+            license["anyOf"]![0]!["enum"]!.AsArray()
+                .Select(static node => node!.GetValue<string>())
+                .ToArray());
+        Assert.Equal("MIT", license["default"]!.GetValue<string>());
+
+        var custom = license["anyOf"]![1]!;
+        Assert.Equal("string", custom["type"]!.GetValue<string>());
+        Assert.Matches(custom["pattern"]!.GetValue<string>(), "MPL-2.0");
+        Assert.DoesNotMatch(custom["pattern"]!.GetValue<string>(), " ");
+    }
+
     [Fact]
     public void Write_NamesARuleFileInItsOwnKey()
     {
@@ -278,6 +357,19 @@ public sealed class InitCommandTests
         var generation = JsonNode.Parse(File.ReadAllText(path))!["Generation"]!.AsObject();
         Assert.Null(generation["ModelDomains"]);
         Assert.Equal("rules/model.json", generation["ModelDomainsFile"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Write_KeepsACustomLicense()
+    {
+        var path = Path.Combine(Scratch(), ProjectDefaults.FileName);
+
+        new ProjectDefaults { PackageLicense = "MPL-2.0" }.Write(path);
+
+        var package = JsonNode.Parse(File.ReadAllText(path))!["Package"]!.AsObject();
+        Assert.Equal("MPL-2.0", package["License"]!.GetValue<string>());
+        Assert.Null(package["LicenseExpression"]);
+        Assert.Equal("MPL-2.0", ProjectDefaults.Read(path).PackageLicense);
     }
 
     [Fact]

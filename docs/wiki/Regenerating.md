@@ -56,8 +56,12 @@ The `$schema` line names `apigen.schema.json`, which `init` writes beside the an
 schema over the keys the reader accepts, with `additionalProperties: false` at every level and patterns
 for the names and the file suffix, so an editor completes a key or flags a misspelt one before a run
 does. `Generation.ModelDomains` is an `enum` of `prefix`, `flat` and `beside`, and a rule file of your
-own is named in `Generation.ModelDomainsFile`, which wins over the policy. A rerun replaces the schema
-and keeps the answers.
+own is named in `Generation.ModelDomainsFile`, which wins over the policy. Every `Package` key is
+described too: `Version`, `Author`, `CopyrightHolder` and the three descriptions must be non-blank,
+`Url` is an absolute http or https URL, and an empty `Url`, `Tags`, `Readme` or `Icon` leaves that
+package property out. `Package.License` offers `MIT` (the default), `Apache-2.0`, `BSD-3-Clause` and
+`GPL-3.0-or-later`, and also accepts any custom SPDX expression such as `MPL-2.0`. A rerun replaces the
+schema and keeps the answers.
 
 It writes nothing under `src/` and generates no sources, so a project can be configured before its
 document exists; a document it names is opened only to write the model-domain rule file beside it —

@@ -44,7 +44,11 @@ editor reads to complete the keys and flag a misspelt one before the run does: t
 2020-12 schema with `additionalProperties: false` at every level, a pattern for `Project.Name`,
 `FallbackModelDomain` and `FileSuffix`, and booleans `SplitProjects` and `Container`.
 `Generation.ModelDomains` is an `enum` of `prefix`, `flat` and `beside`; a rule file of your own is
-named in `Generation.ModelDomainsFile`, which wins over the policy. A rerun replaces
+named in `Generation.ModelDomainsFile`, which wins over the policy. Every `Package` key is described
+too: `Version`, `Author`, `CopyrightHolder` and the three descriptions must be non-blank, `Url` is an
+absolute http or https URL, and an empty `Url`, `Tags`, `Readme` or `Icon` leaves that package property
+out. `Package.License` offers `MIT` (the default), `Apache-2.0`, `BSD-3-Clause` and
+`GPL-3.0-or-later`, and also accepts any custom SPDX expression such as `MPL-2.0`. A rerun replaces
 the schema, since it describes the keys the installed build accepts; the answers themselves are kept.
 
 An answer left blank is not written, so the generator's own default applies, and answering `none`

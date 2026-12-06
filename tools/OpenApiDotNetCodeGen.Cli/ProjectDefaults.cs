@@ -231,7 +231,8 @@ internal sealed record ProjectDefaults
         Add(package, "CopyrightHolder", PackageCopyrightHolder);
         Add(package, "Url", PackageUrl);
         Add(package, "Tags", PackageTags);
-        Add(package, "License", PackageLicense);
+        // An empty answer means no license, so the key is left out rather than written blank.
+        Add(package, "License", string.IsNullOrEmpty(PackageLicense) ? null : PackageLicense);
         Add(package, "Description", PackageDescription);
         Add(package, "ContractsDescription", PackageContractsDescription);
         Add(package, "ApiDescription", PackageApiDescription);
