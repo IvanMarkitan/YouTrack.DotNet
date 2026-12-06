@@ -92,7 +92,7 @@ public sealed class GenerateDefaultsTests
         Assert.Equal("flat", options.ModelDomains);
         Assert.Equal(".g.cs", options.FileSuffix);
         Assert.Equal("Ivan", options.PackageAuthor);
-        Assert.Equal("MIT", options.PackageLicense);
+        Assert.Equal("MIT", options.PackageLicense.OrElse("not given"));
     }
 
     /// <summary>A rule file saved in its own key wins over the policy beside it.</summary>

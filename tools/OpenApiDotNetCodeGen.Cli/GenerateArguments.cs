@@ -615,14 +615,14 @@ internal sealed class GenerateArguments
             PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,
             PackageAuthor = PackageAuthor ?? GenerationOptions.DefaultPackageAuthor,
             PackageCopyrightHolder = PackageCopyrightHolder ?? GenerationOptions.DefaultPackageCopyrightHolder,
-            PackageUrl = PackageUrl ?? GenerationOptions.DefaultPackageUrl,
-            PackageTags = PackageTags ?? GenerationOptions.DefaultPackageTags,
-            PackageLicense = PackageLicense ?? GenerationOptions.DefaultPackageLicense,
+            PackageUrl = Option<string>.From(PackageUrl),
+            PackageTags = Option<string>.From(PackageTags),
+            PackageLicense = Option<string>.From(PackageLicense),
             PackageDescription = PackageDescription,
             PackageContractsDescription = PackageContractsDescription,
             PackageApiDescription = PackageApiDescription,
-            PackageReadme = PackageReadme ?? GenerationOptions.DefaultPackageReadme,
-            PackageIcon = PackageIcon ?? GenerationOptions.DefaultPackageIcon,
+            PackageReadme = Option<string>.From(PackageReadme),
+            PackageIcon = Option<string>.From(PackageIcon),
         };
 
     private ParseOutcome Fail(string message)

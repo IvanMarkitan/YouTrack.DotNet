@@ -279,11 +279,12 @@ internal static class ProjectScaffolder
         string projectName,
         string rootNamespace,
         string description,
-        string tags,
+        Option<string> tags,
         IReadOnlyList<string> referencedProjects,
         bool http,
         PackageBlock package)
     {
+        var tagText = tags.OrElse(GenerationOptions.DefaultPackageTags);
         var lines = new List<string>
         {
             "<Project Sdk=\"Microsoft.NET.Sdk\">",
@@ -304,9 +305,9 @@ internal static class ProjectScaffolder
             $"    <Description>{Xml(description)}</Description>",
         };
 
-        if (tags.Length > 0)
+        if (tagText.Length > 0)
         {
-            lines.Add($"    <PackageTags>{Xml(tags)}</PackageTags>");
+            lines.Add($"    <PackageTags>{Xml(tagText)}</PackageTags>");
         }
 
         if (package.License.Length > 0)
@@ -405,12 +406,16 @@ internal static class ProjectScaffolder
             .Select(letter => char.IsLetterOrDigit(letter) ? char.ToUpperInvariant(letter) : '_')
             .ToArray());
 
-    /// <summary>The package values both csproj files declare, derived from the run and its project names.</summary>
+    /// <summary>
+    /// The package values both csproj files declare, derived from the run and its project names. A
+    /// value the author did not give is resolved to its documented default here, so the placeholder
+    /// is never what the options hold.
+    /// </summary>
     private sealed record PackageBlock(
         string Version,
         string Author,
         string Url,
-        string Tags,
+        Option<string> Tags,
         string License,
         string Readme,
         string Icon,
@@ -430,11 +435,11 @@ internal static class ProjectScaffolder
             return new PackageBlock(
                 options.PackageVersion,
                 options.PackageAuthor,
-                options.PackageUrl,
-                options.PackageTags.Trim(' ', ';'),
-                options.PackageLicense.Trim(),
-                options.PackageReadme,
-                options.PackageIcon,
+                options.PackageUrl.OrElse(GenerationOptions.DefaultPackageUrl),
+                options.PackageTags.Map(static tags => tags.Trim(' ', ';')),
+                options.PackageLicense.OrElse(GenerationOptions.DefaultPackageLicense).Trim(),
+                options.PackageReadme.OrElse(GenerationOptions.DefaultPackageReadme),
+                options.PackageIcon.OrElse(GenerationOptions.DefaultPackageIcon),
                 $"Copyright (c) {year} {options.PackageCopyrightHolder}",
                 options.PackageDescription ?? $"TODO: describe the {sdkProject} package.",
                 options.PackageContractsDescription ?? $"TODO: describe the {contractsProject} package.",
@@ -443,13 +448,14 @@ internal static class ProjectScaffolder
         }
 
         /// <summary>
-        /// Joins the author's tags with ones only this kind of project carries; the placeholder is
-        /// left alone rather than given a tail it would have to carry.
+        /// Joins the author's tags with ones only this kind of project carries. Nothing given stays
+        /// nothing, and a value the author gave stays as it is, so a scaffold writes the placeholder
+        /// exactly rather than a placeholder with a tail.
         /// </summary>
-        public string TaggedWith(string tail) =>
-            Tags.Length == 0 || Tags == GenerationOptions.DefaultPackageTags
-                ? Tags
-                : Tags + ";" + tail;
+        public Option<string> TaggedWith(string tail) => Tags.Map(
+            tags => tags.Length == 0 || tags == GenerationOptions.DefaultPackageTags
+                ? tags
+                : tags + ";" + tail);
     }
 
     private const string Client = """

@@ -29,13 +29,13 @@ public sealed class ScaffoldTests
                 PackageVersion = "2.3.4",
                 PackageAuthor = "AcmeTeam",
                 PackageCopyrightHolder = "Acme Team",
-                PackageUrl = "https://example.test/acme",
-                PackageTags = "acme;client",
-                PackageLicense = "Apache-2.0",
+                PackageUrl = Option<string>.Some("https://example.test/acme"),
+                PackageTags = Option<string>.Some("acme;client"),
+                PackageLicense = Option<string>.Some("Apache-2.0"),
                 PackageDescription = "Typed client for the Acme API.",
                 PackageContractsDescription = "Models for the Acme client.",
-                PackageReadme = string.Empty,
-                PackageIcon = string.Empty,
+                PackageReadme = Option<string>.Some(string.Empty),
+                PackageIcon = Option<string>.Some(string.Empty),
             };
 
             var result = CodeGenerator.Generate(options);
@@ -273,7 +273,7 @@ public sealed class ScaffoldTests
                 ServiceName = "Acme",
                 FallbackBaseUrl = "https://acme.test/api/",
                 Scaffold = true,
-                PackageIcon = "assets/logo.png",
+                PackageIcon = Option<string>.Some("assets/logo.png"),
             });
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);

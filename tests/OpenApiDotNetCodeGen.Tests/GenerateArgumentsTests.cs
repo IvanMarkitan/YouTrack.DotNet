@@ -210,7 +210,23 @@ public sealed class GenerateArgumentsTests
         Assert.Equal(string.Empty, arguments.PackageUrl);
         Assert.Equal(
             string.Empty,
-            arguments.ToOptions("openapi.json", "root", null).PackageUrl);
+            arguments.ToOptions("openapi.json", "root", null).PackageUrl.OrElse("not given"));
+    }
+
+    [Fact]
+    public void PackageValues_NotGiven_AreNoneRatherThanAPlaceholder()
+    {
+        var (outcome, arguments) = Parse();
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+
+        var options = arguments.ToOptions("openapi.json", "root", null);
+
+        Assert.True(options.PackageUrl.IsNone);
+        Assert.True(options.PackageTags.IsNone);
+        Assert.True(options.PackageLicense.IsNone);
+        Assert.True(options.PackageReadme.IsNone);
+        Assert.True(options.PackageIcon.IsNone);
     }
 
     [Fact]

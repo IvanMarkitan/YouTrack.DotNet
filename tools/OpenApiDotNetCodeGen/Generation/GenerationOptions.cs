@@ -175,22 +175,22 @@ public sealed record GenerationOptions
     public string PackageCopyrightHolder { get; init; } = DefaultPackageCopyrightHolder;
 
     /// <summary>
-    /// The project and repository URL; a TODO placeholder until the author supplies one, and an
-    /// explicit empty string leaves both properties out.
+    /// The project and repository URL. Not given (<c>None</c>) writes <see cref="DefaultPackageUrl"/>,
+    /// and an explicit empty string leaves both properties out.
     /// </summary>
-    public string PackageUrl { get; init; } = DefaultPackageUrl;
+    public Option<string> PackageUrl { get; init; }
 
     /// <summary>
-    /// Tags both scaffolded projects start with; a placeholder until the author supplies them, and
-    /// an explicit empty string leaves the property out.
+    /// Tags both scaffolded projects start with. Not given (<c>None</c>) writes
+    /// <see cref="DefaultPackageTags"/>, and an explicit empty string leaves the property out.
     /// </summary>
-    public string PackageTags { get; init; } = DefaultPackageTags;
+    public Option<string> PackageTags { get; init; }
 
     /// <summary>
-    /// An SPDX license expression; a TODO placeholder until the author supplies one, and an
-    /// explicit empty string leaves the property out.
+    /// An SPDX license expression. Not given (<c>None</c>) writes <see cref="DefaultPackageLicense"/>,
+    /// and an explicit empty string leaves the property out.
     /// </summary>
-    public string PackageLicense { get; init; } = DefaultPackageLicense;
+    public Option<string> PackageLicense { get; init; }
 
     /// <summary>
     /// The description the SDK package declares. Left null, the scaffold writes
@@ -209,14 +209,14 @@ public sealed record GenerationOptions
     public string? PackageApiDescription { get; init; }
 
     /// <summary>
-    /// The packed readme path, relative to the project; the pack always names it README.md, and an
-    /// explicit empty string packs no readme.
+    /// The packed readme path, relative to the project. Not given (<c>None</c>) packs
+    /// <see cref="DefaultPackageReadme"/>, and an explicit empty string packs no readme.
     /// </summary>
-    public string PackageReadme { get; init; } = DefaultPackageReadme;
+    public Option<string> PackageReadme { get; init; }
 
     /// <summary>
-    /// The packed icon path, relative to the project; the pack always names it icon-128.png, and an
-    /// explicit empty string packs no icon.
+    /// The packed icon path, relative to the project. Not given (<c>None</c>) packs
+    /// <see cref="DefaultPackageIcon"/>, and an explicit empty string packs no icon.
     /// </summary>
-    public string PackageIcon { get; init; } = DefaultPackageIcon;
+    public Option<string> PackageIcon { get; init; }
 }
