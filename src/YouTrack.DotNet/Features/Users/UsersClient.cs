@@ -99,7 +99,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
     public async Task<Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
-        string? fields = ParameterDefaults.UsersFields,
+        string? fields = ParameterDefaults.GeneralUserProfileFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -115,7 +115,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
         Contracts.GeneralUserProfile body,
-        string? fields = ParameterDefaults.UsersFields,
+        string? fields = ParameterDefaults.GeneralUserProfileFields,
         CancellationToken cancellationToken = default
     )
     {

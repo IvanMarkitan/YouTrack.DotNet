@@ -15,7 +15,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetAgilesAsync"/>
     /// <remarks>HTTP GET /agiles.</remarks>
     public async Task<IReadOnlyList<Contracts.Agile>> GetAgilesAsync(
-        string? fields = ParameterDefaults.AgilesFields,
+        string? fields = ParameterDefaults.AgileFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -36,7 +36,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Agile> PostAgilesAsync(
         Contracts.Agile body,
         string? template = null,
-        string? fields = ParameterDefaults.AgilesFields,
+        string? fields = ParameterDefaults.AgileFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -66,7 +66,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /agiles/{id}.</remarks>
     public async Task<Contracts.Agile> GetAgilesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.AgilesFields,
+        string? fields = ParameterDefaults.AgileFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -82,7 +82,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.Agile> PostAgilesByIdAsync(
         string id,
         Contracts.Agile body,
-        string? fields = ParameterDefaults.AgilesFields,
+        string? fields = ParameterDefaults.AgileFields,
         CancellationToken cancellationToken = default
     )
     {

@@ -303,7 +303,7 @@ public sealed class SpecConformanceTests
             """);
 
         var parameter = Assert.Single(spec.Operations[0].QueryParameters);
-        Assert.Equal(OperationPlan.QueryKind.Integer, OperationPlan.QueryKindOf(parameter.Schema));
+        Assert.Equal(QueryKind.Integer, QueryTyping.KindOf(parameter.Schema));
         Assert.Contains("int? page = null", EmitClient(spec));
     }
 

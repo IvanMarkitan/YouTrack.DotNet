@@ -39,7 +39,7 @@ public partial interface IYouTrackApi
         long? updatedEnd = null,
         string? author = null,
         string? creator = null,
-        string? fields = ParameterDefaults.IssuesFields2,
+        string? fields = ParameterDefaults.IssueWorkItemFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -52,7 +52,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
     Task<Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
-        string? fields = ParameterDefaults.IssuesFields2,
+        string? fields = ParameterDefaults.IssueWorkItemFields,
         CancellationToken cancellationToken = default
     );
 }

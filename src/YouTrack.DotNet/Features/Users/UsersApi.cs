@@ -74,7 +74,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
     Task<Contracts.GeneralUserProfile> GetUsersByIdProfilesGeneralAsync(
         string id,
-        string? fields = ParameterDefaults.UsersFields,
+        string? fields = ParameterDefaults.GeneralUserProfileFields,
         CancellationToken cancellationToken = default
     );
 
@@ -87,7 +87,7 @@ public partial interface IYouTrackApi
     Task<Contracts.GeneralUserProfile> PostUsersByIdProfilesGeneralAsync(
         string id,
         Contracts.GeneralUserProfile body,
-        string? fields = ParameterDefaults.UsersFields,
+        string? fields = ParameterDefaults.GeneralUserProfileFields,
         CancellationToken cancellationToken = default
     );
 

@@ -17,7 +17,7 @@ public sealed partial class YouTrackClient
     public async Task<IReadOnlyList<Contracts.Issue>> GetIssuesAsync(
         string? query = null,
         string? customFields = null,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -41,7 +41,7 @@ public sealed partial class YouTrackClient
         Contracts.Issue body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -72,7 +72,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}.</remarks>
     public async Task<Contracts.Issue> GetIssuesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -89,7 +89,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -112,7 +112,7 @@ public sealed partial class YouTrackClient
         string? start = null,
         string? end = null,
         string? author = null,
-        string? fields = ParameterDefaults.ActivitiesFields,
+        string? fields = ParameterDefaults.ActivityItemFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -138,7 +138,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.ActivityItem> GetIssuesByIdActivitiesByActivityItemIdAsync(
         string id,
         string activityItemId,
-        string? fields = ParameterDefaults.ActivitiesFields,
+        string? fields = ParameterDefaults.ActivityItemFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -160,7 +160,7 @@ public sealed partial class YouTrackClient
         string? author = null,
         string? cursor = null,
         string? activityId = null,
-        string? fields = ParameterDefaults.ActivitiesPageFields,
+        string? fields = ParameterDefaults.ActivityCursorPageFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -273,7 +273,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/comments.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueComment>> GetIssuesByIdCommentsAsync(
         string id,
-        string? fields = ParameterDefaults.IssuesFields,
+        string? fields = ParameterDefaults.IssueCommentFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -296,7 +296,7 @@ public sealed partial class YouTrackClient
         Contracts.IssueComment body,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.IssuesFields,
+        string? fields = ParameterDefaults.IssueCommentFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -329,7 +329,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueComment> GetIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
-        string? fields = ParameterDefaults.IssuesFields,
+        string? fields = ParameterDefaults.IssueCommentFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -347,7 +347,7 @@ public sealed partial class YouTrackClient
         string issueCommentId,
         Contracts.IssueComment body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.IssuesFields,
+        string? fields = ParameterDefaults.IssueCommentFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -530,7 +530,7 @@ public sealed partial class YouTrackClient
     public async Task<IReadOnlyList<Contracts.Issue>> GetIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -553,7 +553,7 @@ public sealed partial class YouTrackClient
         string issueLinkId,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -585,7 +585,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/project.</remarks>
     public async Task<Contracts.Project> GetIssuesByIdProjectAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields15,
+        string? fields = ParameterDefaults.ProjectFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -602,7 +602,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.Project body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.AdminFields15,
+        string? fields = ParameterDefaults.ProjectFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -722,7 +722,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issues/{id}/timeTracking/workItems.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueWorkItem>> GetIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
-        string? fields = ParameterDefaults.IssuesFields2,
+        string? fields = ParameterDefaults.IssueWorkItemFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -744,7 +744,7 @@ public sealed partial class YouTrackClient
         string id,
         Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.IssuesFields2,
+        string? fields = ParameterDefaults.IssueWorkItemFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -776,7 +776,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueWorkItem> GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
-        string? fields = ParameterDefaults.IssuesFields2,
+        string? fields = ParameterDefaults.IssueWorkItemFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -794,7 +794,7 @@ public sealed partial class YouTrackClient
         string issueWorkItemId,
         Contracts.IssueWorkItem body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.IssuesFields2,
+        string? fields = ParameterDefaults.IssueWorkItemFields,
         CancellationToken cancellationToken = default
     )
     {

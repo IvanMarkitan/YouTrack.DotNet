@@ -76,7 +76,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields,
+        string? fields = ParameterDefaults.BuildBundleElementFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -91,7 +91,7 @@ public partial interface IYouTrackApi
     Task<Contracts.BuildBundleElement> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
         Contracts.BuildBundleElement body,
-        string? fields = ParameterDefaults.AdminFields,
+        string? fields = ParameterDefaults.BuildBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -115,7 +115,7 @@ public partial interface IYouTrackApi
     Task<Contracts.BuildBundleElement> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
-        string? fields = ParameterDefaults.AdminFields,
+        string? fields = ParameterDefaults.BuildBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -130,7 +130,7 @@ public partial interface IYouTrackApi
         string id,
         string buildBundleElementId,
         Contracts.BuildBundleElement body,
-        string? fields = ParameterDefaults.AdminFields,
+        string? fields = ParameterDefaults.BuildBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -200,7 +200,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields2,
+        string? fields = ParameterDefaults.EnumBundleElementFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -215,7 +215,7 @@ public partial interface IYouTrackApi
     Task<Contracts.EnumBundleElement> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
         Contracts.EnumBundleElement body,
-        string? fields = ParameterDefaults.AdminFields2,
+        string? fields = ParameterDefaults.EnumBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -239,7 +239,7 @@ public partial interface IYouTrackApi
     Task<Contracts.EnumBundleElement> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
-        string? fields = ParameterDefaults.AdminFields2,
+        string? fields = ParameterDefaults.EnumBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -254,7 +254,7 @@ public partial interface IYouTrackApi
         string id,
         string enumBundleElementId,
         Contracts.EnumBundleElement body,
-        string? fields = ParameterDefaults.AdminFields2,
+        string? fields = ParameterDefaults.EnumBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -324,7 +324,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields3,
+        string? fields = ParameterDefaults.OwnedBundleElementFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -339,7 +339,7 @@ public partial interface IYouTrackApi
     Task<Contracts.OwnedBundleElement> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
         Contracts.OwnedBundleElement body,
-        string? fields = ParameterDefaults.AdminFields3,
+        string? fields = ParameterDefaults.OwnedBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -363,7 +363,7 @@ public partial interface IYouTrackApi
     Task<Contracts.OwnedBundleElement> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
-        string? fields = ParameterDefaults.AdminFields3,
+        string? fields = ParameterDefaults.OwnedBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -378,7 +378,7 @@ public partial interface IYouTrackApi
         string id,
         string ownedBundleElementId,
         Contracts.OwnedBundleElement body,
-        string? fields = ParameterDefaults.AdminFields3,
+        string? fields = ParameterDefaults.OwnedBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -448,7 +448,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields4,
+        string? fields = ParameterDefaults.StateBundleElementFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -463,7 +463,7 @@ public partial interface IYouTrackApi
     Task<Contracts.StateBundleElement> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
         Contracts.StateBundleElement body,
-        string? fields = ParameterDefaults.AdminFields4,
+        string? fields = ParameterDefaults.StateBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -487,7 +487,7 @@ public partial interface IYouTrackApi
     Task<Contracts.StateBundleElement> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
-        string? fields = ParameterDefaults.AdminFields4,
+        string? fields = ParameterDefaults.StateBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -502,7 +502,7 @@ public partial interface IYouTrackApi
         string id,
         string stateBundleElementId,
         Contracts.StateBundleElement body,
-        string? fields = ParameterDefaults.AdminFields4,
+        string? fields = ParameterDefaults.StateBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -748,7 +748,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     Task<IReadOnlyList<Contracts.VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields5,
+        string? fields = ParameterDefaults.VersionBundleElementFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -763,7 +763,7 @@ public partial interface IYouTrackApi
     Task<Contracts.VersionBundleElement> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
         Contracts.VersionBundleElement body,
-        string? fields = ParameterDefaults.AdminFields5,
+        string? fields = ParameterDefaults.VersionBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -787,7 +787,7 @@ public partial interface IYouTrackApi
     Task<Contracts.VersionBundleElement> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
-        string? fields = ParameterDefaults.AdminFields5,
+        string? fields = ParameterDefaults.VersionBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -802,7 +802,7 @@ public partial interface IYouTrackApi
         string id,
         string versionBundleElementId,
         Contracts.VersionBundleElement body,
-        string? fields = ParameterDefaults.AdminFields5,
+        string? fields = ParameterDefaults.VersionBundleElementFields,
         CancellationToken cancellationToken = default
     );
 
@@ -813,7 +813,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields.</remarks>
     Task<IReadOnlyList<Contracts.CustomField>> GetAdminCustomFieldSettingsCustomFieldsAsync(
-        string? fields = ParameterDefaults.AdminFields6,
+        string? fields = ParameterDefaults.CustomFieldFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -826,7 +826,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
     Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsAsync(
         Contracts.CustomField body,
-        string? fields = ParameterDefaults.AdminFields6,
+        string? fields = ParameterDefaults.CustomFieldFields,
         CancellationToken cancellationToken = default
     );
 
@@ -846,7 +846,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<Contracts.CustomField> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields6,
+        string? fields = ParameterDefaults.CustomFieldFields,
         CancellationToken cancellationToken = default
     );
 
@@ -859,7 +859,7 @@ public partial interface IYouTrackApi
     Task<Contracts.CustomField> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
         Contracts.CustomField body,
-        string? fields = ParameterDefaults.AdminFields6,
+        string? fields = ParameterDefaults.CustomFieldFields,
         CancellationToken cancellationToken = default
     );
 
@@ -870,7 +870,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     Task<Contracts.CustomFieldDefaults> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields7,
+        string? fields = ParameterDefaults.CustomFieldDefaultsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -883,7 +883,7 @@ public partial interface IYouTrackApi
     Task<Contracts.CustomFieldDefaults> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
         Contracts.CustomFieldDefaults body,
-        string? fields = ParameterDefaults.AdminFields7,
+        string? fields = ParameterDefaults.CustomFieldDefaultsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -896,7 +896,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/instances.</remarks>
     Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields8,
+        string? fields = ParameterDefaults.ProjectCustomFieldFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -944,7 +944,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/settings.</remarks>
     Task<Contracts.DatabaseBackupSettings> GetAdminDatabaseBackupSettingsAsync(
-        string? fields = ParameterDefaults.AdminFields9,
+        string? fields = ParameterDefaults.DatabaseBackupSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -955,7 +955,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
     Task<Contracts.DatabaseBackupSettings> PostAdminDatabaseBackupSettingsAsync(
         Contracts.DatabaseBackupSettings body,
-        string? fields = ParameterDefaults.AdminFields9,
+        string? fields = ParameterDefaults.DatabaseBackupSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -964,7 +964,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/databaseBackup/settings/backupStatus.</remarks>
     Task<Contracts.BackupStatus> GetAdminDatabaseBackupSettingsBackupStatusAsync(
-        string? fields = ParameterDefaults.AdminFields10,
+        string? fields = ParameterDefaults.BackupStatusFields,
         CancellationToken cancellationToken = default
     );
 
@@ -973,7 +973,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings.</remarks>
     Task<Contracts.GlobalSettings> GetAdminGlobalSettingsAsync(
-        string? fields = ParameterDefaults.AdminFields11,
+        string? fields = ParameterDefaults.GlobalSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -984,7 +984,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
     Task<Contracts.GlobalSettings> PostAdminGlobalSettingsAsync(
         Contracts.GlobalSettings body,
-        string? fields = ParameterDefaults.AdminFields11,
+        string? fields = ParameterDefaults.GlobalSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -993,7 +993,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/appearanceSettings.</remarks>
     Task<Contracts.AppearanceSettings> GetAdminGlobalSettingsAppearanceSettingsAsync(
-        string? fields = ParameterDefaults.AdminFields12,
+        string? fields = ParameterDefaults.AppearanceSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1004,7 +1004,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
     Task<Contracts.AppearanceSettings> PostAdminGlobalSettingsAppearanceSettingsAsync(
         Contracts.AppearanceSettings body,
-        string? fields = ParameterDefaults.AdminFields12,
+        string? fields = ParameterDefaults.AppearanceSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1033,7 +1033,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/localeSettings.</remarks>
     Task<Contracts.LocaleSettings> GetAdminGlobalSettingsLocaleSettingsAsync(
-        string? fields = ParameterDefaults.AdminFields13,
+        string? fields = ParameterDefaults.LocaleSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1044,7 +1044,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
     Task<Contracts.LocaleSettings> PostAdminGlobalSettingsLocaleSettingsAsync(
         Contracts.LocaleSettings body,
-        string? fields = ParameterDefaults.AdminFields13,
+        string? fields = ParameterDefaults.LocaleSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1093,7 +1093,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/globalSettings/systemSettings.</remarks>
     Task<Contracts.SystemSettings> GetAdminGlobalSettingsSystemSettingsAsync(
-        string? fields = ParameterDefaults.AdminFields14,
+        string? fields = ParameterDefaults.SystemSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1104,7 +1104,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
     Task<Contracts.SystemSettings> PostAdminGlobalSettingsSystemSettingsAsync(
         Contracts.SystemSettings body,
-        string? fields = ParameterDefaults.AdminFields14,
+        string? fields = ParameterDefaults.SystemSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1172,7 +1172,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/projects.</remarks>
     Task<IReadOnlyList<Contracts.Project>> GetAdminProjectsAsync(
-        string? fields = ParameterDefaults.AdminFields15,
+        string? fields = ParameterDefaults.ProjectFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1187,7 +1187,7 @@ public partial interface IYouTrackApi
     Task<Contracts.Project> PostAdminProjectsAsync(
         Contracts.Project body,
         string? template = null,
-        string? fields = ParameterDefaults.AdminFields15,
+        string? fields = ParameterDefaults.ProjectFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1207,7 +1207,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
     Task<Contracts.Project> GetAdminProjectsByIdAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields15,
+        string? fields = ParameterDefaults.ProjectFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1220,7 +1220,7 @@ public partial interface IYouTrackApi
     Task<Contracts.Project> PostAdminProjectsByIdAsync(
         string id,
         Contracts.Project body,
-        string? fields = ParameterDefaults.AdminFields15,
+        string? fields = ParameterDefaults.ProjectFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1233,7 +1233,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/projects/{id}/articles.</remarks>
     Task<IReadOnlyList<Contracts.Article>> GetAdminProjectsByIdArticlesAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields16,
+        string? fields = ParameterDefaults.ArticleFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1248,7 +1248,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/projects/{id}/customFields.</remarks>
     Task<IReadOnlyList<Contracts.ProjectCustomField>> GetAdminProjectsByIdCustomFieldsAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields8,
+        string? fields = ParameterDefaults.ProjectCustomFieldFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1263,7 +1263,7 @@ public partial interface IYouTrackApi
     Task<Contracts.ProjectCustomField> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
         Contracts.ProjectCustomField body,
-        string? fields = ParameterDefaults.AdminFields8,
+        string? fields = ParameterDefaults.ProjectCustomFieldFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1287,7 +1287,7 @@ public partial interface IYouTrackApi
     Task<Contracts.ProjectCustomField> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
-        string? fields = ParameterDefaults.AdminFields8,
+        string? fields = ParameterDefaults.ProjectCustomFieldFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1302,7 +1302,7 @@ public partial interface IYouTrackApi
         string id,
         string projectCustomFieldId,
         Contracts.ProjectCustomField body,
-        string? fields = ParameterDefaults.AdminFields8,
+        string? fields = ParameterDefaults.ProjectCustomFieldFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1317,7 +1317,7 @@ public partial interface IYouTrackApi
     Task<IReadOnlyList<Contracts.Issue>> GetAdminProjectsByIdIssuesAsync(
         string id,
         string? customFields = null,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -1334,7 +1334,7 @@ public partial interface IYouTrackApi
         string id,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1358,7 +1358,7 @@ public partial interface IYouTrackApi
     Task<Contracts.Issue> GetAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1375,7 +1375,7 @@ public partial interface IYouTrackApi
         string issueId,
         Contracts.Issue body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1503,7 +1503,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings.</remarks>
     Task<Contracts.ProjectTimeTrackingSettings> GetAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
-        string? fields = ParameterDefaults.AdminFields18,
+        string? fields = ParameterDefaults.ProjectTimeTrackingSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1516,7 +1516,7 @@ public partial interface IYouTrackApi
     Task<Contracts.ProjectTimeTrackingSettings> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
         Contracts.ProjectTimeTrackingSettings body,
-        string? fields = ParameterDefaults.AdminFields18,
+        string? fields = ParameterDefaults.ProjectTimeTrackingSettingsFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1577,7 +1577,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/telemetry.</remarks>
     Task<Contracts.Telemetry> GetAdminTelemetryAsync(
-        string? fields = ParameterDefaults.AdminFields19,
+        string? fields = ParameterDefaults.TelemetryFields,
         CancellationToken cancellationToken = default
     );
 
@@ -1586,7 +1586,7 @@ public partial interface IYouTrackApi
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <remarks>HTTP GET /admin/timeTrackingSettings.</remarks>
     Task<Contracts.GlobalTimeTrackingSettings> GetAdminTimeTrackingSettingsAsync(
-        string? fields = ParameterDefaults.AdminFields20,
+        string? fields = ParameterDefaults.GlobalTimeTrackingSettingsFields,
         CancellationToken cancellationToken = default
     );
 

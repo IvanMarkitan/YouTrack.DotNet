@@ -15,7 +15,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.GetIssueLinkTypesAsync"/>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
     public async Task<IReadOnlyList<Contracts.IssueLinkType>> GetIssueLinkTypesAsync(
-        string? fields = ParameterDefaults.IssueLinkTypesFields,
+        string? fields = ParameterDefaults.IssueLinkTypeFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
     public async Task<Contracts.IssueLinkType> PostIssueLinkTypesAsync(
         Contracts.IssueLinkType body,
-        string? fields = ParameterDefaults.IssueLinkTypesFields,
+        string? fields = ParameterDefaults.IssueLinkTypeFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -64,7 +64,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
     public async Task<Contracts.IssueLinkType> GetIssueLinkTypesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.IssueLinkTypesFields,
+        string? fields = ParameterDefaults.IssueLinkTypeFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -80,7 +80,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.IssueLinkType> PostIssueLinkTypesByIdAsync(
         string id,
         Contracts.IssueLinkType body,
-        string? fields = ParameterDefaults.IssueLinkTypesFields,
+        string? fields = ParameterDefaults.IssueLinkTypeFields,
         CancellationToken cancellationToken = default
     )
     {

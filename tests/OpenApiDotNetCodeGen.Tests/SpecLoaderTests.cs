@@ -4496,6 +4496,76 @@ public sealed class SpecLoaderTests
         Assert.DoesNotContain("class ParameterDefaults", api);
     }
 
+    /// <summary>
+    /// One field list that two resource groups default to is named after the response it describes,
+    /// so an admin route and an issues route reading the same value take the name of the component
+    /// rather than the name of whichever group the document lists first.
+    /// </summary>
+    [Fact]
+    public void HoistedDefaults_TakeTheNameOfTheComponentTheSharedValueDescribes()
+    {
+        const string fields = "$type,id,created,updated,summary,description,project,reporter,attachments";
+        var spec = Load(
+            $$"""
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Fields", "version": "1" },
+              "paths": {
+                "/admin/projects/{id}/issues": {
+                  "get": {
+                    "tags": [ "Admin" ],
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+                      { "name": "fields", "in": "query", "schema": { "type": "string", "default": "{{fields}}" } }
+                    ],
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Issue" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/issues": {
+                  "get": {
+                    "tags": [ "Issues" ],
+                    "parameters": [
+                      { "name": "fields", "in": "query", "schema": { "type": "string", "default": "{{fields}}" } }
+                    ],
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Issue" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Issue": { "type": "object", "properties": { "id": { "type": "string" } } }
+                }
+              }
+            }
+            """);
+
+        var defaults = ParameterDefaults.For(spec.Operations);
+
+        var declaration = Assert.Single(defaults.Declarations);
+        Assert.Equal("IssueFields", declaration.Name);
+        Assert.All(
+            spec.Operations.SelectMany(static operation => operation.QueryParameters),
+            parameter => Assert.Equal("IssueFields", defaults.Names[parameter]));
+    }
+
     [Fact]
     public void Emit_WritesTheDescriptionOnceAndInheritsItOnTheClient()
     {

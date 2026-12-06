@@ -16,7 +16,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /search/assist.</remarks>
     Task<Contracts.SearchSuggestions> PostSearchAssistAsync(
         Contracts.SearchSuggestions body,
-        string? fields = ParameterDefaults.SearchFields,
+        string? fields = ParameterDefaults.SearchSuggestionsFields,
         CancellationToken cancellationToken = default
     );
 }

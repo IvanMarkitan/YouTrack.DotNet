@@ -1,0 +1,240 @@
+using System.Globalization;
+using System.Text.Json;
+
+namespace OpenApiDotNetCodeGen;
+
+/// <summary>
+/// The parts a multipart body is written as, read from the schema once and shared by the
+/// signature the caller sees and the form the client posts.
+/// </summary>
+internal static class MultipartPlan
+{
+    /// <summary>
+    /// The parts a multipart schema names, in document order. A schema that resolves to an object
+    /// with a <c>properties</c> map names one part per property — a <c>format: binary</c> property
+    /// as a file part, a scalar as a text field, and anything else as a JSON part. An array is one
+    /// part per entry — a scalar as text, a model or another named type as JSON — or one part
+    /// holding the entries comma-joined when the part's <c>encoding</c> turns <c>explode</c> off,
+    /// and the encoding's <c>contentType</c> is the media type the part is written under. A schema
+    /// that names no property keeps the single <c>files[0]</c> file part, because nothing in the
+    /// document says what else to send; an empty map names no part at all.
+    /// </summary>
+    public static List<MultipartPart> Read(
+        BodyInfo body,
+        SchemaTyper typer,
+        CodeGenSettings settings,
+        HashSet<string> used)
+    {
+        var target = typer.Dereference(body.Schema);
+        if (target.ValueKind != JsonValueKind.Object ||
+            !target.TryGetProperty("properties", out var properties) ||
+            properties.ValueKind != JsonValueKind.Object)
+        {
+            return
+            [
+                new MultipartPart
+                {
+                    Name = FallbackPartName,
+                    Parameter = Unique("file", used),
+                    FileNameParameter = Unique("fileName", used),
+                    Kind = MultipartPartKind.File,
+                    Type = "Stream",
+                    Required = true,
+                },
+            ];
+        }
+
+        var required = RequiredParts(target);
+        var fields = properties
+            .EnumerateObject()
+            .Select(part => (Name: part.Name, Schema: part.Value, Resolved: typer.Dereference(part.Value)))
+            .ToList();
+        // A body with one file keeps the file/fileName pair every generated upload had, so a
+        // document that names its part something else does not rename the caller's arguments.
+        var singleFile = fields.Count(field => SchemaTypes.IsBinary(field.Resolved)) == 1;
+
+        var parts = new List<MultipartPart>();
+        foreach (var (name, partSchema, resolved) in fields)
+        {
+            var encoding = PartEncoding(body.Encoding, name);
+            var mediaType = PartMediaType(encoding);
+            if (SchemaTypes.IsBinary(resolved))
+            {
+                // A file part is always required: the document names a part the request carries,
+                // and a caller cannot send a stream it never supplied.
+                var parameter = Unique(singleFile ? "file" : Naming.Camel(name), used);
+                parts.Add(new MultipartPart
+                {
+                    Name = name,
+                    Parameter = parameter,
+                    FileNameParameter = Unique(
+                        singleFile ? "fileName" : parameter.TrimStart('@') + "FileName",
+                        used),
+                    Kind = MultipartPartKind.File,
+                    MediaType = mediaType,
+                    Type = "Stream",
+                    Required = true,
+                });
+                continue;
+            }
+
+            // An array of models is one part per entry only when the part explodes; the form
+            // serialization has no comma-joined form for anything but a scalar, so a part that
+            // turns explode off sends the array as one JSON part.
+            if (ArrayElementOf(resolved, typer, settings) is { } element)
+            {
+                parts.Add(new MultipartPart
+                {
+                    Name = name,
+                    Parameter = Unique(Naming.Camel(name), used),
+                    Kind = MultipartPartKind.Many,
+                    ItemKind = element.Kind,
+                    Type = $"IReadOnlyList<{element.Type}>",
+                    MediaType = mediaType,
+                    Explode = Explodes(encoding),
+                    Required = required.Contains(name),
+                });
+                continue;
+            }
+
+            var mapped = typer.Map(partSchema, model => settings.Contract(model));
+            parts.Add(new MultipartPart
+            {
+                Name = name,
+                Parameter = Unique(Naming.Camel(name), used),
+                Kind = ScalarKind(mapped.Name) ?? MultipartPartKind.Json,
+                Type = mapped.Name,
+                MediaType = mediaType,
+                Required = required.Contains(name),
+            });
+        }
+
+        return parts;
+    }
+
+    /// <summary>
+    /// The part name a <c>multipart/form-data</c> body falls back to when its schema names no
+    /// property: the one part the YouTrack attachment upload always carried.
+    /// </summary>
+    private const string FallbackPartName = "files[0]";
+
+    /// <summary>
+    /// The encoding entry a part's name carries, or <see langword="null"/> when the media type says
+    /// nothing about the part.
+    /// </summary>
+    private static JsonElement? PartEncoding(JsonElement encoding, string name) =>
+        encoding.ValueKind == JsonValueKind.Object &&
+            encoding.TryGetProperty(name, out var entry) &&
+            entry.ValueKind == JsonValueKind.Object
+                ? entry
+                : null;
+
+    /// <summary>
+    /// The media type a part's encoding declares, or <see langword="null"/> when it names none or
+    /// names a wildcard no single part can carry.
+    /// </summary>
+    private static string? PartMediaType(JsonElement? encoding) =>
+        EncodingText(encoding, "contentType") is { } declared &&
+            !declared.Contains('*', StringComparison.Ordinal)
+                ? MediaTypes.Bare(declared)
+                : null;
+
+    /// <summary>
+    /// True unless the part's encoding turns <c>explode</c> off. The form serialization explodes by
+    /// default, so a part that names no encoding sends one part per entry.
+    /// </summary>
+    private static bool Explodes(JsonElement? encoding) =>
+        encoding is not { } entry ||
+            !entry.TryGetProperty("explode", out var explode) ||
+            explode.ValueKind != JsonValueKind.False;
+
+    private static string? EncodingText(JsonElement? encoding, string keyword) =>
+        encoding is { } entry &&
+            entry.TryGetProperty(keyword, out var value) &&
+            value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+
+    /// <summary>
+    /// How an array part's entries travel, or <see langword="null"/> when they cannot be sent as
+    /// parts of their own. A scalar entry is a text field; any other entry the run can name — a
+    /// model, an array, a map — is a JSON part. A file entry needs a name of its own per part, and
+    /// an entry typed as raw JSON keeps the one part the whole array is written as.
+    /// </summary>
+    private static (MultipartPartKind Kind, string Type)? ArrayElementOf(
+        JsonElement schema,
+        SchemaTyper typer,
+        CodeGenSettings settings)
+    {
+        if (SchemaTypes.Name(schema) != "array" ||
+            !schema.TryGetProperty("items", out var items))
+        {
+            return null;
+        }
+
+        if (SchemaTypes.IsBinary(typer.Dereference(items)))
+        {
+            return null;
+        }
+
+        var element = typer.Map(items, model => settings.Contract(model));
+        if (element.AlwaysNullable)
+        {
+            return null;
+        }
+
+        return (ScalarKind(element.Name) ?? MultipartPartKind.Json, element.Name);
+    }
+
+    /// <summary>How a scalar type travels as a part, or <see langword="null"/> when it is not one.</summary>
+    private static MultipartPartKind? ScalarKind(string type) => type switch
+    {
+        "string" => MultipartPartKind.Text,
+        "int" or "long" or "double" => MultipartPartKind.Number,
+        "bool" => MultipartPartKind.Boolean,
+        _ => null,
+    };
+
+    /// <summary>The names a multipart schema's <c>required</c> list holds.</summary>
+    private static HashSet<string> RequiredParts(JsonElement schema) =>
+        schema.TryGetProperty("required", out var required) &&
+        required.ValueKind == JsonValueKind.Array
+            ? required
+                .EnumerateArray()
+                .Where(static item => item.ValueKind == JsonValueKind.String)
+                .Select(static item => item.GetString()!)
+                .ToHashSet(StringComparer.Ordinal)
+            : new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The parameters one part adds: a stream and its file name for a file part, and the typed
+    /// value for every other. An optional part carries a <c>?</c> and a <c>null</c> default, so
+    /// the emitter can leave it out of the form.
+    /// </summary>
+    public static IEnumerable<string> Lines(MultipartPart part)
+    {
+        var optional = part.Required ? string.Empty : "?";
+        var fallback = part.Required ? string.Empty : " = null";
+        if (part.Kind == MultipartPartKind.File)
+        {
+            // A file part is always required, so neither argument carries a default.
+            yield return $"Stream {part.Parameter}";
+            yield return $"string {part.FileNameParameter}";
+            yield break;
+        }
+
+        yield return $"{part.Type}{optional} {part.Parameter}{fallback}";
+    }
+
+    private static string Unique(string name, HashSet<string> used)
+    {
+        var candidate = name;
+        var suffix = 2;
+        while (!used.Add(candidate))
+        {
+            candidate = name + suffix++.ToString(CultureInfo.InvariantCulture);
+        }
+
+        return candidate;
+    }
+}

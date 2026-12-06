@@ -100,7 +100,7 @@ public sealed partial class YouTrackClient
     public async Task<IReadOnlyList<Contracts.Issue>> GetTagsByIdIssuesAsync(
         string id,
         string? customFields = null,
-        string? fields = ParameterDefaults.AdminFields17,
+        string? fields = ParameterDefaults.IssueFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default

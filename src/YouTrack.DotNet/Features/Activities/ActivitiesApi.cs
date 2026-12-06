@@ -29,7 +29,7 @@ public partial interface IYouTrackApi
         string? end = null,
         string? author = null,
         string? issueQuery = null,
-        string? fields = ParameterDefaults.ActivitiesFields,
+        string? fields = ParameterDefaults.ActivityItemFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -42,7 +42,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP GET /activities/{id}.</remarks>
     Task<Contracts.ActivityItem> GetActivitiesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.ActivitiesFields,
+        string? fields = ParameterDefaults.ActivityItemFields,
         CancellationToken cancellationToken = default
     );
 }

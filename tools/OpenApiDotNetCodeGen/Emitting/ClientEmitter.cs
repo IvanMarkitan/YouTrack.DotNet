@@ -208,7 +208,7 @@ internal sealed class ClientEmitter
             switch (body.Kind)
             {
                 case BodyKind.Multipart:
-                    WriteMultipartBody(writer, plan);
+                    MultipartBodyWriter.Write(writer, plan);
                     break;
                 case BodyKind.Json:
                     writer.Line($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
@@ -285,169 +285,38 @@ internal sealed class ClientEmitter
         writer.Line("}");
     }
 
-    /// <summary>
-    /// Writes one form part per schema property: a file part carries the stream and its name, a
-    /// scalar is sent as its text, an array as one part per entry — its entries as text or JSON —
-    /// and a model, map or raw value as JSON. An optional part is added only when the caller
-    /// supplied it, so a missing optional part is simply absent.
-    /// </summary>
-    private static void WriteMultipartBody(CodeWriter writer, OperationPlan plan)
-    {
-        writer.Line("var form = new MultipartFormDataContent();");
-        foreach (var part in plan.MultipartParts)
-        {
-            WriteMultipartPart(writer, part);
-        }
-
-        writer.Line("request.Content = form;");
-    }
-
-    private static void WriteMultipartPart(CodeWriter writer, MultipartPart part)
-    {
-        var name = Naming.Literal(part.Name);
-        if (part.Kind == MultipartPartKind.Many)
-        {
-            WriteRepeatedPart(writer, part, name);
-            return;
-        }
-
-        var mediaType = MediaTypeLiteral(part);
-        var value = part.Kind switch
-        {
-            MultipartPartKind.File when part.MediaType is null =>
-                $"form.Add(new StreamContent({part.Parameter}), \"{name}\", {part.FileNameParameter});",
-            MultipartPartKind.File =>
-                $"form.Add(new StreamContent({part.Parameter}) {{ Headers = {{ ContentType = MediaTypeHeaderValue.Parse(\"{mediaType}\") }} }}, \"{name}\", {part.FileNameParameter});",
-            MultipartPartKind.Text =>
-                Content(part, part.Parameter, name),
-            MultipartPartKind.Number =>
-                Content(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")}.ToString(CultureInfo.InvariantCulture)", name),
-            MultipartPartKind.Boolean =>
-                Content(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")} ? \"true\" : \"false\"", name),
-            MultipartPartKind.Json when part.Type == "JsonElement" =>
-                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")}.GetRawText(), Encoding.UTF8, \"{mediaType ?? "application/json"}\"), \"{name}\");",
-            _ => part.MediaType is null
-                ? $"form.Add(JsonBody({part.Parameter}), \"{name}\");"
-                : $"form.Add(JsonBody({part.Parameter}, \"{mediaType}\"), \"{name}\");",
-        };
-
-        writer.Line(part.Required ? value : $"if ({part.Parameter} is not null) {value}");
-    }
-
-    /// <summary>
-    /// Writes an array part: one part per entry — a scalar as its text, a model or another named
-    /// type as JSON — or, when the encoding turns <c>explode</c> off, one text part holding the
-    /// scalars comma-joined.
-    /// </summary>
-    private static void WriteRepeatedPart(CodeWriter writer, MultipartPart part, string name)
-    {
-        if (!part.Explode)
-        {
-            // Only a scalar has a comma-joined form; an array of models is one JSON value.
-            if (part.ItemKind == MultipartPartKind.Json)
-            {
-                var value = JsonPart(part, part.Parameter, name);
-                writer.Line(part.Required
-                    ? value
-                    : $"if ({part.Parameter} is not null) {value}");
-                return;
-            }
-
-            var joined = part.ItemKind switch
-            {
-                MultipartPartKind.Boolean =>
-                    $"string.Join(\",\", {part.Parameter}.Select(item => item ? \"true\" : \"false\"))",
-                MultipartPartKind.Text => $"string.Join(\",\", {part.Parameter})",
-                _ => $"string.Join(\",\", {part.Parameter}.Select(item => item.ToString(CultureInfo.InvariantCulture)))",
-            };
-            writer.Line(part.Required
-                ? Content(part, joined, name)
-                : $"if ({part.Parameter} is not null) {Content(part, joined, name)}");
-            return;
-        }
-
-        if (!part.Required)
-        {
-            writer.Line($"if ({part.Parameter} is not null)");
-            writer.Line("{");
-            writer.Indent();
-        }
-
-        writer.Line($"foreach (var item in {part.Parameter})");
-        writer.Line("{");
-        writer.Indent();
-        writer.Line(EntryPart(part, name));
-        writer.Outdent();
-        writer.Line("}");
-
-        if (!part.Required)
-        {
-            writer.Outdent();
-            writer.Line("}");
-        }
-    }
-
-    private static string ItemText(MultipartPart part) => part.ItemKind switch
-    {
-        MultipartPartKind.Boolean => "item ? \"true\" : \"false\"",
-        MultipartPartKind.Number => "item.ToString(CultureInfo.InvariantCulture)",
-        _ => "item",
-    };
-
-    /// <summary>
-    /// One entry of an exploded array part: a scalar written as its text, anything else as a JSON
-    /// part under the media type the encoding names.
-    /// </summary>
-    private static string EntryPart(MultipartPart part, string name) =>
-        part.ItemKind != MultipartPartKind.Json
-            ? Content(part, ItemText(part), name)
-            : JsonPart(part, "item", name);
-
-    private static string JsonPart(MultipartPart part, string value, string name) =>
-        part.MediaType is null
-            ? $"form.Add(JsonBody({value}), \"{name}\");"
-            : $"form.Add(JsonBody({value}, \"{MediaTypeLiteral(part)}\"), \"{name}\");";
-
-    private static string Content(MultipartPart part, string text, string name) =>
-        part.MediaType is null
-            ? $"form.Add(new StringContent({text}, Encoding.UTF8), \"{name}\");"
-            : $"form.Add(new StringContent({text}, Encoding.UTF8, \"{MediaTypeLiteral(part)}\"), \"{name}\");";
-
-    private static string? MediaTypeLiteral(MultipartPart part) =>
-        part.MediaType is null ? null : Naming.Literal(part.MediaType);
-
     private static void WriteQueryParameter(CodeWriter writer, ParameterInfo parameter, string name)
     {
         var queryName = Naming.Literal(parameter.Name);
         var guard = Guard(parameter, name);
-        switch (OperationPlan.QueryKindOf(parameter))
+        switch (QueryTyping.KindOf(parameter))
         {
-            case OperationPlan.QueryKind.String:
+            case QueryKind.String:
                 writer.Line($"{guard}queryParameters.Add(new(\"{queryName}\", {name}));");
                 break;
-            case OperationPlan.QueryKind.DeepObject:
+            case QueryKind.DeepObject:
                 writer.Line(
                     $"{guard}foreach (var entry in {name}) " +
                     $"queryParameters.Add(new(\"{queryName}[\" + entry.Key + \"]\", entry.Value));");
                 break;
-            case OperationPlan.QueryKind.Boolean:
+            case QueryKind.Boolean:
                 writer.Line(
                     $"{guard}queryParameters.Add(new(\"{queryName}\", " +
                     $"{(NonNullable(parameter) ? $"{name} ? \"true\" : \"false\"" : $"{name}.Value ? \"true\" : \"false\"")}));");
                 break;
-            case OperationPlan.QueryKind.Integer:
-            case OperationPlan.QueryKind.Long:
+            case QueryKind.Integer:
+            case QueryKind.Long:
                 writer.Line(
                     $"{guard}queryParameters.Add(new(\"{queryName}\", " +
                     $"{(NonNullable(parameter) ? $"{name}.ToString(CultureInfo.InvariantCulture)" : $"{name}.Value.ToString(CultureInfo.InvariantCulture)")}));");
                 break;
-            case OperationPlan.QueryKind.Json:
+            case QueryKind.Json:
                 writer.Line($"{guard}queryParameters.Add(new(\"{queryName}\", JsonQueryString({name})));");
                 break;
-            case OperationPlan.QueryKind.StringArray:
-            case OperationPlan.QueryKind.BooleanArray:
-            case OperationPlan.QueryKind.IntegerArray:
-            case OperationPlan.QueryKind.LongArray:
+            case QueryKind.StringArray:
+            case QueryKind.BooleanArray:
+            case QueryKind.IntegerArray:
+            case QueryKind.LongArray:
                 if (!parameter.Explode && parameter.Style is "form" or "spaceDelimited" or "pipeDelimited")
                 {
                     var separator = parameter.Style switch
@@ -538,11 +407,11 @@ internal sealed class ClientEmitter
         foreach (var (parameter, name) in plan.CookieParameters)
         {
             var cookieName = Naming.Literal(parameter.Name);
-            var kind = OperationPlan.QueryKindOf(parameter.Schema);
-            if (parameter.Explode && kind is OperationPlan.QueryKind.StringArray
-                or OperationPlan.QueryKind.BooleanArray
-                or OperationPlan.QueryKind.IntegerArray
-                or OperationPlan.QueryKind.LongArray)
+            var kind = QueryTyping.KindOf(parameter.Schema);
+            if (parameter.Explode && kind is QueryKind.StringArray
+                or QueryKind.BooleanArray
+                or QueryKind.IntegerArray
+                or QueryKind.LongArray)
             {
                 writer.Line(
                     $"{Guard(parameter, name)}foreach (var entry in {name}) " +
@@ -568,47 +437,47 @@ internal sealed class ClientEmitter
         parameter.Required && !parameter.Nullable;
 
     private static string Guard(ParameterInfo parameter, string name) =>
-        NonNullable(parameter) && OperationPlan.QueryKindOf(parameter.Schema) is
-            OperationPlan.QueryKind.Boolean
-            or OperationPlan.QueryKind.Integer
-            or OperationPlan.QueryKind.Long
-            or OperationPlan.QueryKind.Json
+        NonNullable(parameter) && QueryTyping.KindOf(parameter.Schema) is
+            QueryKind.Boolean
+            or QueryKind.Integer
+            or QueryKind.Long
+            or QueryKind.Json
             ? string.Empty
             : $"if ({name} is not null) ";
 
     private static string HeaderValue(ParameterInfo parameter, string name) =>
-        OperationPlan.QueryKindOf(parameter.Schema) switch
+        QueryTyping.KindOf(parameter.Schema) switch
         {
-            OperationPlan.QueryKind.String => NonNullable(parameter) ? name : $"{name}!",
-            OperationPlan.QueryKind.Boolean =>
+            QueryKind.String => NonNullable(parameter) ? name : $"{name}!",
+            QueryKind.Boolean =>
                 NonNullable(parameter)
                     ? $"({name} ? \"true\" : \"false\")"
                     : $"({name}.Value ? \"true\" : \"false\")",
-            OperationPlan.QueryKind.Integer or OperationPlan.QueryKind.Long =>
+            QueryKind.Integer or QueryKind.Long =>
                 NonNullable(parameter)
                     ? $"{name}.ToString(CultureInfo.InvariantCulture)"
                     : $"{name}.Value.ToString(CultureInfo.InvariantCulture)",
-            OperationPlan.QueryKind.Json => $"JsonQueryString({name})",
+            QueryKind.Json => $"JsonQueryString({name})",
             _ => ArrayValue(parameter, name, ","),
         };
 
     private static string ElementValue(ParameterInfo parameter, string name) =>
-        OperationPlan.QueryKindOf(parameter.Schema) switch
+        QueryTyping.KindOf(parameter.Schema) switch
         {
-            OperationPlan.QueryKind.String or OperationPlan.QueryKind.StringArray => name,
-            OperationPlan.QueryKind.Boolean or OperationPlan.QueryKind.BooleanArray =>
+            QueryKind.String or QueryKind.StringArray => name,
+            QueryKind.Boolean or QueryKind.BooleanArray =>
                 $"({name} ? \"true\" : \"false\")",
-            OperationPlan.QueryKind.Integer or OperationPlan.QueryKind.Long
-                or OperationPlan.QueryKind.IntegerArray or OperationPlan.QueryKind.LongArray =>
+            QueryKind.Integer or QueryKind.Long
+                or QueryKind.IntegerArray or QueryKind.LongArray =>
                 $"{name}.ToString(CultureInfo.InvariantCulture)",
             _ => name,
         };
 
     private static string ArrayValue(ParameterInfo parameter, string name, string separator) =>
-        OperationPlan.QueryKindOf(parameter.Schema) switch
+        QueryTyping.KindOf(parameter.Schema) switch
         {
-            OperationPlan.QueryKind.StringArray => $"string.Join(\"{Naming.Literal(separator)}\", {name})",
-            OperationPlan.QueryKind.BooleanArray =>
+            QueryKind.StringArray => $"string.Join(\"{Naming.Literal(separator)}\", {name})",
+            QueryKind.BooleanArray =>
                 $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static entry => entry ? \"true\" : \"false\"))",
             _ => $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static entry => entry.ToString(CultureInfo.InvariantCulture)))",
         };

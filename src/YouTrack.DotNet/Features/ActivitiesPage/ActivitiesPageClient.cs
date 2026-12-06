@@ -22,7 +22,7 @@ public sealed partial class YouTrackClient
         string? issueQuery = null,
         string? cursor = null,
         string? activityId = null,
-        string? fields = ParameterDefaults.ActivitiesPageFields,
+        string? fields = ParameterDefaults.ActivityCursorPageFields,
         CancellationToken cancellationToken = default
     )
     {

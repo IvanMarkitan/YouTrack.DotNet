@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 
 namespace OpenApiDotNetCodeGen;
 
@@ -24,10 +25,10 @@ internal static class ParameterDefaults
 
     /// <summary>
     /// Names every long default the document's operations carry, in document order. A constant is
-    /// named after the resource group and the parameter, so a signature reads
-    /// <c>ParameterDefaults.IssuesFields</c>; one value is one constant, so two operations defaulting
-    /// to the same field list share it, while a second distinct value of the same parameter in the
-    /// same group is declared as <c>IssuesFields2</c>.
+    /// named after what its value describes, so two operations sharing one field list share one
+    /// constant whatever route or group each of them serves; a value two operations read differently
+    /// falls back to the resource group of the first one, and a second value of the same parameter
+    /// reads as <c>IssuesFields2</c>.
     /// </summary>
     public static (
         IReadOnlyDictionary<ParameterInfo, string> Names,
@@ -35,9 +36,9 @@ internal static class ParameterDefaults
     {
         var names = new Dictionary<ParameterInfo, string>(ReferenceEqualityComparer.Instance);
         var declarations = new List<Declaration>();
-        var byExpression = new Dictionary<string, string>(StringComparer.Ordinal);
         var taken = new HashSet<string>(StringComparer.Ordinal);
 
+        var hoisted = new List<(OperationInfo Operation, ParameterInfo Parameter, string Expression)>();
         foreach (var operation in operations)
         {
             foreach (var parameter in operation.QueryParameters
@@ -45,29 +46,77 @@ internal static class ParameterDefaults
                 .Concat(operation.CookieParameters))
             {
                 if (parameter.Required ||
-                    OperationPlan.DefaultExpression(parameter, OperationPlan.QueryKindOf(parameter))
+                    QueryTyping.DefaultExpression(parameter, QueryTyping.KindOf(parameter))
                         is not { } expression ||
                     expression.Length <= Length)
                 {
                     continue;
                 }
 
-                if (!byExpression.TryGetValue(expression, out var name))
-                {
-                    name = Unique(
-                        Naming.Pascal(EndpointNaming.Group(operation)) +
-                        Naming.Pascal(parameter.Name.TrimStart('@')),
-                        taken);
-                    byExpression[expression] = name;
-                    declarations.Add(new Declaration(name, expression));
-                }
-
-                names[parameter] = name;
+                hoisted.Add((operation, parameter, expression));
             }
+        }
+
+        foreach (var shared in hoisted.GroupBy(static item => item.Expression, StringComparer.Ordinal))
+        {
+            var name = Unique(Stem(shared), taken);
+            foreach (var item in shared)
+            {
+                names[item.Parameter] = name;
+            }
+
+            declarations.Add(new Declaration(name, shared.Key));
         }
 
         return (names, declarations);
     }
+
+    /// <summary>
+    /// The stem a constant is named by: the element the response returns when every operation that
+    /// shares the value returns the same one, so a field list an admin route and an issues route both
+    /// default to reads <c>IssueFields</c> instead of taking the name of whichever group the document
+    /// lists first. Otherwise the resource group of the first operation that carries it.
+    /// </summary>
+    private static string Stem(
+        IGrouping<string, (OperationInfo Operation, ParameterInfo Parameter, string Expression)> users)
+    {
+        var elements = users
+            .Select(static user => ResponseElement(user.Operation.Response))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var first = users.First();
+        var owner = elements.Count == 1 && elements[0] is { } only
+            ? only
+            : EndpointNaming.Group(first.Operation);
+        return Naming.Pascal(owner) + Naming.Pascal(first.Parameter.Name.TrimStart('@'));
+    }
+
+    /// <summary>
+    /// The component a response returns, or the component its array items return, or
+    /// <see langword="null"/> when the body is typed another way — a scalar, raw JSON or nothing.
+    /// </summary>
+    private static string? ResponseElement(ResponseInfo response)
+    {
+        if (response.Schema is not { ValueKind: JsonValueKind.Object } schema)
+        {
+            return null;
+        }
+
+        if (SchemaTypes.Reference(schema) is { } reference)
+        {
+            return ComponentName(reference);
+        }
+
+        return SchemaTypes.Name(schema) == "array" &&
+            schema.TryGetProperty("items", out var items) &&
+            SchemaTypes.Reference(items) is { } element
+                ? ComponentName(element)
+                : null;
+    }
+
+    /// <summary>The name a pointer ends with: <c>#/components/schemas/Issue</c> is <c>Issue</c>.</summary>
+    private static string ComponentName(string reference) =>
+        reference[(reference.LastIndexOf('/') + 1)..];
 
     /// <summary>
     /// Writes the shared constants file, or nothing when the document hoists no default. It lands

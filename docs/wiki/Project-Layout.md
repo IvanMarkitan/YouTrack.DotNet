@@ -20,7 +20,7 @@ src/
     └── Features/                      one vertical slice per resource group
         ├── Shared/ApiEndpoints.cs     the partial ApiEndpoints declaration
         ├── Shared/IYouTrackApi.cs     the partial IYouTrackApi declaration
-        ├── Shared/ParameterDefaults.cs  the hoisted long defaults, named after group and parameter
+        ├── Shared/ParameterDefaults.cs  the hoisted long defaults, named after the response and parameter
         └── <Group>/                   18 slices, e.g. Issues/, Users/, Articles/
             ├── <Group>Client.cs       the group's methods on partial YouTrackClient
             ├── <Group>Endpoints.cs    the group's nested ApiEndpoints class

@@ -21,7 +21,7 @@ public sealed partial class YouTrackClient
         string? end = null,
         string? author = null,
         string? issueQuery = null,
-        string? fields = ParameterDefaults.ActivitiesFields,
+        string? fields = ParameterDefaults.ActivityItemFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -47,7 +47,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /activities/{id}.</remarks>
     public async Task<Contracts.ActivityItem> GetActivitiesByIdAsync(
         string id,
-        string? fields = ParameterDefaults.ActivitiesFields,
+        string? fields = ParameterDefaults.ActivityItemFields,
         CancellationToken cancellationToken = default
     )
     {

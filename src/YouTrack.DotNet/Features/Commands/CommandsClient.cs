@@ -16,7 +16,7 @@ public sealed partial class YouTrackClient
     public async Task<Contracts.CommandList> PostCommandsAsync(
         Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.CommandsFields,
+        string? fields = ParameterDefaults.CommandListFields,
         CancellationToken cancellationToken = default
     )
     {
@@ -34,7 +34,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /commands/assist.</remarks>
     public async Task<Contracts.CommandList> PostCommandsAssistAsync(
         Contracts.CommandList body,
-        string? fields = ParameterDefaults.CommandsFields,
+        string? fields = ParameterDefaults.CommandListFields,
         CancellationToken cancellationToken = default
     )
     {

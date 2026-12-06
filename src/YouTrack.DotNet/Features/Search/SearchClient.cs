@@ -15,7 +15,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /search/assist.</remarks>
     public async Task<Contracts.SearchSuggestions> PostSearchAssistAsync(
         Contracts.SearchSuggestions body,
-        string? fields = ParameterDefaults.SearchFields,
+        string? fields = ParameterDefaults.SearchSuggestionsFields,
         CancellationToken cancellationToken = default
     )
     {

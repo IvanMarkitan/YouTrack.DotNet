@@ -26,7 +26,7 @@ public sealed partial class YouTrackClient
         long? updatedEnd = null,
         string? author = null,
         string? creator = null,
-        string? fields = ParameterDefaults.IssuesFields2,
+        string? fields = ParameterDefaults.IssueWorkItemFields,
         int? skip = null,
         int? top = null,
         CancellationToken cancellationToken = default
@@ -57,7 +57,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP GET /workItems/{id}.</remarks>
     public async Task<Contracts.IssueWorkItem> GetWorkItemsByIdAsync(
         string id,
-        string? fields = ParameterDefaults.IssuesFields2,
+        string? fields = ParameterDefaults.IssueWorkItemFields,
         CancellationToken cancellationToken = default
     )
     {

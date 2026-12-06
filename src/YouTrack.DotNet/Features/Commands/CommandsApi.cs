@@ -18,7 +18,7 @@ public partial interface IYouTrackApi
     Task<Contracts.CommandList> PostCommandsAsync(
         Contracts.CommandList body,
         bool? muteUpdateNotifications = null,
-        string? fields = ParameterDefaults.CommandsFields,
+        string? fields = ParameterDefaults.CommandListFields,
         CancellationToken cancellationToken = default
     );
 
@@ -29,7 +29,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /commands/assist.</remarks>
     Task<Contracts.CommandList> PostCommandsAssistAsync(
         Contracts.CommandList body,
-        string? fields = ParameterDefaults.CommandsFields,
+        string? fields = ParameterDefaults.CommandListFields,
         CancellationToken cancellationToken = default
     );
 }
