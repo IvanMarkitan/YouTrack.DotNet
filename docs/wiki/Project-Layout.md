@@ -155,8 +155,9 @@ before `Mango`, and the order the document lists its paths and schemas in never 
 `YouTrack.DotNet.slnx` at the repository root is the only build entry point. It lists the contracts
 and client projects under `src/`, the generator CLI and library under `tools/`, the
 `samples/YouTrack.DotNet.Sample/` sample and the tests under `tests/`. Use it for `dotnet build` and
-`dotnet test`; the CI workflow in `.github/workflows/ci.yml` runs the same commands plus
-`python tools/generate_wiki.py --check`.
+`dotnet test`; the CI workflow in `.github/workflows/ci.yml` runs the same commands on
+`ubuntu-latest` and `windows-latest` plus `python tools/sweep_corpus.py`, `python tools/check_src.py`
+and `python tools/generate_wiki.py --check`.
 
 `samples/YouTrack.DotNet.Sample/` is the only runnable sample; the Kiota demos that used to live
 under `samples/` were deleted with the client. Inside it, `Cli/` holds the command line — options,

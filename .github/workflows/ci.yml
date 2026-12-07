@@ -13,7 +13,15 @@ concurrency:
 
 jobs:
   build-test:
-    runs-on: ubuntu-latest
+    name: build-test (${{ matrix.os }})
+    # The generator writes CRLF wherever it runs, so the byte comparisons and the
+    # exact-text assertions in the suite are already platform-neutral; the second
+    # runner is what keeps them that way instead of trusting the one that passes.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
