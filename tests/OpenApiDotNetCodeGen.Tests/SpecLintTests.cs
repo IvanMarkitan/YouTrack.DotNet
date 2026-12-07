@@ -2053,6 +2053,154 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_RefusesAStructuredBodyInAMediaTypeItDoesNotWrite()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/xml": {
+                          "schema": {
+                            "type": "object",
+                            "properties": { "name": { "type": "string" } }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "POST /documents: request body media type 'application/xml' is not a syntax the generator writes, " +
+            "so its structured schema is refused; declare application/json, a +json suffix, a form, multipart or text",
+            finding.Message);
+        Assert.Equal(LintSeverity.Error, finding.Severity);
+    }
+
+    [Fact]
+    public void Analyze_FollowsAReferenceToRefuseAStructuredBodyInAnOpaqueMediaType()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-protobuf": {
+                          "schema": { "$ref": "#/components/schemas/Document" }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "name": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "POST /documents: request body media type 'application/x-protobuf' is not a syntax the generator writes, " +
+            "so its structured schema is refused; declare application/json, a +json suffix, a form, multipart or text",
+            finding.Message);
+    }
+
+    [Fact]
+    public void Analyze_KeepsAScalarBodyWrittenInAMediaTypeItDoesNotClassify()
+    {
+        // A string schema is exactly the text an unclassified media type carries, so nothing is
+        // refused: the client writes the caller's text with the document's own media type.
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/xml": { "schema": { "type": "string" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_RefusesNoBodyWhenAWrittenRepresentationIsBesideTheOpaqueOne()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/xml": {
+                          "schema": {
+                            "type": "object",
+                            "properties": { "name": { "type": "string" } }
+                          }
+                        },
+                        "application/json": {
+                          "schema": {
+                            "type": "object",
+                            "properties": { "name": { "type": "string" } }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
     public void Analyze_IsQuietWhenAnArrayPartHoldsScalarsAndItsEncodingIsApplied()
     {
         var report = SpecLint.Analyze(Parse(

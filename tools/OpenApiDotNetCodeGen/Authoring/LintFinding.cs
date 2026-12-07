@@ -179,6 +179,9 @@ public abstract record LintFinding
         ContentMissing { Where: var where } => (
             LintSeverity.Error,
             $"{where}: content is missing"),
+        StructuredBodyNotWritten { Where: var where, MediaType: var mediaType } => (
+            LintSeverity.Error,
+            $"{where}: request body media type '{mediaType}' is not a syntax the generator writes, so its structured schema is refused; declare application/json, a +json suffix, a form, multipart or text"),
         MultipartMediaTypeSubstituted { Where: var where, MediaType: var mediaType } => (
             LintSeverity.Warning,
             $"{where}: '{mediaType}' is sent as multipart/form-data"),
@@ -465,6 +468,8 @@ public abstract record LintFinding
     public sealed record RequestBodyNotAnObject(string Where) : LintFinding;
 
     public sealed record ContentMissing(string Where) : LintFinding;
+
+    public sealed record StructuredBodyNotWritten(string Where, string MediaType) : LintFinding;
 
     public sealed record MultipartMediaTypeSubstituted(string Where, string MediaType) : LintFinding;
 

@@ -1533,6 +1533,65 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_RefusesAStructuredBodyInAMediaTypeItDoesNotWrite()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/documents": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/xml": {
+                              "schema": {
+                                "type": "object",
+                                "properties": { "name": { "type": "string" } }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.LintFailed, result.Status);
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "POST /documents: request body media type 'application/xml' is not a syntax the " +
+                    "generator writes, so its structured schema is refused; declare application/json, " +
+                    "a +json suffix, a form, multipart or text");
+            Assert.False(Directory.Exists(sdk));
+            Assert.False(Directory.Exists(contracts));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_RefusesAPathItemRefChainThatLoops()
     {
         var root = Scratch();

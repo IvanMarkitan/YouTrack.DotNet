@@ -1081,6 +1081,7 @@ internal static class SpecLint
                 JsonPointers.Resolve(document, reference) is JsonObject component)
             {
                 CheckMultipartBody(where, component, document, findings);
+                CheckOpaqueBody(where, component, document, findings);
             }
 
             return;
@@ -1092,6 +1093,7 @@ internal static class SpecLint
         {
             CheckRequestBodyObject(site, target, findings);
             CheckMultipartBody(where, target, document, findings);
+            CheckOpaqueBody(where, target, document, findings);
         }
     }
 
@@ -1110,6 +1112,74 @@ internal static class SpecLint
 
         CheckMediaMap(where, body, findings);
     }
+
+    /// <summary>
+    /// A body written in a media type the generator does not classify — <c>application/xml</c> — is
+    /// sent as the caller's own text, so the schema behind it is not read at all: the element tree a
+    /// structured schema describes is not something a string carries, and writing it would mean a
+    /// syntax the emitter has no writer for. Such a body is refused rather than handed over as an
+    /// untyped string, while a scalar schema keeps the text body it already is.
+    /// </summary>
+    private static void CheckOpaqueBody(
+        string where,
+        JsonObject body,
+        JsonObject document,
+        List<LintFinding> findings)
+    {
+        if (body["content"] is not JsonObject content ||
+            SelectedMedia(content) is not { } selected ||
+            selected.Media["schema"] is not JsonObject schema ||
+            MediaTypes.KindOf(selected.MediaType) != BodyKind.Other ||
+            !NamesAStructure(schema, document))
+        {
+            return;
+        }
+
+        findings.Add(new LintFinding.StructuredBodyNotWritten(where, selected.MediaType));
+    }
+
+    /// <summary>
+    /// True when a schema describes a value of its own making rather than a single scalar: an object,
+    /// an array, or a composition of one, read through a local component reference the way the loader
+    /// reads it. That is the shape whose wire form the generator would have to write itself.
+    /// </summary>
+    private static bool NamesAStructure(JsonObject schema, JsonObject document)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var depth = 0; depth < 8; depth++)
+        {
+            if (schema["properties"] is JsonObject ||
+                schema["items"] is not null ||
+                schema["allOf"] is JsonArray ||
+                NamesAnObjectOrArray(schema["type"]))
+            {
+                return true;
+            }
+
+            if (StringValue(schema["$ref"]) is not { } pointer ||
+                !pointer.StartsWith("#/components/schemas/", StringComparison.Ordinal) ||
+                !seen.Add(pointer) ||
+                JsonPointers.Resolve(document, pointer) is not JsonObject next)
+            {
+                return false;
+            }
+
+            schema = next;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// True for the <c>type</c> keyword of an object or an array, written as one name or, in 3.1, as
+    /// the list a nullable type is written with.
+    /// </summary>
+    private static bool NamesAnObjectOrArray(JsonNode? type) => type switch
+    {
+        JsonValue value when value.TryGetValue<string>(out var name) => name is "object" or "array",
+        JsonArray names => names.Any(static entry => StringValue(entry) is "object" or "array"),
+        _ => false,
+    };
 
     /// <summary>
     /// A multipart body is sent as one part per schema property — a <c>format: binary</c> property

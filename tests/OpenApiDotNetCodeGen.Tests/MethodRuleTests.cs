@@ -721,7 +721,7 @@ public sealed class MethodRuleTests
     /// method and local function under <c>tools/</c> after the grouping pass, and the widest is
     /// seven — <c>SpecLint.CheckUnsupported</c> and <c>SpecLoader.ReadOperation</c>.
     /// </summary>
-    private const int EngineWideSignatures = 74;
+    private const int EngineWideSignatures = 75;
 
     /// <summary>
     /// The emitted methods the pinned document supplies more than three arguments to: one operation,
