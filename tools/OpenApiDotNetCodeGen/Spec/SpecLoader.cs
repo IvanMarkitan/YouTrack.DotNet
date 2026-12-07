@@ -2530,7 +2530,10 @@ internal static class SpecLoader
     /// <summary>
     /// One <c>components.securitySchemes</c> entry. The type keeps the document's spelling and is
     /// compared case-insensitively; the location is lowercased beside it. The name a scheme sends
-    /// under keeps its case because a header or a query name is case-sensitive on the wire.
+    /// under keeps its case because a header or a query name is case-sensitive on the wire. The
+    /// details the client never sends but a caller may need — an OAuth flow's endpoints and scopes,
+    /// an OpenID Connect discovery document, a bearer format and a deprecation — are kept as the
+    /// document states them.
     /// </summary>
     private static SecurityScheme ReadSecurityScheme(string name, JsonElement node) =>
         node.ValueKind == JsonValueKind.Object
@@ -2541,8 +2544,51 @@ internal static class SpecLoader
                 HttpScheme = Text(node, "scheme"),
                 Location = Text(node, "in")?.ToLowerInvariant(),
                 ParameterName = Text(node, "name"),
+                BearerFormat = Text(node, "bearerFormat"),
+                OpenIdConnectUrl = Text(node, "openIdConnectUrl"),
+                Deprecated = node.TryGetProperty("deprecated", out var deprecated) &&
+                    deprecated.ValueKind == JsonValueKind.True,
+                Flows = ReadFlows(node),
             }
             : new SecurityScheme { Name = name, Type = string.Empty };
+
+    /// <summary>
+    /// The flows an <c>oauth2</c> scheme declares, each with the endpoints and scopes the document
+    /// states. A member that is not an object is skipped, and so is a flow that states neither an
+    /// endpoint nor a scope: there would be nothing for a caller to read.
+    /// </summary>
+    private static List<SecurityFlow> ReadFlows(JsonElement node) =>
+        node.TryGetProperty("flows", out var flows) && flows.ValueKind == JsonValueKind.Object
+            ? flows.EnumerateObject()
+                .Where(static flow => flow.Value.ValueKind == JsonValueKind.Object)
+                .Select(static flow => ReadFlow(flow.Name, flow.Value))
+                .Where(static flow => flow.HasDetails)
+                .ToList()
+            : [];
+
+    private static SecurityFlow ReadFlow(string name, JsonElement node) =>
+        new()
+        {
+            Name = name,
+            AuthorizationUrl = Text(node, "authorizationUrl"),
+            DeviceAuthorizationUrl = Text(node, "deviceAuthorizationUrl"),
+            TokenUrl = Text(node, "tokenUrl"),
+            RefreshUrl = Text(node, "refreshUrl"),
+            Scopes = ReadScopes(node),
+        };
+
+    private static List<SecurityScope> ReadScopes(JsonElement node) =>
+        node.TryGetProperty("scopes", out var scopes) && scopes.ValueKind == JsonValueKind.Object
+            ? scopes.EnumerateObject()
+                .Select(static scope => new SecurityScope
+                {
+                    Name = scope.Name,
+                    Description = scope.Value.ValueKind == JsonValueKind.String
+                        ? scope.Value.GetString() ?? string.Empty
+                        : string.Empty,
+                })
+                .ToList()
+            : [];
 
     /// <summary>
     /// The security alternatives an operation accepts: its own <c>security</c> when it declares

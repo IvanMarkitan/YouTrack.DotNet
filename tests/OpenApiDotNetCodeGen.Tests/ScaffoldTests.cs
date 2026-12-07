@@ -1048,6 +1048,86 @@ public sealed class ScaffoldTests
     }
 
     /// <summary>
+    /// An OAuth 2.0 scheme's own details reach the generated tree: a file of constants states the
+    /// flow's authorization and token URLs and the scopes it grants, the scaffolded registration
+    /// points a caller at it, and the request still carries the same bearer header a token would.
+    /// </summary>
+    [Fact]
+    public void Generate_WritesTheDetailsEachSecuritySchemeStates()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var spec = Path.Combine(root, "openapi.json");
+            File.WriteAllText(spec, OAuthSpec);
+            var options = new GenerationOptions
+            {
+                SpecPath = spec,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            };
+
+            var result = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.DoesNotContain(
+                result.Warnings,
+                warning => warning.Contains("'oauth'", StringComparison.Ordinal));
+
+            var schemes = File.ReadAllText(Path.Combine(sdk, "AcmeSecuritySchemes.cs"));
+            Assert.Contains("namespace Acme.Sdk;", schemes, StringComparison.Ordinal);
+            Assert.Contains("public static class AcmeSecuritySchemes", schemes, StringComparison.Ordinal);
+            Assert.Contains(
+                "The <c>authorizationCode</c> flow's <c>authorizationUrl</c>.",
+                schemes,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "public const string AuthorizationCodeAuthorizationUrl = "
+                    + "\"https://auth.example.test/authorize\";",
+                schemes,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "public const string AuthorizationCodeTokenUrl = "
+                    + "\"https://auth.example.test/token\";",
+                schemes,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "public const string AuthorizationCodeScopeReadDocuments = \"read:documents\";",
+                schemes,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "public const string DeviceAuthorizationUrl = \"https://auth.example.test/device\";",
+                schemes,
+                StringComparison.Ordinal);
+
+            var registration = File.ReadAllText(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs"));
+            Assert.Contains(
+                "are in <see cref=\"AcmeSecuritySchemes\"/>.",
+                registration,
+                StringComparison.Ordinal);
+
+            // The flow says how a caller obtains a token; the request under it is unchanged.
+            var secured = File.ReadAllText(
+                Directory.GetFiles(
+                    Path.Combine(sdk, "Features"), "DocumentsClient.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public async Task<ApiResponse> GetDocumentsAsync(", secured, StringComparison.Ordinal);
+            Assert.DoesNotContain("https://auth.example.test", secured, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
     /// The emitted C# reads like hand-written C# of its own language version: a collection
     /// expression wherever a list starts empty and a target-typed <c>new</c> wherever the declared
     /// type already names the type.
@@ -1628,6 +1708,43 @@ public sealed class ScaffoldTests
           "components": {
             "securitySchemes": {
               "mtls": { "type": "mutualTLS" }
+            }
+          }
+        }
+        """;
+
+    private const string OAuthSpec =
+        """
+        {
+          "openapi": "3.2.1",
+          "info": { "title": "Acme", "version": "2026.3" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
+          "security": [ { "oauth": ["read:documents"] } ],
+          "paths": {
+            "/documents": {
+              "get": {
+                "responses": { "200": { "description": "ok" } }
+              }
+            }
+          },
+          "components": {
+            "securitySchemes": {
+              "oauth": {
+                "type": "oauth2",
+                "flows": {
+                  "authorizationCode": {
+                    "authorizationUrl": "https://auth.example.test/authorize",
+                    "tokenUrl": "https://auth.example.test/token",
+                    "refreshUrl": "https://auth.example.test/refresh",
+                    "scopes": { "read:documents": "Read the documents." }
+                  },
+                  "deviceAuthorization": {
+                    "deviceAuthorizationUrl": "https://auth.example.test/device",
+                    "tokenUrl": "https://auth.example.test/token",
+                    "scopes": { "read:documents": "Read the documents." }
+                  }
+                }
+              }
             }
           }
         }

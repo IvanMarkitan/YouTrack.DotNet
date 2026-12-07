@@ -726,9 +726,11 @@ public sealed class MethodRuleTests
     /// by the webhook pass: <c>SpecLoader.ReadVerbs</c> reads a path's verbs and a webhook's alike,
     /// so it takes the pointer they are written at and whether a <c>$ref</c> was followed; and
     /// lowered by the encoding pass, where a multipart part now carries its own name and writes its
-    /// headers from it, so <c>MultipartBodyWriter.Add</c> no longer takes one.
+    /// headers from it, so <c>MultipartBodyWriter.Add</c> no longer takes one. Raised by the
+    /// security-scheme pass: <c>ProjectScaffolder.Constant</c> writes one documented constant from
+    /// the body it appends to, the member's name, its summary and the literal the document states.
     /// </summary>
-    private const int EngineWideSignatures = 77;
+    private const int EngineWideSignatures = 78;
 
     /// <summary>
     /// The emitted methods the pinned document supplies more than three arguments to: one operation,

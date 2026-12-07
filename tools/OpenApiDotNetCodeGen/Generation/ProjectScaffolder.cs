@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace OpenApiDotNetCodeGen;
@@ -54,14 +55,16 @@ internal static class ProjectScaffolder
             baseUrl,
             solutionName,
             renderOnly,
-            clientCertificate) = request;
+            security) = request;
         var (outgoing, kept, produced, owned, warnings) = journal;
+        var clientCertificate = security?.RequiresClientCertificate == true;
         var sdkProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(sdkDirectory));
         var contractsProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(contractsDirectory));
         var apiProject = apiDirectory is null
             ? null
             : Path.GetFileName(Framework.TrimEndingDirectorySeparator(apiDirectory));
         var package = PackageBlock.From(options, sdkProject, apiProject, contractsProject);
+        var securityFile = SecuritySchemesFile(settings, security);
 
         // The checked-in runtime files carry no trailing newline while the csproj files do, so the
         // scaffolded copies match them byte for byte and a regeneration leaves no git diff. Project
@@ -185,9 +188,21 @@ internal static class ProjectScaffolder
                     .Replace(
                         "{{resilienceDoc}}",
                         options.Resilience ? ResilienceDoc : string.Empty,
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{securityDoc}}",
+                        securityFile is null ? string.Empty : SecurityDoc(settings.ServiceName),
                         StringComparison.Ordinal),
                 false),
         });
+
+        if (securityFile is not null)
+        {
+            files.Add((
+                Path.Combine(sdkDirectory, settings.ServiceName + "SecuritySchemes.cs"),
+                securityFile,
+                false));
+        }
 
         if (consumerDirectory is not null)
         {
@@ -1307,7 +1322,7 @@ internal static class ProjectScaffolder
             /// rides a <see cref="{{service}}BearerTokenHandler"/> attached to that client's pipeline
             /// rather than the client's default headers, and the handler is built for this registration
             /// alone instead of being put in the container, so no other registration can replace the
-            /// credential this one was given.{{certificateDoc}}
+            /// credential this one was given.{{certificateDoc}}{{securityDoc}}
             /// The client resolves to a transient, so do not capture it in a singleton.{{resilienceDoc}}
             /// </remarks>
             public static IHttpClientBuilder Add{{service}}Api(
@@ -1415,6 +1430,166 @@ internal static class ProjectScaffolder
         "        }";
 
     private const string CertificateReturn = "\n\n        return builder;";
+
+    /// <summary>
+    /// The remark that points a registration at the file stating the schemes' own details. A
+    /// document whose named schemes state no such detail writes no file and adds no remark.
+    /// </summary>
+    private static string SecurityDoc(string service) =>
+        "\n    /// The schemes' own details — an OAuth 2.0 flow's endpoints and scopes, an OpenID\n" +
+        $"    /// Connect discovery document, a bearer format — are in <see cref=\"{service}SecuritySchemes\"/>.";
+
+    /// <summary>
+    /// The security-schemes file a run writes, or <c>null</c> when no named scheme states a detail
+    /// the client does not already expose. The file is one static class per scheme whose members are
+    /// the literals a caller needs: an OAuth flow's authorization, token and refresh URLs with the
+    /// scopes it grants, an OpenID Connect discovery document, a bearer format, and 3.2's
+    /// <c>deprecated</c>. A scheme whose only detail is the kind and the header or query name the
+    /// client already carries contributes nothing.
+    /// </summary>
+    private static string? SecuritySchemesFile(CodeGenSettings settings, SecurityPlan? security)
+    {
+        var schemes = (security?.Named ?? [])
+            .Where(static scheme => scheme.Flows.Count > 0 ||
+                scheme.BearerFormat is { Length: > 0 } ||
+                scheme.OpenIdConnectUrl is { Length: > 0 } ||
+                scheme.Deprecated)
+            .ToList();
+        if (schemes.Count == 0)
+        {
+            return null;
+        }
+
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        return CodeWriter.Empty
+            .WithLine($"namespace {settings.Namespace};")
+            .WithLine()
+            .WithLine("/// <summary>")
+            .WithLine("/// The details the document states about each security scheme its operations name, so a")
+            .WithLine("/// caller can read how a credential is obtained instead of treating every scheme as a")
+            .WithLine("/// bearer token.")
+            .WithLine("/// </summary>")
+            .WithBlock(
+                $"public static class {settings.ServiceName}SecuritySchemes",
+                body => schemes.Aggregate(
+                    body,
+                    (writer, scheme) => SchemeClass(
+                        writer,
+                        Unique(Naming.Pascal(scheme.Name), used),
+                        scheme)))
+            .Text;
+    }
+
+    /// <summary>One scheme's nested class, documented with the name and type the document writes.</summary>
+    private static CodeWriter SchemeClass(CodeWriter writer, string name, SecurityScheme scheme) =>
+        writer
+            .WithLine($"/// <summary>The <c>{Naming.Xml(scheme.Name)}</c> scheme: {Naming.Xml(scheme.Type)}.</summary>")
+            .WithBlock($"public static class {name}", body => SchemeFields(body, scheme));
+
+    /// <summary>
+    /// A scheme's members: the two single-valued details when the document states them, the
+    /// deprecation when it marks the scheme so, and every flow's endpoints and scopes.
+    /// </summary>
+    private static CodeWriter SchemeFields(CodeWriter body, SecurityScheme scheme)
+    {
+        var described = Constant(
+            Constant(
+                body,
+                "BearerFormat",
+                "The <c>bearerFormat</c> the document names.",
+                scheme.BearerFormat),
+            "OpenIdConnectUrl",
+            "The <c>openIdConnectUrl</c> the document names.",
+            scheme.OpenIdConnectUrl);
+        if (scheme.Deprecated)
+        {
+            described = described
+                .WithLine("/// <summary>The document marks the scheme <c>deprecated</c>.</summary>")
+                .WithLine("public const bool Deprecated = true;");
+        }
+
+        return scheme.Flows.Aggregate(described, FlowFields);
+    }
+
+    /// <summary>One flow's endpoints, then one member per scope carrying the scope's wire name.</summary>
+    private static CodeWriter FlowFields(CodeWriter body, SecurityFlow flow)
+    {
+        var stem = Naming.Pascal(flow.Name);
+        var summary = FlowSummary(flow);
+        (string Keyword, string? Url)[] endpoints =
+        [
+            ("authorizationUrl", flow.AuthorizationUrl),
+            ("deviceAuthorizationUrl", flow.DeviceAuthorizationUrl),
+            ("tokenUrl", flow.TokenUrl),
+            ("refreshUrl", flow.RefreshUrl),
+        ];
+
+        var described = endpoints.Aggregate(
+            body,
+            (writer, endpoint) => Constant(
+                writer,
+                EndpointName(stem, endpoint.Keyword),
+                $"{summary} flow's <c>{endpoint.Keyword}</c>.",
+                endpoint.Url));
+
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        return flow.Scopes.Aggregate(
+            described,
+            (writer, scope) => Constant(
+                writer,
+                Unique(stem + "Scope" + Naming.Pascal(scope.Name), used),
+                $"{summary} flow's scope <c>{Naming.Xml(scope.Name)}</c>"
+                    + ScopeDescription(scope),
+                scope.Name));
+    }
+
+    /// <summary>
+    /// An endpoint member's name: the keyword's own name when it already begins with the flow's
+    /// stem, so 3.2's device flow declares <c>DeviceAuthorizationUrl</c> instead of naming itself
+    /// twice, and the flow's stem in front of it otherwise.
+    /// </summary>
+    private static string EndpointName(string stem, string keyword)
+    {
+        var name = Naming.Pascal(keyword);
+        return name.StartsWith(stem, StringComparison.Ordinal) ? name : stem + name;
+    }
+
+    /// <summary>A flow as a doc comment names it, so every member of one flow reads alike.</summary>
+    private static string FlowSummary(SecurityFlow flow) => $"The <c>{Naming.Xml(flow.Name)}</c>";
+
+    /// <summary>The prose a scope carries, as the sentence that follows the scope's name.</summary>
+    private static string ScopeDescription(SecurityScope scope) =>
+        scope.Description.Length > 0
+            ? $": {Naming.Xml(scope.Description).TrimEnd('.')}."
+            : ".";
+
+    /// <summary>One string-answering detail as a documented constant, or nothing when unstated.</summary>
+    private static CodeWriter Constant(CodeWriter body, string name, string summary, string? value) =>
+        value is { Length: > 0 }
+            ? body
+                .WithLine($"/// <summary>{summary}</summary>")
+                .WithLine($"public const string {name} = \"{Naming.Literal(value)}\";")
+            : body;
+
+    /// <summary>
+    /// The first name the stem gives, stepped past a name another member already took, so two
+    /// scheme, flow or scope names that read the same still declare two members.
+    /// </summary>
+    private static string Unique(string stem, HashSet<string> used)
+    {
+        if (used.Add(stem))
+        {
+            return stem;
+        }
+
+        var suffix = 2;
+        while (!used.Add(stem + suffix.ToString(CultureInfo.InvariantCulture)))
+        {
+            suffix++;
+        }
+
+        return stem + suffix.ToString(CultureInfo.InvariantCulture);
+    }
 
     /// <summary>
     /// The binary response send the scaffold writes by default: the body is handed back unread, so a

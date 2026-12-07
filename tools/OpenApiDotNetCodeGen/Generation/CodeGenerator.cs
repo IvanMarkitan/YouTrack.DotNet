@@ -547,7 +547,7 @@ public static class CodeGenerator
                         layout.ConsumerDirectory,
                         run.BaseUrl,
                         SolutionName: layout.SolutionName,
-                        ClientCertificate: run.Security?.RequiresClientCertificate == true),
+                        Security: run.Security),
                     new(
                         scaffoldOutgoing,
                         keptScaffold,
@@ -670,7 +670,7 @@ public static class CodeGenerator
                 ConsumerDirectory: null,
                 run.BaseUrl,
                 SolutionName: layout.SolutionName,
-                ClientCertificate: run.Security?.RequiresClientCertificate == true));
+                Security: run.Security));
 
         return new GenerationResult
         {

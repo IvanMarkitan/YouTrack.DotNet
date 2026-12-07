@@ -30,7 +30,10 @@ internal enum SecurityKind
 
 /// <summary>
 /// One entry of <c>components.securitySchemes</c>: the shape the document names, never the secret
-/// it carries. The kind decides whether the client can send the credential at all, and where.
+/// it carries. The kind decides whether the client can send the credential at all, and where; the
+/// rest of the entry is kept as the document stated it, so an OAuth flow's endpoints and scopes, a
+/// bearer format, an OpenID Connect discovery document and a deprecation stay readable even though
+/// the request that uses them carries the same header a bearer token does.
 /// </summary>
 internal sealed record SecurityScheme
 {
@@ -47,6 +50,18 @@ internal sealed record SecurityScheme
 
     /// <summary>The name an <c>apiKey</c> scheme sends under, such as <c>X-Api-Key</c>.</summary>
     public string? ParameterName { get; init; }
+
+    /// <summary>The <c>bearerFormat</c> an <c>http</c> scheme names, such as a token's shape or issuer.</summary>
+    public string? BearerFormat { get; init; }
+
+    /// <summary>The discovery document an <c>openIdConnect</c> scheme names.</summary>
+    public string? OpenIdConnectUrl { get; init; }
+
+    /// <summary>Whether the document marks the scheme <c>deprecated</c>, the keyword 3.2 adds.</summary>
+    public bool Deprecated { get; init; }
+
+    /// <summary>The flows an <c>oauth2</c> scheme states, in the order the document writes them.</summary>
+    public IReadOnlyList<SecurityFlow> Flows { get; init; } = [];
 
     /// <summary>
     /// Where the credential goes, or <see cref="SecurityKind.Unsupported"/> when the type, the
@@ -91,10 +106,16 @@ internal sealed record SecurityScheme
         Type == other.Type &&
         HttpScheme == other.HttpScheme &&
         Location == other.Location &&
-        ParameterName == other.ParameterName;
+        ParameterName == other.ParameterName &&
+        BearerFormat == other.BearerFormat &&
+        OpenIdConnectUrl == other.OpenIdConnectUrl &&
+        Deprecated == other.Deprecated &&
+        NodeEquality.SameSequence(Flows, other.Flows);
 
     public override int GetHashCode() =>
-        NodeEquality.Combine(Name.GetHashCode(), Type.GetHashCode());
+        NodeEquality.Combine(
+            NodeEquality.Combine(Name.GetHashCode(), Type.GetHashCode()),
+            NodeEquality.HashSequence(Flows));
 
     private bool Is(string scheme) =>
         string.Equals(HttpScheme, scheme, StringComparison.OrdinalIgnoreCase);

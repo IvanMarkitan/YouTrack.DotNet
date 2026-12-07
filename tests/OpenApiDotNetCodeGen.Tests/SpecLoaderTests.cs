@@ -2444,6 +2444,90 @@ public sealed class SpecLoaderTests
         Assert.Equal(first.Operations, second.Operations);
     }
 
+    /// <summary>
+    /// A security scheme keeps the details the document states about it — an OAuth 2.0 flow's
+    /// endpoints and scopes, a bearer format, an OpenID Connect discovery document and 3.2's
+    /// deprecation — so the generated tree can say how a credential is obtained.
+    /// </summary>
+    [Fact]
+    public void Load_ReadsASecuritySchemesOwnDetails()
+    {
+        const string json =
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Acme", "version": "1" },
+              "security": [{ "oauth": ["read:documents"] }, { "oidc": [] }, { "legacy": [] }],
+              "components": {
+                "securitySchemes": {
+                  "oauth": {
+                    "type": "oauth2",
+                    "flows": {
+                      "authorizationCode": {
+                        "authorizationUrl": "https://auth.example.test/authorize",
+                        "tokenUrl": "https://auth.example.test/token",
+                        "refreshUrl": "https://auth.example.test/refresh",
+                        "scopes": { "read:documents": "Read the documents." }
+                      },
+                      "clientCredentials": {
+                        "tokenUrl": "https://auth.example.test/token",
+                        "scopes": {}
+                      },
+                      "deviceAuthorization": {
+                        "deviceAuthorizationUrl": "https://auth.example.test/device",
+                        "tokenUrl": "https://auth.example.test/token",
+                        "scopes": { "read:documents": "Read the documents." }
+                      }
+                    }
+                  },
+                  "oidc": {
+                    "type": "openIdConnect",
+                    "openIdConnectUrl": "https://auth.example.test/.well-known/openid-configuration"
+                  },
+                  "legacy": {
+                    "type": "http",
+                    "scheme": "bearer",
+                    "bearerFormat": "JWT",
+                    "deprecated": true
+                  }
+                }
+              },
+              "paths": {}
+            }
+            """;
+
+        var first = Load(json);
+        var second = Load(json);
+
+        Assert.NotSame(first, second);
+        Assert.Equal(first, second);
+        Assert.Equal(first.GetHashCode(), second.GetHashCode());
+
+        var oauth = first.SecuritySchemes["oauth"];
+        Assert.Equal(
+            ["authorizationCode", "clientCredentials", "deviceAuthorization"],
+            oauth.Flows.Select(static flow => flow.Name));
+
+        var code = oauth.Flows[0];
+        Assert.Equal("https://auth.example.test/authorize", code.AuthorizationUrl);
+        Assert.Equal("https://auth.example.test/token", code.TokenUrl);
+        Assert.Equal("https://auth.example.test/refresh", code.RefreshUrl);
+
+        var scope = Assert.Single(code.Scopes);
+        Assert.Equal("read:documents", scope.Name);
+        Assert.Equal("Read the documents.", scope.Description);
+
+        // 3.2's device flow is read under the name the document writes, with its own endpoint.
+        var device = oauth.Flows[2];
+        Assert.Equal("https://auth.example.test/device", device.DeviceAuthorizationUrl);
+
+        Assert.Equal(
+            "https://auth.example.test/.well-known/openid-configuration",
+            first.SecuritySchemes["oidc"].OpenIdConnectUrl);
+        Assert.Equal("JWT", first.SecuritySchemes["legacy"].BearerFormat);
+        Assert.True(first.SecuritySchemes["legacy"].Deprecated);
+    }
+
     [Fact]
     public void Load_AChangedSchemaMakesTwoReadsDiffer()
     {

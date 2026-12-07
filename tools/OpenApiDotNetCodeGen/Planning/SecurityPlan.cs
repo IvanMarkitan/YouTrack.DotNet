@@ -45,6 +45,13 @@ internal sealed class SecurityPlan
     public IReadOnlyList<SecurityScheme> Credentials { get; }
 
     /// <summary>
+    /// Every scheme the document's operations name, in the order an operation first names it,
+    /// whether or not the client sends its credential, so the generated tree can state what the
+    /// document says about it. A name the document never declares contributes nothing.
+    /// </summary>
+    public IReadOnlyList<SecurityScheme> Named { get; init; } = [];
+
+    /// <summary>
     /// Whether the client carries an alternative index: some operation offers several alternatives
     /// and one of them names a carried scheme another omits, so the index changes what its requests
     /// send. Alternatives that all name the same schemes are one alternative in the emitted client,
@@ -76,6 +83,11 @@ internal sealed class SecurityPlan
             .Distinct(StringComparer.Ordinal)
             .ToList();
 
+        var declared = named
+            .Select(name => spec.SecuritySchemes.GetValueOrDefault(name))
+            .OfType<SecurityScheme>()
+            .ToList();
+
         warnings?.AddRange(named
             .Select(name => spec.SecuritySchemes.TryGetValue(name, out var scheme)
                 ? scheme.Kind == SecurityKind.Unsupported
@@ -86,9 +98,7 @@ internal sealed class SecurityPlan
                     "no credential is sent for it")
             .OfType<string>());
 
-        var carried = named
-            .Select(name => spec.SecuritySchemes.GetValueOrDefault(name))
-            .OfType<SecurityScheme>()
+        var carried = declared
             .Where(static scheme => scheme.Kind is not SecurityKind.Bearer
                 and not SecurityKind.ClientCertificate
                 and not SecurityKind.Unsupported)
@@ -108,11 +118,10 @@ internal sealed class SecurityPlan
 
         return new SecurityPlan(carried.Schemes, carried.Properties, carried.Credentials)
         {
+            Named = declared,
             OffersAlternatives = operations.Any(
                 operation => Differs(operation, carried.Schemes)),
-            RequiresClientCertificate = named
-                .Select(name => spec.SecuritySchemes.GetValueOrDefault(name))
-                .OfType<SecurityScheme>()
+            RequiresClientCertificate = declared
                 .Any(static scheme => scheme.Kind == SecurityKind.ClientCertificate),
         };
     }
