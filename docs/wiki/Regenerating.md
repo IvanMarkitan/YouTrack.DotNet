@@ -199,7 +199,10 @@ With an SDK path, the contracts directory defaults to a sibling folder named aft
 namespace, which defaults to `<namespace>.Contracts`. The document may be OpenAPI
 3.0.x, 3.1.x or 3.2.x and JSON or YAML. The loader reads 3.1 `type` arrays such as
 `["string", "null"]` as nullable properties, accepts `$ref` beside other schema keywords, and
-follows `$ref`s to `components/parameters`, `requestBodies`, `responses` and `pathItems`. A `$ref`
+follows `$ref`s to `components/parameters`, `requestBodies`, `responses` and `pathItems`. A `const`
+pins the member it types: the property is written with a fixed initializer holding the value, a bare
+`const` is typed as the kind its value has, and a value no C# literal can spell — a null, an object
+or an array — is stated in the member's remarks instead. A `$ref`
 that names another file is read too, relative to the document that writes it — the target is
 imported beside the components the root document has and the reference becomes local, with the file's
 own `#/…` references resolved in that file — so a document split across files generates like one

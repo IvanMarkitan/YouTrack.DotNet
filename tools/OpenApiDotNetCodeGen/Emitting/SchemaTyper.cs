@@ -110,9 +110,10 @@ internal sealed class SchemaTyper
         }
 
         // A document may leave the type to the keyword, which only an object accepts: a map is
-        // named by `patternProperties` or by `additionalProperties` alone.
+        // named by `patternProperties` or by `additionalProperties` alone, and a pinned value is
+        // named by `const`, which can hold one kind of value and no other.
         var type = SchemaTypes.Name(schema) ??
-            (MapValues(schema).Count > 0 ? "object" : null);
+            (MapValues(schema).Count > 0 ? "object" : ConstType(schema));
         switch (type)
         {
             case "array":
@@ -190,6 +191,22 @@ internal sealed class SchemaTyper
 
     /// <summary>The class a name is written as on <paramref name="side"/>: the request one for a split model.</summary>
     public string Type(string name, WireSide? side) => _plan.Shapes.Type(name, side);
+
+    /// <summary>
+    /// The type a <c>const</c> pins a schema to when the document names no <c>type</c>: a value is
+    /// only of the kind it has, so a bare <c>const</c> is the scalar of that kind. A const object,
+    /// array or null names no type a member could carry, so it stays raw JSON.
+    /// </summary>
+    private static string? ConstType(JsonElement schema) =>
+        schema.TryGetProperty("const", out var value)
+            ? value.ValueKind switch
+            {
+                JsonValueKind.String => "string",
+                JsonValueKind.True or JsonValueKind.False => "boolean",
+                JsonValueKind.Number => value.TryGetInt64(out _) ? "integer" : "number",
+                _ => null,
+            }
+            : null;
 
     /// <summary>
     /// The value schemas a map's members are typed by: one per <c>patternProperties</c> pattern,

@@ -527,6 +527,17 @@ internal static class ModelEmitter
             // A keyword the document writes at the position, at the component it names or in an
             // allOf part constrains the member, so it is read beside the direction flags above.
             var constraints = Constraints.Of(property.Schema, type, context.Source);
+
+            // A const pins the member's value: it is neither optional nor required, because a
+            // caller cannot choose it and a field the server leaves out means the same value.
+            if (constraints.Literal is { } pinned)
+            {
+                optional = false;
+                typeName = type.Text;
+                required = false;
+                modifier = string.Empty;
+                initializer = $" = {pinned};";
+            }
             string[] remarks =
             [
                 .. Remarks(

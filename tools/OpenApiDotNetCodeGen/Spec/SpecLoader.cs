@@ -1037,7 +1037,7 @@ internal static class SpecLoader
 
         // A root that declares one scalar shape carries no member a class could hold, and a JSON
         // string cannot deserialize into an empty class; a root enum with no type is just as
-        // scalar. The shape is what a reference is typed and remarked from instead.
+        // scalar, and a root `const` names one value of the kind it holds.
         //
         // A map is the same case for another shape: `patternProperties` or `additionalProperties`
         // names its members, so a class with no property would drop every one of them on the way
@@ -1063,8 +1063,9 @@ internal static class SpecLoader
                 !isUnion &&
                 (scalarName is "string" or "integer" or "number" or "boolean" or "array" ||
                     (scalarName is null &&
-                        value.TryGetProperty("enum", out var rootEnum) &&
-                        rootEnum.ValueKind == JsonValueKind.Array)));
+                        (value.TryGetProperty("const", out _) ||
+                            (value.TryGetProperty("enum", out var rootEnum) &&
+                                rootEnum.ValueKind == JsonValueKind.Array)))));
 
         // A `prefixItems` list types each position of the array, so the root becomes a positional
         // record: typed as one element type (or raw JSON) it would lose every position but the tail.

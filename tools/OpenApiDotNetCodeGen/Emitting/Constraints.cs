@@ -11,8 +11,14 @@ namespace OpenApiDotNetCodeGen;
 /// </summary>
 internal static class Constraints
 {
-    /// <summary>The attributes and the remark sentences one position carries.</summary>
-    internal sealed record Clauses(IReadOnlyList<string> Attributes, IReadOnlyList<string> Remarks);
+    /// <summary>
+    /// The attributes and the remark sentences one position carries, and the value a <c>const</c>
+    /// pins it to when that value can be written as the member's own literal.
+    /// </summary>
+    internal sealed record Clauses(
+        IReadOnlyList<string> Attributes,
+        IReadOnlyList<string> Remarks,
+        string? Literal = null);
 
     /// <summary>
     /// The clauses a position carries. <paramref name="schema"/> is the position as written and is
@@ -28,6 +34,7 @@ internal static class Constraints
         var exclusive = Exclusive(schema, lookup);
         var format = Format(schema, type, lookup);
         var numeric = Numeric(type);
+        var pinned = Const(schema, type, lookup);
         return new Clauses(
             [
                 .. numeric is not null && !exclusive.Any ? Bounds(numeric, schema, lookup) : [],
@@ -43,8 +50,52 @@ internal static class Constraints
                 .. Arity(schema, lookup),
                 .. Properties(schema, lookup),
                 .. Not(schema, lookup),
-            ]);
+                .. pinned.Remarks,
+            ],
+            pinned.Literal);
     }
+
+    /// <summary>
+    /// The value a position pins with <c>const</c>. A value the member's own type can spell becomes
+    /// the literal the member is initialized to; one it cannot — a null, an object or an array —
+    /// becomes a sentence in the remarks instead, so the keyword is never dropped.
+    /// </summary>
+    private static (string? Literal, IReadOnlyList<string> Remarks) Const(
+        JsonElement schema,
+        CsType type,
+        Lookup lookup)
+    {
+        if (Find(schema, "const", lookup) is not { } value)
+        {
+            return (null, []);
+        }
+
+        return Literal(value, type) is { } literal
+            ? (literal, [])
+            : (null, [$"The value is fixed at {Compact(value)}."]);
+    }
+
+    /// <summary>
+    /// A <c>const</c> value written the way the member's C# type reads it: a quoted and escaped text,
+    /// the boolean keyword, or a number in the culture the emitted tree parses.
+    /// </summary>
+    private static string? Literal(JsonElement value, CsType type) => type switch
+    {
+        CsType.Scalar { Kind: CsType.ScalarKind.String } when value.ValueKind == JsonValueKind.String =>
+            $"\"{Naming.Literal(value.GetString()!)}\"",
+        CsType.Scalar { Kind: CsType.ScalarKind.Bool } when
+            value.ValueKind is JsonValueKind.True or JsonValueKind.False => value.GetRawText(),
+        CsType.Scalar { Kind: CsType.ScalarKind.Int } when
+            value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) =>
+            number.ToString(CultureInfo.InvariantCulture),
+        CsType.Scalar { Kind: CsType.ScalarKind.Long } when
+            value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var wide) =>
+            wide.ToString(CultureInfo.InvariantCulture),
+        CsType.Scalar { Kind: CsType.ScalarKind.Double } when
+            value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var real) =>
+            real.ToString("R", CultureInfo.InvariantCulture),
+        _ => null,
+    };
 
     /// <summary>
     /// The exclusive bounds a position carries, as the sentences naming them. A 3.0 document

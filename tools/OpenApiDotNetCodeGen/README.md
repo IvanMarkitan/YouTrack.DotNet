@@ -109,9 +109,11 @@ generated whole. What each still lacks:
 * **3.1** — accepted and schema-validated, and the spellings it introduced are read: a `type` array
   including `"null"`, `$defs` wherever it is written, `prefixItems` as a positional record (a JSON
   array on the wire, with `items: false` closing it after the typed positions), `patternProperties`
-  as a `Dictionary<string, T>` keyed by the member name, and a stray `nullable` exchanged for that
+  as a `Dictionary<string, T>` keyed by the member name, `const` as the fixed value a member is
+  initialized to — the type comes from the value when the document names none, and a value no C#
+  literal can hold is stated in the remarks — and a stray `nullable` exchanged for that
   union (`LintFinding.NullableRewritten`). What it still lacks is the rest of JSON Schema 2020-12 —
-  `dependentSchemas`, `if`/`then`/`else`, `const`, `propertyNames`,
+  `dependentSchemas`, `if`/`then`/`else`, `propertyNames`,
   `unevaluatedProperties`/`unevaluatedItems`, `contains`, `contentEncoding`, `$anchor`/`$id` and a
   numeric `exclusiveMinimum` are not modelled, so a document that leans on them generates with a
   looser type rather than failing. `webhooks` warn and are not generated.
