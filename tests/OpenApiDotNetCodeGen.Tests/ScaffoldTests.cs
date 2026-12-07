@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace OpenApiDotNetCodeGen.Tests;
 
@@ -1109,6 +1110,153 @@ public sealed class ScaffoldTests
                 registration,
                 StringComparison.Ordinal);
             Assert.DoesNotContain("new AcmeClient(", registration, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The client resolves its serializer metadata from the generated context, so a model the
+    /// context omits is a type the client cannot read: it throws at run time, where reflection
+    /// would have answered. The models and the context are emitted from different places, so the
+    /// two sets are compared rather than assumed equal — every model the tree declares must be
+    /// registered, as itself and as a list, and no name may be registered without a model.
+    /// </summary>
+    [Fact]
+    public void Generate_RegistersEveryModelInTheJsonContext()
+    {
+        var root = Scratch();
+        try
+        {
+            var spec = Path.Combine(root, "openapi.json");
+            File.WriteAllText(
+                spec,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Acme", "version": "2026.3" },
+                  "servers": [ { "url": "https://acme.test/api/" } ],
+                  "paths": {
+                    "/documents": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": {
+                                  "type": "array",
+                                  "items": { "$ref": "#/components/schemas/Doc" }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": { "$ref": "#/components/schemas/Doc" }
+                            }
+                          }
+                        },
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Doc" }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Doc": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "tags": {
+                            "type": "array",
+                            "items": { "$ref": "#/components/schemas/Tag" }
+                          }
+                        }
+                      },
+                      "Tag": {
+                        "type": "object",
+                        "properties": { "name": { "type": "string" } }
+                      },
+                      "Owner": {
+                        "type": "object",
+                        "properties": { "login": { "type": "string" } }
+                      }
+                    }
+                  }
+                }
+                """);
+
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = spec,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var declared = Directory
+                .EnumerateFiles(
+                    Path.Combine(root, "Acme.Contracts", "Models"),
+                    "*.cs",
+                    SearchOption.AllDirectories)
+                .SelectMany(static file => Regex
+                    .Matches(
+                        File.ReadAllText(file),
+                        @"^public partial record (\w+)",
+                        RegexOptions.Multiline)
+                    .Select(static match => match.Groups[1].Value))
+                .OrderBy(static name => name, StringComparer.Ordinal)
+                .ToArray();
+
+            var context = File.ReadAllText(
+                Path.Combine(sdk, "Features", "Shared", "AcmeJsonContext.cs"));
+            var registered = Regex
+                .Matches(context, @"\[JsonSerializable\(typeof\(Contracts\.(\w+)\)\)\]")
+                .Select(static match => match.Groups[1].Value)
+                .OrderBy(static name => name, StringComparer.Ordinal)
+                .ToArray();
+
+            Assert.NotEmpty(declared);
+            Assert.Equal(declared, registered);
+
+            foreach (var name in declared)
+            {
+                Assert.Contains(
+                    $"[JsonSerializable(typeof(List<Contracts.{name}>))]",
+                    context,
+                    StringComparison.Ordinal);
+            }
+
+            var settings = File.ReadAllText(Path.Combine(sdk, "AcmeJson.cs"));
+            Assert.Contains(
+                "TypeInfoResolver = AcmeJsonContext.Default,",
+                settings,
+                StringComparison.Ordinal);
+            Assert.DoesNotContain("DefaultJsonTypeInfoResolver", settings, StringComparison.Ordinal);
         }
         finally
         {
