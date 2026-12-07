@@ -76,6 +76,7 @@ internal static class InitCommand
         var packageVersion = options.PackageVersion ?? saved?.PackageVersion;
         var packageAuthor = options.PackageAuthor ?? saved?.PackageAuthor;
         var packageCopyrightHolder = options.PackageCopyrightHolder ?? saved?.PackageCopyrightHolder;
+        var packageCopyrightYear = options.PackageCopyrightYear ?? saved?.PackageCopyrightYear;
         var packageUrl = options.PackageUrl ?? saved?.PackageUrl;
         var packageTags = options.PackageTags ?? saved?.PackageTags;
         var packageLicense = options.PackageLicense ?? saved?.PackageLicense;
@@ -113,6 +114,10 @@ internal static class InitCommand
             packageVersion = Clear(ask.Text("package version", packageVersion, null));
             packageAuthor = Clear(ask.Text("package author", packageAuthor, null));
             packageCopyrightHolder = Clear(ask.Text("package copyright holder", packageCopyrightHolder, null));
+            packageCopyrightYear = ask.Text(
+                "package copyright year",
+                packageCopyrightYear ?? GenerationOptions.DefaultPackageCopyrightYear,
+                ValidateYear) ?? packageCopyrightYear;
             packageUrl = Clear(ask.Text("project URL", packageUrl, null));
             packageTags = Clear(ask.Text("package tags", packageTags, null));
             packageLicense = Clear(ask.Text("license", packageLicense, null));
@@ -146,6 +151,7 @@ internal static class InitCommand
             PackageVersion = packageVersion,
             PackageAuthor = packageAuthor,
             PackageCopyrightHolder = packageCopyrightHolder,
+            PackageCopyrightYear = packageCopyrightYear,
             PackageUrl = packageUrl,
             PackageTags = packageTags,
             PackageLicense = packageLicense,
@@ -348,6 +354,11 @@ internal static class InitCommand
         (value[0] != '.' || value.Length == 1 || FileNameRules.ContainsReserved(value))
             ? "a file suffix is an extension such as '.g.cs', or 'none' for plain .cs names."
             : null;
+
+    private static string? ValidateYear(string value) =>
+        value.Length == 4 && value.All(char.IsAsciiDigit)
+            ? null
+            : "a copyright year is four digits, for example 2026.";
 }
 
 /// <summary>
@@ -442,6 +453,8 @@ internal sealed class InitOptions
 
     public string? PackageCopyrightHolder { get; private set; }
 
+    public string? PackageCopyrightYear { get; private set; }
+
     public string? PackageUrl { get; private set; }
 
     public string? PackageTags { get; private set; }
@@ -498,6 +511,7 @@ internal sealed class InitOptions
         PackageVersion = parse.GetValue(Cli.InitShape.PackageVersion);
         PackageAuthor = parse.GetValue(Cli.InitShape.PackageAuthor);
         PackageCopyrightHolder = parse.GetValue(Cli.InitShape.PackageCopyrightHolder);
+        PackageCopyrightYear = parse.GetValue(Cli.InitShape.PackageCopyrightYear);
         PackageUrl = parse.GetValue(Cli.InitShape.PackageUrl);
         PackageTags = parse.GetValue(Cli.InitShape.PackageTags);
         PackageLicense = parse.GetValue(Cli.InitShape.PackageLicense);
@@ -588,6 +602,12 @@ internal sealed class InitOptions
         if (Blank(PackageCopyrightHolder))
         {
             return Fail("--package-copyright-holder needs a value.");
+        }
+
+        if (PackageCopyrightYear is { } copyrightYear &&
+            (copyrightYear.Length != 4 || !copyrightYear.All(char.IsAsciiDigit)))
+        {
+            return Fail("--package-copyright-year must be a four-digit year.");
         }
 
         if (Blank(PackageDescription))

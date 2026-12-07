@@ -50,6 +50,7 @@ internal sealed record ProjectDefaults
         "Package:Version",
         "Package:Author",
         "Package:CopyrightHolder",
+        "Package:CopyrightYear",
         "Package:Url",
         "Package:Tags",
         "Package:License",
@@ -93,6 +94,8 @@ internal sealed record ProjectDefaults
     public string? PackageAuthor { get; init; }
 
     public string? PackageCopyrightHolder { get; init; }
+
+    public string? PackageCopyrightYear { get; init; }
 
     public string? PackageUrl { get; init; }
 
@@ -171,6 +174,7 @@ internal sealed record ProjectDefaults
             PackageVersion = configuration["Package:Version"],
             PackageAuthor = configuration["Package:Author"],
             PackageCopyrightHolder = configuration["Package:CopyrightHolder"],
+            PackageCopyrightYear = configuration["Package:CopyrightYear"],
             PackageUrl = configuration["Package:Url"],
             PackageTags = configuration["Package:Tags"],
             PackageLicense = configuration["Package:License"],
@@ -229,6 +233,7 @@ internal sealed record ProjectDefaults
         Add(package, "Version", PackageVersion);
         Add(package, "Author", PackageAuthor);
         Add(package, "CopyrightHolder", PackageCopyrightHolder);
+        Add(package, "CopyrightYear", PackageCopyrightYear);
         Add(package, "Url", PackageUrl);
         Add(package, "Tags", PackageTags);
         // An empty answer means no license, so the key is left out rather than written blank.

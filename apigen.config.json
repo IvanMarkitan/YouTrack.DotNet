@@ -22,6 +22,7 @@
     "Version": "0.1.6",
     "Author": "Ivan Markitan",
     "CopyrightHolder": "Ivan Markitan",
+    "CopyrightYear": "2026",
     "Url": "https://github.com/IvanMarkitan/YouTrack.DotNet",
     "Tags": "youtrack;jetbrains;rest;api;httpclient",
     "License": "MIT",

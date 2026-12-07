@@ -67,7 +67,7 @@ public sealed class ScaffoldTests
             Assert.Contains("Microsoft.Extensions.Http", sdkProject);
             Assert.DoesNotContain("Microsoft.Extensions.Http.Resilience", sdkProject);
             Assert.Contains(
-                $"Copyright (c) {DateTime.UtcNow.Year} Acme Team",
+                "<Copyright>Copyright (c) 2026 Acme Team</Copyright>",
                 sdkProject);
             Assert.DoesNotContain("<PackageReadmeFile>", sdkProject);
             Assert.DoesNotContain("<PackageIcon>", sdkProject);
@@ -311,7 +311,7 @@ public sealed class ScaffoldTests
                 "<Description>TODO: describe the YouTrack.DotNet package.</Description>",
                 sdkProject);
             Assert.Contains(
-                $"Copyright (c) {DateTime.UtcNow.Year} TODO: copyright holder",
+                "<Copyright>Copyright (c) 2026 TODO: copyright holder</Copyright>",
                 sdkProject);
             Assert.Contains("<PackageTags>TODO: package tags</PackageTags>", sdkProject);
             Assert.Contains("<PackageLicenseExpression>TODO: license</PackageLicenseExpression>", sdkProject);
@@ -352,6 +352,61 @@ public sealed class ScaffoldTests
         finally
         {
             Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The copyright year is an input rather than a clock read, so two scaffolds of one document
+    /// write the same bytes, and a run that pins another year writes that year.
+    /// </summary>
+    [Fact]
+    public void Generate_PinsTheCopyrightYearRatherThanReadingTheClock()
+    {
+        var first = Scratch();
+        var second = Scratch();
+        var pinned = Scratch();
+        try
+        {
+            GenerationOptions Options(string root, string? year) => new()
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = Path.Combine(root, "Acme.Sdk"),
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+                PackageCopyrightYear = year ?? GenerationOptions.DefaultPackageCopyrightYear,
+            };
+
+            foreach (var root in new[] { first, second })
+            {
+                Assert.Equal(GenerationStatus.Succeeded, CodeGenerator.Generate(Options(root, null)).Status);
+            }
+
+            var sdkProject = File.ReadAllText(Path.Combine(first, "Acme.Sdk", "Acme.Sdk.csproj"));
+            Assert.Equal(
+                sdkProject,
+                File.ReadAllText(Path.Combine(second, "Acme.Sdk", "Acme.Sdk.csproj")));
+            Assert.Contains(
+                "<Copyright>Copyright (c) 2026 TODO: copyright holder</Copyright>",
+                sdkProject);
+
+            Assert.Equal(
+                GenerationStatus.Succeeded,
+                CodeGenerator.Generate(Options(pinned, "2031")).Status);
+            Assert.Contains(
+                "<Copyright>Copyright (c) 2031 TODO: copyright holder</Copyright>",
+                File.ReadAllText(Path.Combine(pinned, "Acme.Sdk", "Acme.Sdk.csproj")));
+        }
+        finally
+        {
+            Directory.Delete(first, recursive: true);
+            Directory.Delete(second, recursive: true);
+            Directory.Delete(pinned, recursive: true);
         }
     }
 

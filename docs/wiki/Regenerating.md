@@ -71,7 +71,8 @@ for the names and the file suffix, so an editor completes a key or flags a missp
 does. `Generation.ModelDomains` is an `enum` of `prefix`, `flat` and `beside`, and a rule file of your
 own is named in `Generation.ModelDomainsFile`, which wins over the policy. Every `Package` key is
 described too: `Version`, `Author`, `CopyrightHolder` and the three descriptions must be non-blank,
-`Url` is an absolute http or https URL, and an empty `Url`, `Tags`, `Readme` or `Icon` leaves that
+`CopyrightYear` is four digits, `Url` is an absolute http or https URL, and an empty `Url`, `Tags`,
+`Readme` or `Icon` leaves that
 package property out. `Package.License` offers `MIT` (the default), `Apache-2.0`, `BSD-3-Clause` and
 `GPL-3.0-or-later`, and also accepts any custom SPDX expression such as `MPL-2.0`. A rerun replaces the
 schema and keeps the answers.
@@ -411,10 +412,12 @@ as the scaffold half.
 Every package property is written, and every value the author does not supply is a
 placeholder, so a scaffolded pair has the same shape as the checked-in one without claiming a
 version, author or product it was not given: `Version` is `0.0.0`, `Authors` is `TODO: author`, the
-copyright line names `TODO: copyright holder`, each description is
+copyright line reads `Copyright (c) 2026 TODO: copyright holder`, each description is
 `TODO: describe the <project name> package.`, the tags are `TODO: package tags`, the license is
 `TODO: license`, the project and repository URLs are `TODO: project URL` with `RepositoryType` `git`,
-and the packed readme and icon are `README.md` and `icon-128.png` beside the csproj. The pair still
+and the packed readme and icon are `README.md` and `icon-128.png` beside the csproj. The copyright
+year is a fixed default rather than the clock's, so two runs a year apart write the same bytes;
+`--package-copyright-year` or `Package.CopyrightYear` pins another. The pair still
 builds, but `dotnet pack` stops at `NU5032` for the placeholder license and `NU5019` for the readme
 and icon files it cannot find, so a packaged release waits until the author fills those in. The
 `--package-*` options fill them in; supplied tags gain `rest;api;httpclient` or `contracts;models`,

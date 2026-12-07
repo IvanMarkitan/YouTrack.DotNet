@@ -243,6 +243,7 @@ never claims a version, author or license it was not given:
 | `--package-version <version>` | `0.0.0` |
 | `--package-author <author>` | `TODO: author` |
 | `--package-copyright-holder <name>` | `TODO: copyright holder` |
+| `--package-copyright-year <year>` | `2026`, fixed rather than read from the clock |
 | `--package-url <url>` | `TODO: project URL` |
 | `--package-tags <tags>` | `TODO: package tags` — the contracts package appends `contracts;models` |
 | `--package-license <spdx>` | `TODO: license` |

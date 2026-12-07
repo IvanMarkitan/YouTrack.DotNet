@@ -14,7 +14,7 @@ public sealed class InitCommandTests
         // The answers name a document that does not exist, so a run that read it would fail.
         var (code, output, error) = Run(
             directory,
-            Answers("", "y", "y", "Acme.Sdk", "", "specs/acme.json", "", "Misc", ".g.cs", "1.2.3", "Ivan", "", "", "", "MIT"));
+            Answers("", "y", "y", "Acme.Sdk", "", "specs/acme.json", "", "Misc", ".g.cs", "1.2.3", "Ivan", "", "", "", "", "MIT"));
 
         Assert.Equal(0, code);
         Assert.Empty(error);
@@ -31,6 +31,7 @@ public sealed class InitCommandTests
         Assert.Equal(".g.cs", defaults.FileSuffix);
         Assert.Equal("1.2.3", defaults.PackageVersion);
         Assert.Equal("Ivan", defaults.PackageAuthor);
+        Assert.Equal("2026", defaults.PackageCopyrightYear);
         Assert.Equal("MIT", defaults.PackageLicense);
         Assert.False(Directory.Exists(Path.Combine(directory, "src")));
     }
@@ -92,7 +93,7 @@ public sealed class InitCommandTests
 
         var (code, output, _) = Run(
             directory,
-            Answers("Catalog", "", "", "", "", "", "", "", "", "", "", "", "", "", "MIT"));
+            Answers("Catalog", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "MIT"));
 
         Assert.Equal(0, code);
         Assert.Contains("(specs/one.json)", output);
@@ -128,8 +129,8 @@ public sealed class InitCommandTests
                  {
                      "project name", "split projects", "container folder", "client namespace",
                      "contracts namespace", "document path", "model domains", "fallback model domain",
-                     "file suffix", "package version", "package author", "license", "packed readme",
-                     "packed icon",
+                     "file suffix", "package version", "package author", "package copyright year", "license",
+                     "packed readme", "packed icon",
                  })
         {
             Assert.Contains(line, output);
@@ -534,8 +535,8 @@ public sealed class InitCommandTests
     {
         var directory = Scratch();
 
-        // Twenty questions, so the twenty-first line is the review's answer.
-        var answers = string.Join('\n', Enumerable.Repeat("", 20)) + "\nn";
+        // Twenty-one questions, so the twenty-second line is the review's answer.
+        var answers = string.Join('\n', Enumerable.Repeat("", 21)) + "\nn";
 
         var (code, output, error) = Run(directory, answers);
 

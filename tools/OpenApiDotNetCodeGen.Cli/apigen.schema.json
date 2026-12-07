@@ -96,6 +96,12 @@
           "pattern": "\\S",
           "description": "The name in the Copyright line, which reads Copyright (c) <year> <holder>; a TODO placeholder until you supply one."
         },
+        "CopyrightYear": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$",
+          "default": "2026",
+          "description": "The year in the Copyright line; fixed rather than read from the clock, so two runs a year apart write the same bytes."
+        },
         "Url": {
           "type": "string",
           "pattern": "^$|^https?://\\S+$",

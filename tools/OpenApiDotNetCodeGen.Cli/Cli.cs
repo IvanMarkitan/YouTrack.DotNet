@@ -183,6 +183,9 @@ internal static class Cli
         public static System.CommandLine.Option<string> PackageCopyrightHolder { get; } =
             new("--package-copyright-holder") { Description = "Copyright holder." };
 
+        public static System.CommandLine.Option<string> PackageCopyrightYear { get; } =
+            new("--package-copyright-year") { Description = "Year of the copyright line." };
+
         public static System.CommandLine.Option<string> PackageUrl { get; } =
             new("--package-url") { Description = "Project and repository URL." };
 
@@ -242,6 +245,7 @@ internal static class Cli
                 ["--package-version"] = (OptionArity.Value, null),
                 ["--package-author"] = (OptionArity.Value, null),
                 ["--package-copyright-holder"] = (OptionArity.Value, null),
+                ["--package-copyright-year"] = (OptionArity.Value, null),
                 ["--package-url"] = (OptionArity.Value, null),
                 ["--package-tags"] = (OptionArity.Value, null),
                 ["--package-license"] = (OptionArity.Value, null),
@@ -304,6 +308,9 @@ internal static class Cli
         public static System.CommandLine.Option<string> PackageCopyrightHolder { get; } =
             new("--package-copyright-holder") { Description = "Copyright holder." };
 
+        public static System.CommandLine.Option<string> PackageCopyrightYear { get; } =
+            new("--package-copyright-year") { Description = "Year of the copyright line." };
+
         public static System.CommandLine.Option<string> PackageUrl { get; } =
             new("--package-url") { Description = "Project and repository URL." };
 
@@ -348,6 +355,7 @@ internal static class Cli
                 ["--package-version"] = (OptionArity.Value, null),
                 ["--package-author"] = (OptionArity.Value, null),
                 ["--package-copyright-holder"] = (OptionArity.Value, null),
+                ["--package-copyright-year"] = (OptionArity.Value, null),
                 ["--package-url"] = (OptionArity.Value, null),
                 ["--package-tags"] = (OptionArity.Value, "--package-tags needs a value; use \"\" for no shared tags."),
                 ["--package-license"] = (OptionArity.Value, "--package-license needs a value; use \"\" for no license."),
@@ -363,7 +371,7 @@ internal static class Cli
         [
             Yes, Spec, ProjectName, SplitProjects, NoSplitProjects, Container, NoContainer, Namespace,
             ContractsNamespace, ModelDomains, FallbackModelDomain, FileSuffix, PackageVersion, PackageAuthor,
-            PackageCopyrightHolder, PackageUrl, PackageTags, PackageLicense, PackageDescription,
+            PackageCopyrightHolder, PackageCopyrightYear, PackageUrl, PackageTags, PackageLicense, PackageDescription,
             PackageContractsDescription, PackageApiDescription, PackageReadme, PackageIcon,
         ];
     }
@@ -445,7 +453,7 @@ internal static class Cli
             GenerateShape.StrictModelDomains, GenerateShape.JsonSchema, GenerateShape.Scaffold, GenerateShape.NoScaffold,
             GenerateShape.Clean, GenerateShape.NoClean, GenerateShape.Resilience, GenerateShape.SplitProjects, GenerateShape.Container, GenerateShape.NoContainer,
             GenerateShape.Output, GenerateShape.ProjectName, GenerateShape.PackageVersion, GenerateShape.PackageAuthor,
-            GenerateShape.PackageCopyrightHolder, GenerateShape.PackageUrl, GenerateShape.PackageTags, GenerateShape.PackageLicense,
+            GenerateShape.PackageCopyrightHolder, GenerateShape.PackageCopyrightYear, GenerateShape.PackageUrl, GenerateShape.PackageTags, GenerateShape.PackageLicense,
             GenerateShape.PackageDescription, GenerateShape.PackageContractsDescription, GenerateShape.PackageApiDescription,
             GenerateShape.PackageReadme, GenerateShape.PackageIcon,
         ];

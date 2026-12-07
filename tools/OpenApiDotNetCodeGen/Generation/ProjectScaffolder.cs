@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 
 namespace OpenApiDotNetCodeGen;
@@ -554,8 +553,6 @@ internal static class ProjectScaffolder
             string? apiProject,
             string contractsProject)
         {
-            var year = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
-
             return new PackageBlock(
                 options.PackageVersion,
                 options.PackageAuthor,
@@ -564,7 +561,7 @@ internal static class ProjectScaffolder
                 options.PackageLicense.OrElse(GenerationOptions.DefaultPackageLicense).Trim(),
                 options.PackageReadme.OrElse(GenerationOptions.DefaultPackageReadme),
                 options.PackageIcon.OrElse(GenerationOptions.DefaultPackageIcon),
-                $"Copyright (c) {year} {options.PackageCopyrightHolder}",
+                $"Copyright (c) {options.PackageCopyrightYear} {options.PackageCopyrightHolder}",
                 options.PackageDescription ?? $"TODO: describe the {sdkProject} package.",
                 options.PackageContractsDescription ?? $"TODO: describe the {contractsProject} package.",
                 options.PackageApiDescription ??

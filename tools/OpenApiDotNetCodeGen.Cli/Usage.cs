@@ -141,6 +141,7 @@ internal static class Usage
           --package-author <author>      package author (default: TODO: author)
           --package-copyright-holder <name>
                                          copyright holder (default: TODO: copyright holder)
+          --package-copyright-year <year> copyright year (default: 2026)
           --package-url <url>            project and repository URL (default: TODO: project URL)
           --package-tags <tags>          tags, the kind appends its own (default: TODO: package tags)
           --package-license <spdx>       license expression (default: TODO: license)
@@ -274,6 +275,7 @@ internal static class Usage
           package version          0.0.0
           package author           TODO: author
           package copyright holder TODO: copyright holder
+          package copyright year   2026
           project URL              TODO: project URL
           package tags             TODO: package tags
           license                  TODO: license
@@ -305,6 +307,7 @@ internal static class Usage
           --package-version <version>      package version
           --package-author <author>        package author
           --package-copyright-holder <name> copyright holder
+          --package-copyright-year <year>  copyright year
           --package-url <url>              project and repository URL
           --package-tags <tags>            package tags
           --package-license <spdx>         license expression

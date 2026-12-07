@@ -18,6 +18,13 @@ public sealed record GenerationOptions
 
     public const string DefaultPackageCopyrightHolder = "TODO: copyright holder";
 
+    /// <summary>
+    /// The year a scaffold writes when the author pins none. It is fixed rather than read from the
+    /// clock, so two runs a year apart emit the same bytes; an author with another year passes
+    /// <c>--package-copyright-year</c> or saves <c>Package:CopyrightYear</c>.
+    /// </summary>
+    public const string DefaultPackageCopyrightYear = "2026";
+
     public const string DefaultPackageUrl = "TODO: project URL";
 
     public const string DefaultPackageTags = "TODO: package tags";
@@ -196,6 +203,12 @@ public sealed record GenerationOptions
 
     /// <summary>The copyright holder the scaffold names; it need not be the author handle.</summary>
     public string PackageCopyrightHolder { get; init; } = DefaultPackageCopyrightHolder;
+
+    /// <summary>
+    /// The year the scaffold's copyright line names. Fixed at <see cref="DefaultPackageCopyrightYear"/>
+    /// unless the run pins one, so a scaffold never depends on the clock.
+    /// </summary>
+    public string PackageCopyrightYear { get; init; } = DefaultPackageCopyrightYear;
 
     /// <summary>
     /// The project and repository URL. Not given (<c>None</c>) writes <see cref="DefaultPackageUrl"/>,

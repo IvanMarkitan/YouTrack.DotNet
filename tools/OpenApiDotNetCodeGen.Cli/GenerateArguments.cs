@@ -89,6 +89,8 @@ internal sealed class GenerateArguments
 
     public string? PackageCopyrightHolder { get; private set; }
 
+    public string? PackageCopyrightYear { get; private set; }
+
     public string? PackageUrl { get; private set; }
 
     public string? PackageTags { get; private set; }
@@ -165,6 +167,7 @@ internal sealed class GenerateArguments
         PackageVersion = parse.GetValue(Cli.GenerateShape.PackageVersion);
         PackageAuthor = parse.GetValue(Cli.GenerateShape.PackageAuthor);
         PackageCopyrightHolder = parse.GetValue(Cli.GenerateShape.PackageCopyrightHolder);
+        PackageCopyrightYear = parse.GetValue(Cli.GenerateShape.PackageCopyrightYear);
         PackageUrl = parse.GetValue(Cli.GenerateShape.PackageUrl);
         PackageTags = parse.GetValue(Cli.GenerateShape.PackageTags);
         PackageLicense = parse.GetValue(Cli.GenerateShape.PackageLicense);
@@ -339,6 +342,12 @@ internal sealed class GenerateArguments
             return Fail("--package-copyright-holder needs a value.");
         }
 
+        if (PackageCopyrightYear is not null &&
+            (PackageCopyrightYear.Length != 4 || !PackageCopyrightYear.All(char.IsAsciiDigit)))
+        {
+            return Fail("--package-copyright-year must be a four-digit year.");
+        }
+
         // An empty URL is the documented way to leave the property out, so only a blank one is refused.
         if (PackageUrl is { Length: > 0 } url && string.IsNullOrWhiteSpace(url))
         {
@@ -464,6 +473,7 @@ internal sealed class GenerateArguments
         PackageVersion ??= defaults.PackageVersion;
         PackageAuthor ??= defaults.PackageAuthor;
         PackageCopyrightHolder ??= defaults.PackageCopyrightHolder;
+        PackageCopyrightYear ??= defaults.PackageCopyrightYear;
         PackageUrl ??= defaults.PackageUrl;
         PackageTags ??= defaults.PackageTags;
         PackageLicense ??= defaults.PackageLicense;
@@ -516,6 +526,7 @@ internal sealed class GenerateArguments
             PackageVersion = PackageVersion ?? GenerationOptions.DefaultPackageVersion,
             PackageAuthor = PackageAuthor ?? GenerationOptions.DefaultPackageAuthor,
             PackageCopyrightHolder = PackageCopyrightHolder ?? GenerationOptions.DefaultPackageCopyrightHolder,
+            PackageCopyrightYear = PackageCopyrightYear ?? GenerationOptions.DefaultPackageCopyrightYear,
             PackageUrl = Option<string>.From(PackageUrl),
             PackageTags = Option<string>.From(PackageTags),
             PackageLicense = Option<string>.From(PackageLicense),
