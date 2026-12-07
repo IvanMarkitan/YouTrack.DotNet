@@ -29,6 +29,7 @@ public sealed class SourceGeneratorTests
                 "petstore/PetstoreJson.cs",
                 "petstore/Transport/ApiError.cs",
                 "petstore/Transport/ApiResponse.cs",
+                "petstore/Transport/PetstoreBearerTokenHandler.cs",
             ],
             result.GeneratedSources.Select(static source => source.HintName));
 

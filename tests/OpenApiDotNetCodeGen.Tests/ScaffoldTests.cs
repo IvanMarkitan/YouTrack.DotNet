@@ -41,7 +41,7 @@ public sealed class ScaffoldTests
             var result = CodeGenerator.Generate(options);
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
-            Assert.Equal(8, result.ScaffoldedFiles.Count);
+            Assert.Equal(9, result.ScaffoldedFiles.Count);
             Assert.Empty(result.KeptScaffoldFiles);
             Assert.DoesNotContain(
                 result.Warnings,
@@ -93,10 +93,29 @@ public sealed class ScaffoldTests
             Assert.False(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeJson.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));
-            Assert.DoesNotContain(
-                "AddStandardResilienceHandler",
-                File.ReadAllText(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")),
+
+            // The credential belongs to a handler on the client's pipeline, not to the client's
+            // default headers, so two registrations keep their own token.
+            var registration = File.ReadAllText(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs"));
+            Assert.DoesNotContain("AddStandardResilienceHandler", registration, StringComparison.Ordinal);
+            Assert.DoesNotContain("DefaultRequestHeaders", registration, StringComparison.Ordinal);
+            Assert.Contains(
+                "services.AddTransient<AcmeBearerTokenHandler>(",
+                registration,
                 StringComparison.Ordinal);
+            Assert.Contains(
+                ".AddHttpMessageHandler<AcmeBearerTokenHandler>();",
+                registration,
+                StringComparison.Ordinal);
+
+            var handler = File.ReadAllText(
+                Path.Combine(sdk, "Transport", "AcmeBearerTokenHandler.cs"));
+            Assert.Contains(
+                "public sealed class AcmeBearerTokenHandler : DelegatingHandler",
+                handler);
+            Assert.Contains(
+                "request.Headers.Authorization = new AuthenticationHeaderValue(\"Bearer\", _permanentToken);",
+                handler);
             Assert.False(File.Exists(Path.Combine(sdk, "AcmeDiscriminatorConverterFactory.cs")));
             Assert.False(File.Exists(Path.Combine(contracts, "AcmeDiscriminatorAttribute.cs")));
 
@@ -121,7 +140,7 @@ public sealed class ScaffoldTests
 
             Assert.Equal(GenerationStatus.Succeeded, again.Status);
             Assert.Empty(again.ScaffoldedFiles);
-            Assert.Equal(8, again.KeptScaffoldFiles.Count);
+            Assert.Equal(9, again.KeptScaffoldFiles.Count);
             Assert.Equal(solutionPath, again.SolutionFile);
             Assert.Equal(client, File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs")));
         }
@@ -499,7 +518,7 @@ public sealed class ScaffoldTests
             Assert.Equal(GenerationStatus.Succeeded, first.Status);
             var manifest = Assert.IsType<string>(first.OutputManifestFile);
             Assert.EndsWith("Acme.Sdk.apigen.manifest.json", manifest);
-            Assert.Equal(8, Entries(manifest, "scaffold").Count);
+            Assert.Equal(9, Entries(manifest, "scaffold").Count);
             Assert.Contains(
                 Entries(manifest, "generated"),
                 entry => entry["path"]!.GetValue<string>().EndsWith("Document.cs", StringComparison.Ordinal));
@@ -511,7 +530,7 @@ public sealed class ScaffoldTests
             Assert.Equal(GenerationStatus.Succeeded, second.Status);
             Assert.Equal(["Acme.Sdk/RetiredRuntime.cs"], second.RemovedScaffoldFiles);
             Assert.False(File.Exists(Path.Combine(sdk, "RetiredRuntime.cs")));
-            Assert.Equal(8, Entries(manifest, "scaffold").Count);
+            Assert.Equal(9, Entries(manifest, "scaffold").Count);
         }
         finally
         {

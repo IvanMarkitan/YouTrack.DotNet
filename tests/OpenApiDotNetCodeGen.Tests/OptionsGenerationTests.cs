@@ -149,7 +149,7 @@ public sealed class OptionsGenerationTests
                 "</Solution>\r\n",
                 File.ReadAllText(solutionPath));
 
-            Assert.Equal(11, result.ScaffoldedFiles.Count);
+            Assert.Equal(12, result.ScaffoldedFiles.Count);
         }
         finally
         {

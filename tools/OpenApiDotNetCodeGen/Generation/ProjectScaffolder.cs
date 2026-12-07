@@ -152,6 +152,13 @@ internal static class ProjectScaffolder
                 Fill(ApiError, settings, sdkProject, contractsProject),
                 false),
             (
+                Path.Combine(
+                    apiDirectory ?? sdkDirectory,
+                    "Transport",
+                    settings.ServiceName + "BearerTokenHandler.cs"),
+                Fill(BearerTokenHandler, settings, sdkProject, contractsProject),
+                false),
+            (
                 Path.Combine(sdkDirectory, settings.ServiceName + "Json.cs"),
                 Fill(JsonSettings, settings, sdkProject, contractsProject),
                 false),
@@ -1076,7 +1083,6 @@ internal static class ProjectScaffolder
         """;
 
     private const string ServiceCollectionExtensions = """
-        using System.Net.Http.Headers;
         using Microsoft.Extensions.DependencyInjection;
 
         namespace {{sdkNamespace}};
@@ -1101,8 +1107,10 @@ internal static class ProjectScaffolder
             /// </exception>
             /// <remarks>
             /// Registers <see cref="{{interface}}"/> with a typed <see cref="HttpClient"/> whose base address
-            /// is set verbatim; the client normalizes it later and does not append <c>/api</c>. The client
-            /// resolves to a transient, so do not capture it in a singleton.{{resilienceDoc}}
+            /// is set verbatim; the client normalizes it later and does not append <c>/api</c>. The token
+            /// rides a <see cref="{{service}}BearerTokenHandler"/> attached to that client's pipeline
+            /// rather than the client's default headers, so two registrations keep their own credential.
+            /// The client resolves to a transient, so do not capture it in a singleton.{{resilienceDoc}}
             /// </remarks>
             public static IHttpClientBuilder Add{{service}}Api(
                 this IServiceCollection services,
@@ -1113,11 +1121,57 @@ internal static class ProjectScaffolder
                 ArgumentNullException.ThrowIfNull(baseAddress);
                 ArgumentException.ThrowIfNullOrWhiteSpace(permanentToken);
 
-                {{builder}} services.AddHttpClient<{{interface}}, {{client}}>(client =>
-                {
-                    client.BaseAddress = baseAddress;
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", permanentToken);
-                });{{resilienceTail}}
+                services.AddTransient<{{service}}BearerTokenHandler>(
+                    _ => new {{service}}BearerTokenHandler(permanentToken));
+
+                {{builder}} services
+                    .AddHttpClient<{{interface}}, {{client}}>(client => client.BaseAddress = baseAddress)
+                    .AddHttpMessageHandler<{{service}}BearerTokenHandler>();{{resilienceTail}}
+            }
+        }
+        """;
+
+    private const string BearerTokenHandler = """
+        using System.Net.Http.Headers;
+
+        namespace {{sdkNamespace}};
+
+        /// <summary>
+        /// Sends {{service}}'s permanent token as a bearer token on every request of the client it is
+        /// attached to.
+        /// </summary>
+        /// <remarks>
+        /// The token is held by the handler instead of being written into the client's default headers,
+        /// so one container can register the client twice — another server, a rotated token — with each
+        /// registration carrying its own credential. Registered transient, as a handler must be.
+        /// </remarks>
+        public sealed class {{service}}BearerTokenHandler : DelegatingHandler
+        {
+            private readonly string _permanentToken;
+
+            /// <summary>Creates the handler that sends <paramref name="permanentToken"/>.</summary>
+            /// <param name="permanentToken">A {{service}} permanent token.</param>
+            /// <exception cref="ArgumentException">
+            /// <paramref name="permanentToken"/> is empty or whitespace.
+            /// </exception>
+            public {{service}}BearerTokenHandler(string permanentToken)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(permanentToken);
+
+                _permanentToken = permanentToken;
+            }
+
+            /// <summary>Adds the bearer token to the request and hands it to the inner handler.</summary>
+            /// <param name="request">The request to send.</param>
+            /// <param name="cancellationToken">Cancels the send.</param>
+            /// <returns>The response the rest of the pipeline produced.</returns>
+            protected override Task<HttpResponseMessage> SendAsync(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _permanentToken);
+
+                return base.SendAsync(request, cancellationToken);
             }
         }
         """;
