@@ -499,7 +499,7 @@ public sealed class SpecConformanceTests
             """);
 
         Assert.Contains("Stream body,", client);
-        Assert.Contains("request.Content = new StreamContent(body);", client);
+        Assert.Contains("request.Content = Progress(new StreamContent(body), progress);", client);
         Assert.Contains("MediaTypeHeaderValue.Parse(\"image/png\")", client);
         Assert.Contains("MediaTypeHeaderValue.Parse(\"application/pdf\")", client);
         Assert.Contains("Task<ApiResponse<Stream>> GetDownloadPngAsync(", client);
@@ -759,7 +759,7 @@ public sealed class SpecConformanceTests
         Assert.Contains("string? fileName = null", client);
         Assert.Contains("if (name is not null)", client);
         Assert.Contains("if (file is not null && fileName is not null)", client);
-        Assert.Contains("if (form.Any()) request.Content = form;", client);
+        Assert.Contains("if (form.Any()) request.Content = Progress(form, progress);", client);
     }
 
     [Fact]

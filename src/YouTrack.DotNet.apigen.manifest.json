@@ -19,7 +19,7 @@
     },
     {
       "path": "YouTrack.DotNet/YouTrackClient.cs",
-      "sha256": "f5f430649e4698b9288ade9b91ea64cb4e76686d552174c05402bd32d1633f03"
+      "sha256": "c72d2a25af6ecd5a10378596319f336df1c5503fbc86b77dc38eac86ed2a6c87"
     },
     {
       "path": "YouTrack.DotNet/YouTrackJson.cs",
@@ -1361,11 +1361,11 @@
     },
     {
       "path": "YouTrack.DotNet/Features/Issues/IssuesApi.cs",
-      "sha256": "62373ad71da6d4e00220054e8246c1d492c44e61105aaaafa3673a08f439f507"
+      "sha256": "a230667a520737a8699adf5067b7b9ffedb24e129d89073224e369e57f9650e8"
     },
     {
       "path": "YouTrack.DotNet/Features/Issues/IssuesClient.cs",
-      "sha256": "9f959610f7436edc7ccd12d5ec5b776c1904eb570dda551ebff73ba5aab8daa4"
+      "sha256": "1aa1ac87eea7ef86c159aee64714e80a527c5ff0a152aebad1901c8dc184ffb3"
     },
     {
       "path": "YouTrack.DotNet/Features/Issues/IssuesEndpoints.cs",

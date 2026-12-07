@@ -375,7 +375,9 @@ internal sealed class ClientEmitter
                     : $"request.Content = FormBody({value}, {FormFieldList(plan.FormFields)});");
                 break;
             case BodyKind.Binary:
-                writer = writer.WithLine($"request.Content = new StreamContent({value});");
+                writer = writer.WithLine(plan.ReportsProgress
+                    ? $"request.Content = Progress(new StreamContent({value}), {plan.Progress});"
+                    : $"request.Content = new StreamContent({value});");
                 writer = writer.WithLine(
                     $"request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(\"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
                 break;

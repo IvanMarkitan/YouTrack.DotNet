@@ -23,6 +23,7 @@ internal sealed class OperationPlan
         IReadOnlyList<FormField> formFields,
         string configureRequest,
         string cancellationToken,
+        string progress,
         ResponseTypeInfo response,
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
@@ -47,6 +48,7 @@ internal sealed class OperationPlan
         FormFields = formFields;
         ConfigureRequest = configureRequest;
         CancellationToken = cancellationToken;
+        Progress = progress;
         Response = response;
         _typeName = typeName;
         _unionType = unionType;
@@ -135,6 +137,7 @@ internal sealed class OperationPlan
             FormFields,
             ConfigureRequest,
             CancellationToken,
+            Progress,
             Response,
             _typeName,
             _unionType,
@@ -251,6 +254,20 @@ internal sealed class OperationPlan
     /// </summary>
     public string ConfigureRequest { get; }
 
+    /// <summary>
+    /// The name a progress-reporting method's <c>IProgress&lt;long&gt;</c> argument is bound to. Only
+    /// a method whose body streams bytes — a binary body, or a multipart form with a file part —
+    /// declares it, since no other body costs the copy a caller would want to watch.
+    /// </summary>
+    public string Progress { get; }
+
+    /// <summary>
+    /// True when the method's body carries bytes the transport copies: a binary body or a multipart
+    /// form. Such a method takes the optional progress argument and wraps its content so the bytes
+    /// are reported as they are written.
+    /// </summary>
+    public bool ReportsProgress => BodyKind == BodyKind.Binary || Operation.Body is { IsMultipart: true };
+
     public ResponseTypeInfo Response { get; }
 
     /// <summary>
@@ -351,6 +368,7 @@ internal sealed class OperationPlan
             formFields,
             Unique("configureRequest", used),
             Unique("cancellationToken", used),
+            Unique("progress", used),
             ResponseTyping.Response(operation.Response, typeName, unionType, typer, settings),
             typeName,
             unionType,
@@ -446,6 +464,12 @@ internal sealed class OperationPlan
         if (QueryString is { } queryString && Free(queryString.Parameter))
         {
             writer = WriteParameter(writer, queryString.Parameter, queryString.Name);
+        }
+
+        if (ReportsProgress)
+        {
+            writer = writer.WithLine(
+                $"/// <param name=\"{Progress}\">Reports the bytes of the body that have been sent, or null to send without progress.</param>");
         }
 
         writer = writer.WithLine(
@@ -665,6 +689,11 @@ internal sealed class OperationPlan
         signature.AddRange(optional
             .OrderBy(static item => item.Required ? 0 : 1)
             .Select(static item => item.Line));
+        if (ReportsProgress)
+        {
+            signature.Add($"IProgress<long>? {Progress} = null");
+        }
+
         signature.Add($"Action<HttpRequestMessage>? {ConfigureRequest} = null");
         signature.Add($"CancellationToken {CancellationToken} = default");
         return signature;

@@ -854,6 +854,13 @@ internal static class ProjectScaffolder
                     contentType);
 
             /// <summary>
+            /// Wraps a body that carries bytes so the caller's progress sees them as the transport
+            /// copies them, or answers the body unchanged when the caller asked for no reports.
+            /// </summary>
+            private static HttpContent Progress(HttpContent content, IProgress<long>? progress) =>
+                progress is null ? content : new ProgressContent(content, progress);
+
+            /// <summary>
             /// How one field of an <c>application/x-www-form-urlencoded</c> body is written: the
             /// <c>style</c> the document names, its <c>explode</c> when it names one, and whether
             /// the value keeps the reserved characters literal.
@@ -1178,6 +1185,125 @@ internal static class ProjectScaffolder
                 }
 
                 return headers;
+            }
+
+            /// <summary>
+            /// A request body that reports the bytes copied out of it: the wrapped content is written
+            /// through a stream that counts what it takes, so the last report is the body's length
+            /// whether the body is one buffer or a file read in chunks. The first report is zero, so a
+            /// caller drawing a bar has a start and an end to place it between.
+            /// </summary>
+            private sealed class ProgressContent : HttpContent
+            {
+                private readonly HttpContent _inner;
+                private readonly IProgress<long> _progress;
+
+                public ProgressContent(HttpContent inner, IProgress<long> progress)
+                {
+                    _inner = inner;
+                    _progress = progress;
+                    foreach (var header in inner.Headers)
+                    {
+                        Headers.TryAddWithoutValidation(header.Key, header.Value);
+                    }
+                }
+
+                protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+                    SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+                protected override async Task SerializeToStreamAsync(
+                    Stream stream,
+                    TransportContext? context,
+                    CancellationToken cancellationToken)
+                {
+                    _progress.Report(0);
+                    await _inner
+                        .CopyToAsync(new CountingStream(stream, _progress), cancellationToken)
+                        .ConfigureAwait(false);
+                }
+
+                protected override bool TryComputeLength(out long length)
+                {
+                    length = _inner.Headers.ContentLength ?? 0;
+                    return _inner.Headers.ContentLength is not null;
+                }
+            }
+
+            /// <summary>
+            /// A write-only stream that adds every write to a running total and reports it, so a
+            /// caller sees the bytes the transport took rather than the bytes the body holds. It
+            /// never disposes the stream it writes to, which the transport owns.
+            /// </summary>
+            private sealed class CountingStream : Stream
+            {
+                private readonly Stream _inner;
+                private readonly IProgress<long> _progress;
+                private long _written;
+
+                public CountingStream(Stream inner, IProgress<long> progress)
+                {
+                    _inner = inner;
+                    _progress = progress;
+                }
+
+                public override bool CanRead => false;
+
+                public override bool CanSeek => false;
+
+                public override bool CanWrite => true;
+
+                public override long Length => throw new NotSupportedException();
+
+                public override long Position
+                {
+                    get => throw new NotSupportedException();
+                    set => throw new NotSupportedException();
+                }
+
+                public override void Flush() => _inner.Flush();
+
+                public override Task FlushAsync(CancellationToken cancellationToken) =>
+                    _inner.FlushAsync(cancellationToken);
+
+                public override int Read(byte[] buffer, int offset, int count) =>
+                    throw new NotSupportedException();
+
+                public override long Seek(long offset, SeekOrigin origin) =>
+                    throw new NotSupportedException();
+
+                public override void SetLength(long value) => throw new NotSupportedException();
+
+                public override void Write(byte[] buffer, int offset, int count)
+                {
+                    _inner.Write(buffer, offset, count);
+                    _progress.Report(_written += count);
+                }
+
+                public override void Write(ReadOnlySpan<byte> buffer)
+                {
+                    _inner.Write(buffer);
+                    _progress.Report(_written += buffer.Length);
+                }
+
+                public override async Task WriteAsync(
+                    byte[] buffer,
+                    int offset,
+                    int count,
+                    CancellationToken cancellationToken)
+                {
+                    await _inner
+                        .WriteAsync(buffer.AsMemory(offset, count), cancellationToken)
+                        .ConfigureAwait(false);
+                    _progress.Report(_written += count);
+                }
+
+                public override async ValueTask WriteAsync(
+                    ReadOnlyMemory<byte> buffer,
+                    CancellationToken cancellationToken = default)
+                {
+                    await _inner.WriteAsync(buffer, cancellationToken).ConfigureAwait(false);
+                    _progress.Report(_written += buffer.Length);
+                }
             }
 
             private readonly record struct ResponseEnvelope(

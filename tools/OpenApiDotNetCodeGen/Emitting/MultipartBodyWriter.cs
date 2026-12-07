@@ -25,10 +25,11 @@ internal static class MultipartBodyWriter
         }
 
         // An optional body is sent only when a part was supplied, so omitting the whole body leaves
-        // the request without content rather than carrying an empty form.
+        // the request without content rather than carrying an empty form. The form is wrapped so the
+        // bytes the transport copies are reported to the caller's progress argument.
         return plan.Operation.Body is { Required: true }
-            ? writer.WithLine("request.Content = form;")
-            : writer.WithLine("if (form.Any()) request.Content = form;");
+            ? writer.WithLine($"request.Content = Progress(form, {plan.Progress});")
+            : writer.WithLine($"if (form.Any()) request.Content = Progress(form, {plan.Progress});");
     }
 
     private static CodeWriter WriteMultipartPart(CodeWriter writer, OperationPlan plan, MultipartPart part)

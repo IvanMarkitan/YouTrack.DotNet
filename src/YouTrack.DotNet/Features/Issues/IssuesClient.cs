@@ -207,6 +207,7 @@ public sealed partial class YouTrackClient
         string? fileName = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticlesFields,
+        IProgress<long>? progress = null,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     )
@@ -218,7 +219,7 @@ public sealed partial class YouTrackClient
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         var form = new MultipartFormDataContent();
         if (file is not null && fileName is not null) form.Add(new StreamContent(file), "files[0]", fileName);
-        if (form.Any()) request.Content = form;
+        if (form.Any()) request.Content = Progress(form, progress);
         configureRequest?.Invoke(request);
         return await SendArrayEnvelopeAsync<Contracts.IssueAttachment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }

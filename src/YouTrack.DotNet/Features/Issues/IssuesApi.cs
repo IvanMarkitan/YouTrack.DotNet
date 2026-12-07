@@ -153,6 +153,7 @@ public partial interface IYouTrackApi
     /// <param name="fileName">File name sent with the attachment.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
     /// <param name="fields">For example: <c>"$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url"</c>.</param>
+    /// <param name="progress">Reports the bytes of the body that have been sent, or null to send without progress.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>collection of IssueAttachment</returns>
@@ -163,6 +164,7 @@ public partial interface IYouTrackApi
         string? fileName = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticlesFields,
+        IProgress<long>? progress = null,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
     );
