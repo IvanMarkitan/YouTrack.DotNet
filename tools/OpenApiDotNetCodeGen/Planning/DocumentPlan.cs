@@ -21,6 +21,7 @@ internal sealed class DocumentPlan
     private DocumentPlan(Spec spec, ISet<string> untyped, ModelDirection? direction)
     {
         Operations = spec.Operations;
+        Webhooks = spec.Webhooks;
         Schemas = spec.Schemas;
         ByName = spec.ByName;
         _byPointer = spec.ByPointer;
@@ -45,6 +46,13 @@ internal sealed class DocumentPlan
             direction);
 
     public IReadOnlyList<OperationInfo> Operations { get; }
+
+    /// <summary>
+    /// The webhooks the document declares, each with the operation the server sends. They are kept
+    /// apart from <see cref="Operations"/>: a webhook names no method, only a receiver and the
+    /// payload it reads.
+    /// </summary>
+    public IReadOnlyList<WebhookInfo> Webhooks { get; }
 
     public IReadOnlyList<SchemaInfo> Schemas { get; }
 

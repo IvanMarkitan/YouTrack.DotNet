@@ -1870,6 +1870,61 @@ public sealed class SpecLoaderTests
         }
         """;
 
+    /// <summary>A document whose root declares one webhook the server sends to its host.</summary>
+    private const string DeclaredWebhook =
+        """
+        {
+          "openapi": "3.1.0",
+          "info": { "title": "Deliveries", "version": "1.0" },
+          "paths": {},
+          "webhooks": {
+            "newIssue": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": ["id"],
+                        "properties": { "id": { "type": "string" } }
+                      }
+                    }
+                  }
+                },
+                "responses": { "204": { "description": "ok" } }
+              }
+            }
+          },
+          "components": { "schemas": {} }
+        }
+        """;
+
+    [Fact]
+    public void Load_ReadsOneWebhookIntoItsPayload()
+    {
+        var spec = Load(DeclaredWebhook);
+        var webhook = Assert.Single(spec.Webhooks);
+
+        Assert.Equal("newIssue", webhook.Name);
+        Assert.Equal("post", webhook.Operation.Verb);
+        Assert.Equal("newIssue", webhook.Operation.Path);
+        Assert.Equal("NewIssuePayload", webhook.Operation.Body?.Model);
+        Assert.Contains(spec.Schemas, schema => schema.Name == "NewIssuePayload");
+
+        // A webhook is received rather than called, so it names no client method.
+        Assert.Empty(spec.Operations);
+    }
+
+    [Fact]
+    public void Emit_NamesThePayloadAndReceiverOfOneWebhook()
+    {
+        var receiver = EmitWebhookReceivers(Load(DeclaredWebhook));
+
+        Assert.Contains("public interface INewIssueReceiver", receiver);
+        Assert.Contains("void Receive(NewIssuePayload payload);", receiver);
+        Assert.Contains("<see cref=\"NewIssuePayload\"/>", receiver);
+    }
+
     [Fact]
     public void Load_ReadsOneCallbackIntoItsExpressionAndPayload()
     {
@@ -5737,6 +5792,25 @@ public sealed class SpecLoaderTests
                 CodeGenSettings.Default)).Sources);
             return ReadGenerated(
                 Directory.GetFiles(directory, "*Links.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>The receiver interface the document's webhook writes.</summary>
+    private static string EmitWebhookReceivers(Spec spec)
+    {
+        var directory = Scratch();
+        try
+        {
+            Emitted.Write(WebhookReceivers.Emit(new WebhookReceiversRequest(
+                Plan(spec),
+                directory,
+                CodeGenSettings.Default)).Sources);
+            return ReadGenerated(
+                Directory.GetFiles(directory, "*Receiver.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {

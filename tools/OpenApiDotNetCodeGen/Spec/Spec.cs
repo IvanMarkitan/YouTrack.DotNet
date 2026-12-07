@@ -53,6 +53,13 @@ internal sealed record Spec
 
     public required IReadOnlyList<OperationInfo> Operations { get; init; }
 
+    /// <summary>
+    /// The webhooks the document declares, in name order. A webhook is delivered by the server
+    /// rather than called by the client, so it is kept apart from <see cref="Operations"/>: it
+    /// names no method, and its request body is the payload a receiver reads.
+    /// </summary>
+    public IReadOnlyList<WebhookInfo> Webhooks { get; init; } = [];
+
     public bool Equals(Spec? other) =>
         other is not null &&
         DefaultBaseUrl == other.DefaultBaseUrl &&
@@ -61,12 +68,15 @@ internal sealed record Spec
         NodeEquality.SameMap(ByName, other.ByName) &&
         NodeEquality.SameMap(ByPointer, other.ByPointer) &&
         NodeEquality.SameMap(SecuritySchemes, other.SecuritySchemes) &&
-        NodeEquality.SameSequence(Operations, other.Operations);
+        NodeEquality.SameSequence(Operations, other.Operations) &&
+        NodeEquality.SameSequence(Webhooks, other.Webhooks);
 
     public override int GetHashCode() =>
         NodeEquality.Combine(
             NodeEquality.HashSequence(Schemas),
             NodeEquality.Combine(
                 NodeEquality.HashSequence(Operations),
-                NodeEquality.HashMap(SecuritySchemes)));
+                NodeEquality.Combine(
+                    NodeEquality.HashSequence(Webhooks),
+                    NodeEquality.HashMap(SecuritySchemes))));
 }

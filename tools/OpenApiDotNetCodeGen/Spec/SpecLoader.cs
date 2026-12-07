@@ -101,6 +101,10 @@ internal static class SpecLoader
             }
         }
 
+        // A webhook is delivered by the server rather than called by the client, so its operations
+        // are read into a list of their own: the payload is typed from them, but no method is.
+        ReadWebhooks(draft, root);
+
         // A re-export that lists the same schemas, properties and paths in another order is the same
         // document, so every collection is put in one canonical order before any pass reads it:
         // otherwise the members move about and bury the real change in churn. Ordering here rather
@@ -113,6 +117,13 @@ internal static class SpecLoader
             return byPath != 0 ? byPath : string.CompareOrdinal(left.Verb, right.Verb);
         });
 
+        // A webhook arrives under a name rather than a route, so the name is the key that orders it.
+        draft.Webhooks.Sort(static (left, right) =>
+        {
+            var byName = string.CompareOrdinal(left.Name, right.Name);
+            return byName != 0 ? byName : string.CompareOrdinal(left.Operation.Verb, right.Operation.Verb);
+        });
+
         // The inline models take names derived from the operation order, so they are registered
         // after that order is fixed and before the model list is sorted.
         RegisterInlineModels(draft);
@@ -120,6 +131,10 @@ internal static class SpecLoader
         // A callback is delivered by the server, so its body is the payload a receiver reads: it
         // takes a model of its own even though the callback itself takes no method.
         RegisterCallbackModels(draft);
+
+        // A webhook is delivered the same way, under a name rather than beside an operation, so its
+        // body becomes the payload model its receiver names.
+        RegisterWebhookModels(draft);
 
         // Every model is registered by now, so an $anchor or an $id can be answered with the class
         // its schema became before a base or a mapping target is read.
@@ -942,6 +957,34 @@ internal static class SpecLoader
         }
     }
 
+    /// <summary>
+    /// Registers each webhook's JSON request body as a model of its own, so the receiver a webhook
+    /// yields names the payload the server sends. A webhook takes no method, so this model is the
+    /// one type it contributes; the name is the webhook key plus <c>Payload</c>, and a document that
+    /// already has that schema keeps it the way an inline body does.
+    /// </summary>
+    private static void RegisterWebhookModels(Draft draft)
+    {
+        for (var index = 0; index < draft.Webhooks.Count; index++)
+        {
+            var webhook = draft.Webhooks[index];
+            if (webhook.Operation.Body is not { Kind: BodyKind.Json } body ||
+                RegisterPosition(
+                    draft,
+                    body.Schema,
+                    body.SchemaPointer ?? $"#/webhooks/{Pointer(webhook.Name)}/requestBody",
+                    Naming.Pascal(webhook.Name) + "Payload") is not { } model)
+            {
+                continue;
+            }
+
+            draft.Webhooks[index] = webhook with
+            {
+                Operation = webhook.Operation with { Body = body with { Model = model } },
+            };
+        }
+    }
+
     private static string MethodStem(OperationInfo operation)
     {
         const string ending = "Async";
@@ -1347,6 +1390,78 @@ internal static class SpecLoader
             return;
         }
 
+        ReadVerbs(
+            path,
+            item,
+            root,
+            draft.DefaultBaseUrl,
+            draft.Operations,
+            $"#/paths/{Pointer(path)}",
+            followed: null);
+    }
+
+    /// <summary>
+    /// Reads the document's root <c>webhooks</c> map. A webhook is a path item the server sends to,
+    /// written under a name the document chooses rather than a URL, so each verb it declares is read
+    /// into the webhook's own list — with its parameters, body and responses — and the name is the
+    /// path it is known by. They stay out of <c>draft.Operations</c>: a webhook is received rather
+    /// than called, so it names no client method. A key whose value is not an object contributes
+    /// nothing; lint names the shapes that cannot be read.
+    /// </summary>
+    private static void ReadWebhooks(Draft draft, JsonElement root)
+    {
+        if (!root.TryGetProperty("webhooks", out var webhooks) ||
+            webhooks.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        var followed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var entry in webhooks.EnumerateObject())
+        {
+            if (entry.Name.StartsWith("x-", StringComparison.Ordinal) || !Follow(entry.Value, followed))
+            {
+                continue;
+            }
+
+            var item = ResolvePathItem(entry.Value, root);
+            if (item.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            var operations = new List<OperationInfo>();
+            ReadVerbs(
+                entry.Name,
+                item,
+                root,
+                draft.DefaultBaseUrl,
+                operations,
+                $"#/webhooks/{Pointer(entry.Name)}",
+                followed);
+
+            foreach (var operation in operations)
+            {
+                draft.Webhooks.Add(new WebhookInfo { Name = entry.Name, Operation = operation });
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads every verb a path item declares into the list its operations belong to: the document's
+    /// own for a path, a webhook's private one for a delivery. <paramref name="pointer"/> reaches
+    /// the path item itself, so each operation's location is the JSON pointer the document writes
+    /// and a body registered for it is keyed at the position the document used.
+    /// </summary>
+    private static void ReadVerbs(
+        string path,
+        JsonElement item,
+        JsonElement root,
+        string? documentBaseUrl,
+        List<OperationInfo> operations,
+        string pointer,
+        HashSet<string>? followed)
+    {
         var pathLevel = ReadParameters(item, root);
         var description = Text(item, "description");
 
@@ -1354,17 +1469,20 @@ internal static class SpecLoader
         {
             if (Verbs.Contains(entry.Name))
             {
+                var verb = entry.Name.ToLowerInvariant();
                 ReadOperation(new OperationRead
                 {
-                    Operations = draft.Operations,
+                    Operations = operations,
                     Operation = entry.Value,
-                    Verb = entry.Name.ToLowerInvariant(),
+                    Verb = verb,
                     Path = path,
                     PathLevel = pathLevel,
                     PathDescription = description,
                     PathItem = item,
-                    DocumentBaseUrl = draft.DefaultBaseUrl,
+                    DocumentBaseUrl = documentBaseUrl,
                     Root = root,
+                    Location = $"{pointer}/{verb}",
+                    Followed = followed,
                 });
             }
         }
@@ -1380,15 +1498,17 @@ internal static class SpecLoader
                 {
                     ReadOperation(new OperationRead
                     {
-                        Operations = draft.Operations,
+                        Operations = operations,
                         Operation = entry.Value,
                         Verb = entry.Name,
                         Path = path,
                         PathLevel = pathLevel,
                         PathDescription = description,
                         PathItem = item,
-                        DocumentBaseUrl = draft.DefaultBaseUrl,
+                        DocumentBaseUrl = documentBaseUrl,
                         Root = root,
+                        Location = $"{pointer}/{entry.Name}",
+                        Followed = followed,
                     });
                 }
             }
@@ -2269,8 +2389,9 @@ internal static class SpecLoader
 
     /// <summary>
     /// The collections a load fills before it answers an immutable <see cref="Spec"/>: the schemas by
-    /// name and by pointer, the operations, and the references the load met that name no schema. It
-    /// is the only mutable state a load keeps, and nothing outside this class ever sees it.
+    /// name and by pointer, the operations, the webhooks the server delivers, and the references the
+    /// load met that name no schema. It is the only mutable state a load keeps, and nothing outside
+    /// this class ever sees it.
     /// </summary>
     private sealed class Draft
     {
@@ -2285,6 +2406,8 @@ internal static class SpecLoader
         public List<SchemaInfo> Schemas { get; } = [];
 
         public List<OperationInfo> Operations { get; } = [];
+
+        public List<WebhookInfo> Webhooks { get; } = [];
 
         public Dictionary<string, SchemaInfo> ByName { get; } = new(StringComparer.Ordinal);
 
@@ -2362,6 +2485,7 @@ internal static class SpecLoader
                 ByPointer = byPointer,
                 SecuritySchemes = SecuritySchemes,
                 Operations = [.. Operations],
+                Webhooks = [.. Webhooks],
             };
         }
     }

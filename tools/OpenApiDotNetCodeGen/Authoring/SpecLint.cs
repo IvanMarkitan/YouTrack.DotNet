@@ -219,10 +219,10 @@ internal static class SpecLint
             case JsonObject item:
                 foreach (var (key, child) in item)
                 {
-                    // A webhook operation is warned about and not read, so a schema in one is not a
-                    // schema this generator loads; an extension is not read at all.
+                    // An extension is not read at all, and a payload's members are data; a
+                    // webhook's operations are read like a path's, so a schema in one is checked.
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
@@ -380,7 +380,7 @@ internal static class SpecLint
                 foreach (var (key, value) in item)
                 {
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
@@ -429,10 +429,10 @@ internal static class SpecLint
             case JsonObject item:
                 foreach (var (key, child) in item)
                 {
-                    // A webhook operation is warned about and not read, so a schema in one is not
-                    // one this generator loads; an extension and a payload are data.
+                    // An extension and a payload are data, not schema positions; a webhook's
+                    // operations are read like a path's, so a keyword in one is checked.
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
@@ -2170,7 +2170,7 @@ internal static class SpecLint
                 foreach (var (key, value) in item.ToList())
                 {
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
@@ -2283,7 +2283,7 @@ internal static class SpecLint
                 foreach (var (key, value) in item)
                 {
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }
@@ -2687,6 +2687,13 @@ internal static class SpecLint
         Uri.TryCreate(documentUri, url, out var resolved) &&
         SpecLoader.IsHttp(resolved);
 
+    /// <summary>
+    /// The document's root <c>webhooks</c> map. Each entry is a path item the server sends to, so
+    /// its operations are read like a path's — their parameters, body and responses — since the
+    /// payload a receiver reads is typed from them. A webhook written as a <c>$ref</c> is checked
+    /// where the component is written, so the same path item is not reported once per name that
+    /// reaches it.
+    /// </summary>
     private static void CheckWebhooks(JsonObject document, List<LintFinding> findings)
     {
         if (document["webhooks"] is not { } webhooks)
@@ -2694,13 +2701,39 @@ internal static class SpecLint
             return;
         }
 
-        if (webhooks is JsonObject { Count: > 0 })
-        {
-            findings.Add(new LintFinding.WebhooksNotGenerated());
-        }
-        else if (webhooks is not JsonObject)
+        if (webhooks is not JsonObject map)
         {
             findings.Add(new LintFinding.WebhooksNotAnObject());
+            return;
+        }
+
+        foreach (var (name, node) in map)
+        {
+            if (IsExtension(name))
+            {
+                continue;
+            }
+
+            if (node is not JsonObject pathItem)
+            {
+                findings.Add(new LintFinding.WebhookNotAnObject(name));
+                continue;
+            }
+
+            if (pathItem.ContainsKey("$ref"))
+            {
+                continue;
+            }
+
+            var resolved = ResolvePathItem(pathItem, document);
+            var parameters = CheckParameters(name, Parameters(resolved, name, findings), document, findings);
+            foreach (var (verb, operationNode) in resolved)
+            {
+                if (SpecLoader.Verbs.Contains(verb))
+                {
+                    CheckOperation(name, verb.ToLowerInvariant(), operationNode, parameters, document, findings);
+                }
+            }
         }
     }
 
@@ -2744,12 +2777,10 @@ internal static class SpecLint
 
                 foreach (var (key, value) in item.ToList())
                 {
-                    // A webhook operation is warned about and never generated, so a nullable in
-                    // one is not a repair the run could honour; an extension and a payload are data.
+                    // An extension and a payload are data; a webhook's operations are read
+                    // like a path's, so a nullable in one is repaired with it.
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) ||
-                            IsExtension(key) ||
-                            key is "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key)))
                     {
                         continue;
                     }

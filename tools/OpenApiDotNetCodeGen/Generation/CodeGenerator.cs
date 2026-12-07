@@ -311,6 +311,13 @@ public static class CodeGenerator
                 new LinkRoutesRequest(source, layout.ModelsStaging, names, settings));
             sources.AddRange(linkSources);
 
+            // A webhook is delivered by the server rather than called by the client, so its
+            // operation names no method: a receiver interface beside the request models says what
+            // a host reads when it fires.
+            var (webhookSources, webhookReceivers) = WebhookReceivers.Emit(
+                new WebhookReceiversRequest(source, layout.ModelsStaging, settings));
+            sources.AddRange(webhookSources);
+
             var jsonSchemaCount = 0;
             if (layout.JsonSchemaStaging is not null)
             {
@@ -359,7 +366,7 @@ public static class CodeGenerator
                 Security = security,
                 Sources = sources,
                 Warnings = [.. run.Warnings, .. warnings],
-                GeneratedRecords = [.. parameterRecords, .. headerRecords, .. callbackClasses, .. linkClasses],
+                GeneratedRecords = [.. parameterRecords, .. headerRecords, .. callbackClasses, .. linkClasses, .. webhookReceivers],
                 JsonSchemaCount = jsonSchemaCount,
                 UntypedReferences = source.Untyped.Order(StringComparer.Ordinal).ToList(),
             });

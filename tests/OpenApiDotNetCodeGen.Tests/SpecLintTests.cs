@@ -3997,7 +3997,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_ReadsACallbackAndIgnoresAWebhook()
+    public void Analyze_ReadsACallbackAndItsWebhook()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -4049,16 +4049,19 @@ public sealed class SpecLintTests
             }
             """));
 
-        Assert.Equal(1, report.ErrorCount);
+        Assert.Equal(2, report.ErrorCount);
         Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("callbacks are not generated"));
         Assert.Contains(report.Findings, finding => finding.Message.EndsWith("/nullable is not a boolean", StringComparison.Ordinal));
         Assert.Contains(
             report.Findings,
             finding => finding.Message.Contains("oneOf") && finding.Message.Contains("maps to JsonElement"));
+
+        // A webhook's operations are read like a path's, so a payload written as a reference is
+        // resolved: this one names no schema, and that is reported where the document writes it.
         Assert.Contains(
             report.Findings,
-            finding => finding.Message == "webhooks are not generated as client operations");
-        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("does not resolve"));
+            finding => finding.Message.Contains("/webhooks/newIssue/post/requestBody") &&
+                finding.Message.Contains("does not resolve"));
     }
 
     [Fact]

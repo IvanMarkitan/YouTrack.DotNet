@@ -129,10 +129,13 @@ generated whole. What each still lacks:
   while any other value is reported once at the document, because every schema is still typed with
   the 2020-12 vocabulary the loader implements. What it still lacks is the rest of JSON Schema
   2020-12 — a numeric `exclusiveMinimum` is not modelled, so a document that leans on it generates
-  with a looser type rather than failing. `webhooks` warn and are not generated.
+  with a looser type rather than failing. A `webhooks` entry yields no client method — the server
+  sends to a URL the caller registers with the provider — but its request body is registered as a
+  `<name>Payload` model and a `public interface I<Name>Receiver` beside the request models gives a
+  host one typed `Receive` method per delivery.
 * **3.2** — the thinnest of the three: the `query` verb, `additionalOperations` and the `querystring`
   parameter reach the emitted client, while an item's `itemSchema` and a tag's hierarchical parent are
-  not modelled at all, and `webhooks` is still only a warning.
+  not modelled at all; a webhook is read as 3.1 reads it, as a payload and a receiver.
 
 `CodeGenerator.Validate` proves a document conforms to the official schema for its dialect; it says
 nothing about how faithfully the emitted client follows it.

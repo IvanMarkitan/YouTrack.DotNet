@@ -599,7 +599,7 @@ repaired in memory:
 - **Warnings** are printed and generation continues: a `oneOf`/`anyOf` or type union that no single
   discriminated base can carry, and so maps to `JsonElement` (the members of one that are all
   references into such a hierarchy are typed as that base), a parameter with neither `schema` nor
-  `content`, a webhook not becoming a client operation, the
+  `content`, the
   `headers` of a status the method does not select, a `false` schema in a 3.1 or 3.2 document, which
   accepts no value and leaves no C# type that could express that, a `deepObject` parameter, a header
   parameter named `Accept`, `Content-Type` or `Authorization` being ignored by the transport,

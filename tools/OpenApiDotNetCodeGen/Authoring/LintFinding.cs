@@ -364,12 +364,12 @@ public abstract record LintFinding
             fallback is null
                 ? "servers[0].url is relative; it is resolved against an absolute $self, otherwise the client is generated without a default base URL"
                 : $"servers[0].url is relative; it is resolved against an absolute $self, otherwise the base URL falls back to {fallback}"),
-        WebhooksNotGenerated => (
-            LintSeverity.Warning,
-            "webhooks are not generated as client operations"),
         WebhooksNotAnObject => (
             LintSeverity.Error,
             "webhooks is not an object"),
+        WebhookNotAnObject { Name: var name } => (
+            LintSeverity.Error,
+            $"webhooks: webhook '{name}' is not an object"),
         NullableRewritten { Where: var where, Type: var type } => (
             LintSeverity.Fixed,
             $"{where}: nullable rewritten as type [{type}, null]"),
@@ -602,9 +602,9 @@ public abstract record LintFinding
 
     public sealed record ServerUrlRelative(string? Fallback) : LintFinding;
 
-    public sealed record WebhooksNotGenerated : LintFinding;
-
     public sealed record WebhooksNotAnObject : LintFinding;
+
+    public sealed record WebhookNotAnObject(string Name) : LintFinding;
 
     public sealed record NullableRewritten(string Where, string Type) : LintFinding;
 

@@ -67,6 +67,9 @@ internal sealed class ModelDirection
                 .SelectMany(static operation => operation.Callbacks
                     .Select(static callback => callback.Operation)
                     .Prepend(operation))
+                // A webhook is delivered by the server, so its body is the payload a receiver reads
+                // and belongs beside the requests whatever the model-domain policy chose.
+                .Concat(spec.Webhooks.Select(static webhook => webhook.Operation))
                 .Select(static operation => operation.Body)
                 .OfType<BodyInfo>()
                 .Select(body => Root(spec, untyped, body.Schema, body.Model, body.Kind))

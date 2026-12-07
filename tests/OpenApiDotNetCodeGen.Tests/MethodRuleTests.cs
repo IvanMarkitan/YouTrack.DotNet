@@ -719,11 +719,14 @@ public sealed class MethodRuleTests
     /// <summary>
     /// The signatures over three parameters the tool's own sources still carry. It counts every
     /// method and local function under <c>tools/</c> after the grouping pass, and the widest is
-    /// seven — <c>SpecLint.CheckUnsupported</c> and <c>SpecLoader.ReadOperation</c>. Raised from 75
+    /// seven — <c>SpecLint.CheckUnsupported</c>, <c>SpecLoader.ReadOperation</c> and
+    /// <c>SpecLoader.ReadVerbs</c>. Raised from 75
     /// by the tuple pass: <c>SpecLoader.RegisterTupleItems</c> and <c>RegisterTupleTail</c> each
-    /// take the draft, the schema, the pointer and the stem a position is named from.
+    /// take the draft, the schema, the pointer and the stem a position is named from. Raised again
+    /// by the webhook pass: <c>SpecLoader.ReadVerbs</c> reads a path's verbs and a webhook's alike,
+    /// so it takes the pointer they are written at and whether a <c>$ref</c> was followed.
     /// </summary>
-    private const int EngineWideSignatures = 77;
+    private const int EngineWideSignatures = 78;
 
     /// <summary>
     /// The emitted methods the pinned document supplies more than three arguments to: one operation,

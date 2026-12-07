@@ -1450,9 +1450,6 @@ public sealed class GenerationTests
             Assert.DoesNotContain(
                 result.LintFindings,
                 finding => finding.Message.Contains("servers are ignored", StringComparison.Ordinal));
-            Assert.Contains(
-                result.LintFindings,
-                finding => finding.Message == "webhooks are not generated as client operations");
             Assert.DoesNotContain(
                 result.LintFindings,
                 finding => finding.Message.Contains("callbacks are not generated"));
@@ -1667,6 +1664,74 @@ public sealed class GenerationTests
             Assert.Contains("public static class PostSubscriptionsCallbacks", routes);
             Assert.Contains("public const string OnEvent = \"{$request.body#/callbackUrl}\";", routes);
             Assert.Contains("<see cref=\"OnEventPayload\"/>", routes);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesThePayloadAndReceiverOfOneWebhook()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {},
+                  "webhooks": {
+                    "newIssue": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": {
+                                "type": "object",
+                                "required": ["id"],
+                                "properties": { "id": { "type": "string" } }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "ok" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Severity == LintSeverity.Error);
+
+            var payload = File.ReadAllText(
+                Path.Combine(contracts, "Models", "Requests", "NewIssuePayload.cs"));
+            Assert.Contains("public partial record NewIssuePayload", payload);
+
+            var receiver = File.ReadAllText(
+                Path.Combine(contracts, "Models", "Requests", "INewIssueReceiver.cs"));
+            Assert.Contains("public interface INewIssueReceiver", receiver);
+            Assert.Contains("void Receive(NewIssuePayload payload);", receiver);
+
+            // A webhook names no route, so it contributes no operation and no client method.
+            Assert.Equal(0, result.OperationCount);
         }
         finally
         {
