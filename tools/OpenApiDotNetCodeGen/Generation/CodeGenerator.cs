@@ -305,6 +305,12 @@ public static class CodeGenerator
                 new CallbackRoutesRequest(source, layout.ModelsStaging, names, settings));
             sources.AddRange(callbackSources);
 
+            // A link is a follow-up call read from a response, so it names a method rather than a
+            // payload: a class of constants beside the response models says where each one leads.
+            var (linkSources, linkClasses) = LinkRoutes.Emit(
+                new LinkRoutesRequest(source, layout.ModelsStaging, names, settings));
+            sources.AddRange(linkSources);
+
             var jsonSchemaCount = 0;
             if (layout.JsonSchemaStaging is not null)
             {
@@ -352,7 +358,7 @@ public static class CodeGenerator
                 Settings = settings,
                 Sources = sources,
                 Warnings = [.. run.Warnings, .. warnings],
-                GeneratedRecords = [.. parameterRecords, .. headerRecords, .. callbackClasses],
+                GeneratedRecords = [.. parameterRecords, .. headerRecords, .. callbackClasses, .. linkClasses],
                 JsonSchemaCount = jsonSchemaCount,
                 UntypedReferences = source.Untyped.Order(StringComparer.Ordinal).ToList(),
             });

@@ -1052,9 +1052,9 @@ internal static class SpecLint
     }
 
     /// <summary>
-    /// Checks the reusable responses and request bodies a local <c>$ref</c> can inline. The loader
-    /// resolves them at the use site, so a malformed media map here would drop the declared body
-    /// with nothing left for the operation's own check to see.
+    /// Checks the reusable responses, request bodies and links a local <c>$ref</c> can inline. The
+    /// loader resolves them at the use site, so a malformed media map here would drop the declared
+    /// body with nothing left for the operation's own check to see.
     /// </summary>
     private static void CheckComponentBodies(JsonObject document, List<LintFinding> findings)
     {
@@ -1083,7 +1083,7 @@ internal static class SpecLint
                     var (target, nested) = RefTarget(document, response, where, "responses", findings);
                     if (target is not null && !nested)
                     {
-                        CheckResponseObject(where, target, findings, status: null);
+                        CheckResponseObject(where, target, document, findings, status: null);
                     }
                 }
             }
@@ -1107,6 +1107,32 @@ internal static class SpecLint
                     }
 
                     CheckRequestBodyObject(where, body, findings);
+                }
+            }
+        }
+
+        if (components.TryGetPropertyValue("links", out var linksNode) && linksNode is not null)
+        {
+            if (linksNode is not JsonObject links)
+            {
+                findings.Add(new LintFinding.ComponentLinksNotAnObject());
+            }
+            else
+            {
+                foreach (var (name, node) in links)
+                {
+                    var where = $"#/components/links/{name}";
+                    if (node is not JsonObject link)
+                    {
+                        findings.Add(new LintFinding.ComponentLinkNotAnObject(name));
+                        continue;
+                    }
+
+                    var (target, nested) = RefTarget(document, link, where, "links", findings);
+                    if (target is not null && !nested)
+                    {
+                        CheckLink(where, target, findings);
+                    }
                 }
             }
         }
@@ -1154,7 +1180,7 @@ internal static class SpecLint
             var (target, _) = RefTarget(document, item, site, "responses", findings);
             if (target is not null)
             {
-                CheckResponseObject(site, target, findings, status);
+                CheckResponseObject(site, target, document, findings, status);
             }
         }
     }
@@ -1567,6 +1593,7 @@ internal static class SpecLint
     private static void CheckResponseObject(
         string where,
         JsonObject response,
+        JsonObject document,
         List<LintFinding> findings,
         string? status)
     {
@@ -1592,16 +1619,67 @@ internal static class SpecLint
             }
         }
 
-        if (response.TryGetPropertyValue("links", out var links))
+        if (response.TryGetPropertyValue("links", out var linksNode))
         {
-            if (links is JsonObject { Count: > 0 })
+            CheckResponseLinks(linksNode, new LinkCheck(where, document, findings));
+        }
+    }
+
+    /// <summary>One response's link map and the read it is checked against.</summary>
+    private sealed record LinkCheck(string Where, JsonObject Document, List<LintFinding> Findings);
+
+    /// <summary>
+    /// The links the selected response declares: each one is a follow-up call the emitter names, so
+    /// the map and the links inside it are checked here. A link written as a reference to its own
+    /// component is checked at the component, the way a component response is.
+    /// </summary>
+    private static void CheckResponseLinks(JsonNode? linksNode, LinkCheck check)
+    {
+        if (linksNode is not JsonObject links)
+        {
+            check.Findings.Add(new LintFinding.ResponseLinksNotAnObject(check.Where));
+            return;
+        }
+
+        foreach (var (name, linkNode) in links)
+        {
+            var site = $"{check.Where} link {name}";
+            if (linkNode is not JsonObject link)
             {
-                findings.Add(new LintFinding.ResponseLinksNotGenerated(where));
+                check.Findings.Add(new LintFinding.ResponseLinkNotAnObject(site));
+                continue;
             }
-            else if (links is not JsonObject)
+
+            if (NamesComponentEntry(link, "links"))
             {
-                findings.Add(new LintFinding.ResponseLinksNotAnObject(where));
+                continue;
             }
+
+            var (target, _) = RefTarget(check.Document, link, site, "links", check.Findings);
+            if (target is not null)
+            {
+                CheckLink(site, target, check.Findings);
+            }
+        }
+    }
+
+    /// <summary>
+    /// One link: the operation a response points a caller at. The specification requires
+    /// <c>operationId</c> or <c>operationRef</c>, so a link naming neither points nowhere and the
+    /// emitter writes no route for it; a <c>parameters</c> map that is not an object supplies nothing,
+    /// so the arguments it writes would be lost without a word.
+    /// </summary>
+    private static void CheckLink(string where, JsonObject link, List<LintFinding> findings)
+    {
+        if (StringValue(link["operationId"]) is not { Length: > 0 } &&
+            StringValue(link["operationRef"]) is not { Length: > 0 })
+        {
+            findings.Add(new LintFinding.ResponseLinkNamesNoOperation(where));
+        }
+
+        if (link.TryGetPropertyValue("parameters", out var parameters) && parameters is not JsonObject)
+        {
+            findings.Add(new LintFinding.LinkParametersNotAnObject(where));
         }
     }
 

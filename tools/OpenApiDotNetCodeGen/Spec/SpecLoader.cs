@@ -1698,6 +1698,10 @@ internal static class SpecLoader
         // carries a body; each one keeps the schema that types its value.
         var headers = ReadHeaders(response, root);
 
+        // A link names a follow-up call rather than a payload, so it is read beside the headers: the
+        // emitter turns it into the route the caller follows.
+        var links = ReadLinks(response, root);
+
         // The prose the document writes for the selected status: a response's own description is
         // what the method's returns tag says when it carries one.
         var description = Text(response, "description");
@@ -1705,7 +1709,7 @@ internal static class SpecLoader
         if (!response.TryGetProperty("content", out var content) ||
             content.ValueKind != JsonValueKind.Object)
         {
-            return new ResponseInfo { Headers = headers, Description = description };
+            return new ResponseInfo { Headers = headers, Links = links, Description = description };
         }
 
         return SelectMedia(content, root) is { } media
@@ -1715,10 +1719,11 @@ internal static class SpecLoader
                 Schema = media.Schema.ValueKind == JsonValueKind.Undefined ? null : media.Schema,
                 ContentType = media.MediaType,
                 Headers = headers,
+                Links = links,
                 Description = description,
                 SchemaPointer = ResponsePointer(raw, basePointer, selectedName, media.MediaType),
             }
-            : new ResponseInfo { Headers = headers, Description = description };
+            : new ResponseInfo { Headers = headers, Links = links, Description = description };
     }
 
     /// <summary>
@@ -1775,6 +1780,74 @@ internal static class SpecLoader
 
         return headers;
     }
+
+    /// <summary>
+    /// The links the selected response declares, in document order. A link written as a
+    /// <c>$ref</c> into <c>components.links</c> is read as the link object it names, so a shared link
+    /// is read the way an inline one is.
+    /// </summary>
+    private static List<LinkInfo> ReadLinks(JsonElement response, JsonElement root)
+    {
+        var links = new List<LinkInfo>();
+        if (!response.TryGetProperty("links", out var map) || map.ValueKind != JsonValueKind.Object)
+        {
+            return links;
+        }
+
+        foreach (var entry in map.EnumerateObject())
+        {
+            var link = Resolve(entry.Value, root);
+            if (link.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            links.Add(new LinkInfo
+            {
+                Name = entry.Name,
+                OperationId = Text(link, "operationId"),
+                OperationRef = Text(link, "operationRef"),
+                Parameters = ReadLinkParameters(link),
+                RequestBody = Expression(link, "requestBody"),
+                Description = Text(link, "description"),
+            });
+        }
+
+        return links;
+    }
+
+    /// <summary>
+    /// The parameters a link supplies, in document order: each keeps the name the target operation
+    /// declares and the expression or value the document writes for it.
+    /// </summary>
+    private static List<LinkParameterInfo> ReadLinkParameters(JsonElement link)
+    {
+        var parameters = new List<LinkParameterInfo>();
+        if (!link.TryGetProperty("parameters", out var map) || map.ValueKind != JsonValueKind.Object)
+        {
+            return parameters;
+        }
+
+        foreach (var entry in map.EnumerateObject())
+        {
+            parameters.Add(new LinkParameterInfo { Name = entry.Name, Value = Expression(entry.Value) });
+        }
+
+        return parameters;
+    }
+
+    /// <summary>
+    /// The text a link carries for one value: a runtime expression or literal written as a string, or
+    /// the JSON text of a value written another way, so a constant can hold either.
+    /// </summary>
+    private static string Expression(JsonElement value) =>
+        value.ValueKind == JsonValueKind.String
+            ? value.GetString() ?? string.Empty
+            : value.GetRawText();
+
+    /// <summary>The text a link carries under one name, or <see langword="null"/> when it writes none.</summary>
+    private static string? Expression(JsonElement link, string name) =>
+        link.TryGetProperty(name, out var value) ? Expression(value) : null;
 
     /// <summary>
     /// The pointer the selected response schema is written at: through the response object's own

@@ -3,10 +3,11 @@ using System.Globalization;
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
-/// The name a record the generator synthesizes takes beside the models a document declares. Both a
-/// response's headers record and an operation's callback routes are named after the method that
-/// produces them, so a schema already carrying that name keeps it and the synthesized one takes a
-/// numbered suffix instead — the same rule the loader applies to an inline model.
+/// The name a record the generator synthesizes takes beside the models a document declares. A
+/// response's headers record, an operation's callback routes and its response links are all named
+/// after the method that produces them, so a schema already carrying that name keeps it and the
+/// synthesized one takes a numbered suffix instead — the same rule the loader applies to an inline
+/// model.
 /// </summary>
 internal static class GeneratedTypeName
 {

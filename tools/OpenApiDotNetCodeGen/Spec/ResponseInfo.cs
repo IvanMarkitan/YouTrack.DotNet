@@ -35,6 +35,16 @@ internal sealed record ResponseInfo
     public bool HasHeaders => Headers.Count > 0;
 
     /// <summary>
+    /// The links the selected response declares, in document order: each names an operation a caller
+    /// can follow from the response, with the arguments that call supplies. A link is not part of the
+    /// body, so it reaches the caller as the route the emitter writes rather than as a payload member.
+    /// </summary>
+    public IReadOnlyList<LinkInfo> Links { get; init; } = [];
+
+    /// <summary>True when <see cref="Links"/> is not empty.</summary>
+    public bool HasLinks => Links.Count > 0;
+
+    /// <summary>
     /// The selected response's own <c>description</c> as the document writes it, or
     /// <see langword="null"/> when it writes none. The method's <c>returns</c> tag takes this text
     /// when it exists and falls back to a fixed sentence otherwise.
@@ -50,6 +60,7 @@ internal sealed record ResponseInfo
         Model == other.Model &&
         HasContent == other.HasContent &&
         NodeEquality.SameSequence(Headers, other.Headers) &&
+        NodeEquality.SameSequence(Links, other.Links) &&
         Description == other.Description &&
         ContentType == other.ContentType &&
         (Schema is null
@@ -57,9 +68,11 @@ internal sealed record ResponseInfo
             : other.Schema is { } schema && NodeEquality.SameSchema(Schema.Value, schema));
 
     public override int GetHashCode() =>
-        Headers.Aggregate(
-            NodeEquality.Combine(
-                ContentType.GetHashCode() ^ (Description?.GetHashCode() ?? 0),
-                Schema is { } schema ? NodeEquality.HashSchema(schema) : 0),
-            static (hash, header) => NodeEquality.Combine(hash, header.GetHashCode()));
+        Links.Aggregate(
+            Headers.Aggregate(
+                NodeEquality.Combine(
+                    ContentType.GetHashCode() ^ (Description?.GetHashCode() ?? 0),
+                    Schema is { } schema ? NodeEquality.HashSchema(schema) : 0),
+                static (hash, header) => NodeEquality.Combine(hash, header.GetHashCode())),
+            static (hash, link) => NodeEquality.Combine(hash, link.GetHashCode()));
 }

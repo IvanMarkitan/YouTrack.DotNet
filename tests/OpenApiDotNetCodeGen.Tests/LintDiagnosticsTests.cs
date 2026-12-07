@@ -15,7 +15,7 @@ public sealed class LintDiagnosticsTests
         var ids = Cases().Select(LintDiagnostics.Id).ToList();
 
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(109, ids.Count);
+        Assert.Equal(113, ids.Count);
         Assert.All(ids, static id => Assert.Matches("^OPENAPI[A-Za-z0-9]+$", id));
         Assert.All(
             Cases(),

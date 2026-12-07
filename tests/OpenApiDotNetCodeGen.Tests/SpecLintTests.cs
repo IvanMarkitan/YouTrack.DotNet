@@ -1134,7 +1134,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsAboutLinksAndAboutAHeaderTheMethodDoesNotCarry()
+    public void Analyze_WarnsAboutAHeaderTheMethodDoesNotCarry()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -1185,16 +1185,91 @@ public sealed class SpecLintTests
 
         Assert.Equal(0, report.ErrorCount);
         Assert.Equal(
-            new[]
-            {
-                "#/components/responses/Ok: response links are not generated",
-                "GET /x response 200: response links are not generated",
-                "GET /x response 400: response headers are not generated",
-            },
+            new[] { "GET /x response 400: response headers are not generated" },
             report.Findings
                 .Where(finding => finding.Severity == LintSeverity.Warning)
                 .Select(finding => finding.Message)
                 .OrderBy(message => message, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Analyze_AcceptsALinkThatNamesAnOperationAndSuppliesItsParameters()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "operationId": "getX",
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "links": {
+                          "self": { "operationId": "getX", "parameters": { "id": "$response.body#/id" } },
+                          "other": { "$ref": "#/components/links/Other" }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "links": { "Other": { "operationRef": "other.json#/paths/~1x/get" } }
+              }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_ReportsALinkThatIsNotAnObjectOrNamesNoOperation()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "links": {
+                          "bad": 5,
+                          "empty": { "description": "nowhere" },
+                          "unreadable": { "operationId": "getX", "parameters": [] }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {},
+                "links": { "Bad": [] }
+              }
+            }
+            """));
+
+        Assert.Equal(
+            new[]
+            {
+                "GET /x response 200 link bad: link is not an object",
+                "GET /x response 200 link empty: link names no operationId or operationRef",
+                "GET /x response 200 link unreadable: parameters is not an object",
+                "#/components/links/Bad: link is not an object",
+            },
+            report.Findings
+                .Where(finding => finding.Severity == LintSeverity.Error)
+                .Select(finding => finding.Message));
     }
 
     [Fact]

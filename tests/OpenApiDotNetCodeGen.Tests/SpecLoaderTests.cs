@@ -1721,6 +1721,118 @@ public sealed class SpecLoaderTests
         Assert.DoesNotContain("response headers are read as", plain);
     }
 
+    /// <summary>
+    /// A document whose one response links to an operation the same document declares, supplying
+    /// that call one path parameter from the response body.
+    /// </summary>
+    private const string DeclaredLink =
+        """
+        {
+          "openapi": "3.1.0",
+          "info": { "title": "Issues", "version": "1.0" },
+          "paths": {
+            "/issues": {
+              "get": {
+                "operationId": "listIssues",
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "links": {
+                      "latest": {
+                        "operationId": "getIssue",
+                        "parameters": { "id": "$response.body#/0/id" },
+                        "description": "The newest issue."
+                      }
+                    },
+                    "content": {
+                      "application/json": {
+                        "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Issue" } }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/issues/{id}": {
+              "get": {
+                "operationId": "getIssue",
+                "parameters": [
+                  { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Issue" } } }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": { "Issue": { "type": "object", "properties": { "id": { "type": "string" } } } }
+          }
+        }
+        """;
+
+    [Fact]
+    public void Load_ReadsOneLinkIntoItsTargetAndParameters()
+    {
+        var spec = Load(DeclaredLink);
+        var operation = Assert.Single(spec.Operations, operation => operation.OperationId == "listIssues");
+        var link = Assert.Single(operation.Response.Links);
+
+        Assert.Equal("latest", link.Name);
+        Assert.Equal("getIssue", link.OperationId);
+        Assert.Null(link.OperationRef);
+        Assert.Equal("The newest issue.", link.Description);
+        var parameter = Assert.Single(link.Parameters);
+        Assert.Equal("id", parameter.Name);
+        Assert.Equal("$response.body#/0/id", parameter.Value);
+    }
+
+    [Fact]
+    public void Emit_NamesTheTargetAndParametersOfOneLink()
+    {
+        var routes = EmitLinks(Load(DeclaredLink));
+
+        Assert.Contains("public static class ListIssuesLinks", routes);
+        Assert.Contains("public const string Latest = \"GetIssueAsync\";", routes);
+        Assert.Contains("<c>GET /issues/{id}</c>", routes);
+        Assert.Contains("It supplies <c>id</c> as <c>$response.body#/0/id</c>.", routes);
+        Assert.Contains("The newest issue.", routes);
+    }
+
+    [Fact]
+    public void Emit_KeepsTheOperationReferenceOfALinkIntoAnotherDocument()
+    {
+        var routes = EmitLinks(Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Issues", "version": "1.0" },
+              "paths": {
+                "/issues": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "links": { "other": { "operationRef": "other.json#/paths/~1issues/get" } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Contains("public static class GetIssuesLinks", routes);
+        Assert.Contains(
+            "public const string Other = \"other.json#/paths/~1issues/get\";",
+            routes);
+        Assert.Contains("as the document writes it", routes);
+    }
+
     /// <summary>A document whose one operation declares one callback the server delivers to.</summary>
     private const string DeclaredCallback =
         """
@@ -5461,6 +5573,26 @@ public sealed class SpecLoaderTests
                 CodeGenSettings.Default)).Sources);
             return ReadGenerated(
                 Directory.GetFiles(directory, "*ResponseHeaders.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>The response-links class the document's link-declaring operation writes.</summary>
+    private static string EmitLinks(Spec spec)
+    {
+        var directory = Scratch();
+        try
+        {
+            Emitted.Write(LinkRoutes.Emit(new LinkRoutesRequest(
+                Plan(spec),
+                directory,
+                OperationNaming.Assign(spec.Operations),
+                CodeGenSettings.Default)).Sources);
+            return ReadGenerated(
+                Directory.GetFiles(directory, "*Links.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {

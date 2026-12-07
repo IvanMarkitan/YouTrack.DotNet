@@ -1559,6 +1559,91 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WritesTheTargetAndParametersOfOneResponseLink()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/issues": {
+                      "get": {
+                        "operationId": "listIssues",
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "links": {
+                              "latest": { "operationId": "getIssue", "parameters": { "id": "$response.body#/0/id" } }
+                            },
+                            "content": {
+                              "application/json": {
+                                "schema": {
+                                  "type": "array",
+                                  "items": { "$ref": "#/components/schemas/Issue" }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "/issues/{id}": {
+                      "get": {
+                        "operationId": "getIssue",
+                        "parameters": [
+                          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                        ],
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/Issue" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": { "Issue": { "type": "object", "properties": { "id": { "type": "string" } } } }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Severity == LintSeverity.Error);
+
+            var links = File.ReadAllText(
+                Path.Combine(contracts, "Models", "Responses", "ListIssuesLinks.cs"));
+            Assert.Contains("public static class ListIssuesLinks", links);
+            Assert.Contains("public const string Latest = \"GetIssueAsync\";", links);
+            Assert.Contains("<c>GET /issues/{id}</c>", links);
+            Assert.Contains("It supplies <c>id</c> as <c>$response.body#/0/id</c>.", links);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_RefusesAnAdditionalOperationThatIsNotAMethodToken()
     {
         var root = Scratch();

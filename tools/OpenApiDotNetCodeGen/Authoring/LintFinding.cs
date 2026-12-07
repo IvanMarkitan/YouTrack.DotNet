@@ -170,6 +170,12 @@ public abstract record LintFinding
         ComponentRequestBodyNotAnObject { Name: var name } => (
             LintSeverity.Error,
             $"#/components/requestBodies/{name}: requestBody is not an object"),
+        ComponentLinksNotAnObject => (
+            LintSeverity.Error,
+            "components.links is not an object"),
+        ComponentLinkNotAnObject { Name: var name } => (
+            LintSeverity.Error,
+            $"#/components/links/{name}: link is not an object"),
         ResponsesNotAnObject { Where: var where } => (
             LintSeverity.Error,
             $"{where}: responses is not an object"),
@@ -221,12 +227,18 @@ public abstract record LintFinding
         ResponseHeadersNotGenerated { Where: var where } => (
             LintSeverity.Warning,
             $"{where}: response headers are not generated"),
-        ResponseLinksNotGenerated { Where: var where } => (
-            LintSeverity.Warning,
-            $"{where}: response links are not generated"),
         ResponseLinksNotAnObject { Where: var where } => (
             LintSeverity.Error,
             $"{where}: links is not an object"),
+        ResponseLinkNotAnObject { Where: var where } => (
+            LintSeverity.Error,
+            $"{where}: link is not an object"),
+        ResponseLinkNamesNoOperation { Where: var where } => (
+            LintSeverity.Error,
+            $"{where}: link names no operationId or operationRef"),
+        LinkParametersNotAnObject { Where: var where } => (
+            LintSeverity.Error,
+            $"{where}: parameters is not an object"),
         RefNamesOtherKind { Where: var where, Reference: var reference, Folder: var folder, Kind: var kind } => (
             LintSeverity.Error,
             $"{where}: $ref '{reference}' names {ComponentNoun(folder)}, not {ComponentNoun(kind)}"),
@@ -466,6 +478,10 @@ public abstract record LintFinding
 
     public sealed record ComponentRequestBodyNotAnObject(string Name) : LintFinding;
 
+    public sealed record ComponentLinksNotAnObject : LintFinding;
+
+    public sealed record ComponentLinkNotAnObject(string Name) : LintFinding;
+
     public sealed record ResponsesNotAnObject(string Where) : LintFinding;
 
     public sealed record ResponseNotAnObject(string Where, string Status) : LintFinding;
@@ -500,9 +516,13 @@ public abstract record LintFinding
 
     public sealed record ResponseHeadersNotGenerated(string Where) : LintFinding;
 
-    public sealed record ResponseLinksNotGenerated(string Where) : LintFinding;
-
     public sealed record ResponseLinksNotAnObject(string Where) : LintFinding;
+
+    public sealed record ResponseLinkNotAnObject(string Where) : LintFinding;
+
+    public sealed record ResponseLinkNamesNoOperation(string Where) : LintFinding;
+
+    public sealed record LinkParametersNotAnObject(string Where) : LintFinding;
 
     public sealed record RefNamesOtherKind(string Where, string Reference, string Folder, string Kind) : LintFinding;
 

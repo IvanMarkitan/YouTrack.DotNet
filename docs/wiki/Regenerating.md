@@ -487,7 +487,10 @@ repository's `src` — the folder a bare pair run writes into — and the same r
    plus one `Requests/<Operation>Parameters.cs` record for an operation that carries four or more
    query and header parameters, one `Requests/<Operation>Callbacks.cs` class for an operation that
    declares a callback — a `const string` per runtime expression the server delivers that callback
-   to, its doc comment naming the payload model read from the body the server sends — and one
+   to, its doc comment naming the payload model read from the body the server sends — one
+   `Responses/<Operation>Links.cs` class for a response that declares a link — a `const string` per
+   link naming the method it points at, its doc comment naming the operation and the parameters the
+   follow-up call supplies — and one
    vertical slice folder per resource group in Features. Each
    slice holds `<Group>Client.cs`, `<Group>Endpoints.cs` and `<Group>Api.cs`;
    `Features/Shared/ApiEndpoints.cs` and `Features/Shared/IYouTrackApi.cs` declare the partial types
@@ -537,7 +540,9 @@ repaired in memory:
   `schema`, a `querystring` parameter without `content`, a query and a `querystring` parameter on one
   operation, a duplicate `name`/`in` pair, and a `parameters`,
   `responses`, `requestBody`, `content`, media-type or `servers` value that is not the object or array
-  it must be, and a response `headers` or `links` value that is not an object. A shape the loader still
+  it must be, a response `headers`, `links` or link `parameters` value that is not an object, a link
+  that is not an object, and a link that names neither `operationId` nor `operationRef`. A shape the
+  loader still
   trips over is reported as
   `error: <spec>: could not be generated: …` with the same exit code instead of a stack trace.
   A component name is PascalCased exactly as the document spells it, so `issue` and `Issue` are the one
@@ -549,7 +554,7 @@ repaired in memory:
   discriminated base can carry, and so maps to `JsonElement` (the members of one that are all
   references into such a hierarchy are typed as that base), a parameter with neither `schema` nor
   `content`, a webhook not becoming a client operation, path- or operation-level
-  `servers` being replaced by the root server, a response `link` not reaching the client and the
+  `servers` being replaced by the root server, the
   `headers` of a status the method does not select, a `false` schema in a 3.1 or 3.2 document, which
   accepts no value and leaves no C# type that could express that, a `deepObject` parameter, a header
   parameter named `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
