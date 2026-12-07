@@ -216,7 +216,8 @@ public sealed class ScaffoldTests
             Assert.Contains("public IReadOnlyDictionary<string, string> Headers { get; }", envelope);
             Assert.Contains("public ApiError? Error { get; }", envelope);
             Assert.Contains("public bool IsSuccess => (int)StatusCode is >= 200 and < 300;", envelope);
-            Assert.Contains("public sealed class ApiResponse<T> : ApiResponse", envelope);
+            Assert.Contains("public sealed class ApiResponse<T> : ApiResponse, IDisposable", envelope);
+            Assert.Contains("public void Dispose()", envelope);
 
             var error = File.ReadAllText(Path.Combine(sdk, "Transport", "ApiError.cs"));
             Assert.Contains(

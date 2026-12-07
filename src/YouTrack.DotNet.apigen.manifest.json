@@ -11,7 +11,7 @@
     },
     {
       "path": "YouTrack.DotNet/Transport/ApiResponse.cs",
-      "sha256": "fcd08a944ea7f26e4074290a697fe40a0da63efaf2c9b7b7a7857f2f09420a1d"
+      "sha256": "6ebd6f748e5d011f8cb383e15d842bf830510ab5e8fb475624c9b93dc353f401"
     },
     {
       "path": "YouTrack.DotNet/Transport/YouTrackBearerTokenHandler.cs",

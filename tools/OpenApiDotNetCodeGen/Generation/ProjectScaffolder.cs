@@ -1267,8 +1267,14 @@ internal static class ProjectScaffolder
         /// A generated method's response: the deserialized body together with its status code and
         /// headers.
         /// </summary>
+        /// <remarks>
+        /// The envelope owns the body when the body is a <see cref="Stream"/>: that stream reads the
+        /// live connection, so disposing the envelope closes the response and returns the connection
+        /// instead of leaving one open behind a body nobody still holds. A deserialized model, a
+        /// string or an array of bytes belongs to the caller, so the envelope leaves it alone.
+        /// </remarks>
         /// <typeparam name="T">The type the response body is deserialized as.</typeparam>
-        public sealed class ApiResponse<T> : ApiResponse
+        public sealed class ApiResponse<T> : ApiResponse, IDisposable
         {
             private readonly T _data;
 
@@ -1292,12 +1298,28 @@ internal static class ProjectScaffolder
             /// reading this throws: check <see cref="ApiResponse.IsSuccess"/>, or read
             /// <see cref="ApiResponse.Error"/>, when the status may be a failure.
             /// </summary>
+            /// <remarks>
+            /// A <see cref="Stream"/> body stays readable until the envelope is disposed; any other
+            /// body stays readable after that too.
+            /// </remarks>
             /// <exception cref="InvalidOperationException">
             /// <see cref="ApiResponse.Error"/> is not null, so the response carries no body of this type.
             /// </exception>
             public T Data => Error is null
                 ? _data
                 : throw new InvalidOperationException(Error.Message);
+
+            /// <summary>
+            /// Releases the connection a <see cref="Stream"/> body reads from, by disposing that
+            /// stream. A body of any other type belongs to the caller and is left as it is.
+            /// </summary>
+            public void Dispose()
+            {
+                if (_data is Stream stream)
+                {
+                    stream.Dispose();
+                }
+            }
         }
         """;
 
@@ -2133,8 +2155,8 @@ internal static class ProjectScaffolder
             /// <summary>
             /// Sends the request and returns the body without reading it: the transport stops after
             /// the headers, so a caller copies a large download as it arrives rather than the client
-            /// buffering it whole. Dispose the body when finished, which closes the response and
-            /// returns its connection; a failed response carries status, headers and
+            /// buffering it whole. The envelope owns the body, so disposing the envelope closes the
+            /// response and returns its connection; a failed response carries status, headers and
             /// <see cref="ApiResponse.Error"/> instead of a body.
             /// </summary>
             private async Task<ApiResponse<Stream>> SendStreamEnvelopeAsync(

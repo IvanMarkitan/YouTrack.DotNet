@@ -288,6 +288,26 @@ public sealed class YouTrackClientTests
         Assert.Null((await ReadRetryAfterAsync("soon")).RetryAfter);
     }
 
+    [Fact]
+    public void Response_DisposesTheStreamBodyItOwnsAndLeavesAnotherBodyReadable()
+    {
+        var body = new MemoryStream([1, 2, 3]);
+        var streamed = new ApiResponse<Stream>(body, HttpStatusCode.OK, new Dictionary<string, string>());
+
+        // The body is readable until the envelope is disposed, since the envelope owns it.
+        Assert.Equal(3, streamed.Data.Length);
+
+        streamed.Dispose();
+
+        Assert.False(body.CanRead);
+        Assert.Throws<ObjectDisposedException>(() => body.ReadByte());
+
+        // A body that belongs to the caller is left alone: disposing answers the same data after.
+        using var text = new ApiResponse<string>("kept", HttpStatusCode.OK, new Dictionary<string, string>());
+        text.Dispose();
+        Assert.Equal("kept", text.Data);
+    }
+
     private static async Task<ApiResponse<Me>> ReadRetryAfterAsync(params string[] retryAfter)
     {
         var handler = new StubHttpMessageHandler(_ =>
