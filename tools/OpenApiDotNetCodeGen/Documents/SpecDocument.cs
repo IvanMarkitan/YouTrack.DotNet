@@ -44,6 +44,40 @@ internal static class SpecDocument
             : null;
 
     /// <summary>
+    /// The dialect a document declares in <c>jsonSchemaDialect</c>, or <see langword="null"/> when it
+    /// declares none or declares one that is not a string. 3.0 has no such keyword, so a 3.0 document
+    /// answers with whatever it wrote there — the lint reports a value it does not implement.
+    /// </summary>
+    public static string? SchemaDialect(JsonObject document) =>
+        document["jsonSchemaDialect"] is JsonValue value && value.TryGetValue<string>(out var text)
+            ? text.Trim()
+            : null;
+
+    /// <summary>
+    /// The dialects whose vocabulary the loader implements: JSON Schema 2020-12 itself and the two
+    /// OpenAPI base dialects built on it. A trailing <c>#</c> names the same schema as the URI alone,
+    /// and a scheme and host are case-insensitive.
+    /// </summary>
+    public static bool ImplementsSchemaDialect(string dialect) =>
+        ImplementedSchemaDialects.Contains(WithoutFragment(dialect));
+
+    private static readonly HashSet<string> ImplementedSchemaDialects =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            "https://json-schema.org/draft/2020-12/schema",
+            "https://spec.openapis.org/oas/3.1/dialect/base",
+            "https://spec.openapis.org/oas/3.2/dialect/2025-09-17",
+        };
+
+    private static string WithoutFragment(string dialect)
+    {
+        var trimmed = dialect.Trim();
+        return trimmed.EndsWith("#", StringComparison.Ordinal)
+            ? trimmed.Substring(0, trimmed.Length - 1)
+            : trimmed;
+    }
+
+    /// <summary>
     /// The version a document writes, read from a string or a number. YAML types
     /// <c>openapi: 3.1</c> and <c>swagger: 2.0</c> as floats, and the number's text is what the
     /// message about an unsupported or absent version has to name.

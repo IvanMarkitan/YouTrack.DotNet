@@ -52,6 +52,79 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_ReadsASupportedSchemaDialect()
+    {
+        foreach (var dialect in new[]
+        {
+            "https://json-schema.org/draft/2020-12/schema",
+            "https://spec.openapis.org/oas/3.1/dialect/base",
+            "https://spec.openapis.org/oas/3.2/dialect/2025-09-17",
+            "https://spec.openapis.org/oas/3.1/dialect/base#",
+        })
+        {
+            var document = Parse(
+                $$"""
+                {
+                  "openapi": "3.1.0",
+                  "jsonSchemaDialect": "{{dialect}}",
+                  "info": { "title": "X", "version": "1" },
+                  "servers": [{ "url": "https://example.test/v1" }],
+                  "paths": {},
+                  "components": { "schemas": { "A": { "type": "object", "properties": {} } } }
+                }
+                """);
+
+            // The keyword is read: the URI the document declares is what the loader answers with.
+            Assert.Equal(dialect.TrimEnd('#'), SpecDocument.SchemaDialect(document)!.TrimEnd('#'));
+            Assert.True(SpecDocument.ImplementsSchemaDialect(dialect));
+
+            var report = SpecLint.Analyze(document);
+            Assert.Empty(report.Findings);
+        }
+    }
+
+    [Fact]
+    public void Analyze_ReportsAnUnimplementedSchemaDialectOnce()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "jsonSchemaDialect": "http://json-schema.org/draft-07/schema#",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://example.test/v1" }],
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "A": { "type": "object", "properties": { "one": { "type": "string" } } },
+                  "B": { "type": "object", "properties": { "two": { "type": "integer" } } }
+                }
+              }
+            }
+            """));
+
+        // One finding at the document: the run continues under the vocabulary the loader has, and
+        // says so once instead of typing every schema against a dialect it cannot read.
+        var finding = Assert.Single(
+            report.Findings,
+            candidate => candidate.Message.StartsWith("jsonSchemaDialect", StringComparison.Ordinal));
+        Assert.Equal(LintSeverity.Warning, finding.Severity);
+        Assert.Contains("http://json-schema.org/draft-07/schema#", finding.Message);
+        Assert.Contains("2020-12", finding.Message);
+        Assert.Equal(0, report.ErrorCount);
+    }
+
+    [Fact]
+    public void Analyze_RejectsASchemaDialectThatIsNotAString()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """{ "openapi": "3.1.0", "jsonSchemaDialect": { "uri": "x" } }"""));
+
+        Assert.Contains(report.Findings, finding => finding.Message == "jsonSchemaDialect is not a string");
+        Assert.Equal(1, report.ErrorCount);
+    }
+
+    [Fact]
     public void Analyze_ReportsADanglingRefOnce()
     {
         var report = SpecLint.Analyze(Parse(

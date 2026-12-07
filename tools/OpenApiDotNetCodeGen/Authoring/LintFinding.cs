@@ -35,6 +35,12 @@ public abstract record LintFinding
         VersionUnsupported { Version: var version } => (
             LintSeverity.Error,
             $"unsupported OpenAPI version '{version}'; expected OpenAPI 3.0.x, 3.1.x or 3.2.x"),
+        SchemaDialectNotAString => (
+            LintSeverity.Error,
+            "jsonSchemaDialect is not a string"),
+        SchemaDialectNotImplemented { Dialect: var dialect } => (
+            LintSeverity.Warning,
+            $"jsonSchemaDialect '{dialect}' is not a dialect the generator implements; schemas are read with the JSON Schema 2020-12 vocabulary"),
         InfoBlockMissing => (
             LintSeverity.Warning,
             "no info block; refresh cannot name the spec file"),
@@ -381,6 +387,10 @@ public abstract record LintFinding
     public sealed record SwaggerVersion(string Version) : LintFinding;
 
     public sealed record VersionUnsupported(string Version) : LintFinding;
+
+    public sealed record SchemaDialectNotAString : LintFinding;
+
+    public sealed record SchemaDialectNotImplemented(string Dialect) : LintFinding;
 
     public sealed record InfoBlockMissing : LintFinding;
 

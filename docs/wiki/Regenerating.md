@@ -216,7 +216,10 @@ it: `pet`, `pet#`, `pet#/properties/name`. Either spelling is typed as the class
 and a URI the document declares is never read as a file name. The content keywords reach the member
 they describe: a string with `contentEncoding: base64` is typed as the `byte[]` it decodes to, and
 one whose `contentMediaType` is binary — an image, a PDF, `application/octet-stream` — as a
-`Stream`, while JSON, form, multipart and text content stay a `string`. A `$ref`
+`Stream`, while JSON, form, multipart and text content stay a `string`. A document may declare the
+dialect its schemas are written in: `jsonSchemaDialect` naming JSON Schema 2020-12 or an OpenAPI
+base dialect is read silently, while any other value is reported once at the document, since the
+loader types every schema with the 2020-12 vocabulary it implements. A `$ref`
 that names another file is read too, relative to the document that writes it — the target is
 imported beside the components the root document has and the reference becomes local, with the file's
 own `#/…` references resolved in that file — so a document split across files generates like one

@@ -52,6 +52,7 @@ internal static class SpecLint
         var findings = new List<LintFinding>();
 
         CheckVersion(document, findings);
+        CheckSchemaDialect(document, findings);
         CheckInfo(document, findings);
         CheckSchemas(document, findings);
         CheckBooleanSchemas(document, findings);
@@ -88,6 +89,31 @@ internal static class SpecLint
         if (!SpecDocument.IsSupportedVersion(version))
         {
             findings.Add(new LintFinding.VersionUnsupported(version));
+        }
+    }
+
+    /// <summary>
+    /// A 3.1 or 3.2 document may declare the JSON Schema dialect its schemas are written in. The
+    /// loader reads one vocabulary — JSON Schema 2020-12 and the OpenAPI base dialects built on it —
+    /// so a dialect it does not implement is reported once at the document, rather than every schema
+    /// being typed with keywords the document gave another meaning to.
+    /// </summary>
+    private static void CheckSchemaDialect(JsonObject document, List<LintFinding> findings)
+    {
+        if (!document.TryGetPropertyValue("jsonSchemaDialect", out _))
+        {
+            return;
+        }
+
+        if (SpecDocument.SchemaDialect(document) is not { } dialect)
+        {
+            findings.Add(new LintFinding.SchemaDialectNotAString());
+            return;
+        }
+
+        if (!SpecDocument.ImplementsSchemaDialect(dialect))
+        {
+            findings.Add(new LintFinding.SchemaDialectNotImplemented(dialect));
         }
     }
 

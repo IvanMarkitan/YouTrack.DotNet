@@ -124,9 +124,12 @@ generated whole. What each still lacks:
   `contentEncoding: base64` becomes the `byte[]` it decodes to, and one whose `contentMediaType` is
   a binary or unclassified media type — an image, a PDF, `application/octet-stream` — becomes a
   `Stream`, because no serializer writes that content as JSON; JSON, form, multipart and text
-  content stay a `string`. What it still lacks is the rest of JSON Schema 2020-12 — a numeric
-  `exclusiveMinimum` is not modelled, so a document that leans on it generates with a looser type
-  rather than failing. `webhooks` warn and are not generated.
+  content stay a `string`. A document may also declare the dialect its schemas are written in:
+  `jsonSchemaDialect` naming JSON Schema 2020-12 or either OpenAPI base dialect is read silently,
+  while any other value is reported once at the document, because every schema is still typed with
+  the 2020-12 vocabulary the loader implements. What it still lacks is the rest of JSON Schema
+  2020-12 — a numeric `exclusiveMinimum` is not modelled, so a document that leans on it generates
+  with a looser type rather than failing. `webhooks` warn and are not generated.
 * **3.2** — the thinnest of the three: the `query` verb, `additionalOperations` and the `querystring`
   parameter reach the emitted client, while an item's `itemSchema` and a tag's hierarchical parent are
   not modelled at all, and `webhooks` is still only a warning.
