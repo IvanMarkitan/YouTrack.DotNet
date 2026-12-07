@@ -236,10 +236,12 @@ The 3.2 constructs that change generated code are read too:
 - server variables, an absolute `$self` used to resolve a relative root `servers[0].url`, and a path
   item's or operation's own `servers` entry — every operation under it sends to that root, and a
   relative entry is resolved against the document base;
-- a map (`type: object` with `additionalProperties`), typed `Dictionary<string, T>` from its value
-  schema at a property, an `items` element, a component root, a request body and a response. A bare
-  `additionalProperties: true`, and a free-form `type: object` that names neither a member nor a
-  value schema, are `Dictionary<string, JsonElement>`;
+- a map (`type: object` with `patternProperties` or `additionalProperties`), typed
+  `Dictionary<string, T>` from its value schema at a property, an `items` element, a component root,
+  a request body and a response; every pattern naming the same value schema makes one map, and
+  patterns that disagree make a map of raw values. A bare `additionalProperties: true`, and a
+  free-form `type: object` that names neither a member nor a value schema, are
+  `Dictionary<string, JsonElement>`;
 - an object written in place — a property, an `items` element, an `allOf` part, a request body or a
   response — as a model named after its owner rather than raw JSON: `Doc.plain` is `DocPlain`, an
   array's element `DocItemsItem`, an inline body `PostThingsRequest` while a body that names a

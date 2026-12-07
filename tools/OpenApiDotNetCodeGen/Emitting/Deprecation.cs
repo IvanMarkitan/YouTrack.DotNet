@@ -39,11 +39,18 @@ internal static class Deprecation
             return true;
         }
 
+        // A map's values are named by `patternProperties` or `additionalProperties`, and a map the
+        // document leaves untyped is still one.
+        var mapNamesDeprecated = (value.TryGetProperty("additionalProperties", out var additional) &&
+                NamesDeprecatedModel(plan, additional)) ||
+            (value.TryGetProperty("patternProperties", out var patterns) &&
+                patterns.ValueKind == JsonValueKind.Object &&
+                patterns.EnumerateObject().Any(pattern => NamesDeprecatedModel(plan, pattern.Value)));
+
         return SchemaTypes.Name(value) switch
         {
             "array" => value.TryGetProperty("items", out var items) && NamesDeprecatedModel(plan, items),
-            "object" => value.TryGetProperty("additionalProperties", out var additional) &&
-                NamesDeprecatedModel(plan, additional),
+            null or "object" => mapNamesDeprecated,
             _ => false,
         };
     }

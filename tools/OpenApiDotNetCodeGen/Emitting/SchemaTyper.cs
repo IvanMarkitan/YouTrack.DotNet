@@ -6,7 +6,8 @@ namespace OpenApiDotNetCodeGen;
 /// Decides the <see cref="CsType"/> of a schema position. The loader keeps a schema as the JSON the
 /// document spelled, so the type of a property, a body or a response is decided here from that shape
 /// and the models around it: a reference names a model (or the shape a scalar root holds), an array
-/// nests its item, and a map nests the type of its <c>additionalProperties</c>.
+/// nests its item, and a map nests the type of its <c>patternProperties</c> values or of its
+/// <c>additionalProperties</c>.
 /// </summary>
 internal sealed class SchemaTyper
 {
@@ -108,7 +109,10 @@ internal sealed class SchemaTyper
             return new CsType.Model(Model(union, modelName));
         }
 
-        var type = SchemaTypes.Name(schema);
+        // A document may leave the type to the keyword, which only an object accepts: a map is
+        // named by `patternProperties` or by `additionalProperties` alone.
+        var type = SchemaTypes.Name(schema) ??
+            (MapValues(schema).Count > 0 ? "object" : null);
         switch (type)
         {
             case "array":
@@ -117,13 +121,19 @@ internal sealed class SchemaTyper
                     : CsType.Raw;
                 return new CsType.List(item, item is CsType.RawJson);
             case "object":
-                // `additionalProperties` names the members of a map; a bare `true` has no value
-                // schema, so nothing is left to type them with.
-                if (schema.TryGetProperty("additionalProperties", out var additional) &&
-                    additional.ValueKind == JsonValueKind.Object)
+                // A map's members are typed by the value schemas the document gives it: one per
+                // `patternProperties` pattern, and `additionalProperties` when it names a schema.
+                // The map keeps one value type while every one of them types the same; patterns
+                // that disagree leave values of no one type, so the map holds raw JSON.
+                var values = MapValues(schema);
+                if (values.Count > 0)
                 {
-                    var mapped = Map(additional, modelName, resolving, side: side);
-                    return new CsType.Map(mapped, mapped is CsType.RawJson);
+                    var mapped = values
+                        .Select(value => Map(value, modelName, resolving, side: side))
+                        .ToList();
+                    return mapped.All(mapping => mapping.Text == mapped[0].Text)
+                        ? new CsType.Map(mapped[0], mapped[0] is CsType.RawJson)
+                        : new CsType.Map(CsType.Raw, ValueMayBeNull: false);
                 }
 
                 // A free-form object — no fixed member, and no schema saying what its keys hold —
@@ -171,15 +181,36 @@ internal sealed class SchemaTyper
 
     /// <summary>
     /// The <c>Dictionary</c> type a map root is written as — a schema carrying
-    /// <c>additionalProperties</c> and no model of its own, or a reference to such a component.
-    /// <see langword="null"/> for every other position, including a bare
-    /// <c>additionalProperties: true</c>, whose values have no shape to name.
+    /// <c>patternProperties</c> or <c>additionalProperties</c> and no model of its own, or a
+    /// reference to such a component. <see langword="null"/> for every other position, including a
+    /// bare <c>additionalProperties: true</c>, whose values have no shape to name.
     /// </summary>
     public string? Dictionary(JsonElement schema, Func<string, string>? modelName = null, WireSide? side = null) =>
         Map(schema, modelName, side: side) is CsType.Map map ? map.Text : null;
 
     /// <summary>The class a name is written as on <paramref name="side"/>: the request one for a split model.</summary>
     public string Type(string name, WireSide? side) => _plan.Shapes.Type(name, side);
+
+    /// <summary>
+    /// The value schemas a map's members are typed by: one per <c>patternProperties</c> pattern,
+    /// and <c>additionalProperties</c> when it names a schema. A bare <c>true</c> names none, and a
+    /// <c>false</c> closes the map to the patterns alone.
+    /// </summary>
+    private static List<JsonElement> MapValues(JsonElement schema)
+    {
+        var patterns = schema.TryGetProperty("patternProperties", out var patternProperties) &&
+            patternProperties.ValueKind == JsonValueKind.Object
+            ? patternProperties.EnumerateObject()
+                .Where(static pattern => pattern.Value.ValueKind == JsonValueKind.Object)
+                .Select(static pattern => pattern.Value)
+                .ToList()
+            : [];
+
+        return schema.TryGetProperty("additionalProperties", out var additional) &&
+            additional.ValueKind == JsonValueKind.Object
+            ? [.. patterns, additional]
+            : patterns;
+    }
 
     /// <summary>True when the schema types its array by position rather than by one element type.</summary>
     private static bool IsTuple(JsonElement schema) =>

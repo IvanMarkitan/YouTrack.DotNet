@@ -108,12 +108,13 @@ generated whole. What each still lacks:
   nothing, in every version: a union (typed `JsonElement`) and a scalar or array root.
 * **3.1** — accepted and schema-validated, and the spellings it introduced are read: a `type` array
   including `"null"`, `$defs` wherever it is written, `prefixItems` as a positional record (a JSON
-  array on the wire, with `items: false` closing it after the typed positions), and a stray
-  `nullable` exchanged for that union (`LintFinding.NullableRewritten`). What it still lacks is the
-  rest of JSON Schema 2020-12 — `patternProperties`, `dependentSchemas`, `if`/`then`/`else`, `const`,
-  `propertyNames`, `unevaluatedProperties`/`unevaluatedItems`, `contains`, `contentEncoding`,
-  `$anchor`/`$id` and a numeric `exclusiveMinimum` are not modelled, so a document that leans on them
-  generates with a looser type rather than failing. `webhooks` warn and are not generated.
+  array on the wire, with `items: false` closing it after the typed positions), `patternProperties`
+  as a `Dictionary<string, T>` keyed by the member name, and a stray `nullable` exchanged for that
+  union (`LintFinding.NullableRewritten`). What it still lacks is the rest of JSON Schema 2020-12 —
+  `dependentSchemas`, `if`/`then`/`else`, `const`, `propertyNames`,
+  `unevaluatedProperties`/`unevaluatedItems`, `contains`, `contentEncoding`, `$anchor`/`$id` and a
+  numeric `exclusiveMinimum` are not modelled, so a document that leans on them generates with a
+  looser type rather than failing. `webhooks` warn and are not generated.
 * **3.2** — the thinnest of the three: the `query` verb, `additionalOperations` and the `querystring`
   parameter reach the emitted client, while an item's `itemSchema` and a tag's hierarchical parent are
   not modelled at all, and `webhooks` is still only a warning.

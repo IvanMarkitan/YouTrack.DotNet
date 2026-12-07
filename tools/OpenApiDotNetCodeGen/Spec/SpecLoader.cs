@@ -1039,17 +1039,22 @@ internal static class SpecLoader
         // string cannot deserialize into an empty class; a root enum with no type is just as
         // scalar. The shape is what a reference is typed and remarked from instead.
         //
-        // A map is the same case for another shape: `additionalProperties` names its members,
-        // so a class with no property would drop every one of them on the way in and out.
+        // A map is the same case for another shape: `patternProperties` or `additionalProperties`
+        // names its members, so a class with no property would drop every one of them on the way
+        // in and out.
         var scalarName = SchemaTypes.Name(value);
+        var mapKeyword = value.TryGetProperty("patternProperties", out var patterns) &&
+                patterns.ValueKind == JsonValueKind.Object &&
+                patterns.EnumerateObject().Any() ||
+            value.TryGetProperty("additionalProperties", out var additional) &&
+                (additional.ValueKind == JsonValueKind.Object || additional.ValueKind == JsonValueKind.True);
         var mapRoot = properties.Count == 0 &&
             baseReference is null &&
             extraBaseReferences.Count == 0 &&
             discriminatorProperty is null &&
             !isUnion &&
             scalarName is null or "object" &&
-            value.TryGetProperty("additionalProperties", out var additional) &&
-            (additional.ValueKind == JsonValueKind.Object || additional.ValueKind == JsonValueKind.True);
+            mapKeyword;
         var scalarRoot = mapRoot ||
             (properties.Count == 0 &&
                 baseReference is null &&
