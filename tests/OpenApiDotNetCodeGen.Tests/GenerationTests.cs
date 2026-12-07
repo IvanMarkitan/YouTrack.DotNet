@@ -1,5 +1,7 @@
 namespace OpenApiDotNetCodeGen.Tests;
 
+using System.Globalization;
+
 /// <summary>Guards the public facade: results and counts, not console output.</summary>
 public sealed class GenerationTests
 {
@@ -2539,6 +2541,79 @@ public sealed class GenerationTests
             Assert.Equal(left.OperationCount, right.OperationCount);
             AssertTreesMatch(sdkFirst, sdkSecond);
             AssertTreesMatch(contractsFirst, contractsSecond);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_IsIdenticalUnderTwoNonInvariantCultures()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "paths": {
+                    "/issues": {
+                      "get": {
+                        "summary": "Lists <I>italic</I> issues and draws an <IMG src=\"x.png\">",
+                        "description": "A <a href=\"https://example.test\">link</a> and <B>bold</B> text.",
+                        "operationId": "listIssues",
+                        "parameters": [
+                          {
+                            "name": "limit",
+                            "in": "query",
+                            "schema": { "type": "number", "default": 1.5 }
+                          }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+
+            var sdkTurkish = Path.Combine(root, "sdk-tr");
+            var contractsTurkish = Path.Combine(root, "contracts-tr");
+            var sdkGerman = Path.Combine(root, "sdk-de");
+            var contractsGerman = Path.Combine(root, "contracts-de");
+            var original = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+                var turkish = CodeGenerator.Generate(new GenerationOptions
+                {
+                    SpecPath = specPath,
+                    SdkDirectory = sdkTurkish,
+                    ContractsDirectory = contractsTurkish,
+                });
+
+                CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+                var german = CodeGenerator.Generate(new GenerationOptions
+                {
+                    SpecPath = specPath,
+                    SdkDirectory = sdkGerman,
+                    ContractsDirectory = contractsGerman,
+                });
+
+                Assert.Equal(GenerationStatus.Succeeded, turkish.Status);
+                Assert.Equal(GenerationStatus.Succeeded, german.Status);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = original;
+            }
+
+            AssertTreesMatch(sdkTurkish, sdkGerman);
+            AssertTreesMatch(contractsTurkish, contractsGerman);
         }
         finally
         {

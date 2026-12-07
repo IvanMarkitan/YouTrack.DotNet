@@ -136,10 +136,17 @@ internal static class Naming
             .Replace("&nbsp;", " ", StringComparison.OrdinalIgnoreCase)
             .Replace("&amp;", "&", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// The prose regexes opt out of the ambient culture: <c>IgnoreCase</c> otherwise folds case with
+    /// the culture the process started in, so a run under <c>tr-TR</c> read <c>&lt;I&gt;</c> and
+    /// <c>&lt;IMG&gt;</c> as text where an invariant run read tags, and the summary it emitted moved
+    /// with the machine.
+    /// </summary>
     private static readonly System.Text.RegularExpressions.Regex Link = new(
         """<a\s[^>]*?href\s*=\s*["'](?<href>[^"']*)["'][^>]*>(?<label>.*?)</a\s*>""",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase |
         System.Text.RegularExpressions.RegexOptions.Singleline |
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant |
         System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>
@@ -149,6 +156,7 @@ internal static class Naming
     private static readonly System.Text.RegularExpressions.Regex Tag = new(
         """</?(?:a|abbr|b|blockquote|br|code|control|dd|del|div|dl|dt|em|h[1-6]|hr|i|img|ins|kbd|li|ol|p|pre|q|s|samp|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul|var)\b[^>]*>""",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase |
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant |
         System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>
