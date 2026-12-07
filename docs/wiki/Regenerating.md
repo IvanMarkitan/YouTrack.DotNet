@@ -383,11 +383,17 @@ public int SecurityAlternative { get; set; }   // 0 sends the first alternative
 The index is declared only when an operation offers alternatives that send different schemes; a
 document whose alternatives all name the same schemes has nothing to choose, so no knob is emitted.
 
-A scheme the client cannot carry is warned about and left to the caller: `mutualTLS`, an `http`
-scheme other than `bearer` or `basic`, an `apiKey` without a `name` or outside
-`header`/`query`/`cookie`, and a `security` name the document never declares. The checked-in
-YouTrack document declares one `http` bearer scheme at the root and overrides it nowhere, so it adds
-no property and no line to the generated tree.
+A `mutualTLS` scheme is not a value a request carries, so the client declares nothing for it: the
+scaffolded registration takes an optional `X509Certificate2? clientCertificate` and, when it is given,
+sets it as the primary handler's certificate — `ConfigurePrimaryHttpMessageHandler` with
+`ClientCertificates = { clientCertificate }` — so a request under the scheme can only be sent by a
+client the transport presents that certificate for.
+
+A scheme the client cannot carry is warned about and left to the caller: an `http` scheme other than
+`bearer` or `basic`, an `apiKey` without a `name` or outside `header`/`query`/`cookie`, and a
+`security` name the document never declares. The checked-in YouTrack document declares one `http`
+bearer scheme at the root and overrides it nowhere, so it adds no property and no line to the
+generated tree.
 
 ## Scaffolding a new project pair
 

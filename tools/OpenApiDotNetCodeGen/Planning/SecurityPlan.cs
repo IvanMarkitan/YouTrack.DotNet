@@ -11,11 +11,14 @@ namespace OpenApiDotNetCodeGen;
 /// <remarks>
 /// An <c>http</c> bearer scheme, and an OAuth 2.0 or OpenID Connect scheme, needs no declaration:
 /// the scaffolded client's token constructor already sets <c>Authorization: Bearer</c>, so a
-/// property would only repeat it. Every other carried scheme becomes a settable property — the one
-/// place a caller can supply a secret without rebuilding the client — which each operation naming
-/// the scheme reads, sending a <c>header</c> or <c>cookie</c> key beside the request and a
-/// <c>query</c> key as one more query pair. A scheme only some alternatives name is sent under
-/// those, so the index the client holds decides which alternative a request satisfies.
+/// property would only repeat it. A <c>mutualTLS</c> scheme needs none either, because its
+/// credential is a client certificate the transport presents: it reaches the scaffolded
+/// registration instead, which holds the primary handler's certificate slot. Every other carried
+/// scheme becomes a settable property — the one place a caller can supply a secret without
+/// rebuilding the client — which each operation naming the scheme reads, sending a <c>header</c> or
+/// <c>cookie</c> key beside the request and a <c>query</c> key as one more query pair. A scheme only
+/// some alternatives name is sent under those, so the index the client holds decides which
+/// alternative a request satisfies.
 /// </remarks>
 internal sealed class SecurityPlan
 {
@@ -50,6 +53,13 @@ internal sealed class SecurityPlan
     public bool OffersAlternatives { get; init; }
 
     /// <summary>
+    /// Whether an operation names a <c>mutualTLS</c> scheme, so a request under it can only be sent
+    /// by a client whose handler presents a certificate. The scaffolded registration is the one
+    /// place that holds the handler, so it takes the certificate only for such a document.
+    /// </summary>
+    public bool RequiresClientCertificate { get; init; }
+
+    /// <summary>
     /// Reads every alternative the operations accept and collects what the client must declare.
     /// A name the document never declares, and a scheme whose shape no client carries, is reported
     /// once and then left to the caller.
@@ -79,7 +89,9 @@ internal sealed class SecurityPlan
         var carried = named
             .Select(name => spec.SecuritySchemes.GetValueOrDefault(name))
             .OfType<SecurityScheme>()
-            .Where(static scheme => scheme.Kind is not SecurityKind.Bearer and not SecurityKind.Unsupported)
+            .Where(static scheme => scheme.Kind is not SecurityKind.Bearer
+                and not SecurityKind.ClientCertificate
+                and not SecurityKind.Unsupported)
             .DistinctBy(static scheme => scheme.Name, StringComparer.Ordinal)
             .Aggregate(
                 (Schemes: new Dictionary<string, SecurityScheme>(StringComparer.Ordinal),
@@ -98,14 +110,19 @@ internal sealed class SecurityPlan
         {
             OffersAlternatives = operations.Any(
                 operation => Differs(operation, carried.Schemes)),
+            RequiresClientCertificate = named
+                .Select(name => spec.SecuritySchemes.GetValueOrDefault(name))
+                .OfType<SecurityScheme>()
+                .Any(static scheme => scheme.Kind == SecurityKind.ClientCertificate),
         };
     }
 
     /// <summary>
     /// The carried schemes of every alternative one operation accepts, in document order, so the
     /// emitted request can send any of them. An alternative that names only a scheme another carrier
-    /// owns — an <c>http</c> bearer, an OAuth 2.0 or OpenID Connect token — or one no client carries,
-    /// which has already been reported, reads as empty: a request under it sends no property.
+    /// owns — an <c>http</c> bearer, an OAuth 2.0 or OpenID Connect token, a <c>mutualTLS</c>
+    /// certificate — or one no client carries, which has already been reported, reads as empty: a
+    /// request under it sends no property.
     /// </summary>
     public IReadOnlyList<IReadOnlyList<SecurityScheme>> Alternatives(OperationInfo operation) =>
         operation.Security

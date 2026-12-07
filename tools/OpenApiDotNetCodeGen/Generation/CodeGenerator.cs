@@ -356,6 +356,7 @@ public static class CodeGenerator
             return Ok(run with
             {
                 Settings = settings,
+                Security = security,
                 Sources = sources,
                 Warnings = [.. run.Warnings, .. warnings],
                 GeneratedRecords = [.. parameterRecords, .. headerRecords, .. callbackClasses, .. linkClasses],
@@ -519,7 +520,8 @@ public static class CodeGenerator
                         layout.ContractsDirectory,
                         layout.ConsumerDirectory,
                         run.BaseUrl,
-                        SolutionName: layout.SolutionName),
+                        SolutionName: layout.SolutionName,
+                        ClientCertificate: run.Security?.RequiresClientCertificate == true),
                     new(
                         scaffoldOutgoing,
                         keptScaffold,
@@ -641,7 +643,8 @@ public static class CodeGenerator
                 layout.ContractsDirectory,
                 ConsumerDirectory: null,
                 run.BaseUrl,
-                SolutionName: layout.SolutionName));
+                SolutionName: layout.SolutionName,
+                ClientCertificate: run.Security?.RequiresClientCertificate == true));
 
         return new GenerationResult
         {

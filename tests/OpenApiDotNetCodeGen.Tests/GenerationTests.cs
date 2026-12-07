@@ -3389,9 +3389,11 @@ public sealed class GenerationTests
             Assert.Contains(
                 "security names 'ghost', which components.securitySchemes does not declare; no credential is sent for it",
                 result.Warnings);
-            Assert.Contains(
-                "security scheme 'mtls' (mutualTLS) is not generated; no credential is sent for it",
-                result.Warnings);
+            // A mutualTLS scheme is carried by the scaffolded registration's certificate slot rather
+            // than a value the client sends, so it is not reported as one no client carries.
+            Assert.DoesNotContain(
+                result.Warnings,
+                warning => warning.Contains("mutualTLS", StringComparison.Ordinal));
             Assert.DoesNotContain(
                 result.Warnings,
                 warning => warning.Contains("alternatives", StringComparison.Ordinal));

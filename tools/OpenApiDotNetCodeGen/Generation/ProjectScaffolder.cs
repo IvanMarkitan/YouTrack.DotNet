@@ -53,7 +53,8 @@ internal static class ProjectScaffolder
             consumerDirectory,
             baseUrl,
             solutionName,
-            renderOnly) = request;
+            renderOnly,
+            clientCertificate) = request;
         var (outgoing, kept, produced, owned, warnings) = journal;
         var sdkProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(sdkDirectory));
         var contractsProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(contractsDirectory));
@@ -155,11 +156,31 @@ internal static class ProjectScaffolder
                 Fill(ServiceCollectionExtensions, settings, sdkProject, contractsProject)
                     .Replace(
                         "{{builder}}",
-                        options.Resilience ? BuilderDeclaration : ReturnStatement,
+                        clientCertificate || options.Resilience ? BuilderDeclaration : ReturnStatement,
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{certificateUsing}}",
+                        clientCertificate ? CertificateUsing : string.Empty,
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{certificateParameter}}",
+                        clientCertificate ? CertificateParameter : string.Empty,
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{certificateParamDoc}}",
+                        clientCertificate ? CertificateParamDoc : string.Empty,
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{certificateDoc}}",
+                        clientCertificate ? CertificateDoc : string.Empty,
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{certificateBlock}}",
+                        clientCertificate ? CertificateBlock : string.Empty,
                         StringComparison.Ordinal)
                     .Replace(
                         "{{resilienceTail}}",
-                        options.Resilience ? ResilienceTail : string.Empty,
+                        options.Resilience ? ResilienceTail : clientCertificate ? CertificateReturn : string.Empty,
                         StringComparison.Ordinal)
                     .Replace(
                         "{{resilienceDoc}}",
@@ -1104,7 +1125,7 @@ internal static class ProjectScaffolder
         """;
 
     private const string ServiceCollectionExtensions = """
-        using Microsoft.Extensions.DependencyInjection;
+        using Microsoft.Extensions.DependencyInjection;{{certificateUsing}}
 
         namespace {{sdkNamespace}};
 
@@ -1117,7 +1138,7 @@ internal static class ProjectScaffolder
             /// </summary>
             /// <param name="services">The service collection to add the client to.</param>
             /// <param name="baseAddress">The API root, for example <c>https://host/api</c>.</param>
-            /// <param name="permanentToken">A {{service}} permanent token.</param>
+            /// <param name="permanentToken">A {{service}} permanent token.</param>{{certificateParamDoc}}
             /// <returns>The builder, so the primary handler of the client can be configured further.</returns>
             /// <exception cref="ArgumentNullException">
             /// <paramref name="services"/>, <paramref name="baseAddress"/> or
@@ -1132,13 +1153,13 @@ internal static class ProjectScaffolder
             /// rides a <see cref="{{service}}BearerTokenHandler"/> attached to that client's pipeline
             /// rather than the client's default headers, and the handler is built for this registration
             /// alone instead of being put in the container, so no other registration can replace the
-            /// credential this one was given.
+            /// credential this one was given.{{certificateDoc}}
             /// The client resolves to a transient, so do not capture it in a singleton.{{resilienceDoc}}
             /// </remarks>
             public static IHttpClientBuilder Add{{service}}Api(
                 this IServiceCollection services,
                 Uri baseAddress,
-                string permanentToken)
+                string permanentToken{{certificateParameter}})
             {
                 ArgumentNullException.ThrowIfNull(services);
                 ArgumentNullException.ThrowIfNull(baseAddress);
@@ -1146,7 +1167,7 @@ internal static class ProjectScaffolder
 
                 {{builder}} services
                     .AddHttpClient<{{interface}}, {{client}}>(client => client.BaseAddress = baseAddress)
-                    .AddHttpMessageHandler(() => new {{service}}BearerTokenHandler(permanentToken));{{resilienceTail}}
+                    .AddHttpMessageHandler(() => new {{service}}BearerTokenHandler(permanentToken));{{certificateBlock}}{{resilienceTail}}
             }
         }
         """;
@@ -1212,6 +1233,34 @@ internal static class ProjectScaffolder
     private const string ResilienceDoc =
         "\n    /// The pipeline retries a transient failure, times it out and trips a circuit breaker,\n" +
         "    /// the standard resilience handler's defaults.";
+
+    /// <summary>The using a registration that takes a certificate needs, and the none it takes otherwise.</summary>
+    private const string CertificateUsing = "\nusing System.Security.Cryptography.X509Certificates;";
+
+    private const string CertificateParameter = ",\n        X509Certificate2? clientCertificate = null";
+
+    private const string CertificateParamDoc =
+        "\n    /// <param name=\"clientCertificate\">" +
+        "The client certificate the primary handler presents, or <see langword=\"null\"/> for none.</param>";
+
+    private const string CertificateDoc =
+        "\n    /// The document names a <c>mutualTLS</c> security scheme, whose credential is a client\n" +
+        "    /// certificate rather than a value a request carries: <paramref name=\"clientCertificate\"/>\n" +
+        "    /// becomes the primary handler's certificate, in the slot the transport presents it from.";
+
+    /// <summary>
+    /// The primary handler's certificate slot, written after the pipeline and before the resilience
+    /// handler so a retry still rides the same connection. A registration without a certificate
+    /// leaves it out, so its text is the one a document with no <c>mutualTLS</c> scheme always had.
+    /// </summary>
+    private const string CertificateBlock =
+        "\n\n        if (clientCertificate is not null)\n" +
+        "        {\n" +
+        "            builder.ConfigurePrimaryHttpMessageHandler(\n" +
+        "                () => new HttpClientHandler { ClientCertificates = { clientCertificate } });\n" +
+        "        }";
+
+    private const string CertificateReturn = "\n\n        return builder;";
 
     /// <summary>
     /// The binary response send the scaffold writes by default: the body is handed back unread, so a

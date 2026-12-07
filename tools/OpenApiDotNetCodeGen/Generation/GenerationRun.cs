@@ -64,6 +64,12 @@ internal sealed record GenerationRun
     /// <summary>The names the emitters write; null until emitted.</summary>
     public CodeGenSettings? Settings { get; init; }
 
+    /// <summary>
+    /// The credentials the emitted client carries; null until emitted. The shell reads it for the
+    /// scaffold, whose registration is the only place a client certificate can be held.
+    /// </summary>
+    public SecurityPlan? Security { get; init; }
+
     /// <summary>The typed document the emitters read; null until parsed.</summary>
     public Spec? Spec { get; init; }
 

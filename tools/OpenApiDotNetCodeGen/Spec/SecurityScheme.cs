@@ -18,6 +18,12 @@ internal enum SecurityKind
     /// <summary>An API key in a named cookie.</summary>
     CookieKey,
 
+    /// <summary>
+    /// A <c>mutualTLS</c> scheme: the client certificate the transport presents, which no request
+    /// header carries, so the scaffolded registration holds it rather than the client.
+    /// </summary>
+    ClientCertificate,
+
     /// <summary>A scheme no generated client can carry.</summary>
     Unsupported,
 }
@@ -46,7 +52,9 @@ internal sealed record SecurityScheme
     /// Where the credential goes, or <see cref="SecurityKind.Unsupported"/> when the type, the
     /// <c>http</c> scheme or the <c>apiKey</c> location is one no client carries. An OAuth 2.0 or
     /// OpenID Connect scheme is a bearer token: the document describes how a caller obtains one,
-    /// which is the caller's business, while the request carries the same header.
+    /// which is the caller's business, while the request carries the same header. A <c>mutualTLS</c>
+    /// scheme is the client certificate the handler presents, so it is carried by the transport
+    /// instead of by a value the client sends.
     /// </summary>
     public SecurityKind Kind =>
         Type.ToLowerInvariant() switch
@@ -54,6 +62,7 @@ internal sealed record SecurityScheme
             "http" when Is("bearer") => SecurityKind.Bearer,
             "http" when Is("basic") => SecurityKind.Basic,
             "oauth2" or "openidconnect" => SecurityKind.Bearer,
+            "mutualtls" => SecurityKind.ClientCertificate,
             "apikey" when ParameterName is { Length: > 0 } => Location switch
             {
                 "header" => SecurityKind.HeaderKey,

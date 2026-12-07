@@ -980,6 +980,74 @@ public sealed class ScaffoldTests
     }
 
     /// <summary>
+    /// A <c>mutualTLS</c> scheme's credential is a certificate the transport presents, so it reaches
+    /// the scaffolded registration as the primary handler's certificate slot instead of a property
+    /// the client sends, and a run carrying the scheme warns about nothing.
+    /// </summary>
+    [Fact]
+    public void Generate_WithMutualTls_PutsTheCertificateInThePrimaryHandler()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var spec = Path.Combine(root, "openapi.json");
+            File.WriteAllText(spec, MutualTlsSpec);
+            var options = new GenerationOptions
+            {
+                SpecPath = spec,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            };
+
+            var result = CodeGenerator.Generate(options);
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.DoesNotContain(
+                result.Warnings,
+                warning => warning.Contains("mutualTLS", StringComparison.Ordinal)
+                    || warning.Contains("'mtls'", StringComparison.Ordinal));
+
+            var registration = File.ReadAllText(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs"));
+            Assert.Contains(
+                "using System.Security.Cryptography.X509Certificates;", registration, StringComparison.Ordinal);
+            Assert.Contains("X509Certificate2? clientCertificate = null", registration, StringComparison.Ordinal);
+            Assert.Contains(
+                "The document names a <c>mutualTLS</c> security scheme", registration, StringComparison.Ordinal);
+            Assert.Contains("IHttpClientBuilder builder = services", registration, StringComparison.Ordinal);
+            Assert.Contains("builder.ConfigurePrimaryHttpMessageHandler(", registration, StringComparison.Ordinal);
+            Assert.Contains(
+                "() => new HttpClientHandler { ClientCertificates = { clientCertificate } });",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains("return builder;", registration, StringComparison.Ordinal);
+            Assert.DoesNotContain("public string?", registration, StringComparison.Ordinal);
+
+            // The certificate is not a value a request carries, so the client declares no credential
+            // and the operation it secures is an ordinary send.
+            Assert.False(
+                File.Exists(Path.Combine(sdk, "Features", "Shared", "AcmeClientSecurity.cs")));
+            var secure = File.ReadAllText(
+                Directory.GetFiles(
+                    Path.Combine(sdk, "Features"), "SecureClient.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public async Task<ApiResponse> GetSecureAsync(", secure, StringComparison.Ordinal);
+            Assert.DoesNotContain("TryAddWithoutValidation", secure, StringComparison.Ordinal);
+            Assert.DoesNotContain("cookies", secure, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
     /// The emitted C# reads like hand-written C# of its own language version: a collection
     /// expression wherever a list starts empty and a target-typed <c>new</c> wherever the declared
     /// type already names the type.
@@ -1542,6 +1610,28 @@ public sealed class ScaffoldTests
                 }),
         ];
     }
+
+    private const string MutualTlsSpec =
+        """
+        {
+          "openapi": "3.0.3",
+          "info": { "title": "Acme", "version": "2026.3" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
+          "security": [ { "mtls": [] } ],
+          "paths": {
+            "/secure": {
+              "get": {
+                "responses": { "200": { "description": "ok" } }
+              }
+            }
+          },
+          "components": {
+            "securitySchemes": {
+              "mtls": { "type": "mutualTLS" }
+            }
+          }
+        }
+        """;
 
     private static string WriteSpec(string directory)
     {
