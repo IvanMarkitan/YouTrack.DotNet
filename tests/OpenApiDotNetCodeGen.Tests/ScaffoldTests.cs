@@ -1264,6 +1264,113 @@ public sealed class ScaffoldTests
         }
     }
 
+    /// <summary>
+    /// A model is an immutable record, and the four ways a property can be declared decide its
+    /// shape: a required writable one is <c>required</c>, an optional one is nullable, a required
+    /// but read-only one is neither (a caller cannot know a value the server always writes) and so
+    /// keeps an initializer, and a required nullable one reads as optional. Nothing is settable.
+    /// </summary>
+    [Fact]
+    public void Generate_EmitsRequiredAndOptionalModelProperties()
+    {
+        var root = Scratch();
+        try
+        {
+            var spec = Path.Combine(root, "openapi.json");
+            File.WriteAllText(
+                spec,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Acme", "version": "2026.3" },
+                  "servers": [ { "url": "https://acme.test/api/" } ],
+                  "paths": {
+                    "/edges": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Edge" }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Edge": {
+                        "type": "object",
+                        "required": [ "id", "name", "count", "label" ],
+                        "properties": {
+                          "id": { "type": "string", "readOnly": true },
+                          "name": { "type": "string" },
+                          "count": { "type": "integer", "format": "int32" },
+                          "label": { "type": "string", "nullable": true },
+                          "note": { "type": "string" },
+                          "tags": {
+                            "type": "array",
+                            "items": { "type": "string" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                """);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = spec,
+                SdkDirectory = Path.Combine(root, "Acme.Sdk"),
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var model = File.ReadAllText(
+                Directory
+                    .EnumerateFiles(
+                        Path.Combine(root, "Acme.Contracts", "Models"),
+                        "*.cs",
+                        SearchOption.AllDirectories)
+                    .Single());
+
+            Assert.Contains("public partial record Edge", model);
+            Assert.DoesNotContain("{ get; set; }", model);
+
+            // Required and writable: the caller must supply it, so no initializer is needed.
+            Assert.Contains("public required string Name { get; init; }", model);
+            Assert.Contains("public required int Count { get; init; }", model);
+
+            // Required but read-only: the server writes it and a caller never does.
+            Assert.Contains("public string Id { get; init; } = default!;", model);
+
+            // Required and nullable, and merely optional: both read as optional.
+            Assert.Contains("public string? Label { get; init; }", model);
+            Assert.Contains("public string? Note { get; init; }", model);
+            Assert.Contains("public List<string>? Tags { get; init; }", model);
+
+            Assert.Equal(
+                Regex.Matches(model, @"\[JsonPropertyName\(").Count,
+                Regex.Matches(model, @"\{ get; init; \}").Count);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string WriteSpec(string directory)
     {
         var path = Path.Combine(directory, "openapi.json");
