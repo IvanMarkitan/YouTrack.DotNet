@@ -1,11 +1,12 @@
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
-/// Emits one operation's response links as the follow-up routes a caller can take from the answer. A
+/// Emits one operation's response links as the follow-up calls a caller can take from the answer. A
 /// link is not part of the body, so it is not a member of a model: this class holds a
-/// <c>const string</c> per declared link — the operation it points at, named the way the client
-/// names it — and documents it with the parameters the follow-up call supplies, so a caller that
-/// reads the link knows both which call to make and what the response hands it.
+/// <c>const string</c> per declared link naming the call that follows it — the method the client
+/// makes, which <see cref="LinkFollowUps"/> names and the client emits — and documents it with the
+/// parameters the follow-up supplies, so a caller that reads the link knows which call to make and
+/// what the response hands it.
 /// </summary>
 internal static class LinkRoutes
 {
@@ -13,7 +14,7 @@ internal static class LinkRoutes
     internal const string Suffix = "Links";
 
     /// <summary>True when the selected response declares a link that names an operation to follow.</summary>
-    internal static bool Applies(OperationInfo operation) => Links(operation).Count > 0;
+    internal static bool Applies(OperationInfo operation) => LinkFollowUps.Links(operation).Count > 0;
 
     /// <summary>
     /// The name the class takes: the method name without its <c>Async</c> ending, then
@@ -31,7 +32,9 @@ internal static class LinkRoutes
     internal static (IReadOnlyList<GeneratedSource> Sources, IReadOnlyList<string> Names) Emit(
         LinkRoutesRequest request)
     {
-        var routes = new Routes(Targets(request.Source), request.Names);
+        // The follow-up names are read from the one place that decides them, so the constant and the
+        // call the client emits cannot drift apart.
+        var followUps = LinkFollowUps.All(request.Source, request.Names);
         var rendered = request.Source.Operations
             .Where(Applies)
             .Select(operation =>
@@ -41,7 +44,7 @@ internal static class LinkRoutes
                 return (
                     Name: name,
                     Source: GeneratedFile.Render(
-                        WriteClass(name, operation, routes),
+                        WriteClass(name, operation, followUps),
                         Path.Combine(
                             request.Directory,
                             ModelDirection.Responses,
@@ -56,7 +59,10 @@ internal static class LinkRoutes
     }
 
     /// <summary>The class and one route constant per link, in document order.</summary>
-    private static CodeWriter WriteClass(string name, OperationInfo operation, Routes routes)
+    private static CodeWriter WriteClass(
+        string name,
+        OperationInfo operation,
+        IReadOnlyDictionary<OperationInfo, IReadOnlyList<LinkFollowUp?>> followUps)
     {
         var call = Naming.Xml(operation.Verb.ToUpperInvariant() + " " + operation.Path);
         var writer = CodeWriter.Empty
@@ -66,19 +72,19 @@ internal static class LinkRoutes
             .WithIndent();
 
         var taken = new HashSet<string>(StringComparer.Ordinal) { name };
-        var first = true;
-        foreach (var link in Links(operation))
+        var links = LinkFollowUps.Links(operation);
+        var calls = followUps[operation];
+        for (var index = 0; index < links.Count; index++)
         {
-            if (!first)
+            if (index > 0)
             {
                 writer = writer.WithLine();
             }
 
-            first = false;
-            var (target, route) = Route(link, routes);
-            var member = Unique(taken, Naming.Pascal(link.Name));
+            var (target, route) = Route(links[index], calls[index]);
+            var member = Unique(taken, Naming.Pascal(links[index].Name));
             writer = writer
-                .WithLine($"/// <summary>{Describe(link, target, route)}</summary>")
+                .WithLine($"/// <summary>{Describe(links[index], target, route)}</summary>")
                 .WithLine($"public const string {member} = \"{Naming.Literal(route)}\";");
         }
 
@@ -87,52 +93,18 @@ internal static class LinkRoutes
             .WithLine("}");
     }
 
-    /// <summary>The operation each declared id names, and the method name each operation takes.</summary>
-    private sealed record Routes(
-        IReadOnlyDictionary<string, OperationInfo> Targets,
-        IReadOnlyDictionary<OperationInfo, string> Names);
-
     /// <summary>
-    /// The links this class can name: the ones that point at an operation, whether by
-    /// <c>operationId</c> or by <c>operationRef</c>. A link that names neither points nowhere, so the
-    /// lint reports it and no constant is written for it.
+    /// What a caller reads for one link: the call the client makes for it when the link points at an
+    /// operation this document declares, and otherwise the reference the document writes, which may
+    /// point into another document.
     /// </summary>
-    private static IReadOnlyList<LinkInfo> Links(OperationInfo operation) =>
-        operation.Response.Links
-            .Where(static link =>
-                !string.IsNullOrEmpty(link.OperationId) || !string.IsNullOrEmpty(link.OperationRef))
-            .ToList();
-
-    /// <summary>
-    /// The operation a link points at and the name a caller reads: the method the client makes when
-    /// the link's <c>operationId</c> names an operation this document declares, and otherwise the
-    /// reference the document writes, which may point into another document.
-    /// </summary>
-    private static (OperationInfo? Target, string Route) Route(LinkInfo link, Routes routes) =>
-        link.OperationId is { Length: > 0 } id && routes.Targets.TryGetValue(id, out var target)
-            ? (target, routes.Names[target])
+    private static (OperationInfo? Target, string Route) Route(LinkInfo link, LinkFollowUp? followUp) =>
+        followUp is not null
+            ? (followUp.Target, followUp.MethodName)
             : (null, link.OperationRef ?? link.OperationId ?? string.Empty);
 
     /// <summary>
-    /// The operation ids the document declares, each with the operation it names. A document that
-    /// repeats an id keeps the first: the loader names the method from the same order.
-    /// </summary>
-    private static Dictionary<string, OperationInfo> Targets(DocumentPlan source)
-    {
-        var targets = new Dictionary<string, OperationInfo>(StringComparer.Ordinal);
-        foreach (var operation in source.Operations)
-        {
-            if (operation.OperationId is { Length: > 0 } id && !targets.ContainsKey(id))
-            {
-                targets[id] = operation;
-            }
-        }
-
-        return targets;
-    }
-
-    /// <summary>
-    /// What one route is: the call the document points at, and what the follow-up sends it. A link
+    /// What one route is: the call the document points at, and what the follow-up supplies it. A link
     /// whose operation lies outside this document says what it names without pretending to know the
     /// method it would become.
     /// </summary>

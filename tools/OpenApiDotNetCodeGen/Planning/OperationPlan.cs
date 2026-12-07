@@ -13,10 +13,10 @@ internal sealed class OperationPlan
     private OperationPlan(
         OperationInfo operation,
         string methodName,
-        List<(ParameterInfo Parameter, string Name)> pathParameters,
-        List<(ParameterInfo Parameter, string Name)> queryParameters,
-        List<(ParameterInfo Parameter, string Name)> headerParameters,
-        List<(ParameterInfo Parameter, string Name)> cookieParameters,
+        IReadOnlyList<(ParameterInfo Parameter, string Name)> pathParameters,
+        IReadOnlyList<(ParameterInfo Parameter, string Name)> queryParameters,
+        IReadOnlyList<(ParameterInfo Parameter, string Name)> headerParameters,
+        IReadOnlyList<(ParameterInfo Parameter, string Name)> cookieParameters,
         (ParameterInfo Parameter, string Name, string Type)? queryString,
         string? bodyName,
         IReadOnlyList<MultipartPart> multipartParts,
@@ -84,6 +84,35 @@ internal sealed class OperationPlan
     public OperationInfo Operation { get; }
 
     public string MethodName { get; }
+
+    /// <summary>
+    /// A copy of this plan that emits the same operation under another method name. The route, the
+    /// parameters, the body and the answer stay the operation's own, so a response link's call is the
+    /// call the document describes rather than a second description of it.
+    /// </summary>
+    public OperationPlan Renamed(string methodName) => new(
+        Operation,
+        methodName,
+        PathParameters,
+        QueryParameters,
+        HeaderParameters,
+        CookieParameters,
+        QueryString,
+        BodyName,
+        MultipartParts,
+        FormFields,
+        ConfigureRequest,
+        CancellationToken,
+        Response,
+        _typeName,
+        _unionType,
+        _typer,
+        _settings,
+        _defaultNames,
+        ParametersType,
+        ResponseHeadersType,
+        _properties,
+        _names);
 
     /// <summary>
     /// The record the query and header parameters are carried in, written as its C# type, or

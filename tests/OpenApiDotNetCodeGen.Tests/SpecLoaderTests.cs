@@ -1836,7 +1836,7 @@ public sealed class SpecLoaderTests
         var routes = EmitLinks(Load(DeclaredLink));
 
         Assert.Contains("public static class ListIssuesLinks", routes);
-        Assert.Contains("public const string Latest = \"GetIssueAsync\";", routes);
+        Assert.Contains("public const string Latest = \"LatestFromListIssuesAsync\";", routes);
         Assert.Contains("<c>GET /issues/{id}</c>", routes);
         Assert.Contains("It supplies <c>id</c> as <c>$response.body#/0/id</c>.", routes);
         Assert.Contains("The newest issue.", routes);

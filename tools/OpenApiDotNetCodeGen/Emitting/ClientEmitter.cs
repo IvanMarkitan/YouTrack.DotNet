@@ -11,6 +11,9 @@ internal sealed class ClientEmitter
     private readonly SecurityPlan? _security;
     private readonly IReadOnlyDictionary<ParameterInfo, string> _defaults;
     private readonly SortedSet<string> _serialized = new(StringComparer.Ordinal);
+    private readonly IReadOnlyDictionary<OperationInfo, IReadOnlyList<LinkFollowUp?>> _followUps;
+    private readonly Dictionary<OperationInfo, (OperationPlan Plan, string Endpoint, string Group)>
+        _operationPlans = [];
 
     public ClientEmitter(
         DocumentPlan source,
@@ -26,14 +29,20 @@ internal sealed class ClientEmitter
         _settings = settings ?? CodeGenSettings.Default;
         _security = security;
         _defaults = source.Defaults.Names;
+        _followUps = LinkFollowUps.All(source, names);
     }
 
     public IReadOnlyList<GeneratedSource> Emit()
     {
-        var groups = _source.Operations
+        // Every group is planned before the first file is rendered, because a follow-up call is
+        // emitted beside the response that links to it while sending an operation another group owns.
+        var planned = _source.Operations
             .GroupBy(operation => EndpointNaming.Group(operation, _source.Tags))
             .OrderBy(static group => group.Key, StringComparer.Ordinal)
-            .Select(group => RenderFile(group.Key, Plans(group.Key, group)))
+            .Select(group => (Group: group.Key, Operations: Plans(group.Key, group)))
+            .ToList();
+        var groups = planned
+            .Select(item => RenderFile(item.Group, item.Operations))
             .ToList();
         return RenderCredentialDeclarations() is { } credentials
             ? [.. groups, credentials]
@@ -70,8 +79,9 @@ internal sealed class ClientEmitter
                         : null)),
                 Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
             .ToList();
-        foreach (var (plan, _) in plans)
+        foreach (var (plan, endpoint) in plans)
         {
+            _operationPlans[plan.Operation] = (plan, endpoint, group);
             _serialized.UnionWith(plan.SerializedTypes());
         }
 
@@ -151,6 +161,14 @@ internal sealed class ClientEmitter
             contractsImport: _settings.ContractsImport);
     }
 
+    /// <summary>
+    /// The follow-up calls one operation's response links make, in document order. A link naming
+    /// another document names no call the run can emit, so it keeps only the constant and the remark
+    /// the link class writes for it.
+    /// </summary>
+    private IEnumerable<LinkFollowUp> FollowUps(OperationInfo operation) =>
+        _followUps[operation].OfType<LinkFollowUp>();
+
     private GeneratedSource RenderFile(
         string group,
         List<(OperationPlan Plan, string Endpoint)> operations)
@@ -169,6 +187,19 @@ internal sealed class ClientEmitter
 
                     first = false;
                     body = WriteOperation(body, group, plan, endpoint);
+
+                    // A response link becomes a call of its own, emitted beside the answer that
+                    // declares it and standing for the operation it points at.
+                    foreach (var followUp in FollowUps(plan.Operation))
+                    {
+                        var (target, targetEndpoint, targetGroup) = _operationPlans[followUp.Target];
+                        body = body.WithLine();
+                        body = WriteOperation(
+                            body,
+                            targetGroup,
+                            target.Renamed(followUp.MethodName),
+                            targetEndpoint);
+                    }
                 }
 
                 return body;

@@ -2098,7 +2098,7 @@ public sealed class GenerationTests
             var links = File.ReadAllText(
                 Path.Combine(contracts, "Models", "Responses", "ListIssuesLinks.cs"));
             Assert.Contains("public static class ListIssuesLinks", links);
-            Assert.Contains("public const string Latest = \"GetIssueAsync\";", links);
+            Assert.Contains("public const string Latest = \"LatestFromListIssuesAsync\";", links);
             Assert.Contains("<c>GET /issues/{id}</c>", links);
             Assert.Contains("It supplies <c>id</c> as <c>$response.body#/0/id</c>.", links);
         }
