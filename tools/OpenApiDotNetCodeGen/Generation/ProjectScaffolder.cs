@@ -59,6 +59,7 @@ internal static class ProjectScaffolder
             contractsDirectory,
             consumerDirectory,
             baseUrl,
+            license,
             solutionName,
             renderOnly,
             security,
@@ -70,7 +71,7 @@ internal static class ProjectScaffolder
         var apiProject = apiDirectory is null
             ? null
             : Path.GetFileName(Framework.TrimEndingDirectorySeparator(apiDirectory));
-        var package = PackageBlock.From(options, sdkProject, apiProject, contractsProject);
+        var package = PackageBlock.From(options, sdkProject, apiProject, contractsProject, license);
         var securityFile = SecuritySchemesFile(settings, security);
 
         // The checked-in runtime files carry no trailing newline while the csproj files do, so the
@@ -659,14 +660,17 @@ internal static class ProjectScaffolder
             GenerationOptions options,
             string sdkProject,
             string? apiProject,
-            string contractsProject)
+            string contractsProject,
+            string? documentLicense)
         {
             return new PackageBlock(
                 options.PackageVersion,
                 options.PackageAuthor,
                 options.PackageUrl.OrElse(GenerationOptions.DefaultPackageUrl),
                 options.PackageTags.Map(static tags => tags.Trim(' ', ';')),
-                options.PackageLicense.OrElse(GenerationOptions.DefaultPackageLicense).Trim(),
+                options.PackageLicense
+                    .OrElse(documentLicense ?? GenerationOptions.DefaultPackageLicense)
+                    .Trim(),
                 options.PackageReadme.OrElse(GenerationOptions.DefaultPackageReadme),
                 options.PackageIcon.OrElse(GenerationOptions.DefaultPackageIcon),
                 $"Copyright (c) {options.PackageCopyrightYear} {options.PackageCopyrightHolder}",

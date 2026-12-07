@@ -559,6 +559,7 @@ public static class CodeGenerator
                         layout.ContractsDirectory,
                         layout.ConsumerDirectory,
                         run.BaseUrl,
+                        License: SpecLicense.Expression(run.Document),
                         SolutionName: layout.SolutionName,
                         Security: run.Security,
                         Receivers: run.Receivers),
@@ -683,6 +684,7 @@ public static class CodeGenerator
                 layout.ContractsDirectory,
                 ConsumerDirectory: null,
                 run.BaseUrl,
+                License: SpecLicense.Expression(run.Document),
                 SolutionName: layout.SolutionName,
                 Security: run.Security,
                 Receivers: run.Receivers));
