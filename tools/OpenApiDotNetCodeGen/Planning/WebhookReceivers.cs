@@ -44,7 +44,7 @@ internal static class WebhookReceivers
             {
                 var typeName = Unique(taken, "I" + Naming.Pascal(delivery.Webhook.Name) + Suffix);
                 return (
-                    Receiver: new WebhookReceiver(delivery.Webhook.Name, typeName),
+                    Receiver: new WebhookReceiver(delivery.Webhook.Name, typeName, delivery.Payload!.Value.Type),
                     Source: GeneratedFile.Render(
                         Write(typeName, delivery.Webhook, delivery.Payload!.Value),
                         Path.Combine(
@@ -68,7 +68,7 @@ internal static class WebhookReceivers
     {
         var name = Naming.Xml(webhook.Name);
         var reads = payload.Named
-            ? $"Reads the <see cref=\"{payload.Type}\"/> the server sends."
+            ? $"Reads the <see cref=\"{Naming.Cref(payload.Type)}\"/> the server sends."
             : "Reads the delivery as raw JSON, because the document does not type the body.";
 
         return CodeWriter.Empty
@@ -108,6 +108,18 @@ internal static class WebhookReceivers
         if (body.Schema.ValueKind != JsonValueKind.Object)
         {
             return ("JsonElement", false);
+        }
+
+        // A body written as a JSON array is delivered as its entries, the way a client sends one, so
+        // the receiver reads the list rather than one entry of the delivery.
+        if (SchemaTypes.Name(body.Schema) == "array" && body.Schema.TryGetProperty("items", out var items))
+        {
+            var element = SchemaTypes.Reference(items) is { } item && source.TypeNameOf(item) is { } namedEntry
+                ? namedEntry
+                : body.Model;
+            return element is { } entry
+                ? ($"IReadOnlyList<{entry}>", true)
+                : ("JsonElement", false);
         }
 
         if (SchemaTypes.Reference(body.Schema) is { } reference && source.TypeNameOf(reference) is { } named)

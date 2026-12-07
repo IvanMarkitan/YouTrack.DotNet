@@ -78,6 +78,13 @@ internal static class Naming
     }
 
     /// <summary>
+    /// A type name as a <c>cref</c> writes one: a generic's angle brackets become braces, because XML
+    /// reads them as markup, so <c>IReadOnlyList&lt;T&gt;</c> reaches the compiler as
+    /// <c>IReadOnlyList{T}</c>.
+    /// </summary>
+    public static string Cref(string type) => type.Replace('<', '{').Replace('>', '}');
+
+    /// <summary>
     /// Single-line summary: the document's prose with its markup read away, capped only so an
     /// unbounded paragraph cannot make a doc line unreadable. The cap is well past the longest
     /// description a real document writes, so a summary normally keeps every word.
