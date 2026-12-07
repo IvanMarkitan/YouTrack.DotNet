@@ -60,6 +60,7 @@ internal static class ProjectScaffolder
             consumerDirectory,
             baseUrl,
             license,
+            contact,
             solutionName,
             renderOnly,
             security,
@@ -71,7 +72,7 @@ internal static class ProjectScaffolder
         var apiProject = apiDirectory is null
             ? null
             : Path.GetFileName(Framework.TrimEndingDirectorySeparator(apiDirectory));
-        var package = PackageBlock.From(options, sdkProject, apiProject, contractsProject, license);
+        var package = PackageBlock.From(options, sdkProject, apiProject, contractsProject, license, contact);
         var securityFile = SecuritySchemesFile(settings, security);
 
         // The checked-in runtime files carry no trailing newline while the csproj files do, so the
@@ -661,12 +662,13 @@ internal static class ProjectScaffolder
             string sdkProject,
             string? apiProject,
             string contractsProject,
-            string? documentLicense)
+            string? documentLicense,
+            SpecContact? contact)
         {
             return new PackageBlock(
                 options.PackageVersion,
-                options.PackageAuthor,
-                options.PackageUrl.OrElse(GenerationOptions.DefaultPackageUrl),
+                ResolvedAuthor(options.PackageAuthor, contact),
+                ResolvedUrl(options.PackageUrl, contact),
                 options.PackageTags.Map(static tags => tags.Trim(' ', ';')),
                 options.PackageLicense
                     .OrElse(documentLicense ?? GenerationOptions.DefaultPackageLicense)
@@ -679,6 +681,21 @@ internal static class ProjectScaffolder
                 options.PackageApiDescription ??
                     $"TODO: describe the {apiProject ?? sdkProject} package.");
         }
+
+        /// <summary>
+        /// The author both projects declare: the flag when it names one, the document's contact name
+        /// when it does not, and the placeholder when neither does. The placeholder is how "not
+        /// given" reaches the options, since the author has no absent value of its own.
+        /// </summary>
+        private static string ResolvedAuthor(string given, SpecContact? contact) =>
+            given == GenerationOptions.DefaultPackageAuthor && contact?.Name is { } name ? name : given;
+
+        /// <summary>
+        /// The project URL both projects declare: the flag when given — an empty one still leaves the
+        /// property out — the document's contact URL when it names one, and the placeholder otherwise.
+        /// </summary>
+        private static string ResolvedUrl(Option<string> given, SpecContact? contact) =>
+            given.OrElse(contact?.Url ?? GenerationOptions.DefaultPackageUrl);
 
         /// <summary>
         /// Joins the author's tags with ones only this kind of project carries. Nothing given stays

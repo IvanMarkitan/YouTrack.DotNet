@@ -560,6 +560,7 @@ public static class CodeGenerator
                         layout.ConsumerDirectory,
                         run.BaseUrl,
                         License: SpecLicense.Expression(run.Document),
+                        Contact: SpecContact.Read(run.Document),
                         SolutionName: layout.SolutionName,
                         Security: run.Security,
                         Receivers: run.Receivers),
@@ -685,6 +686,7 @@ public static class CodeGenerator
                 ConsumerDirectory: null,
                 run.BaseUrl,
                 License: SpecLicense.Expression(run.Document),
+                Contact: SpecContact.Read(run.Document),
                 SolutionName: layout.SolutionName,
                 Security: run.Security,
                 Receivers: run.Receivers));
