@@ -16,12 +16,13 @@ src/
     ├── YouTrackClient.cs              hand-written HTTP plumbing (partial class)
     ├── Transport/ApiResponse.cs       hand-written response envelope
     ├── Transport/ApiError.cs          hand-written failed-response record
-    ├── YouTrackJson.cs                hand-written serializer options
+    ├── YouTrackJson.cs                hand-written serializer options, resolved by the generated context
     ├── YouTrackServiceCollectionExtensions.cs   hand-written AddYouTrackApi registration
     └── Features/                      one vertical slice per resource group
         ├── Shared/ApiEndpoints.cs     the partial ApiEndpoints declaration
         ├── Shared/IYouTrackApi.cs     the partial IYouTrackApi declaration
         ├── Shared/ParameterDefaults.cs  the hoisted long defaults, named after the response and parameter
+        ├── Shared/YouTrackJsonContext.cs  the generated serializer context, one entry per model
         └── <Group>/                   18 slices, e.g. Issues/, Users/, Articles/
             ├── <Group>Client.cs       the group's methods on partial YouTrackClient
             ├── <Group>Endpoints.cs    the group's nested ApiEndpoints class
@@ -64,6 +65,7 @@ alone.
 | `src/YouTrack.DotNet/Features/Shared/ApiEndpoints.cs` | generator | the partial `ApiEndpoints` declaration every slice extends |
 | `src/YouTrack.DotNet/Features/Shared/IYouTrackApi.cs` | generator | the partial `IYouTrackApi` declaration every slice extends |
 | `src/YouTrack.DotNet/Features/Shared/ParameterDefaults.cs` | generator | the long parameter defaults the signatures name, one shared class |
+| `src/YouTrack.DotNet/Features/Shared/YouTrackJsonContext.cs` | generator | the serializer context: one `[JsonSerializable]` entry per model, plus its list |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Client.cs` | generator | the slice's methods on `partial YouTrackClient` |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Endpoints.cs` | generator | the slice's nested `ApiEndpoints` class |
 | `src/YouTrack.DotNet/Features/<Group>/<Group>Api.cs` | generator | the slice's members on `partial IYouTrackApi` |

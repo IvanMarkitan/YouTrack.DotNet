@@ -333,12 +333,8 @@ internal sealed class OperationPlan
         }
         else if (Operation.Body is { } body)
         {
-            var type = body.Kind switch
-            {
-                BodyKind.Binary => "Stream",
-                BodyKind.Text or BodyKind.Other => "string",
-                _ => ResponseTyping.RequestBody(body, _typeName, _unionType, _typer, _settings),
-            };
+            var type = SerializedBodyType() ??
+                (body.Kind == BodyKind.Binary ? "Stream" : "string");
             signature.Add($"{type} {BodyName}");
         }
 
@@ -382,6 +378,46 @@ internal sealed class OperationPlan
         signature.Add($"CancellationToken {CancellationToken} = default");
         return signature;
     }
+
+    /// <summary>
+    /// The C# types this operation hands to the serializer: a JSON or form body, every multipart
+    /// part written as JSON, and the body it reads back. A type listed here is a root type the
+    /// generated serializer context has to name.
+    /// </summary>
+    public IEnumerable<string> SerializedTypes()
+    {
+        if (SerializedBodyType() is { } body)
+        {
+            yield return body;
+        }
+
+        if (Operation.Body is { IsMultipart: true })
+        {
+            foreach (var part in MultipartParts)
+            {
+                yield return part.Type;
+            }
+        }
+
+        if (Response.Kind is ResponseKind.Single or ResponseKind.Array)
+        {
+            yield return Response.Element;
+        }
+    }
+
+    /// <summary>
+    /// The C# type the body parameter is declared as when the body is one serialized value, or
+    /// <see langword="null"/> for a stream, a string or a multipart form: those are written as
+    /// content, not through the serializer.
+    /// </summary>
+    private string? SerializedBodyType() =>
+        Operation.Body is { } body && !body.IsMultipart
+            ? body.Kind switch
+            {
+                BodyKind.Binary or BodyKind.Text or BodyKind.Other => null,
+                _ => ResponseTyping.RequestBody(body, _typeName, _unionType, _typer, _settings),
+            }
+            : null;
 
     public static string BuildMethodName(OperationInfo operation)
     {

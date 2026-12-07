@@ -20,7 +20,7 @@ internal static class GeneratedFile
         ("System.Net.Http.Headers", new[] { "MediaTypeHeaderValue" }),
         ("System.Text", new[] { "Encoding." }),
         ("System.Text.Json", new[] { "JsonElement", "JsonSerializer", "JsonDocument" }),
-        ("System.Text.Json.Serialization", new[] { "JsonPropertyName", "JsonConverter", "JsonPolymorphic", "JsonDerivedType" }),
+        ("System.Text.Json.Serialization", new[] { "JsonPropertyName", "JsonConverter", "JsonPolymorphic", "JsonDerivedType", "JsonSerializable", "JsonSerializerContext" }),
     };
 
     /// <summary>The imports whose namespace <paramref name="body"/> names, in emit order.</summary>

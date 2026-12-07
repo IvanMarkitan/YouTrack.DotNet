@@ -162,11 +162,20 @@ One static `JsonSerializerOptions` instance is shared by every call:
 ```csharp
 new JsonSerializerOptions
 {
+    TypeInfoResolver = YouTrackJsonContext.Default,
     PropertyNameCaseInsensitive = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     ReadCommentHandling = JsonCommentHandling.Skip,
     AllowTrailingCommas = true,
 }
+```
+
+* **The metadata is generated.** `Features/Shared/YouTrackJsonContext.cs` is a
+  `JsonSerializerContext` listing every model the client reads or writes, the `List<T>` of each, and
+  `JsonElement` for bodies and responses left raw. Every serializer call passes
+  `YouTrackJson.TypeInfo<T>()`, which asks the context for the metadata the options configure, so a
+  trimmed or AOT-published build never resolves a model by reflection; a type the context does not
+  list throws `NotSupportedException` instead of falling back.
 ```
 
 * **Reads are case-insensitive.** `IdReadable` and `idReadable` both bind.
@@ -180,9 +189,9 @@ new JsonSerializerOptions
 * **`$type` is not a normal property on discriminated roots.** The converter owns it; see
   [Polymorphism](Polymorphism).
 
-`JsonBody<T>` serializes with these options into a `StringContent` with `application/json` and
-UTF-8. The body is materialized as a string before sending, so a large body is held in memory once
-in addition to the `HttpClient` buffer.
+`JsonBody<T>` serializes with the metadata for `T` into a `StringContent` with `application/json`
+and UTF-8. The body is materialized as a string before sending, so a large body is held in memory
+once in addition to the `HttpClient` buffer.
 
 The generator picks the body writer from the selected media type: `FormBody<T>` for
 `application/x-www-form-urlencoded` (object properties, arrays repeated), `StringContent` with the

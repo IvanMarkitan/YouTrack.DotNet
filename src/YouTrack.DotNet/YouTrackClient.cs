@@ -25,8 +25,6 @@ public sealed partial class YouTrackClient : IYouTrackApi
     /// </remarks>
     public static readonly Uri DefaultBaseUrl = new("https://youtrack.example.com/api/");
 
-    private static readonly JsonSerializerOptions SerializerOptions = YouTrackJson.Options;
-
     private readonly HttpClient _httpClient;
     private readonly Uri _baseUri;
 
@@ -160,10 +158,13 @@ public sealed partial class YouTrackClient : IYouTrackApi
     }
 
     private static HttpContent JsonBody<T>(T body, string contentType = "application/json") =>
-        new StringContent(JsonSerializer.Serialize(body, SerializerOptions), Encoding.UTF8, contentType);
+        new StringContent(
+            JsonSerializer.Serialize(body, YouTrackJson.TypeInfo<T>()),
+            Encoding.UTF8,
+            contentType);
 
     private static HttpContent FormBody<T>(T body) =>
-        new FormUrlEncodedContent(FormEntries(JsonSerializer.SerializeToElement(body, SerializerOptions)));
+        new FormUrlEncodedContent(FormEntries(JsonSerializer.SerializeToElement(body, YouTrackJson.TypeInfo<T>())));
 
     private static IEnumerable<KeyValuePair<string, string>> FormEntries(JsonElement element)
     {
@@ -230,7 +231,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
         var data = envelope.Error is not null || string.IsNullOrWhiteSpace(envelope.Payload)
             ? default!
-            : JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)!;
+            : JsonSerializer.Deserialize<T>(envelope.Payload, YouTrackJson.TypeInfo<T>())!;
         return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers, envelope.Error);
     }
 
@@ -257,7 +258,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
                 $"The response to {request.Method} {request.RequestUri} carried no body.");
         }
 
-        var data = JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)
+        var data = JsonSerializer.Deserialize<T>(envelope.Payload, YouTrackJson.TypeInfo<T>())
             ?? throw new InvalidOperationException(
                 $"The response to {request.Method} {request.RequestUri} deserialized to null.");
         return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
@@ -271,7 +272,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         IReadOnlyList<T> items = Array.Empty<T>();
         if (envelope.Error is null && !string.IsNullOrWhiteSpace(envelope.Payload))
         {
-            items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, SerializerOptions) ?? items;
+            items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, YouTrackJson.TypeInfo<List<T>>()) ?? items;
         }
 
         return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers, envelope.Error);

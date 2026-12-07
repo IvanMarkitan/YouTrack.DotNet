@@ -125,6 +125,33 @@ public sealed class ScaffoldTests
             Assert.Contains("AllowOutOfOrderMetadataProperties = true", json);
             Assert.DoesNotContain("Discriminator", json, StringComparison.Ordinal);
 
+            // The metadata is generated and the client asks the runtime for it by type, so a
+            // trimmed or AOT-published build never resolves a model by reflection.
+            Assert.Contains("TypeInfoResolver = AcmeJsonContext.Default,", json, StringComparison.Ordinal);
+            Assert.Contains(
+                "internal static JsonTypeInfo<T> TypeInfo<T>() =>",
+                json,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "JsonSerializer.Deserialize<T>(envelope.Payload, AcmeJson.TypeInfo<T>())",
+                client,
+                StringComparison.Ordinal);
+            Assert.DoesNotContain("SerializerOptions", client, StringComparison.Ordinal);
+
+            // Every model the client reads or writes is listed, the array element with the list
+            // System.Text.Json builds for it.
+            var context = File.ReadAllText(
+                Path.Combine(sdk, "Features", "Shared", "AcmeJsonContext.cs"));
+            Assert.Contains("[JsonSerializable(typeof(Contracts.Doc))]", context, StringComparison.Ordinal);
+            Assert.Contains(
+                "[JsonSerializable(typeof(List<Contracts.Doc>))]",
+                context,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "internal partial class AcmeJsonContext : JsonSerializerContext;",
+                context,
+                StringComparison.Ordinal);
+
             // The solution sits beside the pair, is named after the SDK project, and lists both
             // projects the pass wrote with the relative paths a solution file reads.
             var solutionPath = Path.Combine(root, "Acme.Sdk.slnx");

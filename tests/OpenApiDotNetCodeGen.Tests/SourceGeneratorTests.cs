@@ -36,6 +36,15 @@ public sealed class SourceGeneratorTests
         Assert.DoesNotContain(
             result.Diagnostics,
             static diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning);
+
+        // A generator cannot see another generator's output, so the tree it places carries no
+        // context and resolves metadata through the options instead of naming one.
+        Assert.DoesNotContain(
+            result.GeneratedSources,
+            static source => source.HintName.Contains("JsonContext", StringComparison.Ordinal));
+        Assert.Contains(
+            "(JsonTypeInfo<T>)Options.GetTypeInfo(typeof(T));",
+            Text(result, "petstore/PetstoreJson.cs"));
         Assert.Contains(
             "namespace Petstore.Contracts;",
             Text(result, "petstore/Models/Pet/Pet.cs"));

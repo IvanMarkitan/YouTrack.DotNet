@@ -160,7 +160,15 @@ internal static class ProjectScaffolder
                 false),
             (
                 Path.Combine(sdkDirectory, settings.ServiceName + "Json.cs"),
-                Fill(JsonSettings, settings, sdkProject, contractsProject),
+                Fill(JsonSettings, settings, sdkProject, contractsProject)
+                    .Replace(
+                        "{{typeInfoResolver}}",
+                        renderOnly ? string.Empty : GeneratedResolver(settings),
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{typeInfo}}",
+                        renderOnly ? ReflectedTypeInfo : GeneratedTypeInfo(settings),
+                        StringComparison.Ordinal),
                 false),
             (
                 Path.Combine(sdkDirectory, settings.ServiceName + "ServiceCollectionExtensions.cs"),
@@ -334,6 +342,37 @@ internal static class ProjectScaffolder
             .Replace("&", "&amp;", StringComparison.Ordinal)
             .Replace("<", "&lt;", StringComparison.Ordinal)
             .Replace(">", "&gt;", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The resolver a written runtime names, pointing at the context the same run emits. A render-only
+    /// pass leaves it out: a Roslyn generator cannot complete a context another generator declares, so
+    /// the text such a caller compiles resolves metadata by reflection instead.
+    /// </summary>
+    private static string GeneratedResolver(CodeGenSettings settings) =>
+        string.Join(
+            "\n",
+            "        // The metadata comes from the generated context, so a trimmed or AOT-published",
+            "        // build still reads and writes the models; a type the context does not list",
+            "        // throws rather than being resolved by reflection at run time.",
+            "        TypeInfoResolver = " + settings.ServiceName + "JsonContext.Default,");
+
+    /// <summary>
+    /// The metadata lookup a written runtime uses: the generated context answers it for the options
+    /// the client configures, and a type the context does not list fails here rather than at the
+    /// serializer, which would otherwise resolve it by reflection and break a trimmed build.
+    /// </summary>
+    private static string GeneratedTypeInfo(CodeGenSettings settings) => $$"""
+        (JsonTypeInfo<T>)(((IJsonTypeInfoResolver){{settings.ServiceName}}JsonContext.Default)
+                    .GetTypeInfo(typeof(T), Options)
+                    ?? throw new NotSupportedException(
+                        $"The generated context lists no metadata for {typeof(T)}."));
+        """;
+
+    /// <summary>
+    /// The lookup a render-only runtime uses: no context is emitted beside it, because a Roslyn
+    /// generator cannot see another generator's output, so the options resolve metadata themselves.
+    /// </summary>
+    private const string ReflectedTypeInfo = "(JsonTypeInfo<T>)Options.GetTypeInfo(typeof(T));";
 
     private static string Fill(string template, CodeGenSettings settings, string sdkProject, string contractsProject) =>
         template
@@ -569,8 +608,6 @@ internal static class ProjectScaffolder
             /// </remarks>
             public static readonly Uri DefaultBaseUrl = new("{{baseUrl}}");
 
-            private static readonly JsonSerializerOptions SerializerOptions = {{service}}Json.Options;
-
             private readonly HttpClient _httpClient;
             private readonly Uri _baseUri;
 
@@ -704,10 +741,13 @@ internal static class ProjectScaffolder
             }
 
             private static HttpContent JsonBody<T>(T body, string contentType = "application/json") =>
-                new StringContent(JsonSerializer.Serialize(body, SerializerOptions), Encoding.UTF8, contentType);
+                new StringContent(
+                    JsonSerializer.Serialize(body, {{service}}Json.TypeInfo<T>()),
+                    Encoding.UTF8,
+                    contentType);
 
             private static HttpContent FormBody<T>(T body) =>
-                new FormUrlEncodedContent(FormEntries(JsonSerializer.SerializeToElement(body, SerializerOptions)));
+                new FormUrlEncodedContent(FormEntries(JsonSerializer.SerializeToElement(body, {{service}}Json.TypeInfo<T>())));
 
             private static IEnumerable<KeyValuePair<string, string>> FormEntries(JsonElement element)
             {
@@ -774,7 +814,7 @@ internal static class ProjectScaffolder
                 var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
                 var data = envelope.Error is not null || string.IsNullOrWhiteSpace(envelope.Payload)
                     ? default!
-                    : JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)!;
+                    : JsonSerializer.Deserialize<T>(envelope.Payload, {{service}}Json.TypeInfo<T>())!;
                 return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers, envelope.Error);
             }
 
@@ -801,7 +841,7 @@ internal static class ProjectScaffolder
                         $"The response to {request.Method} {request.RequestUri} carried no body.");
                 }
 
-                var data = JsonSerializer.Deserialize<T>(envelope.Payload, SerializerOptions)
+                var data = JsonSerializer.Deserialize<T>(envelope.Payload, {{service}}Json.TypeInfo<T>())
                     ?? throw new InvalidOperationException(
                         $"The response to {request.Method} {request.RequestUri} deserialized to null.");
                 return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
@@ -815,7 +855,7 @@ internal static class ProjectScaffolder
                 IReadOnlyList<T> items = Array.Empty<T>();
                 if (envelope.Error is null && !string.IsNullOrWhiteSpace(envelope.Payload))
                 {
-                    items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, SerializerOptions) ?? items;
+                    items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, {{service}}Json.TypeInfo<List<T>>()) ?? items;
                 }
 
                 return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers, envelope.Error);
@@ -1061,6 +1101,7 @@ internal static class ProjectScaffolder
     private const string JsonSettings = """
         using System.Text.Json;
         using System.Text.Json.Serialization;
+        using System.Text.Json.Serialization.Metadata;
 
         namespace {{sdkNamespace}};
 
@@ -1069,6 +1110,7 @@ internal static class ProjectScaffolder
         {
             internal static readonly JsonSerializerOptions Options = new()
             {
+        {{typeInfoResolver}}
                 PropertyNameCaseInsensitive = true,
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
                 ReadCommentHandling = JsonCommentHandling.Skip,
@@ -1079,6 +1121,14 @@ internal static class ProjectScaffolder
                 // {{service}} may write it anywhere in the object.
                 AllowOutOfOrderMetadataProperties = true,
             };
+
+            /// <summary>
+            /// The metadata for <typeparamref name="T"/> as <see cref="Options"/> configures it, which
+            /// the client passes to the serializer in place of the options object: the reflection
+            /// overloads cannot be analyzed by a trimmed or AOT-published build.
+            /// </summary>
+            internal static JsonTypeInfo<T> TypeInfo<T>() =>
+                {{typeInfo}}
         }
         """;
 

@@ -289,8 +289,25 @@ public static class CodeGenerator
                 new ApiSurfaceEmitter(layout.SurfaceStaging, settings, namesClient: layout.ApiDirectory is null).Emit());
             sources.AddRange(new ApiEndpointsEmitter(source, layout.SurfaceStaging, settings).Emit());
             var security = SecurityPlan.For(spec, warnings);
-            sources.AddRange(new ClientEmitter(source, layout.FeaturesStaging, names, settings, security).Emit());
+            var client = new ClientEmitter(source, layout.FeaturesStaging, names, settings, security);
+            sources.AddRange(client.Emit());
             sources.AddRange(new InterfaceEmitter(source, layout.SurfaceStaging, names, settings).Emit());
+
+            // The client resolves its serializer metadata from a context the tree carries, so every
+            // type it can read or write is named there: the models the document declares and the
+            // bodies, parts and responses its operations pass to the serializer. A caller that
+            // places the text in a compilation gets no context: Roslyn generators never see another
+            // generator's output, so System.Text.Json could not complete the partial a second time.
+            if (!options.EmitOnly)
+            {
+                sources.Add(JsonContextEmitter.Emit(
+                    layout.FeaturesStaging,
+                    settings,
+                    source.Schemas
+                        .Where(static schema => schema.Root is SchemaRoot.Class)
+                        .Select(schema => settings.Contract(Naming.Pascal(schema.Name)))
+                        .Concat(client.SerializedTypes)));
+            }
 
             // The hoisted parameter defaults are one type shared by every slice, so they live in a
             // file of their own. A split run keeps a copy in each project that names them.

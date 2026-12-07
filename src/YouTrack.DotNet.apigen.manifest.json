@@ -27,11 +27,11 @@
     },
     {
       "path": "YouTrack.DotNet/YouTrackClient.cs",
-      "sha256": "4baeb86b7ca01119b219aa94776747def119b0a031bcfdd35dc37883ec6da909"
+      "sha256": "5cd4c5ad756dceb1d15fe393de5afe9ea6fc2c775868777b6db3e00b9426fd6d"
     },
     {
       "path": "YouTrack.DotNet/YouTrackJson.cs",
-      "sha256": "1fa88f21b4fe6ffba2b3af9fd25897b48940ee94557653a9c991987fc6076549"
+      "sha256": "7dbf1393fc016e9b1709e8f8208ed8cd06e58645fce188b08fec7511789d4f32"
     },
     {
       "path": "YouTrack.DotNet/YouTrackServiceCollectionExtensions.cs",
@@ -1202,6 +1202,10 @@
     {
       "path": "YouTrack.DotNet/Features/Shared/ParameterDefaults.cs",
       "sha256": "81b9688075e7953bf98fe1c702eb0cbe00cafe9744a07c5fd2e72e42e723eaf4"
+    },
+    {
+      "path": "YouTrack.DotNet/Features/Shared/YouTrackJsonContext.cs",
+      "sha256": "e59db1d4a26e7b75dac505a36af87f38b2788bb83cf8ebbadf2d490e5efd81ec"
     },
     {
       "path": "YouTrack.DotNet/Features/Tags/TagsApi.cs",

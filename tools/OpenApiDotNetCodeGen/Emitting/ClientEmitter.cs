@@ -10,6 +10,7 @@ internal sealed class ClientEmitter
     private readonly CodeGenSettings _settings;
     private readonly SecurityPlan? _security;
     private readonly IReadOnlyDictionary<ParameterInfo, string> _defaults;
+    private readonly SortedSet<string> _serialized = new(StringComparer.Ordinal);
 
     public ClientEmitter(
         DocumentPlan source,
@@ -39,13 +40,19 @@ internal sealed class ClientEmitter
             : groups;
     }
 
+    /// <summary>
+    /// The C# types the emitted operations hand to the serializer, collected as their plans are
+    /// built. The serializer context the tree carries registers each of them.
+    /// </summary>
+    public IReadOnlyList<string> SerializedTypes => _serialized.ToList();
+
     private List<(OperationPlan Plan, string Endpoint)> Plans(
         string group,
         IEnumerable<OperationInfo> operations)
     {
         var endpoints = EndpointNaming.ForGroup(operations, group)
             .ToDictionary(static item => item.Path, static item => item.Name, StringComparer.Ordinal);
-        return operations
+        var plans = operations
             .Select(operation => (
                 Plan: OperationPlan.Create(
                     operation,
@@ -60,6 +67,12 @@ internal sealed class ClientEmitter
                         : null),
                 Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
             .ToList();
+        foreach (var (plan, _) in plans)
+        {
+            _serialized.UnionWith(plan.SerializedTypes());
+        }
+
+        return plans;
     }
 
     /// <summary>

@@ -490,8 +490,10 @@ repository's `src` — the folder a bare pair run writes into — and the same r
 It leaves alone: `YouTrackClient.cs`, `Transport/ApiResponse.cs`, `Transport/ApiError.cs`,
 `YouTrackJson.cs`, `YouTrackServiceCollectionExtensions.cs`, both `csproj` files,
 `src/YouTrack.DotNet.slnx` once it exists, the repository's own root solution, the tests and this
-wiki. Anything you add to a generated file is lost. With `--scaffold` those files are written instead
-of left alone, and only where none exist.
+wiki. Anything you add to a generated file is lost. `Features/Shared/YouTrackJsonContext.cs` is
+generated, so it is swapped with the rest of `Features/`: add a model and the next run lists it.
+With `--scaffold` those files are written instead of left alone, and only where none exist; a
+context lists every model, so the settings and the client keep compiling together.
 
 ## Verify
 
