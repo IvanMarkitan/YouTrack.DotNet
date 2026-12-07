@@ -1,0 +1,22 @@
+<Project>
+
+    <!--
+      A generator has no command line, so the values a run would take as options arrive as MSBuild
+      properties. Naming them here is what lets the compiler forward them to the generator; a
+      consumer sets <OpenApiNamespace>, <OpenApiClientName>, <OpenApiBaseUrl> and so on, and the
+      same names work as metadata on the document's AdditionalFiles item, where they win.
+    -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="OpenApiNamespace" />
+        <CompilerVisibleProperty Include="OpenApiContractsNamespace" />
+        <CompilerVisibleProperty Include="OpenApiClientName" />
+        <CompilerVisibleProperty Include="OpenApiBaseUrl" />
+        <CompilerVisibleProperty Include="OpenApiModelDomains" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="OpenApiNamespace" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="OpenApiContractsNamespace" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="OpenApiClientName" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="OpenApiBaseUrl" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="OpenApiModelDomains" />
+    </ItemGroup>
+
+</Project>

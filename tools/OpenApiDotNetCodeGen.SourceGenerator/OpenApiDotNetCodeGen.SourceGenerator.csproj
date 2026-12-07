@@ -47,6 +47,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- A consumer's build imports this file, so the <OpenApi…> properties reach the generator. -->
+        <None Update="OpenApiDotNetCodeGen.SourceGenerator.props" Pack="true" PackagePath="build/" Visible="false" />
+    </ItemGroup>
+
+    <ItemGroup>
         <!-- The analyzer path carries the generator and the core it calls, both netstandard2.0, so
              a consumer's compiler loads one consistent pair and needs no package reference. -->
         <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />

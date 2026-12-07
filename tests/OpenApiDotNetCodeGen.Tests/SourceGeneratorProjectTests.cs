@@ -34,6 +34,11 @@ public sealed class SourceGeneratorProjectTests
             element =>
                 element.Attribute("Pack")?.Value == "true" &&
                 element.Attribute("PackagePath")?.Value == "analyzers/dotnet/cs");
+        Assert.Contains(
+            project.Descendants("None"),
+            element =>
+                element.Attribute("Pack")?.Value == "true" &&
+                element.Attribute("PackagePath")?.Value == "build/");
     }
 
     [Fact]

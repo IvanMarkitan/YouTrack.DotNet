@@ -19,9 +19,12 @@ public sealed class PipelineValueTests
             // The document is never written: the run reads the text it was handed, and the path only
             // names the run and the folder its files are answered under.
             var result = CodeGenerator.GenerateText(
-                Path.Combine(root, "petstore.openapi.json"),
-                PetStore,
-                root);
+                new GenerationOptions
+                {
+                    SpecPath = Path.Combine(root, "petstore.openapi.json"),
+                    SdkDirectory = root,
+                },
+                PetStore);
 
             Assert.True(result.Succeeded);
             Assert.NotEmpty(result.Files);

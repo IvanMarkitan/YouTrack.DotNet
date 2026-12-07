@@ -1,9 +1,10 @@
 namespace OpenApiDotNetCodeGen.SourceGenerator;
 
 /// <summary>
-/// Turns one document into the sources a build adds: the core's five stages run in emit-only mode,
-/// so the run answers every file as text and never opens one, and each file becomes a hint below the
-/// folder the document's name gives it.
+/// Turns one document into what a build adds: the core's five stages run in emit-only mode with the
+/// settings the build supplied, so the run answers every file as text and never opens one, each file
+/// becomes a hint below the folder the document's name gives it, and every lint finding it read
+/// becomes a diagnostic at the document.
 /// </summary>
 internal static class Generation
 {
@@ -18,7 +19,15 @@ internal static class Generation
         GenerationResult result;
         try
         {
-            result = CodeGenerator.GenerateText(document.Path, document.Text, root);
+            result = CodeGenerator.GenerateText(
+                path: document.Path,
+                text: document.Text,
+                rootDirectory: root,
+                clientNamespace: document.Settings.Namespace,
+                contractsNamespace: document.Settings.ContractsNamespace,
+                clientName: document.Settings.ClientName,
+                baseUrl: document.Settings.BaseUrl,
+                modelDomains: document.Settings.ModelDomains);
         }
         catch (Exception exception)
         {
@@ -26,9 +35,17 @@ internal static class Generation
                 $"the OpenAPI document '{document.Path}' could not be generated: {exception.Message}");
         }
 
+        var diagnostics = result.LintFindings
+            .Select(finding => LintDiagnostics.At(document.Path, finding))
+            .ToList();
+
         if (!result.Succeeded)
         {
-            return GenerationOutput.Failed(Describe(document, result));
+            // Lint errors are the findings themselves, so a build reports each one where it fired
+            // instead of one sentence saying the document had some.
+            return result.Status == GenerationStatus.LintFailed && diagnostics.Count > 0
+                ? GenerationOutput.Of([], diagnostics)
+                : GenerationOutput.Failed(Describe(document, result));
         }
 
         var folder = document.Folder();
@@ -37,9 +54,10 @@ internal static class Generation
             .OrderBy(static source => source.HintName, StringComparer.Ordinal)
             .ToList();
 
-        return new GenerationOutput(sources, null);
+        return GenerationOutput.Of(sources, diagnostics);
     }
 
+    /// <summary>The sentence a refused document reports, with the path it was read from.</summary>
     private static string Describe(ApiDocument document, GenerationResult result) =>
         result.Status switch
         {

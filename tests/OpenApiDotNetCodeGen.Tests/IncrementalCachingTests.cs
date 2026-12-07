@@ -38,7 +38,7 @@ public sealed class IncrementalCachingTests
         GeneratorDriver driver = Create(original);
         driver = driver.RunGenerators(Compilation());
         var before = Entries(driver);
-        Assert.Contains(before, static item => item.Entry.Source!.HintName == "pets/Models/Pet/Pet.cs");
+        Assert.Contains(before, static item => Hint(item.Entry) == "pets/Models/Pet/Pet.cs");
 
         driver = driver.ReplaceAdditionalText(
             original,
@@ -47,14 +47,18 @@ public sealed class IncrementalCachingTests
         var after = Entries(driver);
 
         Assert.Equal(
-            before.Select(static item => item.Entry.Source!.HintName),
-            after.Select(static item => item.Entry.Source!.HintName));
+            before.Select(static item => Hint(item.Entry)),
+            after.Select(static item => Hint(item.Entry)));
         Assert.Equal(
             ["pets/Models/Pet/Pet.cs"],
             after
                 .Where(static item => item.Output is IncrementalStepRunReason.Modified or IncrementalStepRunReason.New)
-                .Select(static item => item.Entry.Source!.HintName));
+                .Select(static item => Hint(item.Entry)));
     }
+
+    /// <summary>The hint of a file entry, or an empty key for a finding, which no step orders by name.</summary>
+    private static string Hint(GenerationEntry entry) =>
+        entry is GenerationEntry.Source source ? source.File.HintName : string.Empty;
 
     private static GeneratorDriver Create(params AdditionalText[] documents) =>
         CSharpGeneratorDriver.Create(
@@ -81,12 +85,12 @@ public sealed class IncrementalCachingTests
         {
             var link = Assert.Single(step.Inputs);
             entries.Add((
-                Assert.IsType<GenerationEntry>(link.Source.Outputs[link.OutputIndex].Value),
+                Assert.IsAssignableFrom<GenerationEntry>(link.Source.Outputs[link.OutputIndex].Value),
                 Assert.Single(step.Outputs).Reason));
         }
 
         return entries
-            .OrderBy(static item => item.Entry.Source!.HintName, StringComparer.Ordinal)
+            .OrderBy(static item => Hint(item.Entry), StringComparer.Ordinal)
             .ToList();
     }
 

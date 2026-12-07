@@ -319,18 +319,41 @@ public static class CodeGenerator
 
     /// <summary>
     /// Generates a document the caller already holds, answering every file as text and writing
-    /// nothing. It is the whole run in emit-only mode with the folders under
-    /// <paramref name="rootDirectory"/>, which a caller that names each file itself — a Roslyn
-    /// generator adding sources to a compilation — reads as the tree they belong in.
+    /// nothing. It is the whole run in emit-only mode: <paramref name="options"/> names the document
+    /// and the root its folders sit under, and carries whatever the caller decided for the names,
+    /// the base URL and the model folders.
     /// </summary>
-    public static GenerationResult GenerateText(string path, string text, string rootDirectory) =>
-        Generate(new GenerationOptions
-        {
-            SpecPath = path,
-            DocumentText = text,
-            SdkDirectory = rootDirectory,
-            EmitOnly = true,
-        });
+    public static GenerationResult GenerateText(GenerationOptions options, string text) =>
+        Generate(options with { DocumentText = text, EmitOnly = true });
+
+    /// <summary>
+    /// The same emit-only run, built from plain values. It is the entry point a caller compiled for
+    /// <c>netstandard2.0</c> uses — a Roslyn generator, say — because an <c>init</c> setter this
+    /// assembly states cannot be called from one: the polyfilled <c>IsExternalInit</c> a
+    /// <c>netstandard2.0</c> caller sees is a different type from the framework's, so the setter a
+    /// host loads is not the one such a caller compiled against.
+    /// </summary>
+    public static GenerationResult GenerateText(
+        string path,
+        string text,
+        string rootDirectory,
+        string? clientNamespace,
+        string? contractsNamespace,
+        string? clientName,
+        string? baseUrl,
+        string? modelDomains) =>
+        GenerateText(
+            new GenerationOptions
+            {
+                SpecPath = path,
+                SdkDirectory = rootDirectory,
+                Namespace = clientNamespace,
+                ContractsNamespace = contractsNamespace,
+                ClientClassName = clientName,
+                FallbackBaseUrl = baseUrl,
+                ModelDomains = modelDomains,
+            },
+            text);
 
     /// <summary>
     /// The shell: stages what the emitters answered, swaps it in, records it in the manifest,

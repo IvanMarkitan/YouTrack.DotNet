@@ -1,18 +1,20 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 namespace OpenApiDotNetCodeGen.SourceGenerator;
 
 /// <summary>
-/// One document the compilation names as an <c>AdditionalFile</c>, as the text the compiler read.
-/// A document is the pipeline's input, so it holds nothing but two strings: an
-/// <see cref="AdditionalText"/> compares by reference and would be rebuilt on every edit, while a
-/// value record of the path and the text lets Roslyn reuse the transform when a rebuild finds the
-/// same bytes.
+/// One document the compilation names as an <c>AdditionalFile</c>, as the text the compiler read and
+/// the settings the build gave it. A document is the pipeline's input, so it holds nothing but
+/// values: an <see cref="AdditionalText"/> compares by reference and would be rebuilt on every edit,
+/// while a record of the path, the text and the settings lets Roslyn reuse the transform when a
+/// rebuild finds the same bytes.
 /// </summary>
 /// <param name="Path">The path the build named, used for the run and its hints.</param>
 /// <param name="Text">The document itself, JSON or YAML.</param>
-internal sealed record ApiDocument(string Path, string Text)
+/// <param name="Settings">The names and policy the build or the document's metadata supplied.</param>
+internal sealed record ApiDocument(string Path, string Text, GeneratorSettings Settings)
 {
     /// <summary>The JSON extension a document is matched by.</summary>
     public const string JsonExtension = ".openapi.json";
@@ -26,12 +28,16 @@ internal sealed record ApiDocument(string Path, string Text)
         path.EndsWith(YamlExtension, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Reads the text the build handed over, or answers null when the file has none — a document
-    /// that cannot be read is left to the build to report rather than turned into an empty one.
+    /// Reads the text the build handed over and the settings beside it, or answers null when the
+    /// file has no text — a document that cannot be read is left to the build to report rather than
+    /// turned into an empty one.
     /// </summary>
-    public static ApiDocument? Read(AdditionalText file, CancellationToken cancellationToken) =>
+    public static ApiDocument? Read(
+        AdditionalText file,
+        AnalyzerConfigOptionsProvider provider,
+        CancellationToken cancellationToken) =>
         file.GetText(cancellationToken)?.ToString() is { } text
-            ? new ApiDocument(file.Path, text)
+            ? new ApiDocument(file.Path, text, GeneratorSettings.Read(provider, file))
             : null;
 
     /// <summary>

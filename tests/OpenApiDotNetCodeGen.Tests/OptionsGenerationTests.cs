@@ -1197,6 +1197,32 @@ public sealed class OptionsGenerationTests
     }
 
     [Fact]
+    public void GenerateText_CarriesTheBaseUrlTheCallerSupplies()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.GenerateText(
+                new GenerationOptions
+                {
+                    SpecPath = Path.Combine(root, "acme.openapi.json"),
+                    SdkDirectory = Path.Combine(root, "sdk"),
+                    FallbackBaseUrl = "https://acme.example.com/api",
+                },
+                BareSpec);
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal("https://acme.example.com/api", result.BaseUrl);
+            Assert.NotEmpty(result.Files);
+            Assert.False(Directory.Exists(Path.Combine(root, "sdk")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_RefusesToScaffoldWithThePlaceholder()
     {
         var root = Scratch();
