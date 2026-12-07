@@ -3,9 +3,11 @@
 A console app that runs **61 use cases across the 18 resource groups** of the API. Each scenario is a
 complete interaction — not a signature stub — and prints what it asked for and what came back.
 
-The project consumes `YouTrack.DotNet` 0.1.6 from NuGet rather than the project under `src/`, so it
-exercises exactly what a consumer installs. Pass `-p:UseProjectReference=true` to `dotnet build` or
-`dotnet test` to compile it against the local projects instead.
+The project compiles against the `YouTrack.DotNet` project under `src/` rather than a published
+package, so a local client change is exercised without a release. Pass `-p:UsePackageReference=true`
+to `dotnet build` or `dotnet test` to consume `YouTrack.DotNet` 0.1.6 from NuGet instead; that
+version predates the `ApiResponse` envelope the scenarios call, so the package path compiles again
+once a newer version is published.
 
 ## Run it
 
@@ -92,6 +94,7 @@ feature is missing.
 | `Program.cs` | Hands the arguments to `SampleApplication`, or runs the code selection when there are none |
 | `Cli/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
 | `Cli/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
+| `Cli/SampleExitCode.cs` | The three codes a run returns: success, failed and usage |
 | `Cli/SampleOptions.cs` | The parser, `SampleMode`, the `For`/`ForGroup`/`Every` factories and `WithProject` |
 | `Cli/SampleSettings.cs` | The token, URL and project resolution, and the server-root/API-root rule |
 | `Cli/ScenarioListing.cs` | The `--list` table |

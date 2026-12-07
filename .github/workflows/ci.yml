@@ -29,13 +29,13 @@ jobs:
           python-version: "3.12"
 
       - name: Restore
-        run: dotnet restore YouTrack.DotNet.slnx -p:UseProjectReference=true
+        run: dotnet restore YouTrack.DotNet.slnx
 
       - name: Build
-        run: dotnet build YouTrack.DotNet.slnx --no-restore -c Release -p:UseProjectReference=true
+        run: dotnet build YouTrack.DotNet.slnx --no-restore -c Release
 
       - name: Test
-        run: dotnet test YouTrack.DotNet.slnx --no-build -c Release -p:UseProjectReference=true
+        run: dotnet test YouTrack.DotNet.slnx --no-build -c Release
 
       - name: Check generated wiki
         run: python tools/generate_wiki.py --check

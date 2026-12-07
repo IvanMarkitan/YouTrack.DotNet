@@ -4,12 +4,14 @@
 groups** of the API. Each scenario is a complete interaction — not a signature stub — and prints
 what it asked for and what came back.
 
-The project consumes the published `YouTrack.DotNet` package rather than `src/`, so a plain build
-exercises exactly what a consumer installs. Pass `-p:UseProjectReference=true` to `dotnet build` or
-`dotnet test` to compile the sample against the local projects instead:
+The project compiles against the `YouTrack.DotNet` project under `src/` rather than a published
+package, so a local client change is exercised without a release. Pass `-p:UsePackageReference=true`
+to `dotnet build` or `dotnet test` to consume the published `YouTrack.DotNet` 0.1.6 from NuGet
+instead; that version predates the `ApiResponse` envelope the scenarios call, so the package path
+compiles again once a newer version is published.
 
 ```cmd
-dotnet build samples/YouTrack.DotNet.Sample -p:UseProjectReference=true
+dotnet build samples/YouTrack.DotNet.Sample -p:UsePackageReference=true
 ```
 
 ## Run it
@@ -235,6 +237,7 @@ The project root holds `Program.cs`, the project file and this README; the code 
 | `samples/YouTrack.DotNet.Sample/Program.cs` | Hands the arguments to `SampleApplication`, or runs the code selection when there are none |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleApplication.cs` | The flow: parse, help or catalog, settings, run, exit code |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleClient.cs` | The composition root: `AddYouTrackApi` and the container beside the client |
+| `samples/YouTrack.DotNet.Sample/Cli/SampleExitCode.cs` | The three codes a run returns: success, failed and usage |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleOptions.cs` | The parser, the mode it resolves to, the selection filter, the `For`/`ForGroup`/`Every` factories, `WithProject` and the usage text |
 | `samples/YouTrack.DotNet.Sample/Cli/SampleSettings.cs` | The token, URL and project resolution, and the server-root/API-root rule |
 | `samples/YouTrack.DotNet.Sample/Cli/ScenarioListing.cs` | The `--list` table |
