@@ -175,7 +175,9 @@ new JsonSerializerOptions
   `JsonElement` for bodies and responses left raw. Every serializer call passes
   `YouTrackJson.TypeInfo<T>()`, which asks the context for the metadata the options configure, so a
   trimmed or AOT-published build never resolves a model by reflection; a type the context does not
-  list throws `NotSupportedException` instead of falling back.
+  list throws `NotSupportedException` instead of falling back. Both package projects set
+  `IsTrimmable` and `IsAotCompatible`, so the trim and AOT analyzers check every build rather than
+  only a consumer's trimmed publish.
 ```
 
 * **Reads are case-insensitive.** `IdReadable` and `idReadable` both bind.

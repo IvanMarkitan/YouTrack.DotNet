@@ -50,6 +50,8 @@ public sealed class ScaffoldTests
             var sdkProject = File.ReadAllText(Path.Combine(sdk, "Acme.Sdk.csproj"));
             Assert.Contains("<AssemblyName>Acme.Sdk</AssemblyName>", sdkProject);
             Assert.Contains("<RootNamespace>Acme.Sdk</RootNamespace>", sdkProject);
+            Assert.Contains("<IsTrimmable>true</IsTrimmable>", sdkProject);
+            Assert.Contains("<IsAotCompatible>true</IsAotCompatible>", sdkProject);
             Assert.Contains("<PackageId>Acme.Sdk</PackageId>", sdkProject);
             Assert.Contains("<Version>2.3.4</Version>", sdkProject);
             Assert.Contains("<Authors>AcmeTeam</Authors>", sdkProject);
@@ -76,6 +78,8 @@ public sealed class ScaffoldTests
                 "<Description>Models for the Acme client.</Description>",
                 contractsProject);
             Assert.Contains("<PackageId>Acme.Contracts</PackageId>", contractsProject);
+            Assert.Contains("<IsTrimmable>true</IsTrimmable>", contractsProject);
+            Assert.Contains("<IsAotCompatible>true</IsAotCompatible>", contractsProject);
             Assert.Contains("<PackageTags>acme;client;contracts;models</PackageTags>", contractsProject);
             Assert.DoesNotContain("<ProjectReference", contractsProject);
             Assert.DoesNotContain("Microsoft.Extensions.Http", contractsProject);

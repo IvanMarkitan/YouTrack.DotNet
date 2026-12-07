@@ -412,6 +412,8 @@ internal static class ProjectScaffolder
             "    <Nullable>enable</Nullable>",
             "    <ImplicitUsings>enable</ImplicitUsings>",
             "    <GenerateDocumentationFile>true</GenerateDocumentationFile>",
+            "    <IsTrimmable>true</IsTrimmable>",
+            "    <IsAotCompatible>true</IsAotCompatible>",
             "  </PropertyGroup>",
             string.Empty,
             "  <PropertyGroup>",

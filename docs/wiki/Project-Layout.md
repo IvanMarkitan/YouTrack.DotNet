@@ -75,8 +75,12 @@ alone.
 | `src/YouTrack.DotNet/Transport/ApiError.cs` | hand | status code, request URI, raw body, parsed JSON |
 | `src/YouTrack.DotNet/YouTrackJson.cs` | hand | serializer options, including out-of-order discriminator metadata |
 | `src/YouTrack.DotNet/YouTrackServiceCollectionExtensions.cs` | hand | `AddYouTrackApi` typed-client registration |
-| `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj` | hand | target framework, nullable, implicit usings |
-| `src/YouTrack.DotNet/YouTrack.DotNet.csproj` | hand | Contracts reference, `Microsoft.Extensions.Http` |
+| `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj` | hand | target framework, nullable, implicit usings, `IsTrimmable` and `IsAotCompatible` |
+| `src/YouTrack.DotNet/YouTrack.DotNet.csproj` | hand | Contracts reference, `Microsoft.Extensions.Http`, the same two markers |
+
+Both project files set `IsTrimmable` and `IsAotCompatible`, so every build runs the trim, AOT and
+single-file analyzers over the client and the models instead of leaving them to the consumer's
+publish. The scaffold writes the same two properties into the pair it generates.
 
 Never edit a generated `.cs` file: the next generation deletes it. If the output is wrong, fix the
 generator (see [Regenerating](Regenerating)).
