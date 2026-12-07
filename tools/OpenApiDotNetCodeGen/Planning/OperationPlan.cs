@@ -311,12 +311,27 @@ internal sealed class OperationPlan
         writer = writer.WithLine(
             $"/// <param name=\"{ConfigureRequest}\">Amends the request message before it is sent.</param>");
         writer = writer.WithLine($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
-        writer = writer.WithLine(Response.Kind == ResponseKind.Void
-            ? "/// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>"
-            : "/// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>");
+        writer = writer.WithLine(Returns());
 
         writer = writer.WithLine($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
         return writer;
+    }
+
+    /// <summary>
+    /// The <c>returns</c> line: the selected response's own description when the document writes
+    /// one, read as prose so its markup cannot break the comment, and otherwise the fixed sentence
+    /// that says what every method hands back.
+    /// </summary>
+    private string Returns()
+    {
+        if (!string.IsNullOrWhiteSpace(Operation.Response.Description))
+        {
+            return $"/// <returns>{Naming.Summary(Operation.Response.Description)}</returns>";
+        }
+
+        return Response.Kind == ResponseKind.Void
+            ? "/// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>"
+            : "/// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>";
     }
 
     /// <summary>

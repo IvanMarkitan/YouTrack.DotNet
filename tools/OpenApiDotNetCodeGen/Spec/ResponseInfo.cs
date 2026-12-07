@@ -31,6 +31,13 @@ internal sealed record ResponseInfo
     /// </summary>
     public bool HasHeaders { get; init; }
 
+    /// <summary>
+    /// The selected response's own <c>description</c> as the document writes it, or
+    /// <see langword="null"/> when it writes none. The method's <c>returns</c> tag takes this text
+    /// when it exists and falls back to a fixed sentence otherwise.
+    /// </summary>
+    public string? Description { get; init; }
+
     /// <summary>The representation the response carries; JSON when the document does not say.</summary>
     public string ContentType { get; init; } = "application/json";
 
@@ -40,6 +47,7 @@ internal sealed record ResponseInfo
         Model == other.Model &&
         HasContent == other.HasContent &&
         HasHeaders == other.HasHeaders &&
+        Description == other.Description &&
         ContentType == other.ContentType &&
         (Schema is null
             ? other.Schema is null
@@ -47,6 +55,6 @@ internal sealed record ResponseInfo
 
     public override int GetHashCode() =>
         NodeEquality.Combine(
-            ContentType.GetHashCode(),
+            ContentType.GetHashCode() ^ (Description?.GetHashCode() ?? 0),
             Schema is { } schema ? NodeEquality.HashSchema(schema) : 0);
 }

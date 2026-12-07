@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of IssueLinkType</returns>
     /// <remarks>HTTP GET /issueLinkTypes.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.IssueLinkType>>> GetIssueLinkTypesAsync(
         string? fields = ParameterDefaults.IssueLinkTypeFields,
@@ -32,7 +32,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single IssueLinkType</returns>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
     Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesAsync(
         Contracts.IssueLinkType body,
@@ -45,7 +45,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /issueLinkTypes/{id}.</remarks>
     Task<ApiResponse> DeleteIssueLinkTypesByIdAsync(
         string id,
@@ -58,7 +58,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single IssueLinkType</returns>
     /// <remarks>HTTP GET /issueLinkTypes/{id}.</remarks>
     Task<ApiResponse<Contracts.IssueLinkType>> GetIssueLinkTypesByIdAsync(
         string id,
@@ -73,7 +73,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single IssueLinkType</returns>
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
     Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesByIdAsync(
         string id,

@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of Role</returns>
     /// <remarks>HTTP GET /roles.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Role>>> GetRolesAsync(
         string? fields = "$type,id",
@@ -32,7 +32,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Role</returns>
     /// <remarks>HTTP POST /roles.</remarks>
     Task<ApiResponse<Contracts.Role>> PostRolesAsync(
         Contracts.Role body,
@@ -45,7 +45,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /roles/{id}.</remarks>
     Task<ApiResponse> DeleteRolesByIdAsync(
         string id,
@@ -58,7 +58,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Role</returns>
     /// <remarks>HTTP GET /roles/{id}.</remarks>
     Task<ApiResponse<Contracts.Role>> GetRolesByIdAsync(
         string id,
@@ -73,7 +73,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Role</returns>
     /// <remarks>HTTP POST /roles/{id}.</remarks>
     Task<ApiResponse<Contracts.Role>> PostRolesByIdAsync(
         string id,

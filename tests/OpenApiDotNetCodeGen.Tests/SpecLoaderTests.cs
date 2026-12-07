@@ -1584,7 +1584,6 @@ public sealed class SpecLoaderTests
             }
             """);
         var client = EmitClient(spec);
-        var api = EmitApi(spec);
 
         Assert.Contains(
             "public async Task<ApiResponse<IReadOnlyList<Contracts.Doc>>> GetDocumentsAsync(",
@@ -1592,17 +1591,11 @@ public sealed class SpecLoaderTests
         Assert.Contains(
             "return await SendArrayEnvelopeAsync<Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains(
-            "/// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>",
-            api);
 
         Assert.Contains("public async Task<ApiResponse> DeleteDocumentsByIdAsync(", client);
         Assert.Contains(
             "return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);",
             client);
-        Assert.Contains(
-            "/// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>",
-            api);
 
         // A response that declares no header is wrapped the same way, so the status code is
         // always available and the two paths never differ.
@@ -1612,6 +1605,70 @@ public sealed class SpecLoaderTests
         Assert.Contains(
             "return await SendRequiredEnvelopeAsync<Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
             client);
+    }
+
+    [Fact]
+    public void Emit_TakesTheReturnsTagFromTheSuccessResponseDescription()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "The <b>matched</b> issues &amp; their <a href=\"https://example.test\">links</a>.",
+                        "content": {
+                          "application/json": {
+                            "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Doc" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "/documents/plain": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } } }
+                      }
+                    }
+                  }
+                },
+                "/documents/{id}": {
+                  "delete": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "   " } }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } }
+              }
+            }
+            """);
+        var api = EmitApi(spec);
+
+        // The description is read as prose: the tags go, a link keeps its label and target, and
+        // the entity stays escaped so the comment remains valid XML.
+        Assert.Contains(
+            "/// <returns>The matched issues &amp; their links (https://example.test).</returns>",
+            api);
+
+        // A response that writes no description, and one that writes only spaces, keep the fixed
+        // sentence for the body and for the void response.
+        Assert.Contains(
+            "/// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>",
+            api);
+        Assert.Contains(
+            "/// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref=\"ApiResponse.Error\"/> instead of throwing.</returns>",
+            api);
     }
 
     [Theory]

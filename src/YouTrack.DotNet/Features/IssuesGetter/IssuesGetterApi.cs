@@ -15,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single IssueCountResponse</returns>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
     Task<ApiResponse<Contracts.IssueCountResponse>> PostIssuesGetterCountAsync(
         Contracts.IssueCountResponse body,

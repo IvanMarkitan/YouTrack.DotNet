@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of BuildBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.BuildBundle>>> GetAdminCustomFieldSettingsBundlesBuildAsync(
         string? fields = "$type,id",
@@ -32,7 +32,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single BuildBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build.</remarks>
     Task<ApiResponse<Contracts.BuildBundle>> PostAdminCustomFieldSettingsBundlesBuildAsync(
         Contracts.BuildBundle body,
@@ -45,7 +45,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -58,7 +58,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single BuildBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task<ApiResponse<Contracts.BuildBundle>> GetAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -73,7 +73,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single BuildBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task<ApiResponse<Contracts.BuildBundle>> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
@@ -90,7 +90,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of BuildBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.BuildBundleElement>>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
@@ -107,7 +107,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single BuildBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     Task<ApiResponse<Contracts.BuildBundleElement>> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
@@ -122,7 +122,7 @@ public partial interface IYouTrackApi
     /// <param name="buildBundleElementId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -137,7 +137,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single BuildBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.BuildBundleElement>> GetAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -154,7 +154,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single BuildBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.BuildBundleElement>> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
@@ -171,7 +171,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of EnumBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.EnumBundle>>> GetAdminCustomFieldSettingsBundlesEnumAsync(
         string? fields = "$type,id",
@@ -186,7 +186,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single EnumBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum.</remarks>
     Task<ApiResponse<Contracts.EnumBundle>> PostAdminCustomFieldSettingsBundlesEnumAsync(
         Contracts.EnumBundle body,
@@ -199,7 +199,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -212,7 +212,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single EnumBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task<ApiResponse<Contracts.EnumBundle>> GetAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -227,7 +227,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single EnumBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task<ApiResponse<Contracts.EnumBundle>> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
@@ -244,7 +244,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of EnumBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.EnumBundleElement>>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
@@ -261,7 +261,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single EnumBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     Task<ApiResponse<Contracts.EnumBundleElement>> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
@@ -276,7 +276,7 @@ public partial interface IYouTrackApi
     /// <param name="enumBundleElementId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -291,7 +291,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single EnumBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.EnumBundleElement>> GetAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -308,7 +308,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single EnumBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.EnumBundleElement>> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
@@ -325,7 +325,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of OwnedBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.OwnedBundle>>> GetAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         string? fields = "$type,id",
@@ -340,7 +340,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single OwnedBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField.</remarks>
     Task<ApiResponse<Contracts.OwnedBundle>> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
         Contracts.OwnedBundle body,
@@ -353,7 +353,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -366,7 +366,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single OwnedBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task<ApiResponse<Contracts.OwnedBundle>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -381,7 +381,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single OwnedBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task<ApiResponse<Contracts.OwnedBundle>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
@@ -398,7 +398,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of OwnedBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.OwnedBundleElement>>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
@@ -415,7 +415,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single OwnedBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     Task<ApiResponse<Contracts.OwnedBundleElement>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
@@ -430,7 +430,7 @@ public partial interface IYouTrackApi
     /// <param name="ownedBundleElementId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -445,7 +445,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single OwnedBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.OwnedBundleElement>> GetAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -462,7 +462,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single OwnedBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.OwnedBundleElement>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
@@ -479,7 +479,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of StateBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.StateBundle>>> GetAdminCustomFieldSettingsBundlesStateAsync(
         string? fields = "$type,id",
@@ -494,7 +494,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single StateBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state.</remarks>
     Task<ApiResponse<Contracts.StateBundle>> PostAdminCustomFieldSettingsBundlesStateAsync(
         Contracts.StateBundle body,
@@ -507,7 +507,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -520,7 +520,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single StateBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task<ApiResponse<Contracts.StateBundle>> GetAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -535,7 +535,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single StateBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task<ApiResponse<Contracts.StateBundle>> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
@@ -552,7 +552,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of StateBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.StateBundleElement>>> GetAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
@@ -569,7 +569,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single StateBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     Task<ApiResponse<Contracts.StateBundleElement>> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
@@ -584,7 +584,7 @@ public partial interface IYouTrackApi
     /// <param name="stateBundleElementId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -599,7 +599,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single StateBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.StateBundleElement>> GetAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -616,7 +616,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single StateBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.StateBundleElement>> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
@@ -633,7 +633,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of UserBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.UserBundle>>> GetAdminCustomFieldSettingsBundlesUserAsync(
         string? fields = "$type,id",
@@ -648,7 +648,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single UserBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user.</remarks>
     Task<ApiResponse<Contracts.UserBundle>> PostAdminCustomFieldSettingsBundlesUserAsync(
         Contracts.UserBundle body,
@@ -661,7 +661,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -674,7 +674,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single UserBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task<ApiResponse<Contracts.UserBundle>> GetAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -689,7 +689,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single UserBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task<ApiResponse<Contracts.UserBundle>> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
@@ -706,7 +706,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of User</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/aggregatedUsers.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetAdminCustomFieldSettingsBundlesUserByIdAggregatedUsersAsync(
         string id,
@@ -724,7 +724,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of UserGroup</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.UserGroup>>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
@@ -741,7 +741,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single UserGroup</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     Task<ApiResponse<Contracts.UserGroup>> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
@@ -756,7 +756,7 @@ public partial interface IYouTrackApi
     /// <param name="userGroupId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
@@ -771,7 +771,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single UserGroup</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}.</remarks>
     Task<ApiResponse<Contracts.UserGroup>> GetAdminCustomFieldSettingsBundlesUserByIdGroupsByUserGroupIdAsync(
         string id,
@@ -788,7 +788,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of User</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
@@ -805,7 +805,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single User</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     Task<ApiResponse<Contracts.User>> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
@@ -820,7 +820,7 @@ public partial interface IYouTrackApi
     /// <param name="userId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
@@ -835,7 +835,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single User</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/user/{id}/individuals/{userId}.</remarks>
     Task<ApiResponse<Contracts.User>> GetAdminCustomFieldSettingsBundlesUserByIdIndividualsByUserIdAsync(
         string id,
@@ -851,7 +851,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of VersionBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.VersionBundle>>> GetAdminCustomFieldSettingsBundlesVersionAsync(
         string? fields = "$type,id",
@@ -866,7 +866,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single VersionBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version.</remarks>
     Task<ApiResponse<Contracts.VersionBundle>> PostAdminCustomFieldSettingsBundlesVersionAsync(
         Contracts.VersionBundle body,
@@ -879,7 +879,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -892,7 +892,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single VersionBundle</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task<ApiResponse<Contracts.VersionBundle>> GetAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -907,7 +907,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single VersionBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task<ApiResponse<Contracts.VersionBundle>> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
@@ -924,7 +924,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of VersionBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.VersionBundleElement>>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
@@ -941,7 +941,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single VersionBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     Task<ApiResponse<Contracts.VersionBundleElement>> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
@@ -956,7 +956,7 @@ public partial interface IYouTrackApi
     /// <param name="versionBundleElementId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -971,7 +971,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single VersionBundleElement</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.VersionBundleElement>> GetAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -988,7 +988,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single VersionBundleElement</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}.</remarks>
     Task<ApiResponse<Contracts.VersionBundleElement>> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
@@ -1005,7 +1005,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of CustomField</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.CustomField>>> GetAdminCustomFieldSettingsCustomFieldsAsync(
         string? fields = ParameterDefaults.CustomFieldFields,
@@ -1020,7 +1020,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single CustomField</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
     Task<ApiResponse<Contracts.CustomField>> PostAdminCustomFieldSettingsCustomFieldsAsync(
         Contracts.CustomField body,
@@ -1033,7 +1033,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<ApiResponse> DeleteAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -1046,7 +1046,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single CustomField</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<ApiResponse<Contracts.CustomField>> GetAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -1061,7 +1061,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single CustomField</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<ApiResponse<Contracts.CustomField>> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
@@ -1076,7 +1076,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single CustomFieldDefaults</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     Task<ApiResponse<Contracts.CustomFieldDefaults>> GetAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
@@ -1091,7 +1091,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single CustomFieldDefaults</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     Task<ApiResponse<Contracts.CustomFieldDefaults>> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
@@ -1108,7 +1108,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of ProjectCustomField</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/customFields/{id}/instances.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.ProjectCustomField>>> GetAdminCustomFieldSettingsCustomFieldsByIdInstancesAsync(
         string id,
@@ -1125,7 +1125,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of FieldType</returns>
     /// <remarks>HTTP GET /admin/customFieldSettings/types.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.FieldType>>> GetAdminCustomFieldSettingsTypesAsync(
         string? fields = "$type,id",
@@ -1141,7 +1141,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of BackupFile</returns>
     /// <remarks>HTTP GET /admin/databaseBackup/backups.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.BackupFile>>> GetAdminDatabaseBackupBackupsAsync(
         string? fields = "$type,creationDate,id,link,name,size",
@@ -1156,7 +1156,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single BackupFile</returns>
     /// <remarks>HTTP GET /admin/databaseBackup/backups/{id}.</remarks>
     Task<ApiResponse<Contracts.BackupFile>> GetAdminDatabaseBackupBackupsByIdAsync(
         string id,
@@ -1169,7 +1169,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single DatabaseBackupSettings</returns>
     /// <remarks>HTTP GET /admin/databaseBackup/settings.</remarks>
     Task<ApiResponse<Contracts.DatabaseBackupSettings>> GetAdminDatabaseBackupSettingsAsync(
         string? fields = ParameterDefaults.DatabaseBackupSettingsFields,
@@ -1182,7 +1182,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single DatabaseBackupSettings</returns>
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
     Task<ApiResponse<Contracts.DatabaseBackupSettings>> PostAdminDatabaseBackupSettingsAsync(
         Contracts.DatabaseBackupSettings body,
@@ -1195,7 +1195,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single BackupStatus</returns>
     /// <remarks>HTTP GET /admin/databaseBackup/settings/backupStatus.</remarks>
     Task<ApiResponse<Contracts.BackupStatus>> GetAdminDatabaseBackupSettingsBackupStatusAsync(
         string? fields = ParameterDefaults.BackupStatusFields,
@@ -1207,7 +1207,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single GlobalSettings</returns>
     /// <remarks>HTTP GET /admin/globalSettings.</remarks>
     Task<ApiResponse<Contracts.GlobalSettings>> GetAdminGlobalSettingsAsync(
         string? fields = ParameterDefaults.GlobalSettingsFields,
@@ -1220,7 +1220,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single GlobalSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
     Task<ApiResponse<Contracts.GlobalSettings>> PostAdminGlobalSettingsAsync(
         Contracts.GlobalSettings body,
@@ -1233,7 +1233,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single AppearanceSettings</returns>
     /// <remarks>HTTP GET /admin/globalSettings/appearanceSettings.</remarks>
     Task<ApiResponse<Contracts.AppearanceSettings>> GetAdminGlobalSettingsAppearanceSettingsAsync(
         string? fields = ParameterDefaults.AppearanceSettingsFields,
@@ -1246,7 +1246,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single AppearanceSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
     Task<ApiResponse<Contracts.AppearanceSettings>> PostAdminGlobalSettingsAppearanceSettingsAsync(
         Contracts.AppearanceSettings body,
@@ -1259,7 +1259,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single License</returns>
     /// <remarks>HTTP GET /admin/globalSettings/license.</remarks>
     Task<ApiResponse<Contracts.License>> GetAdminGlobalSettingsLicenseAsync(
         string? fields = "$type,error,id,license,username",
@@ -1272,7 +1272,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single License</returns>
     /// <remarks>HTTP POST /admin/globalSettings/license.</remarks>
     Task<ApiResponse<Contracts.License>> PostAdminGlobalSettingsLicenseAsync(
         Contracts.License body,
@@ -1285,7 +1285,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single LocaleSettings</returns>
     /// <remarks>HTTP GET /admin/globalSettings/localeSettings.</remarks>
     Task<ApiResponse<Contracts.LocaleSettings>> GetAdminGlobalSettingsLocaleSettingsAsync(
         string? fields = ParameterDefaults.LocaleSettingsFields,
@@ -1298,7 +1298,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single LocaleSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
     Task<ApiResponse<Contracts.LocaleSettings>> PostAdminGlobalSettingsLocaleSettingsAsync(
         Contracts.LocaleSettings body,
@@ -1311,7 +1311,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single NotificationSettings</returns>
     /// <remarks>HTTP GET /admin/globalSettings/notificationSettings.</remarks>
     Task<ApiResponse<Contracts.NotificationSettings>> GetAdminGlobalSettingsNotificationSettingsAsync(
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
@@ -1324,7 +1324,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single NotificationSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/notificationSettings.</remarks>
     Task<ApiResponse<Contracts.NotificationSettings>> PostAdminGlobalSettingsNotificationSettingsAsync(
         Contracts.NotificationSettings body,
@@ -1337,7 +1337,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single RestCorsSettings</returns>
     /// <remarks>HTTP GET /admin/globalSettings/restSettings.</remarks>
     Task<ApiResponse<Contracts.RestCorsSettings>> GetAdminGlobalSettingsRestSettingsAsync(
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
@@ -1350,7 +1350,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single RestCorsSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/restSettings.</remarks>
     Task<ApiResponse<Contracts.RestCorsSettings>> PostAdminGlobalSettingsRestSettingsAsync(
         Contracts.RestCorsSettings body,
@@ -1363,7 +1363,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single SystemSettings</returns>
     /// <remarks>HTTP GET /admin/globalSettings/systemSettings.</remarks>
     Task<ApiResponse<Contracts.SystemSettings>> GetAdminGlobalSettingsSystemSettingsAsync(
         string? fields = ParameterDefaults.SystemSettingsFields,
@@ -1376,7 +1376,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single SystemSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
     Task<ApiResponse<Contracts.SystemSettings>> PostAdminGlobalSettingsSystemSettingsAsync(
         Contracts.SystemSettings body,
@@ -1391,7 +1391,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of Organization</returns>
     /// <remarks>HTTP GET /admin/organizations.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Organization>>> GetAdminOrganizationsAsync(
         string? fields = "$type,id",
@@ -1406,7 +1406,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Organization</returns>
     /// <remarks>HTTP POST /admin/organizations.</remarks>
     Task<ApiResponse<Contracts.Organization>> PostAdminOrganizationsAsync(
         Contracts.Organization body,
@@ -1419,7 +1419,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/organizations/{id}.</remarks>
     Task<ApiResponse> DeleteAdminOrganizationsByIdAsync(
         string id,
@@ -1432,7 +1432,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Organization</returns>
     /// <remarks>HTTP GET /admin/organizations/{id}.</remarks>
     Task<ApiResponse<Contracts.Organization>> GetAdminOrganizationsByIdAsync(
         string id,
@@ -1447,7 +1447,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Organization</returns>
     /// <remarks>HTTP POST /admin/organizations/{id}.</remarks>
     Task<ApiResponse<Contracts.Organization>> PostAdminOrganizationsByIdAsync(
         string id,
@@ -1463,7 +1463,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of Project</returns>
     /// <remarks>HTTP GET /admin/projects.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Project>>> GetAdminProjectsAsync(
         string? fields = ParameterDefaults.ProjectFields,
@@ -1479,7 +1479,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Project</returns>
     /// <remarks>HTTP POST /admin/projects.</remarks>
     Task<ApiResponse<Contracts.Project>> PostAdminProjectsAsync(
         Contracts.Project body,
@@ -1493,7 +1493,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/projects/{id}.</remarks>
     Task<ApiResponse> DeleteAdminProjectsByIdAsync(
         string id,
@@ -1506,7 +1506,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Project</returns>
     /// <remarks>HTTP GET /admin/projects/{id}.</remarks>
     Task<ApiResponse<Contracts.Project>> GetAdminProjectsByIdAsync(
         string id,
@@ -1521,7 +1521,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Project</returns>
     /// <remarks>HTTP POST /admin/projects/{id}.</remarks>
     Task<ApiResponse<Contracts.Project>> PostAdminProjectsByIdAsync(
         string id,
@@ -1538,7 +1538,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of Article</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/articles.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Article>>> GetAdminProjectsByIdArticlesAsync(
         string id,
@@ -1556,7 +1556,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of ProjectCustomField</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.ProjectCustomField>>> GetAdminProjectsByIdCustomFieldsAsync(
         string id,
@@ -1573,7 +1573,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single ProjectCustomField</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields.</remarks>
     Task<ApiResponse<Contracts.ProjectCustomField>> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
@@ -1588,7 +1588,7 @@ public partial interface IYouTrackApi
     /// <param name="projectCustomFieldId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task<ApiResponse> DeleteAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -1603,7 +1603,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single ProjectCustomField</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task<ApiResponse<Contracts.ProjectCustomField>> GetAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -1620,7 +1620,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single ProjectCustomField</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/customFields/{projectCustomFieldId}.</remarks>
     Task<ApiResponse<Contracts.ProjectCustomField>> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
@@ -1636,7 +1636,7 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of Issue</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/issues.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Issue>>> GetAdminProjectsByIdIssuesAsync(
         string id,
@@ -1652,7 +1652,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Issue</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/issues.</remarks>
     Task<ApiResponse<Contracts.Issue>> PostAdminProjectsByIdIssuesAsync(
         string id,
@@ -1668,7 +1668,7 @@ public partial interface IYouTrackApi
     /// <param name="issueId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/projects/{id}/issues/{issueId}.</remarks>
     Task<ApiResponse> DeleteAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1683,7 +1683,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Issue</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/issues/{issueId}.</remarks>
     Task<ApiResponse<Contracts.Issue>> GetAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1701,7 +1701,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Issue</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/issues/{issueId}.</remarks>
     Task<ApiResponse<Contracts.Issue>> PostAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
@@ -1718,7 +1718,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single ProjectTeam</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/team.</remarks>
     Task<ApiResponse<Contracts.ProjectTeam>> GetAdminProjectsByIdTeamAsync(
         string id,
@@ -1733,7 +1733,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single ProjectTeam</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/team.</remarks>
     Task<ApiResponse<Contracts.ProjectTeam>> PostAdminProjectsByIdTeamAsync(
         string id,
@@ -1750,7 +1750,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of UserGroup</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/team/groups.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.UserGroup>>> GetAdminProjectsByIdTeamGroupsAsync(
         string id,
@@ -1767,7 +1767,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single UserGroup</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/team/groups.</remarks>
     Task<ApiResponse<Contracts.UserGroup>> PostAdminProjectsByIdTeamGroupsAsync(
         string id,
@@ -1782,7 +1782,7 @@ public partial interface IYouTrackApi
     /// <param name="userGroupId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/groups/{userGroupId}.</remarks>
     Task<ApiResponse> DeleteAdminProjectsByIdTeamGroupsByUserGroupIdAsync(
         string id,
@@ -1798,7 +1798,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of User</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/team/ownUsers.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetAdminProjectsByIdTeamOwnUsersAsync(
         string id,
@@ -1815,7 +1815,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single User</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/team/ownUsers.</remarks>
     Task<ApiResponse<Contracts.User>> PostAdminProjectsByIdTeamOwnUsersAsync(
         string id,
@@ -1830,7 +1830,7 @@ public partial interface IYouTrackApi
     /// <param name="userId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/projects/{id}/team/ownUsers/{userId}.</remarks>
     Task<ApiResponse> DeleteAdminProjectsByIdTeamOwnUsersByUserIdAsync(
         string id,
@@ -1846,7 +1846,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of User</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/team/users.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetAdminProjectsByIdTeamUsersAsync(
         string id,
@@ -1862,7 +1862,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single ProjectTimeTrackingSettings</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings.</remarks>
     Task<ApiResponse<Contracts.ProjectTimeTrackingSettings>> GetAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
@@ -1877,7 +1877,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single ProjectTimeTrackingSettings</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings.</remarks>
     Task<ApiResponse<Contracts.ProjectTimeTrackingSettings>> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
@@ -1894,7 +1894,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of WorkItemType</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.WorkItemType>>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
@@ -1911,7 +1911,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single WorkItemType</returns>
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     Task<ApiResponse<Contracts.WorkItemType>> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
@@ -1926,7 +1926,7 @@ public partial interface IYouTrackApi
     /// <param name="workItemTypeId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<ApiResponse> DeleteAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
@@ -1941,7 +1941,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single WorkItemType</returns>
     /// <remarks>HTTP GET /admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<ApiResponse<Contracts.WorkItemType>> GetAdminProjectsByIdTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string id,
@@ -1955,7 +1955,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Telemetry</returns>
     /// <remarks>HTTP GET /admin/telemetry.</remarks>
     Task<ApiResponse<Contracts.Telemetry>> GetAdminTelemetryAsync(
         string? fields = ParameterDefaults.TelemetryFields,
@@ -1967,7 +1967,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single GlobalTimeTrackingSettings</returns>
     /// <remarks>HTTP GET /admin/timeTrackingSettings.</remarks>
     Task<ApiResponse<Contracts.GlobalTimeTrackingSettings>> GetAdminTimeTrackingSettingsAsync(
         string? fields = ParameterDefaults.GlobalTimeTrackingSettingsFields,
@@ -1981,7 +1981,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of WorkItemType</returns>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.WorkItemType>>> GetAdminTimeTrackingSettingsWorkItemTypesAsync(
         string? fields = "$type,autoAttached,id,name",
@@ -1996,7 +1996,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single WorkItemType</returns>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes.</remarks>
     Task<ApiResponse<Contracts.WorkItemType>> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
         Contracts.WorkItemType body,
@@ -2009,7 +2009,7 @@ public partial interface IYouTrackApi
     /// <param name="workItemTypeId"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<ApiResponse> DeleteAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -2022,7 +2022,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single WorkItemType</returns>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<ApiResponse<Contracts.WorkItemType>> GetAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -2037,7 +2037,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single WorkItemType</returns>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<ApiResponse<Contracts.WorkItemType>> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
@@ -2051,7 +2051,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single WorkTimeSettings</returns>
     /// <remarks>HTTP GET /admin/timeTrackingSettings/workTimeSettings.</remarks>
     Task<ApiResponse<Contracts.WorkTimeSettings>> GetAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
@@ -2064,7 +2064,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single WorkTimeSettings</returns>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workTimeSettings.</remarks>
     Task<ApiResponse<Contracts.WorkTimeSettings>> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
         Contracts.WorkTimeSettings body,

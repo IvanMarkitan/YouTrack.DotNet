@@ -15,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of AssignedRole</returns>
     /// <remarks>HTTP GET /assignedRoles.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.AssignedRole>>> GetAssignedRolesAsync(
         Contracts.GetAssignedRolesParameters parameters,
@@ -27,7 +27,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The status code and headers of the response; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>OK</returns>
     /// <remarks>HTTP DELETE /assignedRoles/{id}.</remarks>
     Task<ApiResponse> DeleteAssignedRolesByIdAsync(
         string id,
@@ -40,7 +40,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single AssignedRole</returns>
     /// <remarks>HTTP GET /assignedRoles/{id}.</remarks>
     Task<ApiResponse<Contracts.AssignedRole>> GetAssignedRolesByIdAsync(
         string id,
@@ -55,7 +55,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single AssignedRole</returns>
     /// <remarks>HTTP POST /assignedRoles/{id}.</remarks>
     Task<ApiResponse<Contracts.AssignedRole>> PostAssignedRolesByIdAsync(
         string id,

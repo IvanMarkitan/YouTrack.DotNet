@@ -15,7 +15,7 @@ public partial interface IYouTrackApi
     /// <param name="parameters">The query and header parameters of the operation.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of ActivityItem</returns>
     /// <remarks>HTTP GET /activities.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.ActivityItem>>> GetActivitiesAsync(
         Contracts.GetActivitiesParameters parameters,
@@ -28,7 +28,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single ActivityItem</returns>
     /// <remarks>HTTP GET /activities/{id}.</remarks>
     Task<ApiResponse<Contracts.ActivityItem>> GetActivitiesByIdAsync(
         string id,

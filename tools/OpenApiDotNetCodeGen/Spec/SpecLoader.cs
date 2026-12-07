@@ -1501,10 +1501,14 @@ internal static class SpecLoader
             headers.ValueKind == JsonValueKind.Object &&
             headers.EnumerateObject().Any();
 
+        // The prose the document writes for the selected status: a response's own description is
+        // what the method's returns tag says when it carries one.
+        var description = Text(response, "description");
+
         if (!response.TryGetProperty("content", out var content) ||
             content.ValueKind != JsonValueKind.Object)
         {
-            return hasHeaders ? new ResponseInfo { HasHeaders = true } : ResponseInfo.None;
+            return new ResponseInfo { HasHeaders = hasHeaders, Description = description };
         }
 
         return SelectMedia(content, root) is { } media
@@ -1514,9 +1518,10 @@ internal static class SpecLoader
                 Schema = media.Schema.ValueKind == JsonValueKind.Undefined ? null : media.Schema,
                 ContentType = media.MediaType,
                 HasHeaders = hasHeaders,
+                Description = description,
                 SchemaPointer = ResponsePointer(raw, path, verb, selectedName, media.MediaType),
             }
-            : hasHeaders ? new ResponseInfo { HasHeaders = true } : ResponseInfo.None;
+            : new ResponseInfo { HasHeaders = hasHeaders, Description = description };
     }
 
     /// <summary>

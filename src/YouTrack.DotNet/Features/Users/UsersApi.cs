@@ -17,7 +17,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of User</returns>
     /// <remarks>HTTP GET /users.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.User>>> GetUsersAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -32,7 +32,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single User</returns>
     /// <remarks>HTTP POST /users.</remarks>
     Task<ApiResponse<Contracts.User>> PostUsersAsync(
         Contracts.User body,
@@ -45,7 +45,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single Me</returns>
     /// <remarks>HTTP GET /users/me.</remarks>
     Task<ApiResponse<Contracts.Me>> GetUsersMeAsync(
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
@@ -58,7 +58,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single User</returns>
     /// <remarks>HTTP GET /users/{id}.</remarks>
     Task<ApiResponse<Contracts.User>> GetUsersByIdAsync(
         string id,
@@ -73,7 +73,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single User</returns>
     /// <remarks>HTTP POST /users/{id}.</remarks>
     Task<ApiResponse<Contracts.User>> PostUsersByIdAsync(
         string id,
@@ -88,7 +88,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single GeneralUserProfile</returns>
     /// <remarks>HTTP GET /users/{id}/profiles/general.</remarks>
     Task<ApiResponse<Contracts.GeneralUserProfile>> GetUsersByIdProfilesGeneralAsync(
         string id,
@@ -103,7 +103,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single GeneralUserProfile</returns>
     /// <remarks>HTTP POST /users/{id}/profiles/general.</remarks>
     Task<ApiResponse<Contracts.GeneralUserProfile>> PostUsersByIdProfilesGeneralAsync(
         string id,
@@ -118,7 +118,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single NotificationsUserProfile</returns>
     /// <remarks>HTTP GET /users/{id}/profiles/notifications.</remarks>
     Task<ApiResponse<Contracts.NotificationsUserProfile>> GetUsersByIdProfilesNotificationsAsync(
         string id,
@@ -133,7 +133,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single NotificationsUserProfile</returns>
     /// <remarks>HTTP POST /users/{id}/profiles/notifications.</remarks>
     Task<ApiResponse<Contracts.NotificationsUserProfile>> PostUsersByIdProfilesNotificationsAsync(
         string id,
@@ -148,7 +148,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single TimeTrackingUserProfile</returns>
     /// <remarks>HTTP GET /users/{id}/profiles/timetracking.</remarks>
     Task<ApiResponse<Contracts.TimeTrackingUserProfile>> GetUsersByIdProfilesTimetrackingAsync(
         string id,
@@ -163,7 +163,7 @@ public partial interface IYouTrackApi
     /// <param name="fields"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>single TimeTrackingUserProfile</returns>
     /// <remarks>HTTP POST /users/{id}/profiles/timetracking.</remarks>
     Task<ApiResponse<Contracts.TimeTrackingUserProfile>> PostUsersByIdProfilesTimetrackingAsync(
         string id,
@@ -180,7 +180,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of SavedQuery</returns>
     /// <remarks>HTTP GET /users/{id}/savedQueries.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.SavedQuery>>> GetUsersByIdSavedQueriesAsync(
         string id,
@@ -198,7 +198,7 @@ public partial interface IYouTrackApi
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
-    /// <returns>The response body with its status code and headers; a non-success status carries an ApiError in <see cref="ApiResponse.Error"/> instead of throwing.</returns>
+    /// <returns>collection of Tag</returns>
     /// <remarks>HTTP GET /users/{id}/tags.</remarks>
     Task<ApiResponse<IReadOnlyList<Contracts.Tag>>> GetUsersByIdTagsAsync(
         string id,
