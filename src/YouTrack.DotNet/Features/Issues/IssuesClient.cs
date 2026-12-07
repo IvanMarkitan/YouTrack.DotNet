@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostIssuesAsync"/>
     /// <remarks>HTTP POST /issues.</remarks>
     public async Task<ApiResponse<Contracts.Issue>> PostIssuesAsync(
-        Contracts.Issue body,
+        Contracts.Issue? body = null,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
@@ -49,8 +49,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Issues.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -90,7 +92,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issues/{id}.</remarks>
     public async Task<ApiResponse<Contracts.Issue>> PostIssuesByIdAsync(
         string id,
-        Contracts.Issue body,
+        Contracts.Issue? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -102,8 +104,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -199,8 +203,8 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issues/{id}/attachments.</remarks>
     public async Task<ApiResponse<IReadOnlyList<Contracts.IssueAttachment>>> PostIssuesByIdAttachmentsAsync(
         string id,
-        Stream file,
-        string fileName,
+        Stream? file = null,
+        string? fileName = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticlesFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -213,8 +217,8 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         var form = new MultipartFormDataContent();
-        form.Add(new StreamContent(file), "files[0]", fileName);
-        request.Content = form;
+        if (file is not null && fileName is not null) form.Add(new StreamContent(file), "files[0]", fileName);
+        if (form.Any()) request.Content = form;
         configureRequest?.Invoke(request);
         return await SendArrayEnvelopeAsync<Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -257,7 +261,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.IssueAttachment>> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
-        Contracts.IssueAttachment body,
+        Contracts.IssueAttachment? body = null,
         string? fields = ParameterDefaults.ArticlesFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -267,8 +271,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachmentsByIssueAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueAttachmentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -298,7 +304,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
     public async Task<ApiResponse<Contracts.IssueComment>> PostIssuesByIdCommentsAsync(
         string id,
-        Contracts.IssueComment body,
+        Contracts.IssueComment? body = null,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueCommentFields,
@@ -312,8 +318,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdComments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -356,7 +364,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.IssueComment>> PostIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
-        Contracts.IssueComment body,
+        Contracts.IssueComment? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueCommentFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -368,8 +376,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -401,7 +411,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.Reaction>> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
-        Contracts.Reaction body,
+        Contracts.Reaction? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -411,8 +421,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactions, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -496,7 +508,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.IssueCustomField>> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
-        Contracts.IssueCustomField body,
+        Contracts.IssueCustomField? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id,name,value($type,id,name)",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -508,8 +520,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCustomFieldsByIssueCustomFieldId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCustomFieldId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueCustomField>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -580,7 +594,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.Issue>> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
-        Contracts.Issue body,
+        Contracts.Issue? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -592,8 +606,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdLinksByIssueLinkIdIssues, Uri.EscapeDataString(id), Uri.EscapeDataString(issueLinkId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -635,7 +651,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
     public async Task<ApiResponse<Contracts.Project>> PostIssuesByIdProjectAsync(
         string id,
-        Contracts.Project body,
+        Contracts.Project? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ProjectFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -647,8 +663,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdProject, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -699,7 +717,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
     public async Task<ApiResponse<Contracts.Tag>> PostIssuesByIdTagsAsync(
         string id,
-        Contracts.Tag body,
+        Contracts.Tag? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -709,8 +727,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTags, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -790,7 +810,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
     public async Task<ApiResponse<Contracts.IssueWorkItem>> PostIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
-        Contracts.IssueWorkItem body,
+        Contracts.IssueWorkItem? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueWorkItemFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -802,8 +822,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItems, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -846,7 +868,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.IssueWorkItem>> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
-        Contracts.IssueWorkItem body,
+        Contracts.IssueWorkItem? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueWorkItemFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -858,8 +880,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItemsByIssueWorkItemId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueWorkItemId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -889,7 +913,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
     public async Task<ApiResponse<Contracts.VcsChange>> PostIssuesByIdVcsChangesAsync(
         string id,
-        Contracts.VcsChange body,
+        Contracts.VcsChange? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -901,8 +925,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChanges, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -945,7 +971,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.VcsChange>> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
-        Contracts.VcsChange body,
+        Contracts.VcsChange? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -957,8 +983,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChangesByVcsChangeId, Uri.EscapeDataString(id), Uri.EscapeDataString(vcsChangeId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false);
     }

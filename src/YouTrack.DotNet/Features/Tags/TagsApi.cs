@@ -31,7 +31,7 @@ public partial interface IYouTrackApi
     /// <returns>single Tag</returns>
     /// <remarks>HTTP POST /tags.</remarks>
     Task<ApiResponse<Contracts.Tag>> PostTagsAsync(
-        Contracts.Tag body,
+        Contracts.Tag? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -73,7 +73,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /tags/{id}.</remarks>
     Task<ApiResponse<Contracts.Tag>> PostTagsByIdAsync(
         string id,
-        Contracts.Tag body,
+        Contracts.Tag? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

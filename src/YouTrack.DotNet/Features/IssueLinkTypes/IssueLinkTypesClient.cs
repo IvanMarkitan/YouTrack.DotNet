@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostIssueLinkTypesAsync"/>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
     public async Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesAsync(
-        Contracts.IssueLinkType body,
+        Contracts.IssueLinkType? body = null,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -45,8 +45,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.IssueLinkTypes.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -86,7 +88,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
     public async Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesByIdAsync(
         string id,
-        Contracts.IssueLinkType body,
+        Contracts.IssueLinkType? body = null,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -96,8 +98,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.IssueLinkTypes.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueLinkType>(request, cancellationToken).ConfigureAwait(false);
     }

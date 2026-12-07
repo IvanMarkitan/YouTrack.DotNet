@@ -6,6 +6,12 @@ internal sealed record BodyInfo
 {
     public required string ContentType { get; init; }
 
+    /// <summary>
+    /// True when the document's <c>requestBody</c> writes <c>required: true</c>. The specification
+    /// makes an absent keyword mean optional, so only a literal true makes the argument required.
+    /// </summary>
+    public bool Required { get; init; }
+
     public required JsonElement Schema { get; init; }
 
     /// <summary>
@@ -33,6 +39,7 @@ internal sealed record BodyInfo
     public bool Equals(BodyInfo? other) =>
         other is not null &&
         ContentType == other.ContentType &&
+        Required == other.Required &&
         SchemaPointer == other.SchemaPointer &&
         Model == other.Model &&
         NodeEquality.SameSchema(Schema, other.Schema) &&

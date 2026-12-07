@@ -232,34 +232,9 @@ internal sealed class ClientEmitter
 
         if (plan.Operation.Body is { } body)
         {
-            switch (body.Kind)
-            {
-                case BodyKind.Multipart:
-                    writer = MultipartBodyWriter.Write(writer, plan);
-                    break;
-                case BodyKind.Json:
-                    writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-                    var json = MediaTypes.Wire(body.ContentType);
-                    writer = writer.WithLine(json == "application/json"
-                        ? $"request.Content = JsonBody({plan.BodyName});"
-                        : $"request.Content = JsonBody({plan.BodyName}, \"{Naming.Literal(json)}\");");
-                    break;
-                case BodyKind.Form:
-                    writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-                    writer = writer.WithLine($"request.Content = FormBody({plan.BodyName});");
-                    break;
-                case BodyKind.Binary:
-                    writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-                    writer = writer.WithLine($"request.Content = new StreamContent({plan.BodyName});");
-                    writer = writer.WithLine(
-                        $"request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(\"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
-                    break;
-                default:
-                    writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
-                    writer = writer.WithLine(
-                        $"request.Content = new StringContent({plan.BodyName}, Encoding.UTF8, \"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
-                    break;
-            }
+            writer = body.Kind == BodyKind.Multipart
+                ? MultipartBodyWriter.Write(writer, plan)
+                : WriteBody(writer, plan, body);
         }
 
         // The message is built by now, so the caller's hook sees the URL, headers, cookie and body
@@ -295,6 +270,56 @@ internal sealed class ClientEmitter
 
         writer = writer.WithOutdent();
         writer = writer.WithLine("}");
+        return writer;
+    }
+
+    /// <summary>
+    /// Writes the message's content from the body argument — JSON, a form, a stream or a string.
+    /// A required body is checked and written as content; an optional one is written only when
+    /// the caller supplied it, so leaving it out sends no content at all.
+    /// </summary>
+    private static CodeWriter WriteBody(CodeWriter writer, OperationPlan plan, BodyInfo body)
+    {
+        if (body.Required)
+        {
+            writer = writer.WithLine($"ArgumentNullException.ThrowIfNull({plan.BodyName});");
+        }
+        else
+        {
+            writer = writer.WithLine($"if ({plan.BodyName} is not null)");
+            writer = writer.WithLine("{");
+            writer = writer.WithIndent();
+        }
+
+        var value = plan.BodyValue;
+        switch (body.Kind)
+        {
+            case BodyKind.Json:
+                var json = MediaTypes.Wire(body.ContentType);
+                writer = writer.WithLine(json == "application/json"
+                    ? $"request.Content = JsonBody({value});"
+                    : $"request.Content = JsonBody({value}, \"{Naming.Literal(json)}\");");
+                break;
+            case BodyKind.Form:
+                writer = writer.WithLine($"request.Content = FormBody({value});");
+                break;
+            case BodyKind.Binary:
+                writer = writer.WithLine($"request.Content = new StreamContent({value});");
+                writer = writer.WithLine(
+                    $"request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(\"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
+                break;
+            default:
+                writer = writer.WithLine(
+                    $"request.Content = new StringContent({value}, Encoding.UTF8, \"{Naming.Literal(MediaTypes.Wire(body.ContentType))}\");");
+                break;
+        }
+
+        if (!body.Required)
+        {
+            writer = writer.WithOutdent();
+            writer = writer.WithLine("}");
+        }
+
         return writer;
     }
 

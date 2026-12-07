@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostCommandsAsync"/>
     /// <remarks>HTTP POST /commands.</remarks>
     public async Task<ApiResponse<Contracts.CommandList>> PostCommandsAsync(
-        Contracts.CommandList body,
+        Contracts.CommandList? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.CommandListFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -26,8 +26,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Commands.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -35,7 +37,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostCommandsAssistAsync"/>
     /// <remarks>HTTP POST /commands/assist.</remarks>
     public async Task<ApiResponse<Contracts.CommandList>> PostCommandsAssistAsync(
-        Contracts.CommandList body,
+        Contracts.CommandList? body = null,
         string? fields = ParameterDefaults.CommandListFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -45,8 +47,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Commands.Assist, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.CommandList>(request, cancellationToken).ConfigureAwait(false);
     }

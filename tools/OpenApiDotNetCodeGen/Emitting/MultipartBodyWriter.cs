@@ -22,7 +22,11 @@ internal static class MultipartBodyWriter
             writer = WriteMultipartPart(writer, plan, part);
         }
 
-        return writer.WithLine("request.Content = form;");
+        // An optional body is sent only when a part was supplied, so omitting the whole body leaves
+        // the request without content rather than carrying an empty form.
+        return plan.Operation.Body is { Required: true }
+            ? writer.WithLine("request.Content = form;")
+            : writer.WithLine("if (form.Any()) request.Content = form;");
     }
 
     private static CodeWriter WriteMultipartPart(CodeWriter writer, OperationPlan plan, MultipartPart part)
@@ -53,7 +57,12 @@ internal static class MultipartBodyWriter
                 : $"form.Add(JsonBody({part.Parameter}, \"{mediaType}\"), \"{name}\");",
         };
 
-        writer = writer.WithLine(part.Required ? value : $"if ({part.Parameter} is not null) {value}");
+        // A file part is one part only when the caller supplies both halves: the stream and the name
+        // it is sent under. Every other part travels on its own value.
+        var guard = part is { Kind: MultipartPartKind.File, FileNameParameter: { } fileName }
+            ? $"{part.Parameter} is not null && {fileName} is not null"
+            : $"{part.Parameter} is not null";
+        writer = writer.WithLine(part.Required ? value : $"if ({guard}) {value}");
         return writer;
     }
 

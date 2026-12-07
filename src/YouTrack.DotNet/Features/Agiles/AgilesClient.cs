@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostAgilesAsync"/>
     /// <remarks>HTTP POST /agiles.</remarks>
     public async Task<ApiResponse<Contracts.Agile>> PostAgilesAsync(
-        Contracts.Agile body,
+        Contracts.Agile? body = null,
         string? template = null,
         string? fields = ParameterDefaults.AgileFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -47,8 +47,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Agiles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -88,7 +90,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
     public async Task<ApiResponse<Contracts.Agile>> PostAgilesByIdAsync(
         string id,
-        Contracts.Agile body,
+        Contracts.Agile? body = null,
         string? fields = ParameterDefaults.AgileFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -98,8 +100,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -129,7 +133,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
     public async Task<ApiResponse<Contracts.Sprint>> PostAgilesByIdSprintsAsync(
         string id,
-        Contracts.Sprint body,
+        Contracts.Sprint? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -141,8 +145,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprints, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -185,7 +191,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.Sprint>> PostAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
-        Contracts.Sprint body,
+        Contracts.Sprint? body = null,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -195,8 +201,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
     }

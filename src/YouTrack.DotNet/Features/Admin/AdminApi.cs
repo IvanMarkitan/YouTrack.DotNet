@@ -35,7 +35,7 @@ public partial interface IYouTrackApi
     /// <returns>single BuildBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build.</remarks>
     Task<ApiResponse<Contracts.BuildBundle>> PostAdminCustomFieldSettingsBundlesBuildAsync(
-        Contracts.BuildBundle body,
+        Contracts.BuildBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -77,7 +77,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}.</remarks>
     Task<ApiResponse<Contracts.BuildBundle>> PostAdminCustomFieldSettingsBundlesBuildByIdAsync(
         string id,
-        Contracts.BuildBundle body,
+        Contracts.BuildBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -111,7 +111,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/build/{id}/values.</remarks>
     Task<ApiResponse<Contracts.BuildBundleElement>> PostAdminCustomFieldSettingsBundlesBuildByIdValuesAsync(
         string id,
-        Contracts.BuildBundleElement body,
+        Contracts.BuildBundleElement? body = null,
         string? fields = ParameterDefaults.BuildBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -159,7 +159,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.BuildBundleElement>> PostAdminCustomFieldSettingsBundlesBuildByIdValuesByBuildBundleElementIdAsync(
         string id,
         string buildBundleElementId,
-        Contracts.BuildBundleElement body,
+        Contracts.BuildBundleElement? body = null,
         string? fields = ParameterDefaults.BuildBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -189,7 +189,7 @@ public partial interface IYouTrackApi
     /// <returns>single EnumBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum.</remarks>
     Task<ApiResponse<Contracts.EnumBundle>> PostAdminCustomFieldSettingsBundlesEnumAsync(
-        Contracts.EnumBundle body,
+        Contracts.EnumBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -231,7 +231,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}.</remarks>
     Task<ApiResponse<Contracts.EnumBundle>> PostAdminCustomFieldSettingsBundlesEnumByIdAsync(
         string id,
-        Contracts.EnumBundle body,
+        Contracts.EnumBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -265,7 +265,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/enum/{id}/values.</remarks>
     Task<ApiResponse<Contracts.EnumBundleElement>> PostAdminCustomFieldSettingsBundlesEnumByIdValuesAsync(
         string id,
-        Contracts.EnumBundleElement body,
+        Contracts.EnumBundleElement? body = null,
         string? fields = ParameterDefaults.EnumBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -313,7 +313,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.EnumBundleElement>> PostAdminCustomFieldSettingsBundlesEnumByIdValuesByEnumBundleElementIdAsync(
         string id,
         string enumBundleElementId,
-        Contracts.EnumBundleElement body,
+        Contracts.EnumBundleElement? body = null,
         string? fields = ParameterDefaults.EnumBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -343,7 +343,7 @@ public partial interface IYouTrackApi
     /// <returns>single OwnedBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField.</remarks>
     Task<ApiResponse<Contracts.OwnedBundle>> PostAdminCustomFieldSettingsBundlesOwnedFieldAsync(
-        Contracts.OwnedBundle body,
+        Contracts.OwnedBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -385,7 +385,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}.</remarks>
     Task<ApiResponse<Contracts.OwnedBundle>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdAsync(
         string id,
-        Contracts.OwnedBundle body,
+        Contracts.OwnedBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -419,7 +419,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/ownedField/{id}/values.</remarks>
     Task<ApiResponse<Contracts.OwnedBundleElement>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesAsync(
         string id,
-        Contracts.OwnedBundleElement body,
+        Contracts.OwnedBundleElement? body = null,
         string? fields = ParameterDefaults.OwnedBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -467,7 +467,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.OwnedBundleElement>> PostAdminCustomFieldSettingsBundlesOwnedFieldByIdValuesByOwnedBundleElementIdAsync(
         string id,
         string ownedBundleElementId,
-        Contracts.OwnedBundleElement body,
+        Contracts.OwnedBundleElement? body = null,
         string? fields = ParameterDefaults.OwnedBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -497,7 +497,7 @@ public partial interface IYouTrackApi
     /// <returns>single StateBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state.</remarks>
     Task<ApiResponse<Contracts.StateBundle>> PostAdminCustomFieldSettingsBundlesStateAsync(
-        Contracts.StateBundle body,
+        Contracts.StateBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -539,7 +539,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}.</remarks>
     Task<ApiResponse<Contracts.StateBundle>> PostAdminCustomFieldSettingsBundlesStateByIdAsync(
         string id,
-        Contracts.StateBundle body,
+        Contracts.StateBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -573,7 +573,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/state/{id}/values.</remarks>
     Task<ApiResponse<Contracts.StateBundleElement>> PostAdminCustomFieldSettingsBundlesStateByIdValuesAsync(
         string id,
-        Contracts.StateBundleElement body,
+        Contracts.StateBundleElement? body = null,
         string? fields = ParameterDefaults.StateBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -621,7 +621,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.StateBundleElement>> PostAdminCustomFieldSettingsBundlesStateByIdValuesByStateBundleElementIdAsync(
         string id,
         string stateBundleElementId,
-        Contracts.StateBundleElement body,
+        Contracts.StateBundleElement? body = null,
         string? fields = ParameterDefaults.StateBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -651,7 +651,7 @@ public partial interface IYouTrackApi
     /// <returns>single UserBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user.</remarks>
     Task<ApiResponse<Contracts.UserBundle>> PostAdminCustomFieldSettingsBundlesUserAsync(
-        Contracts.UserBundle body,
+        Contracts.UserBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -693,7 +693,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}.</remarks>
     Task<ApiResponse<Contracts.UserBundle>> PostAdminCustomFieldSettingsBundlesUserByIdAsync(
         string id,
-        Contracts.UserBundle body,
+        Contracts.UserBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -745,7 +745,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/groups.</remarks>
     Task<ApiResponse<Contracts.UserGroup>> PostAdminCustomFieldSettingsBundlesUserByIdGroupsAsync(
         string id,
-        Contracts.UserGroup body,
+        Contracts.UserGroup? body = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -809,7 +809,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/user/{id}/individuals.</remarks>
     Task<ApiResponse<Contracts.User>> PostAdminCustomFieldSettingsBundlesUserByIdIndividualsAsync(
         string id,
-        Contracts.User body,
+        Contracts.User? body = null,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -869,7 +869,7 @@ public partial interface IYouTrackApi
     /// <returns>single VersionBundle</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version.</remarks>
     Task<ApiResponse<Contracts.VersionBundle>> PostAdminCustomFieldSettingsBundlesVersionAsync(
-        Contracts.VersionBundle body,
+        Contracts.VersionBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -911,7 +911,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}.</remarks>
     Task<ApiResponse<Contracts.VersionBundle>> PostAdminCustomFieldSettingsBundlesVersionByIdAsync(
         string id,
-        Contracts.VersionBundle body,
+        Contracts.VersionBundle? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -945,7 +945,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/bundles/version/{id}/values.</remarks>
     Task<ApiResponse<Contracts.VersionBundleElement>> PostAdminCustomFieldSettingsBundlesVersionByIdValuesAsync(
         string id,
-        Contracts.VersionBundleElement body,
+        Contracts.VersionBundleElement? body = null,
         string? fields = ParameterDefaults.VersionBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -993,7 +993,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.VersionBundleElement>> PostAdminCustomFieldSettingsBundlesVersionByIdValuesByVersionBundleElementIdAsync(
         string id,
         string versionBundleElementId,
-        Contracts.VersionBundleElement body,
+        Contracts.VersionBundleElement? body = null,
         string? fields = ParameterDefaults.VersionBundleElementFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1023,7 +1023,7 @@ public partial interface IYouTrackApi
     /// <returns>single CustomField</returns>
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields.</remarks>
     Task<ApiResponse<Contracts.CustomField>> PostAdminCustomFieldSettingsCustomFieldsAsync(
-        Contracts.CustomField body,
+        Contracts.CustomField? body = null,
         string? fields = ParameterDefaults.CustomFieldFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1065,7 +1065,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}.</remarks>
     Task<ApiResponse<Contracts.CustomField>> PostAdminCustomFieldSettingsCustomFieldsByIdAsync(
         string id,
-        Contracts.CustomField body,
+        Contracts.CustomField? body = null,
         string? fields = ParameterDefaults.CustomFieldFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1095,7 +1095,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/customFieldSettings/customFields/{id}/fieldDefaults.</remarks>
     Task<ApiResponse<Contracts.CustomFieldDefaults>> PostAdminCustomFieldSettingsCustomFieldsByIdFieldDefaultsAsync(
         string id,
-        Contracts.CustomFieldDefaults body,
+        Contracts.CustomFieldDefaults? body = null,
         string? fields = ParameterDefaults.CustomFieldDefaultsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1185,7 +1185,7 @@ public partial interface IYouTrackApi
     /// <returns>single DatabaseBackupSettings</returns>
     /// <remarks>HTTP POST /admin/databaseBackup/settings.</remarks>
     Task<ApiResponse<Contracts.DatabaseBackupSettings>> PostAdminDatabaseBackupSettingsAsync(
-        Contracts.DatabaseBackupSettings body,
+        Contracts.DatabaseBackupSettings? body = null,
         string? fields = ParameterDefaults.DatabaseBackupSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1223,7 +1223,7 @@ public partial interface IYouTrackApi
     /// <returns>single GlobalSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings.</remarks>
     Task<ApiResponse<Contracts.GlobalSettings>> PostAdminGlobalSettingsAsync(
-        Contracts.GlobalSettings body,
+        Contracts.GlobalSettings? body = null,
         string? fields = ParameterDefaults.GlobalSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1249,7 +1249,7 @@ public partial interface IYouTrackApi
     /// <returns>single AppearanceSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/appearanceSettings.</remarks>
     Task<ApiResponse<Contracts.AppearanceSettings>> PostAdminGlobalSettingsAppearanceSettingsAsync(
-        Contracts.AppearanceSettings body,
+        Contracts.AppearanceSettings? body = null,
         string? fields = ParameterDefaults.AppearanceSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1275,7 +1275,7 @@ public partial interface IYouTrackApi
     /// <returns>single License</returns>
     /// <remarks>HTTP POST /admin/globalSettings/license.</remarks>
     Task<ApiResponse<Contracts.License>> PostAdminGlobalSettingsLicenseAsync(
-        Contracts.License body,
+        Contracts.License? body = null,
         string? fields = "$type,error,id,license,username",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1301,7 +1301,7 @@ public partial interface IYouTrackApi
     /// <returns>single LocaleSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/localeSettings.</remarks>
     Task<ApiResponse<Contracts.LocaleSettings>> PostAdminGlobalSettingsLocaleSettingsAsync(
-        Contracts.LocaleSettings body,
+        Contracts.LocaleSettings? body = null,
         string? fields = ParameterDefaults.LocaleSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1327,7 +1327,7 @@ public partial interface IYouTrackApi
     /// <returns>single NotificationSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/notificationSettings.</remarks>
     Task<ApiResponse<Contracts.NotificationSettings>> PostAdminGlobalSettingsNotificationSettingsAsync(
-        Contracts.NotificationSettings body,
+        Contracts.NotificationSettings? body = null,
         string? fields = "$type,emailSettings($type,id,isEnabled),id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1353,7 +1353,7 @@ public partial interface IYouTrackApi
     /// <returns>single RestCorsSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/restSettings.</remarks>
     Task<ApiResponse<Contracts.RestCorsSettings>> PostAdminGlobalSettingsRestSettingsAsync(
-        Contracts.RestCorsSettings body,
+        Contracts.RestCorsSettings? body = null,
         string? fields = "$type,allowAllOrigins,allowedOrigins,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1379,7 +1379,7 @@ public partial interface IYouTrackApi
     /// <returns>single SystemSettings</returns>
     /// <remarks>HTTP POST /admin/globalSettings/systemSettings.</remarks>
     Task<ApiResponse<Contracts.SystemSettings>> PostAdminGlobalSettingsSystemSettingsAsync(
-        Contracts.SystemSettings body,
+        Contracts.SystemSettings? body = null,
         string? fields = ParameterDefaults.SystemSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1409,7 +1409,7 @@ public partial interface IYouTrackApi
     /// <returns>single Organization</returns>
     /// <remarks>HTTP POST /admin/organizations.</remarks>
     Task<ApiResponse<Contracts.Organization>> PostAdminOrganizationsAsync(
-        Contracts.Organization body,
+        Contracts.Organization? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1451,7 +1451,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/organizations/{id}.</remarks>
     Task<ApiResponse<Contracts.Organization>> PostAdminOrganizationsByIdAsync(
         string id,
-        Contracts.Organization body,
+        Contracts.Organization? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1482,7 +1482,7 @@ public partial interface IYouTrackApi
     /// <returns>single Project</returns>
     /// <remarks>HTTP POST /admin/projects.</remarks>
     Task<ApiResponse<Contracts.Project>> PostAdminProjectsAsync(
-        Contracts.Project body,
+        Contracts.Project? body = null,
         string? template = null,
         string? fields = ParameterDefaults.ProjectFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1525,7 +1525,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/projects/{id}.</remarks>
     Task<ApiResponse<Contracts.Project>> PostAdminProjectsByIdAsync(
         string id,
-        Contracts.Project body,
+        Contracts.Project? body = null,
         string? fields = ParameterDefaults.ProjectFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1577,7 +1577,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/projects/{id}/customFields.</remarks>
     Task<ApiResponse<Contracts.ProjectCustomField>> PostAdminProjectsByIdCustomFieldsAsync(
         string id,
-        Contracts.ProjectCustomField body,
+        Contracts.ProjectCustomField? body = null,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1625,7 +1625,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.ProjectCustomField>> PostAdminProjectsByIdCustomFieldsByProjectCustomFieldIdAsync(
         string id,
         string projectCustomFieldId,
-        Contracts.ProjectCustomField body,
+        Contracts.ProjectCustomField? body = null,
         string? fields = ParameterDefaults.ProjectCustomFieldFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1656,7 +1656,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/projects/{id}/issues.</remarks>
     Task<ApiResponse<Contracts.Issue>> PostAdminProjectsByIdIssuesAsync(
         string id,
-        Contracts.Issue body,
+        Contracts.Issue? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1706,7 +1706,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.Issue>> PostAdminProjectsByIdIssuesByIssueIdAsync(
         string id,
         string issueId,
-        Contracts.Issue body,
+        Contracts.Issue? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -1737,7 +1737,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/projects/{id}/team.</remarks>
     Task<ApiResponse<Contracts.ProjectTeam>> PostAdminProjectsByIdTeamAsync(
         string id,
-        Contracts.ProjectTeam body,
+        Contracts.ProjectTeam? body = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1771,7 +1771,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/projects/{id}/team/groups.</remarks>
     Task<ApiResponse<Contracts.UserGroup>> PostAdminProjectsByIdTeamGroupsAsync(
         string id,
-        Contracts.UserGroup body,
+        Contracts.UserGroup? body = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1819,7 +1819,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/projects/{id}/team/ownUsers.</remarks>
     Task<ApiResponse<Contracts.User>> PostAdminProjectsByIdTeamOwnUsersAsync(
         string id,
-        Contracts.User body,
+        Contracts.User? body = null,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1881,7 +1881,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings.</remarks>
     Task<ApiResponse<Contracts.ProjectTimeTrackingSettings>> PostAdminProjectsByIdTimeTrackingSettingsAsync(
         string id,
-        Contracts.ProjectTimeTrackingSettings body,
+        Contracts.ProjectTimeTrackingSettings? body = null,
         string? fields = ParameterDefaults.ProjectTimeTrackingSettingsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1915,7 +1915,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/projects/{id}/timeTrackingSettings/workItemTypes.</remarks>
     Task<ApiResponse<Contracts.WorkItemType>> PostAdminProjectsByIdTimeTrackingSettingsWorkItemTypesAsync(
         string id,
-        Contracts.WorkItemType body,
+        Contracts.WorkItemType? body = null,
         string? fields = "$type,autoAttached,id,name",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -1999,7 +1999,7 @@ public partial interface IYouTrackApi
     /// <returns>single WorkItemType</returns>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes.</remarks>
     Task<ApiResponse<Contracts.WorkItemType>> PostAdminTimeTrackingSettingsWorkItemTypesAsync(
-        Contracts.WorkItemType body,
+        Contracts.WorkItemType? body = null,
         string? fields = "$type,autoAttached,id,name",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -2041,7 +2041,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workItemTypes/{workItemTypeId}.</remarks>
     Task<ApiResponse<Contracts.WorkItemType>> PostAdminTimeTrackingSettingsWorkItemTypesByWorkItemTypeIdAsync(
         string workItemTypeId,
-        Contracts.WorkItemType body,
+        Contracts.WorkItemType? body = null,
         string? fields = "$type,autoAttached,id,name",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -2067,7 +2067,7 @@ public partial interface IYouTrackApi
     /// <returns>single WorkTimeSettings</returns>
     /// <remarks>HTTP POST /admin/timeTrackingSettings/workTimeSettings.</remarks>
     Task<ApiResponse<Contracts.WorkTimeSettings>> PostAdminTimeTrackingSettingsWorkTimeSettingsAsync(
-        Contracts.WorkTimeSettings body,
+        Contracts.WorkTimeSettings? body = null,
         string? fields = "$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

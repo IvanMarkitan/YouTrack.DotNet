@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostRolesAsync"/>
     /// <remarks>HTTP POST /roles.</remarks>
     public async Task<ApiResponse<Contracts.Role>> PostRolesAsync(
-        Contracts.Role body,
+        Contracts.Role? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -45,8 +45,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Roles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -86,7 +88,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /roles/{id}.</remarks>
     public async Task<ApiResponse<Contracts.Role>> PostRolesByIdAsync(
         string id,
-        Contracts.Role body,
+        Contracts.Role? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -96,8 +98,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Roles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.Role>(request, cancellationToken).ConfigureAwait(false);
     }

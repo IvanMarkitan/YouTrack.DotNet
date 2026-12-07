@@ -652,6 +652,117 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Emit_LeavesAnOptionalBodyOutOfTheRequest()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "parameters": [
+                      { "name": "mode", "in": "query", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "requestBody": {
+                      "required": false,
+                      "content": {
+                        "application/json": { "schema": { "$ref": "#/components/schemas/Document" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object" } } }
+            }
+            """);
+
+        // The body keeps its argument, defaulted after the required query parameter, and only a
+        // supplied one is written as content, so leaving it out sends no content at all.
+        Assert.Contains("string mode,", client);
+        Assert.Contains("Contracts.Document? body = null", client);
+        Assert.Contains("if (body is not null)", client);
+        Assert.Contains("request.Content = JsonBody(body);", client);
+        Assert.DoesNotContain("ArgumentNullException.ThrowIfNull(body)", client);
+    }
+
+    [Fact]
+    public void Emit_WritesARequiredBodyAsARequiredArgument()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "application/json": { "schema": { "$ref": "#/components/schemas/Document" } }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "Document": { "type": "object" } } }
+            }
+            """);
+
+        Assert.Contains("Contracts.Document body,", client);
+        Assert.Contains("ArgumentNullException.ThrowIfNull(body);", client);
+        Assert.Contains("request.Content = JsonBody(body);", client);
+        Assert.DoesNotContain("Contracts.Document? body", client);
+    }
+
+    [Fact]
+    public void Emit_LeavesAnOptionalFormOutOfTheRequest()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "post": {
+                    "requestBody": {
+                      "required": false,
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "required": ["name"],
+                            "properties": {
+                              "name": { "type": "string" },
+                              "file": { "type": "string", "format": "binary" }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        // Every part of an optional body is optional, even one the schema lists as required, and
+        // the form is attached only when a part was supplied.
+        Assert.Contains("string? name = null", client);
+        Assert.Contains("Stream? file = null", client);
+        Assert.Contains("string? fileName = null", client);
+        Assert.Contains("if (name is not null)", client);
+        Assert.Contains("if (file is not null && fileName is not null)", client);
+        Assert.Contains("if (form.Any()) request.Content = form;", client);
+    }
+
+    [Fact]
     public void Emit_DropsTheParametersOfATextBody()
     {
         var client = EmitClient(

@@ -1434,6 +1434,8 @@ internal static class SpecLoader
         return new BodyInfo
         {
             ContentType = selected.MediaType,
+            Required = requestBody.TryGetProperty("required", out var required) &&
+                required.ValueKind == JsonValueKind.True,
             Schema = selected.Schema,
             Encoding = selected.Encoding,
             SchemaPointer = pointer,

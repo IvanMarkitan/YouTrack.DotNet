@@ -566,6 +566,7 @@ public sealed class SpecLoaderTests
                 "/maps/body-map": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Labels" } } }
                     },
                     "responses": { "204": { "description": "d" } }
@@ -574,6 +575,7 @@ public sealed class SpecLoaderTests
                 "/maps/body-inline-map": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": {
                           "schema": { "type": "object", "additionalProperties": { "type": "number" } }
@@ -586,6 +588,7 @@ public sealed class SpecLoaderTests
                 "/maps/body-map-of-model": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pets" } } }
                     },
                     "responses": { "204": { "description": "d" } }
@@ -594,6 +597,7 @@ public sealed class SpecLoaderTests
                 "/maps/body-mixed": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Mixed" } } }
                     },
                     "responses": { "204": { "description": "d" } }
@@ -602,6 +606,7 @@ public sealed class SpecLoaderTests
                 "/maps/body-open": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Open" } } }
                     },
                     "responses": { "204": { "description": "d" } }
@@ -610,6 +615,7 @@ public sealed class SpecLoaderTests
                 "/maps/body-loop": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Loop" } } }
                     },
                     "responses": { "204": { "description": "d" } }
@@ -618,6 +624,7 @@ public sealed class SpecLoaderTests
                 "/maps/body-nested": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Nested" } } }
                     },
                     "responses": { "204": { "description": "d" } }
@@ -626,6 +633,7 @@ public sealed class SpecLoaderTests
                 "/maps/form-map": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/x-www-form-urlencoded": {
                           "schema": { "$ref": "#/components/schemas/Labels" }
@@ -746,6 +754,7 @@ public sealed class SpecLoaderTests
                 "/y": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Nothing" } } }
                     },
                     "responses": { "204": { "description": "d" } }
@@ -2803,6 +2812,7 @@ public sealed class SpecLoaderTests
                 "/pets": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": {
                           "schema": {
@@ -2910,6 +2920,7 @@ public sealed class SpecLoaderTests
                 "/pets": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": {
                           "schema": {
@@ -3022,6 +3033,7 @@ public sealed class SpecLoaderTests
                   },
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": {
                           "schema": {
@@ -3070,6 +3082,7 @@ public sealed class SpecLoaderTests
                 "/things": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": {
                           "schema": { "$ref": "#/components/schemas/NewThing" }
@@ -3108,6 +3121,7 @@ public sealed class SpecLoaderTests
                 "/loose": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": { "schema": { "type": "object" } }
                       }
@@ -3152,6 +3166,7 @@ public sealed class SpecLoaderTests
                 "/allof": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": {
                           "schema": { "allOf": [ { "type": "object", "properties": { "code": { "type": "string" } } } ] }
@@ -3173,6 +3188,7 @@ public sealed class SpecLoaderTests
                 "/form": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/x-www-form-urlencoded": {
                           "schema": { "type": "object", "properties": { "name": { "type": "string" } } }
@@ -3204,6 +3220,7 @@ public sealed class SpecLoaderTests
                 "/composed-base": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": { "schema": { "allOf": [ { "$ref": "#/components/schemas/Base" } ] } }
                       }
@@ -3273,6 +3290,7 @@ public sealed class SpecLoaderTests
                       { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
                     ],
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": {
                           "schema": { "type": "object", "properties": { "name": { "type": "string" } } }
@@ -3646,6 +3664,7 @@ public sealed class SpecLoaderTests
               "components": {
                 "requestBodies": {
                   "Form": {
+                    "required": true,
                     "content": {
                       "application/json": {
                         "schema": {
@@ -3894,6 +3913,7 @@ public sealed class SpecLoaderTests
                 "/documents": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Document" } } }
                     },
                     "responses": {
@@ -4659,6 +4679,7 @@ public sealed class SpecLoaderTests
                   },
                   "patch": {
                     "requestBody": {
+                    "required": true,
                       "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Names" } } }
                     },
                     "responses": { "204": { "description": "ok" } }
@@ -4811,6 +4832,7 @@ public sealed class SpecLoaderTests
                       { "name": "label", "in": "query", "required": true, "schema": { "type": "string" } }
                     ],
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "multipart/form-data": {
                           "schema": {
@@ -5128,6 +5150,7 @@ public sealed class SpecLoaderTests
                 "/pets": {
                   "post": {
                     "requestBody": {
+                    "required": true,
                       "content": {
                         "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } }
                       }

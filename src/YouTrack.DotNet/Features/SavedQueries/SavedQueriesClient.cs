@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostSavedQueriesAsync"/>
     /// <remarks>HTTP POST /savedQueries.</remarks>
     public async Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesAsync(
-        Contracts.SavedQuery body,
+        Contracts.SavedQuery? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -45,8 +45,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.SavedQueries.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -86,7 +88,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
     public async Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesByIdAsync(
         string id,
-        Contracts.SavedQuery body,
+        Contracts.SavedQuery? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -96,8 +98,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.SavedQueries.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.SavedQuery>(request, cancellationToken).ConfigureAwait(false);
     }

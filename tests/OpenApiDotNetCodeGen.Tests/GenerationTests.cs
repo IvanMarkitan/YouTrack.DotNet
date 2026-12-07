@@ -1882,6 +1882,7 @@ public sealed class GenerationTests
                     "/single": {
                       "post": {
                         "requestBody": {
+                          "required": true,
                           "content": {
                             "multipart/form-data": {
                               "schema": {
@@ -1899,11 +1900,12 @@ public sealed class GenerationTests
                     "/pair": {
                       "post": {
                         "requestBody": {
+                          "required": true,
                           "content": {
                             "multipart/form-data": {
                               "schema": {
                                 "type": "object",
-                                "required": [ "front" ],
+                                "required": [ "front", "back" ],
                                 "properties": {
                                   "front": { "type": "string", "format": "binary" },
                                   "back": { "type": "string", "format": "binary" }
@@ -1986,6 +1988,7 @@ public sealed class GenerationTests
                     "/mixed": {
                       "post": {
                         "requestBody": {
+                          "required": true,
                           "content": {
                             "multipart/form-data": {
                               "schema": {
@@ -2008,6 +2011,7 @@ public sealed class GenerationTests
                     "/composed": {
                       "post": {
                         "requestBody": {
+                          "required": true,
                           "content": {
                             "multipart/form-data": {
                               "schema": { "$ref": "#/components/schemas/Upload" }
@@ -2170,11 +2174,12 @@ public sealed class GenerationTests
                     "/upload": {
                       "post": {
                         "requestBody": {
+                          "required": true,
                           "content": {
                             "multipart/form-data": {
                               "schema": {
                                 "type": "object",
-                                "required": [ "title", "tags" ],
+                                "required": [ "title", "tags", "doc" ],
                                 "properties": {
                                   "title": { "type": "string" },
                                   "tags": { "type": "array", "items": { "type": "string" } },
@@ -2336,6 +2341,7 @@ public sealed class GenerationTests
                     "/upload": {
                       "post": {
                         "requestBody": {
+                          "required": true,
                           "content": {
                             "multipart/form-data": {
                               "schema": {
@@ -2531,6 +2537,7 @@ public sealed class GenerationTests
                     "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } },
                     "requestBodies": {
                       "Payload": {
+                        "required": true,
                         "content": {
                           "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
                         }
@@ -2554,9 +2561,11 @@ public sealed class GenerationTests
                     "Hop6": { "$ref": "#/x-bodies/Hop7" },
                     "Hop7": { "$ref": "#/x-bodies/Body" },
                     "Body": {
+                      "required": true,
                       "content": { "text/plain": { "schema": { "type": "string" } } }
                     },
                     "Inline": {
+                      "required": true,
                       "content": {
                         "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } }
                       }

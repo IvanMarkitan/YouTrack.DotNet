@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostUsersAsync"/>
     /// <remarks>HTTP POST /users.</remarks>
     public async Task<ApiResponse<Contracts.User>> PostUsersAsync(
-        Contracts.User body,
+        Contracts.User? body = null,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -45,8 +45,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Users.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -88,7 +90,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /users/{id}.</remarks>
     public async Task<ApiResponse<Contracts.User>> PostUsersByIdAsync(
         string id,
-        Contracts.User body,
+        Contracts.User? body = null,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -98,8 +100,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -125,7 +129,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /users/{id}/profiles/general.</remarks>
     public async Task<ApiResponse<Contracts.GeneralUserProfile>> PostUsersByIdProfilesGeneralAsync(
         string id,
-        Contracts.GeneralUserProfile body,
+        Contracts.GeneralUserProfile? body = null,
         string? fields = ParameterDefaults.GeneralUserProfileFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -135,8 +139,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesGeneral, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.GeneralUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -162,7 +168,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /users/{id}/profiles/notifications.</remarks>
     public async Task<ApiResponse<Contracts.NotificationsUserProfile>> PostUsersByIdProfilesNotificationsAsync(
         string id,
-        Contracts.NotificationsUserProfile body,
+        Contracts.NotificationsUserProfile? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -172,8 +178,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesNotifications, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.NotificationsUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -199,7 +207,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /users/{id}/profiles/timetracking.</remarks>
     public async Task<ApiResponse<Contracts.TimeTrackingUserProfile>> PostUsersByIdProfilesTimetrackingAsync(
         string id,
-        Contracts.TimeTrackingUserProfile body,
+        Contracts.TimeTrackingUserProfile? body = null,
         string? fields = "$type,id,periodFormat($type,id)",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -209,8 +217,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Users.ByIdProfilesTimetracking, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.TimeTrackingUserProfile>(request, cancellationToken).ConfigureAwait(false);
     }

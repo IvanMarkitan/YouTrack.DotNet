@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostIssuesGetterCountAsync"/>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
     public async Task<ApiResponse<Contracts.IssueCountResponse>> PostIssuesGetterCountAsync(
-        Contracts.IssueCountResponse body,
+        Contracts.IssueCountResponse? body = null,
         string? fields = "$type,count,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -24,8 +24,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.IssuesGetter.Count, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.IssueCountResponse>(request, cancellationToken).ConfigureAwait(false);
     }

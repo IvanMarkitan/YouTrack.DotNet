@@ -18,7 +18,7 @@ public partial interface IYouTrackApi
     /// <returns>single SearchSuggestions</returns>
     /// <remarks>HTTP POST /search/assist.</remarks>
     Task<ApiResponse<Contracts.SearchSuggestions>> PostSearchAssistAsync(
-        Contracts.SearchSuggestions body,
+        Contracts.SearchSuggestions? body = null,
         string? fields = ParameterDefaults.SearchSuggestionsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

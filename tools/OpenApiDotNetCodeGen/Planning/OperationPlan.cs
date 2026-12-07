@@ -103,6 +103,31 @@ internal sealed class OperationPlan
     public string? BodyName { get; }
 
     /// <summary>
+    /// The C# type the body argument is declared as: the serialized type when the body is one
+    /// value, and otherwise the stream or string the content is written from.
+    /// </summary>
+    public string BodyType =>
+        SerializedBodyType() ??
+        (Operation.Body?.Kind == BodyKind.Binary ? "Stream" : "string");
+
+    /// <summary>
+    /// The expression the body value is written from: the argument itself, or its <c>Value</c>
+    /// when an optional body's type is a value type, which C# writes as <c>Nullable</c>.
+    /// </summary>
+    public string BodyValue =>
+        Operation.Body is { Required: false } && IsValueType(BodyType)
+            ? $"{BodyName}.Value"
+            : BodyName!;
+
+    /// <summary>
+    /// True for the C# words a body is declared as that are value types — the scalars
+    /// <see cref="CsType.Scalar"/> names and the raw JSON a shape no model carries keeps. Every
+    /// other body type is a class, so a <c>?</c> on it is a nullable reference.
+    /// </summary>
+    private static bool IsValueType(string type) =>
+        type is "bool" or "int" or "long" or "double" or "JsonElement";
+
+    /// <summary>
     /// The parts a multipart body is written as, in document order: one per schema property, or
     /// the single <c>files[0]</c> file part when the schema names none. Empty when the schema
     /// declares an empty <c>properties</c> map, so the form carries no part.
@@ -368,6 +393,7 @@ internal sealed class OperationPlan
     public List<string> ParameterLines()
     {
         var signature = new List<string>();
+        var optional = new List<(string Line, bool Required)>();
         signature.AddRange(PathParameters.Select(static item => $"string {item.Name}"));
 
         if (Operation.Body is { IsMultipart: true })
@@ -376,15 +402,27 @@ internal sealed class OperationPlan
             signature.AddRange(MultipartParts
                 .Where(static part => part.Required)
                 .SelectMany(MultipartPlan.Lines));
+            // An optional part keeps its place ahead of the query and header parameters, so a call
+            // site that passed it positionally still does; a required query parameter still sorts
+            // ahead of it.
+            optional.AddRange(MultipartParts
+                .Where(static part => !part.Required)
+                .SelectMany(MultipartPlan.Lines)
+                .Select(static line => (line, Required: false)));
         }
         else if (Operation.Body is { } body)
         {
-            var type = SerializedBodyType() ??
-                (body.Kind == BodyKind.Binary ? "Stream" : "string");
-            signature.Add($"{type} {BodyName}");
+            if (body.Required)
+            {
+                signature.Add($"{BodyType} {BodyName}");
+            }
+            else
+            {
+                // An optional body keeps its argument, defaulted and sorted with the other optional
+                // ones, so a required parameter still precedes it.
+                optional.Add(($"{BodyType}? {BodyName} = null", Required: false));
+            }
         }
-
-        var optional = new List<(string Line, bool Required)>();
         if (ParametersType is not null)
         {
             // The record replaces the direct arguments, and it is required, so it comes before
@@ -397,16 +435,6 @@ internal sealed class OperationPlan
                 (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
             optional.AddRange(HeaderParameters.Select(item =>
                 (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
-        }
-
-        if (Operation.Body is { IsMultipart: true })
-        {
-            // An optional part is sorted with the other optional parameters, so a required query,
-            // header or cookie parameter still comes before it.
-            optional.AddRange(MultipartParts
-                .Where(static part => !part.Required)
-                .SelectMany(MultipartPlan.Lines)
-                .Select(static line => (line, Required: false)));
         }
 
         optional.AddRange(CookieParameters.Select(item =>

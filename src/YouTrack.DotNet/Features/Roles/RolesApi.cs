@@ -35,7 +35,7 @@ public partial interface IYouTrackApi
     /// <returns>single Role</returns>
     /// <remarks>HTTP POST /roles.</remarks>
     Task<ApiResponse<Contracts.Role>> PostRolesAsync(
-        Contracts.Role body,
+        Contracts.Role? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -77,7 +77,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /roles/{id}.</remarks>
     Task<ApiResponse<Contracts.Role>> PostRolesByIdAsync(
         string id,
-        Contracts.Role body,
+        Contracts.Role? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

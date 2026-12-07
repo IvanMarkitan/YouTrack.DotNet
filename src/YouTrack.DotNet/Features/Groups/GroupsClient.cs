@@ -34,7 +34,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostGroupsAsync"/>
     /// <remarks>HTTP POST /groups.</remarks>
     public async Task<ApiResponse<Contracts.UserGroup>> PostGroupsAsync(
-        Contracts.UserGroup body,
+        Contracts.UserGroup? body = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -44,8 +44,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Groups.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -85,7 +87,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /groups/{id}.</remarks>
     public async Task<ApiResponse<Contracts.UserGroup>> PostGroupsByIdAsync(
         string id,
-        Contracts.UserGroup body,
+        Contracts.UserGroup? body = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -95,8 +97,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.UserGroup>(request, cancellationToken).ConfigureAwait(false);
     }
@@ -127,7 +131,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.User>> PostGroupsByIdOwnUsersByUserIdAsync(
         string id,
         string userId,
-        Contracts.User body,
+        Contracts.User? body = null,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -137,8 +141,10 @@ public sealed partial class YouTrackClient
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Groups.ByIdOwnUsersByUserId, Uri.EscapeDataString(id), Uri.EscapeDataString(userId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        ArgumentNullException.ThrowIfNull(body);
-        request.Content = JsonBody(body);
+        if (body is not null)
+        {
+            request.Content = JsonBody(body);
+        }
         configureRequest?.Invoke(request);
         return await SendRequiredEnvelopeAsync<Contracts.User>(request, cancellationToken).ConfigureAwait(false);
     }

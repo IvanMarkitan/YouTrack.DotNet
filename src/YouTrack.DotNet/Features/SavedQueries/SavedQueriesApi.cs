@@ -35,7 +35,7 @@ public partial interface IYouTrackApi
     /// <returns>single SavedQuery</returns>
     /// <remarks>HTTP POST /savedQueries.</remarks>
     Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesAsync(
-        Contracts.SavedQuery body,
+        Contracts.SavedQuery? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -77,7 +77,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
     Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesByIdAsync(
         string id,
-        Contracts.SavedQuery body,
+        Contracts.SavedQuery? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

@@ -39,7 +39,7 @@ internal static class MultipartPlan
                     FileNameParameter = Unique("fileName", used),
                     Kind = MultipartPartKind.File,
                     Type = "Stream",
-                    Required = true,
+                    Required = body.Required,
                 },
             ];
         }
@@ -61,8 +61,9 @@ internal static class MultipartPlan
                 var mediaType = PartMediaType(encoding);
                 if (SchemaTypes.IsBinary(resolved))
                 {
-                    // A file part is always required: the document names a part the request carries,
-                    // and a caller cannot send a stream it never supplied.
+                    // A file part is required whenever the body is: the document names a part the
+                    // request carries. An optional body can leave the whole form out, so its file
+                    // part is optional too.
                     var parameter = Unique(singleFile ? "file" : Naming.Camel(name), used);
                     return new MultipartPart
                     {
@@ -74,7 +75,7 @@ internal static class MultipartPlan
                         Kind = MultipartPartKind.File,
                         MediaType = mediaType,
                         Type = "Stream",
-                        Required = true,
+                        Required = body.Required,
                     };
                 }
 
@@ -92,7 +93,7 @@ internal static class MultipartPlan
                         Type = $"IReadOnlyList<{element.Type}>",
                         MediaType = mediaType,
                         Explode = Explodes(encoding),
-                        Required = required.Contains(name),
+                        Required = body.Required && required.Contains(name),
                     };
                 }
 
@@ -104,7 +105,7 @@ internal static class MultipartPlan
                     Kind = ScalarKind(mapped) ?? MultipartPartKind.Json,
                     Type = mapped.Text,
                     MediaType = mediaType,
-                    Required = required.Contains(name),
+                    Required = body.Required && required.Contains(name),
                 };
             })
             .ToList();
@@ -226,9 +227,9 @@ internal static class MultipartPlan
         var fallback = part.Required ? string.Empty : " = null";
         if (part.Kind == MultipartPartKind.File)
         {
-            // A file part is always required, so neither argument carries a default.
-            yield return $"Stream {part.Parameter}";
-            yield return $"string {part.FileNameParameter}";
+            // The stream and its file name travel together, so an optional file part defaults both.
+            yield return $"Stream{optional} {part.Parameter}{fallback}";
+            yield return $"string{optional} {part.FileNameParameter}{fallback}";
             yield break;
         }
 

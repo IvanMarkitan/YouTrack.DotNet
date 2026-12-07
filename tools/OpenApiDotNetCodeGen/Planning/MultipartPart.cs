@@ -63,8 +63,9 @@ internal sealed class MultipartPart
     public required string Type { get; init; }
 
     /// <summary>
-    /// True when the schema's <c>required</c> list names the part. A file part is always required,
-    /// because the request carries a stream only when the caller supplies one.
+    /// True when the request always carries the part: the body itself is required and the schema's
+    /// <c>required</c> list names the part. A file part follows the body, since a request can only
+    /// carry a stream the caller supplies.
     /// </summary>
     public bool Required { get; init; }
 }
