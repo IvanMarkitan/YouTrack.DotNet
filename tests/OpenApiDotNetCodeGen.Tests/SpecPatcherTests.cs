@@ -818,7 +818,7 @@ public sealed class SpecPatcherTests
     public void Failed_KeepsTheLintFindingsAndRepairsTheRunHadGathered()
     {
         var destination = Path.Combine("specs", "Probe_2026.3.json");
-        var finding = new LintFinding(LintSeverity.Warning, "servers[0].url is a template");
+        var finding = new LintFinding.ServerUrlTailDropped("a query");
 
         var result = RefreshService.Failed(
             RefreshStage.Scan,

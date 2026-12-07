@@ -77,15 +77,15 @@ internal static class SpecLint
     {
         if (SpecDocument.VersionText(document["openapi"]) is not { Length: > 0 } version)
         {
-            findings.Error(SpecDocument.VersionText(document["swagger"]) is { Length: > 0 } swagger
-                ? $"Swagger {swagger} documents are not supported; expected OpenAPI 3.0.x, 3.1.x or 3.2.x"
-                : "missing 'openapi' version; expected OpenAPI 3.0.x, 3.1.x or 3.2.x");
+            findings.Add(SpecDocument.VersionText(document["swagger"]) is { Length: > 0 } swagger
+                ? new LintFinding.SwaggerVersion(swagger)
+                : new LintFinding.VersionMissing());
             return;
         }
 
         if (!SpecDocument.IsSupportedVersion(version))
         {
-            findings.Error($"unsupported OpenAPI version '{version}'; expected OpenAPI 3.0.x, 3.1.x or 3.2.x");
+            findings.Add(new LintFinding.VersionUnsupported(version));
         }
     }
 
@@ -93,18 +93,18 @@ internal static class SpecLint
     {
         if (document["info"] is not JsonObject info)
         {
-            findings.Warning("no info block; refresh cannot name the spec file");
+            findings.Add(new LintFinding.InfoBlockMissing());
             return;
         }
 
         if (StringValue(info["title"]) is not { Length: > 0 })
         {
-            findings.Warning("info.title is missing");
+            findings.Add(new LintFinding.InfoTitleMissing());
         }
 
         if (StringValue(info["version"]) is not { Length: > 0 })
         {
-            findings.Warning("info.version is missing");
+            findings.Add(new LintFinding.InfoVersionMissing());
         }
     }
 
@@ -112,7 +112,7 @@ internal static class SpecLint
     {
         if (!document.ContainsKey("components"))
         {
-            findings.Warning("no components.schemas; no component models to generate");
+            findings.Add(new LintFinding.SchemasMissing());
             return;
         }
 
@@ -120,19 +120,19 @@ internal static class SpecLint
         // this key, so the two readings would differ in outcome.
         if (document["components"] is not JsonObject components)
         {
-            findings.Error("components is not an object");
+            findings.Add(new LintFinding.ComponentsNotAnObject());
             return;
         }
 
         if (!components.ContainsKey("schemas"))
         {
-            findings.Warning("no components.schemas; no component models to generate");
+            findings.Add(new LintFinding.SchemasMissing());
             return;
         }
 
         if (components["schemas"] is not JsonObject schemas)
         {
-            findings.Error("components.schemas is not an object");
+            findings.Add(new LintFinding.SchemasNotAnObject());
             return;
         }
 
@@ -141,7 +141,7 @@ internal static class SpecLint
         {
             if (node is not JsonObject && !IsBoolean(node))
             {
-                findings.Error($"#/components/schemas/{name}: schema is not an object");
+                findings.Add(new LintFinding.ComponentSchemaNotAnObject(name));
                 continue;
             }
 
@@ -159,7 +159,7 @@ internal static class SpecLint
         {
             if (owners.Count > 1)
             {
-                findings.Error($"schemas {string.Join(", ", owners)} all map to the C# type '{type}'");
+                findings.Add(new LintFinding.SchemaNamesCollide(type, owners));
             }
         }
     }
@@ -256,11 +256,11 @@ internal static class SpecLint
         {
             if (!allowsBoolean)
             {
-                findings.Error($"{where}: boolean schemas are not supported by OpenAPI 3.0");
+                findings.Add(new LintFinding.BooleanSchemaInOpenApi30(where));
             }
             else if (node is JsonValue value && value.TryGetValue<bool>(out var accepted) && !accepted)
             {
-                findings.Warning($"{where}: a false schema accepts no value, which no generated type can express");
+                findings.Add(new LintFinding.FalseSchemaAcceptsNoValue(where));
             }
 
             return;
@@ -325,7 +325,7 @@ internal static class SpecLint
                     item.TryGetPropertyValue("nullable", out var flag) &&
                     (flag is null || !IsBoolean(flag)))
                 {
-                    findings.Error($"{where}/nullable is not a boolean");
+                    findings.Add(new LintFinding.NullableNotBoolean(where));
                 }
 
                 foreach (var (key, value) in item)
@@ -396,7 +396,7 @@ internal static class SpecLint
                         }
                         else
                         {
-                            findings.Error($"{where}/schema is not a schema object");
+                            findings.Add(new LintFinding.SchemaKeywordNotAnObject(where));
                         }
 
                         continue;
@@ -459,14 +459,14 @@ internal static class SpecLint
 
         if (schema.TryGetPropertyValue("type", out var type) && !IsTypeName(type))
         {
-            findings.Error($"{where}/type is not a string or an array of strings");
+            findings.Add(new LintFinding.TypeNotAName(where));
         }
 
         if (schema.TryGetPropertyValue("items", out var items) &&
             items is not JsonObject &&
             !IsBoolean(items))
         {
-            findings.Error($"{where}/items is not a schema object");
+            findings.Add(new LintFinding.ItemsNotASchema(where));
         }
 
         // The loader reads a discriminator only as an object, a properties only as a map, a required
@@ -476,32 +476,32 @@ internal static class SpecLint
         if (schema.TryGetPropertyValue("discriminator", out var discriminator) &&
             discriminator is not JsonObject)
         {
-            findings.Error($"{where}/discriminator is not an object");
+            findings.Add(new LintFinding.DiscriminatorNotAnObject(where));
         }
 
         if (schema.TryGetPropertyValue("properties", out var properties) && properties is not JsonObject)
         {
-            findings.Error($"{where}/properties is not an object");
+            findings.Add(new LintFinding.PropertiesNotAnObject(where));
         }
 
         if (schema.TryGetPropertyValue("required", out var required) && !IsNameList(required))
         {
-            findings.Error($"{where}/required is not an array of strings");
+            findings.Add(new LintFinding.RequiredNotNames(where));
         }
 
         if (schema.TryGetPropertyValue("readOnly", out var readOnly) && !IsBoolean(readOnly))
         {
-            findings.Error($"{where}/readOnly is not a boolean");
+            findings.Add(new LintFinding.ReadOnlyNotBoolean(where));
         }
 
         if (schema.TryGetPropertyValue("writeOnly", out var writeOnly) && !IsBoolean(writeOnly))
         {
-            findings.Error($"{where}/writeOnly is not a boolean");
+            findings.Add(new LintFinding.WriteOnlyNotBoolean(where));
         }
 
         if (schema.TryGetPropertyValue("enum", out var allowed) && allowed is not JsonArray)
         {
-            findings.Error($"{where}/enum is not an array");
+            findings.Add(new LintFinding.EnumNotAnArray(where));
         }
 
         foreach (var (key, child) in schema)
@@ -523,7 +523,7 @@ internal static class SpecLint
                         }
                         else
                         {
-                            findings.Error($"{where}/{key}/{name} is not a schema object");
+                            findings.Add(new LintFinding.SchemaMemberNotAnObject(where, key, name));
                         }
                     }
                 }
@@ -563,14 +563,14 @@ internal static class SpecLint
                 }
                 else
                 {
-                    findings.Error($"{where}[{index}] is not a schema object");
+                    findings.Add(new LintFinding.SchemaListItemNotAnObject(where, index));
                 }
             }
 
             return;
         }
 
-        findings.Error($"{where} is not a schema object");
+        findings.Add(new LintFinding.SchemaPartNotAnObject(where));
     }
 
     /// <summary>
@@ -606,14 +606,14 @@ internal static class SpecLint
     {
         if (!document.ContainsKey("paths"))
         {
-            findings.Warning("no paths block; no operations to generate");
+            findings.Add(new LintFinding.PathsMissing());
             return;
         }
 
         // As with components, a present null is a shape error, not an absent block.
         if (document["paths"] is not JsonObject paths)
         {
-            findings.Error("paths is not an object");
+            findings.Add(new LintFinding.PathsNotAnObject());
             return;
         }
 
@@ -633,13 +633,13 @@ internal static class SpecLint
             // described, so it is refused instead.
             if (!path.StartsWith('/'))
             {
-                findings.Error($"{path}: a path template must begin with '/'");
+                findings.Add(new LintFinding.PathTemplateNotRooted(path));
                 continue;
             }
 
             if (node is not JsonObject item)
             {
-                findings.Error($"{path}: path item is not an object");
+                findings.Add(new LintFinding.PathItemNotAnObject(path));
                 continue;
             }
 
@@ -655,12 +655,11 @@ internal static class SpecLint
             {
                 if (pathServers is JsonArray { Count: > 0 })
                 {
-                    findings.Warning(
-                        $"{path}: path-level servers are ignored; only the document's servers[0].url is read");
+                    findings.Add(new LintFinding.PathServersIgnored(path));
                 }
                 else if (pathServers is not JsonArray)
                 {
-                    findings.Error($"{path}: servers is not an array");
+                    findings.Add(new LintFinding.ServersNotAnArray(path));
                 }
             }
 
@@ -673,8 +672,7 @@ internal static class SpecLint
                     // not read, so a key carrying an operation is named rather than dropped.
                     if (!PathItemFields.Contains(verb) && !IsExtension(verb))
                     {
-                        findings.Warning(
-                            $"{path}: '{verb}' is not a path item field; a method without a fixed field belongs inside additionalOperations");
+                        findings.Add(new LintFinding.PathItemFieldUnknown(path, verb));
                     }
 
                     continue;
@@ -691,7 +689,7 @@ internal static class SpecLint
 
             if (additionalNode is not JsonObject additional)
             {
-                findings.Error($"{path}: additionalOperations is not an object");
+                findings.Add(new LintFinding.AdditionalOperationsNotAnObject(path));
                 continue;
             }
 
@@ -699,8 +697,7 @@ internal static class SpecLint
             {
                 if (SpecLoader.Verbs.Contains(method))
                 {
-                    findings.Error(
-                        $"{path}: additionalOperations must not also define '{method}' through a fixed field");
+                    findings.Add(new LintFinding.AdditionalOperationRepeatsMethod(path, method));
                     continue;
                 }
 
@@ -708,8 +705,7 @@ internal static class SpecLint
                 // so an operation generated from one would throw on its first call.
                 if (!SpecLoader.IsMethodToken(method))
                 {
-                    findings.Error(
-                        $"{path}: additionalOperations key '{method}' is not an HTTP method token");
+                    findings.Add(new LintFinding.AdditionalOperationNotAToken(path, method));
                     continue;
                 }
 
@@ -746,7 +742,7 @@ internal static class SpecLint
                 var cycle = string.Join(",", followed.Order(StringComparer.Ordinal));
                 if (reportedLoops.Add(cycle))
                 {
-                    findings.Error($"{path}: path item $ref chain loops at '{reference}'");
+                    findings.Add(new LintFinding.PathItemRefLoops(path, reference));
                 }
 
                 return;
@@ -759,7 +755,7 @@ internal static class SpecLint
 
             if (target is not JsonObject targetItem)
             {
-                findings.Error($"{path}: path item $ref '{reference}' does not name an object");
+                findings.Add(new LintFinding.PathItemRefNotAnObject(path, reference));
                 return;
             }
 
@@ -816,7 +812,7 @@ internal static class SpecLint
         var where = $"{verb.ToUpperInvariant()} {path}";
         if (operationNode is not JsonObject operation)
         {
-            findings.Error($"{where}: operation is not an object");
+            findings.Add(new LintFinding.OperationNotAnObject(where));
             return;
         }
 
@@ -830,11 +826,11 @@ internal static class SpecLint
         {
             if (callbacks is JsonObject { Count: > 0 })
             {
-                findings.Warning($"{where}: callbacks are not generated");
+                findings.Add(new LintFinding.CallbacksNotGenerated(where));
             }
             else if (callbacks is not JsonObject)
             {
-                findings.Error($"{where}: callbacks is not an object");
+                findings.Add(new LintFinding.CallbacksNotAnObject(where));
             }
         }
 
@@ -842,12 +838,11 @@ internal static class SpecLint
         {
             if (operationServers is JsonArray { Count: > 0 })
             {
-                findings.Warning(
-                    $"{where}: operation servers are ignored; only the document's servers[0].url is read");
+                findings.Add(new LintFinding.OperationServersIgnored(where));
             }
             else if (operationServers is not JsonArray)
             {
-                findings.Error($"{where}: servers is not an array");
+                findings.Add(new LintFinding.ServersNotAnArray(where));
             }
         }
     }
@@ -864,7 +859,7 @@ internal static class SpecLint
             return array;
         }
 
-        findings.Error($"{where}: parameters is not an array");
+        findings.Add(new LintFinding.ParametersNotAnArray(where));
         return null;
     }
 
@@ -884,7 +879,7 @@ internal static class SpecLint
         {
             if (responsesNode is not JsonObject responses)
             {
-                findings.Error("components.responses is not an object");
+                findings.Add(new LintFinding.ComponentResponsesNotAnObject());
             }
             else
             {
@@ -893,7 +888,7 @@ internal static class SpecLint
                     var where = $"#/components/responses/{name}";
                     if (node is not JsonObject response)
                     {
-                        findings.Error($"{where}: response is not an object");
+                        findings.Add(new LintFinding.ComponentResponseNotAnObject(name));
                         continue;
                     }
 
@@ -910,7 +905,7 @@ internal static class SpecLint
         {
             if (bodiesNode is not JsonObject bodies)
             {
-                findings.Error("components.requestBodies is not an object");
+                findings.Add(new LintFinding.ComponentRequestBodiesNotAnObject());
             }
             else
             {
@@ -919,7 +914,7 @@ internal static class SpecLint
                     var where = $"#/components/requestBodies/{name}";
                     if (node is not JsonObject body)
                     {
-                        findings.Error($"{where}: requestBody is not an object");
+                        findings.Add(new LintFinding.ComponentRequestBodyNotAnObject(name));
                         continue;
                     }
 
@@ -942,7 +937,7 @@ internal static class SpecLint
 
         if (node is not JsonObject responses)
         {
-            findings.Error($"{where}: responses is not an object");
+            findings.Add(new LintFinding.ResponsesNotAnObject(where));
             return;
         }
 
@@ -956,7 +951,7 @@ internal static class SpecLint
 
             if (response is not JsonObject item)
             {
-                findings.Error($"{where}: response '{status}' is not an object");
+                findings.Add(new LintFinding.ResponseNotAnObject(where, status));
                 continue;
             }
 
@@ -989,7 +984,7 @@ internal static class SpecLint
 
         if (node is not JsonObject body)
         {
-            findings.Error($"{where}: requestBody is not an object");
+            findings.Add(new LintFinding.RequestBodyNotAnObject(where));
             return;
         }
 
@@ -1024,7 +1019,7 @@ internal static class SpecLint
     {
         if (body["content"] is null)
         {
-            findings.Error($"{where}: content is missing");
+            findings.Add(new LintFinding.ContentMissing(where));
             return;
         }
 
@@ -1062,13 +1057,12 @@ internal static class SpecLint
 
         if (bare is not ("multipart/form-data" or "multipart/*"))
         {
-            findings.Warning($"{where}: '{selected.MediaType}' is sent as multipart/form-data");
+            findings.Add(new LintFinding.MultipartMediaTypeSubstituted(where, selected.MediaType));
         }
 
         if (selected.Media["schema"] is not JsonObject schema)
         {
-            findings.Warning(
-                $"{where}: multipart body has no schema; one file part named 'files[0]' is sent");
+            findings.Add(new LintFinding.MultipartSchemaMissing(where));
             return;
         }
 
@@ -1091,14 +1085,13 @@ internal static class SpecLint
 
         if (schema["properties"] is not JsonObject properties)
         {
-            findings.Warning(
-                $"{where}: multipart body schema names no parts; one file part named 'files[0]' is sent");
+            findings.Add(new LintFinding.MultipartSchemaNamesNoParts(where));
             return;
         }
 
         if (properties.Count == 0)
         {
-            findings.Warning($"{where}: multipart body declares no parts; the form is sent empty");
+            findings.Add(new LintFinding.MultipartNoParts(where));
             return;
         }
 
@@ -1124,8 +1117,7 @@ internal static class SpecLint
 
             if (!NamesPartPerEntry(part, document))
             {
-                findings.Warning(
-                    $"{where}: multipart part '{name}' is an array of items that cannot be sent one part per entry - a file or an entry typed as raw JSON; one JSON part is sent instead");
+                findings.Add(new LintFinding.MultipartEntryCannotBeSplit(where, name));
             }
         }
 
@@ -1140,28 +1132,24 @@ internal static class SpecLint
 
                 if (StringValue(entry["style"]) is { } style && style != "form")
                 {
-                    findings.Warning(
-                        $"{where}: multipart part '{name}' encoding style '{style}' is not read");
+                    findings.Add(new LintFinding.MultipartStyleNotRead(where, name, style));
                 }
 
                 if (entry["headers"] is JsonObject headers && headers.Count > 0)
                 {
-                    findings.Warning(
-                        $"{where}: multipart part '{name}' encoding headers are not read");
+                    findings.Add(new LintFinding.MultipartHeadersNotRead(where, name));
                 }
 
                 if (entry["allowReserved"] is JsonValue reserved &&
                     reserved.GetValueKind() == JsonValueKind.True)
                 {
-                    findings.Warning(
-                        $"{where}: multipart part '{name}' encoding allowReserved is not read");
+                    findings.Add(new LintFinding.MultipartAllowReservedNotRead(where, name));
                 }
 
                 if (StringValue(entry["contentType"]) is { } contentType &&
                     contentType.Contains('*', StringComparison.Ordinal))
                 {
-                    findings.Warning(
-                        $"{where}: multipart part '{name}' encoding contentType '{contentType}' is not a media type and is not applied");
+                    findings.Add(new LintFinding.MultipartContentTypeNotAMediaType(where, name, contentType));
                 }
             }
         }
@@ -1325,7 +1313,7 @@ internal static class SpecLint
     {
         if (response["description"] is null)
         {
-            findings.Error($"{where}: description is missing");
+            findings.Add(new LintFinding.ResponseDescriptionMissing(where));
         }
 
         CheckMediaMap(where, response, findings);
@@ -1337,11 +1325,11 @@ internal static class SpecLint
         {
             if (headers is not JsonObject headerMap)
             {
-                findings.Error($"{where}: headers is not an object");
+                findings.Add(new LintFinding.ResponseHeadersNotAnObject(where));
             }
             else if (headerMap.Count > 0 && status is not null && !IsSelectableStatus(status))
             {
-                findings.Warning($"{where}: response headers are not generated");
+                findings.Add(new LintFinding.ResponseHeadersNotGenerated(where));
             }
         }
 
@@ -1349,11 +1337,11 @@ internal static class SpecLint
         {
             if (links is JsonObject { Count: > 0 })
             {
-                findings.Warning($"{where}: response links are not generated");
+                findings.Add(new LintFinding.ResponseLinksNotGenerated(where));
             }
             else if (links is not JsonObject)
             {
-                findings.Error($"{where}: links is not an object");
+                findings.Add(new LintFinding.ResponseLinksNotAnObject(where));
             }
         }
     }
@@ -1398,20 +1386,19 @@ internal static class SpecLint
 
             if (ComponentFolder(reference) is { } folder && folder != kind)
             {
-                findings.Error(
-                    $"{where}: $ref '{reference}' names {ComponentNoun(folder)}, not {ComponentNoun(kind)}");
+                findings.Add(new LintFinding.RefNamesOtherKind(where, reference, folder, kind));
                 return (null, false);
             }
 
             if (!followed.Add(reference))
             {
-                findings.Error($"{where}: $ref chain loops at '{reference}'");
+                findings.Add(new LintFinding.RefChainLoops(where, reference));
                 return (null, false);
             }
 
             if (followed.Count > 8)
             {
-                findings.Error($"{where}: $ref chain does not close within eight hops");
+                findings.Add(new LintFinding.RefChainTooLong(where));
                 return (null, false);
             }
 
@@ -1422,7 +1409,7 @@ internal static class SpecLint
 
             if (resolved is not JsonObject target)
             {
-                findings.Error($"{where}: $ref '{reference}' does not name an object");
+                findings.Add(new LintFinding.RefTargetNotAnObject(where, reference));
                 return (null, false);
             }
 
@@ -1450,22 +1437,6 @@ internal static class SpecLint
         return slash < 0 ? null : rest[..slash];
     }
 
-    /// <summary>Names a <c>components</c> folder the way a message reads it: <c>a schema</c>.</summary>
-    private static string ComponentNoun(string folder) => folder switch
-    {
-        "schemas" => "a schema",
-        "responses" => "a response",
-        "requestBodies" => "a request body",
-        "parameters" => "a parameter",
-        "examples" => "an example",
-        "headers" => "a header",
-        "securitySchemes" => "a security scheme",
-        "links" => "a link",
-        "callbacks" => "a callback",
-        "pathItems" => "a path item",
-        _ => "a component of another kind",
-    };
-
     /// <summary>Whether a body or a response is written as a reference to its own component map.</summary>
     private static bool NamesComponentEntry(JsonObject entry, string kind) =>
         StringValue(entry["$ref"]) is { } reference && ComponentFolder(reference) == kind;
@@ -1482,7 +1453,7 @@ internal static class SpecLint
     {
         if (contentNode is not JsonObject content)
         {
-            findings.Error($"{where}: content is not an object");
+            findings.Add(new LintFinding.ContentNotAnObject(where));
             return;
         }
 
@@ -1490,7 +1461,7 @@ internal static class SpecLint
         {
             if (media is not JsonObject)
             {
-                findings.Error($"{where}: media type '{mediaType}' is not an object");
+                findings.Add(new LintFinding.MediaTypeNotAnObject(where, mediaType));
             }
         }
     }
@@ -1515,7 +1486,7 @@ internal static class SpecLint
         {
             if (node is not JsonObject entry)
             {
-                findings.Error($"{where}: parameter is not an object");
+                findings.Add(new LintFinding.ParameterNotAnObject(where));
                 continue;
             }
 
@@ -1535,13 +1506,13 @@ internal static class SpecLint
                 case "query" or "querystring" or "header" or "cookie" or "path":
                     break;
                 case "body" or "formData":
-                    findings.Warning($"{where}: Swagger 2.0 '{location}' parameter '{name}' is ignored");
+                    findings.Add(new LintFinding.SwaggerParameterIgnored(where, location, name));
                     break;
                 case null:
-                    findings.Error($"{where}: parameter '{name}' has no 'in'");
+                    findings.Add(new LintFinding.ParameterLocationMissing(where, name));
                     break;
                 default:
-                    findings.Error($"{where}: parameter '{name}' has unsupported location '{location}'");
+                    findings.Add(new LintFinding.ParameterLocationUnsupported(where, name, location));
                     break;
             }
 
@@ -1550,24 +1521,24 @@ internal static class SpecLint
                     name.Equals("Content-Type", StringComparison.OrdinalIgnoreCase) ||
                     name.Equals("Authorization", StringComparison.OrdinalIgnoreCase)))
             {
-                findings.Warning($"{where}: header parameter '{name}' is ignored; the transport sets it");
+                findings.Add(new LintFinding.HeaderParameterSetByTransport(where, name));
             }
 
             if (parameter.ContainsKey("content") && parameter.ContainsKey("schema"))
             {
-                findings.Error($"{where}: parameter '{name}' has both 'content' and 'schema'");
+                findings.Add(new LintFinding.ParameterContentAndSchema(where, name));
             }
 
             // A wrong-typed flag is a shape error at its site, as nullable, readOnly and writeOnly
             // are; reading it as absent would send the value percent-encoded with nothing printed.
             if (parameter.TryGetPropertyValue("allowReserved", out var reserved) && !IsBoolean(reserved))
             {
-                findings.Error($"{where}: parameter '{name}' allowReserved is not a boolean");
+                findings.Add(new LintFinding.ParameterAllowReservedNotBoolean(where, name));
             }
 
             if (location == "querystring" && !parameter.ContainsKey("content"))
             {
-                findings.Error($"{where}: querystring parameter '{name}' requires 'content'");
+                findings.Add(new LintFinding.QueryStringParameterNeedsContent(where, name));
             }
 
             if (!parameter.ContainsKey("schema"))
@@ -1581,12 +1552,12 @@ internal static class SpecLint
                     !requiredValue.TryGetValue<bool>(out var required) ||
                     !required))
             {
-                findings.Error($"{where}: path parameter '{name}' must be required");
+                findings.Add(new LintFinding.PathParameterNotRequired(where, name));
             }
 
             if (location == "path" && AllowsNull(parameter["schema"], document))
             {
-                findings.Warning($"{where}: path parameter '{name}' allows null; a route segment must carry a value");
+                findings.Add(new LintFinding.PathParameterAllowsNull(where, name));
             }
 
             // A query parameter is the only place the name[key] form is sent, so a query
@@ -1594,8 +1565,7 @@ internal static class SpecLint
             if (StringValue(parameter["style"]) == "deepObject" &&
                 location is not null and not "query")
             {
-                findings.Warning(
-                    $"{where}: deepObject parameter '{name}' is not serialized on a {location} parameter");
+                findings.Add(new LintFinding.DeepObjectNotSerialized(where, name, location));
             }
 
             if (location is "header" or "cookie" or "path" or "querystring" &&
@@ -1603,8 +1573,7 @@ internal static class SpecLint
                 allowsReserved.TryGetValue<bool>(out var keepReserved) &&
                 keepReserved)
             {
-                findings.Warning(
-                    $"{where}: allowReserved on {location} parameter '{name}' is ignored; only a query parameter keeps reserved characters");
+                findings.Add(new LintFinding.AllowReservedIgnored(where, location, name));
             }
         }
 
@@ -1653,11 +1622,11 @@ internal static class SpecLint
         {
             if (parameter.ContainsKey("content") && parameter["content"] is not null)
             {
-                findings.Error($"{where}: parameter '{name}' content is not an object");
+                findings.Add(new LintFinding.ParameterContentNotAnObject(where, name));
             }
             else
             {
-                findings.Warning($"{where}: parameter '{name}' has neither 'schema' nor 'content'");
+                findings.Add(new LintFinding.ParameterWithoutSchemaOrContent(where, name));
             }
 
             return;
@@ -1668,7 +1637,7 @@ internal static class SpecLint
         {
             if (MediaTarget(document, media) is not { } entry)
             {
-                findings.Error($"{where}: parameter '{name}' media type '{mediaType}' is not an object");
+                findings.Add(new LintFinding.ParameterMediaTypeNotAnObject(where, name, mediaType));
                 continue;
             }
 
@@ -1677,7 +1646,7 @@ internal static class SpecLint
 
         if (!typed)
         {
-            findings.Warning($"{where}: parameter '{name}' has 'content' but no schema to read");
+            findings.Add(new LintFinding.ParameterContentWithoutSchema(where, name));
         }
     }
 
@@ -1732,8 +1701,7 @@ internal static class SpecLint
 
             var near = placeholders.FirstOrDefault(
                 placeholder => placeholder.Equals(name, StringComparison.OrdinalIgnoreCase));
-            var hint = near is null ? "" : $"; '{near}' differs only in case";
-            findings.Warning($"{where}: path parameter '{name}' matches no placeholder segment in the path{hint}");
+            findings.Add(new LintFinding.PathParameterMatchesNoPlaceholder(where, name, near));
         }
     }
 
@@ -1751,12 +1719,12 @@ internal static class SpecLint
 
         if (hasQuery && queryStrings > 0)
         {
-            findings.Error($"{where}: query and querystring parameters cannot be combined");
+            findings.Add(new LintFinding.QueryAndQueryStringCombined(where));
         }
 
         if (queryStrings > 1)
         {
-            findings.Error($"{where}: at most one querystring parameter is allowed");
+            findings.Add(new LintFinding.QueryStringRepeated(where));
         }
 
         CheckDuplicates(where, operationParameters, findings);
@@ -1808,7 +1776,7 @@ internal static class SpecLint
 
             if (!seen.Add((name, location)))
             {
-                findings.Error($"{where}: duplicate {location} parameter '{name}'");
+                findings.Add(new LintFinding.DuplicateParameter(where, location, name));
             }
         }
     }
@@ -1873,7 +1841,7 @@ internal static class SpecLint
     {
         if (node is not JsonValue value || !value.TryGetValue<string>(out var reference))
         {
-            findings.Error($"{where}: $ref is not a string");
+            findings.Add(new LintFinding.RefNotAString(where));
             return;
         }
 
@@ -1884,11 +1852,11 @@ internal static class SpecLint
 
         if (!JsonPointers.IsLocal(reference))
         {
-            findings.Warning($"{where}: external $ref '{reference}' is not resolved");
+            findings.Add(new LintFinding.ExternalRefNotResolved(where, reference));
         }
         else if (JsonPointers.Resolve(root, reference) is null)
         {
-            findings.Error($"{where}: $ref '{reference}' does not resolve");
+            findings.Add(new LintFinding.RefDoesNotResolve(where, reference));
         }
     }
 
@@ -2008,10 +1976,12 @@ internal static class SpecLint
             foreach (var key in _order)
             {
                 var site = _byKey[key];
-                var text = site.Places.Count == 1
-                    ? $"{site.Kind}{(site.ShapeInSingle ? $" [{site.Shape}]" : string.Empty)} maps to JsonElement"
-                    : $"{site.Kind} [{site.Shape}] maps to JsonElement at {site.Places.Count} positions";
-                findings.Warning($"{site.Places[0]}: {text}");
+                findings.Add(new LintFinding.UnionMapsToJsonElement(
+                    site.Places[0],
+                    site.Kind,
+                    site.Shape,
+                    site.ShapeInSingle,
+                    site.Places.Count));
             }
         }
 
@@ -2222,37 +2192,33 @@ internal static class SpecLint
 
     private static void CheckServers(JsonObject document, List<LintFinding> findings, string? baseUrl)
     {
-        var missing = baseUrl is null
-            ? "no absolute servers[0].url; the client is generated without a default base URL"
-            : $"no absolute servers[0].url; the base URL falls back to {baseUrl}";
-
         if (!document.TryGetPropertyValue("servers", out var node) || node is null)
         {
-            findings.Warning(missing);
+            findings.Add(new LintFinding.ServerBaseUrlMissing(baseUrl));
             return;
         }
 
         if (node is not JsonArray servers)
         {
-            findings.Error("servers is not an array");
+            findings.Add(new LintFinding.DocumentServersNotAnArray());
             return;
         }
 
         if (servers.Count == 0)
         {
-            findings.Warning(missing);
+            findings.Add(new LintFinding.ServerBaseUrlMissing(baseUrl));
             return;
         }
 
         if (servers[0] is not JsonObject server)
         {
-            findings.Error("servers[0] is not an object");
+            findings.Add(new LintFinding.ServerEntryNotAnObject());
             return;
         }
 
         if (StringValue(server["url"]) is not { Length: > 0 } declared)
         {
-            findings.Warning(missing);
+            findings.Add(new LintFinding.ServerBaseUrlMissing(baseUrl));
             return;
         }
 
@@ -2260,7 +2226,7 @@ internal static class SpecLint
         // nothing else, so a hole in an otherwise absolute URL would reach the caller.
         if (UnfilledDefault(declared, server) is { } defect)
         {
-            findings.Error(defect);
+            findings.Add(defect);
             return;
         }
 
@@ -2271,7 +2237,7 @@ internal static class SpecLint
         // Only a default that itself spells another {variable} gets this far.
         if (substituted.IndexOf('{') >= 0 || substituted.IndexOf('}') >= 0)
         {
-            findings.Error("servers[0].url still carries a template variable after substitution");
+            findings.Add(new LintFinding.ServerUrlStillTemplated());
             return;
         }
 
@@ -2282,23 +2248,16 @@ internal static class SpecLint
             // the loader keeps the host and path and says so rather than dropping the rest silently.
             if (DroppedServerUrlTail(substituted) is { } tail)
             {
-                findings.Warning(
-                    $"servers[0].url carries {tail}; the base URL keeps the host and path only");
+                findings.Add(new LintFinding.ServerUrlTailDropped(tail));
             }
 
             return;
         }
 
-        findings.Warning(
+        findings.Add(
             Uri.TryCreate(substituted, UriKind.Absolute, out _)
-                ? baseUrl is null
-                    ? "servers[0].url is not an http or https URL; the client is generated without a default base URL"
-                    : $"servers[0].url is not an http or https URL; the base URL falls back to {baseUrl}"
-                : baseUrl is null
-                    ? "servers[0].url is relative; it is resolved against an absolute $self, " +
-                      "otherwise the client is generated without a default base URL"
-                    : "servers[0].url is relative; it is resolved against an absolute $self, " +
-                      $"otherwise the base URL falls back to {baseUrl}");
+                ? new LintFinding.ServerUrlNotHttp(baseUrl)
+                : new LintFinding.ServerUrlRelative(baseUrl));
     }
 
     /// <summary>
@@ -2323,7 +2282,7 @@ internal static class SpecLint
     /// Names the first <c>{variable}</c> the substitution cannot fill, whether the variable is
     /// undeclared, carries no <c>default</c>, or carries one that is not a string.
     /// </summary>
-    private static string? UnfilledDefault(string url, JsonObject server)
+    private static LintFinding? UnfilledDefault(string url, JsonObject server)
     {
         var variables = server["variables"] as JsonObject;
 
@@ -2339,12 +2298,12 @@ internal static class SpecLint
             var variable = variables?[name] as JsonObject;
             if (variable?["default"] is not { } value)
             {
-                return $"servers[0].variables.{name}.default is missing";
+                return new LintFinding.ServerVariableDefaultMissing(name);
             }
 
             if (StringValue(value) is null)
             {
-                return $"servers[0].variables.{name}.default is not a string";
+                return new LintFinding.ServerVariableDefaultNotAString(name);
             }
 
             start = end;
@@ -2368,11 +2327,11 @@ internal static class SpecLint
 
         if (webhooks is JsonObject { Count: > 0 })
         {
-            findings.Warning("webhooks are not generated as client operations");
+            findings.Add(new LintFinding.WebhooksNotGenerated());
         }
         else if (webhooks is not JsonObject)
         {
-            findings.Error("webhooks is not an object");
+            findings.Add(new LintFinding.WebhooksNotAnObject());
         }
     }
 
@@ -2411,7 +2370,7 @@ internal static class SpecLint
                 {
                     item.Remove("nullable");
                     item["type"] = new JsonArray(JsonValue.Create(type), JsonValue.Create("null"));
-                    findings.Fixed($"{where}: nullable rewritten as type [{type}, null]");
+                    findings.Add(new LintFinding.NullableRewritten(where, type));
                 }
 
                 foreach (var (key, value) in item.ToList())
