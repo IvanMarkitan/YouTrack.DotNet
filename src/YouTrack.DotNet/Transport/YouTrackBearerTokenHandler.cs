@@ -8,8 +8,9 @@ namespace YouTrack.DotNet;
 /// </summary>
 /// <remarks>
 /// The token is held by the handler instead of being written into the client's default headers,
-/// so one container can register the client twice — another server, a rotated token — with each
-/// registration carrying its own credential. Registered transient, as a handler must be.
+/// and the registration that attaches the handler builds it, so one container can register the
+/// client twice — another server, a rotated token — without one registration's credential
+/// reaching the other's pipeline. A handler is built per pipeline, never reused.
 /// </remarks>
 public sealed class YouTrackBearerTokenHandler : DelegatingHandler
 {

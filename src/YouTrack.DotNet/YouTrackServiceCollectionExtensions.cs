@@ -24,7 +24,9 @@ public static class YouTrackServiceCollectionExtensions
     /// Registers <see cref="IYouTrackApi"/> with a typed <see cref="HttpClient"/> whose base address
     /// is set verbatim; the client normalizes it later and does not append <c>/api</c>. The token
     /// rides a <see cref="YouTrackBearerTokenHandler"/> attached to that client's pipeline
-    /// rather than the client's default headers, so two registrations keep their own credential.
+    /// rather than the client's default headers, and the handler is built for this registration
+    /// alone instead of being put in the container, so no other registration can replace the
+    /// credential this one was given.
     /// The client resolves to a transient, so do not capture it in a singleton.
     /// </remarks>
     public static IHttpClientBuilder AddYouTrackApi(
@@ -36,11 +38,8 @@ public static class YouTrackServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(baseAddress);
         ArgumentException.ThrowIfNullOrWhiteSpace(permanentToken);
 
-        services.AddTransient<YouTrackBearerTokenHandler>(
-            _ => new YouTrackBearerTokenHandler(permanentToken));
-
         return services
             .AddHttpClient<IYouTrackApi, YouTrackClient>(client => client.BaseAddress = baseAddress)
-            .AddHttpMessageHandler<YouTrackBearerTokenHandler>();
+            .AddHttpMessageHandler(() => new YouTrackBearerTokenHandler(permanentToken));
     }
 }

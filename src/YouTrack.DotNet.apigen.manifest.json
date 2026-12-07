@@ -15,7 +15,7 @@
     },
     {
       "path": "YouTrack.DotNet/Transport/YouTrackBearerTokenHandler.cs",
-      "sha256": "1a70b1a44667bb125edef21ffb3c28c094983cc5f0b7092805c4d4fd9ad83960"
+      "sha256": "99e276a77b69cc184da3f2417720f9b129e74512ef5e85621f197ca64e841b2a"
     },
     {
       "path": "YouTrack.DotNet/YouTrackClient.cs",
@@ -27,7 +27,7 @@
     },
     {
       "path": "YouTrack.DotNet/YouTrackServiceCollectionExtensions.cs",
-      "sha256": "f7fd28feb3bfef5480ac411db0d0a7b9fe5d0bd15c9976553138b4e1d4f5dd72"
+      "sha256": "6594f9dfc9022856fb9e3cbae316a1f8641d4d20f1d34a79d6d6f2e8dfeedef3"
     }
   ],
   "generated": [

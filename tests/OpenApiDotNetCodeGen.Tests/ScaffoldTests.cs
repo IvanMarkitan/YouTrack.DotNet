@@ -103,17 +103,15 @@ public sealed class ScaffoldTests
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeJson.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));
 
-            // The credential belongs to a handler on the client's pipeline, not to the client's
-            // default headers, so two registrations keep their own token.
+            // The credential belongs to a handler this registration builds on the client's pipeline, not
+            // to the client's default headers and not to a container-wide handler type that a second
+            // registration would overwrite.
             var registration = File.ReadAllText(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs"));
             Assert.DoesNotContain("AddStandardResilienceHandler", registration, StringComparison.Ordinal);
             Assert.DoesNotContain("DefaultRequestHeaders", registration, StringComparison.Ordinal);
+            Assert.DoesNotContain("AddTransient<AcmeBearerTokenHandler>", registration, StringComparison.Ordinal);
             Assert.Contains(
-                "services.AddTransient<AcmeBearerTokenHandler>(",
-                registration,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                ".AddHttpMessageHandler<AcmeBearerTokenHandler>();",
+                ".AddHttpMessageHandler(() => new AcmeBearerTokenHandler(permanentToken));",
                 registration,
                 StringComparison.Ordinal);
 

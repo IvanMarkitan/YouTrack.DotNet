@@ -1160,7 +1160,9 @@ internal static class ProjectScaffolder
             /// Registers <see cref="{{interface}}"/> with a typed <see cref="HttpClient"/> whose base address
             /// is set verbatim; the client normalizes it later and does not append <c>/api</c>. The token
             /// rides a <see cref="{{service}}BearerTokenHandler"/> attached to that client's pipeline
-            /// rather than the client's default headers, so two registrations keep their own credential.
+            /// rather than the client's default headers, and the handler is built for this registration
+            /// alone instead of being put in the container, so no other registration can replace the
+            /// credential this one was given.
             /// The client resolves to a transient, so do not capture it in a singleton.{{resilienceDoc}}
             /// </remarks>
             public static IHttpClientBuilder Add{{service}}Api(
@@ -1172,12 +1174,9 @@ internal static class ProjectScaffolder
                 ArgumentNullException.ThrowIfNull(baseAddress);
                 ArgumentException.ThrowIfNullOrWhiteSpace(permanentToken);
 
-                services.AddTransient<{{service}}BearerTokenHandler>(
-                    _ => new {{service}}BearerTokenHandler(permanentToken));
-
                 {{builder}} services
                     .AddHttpClient<{{interface}}, {{client}}>(client => client.BaseAddress = baseAddress)
-                    .AddHttpMessageHandler<{{service}}BearerTokenHandler>();{{resilienceTail}}
+                    .AddHttpMessageHandler(() => new {{service}}BearerTokenHandler(permanentToken));{{resilienceTail}}
             }
         }
         """;
@@ -1193,8 +1192,9 @@ internal static class ProjectScaffolder
         /// </summary>
         /// <remarks>
         /// The token is held by the handler instead of being written into the client's default headers,
-        /// so one container can register the client twice — another server, a rotated token — with each
-        /// registration carrying its own credential. Registered transient, as a handler must be.
+        /// and the registration that attaches the handler builds it, so one container can register the
+        /// client twice — another server, a rotated token — without one registration's credential
+        /// reaching the other's pipeline. A handler is built per pipeline, never reused.
         /// </remarks>
         public sealed class {{service}}BearerTokenHandler : DelegatingHandler
         {

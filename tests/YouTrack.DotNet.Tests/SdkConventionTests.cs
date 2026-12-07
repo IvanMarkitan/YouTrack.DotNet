@@ -27,6 +27,22 @@ public sealed class SdkConventionTests
         Assert.Equal("users/me", ApiEndpoints.Users.Me);
     }
 
+    /// <summary>
+    /// The token handler belongs to the registration that builds it, so it is not put in the
+    /// container: a container-wide handler type is one slot the last registration with that token
+    /// fills, and every pipeline then draws from that slot.
+    /// </summary>
+    [Fact]
+    public void AddYouTrackApi_KeepsTheTokenHandlerOutOfTheContainer()
+    {
+        var services = new ServiceCollection();
+        services.AddYouTrackApi(new Uri("https://example.test/api"), "test-token");
+
+        using var provider = services.BuildServiceProvider();
+
+        Assert.Null(provider.GetService<YouTrackBearerTokenHandler>());
+    }
+
     [Fact]
     public async Task AddYouTrackApi_RegistersTheInterfaceWithBaseAddressAndBearerToken()
     {
