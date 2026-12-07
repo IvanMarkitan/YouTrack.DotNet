@@ -593,7 +593,7 @@ internal static class ModelEmitter
         CsType.Model => true,
         CsType.List => true,
         CsType.Map => true,
-        CsType.Scalar { Kind: CsType.ScalarKind.String } => true,
+        CsType.Scalar { Kind: CsType.ScalarKind.String or CsType.ScalarKind.Bytes or CsType.ScalarKind.Stream } => true,
         _ => false,
     };
 

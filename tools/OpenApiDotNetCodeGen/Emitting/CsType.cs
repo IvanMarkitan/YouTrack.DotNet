@@ -27,7 +27,9 @@ internal abstract record CsType
         public override string Text => Name;
     }
 
-    /// <summary>One of the C# keywords a schema's scalar <c>type</c> and <c>format</c> write.</summary>
+    /// <summary>
+    /// One of the C# types a schema's scalar <c>type</c>, <c>format</c> or content keywords write.
+    /// </summary>
     public sealed record Scalar(ScalarKind Kind) : CsType
     {
         public override string Text => Kind switch
@@ -37,6 +39,8 @@ internal abstract record CsType
             ScalarKind.Int => "int",
             ScalarKind.Long => "long",
             ScalarKind.Double => "double",
+            ScalarKind.Bytes => "byte[]",
+            ScalarKind.Stream => "Stream",
             // Reached only by casting a value the typer never produces; raw JSON is what an
             // unnameable shape already becomes there.
             _ => "JsonElement",
@@ -73,5 +77,18 @@ internal abstract record CsType
         Int,
         Long,
         Double,
+
+        /// <summary>The bytes a string with <c>contentEncoding: base64</c> encodes.</summary>
+        Bytes,
+
+        /// <summary>The content a string whose <c>contentMediaType</c> is binary carries.</summary>
+        Stream,
     }
+
+    /// <summary>
+    /// True for the two scalar kinds that carry raw bytes rather than a value the serializer writes,
+    /// so a position holding one is read or written as content and has no JSON metadata.
+    /// </summary>
+    public static bool IsBytes(CsType type) =>
+        type is Scalar { Kind: ScalarKind.Bytes or ScalarKind.Stream };
 }

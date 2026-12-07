@@ -234,6 +234,8 @@ internal static class Constraints
         ("int32", CsType.Scalar { Kind: CsType.ScalarKind.Int }) => true,
         ("int64", CsType.Scalar { Kind: CsType.ScalarKind.Long }) => true,
         ("float" or "double", CsType.Scalar { Kind: CsType.ScalarKind.Double }) => true,
+        // A base64 text is written as the bytes it decodes to, so `format: byte` restates nothing.
+        ("byte", CsType.Scalar { Kind: CsType.ScalarKind.Bytes }) => true,
         _ => false,
     };
 

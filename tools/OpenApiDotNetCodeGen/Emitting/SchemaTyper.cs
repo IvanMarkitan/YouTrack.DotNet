@@ -147,7 +147,7 @@ internal sealed class SchemaTyper
 
                 return new CsType.Map(CsType.Raw, ValueMayBeNull: false);
             case "string":
-                return new CsType.Scalar(CsType.ScalarKind.String);
+                return new CsType.Scalar(TextKind(schema));
             case "boolean":
                 return new CsType.Scalar(CsType.ScalarKind.Bool);
             case "integer":
@@ -159,6 +159,32 @@ internal sealed class SchemaTyper
                 return CsType.Raw;
         }
     }
+
+    /// <summary>
+    /// The scalar kind a text position is written as. A <c>base64</c> <c>contentEncoding</c> says
+    /// the characters encode bytes, so the member is the bytes themselves; a
+    /// <c>contentMediaType</c> naming content a string cannot spell — an image, a PDF, an archive —
+    /// makes it a stream; any other text keeps the <c>string</c> the document writes.
+    /// </summary>
+    private static CsType.ScalarKind TextKind(JsonElement schema)
+    {
+        if (Keyword(schema, "contentEncoding") is { } encoding &&
+            string.Equals(encoding, "base64", StringComparison.OrdinalIgnoreCase))
+        {
+            return CsType.ScalarKind.Bytes;
+        }
+
+        return Keyword(schema, "contentMediaType") is { } mediaType &&
+            MediaTypes.KindOf(mediaType) is BodyKind.Binary or BodyKind.Other
+                ? CsType.ScalarKind.Stream
+                : CsType.ScalarKind.String;
+    }
+
+    /// <summary>The text a keyword holds, or <see langword="null"/> when it is absent or not a string.</summary>
+    private static string? Keyword(JsonElement schema, string keyword) =>
+        schema.TryGetProperty(keyword, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
 
     /// <summary>
     /// The schema a local reference names, following a chain of references, or the schema itself

@@ -59,7 +59,11 @@ internal static class MultipartPlan
                 var (name, partSchema, resolved) = field;
                 var encoding = PartEncoding(body.Encoding, name);
                 var mediaType = PartMediaType(encoding);
-                if (SchemaTypes.IsBinary(resolved))
+                var mapped = typer.Map(partSchema, model => settings.Contract(model), side: WireSide.Request);
+
+                // A part whose schema carries raw bytes — `format: binary`, or a string the document
+                // types as the bytes it encodes — is a file part, because no serializer writes it.
+                if (SchemaTypes.IsBinary(resolved) || CsType.IsBytes(mapped))
                 {
                     // A file part is required whenever the body is: the document names a part the
                     // request carries. An optional body can leave the whole form out, so its file
@@ -97,7 +101,6 @@ internal static class MultipartPlan
                     };
                 }
 
-                var mapped = typer.Map(partSchema, model => settings.Contract(model), side: WireSide.Request);
                 return new MultipartPart
                 {
                     Name = name,
@@ -160,7 +163,8 @@ internal static class MultipartPlan
     /// How an array part's entries travel, or <see langword="null"/> when they cannot be sent as
     /// parts of their own. A scalar entry is a text field; any other entry the run can name — a
     /// model, an array, a map — is a JSON part. A file entry needs a name of its own per part, and
-    /// an entry typed as raw JSON keeps the one part the whole array is written as.
+    /// an entry carrying raw bytes or typed as raw JSON keeps the one part the whole array is
+    /// written as.
     /// </summary>
     private static (MultipartPartKind Kind, string Type)? ArrayElementOf(
         JsonElement schema,
@@ -179,7 +183,7 @@ internal static class MultipartPlan
         }
 
         var element = typer.Map(items, model => settings.Contract(model), side: WireSide.Request);
-        if (element is CsType.RawJson)
+        if (element is CsType.RawJson || CsType.IsBytes(element))
         {
             return null;
         }

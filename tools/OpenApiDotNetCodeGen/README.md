@@ -120,9 +120,13 @@ generated whole. What each still lacks:
   `nullable` exchanged for that union (`LintFinding.NullableRewritten`). A `$ref` may also name a
   subschema by the `$anchor` it declares — `#tag` — or by the URI its `$id` declares, with a
   pointer or an anchor after it: `pet`, `pet#`, `pet#/properties/name`; either spelling is typed as
-  the class the schema became. What it still lacks is the rest of JSON Schema 2020-12 —
-  `contentEncoding` and a numeric `exclusiveMinimum` are not modelled, so a document that leans on
-  them generates with a looser type rather than failing. `webhooks` warn and are not generated.
+  the class the schema became. The content keywords type the value they describe: a string with
+  `contentEncoding: base64` becomes the `byte[]` it decodes to, and one whose `contentMediaType` is
+  a binary or unclassified media type — an image, a PDF, `application/octet-stream` — becomes a
+  `Stream`, because no serializer writes that content as JSON; JSON, form, multipart and text
+  content stay a `string`. What it still lacks is the rest of JSON Schema 2020-12 — a numeric
+  `exclusiveMinimum` is not modelled, so a document that leans on it generates with a looser type
+  rather than failing. `webhooks` warn and are not generated.
 * **3.2** — the thinnest of the three: the `query` verb, `additionalOperations` and the `querystring`
   parameter reach the emitted client, while an item's `itemSchema` and a tag's hierarchical parent are
   not modelled at all, and `webhooks` is still only a warning.

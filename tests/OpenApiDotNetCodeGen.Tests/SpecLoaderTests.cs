@@ -3758,6 +3758,68 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_TypesABase64StringAsBytes()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Files", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Attachment": {
+                    "type": "object",
+                    "properties": {
+                      "content": { "type": "string", "contentEncoding": "base64" },
+                      "label": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A base64 string is the bytes it encodes, so the member carries them rather than the text
+        // the document spells; the plain string beside it stays a string.
+        var attachment = EmitModel(spec, "Attachment");
+        Assert.Contains("public byte[]? Content { get; init; }", attachment);
+        Assert.Contains("public string? Label { get; init; }", attachment);
+    }
+
+    [Fact]
+    public void Emit_TypesABinaryContentTypeAsStream()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Files", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Blob": {
+                    "type": "object",
+                    "properties": {
+                      "data": { "type": "string", "contentMediaType": "application/octet-stream" },
+                      "image": { "type": "string", "contentMediaType": "image/png" },
+                      "note": { "type": "string", "contentMediaType": "text/plain" }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A string that says its content is bytes carries a stream, whether the type is the opaque
+        // octet-stream or a format of its own; text content stays the string it is spelled as.
+        var blob = EmitModel(spec, "Blob");
+        Assert.Contains("public Stream? Data { get; init; }", blob);
+        Assert.Contains("public Stream? Image { get; init; }", blob);
+        Assert.Contains("public string? Note { get; init; }", blob);
+    }
+
+    [Fact]
     public void Emit_SuffixesADefsModelWhoseNameIsTaken()
     {
         var spec = Load(

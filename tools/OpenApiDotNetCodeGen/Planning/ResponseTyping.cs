@@ -65,12 +65,12 @@ internal static class ResponseTyping
 
             // Every other component root that writes no class — a scalar, an enum, a boolean or an
             // array — is typed by its shape, as the same reference at a property already is. A
-            // binary payload keeps JsonElement: its bytes are not the string the schema says.
+            // payload of raw bytes keeps JsonElement: the serializer writes no metadata for bytes.
             if (body.Kind == BodyKind.Json &&
                 !SchemaTypes.IsBinary(typer.Dereference(body.Schema)))
             {
                 var shape = typer.Map(body.Schema, name => Contract(name, settings), side: WireSide.Request);
-                if (shape is not CsType.RawJson)
+                if (shape is not CsType.RawJson && !CsType.IsBytes(shape))
                 {
                     return shape.Text;
                 }
@@ -188,11 +188,17 @@ internal static class ResponseTyping
         }
 
         // A scalar, enum, boolean or array root writes no class either; the reference is typed by
-        // the shape it names, as the same reference at a property already is.
+        // the shape it names, as the same reference at a property already is. A payload of raw
+        // bytes keeps JsonElement, because the serializer writes no metadata for bytes.
         var shape = SchemaTypes.Reference(schema.Value) is not null &&
             !SchemaTypes.IsBinary(typer.Dereference(schema.Value))
             ? typer.Map(schema.Value, name => Contract(name, settings))
             : CsType.Raw;
+        if (CsType.IsBytes(shape))
+        {
+            return (ResponseKind.Single, "JsonElement");
+        }
+
         if (shape is CsType.List list)
         {
             return (ResponseKind.Array, list.ElementText);

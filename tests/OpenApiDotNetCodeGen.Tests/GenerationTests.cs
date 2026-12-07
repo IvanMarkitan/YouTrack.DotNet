@@ -2599,6 +2599,75 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WritesAContentTypedPartAsAFilePart()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/upload": {
+                      "post": {
+                        "requestBody": {
+                          "required": true,
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": {
+                                "type": "object",
+                                "required": [ "content" ],
+                                "properties": {
+                                  "content": { "type": "string", "contentEncoding": "base64" },
+                                  "preview": { "type": "string", "contentMediaType": "image/png" },
+                                  "note": { "type": "string" }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // A part whose schema carries raw bytes travels as a file part, because the form
+            // serialization has no JSON spelling for bytes: the caller hands over the decoded
+            // content and a name, and the part is written as a stream.
+            var upload = File.ReadAllText(Path.Combine(sdk, "Features", "Upload", "UploadClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("Stream content,\n        string contentFileName,", upload);
+            Assert.Contains("Stream preview,\n        string previewFileName,", upload);
+            Assert.Contains("string? note = null,", upload);
+            Assert.Contains("form.Add(new StreamContent(content), \"content\", contentFileName);", upload);
+            Assert.Contains("form.Add(new StreamContent(preview), \"preview\", previewFileName);", upload);
+            Assert.Contains("if (note is not null) form.Add(new StringContent(note, Encoding.UTF8), \"note\");", upload);
+            Assert.DoesNotContain("JsonBody(content", upload);
+            Assert.DoesNotContain("JsonBody(preview", upload);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_NumbersAPartLoopVariableThatWouldShadowAnArgument()
     {
         var root = Scratch();

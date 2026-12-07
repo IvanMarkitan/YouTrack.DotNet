@@ -213,7 +213,10 @@ document refuses. An array states how many of its elements a `contains` schema d
 `minContains` and `maxContains` as the bounds. A reference may also name a subschema by the
 `$anchor` it declares — `#tag` — or by the URI its `$id` declares, with a pointer or an anchor after
 it: `pet`, `pet#`, `pet#/properties/name`. Either spelling is typed as the class the schema became,
-and a URI the document declares is never read as a file name. A `$ref`
+and a URI the document declares is never read as a file name. The content keywords reach the member
+they describe: a string with `contentEncoding: base64` is typed as the `byte[]` it decodes to, and
+one whose `contentMediaType` is binary — an image, a PDF, `application/octet-stream` — as a
+`Stream`, while JSON, form, multipart and text content stay a `string`. A `$ref`
 that names another file is read too, relative to the document that writes it — the target is
 imported beside the components the root document has and the reference becomes local, with the file's
 own `#/…` references resolved in that file — so a document split across files generates like one
