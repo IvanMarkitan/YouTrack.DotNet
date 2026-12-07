@@ -323,10 +323,12 @@ rewriting them.
 
 ## Security credentials
 
-A document's `security` is a list of alternatives, and a request satisfies any one of them, so the
-generated client sends the first. Each operation reads the requirement that applies to it rather
-than the root alone: an operation that writes its own `security` decides its own credential, and
-`security: []` opts out of the root requirement entirely.
+A document's `security` is a list of alternatives, and a request satisfies any one of them. The
+generated client declares the credential of every scheme any alternative names and sends one
+alternative per request: `SecurityAlternative` holds its index, zero being the first and the default,
+and a value past the last alternative an operation offers sends that last one. Each operation reads
+the requirement that applies to it rather than the root alone: an operation that writes its own
+`security` decides its own credential, and `security: []` opts out of the root requirement entirely.
 
 An `http` `bearer` scheme needs nothing emitted, and neither does an `oauth2` or `openIdConnect` one,
 whose flows describe how a caller obtains the token: the scaffolded client's token constructor
@@ -336,16 +338,21 @@ property on the client, declared once in a generated partial at
 
 ```csharp
 public string? HeaderKey { get; set; }   // apiKey in header 'X-Api-Key'
+public int SecurityAlternative { get; set; }   // 0 sends the first alternative
 ```
 
 - an `apiKey` in `header` sets that header on the request, one in `query` adds one more
   `name=value` pair, and one in `cookie` joins the request cookie;
-- an `http` `basic` scheme sends the property's `user:password` text as `Authorization: Basic`.
+- an `http` `basic` scheme sends the property's `user:password` text as `Authorization: Basic`;
+- a scheme only some alternatives name is sent under those: the emitted request guards it with
+  `securityAlternative is 1`, so the index really chooses what the request carries.
+
+The index is declared only when an operation offers alternatives that send different schemes; a
+document whose alternatives all name the same schemes has nothing to choose, so no knob is emitted.
 
 A scheme the client cannot carry is warned about and left to the caller: `mutualTLS`, an `http`
 scheme other than `bearer` or `basic`, an `apiKey` without a `name` or outside
-`header`/`query`/`cookie`, and a `security` name the document never declares. A `security` array with
-more than one alternative is warned about once, because only the first is sent. The checked-in
+`header`/`query`/`cookie`, and a `security` name the document never declares. The checked-in
 YouTrack document declares one `http` bearer scheme at the root and overrides it nowhere, so it adds
 no property and no line to the generated tree.
 
@@ -558,8 +565,7 @@ repaired in memory:
   `headers` of a status the method does not select, a `false` schema in a 3.1 or 3.2 document, which
   accepts no value and leaves no C# type that could express that, a `deepObject` parameter, a header
   parameter named `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
-  a security scheme the client cannot carry, a `security` name the document never declares, a
-  `security` array with more than one alternative (only the first is sent),
+  a security scheme the client cannot carry, a `security` name the document never declares,
   a `$ref` that does not name a component schema or a `$defs` member of one (a URL, a parameter, a
   pointer the document never writes) becoming `JsonElement` in a type
   position and dropping the parameter, request body, response or path item it stands for — a

@@ -190,6 +190,7 @@ internal sealed class OperationPlan
         var used = new HashSet<string>(StringComparer.Ordinal)
         {
             "queryParameters", "url", "request", "form", "result", "entry", "item", "cookies",
+            "securityAlternative",
         };
         if (parametersType is not null)
         {

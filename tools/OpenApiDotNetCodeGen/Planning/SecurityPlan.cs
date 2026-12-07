@@ -5,7 +5,8 @@ namespace OpenApiDotNetCodeGen;
 /// <summary>
 /// The credentials the generated client declares and the warnings for the schemes it cannot carry.
 /// A document's <c>security</c> is a set of alternatives — a request satisfies any one — so the
-/// first alternative is the one the client sends, and every operation reads the schemes it names.
+/// client carries the schemes of every alternative and sends one alternative at a time, chosen by
+/// the index the caller sets.
 /// </summary>
 /// <remarks>
 /// An <c>http</c> bearer scheme, and an OAuth 2.0 or OpenID Connect scheme, needs no declaration:
@@ -13,12 +14,13 @@ namespace OpenApiDotNetCodeGen;
 /// property would only repeat it. Every other carried scheme becomes a settable property — the one
 /// place a caller can supply a secret without rebuilding the client — which each operation naming
 /// the scheme reads, sending a <c>header</c> or <c>cookie</c> key beside the request and a
-/// <c>query</c> key as one more query pair.
+/// <c>query</c> key as one more query pair. A scheme only some alternatives name is sent under
+/// those, so the index the client holds decides which alternative a request satisfies.
 /// </remarks>
 internal sealed class SecurityPlan
 {
     /// <summary>The names the client type already declares, so a scheme cannot shadow one.</summary>
-    private static readonly string[] Reserved = ["DefaultBaseUrl", "Dispose"];
+    private static readonly string[] Reserved = ["DefaultBaseUrl", "Dispose", "SecurityAlternative"];
 
     private readonly IReadOnlyDictionary<string, SecurityScheme> _schemes;
     private readonly IReadOnlyDictionary<string, string> _properties;
@@ -40,7 +42,15 @@ internal sealed class SecurityPlan
     public IReadOnlyList<SecurityScheme> Credentials { get; }
 
     /// <summary>
-    /// Reads the requirement every operation applies and collects what the client must declare.
+    /// Whether the client carries an alternative index: some operation offers several alternatives
+    /// and one of them names a carried scheme another omits, so the index changes what its requests
+    /// send. Alternatives that all name the same schemes are one alternative in the emitted client,
+    /// and an index over them would be a knob with no effect.
+    /// </summary>
+    public bool OffersAlternatives { get; init; }
+
+    /// <summary>
+    /// Reads every alternative the operations accept and collects what the client must declare.
     /// A name the document never declares, and a scheme whose shape no client carries, is reported
     /// once and then left to the caller.
     /// </summary>
@@ -49,15 +59,10 @@ internal sealed class SecurityPlan
         var operations = spec.Operations
             .Where(static operation => operation.Security.Count > 0)
             .ToList();
-        if (operations.FirstOrDefault(static operation => operation.Security.Count > 1) is { } alternative)
-        {
-            warnings?.Add(
-                $"security offers {alternative.Security.Count} alternatives at " +
-                $"{alternative.Verb.ToUpperInvariant()} {alternative.Path}; only the first is sent");
-        }
 
         var named = operations
-            .SelectMany(static operation => operation.Security[0].Schemes)
+            .SelectMany(static operation => operation.Security)
+            .SelectMany(static alternative => alternative.Schemes)
             .Distinct(StringComparer.Ordinal)
             .ToList();
 
@@ -89,25 +94,44 @@ internal sealed class SecurityPlan
                     return state;
                 });
 
-        return new SecurityPlan(carried.Schemes, carried.Properties, carried.Credentials);
+        return new SecurityPlan(carried.Schemes, carried.Properties, carried.Credentials)
+        {
+            OffersAlternatives = operations.Any(
+                operation => Differs(operation, carried.Schemes)),
+        };
     }
 
     /// <summary>
-    /// The carried schemes one operation sends. Only the first alternative is applied, and only a
-    /// scheme the plan carries: a bearer scheme is left to the client's token constructor, and an
-    /// unsupported one has already been reported.
+    /// The carried schemes of every alternative one operation accepts, in document order, so the
+    /// emitted request can send any of them. An alternative that names only a scheme another carrier
+    /// owns — an <c>http</c> bearer, an OAuth 2.0 or OpenID Connect token — or one no client carries,
+    /// which has already been reported, reads as empty: a request under it sends no property.
     /// </summary>
-    public IReadOnlyList<SecurityScheme> Applied(OperationInfo operation) =>
-        operation.Security.Count == 0
-            ? []
-            : operation.Security[0].Schemes
+    public IReadOnlyList<IReadOnlyList<SecurityScheme>> Alternatives(OperationInfo operation) =>
+        operation.Security
+            .Select(alternative => (IReadOnlyList<SecurityScheme>)alternative.Schemes
                 .Select(name => _schemes.GetValueOrDefault(name))
                 .OfType<SecurityScheme>()
-                .Where(static scheme => scheme.Kind is not SecurityKind.Bearer and not SecurityKind.Unsupported)
-                .ToList();
+                .ToList())
+            .ToList();
 
     /// <summary>The property a scheme's credential is set through.</summary>
     public string Property(SecurityScheme scheme) => _properties[scheme.Name];
+
+    /// <summary>
+    /// Whether one operation's alternatives send different credentials: a carried scheme one
+    /// alternative names is missing from another.
+    /// </summary>
+    private static bool Differs(
+        OperationInfo operation,
+        IReadOnlyDictionary<string, SecurityScheme> schemes) =>
+        operation.Security.Count > 1 &&
+        operation.Security
+            .SelectMany(static alternative => alternative.Schemes)
+            .Where(schemes.ContainsKey)
+            .Distinct(StringComparer.Ordinal)
+            .Any(name => operation.Security.Any(
+                alternative => !alternative.Schemes.Contains(name, StringComparer.Ordinal)));
 
     /// <summary>The first name the client does not already declare, numbered when it is taken.</summary>
     private static string PropertyName(string stem, HashSet<string> used)

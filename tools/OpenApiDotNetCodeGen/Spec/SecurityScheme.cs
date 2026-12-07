@@ -93,8 +93,9 @@ internal sealed record SecurityScheme
 
 /// <summary>
 /// One alternative of a <c>security</c> array: the schemes a request must carry together. The
-/// array holds alternatives, so a request satisfies any one of them; the generated client sends
-/// the first, because choosing another is the caller's policy rather than the document's.
+/// array holds alternatives, so a request satisfies any one of them; the generated client declares
+/// the credential of every scheme and sends the alternative its own index names, the first by
+/// default.
 /// </summary>
 internal sealed record SecurityRequirement
 {

@@ -103,7 +103,7 @@ generated whole. What each still lacks:
   without JSON Schema 2020-12: a boolean schema is a lint error naming the position
   (`LintFinding.BooleanSchemaInOpenApi30`), where 3.1 and 3.2 read `true` as raw JSON. Read as
   nothing, in every version: a union (typed
-  `JsonElement`), a scalar or array root, a second security alternative and a path- or
+  `JsonElement`), a scalar or array root and a path- or
   operation-level `servers` entry.
 * **3.1** — accepted and schema-validated, and the spellings it introduced are read: a `type` array
   including `"null"`, `$defs` wherever it is written, and a stray `nullable` exchanged for that

@@ -3118,8 +3118,10 @@ public sealed class GenerationTests
             Assert.Contains(
                 """if (QueryKey is not null) queryParameters.Add(new("api_key", QueryKey));""",
                 items);
-            Assert.Contains("""if (CookieKey is not null) cookies.Add("sid=" + CookieKey);""", items);
-            Assert.DoesNotContain("Authorization", items);
+            Assert.Contains(
+                """if (securityAlternative is 0 && CookieKey is not null) cookies.Add("sid=" + CookieKey);""",
+                items);
+            Assert.DoesNotContain("Bearer", items);
 
             var basic = ReadClient(sdk, "BasicClient.cs");
             Assert.Contains(
@@ -3131,6 +3133,53 @@ public sealed class GenerationTests
             Assert.DoesNotContain("TryAddWithoutValidation", open);
             Assert.DoesNotContain("cookies", open);
             Assert.DoesNotContain("queryParameters", open);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_SendsTheAlternativeTheClientChooses()
+    {
+        var root = Scratch();
+        try
+        {
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root, SecuritySpec),
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            var sdk = Path.Combine(root, "sdk");
+
+            var security = File.ReadAllText(Path.Combine(
+                sdk,
+                "Features",
+                "Shared",
+                "ProbeClientSecurity.cs"));
+            Assert.Contains("public int SecurityAlternative { get; set; }", security);
+            Assert.Contains(
+                "Which of an operation's <c>security</c> alternatives its requests carry, by index.",
+                security);
+
+            // DELETE /items/{id} offers a cookie key first and a basic credential second, so the
+            // client's index decides which of the two a request carries.
+            var items = ReadClient(sdk, "ItemsClient.cs");
+            Assert.Contains("var securityAlternative = Math.Clamp(SecurityAlternative, 0, 1);", items);
+            Assert.Contains(
+                """if (securityAlternative is 0 && CookieKey is not null) cookies.Add("sid=" + CookieKey);""",
+                items);
+            Assert.Contains(
+                """if (securityAlternative is 1 && Basic is not null) request.Headers.TryAddWithoutValidation("Authorization", "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(Basic)));""",
+                items);
+
+            // An operation with one alternative offers nothing to choose, so it reads no index.
+            var basic = ReadClient(sdk, "BasicClient.cs");
+            Assert.DoesNotContain("SecurityAlternative", basic);
         }
         finally
         {
@@ -3158,9 +3207,9 @@ public sealed class GenerationTests
             Assert.Contains(
                 "security scheme 'mtls' (mutualTLS) is not generated; no credential is sent for it",
                 result.Warnings);
-            Assert.Contains(
-                "security offers 2 alternatives at DELETE /items/{id}; only the first is sent",
-                result.Warnings);
+            Assert.DoesNotContain(
+                result.Warnings,
+                warning => warning.Contains("alternatives", StringComparison.Ordinal));
         }
         finally
         {

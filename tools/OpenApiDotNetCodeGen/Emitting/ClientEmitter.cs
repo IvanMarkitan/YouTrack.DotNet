@@ -79,9 +79,11 @@ internal sealed class ClientEmitter
     }
 
     /// <summary>
-    /// Declares the settable credential of every scheme the operations name and the client's token
-    /// constructor does not carry. The file is rendered only when one exists, so a document whose
-    /// security is one bearer token — or declares none — emits nothing here.
+    /// Declares the settable credential of every scheme the operations name — of every alternative,
+    /// since a request can be sent under any one — and the index that chooses the alternative when
+    /// the alternatives send different schemes. The file is rendered only when one exists, so a
+    /// document whose security is one bearer token under one alternative — or declares none — emits
+    /// nothing here.
     /// </summary>
     private GeneratedSource? RenderCredentialDeclarations()
     {
@@ -120,6 +122,23 @@ internal sealed class ClientEmitter
                             "/// <remarks>Set it before calling an operation whose <c>security</c> names the scheme; " +
                             "a null value sends no credential.</remarks>")
                         .WithLine($"public string? {_security!.Property(scheme)} {{ get; set; }}");
+                }
+
+                if (_security!.OffersAlternatives)
+                {
+                    if (!first)
+                    {
+                        body = body.WithLine();
+                    }
+
+                    body = body
+                        .WithLine(
+                            "/// <summary>Which of an operation's <c>security</c> alternatives its requests " +
+                            "carry, by index.</summary>")
+                        .WithLine(
+                            "/// <remarks>Zero, the default, sends the first alternative. A value past the last " +
+                            "alternative an operation offers sends its last.</remarks>")
+                        .WithLine("public int SecurityAlternative { get; set; }");
                 }
 
                 return body;
@@ -165,13 +184,9 @@ internal sealed class ClientEmitter
 
     private CodeWriter WriteOperation(CodeWriter writer, string group, OperationPlan plan, string endpointName)
     {
-        var credentials = _security?.Applied(plan.Operation) ?? [];
-        var queryKeys = credentials
-            .Where(static scheme => scheme.Kind == SecurityKind.QueryKey)
-            .ToList();
-        var cookieKeys = credentials
-            .Where(static scheme => scheme.Kind == SecurityKind.CookieKey)
-            .ToList();
+        var selection = new Selection(_security?.Alternatives(plan.Operation) ?? []);
+        var queryKeys = selection.OfKind(SecurityKind.QueryKey);
+        var cookieKeys = selection.OfKind(SecurityKind.CookieKey);
         var sendsQuery = plan.QueryParameters.Count > 0 || queryKeys.Count > 0;
 
         writer = plan.WriteInheritedDocumentation(writer, _settings.ApiInterfaceName);
@@ -194,12 +209,19 @@ internal sealed class ClientEmitter
         writer = writer.WithLine("{");
         writer = writer.WithIndent();
 
+        if (selection.Chooses)
+        {
+            writer = writer
+                .WithLine($"var securityAlternative = Math.Clamp(SecurityAlternative, 0, {selection.Last});")
+                .WithLine();
+        }
+
         if (sendsQuery)
         {
             writer = writer.WithLine("List<KeyValuePair<string, string?>> queryParameters = [];");
             foreach (var scheme in queryKeys)
             {
-                writer = WriteQueryCredential(writer, scheme);
+                writer = WriteQueryCredential(writer, scheme, selection);
             }
 
             foreach (var (parameter, name) in plan.QueryParameters)
@@ -230,8 +252,8 @@ internal sealed class ClientEmitter
         writer = writer.WithLine($"using var request = new HttpRequestMessage({HttpMethodExpression(plan.Operation.Verb)}, url);");
 
         writer = WriteHeaders(writer, plan);
-        writer = WriteCookies(writer, plan, cookieKeys);
-        writer = WriteCredentialLines(writer, credentials);
+        writer = WriteCookies(writer, plan, selection);
+        writer = WriteCredentialLines(writer, selection);
 
         if (plan.Operation.Body is { } body)
         {
@@ -386,11 +408,11 @@ internal sealed class ClientEmitter
     /// Adds a query API key as one more pair, before the operation's own parameters, so a credential
     /// the document requires is sent the way an apiKey in the query is defined to be.
     /// </summary>
-    private CodeWriter WriteQueryCredential(CodeWriter writer, SecurityScheme scheme)
+    private CodeWriter WriteQueryCredential(CodeWriter writer, SecurityScheme scheme, Selection selection)
     {
         var property = _security!.Property(scheme);
         return writer.WithLine(
-            $"if ({property} is not null) queryParameters.Add(new(" +
+            $"if ({selection.Guard(scheme)}{property} is not null) queryParameters.Add(new(" +
             $"\"{Naming.Literal(scheme.ParameterName!)}\", {property}));");
     }
 
@@ -399,21 +421,22 @@ internal sealed class ClientEmitter
     /// from the property the caller set. A bearer token is not written here: the scaffolded client's
     /// token constructor owns that header.
     /// </summary>
-    private CodeWriter WriteCredentialLines(CodeWriter writer, IReadOnlyList<SecurityScheme> credentials)
+    private CodeWriter WriteCredentialLines(CodeWriter writer, Selection selection)
     {
-        foreach (var scheme in credentials)
+        foreach (var scheme in selection.Schemes)
         {
             var property = _security!.Property(scheme);
+            var guard = selection.Guard(scheme);
             switch (scheme.Kind)
             {
                 case SecurityKind.HeaderKey:
                     writer = writer.WithLine(
-                        $"if ({property} is not null) request.Headers.TryAddWithoutValidation(" +
+                        $"if ({guard}{property} is not null) request.Headers.TryAddWithoutValidation(" +
                         $"\"{Naming.Literal(scheme.ParameterName!)}\", {property});");
                     break;
                 case SecurityKind.Basic:
                     writer = writer.WithLine(
-                        $"if ({property} is not null) request.Headers.TryAddWithoutValidation(" +
+                        $"if ({guard}{property} is not null) request.Headers.TryAddWithoutValidation(" +
                         $"\"Authorization\", \"Basic \" + Convert.ToBase64String(Encoding.UTF8.GetBytes({property})));");
                     break;
             }
@@ -437,8 +460,9 @@ internal sealed class ClientEmitter
     private CodeWriter WriteCookies(
         CodeWriter writer,
         OperationPlan plan,
-        IReadOnlyList<SecurityScheme> cookieKeys)
+        Selection selection)
     {
+        var cookieKeys = selection.OfKind(SecurityKind.CookieKey);
         if (plan.CookieParameters.Count == 0 && cookieKeys.Count == 0)
         {
             return writer;
@@ -449,7 +473,8 @@ internal sealed class ClientEmitter
         {
             var property = _security!.Property(scheme);
             var name = Naming.Literal(scheme.ParameterName + "=");
-            writer = writer.WithLine($"if ({property} is not null) cookies.Add(\"{name}\" + {property});");
+            writer = writer.WithLine(
+                $"if ({selection.Guard(scheme)}{property} is not null) cookies.Add(\"{name}\" + {property});");
         }
 
         foreach (var (parameter, name) in plan.CookieParameters)
@@ -607,4 +632,70 @@ internal sealed class ClientEmitter
         "query" => "new HttpMethod(\"QUERY\")",
         _ => $"new HttpMethod(\"{Naming.Literal(verb)}\")",
     };
+
+    /// <summary>
+    /// The alternatives one operation's <c>security</c> offers, read once per emitted method: the
+    /// schemes any of them carries, and the guard that sends a scheme only under the alternatives
+    /// naming it.
+    /// </summary>
+    private sealed record Selection(IReadOnlyList<IReadOnlyList<SecurityScheme>> Alternatives)
+    {
+        /// <summary>The schemes any alternative carries, once each, in the order they appear.</summary>
+        public IReadOnlyList<SecurityScheme> Schemes { get; } = Carried(Alternatives);
+
+        /// <summary>Each scheme's guard, keyed by the name the document gives the scheme.</summary>
+        public IReadOnlyDictionary<string, string> Guards { get; } =
+            Carried(Alternatives).ToDictionary(
+                static scheme => scheme.Name,
+                scheme => GuardFor(Alternatives, scheme),
+                StringComparer.Ordinal);
+
+        /// <summary>
+        /// Whether a request reads the client's index at all: some alternative sends a scheme
+        /// another omits.
+        /// </summary>
+        public bool Chooses => Guards.Values.Any(static guard => guard.Length > 0);
+
+        /// <summary>The last alternative's index, the one the client's own value is clamped to.</summary>
+        public int Last => Alternatives.Count - 1;
+
+        /// <summary>The schemes of one kind that any alternative carries.</summary>
+        public IReadOnlyList<SecurityScheme> OfKind(SecurityKind kind) =>
+            Schemes.Where(scheme => scheme.Kind == kind).ToList();
+
+        public string Guard(SecurityScheme scheme) => Guards[scheme.Name];
+
+        private static IReadOnlyList<SecurityScheme> Carried(
+            IReadOnlyList<IReadOnlyList<SecurityScheme>> alternatives) =>
+            alternatives
+                .SelectMany(static alternative => alternative)
+                .DistinctBy(static scheme => scheme.Name, StringComparer.Ordinal)
+                .ToList();
+
+        /// <summary>
+        /// The prefix an <c>if</c> sends a scheme under: empty when every alternative names it, so
+        /// the guard stays the null check; otherwise the client's index tested against the
+        /// alternatives that do name it.
+        /// </summary>
+        private static string GuardFor(
+            IReadOnlyList<IReadOnlyList<SecurityScheme>> alternatives,
+            SecurityScheme scheme)
+        {
+            if (alternatives.Count < 2)
+            {
+                return string.Empty;
+            }
+
+            var indices = alternatives
+                .Select((alternative, index) => (Alternative: alternative, Index: index))
+                .Where(candidate => candidate.Alternative.Any(
+                    carried => string.Equals(carried.Name, scheme.Name, StringComparison.Ordinal)))
+                .Select(static candidate => candidate.Index)
+                .ToList();
+
+            return indices.Count == alternatives.Count
+                ? string.Empty
+                : $"securityAlternative is {string.Join(" or ", indices)} && ";
+        }
+    }
 }
