@@ -1371,6 +1371,180 @@ public sealed class ScaffoldTests
         }
     }
 
+    /// <summary>
+    /// Every endpoint is one asynchronous, cancellable call: the client method is
+    /// <c>public async Task&lt;…&gt;</c>, its name ends with <c>Async</c>, and the last parameter is a
+    /// <see cref="CancellationToken"/> defaulting to <c>default</c>. The interface declares the same
+    /// call without <c>async</c>. Nothing else in the suite reads a whole signature — the other
+    /// tests name one member — so an emitter change that moved the token or dropped the suffix would
+    /// reach a caller before a test noticed.
+    /// </summary>
+    [Fact]
+    public void Generate_ShapesEveryEndpointAsAnAsyncCancellableCall()
+    {
+        var root = Scratch();
+        try
+        {
+            var spec = Path.Combine(root, "openapi.json");
+            File.WriteAllText(
+                spec,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Acme", "version": "2026.3" },
+                  "servers": [ { "url": "https://acme.test/api/" } ],
+                  "paths": {
+                    "/documents": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": {
+                                  "type": "array",
+                                  "items": { "$ref": "#/components/schemas/Doc" }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "post": {
+                        "requestBody": {
+                          "required": true,
+                          "content": {
+                            "application/json": {
+                              "schema": { "$ref": "#/components/schemas/Doc" }
+                            }
+                          }
+                        },
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Doc" }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "/documents/{id}": {
+                      "get": {
+                        "parameters": [
+                          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                        ],
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Doc" }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Doc": { "type": "object", "properties": { "name": { "type": "string" } } }
+                    }
+                  }
+                }
+                """);
+
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = spec,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var features = Path.Combine(sdk, "Features");
+            var endpoints = Directory
+                .GetFiles(features, "*Client.cs", SearchOption.AllDirectories)
+                .SelectMany(path => Signatures(
+                    File.ReadAllText(path),
+                    @"^    public async (Task(?:<[^()]*>)?) (\w+)\($"))
+                .ToArray();
+
+            var declarations = Directory
+                .GetFiles(features, "*Api.cs", SearchOption.AllDirectories)
+                .SelectMany(path => Signatures(
+                    File.ReadAllText(path),
+                    @"^    (Task(?:<[^()]*>)?) (\w+)\($"))
+                .ToArray();
+
+            // Three operations, so a sweep that found nothing cannot pass as a clean tree.
+            Assert.Equal(3, endpoints.Length);
+            Assert.Equal(3, declarations.Length);
+            Assert.Equal(3, endpoints.Select(static endpoint => endpoint.Name).Distinct().Count());
+
+            foreach (var (name, returnType, lastParameter) in endpoints.Concat(declarations))
+            {
+                Assert.True(
+                    name.EndsWith("Async", StringComparison.Ordinal),
+                    $"{name} does not end with Async.");
+                Assert.True(
+                    returnType == "Task" ||
+                        (returnType.StartsWith("Task<", StringComparison.Ordinal) &&
+                            returnType.EndsWith('>')),
+                    $"{name} returns {returnType} instead of Task or Task<T>.");
+                Assert.Equal("CancellationToken cancellationToken = default", lastParameter);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The return type, name and last parameter line of each method whose header matches
+    /// <paramref name="pattern"/>, read from the text rather than matched one method at a time: the
+    /// parameter block runs from the header's opening parenthesis to the line that closes it.
+    /// </summary>
+    private static (string Name, string ReturnType, string LastParameter)[] Signatures(
+        string text,
+        string pattern)
+    {
+        // Every emitted file is CRLF, so the anchor has to sit before the carriage return.
+        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        return
+        [
+            .. new Regex(pattern, RegexOptions.Multiline)
+                .Matches(lines)
+                .Select(match =>
+                {
+                    var tail = lines[(match.Index + match.Length)..];
+                    var close = tail.IndexOf("\n    )", StringComparison.Ordinal);
+                    Assert.True(close > 0, $"{match.Groups[2].Value} has no closing parenthesis line.");
+
+                    string[] parameters = [.. tail[..close]
+                        .Split('\n')
+                        .Select(static line => line.Trim())
+                        .Where(static line => line.Length > 0)];
+
+                    Assert.NotEmpty(parameters);
+                    return (match.Groups[2].Value, match.Groups[1].Value, parameters[^1]);
+                }),
+        ];
+    }
+
     private static string WriteSpec(string directory)
     {
         var path = Path.Combine(directory, "openapi.json");
