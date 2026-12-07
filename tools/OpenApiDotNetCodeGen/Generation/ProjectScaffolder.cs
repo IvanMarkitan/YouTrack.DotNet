@@ -61,6 +61,7 @@ internal static class ProjectScaffolder
             baseUrl,
             license,
             contact,
+            externalDocs,
             solutionName,
             renderOnly,
             security,
@@ -80,6 +81,18 @@ internal static class ProjectScaffolder
         // files indent by two spaces and every file ends its lines with CRLF, the conventions
         // .editorconfig sets for csproj, slnx and C#; a repository that declares others reformats
         // what the scaffold lays down rather than the other way round.
+        //
+        // Every project file names a readme, so the default name gets the file the scaffold writes;
+        // a path the author chose names their own file, which stays theirs to supply.
+        (string Path, string Text, bool EndsWithNewline)? PackageReadme(
+            string directory,
+            string projectName,
+            string description) =>
+            package.Readme == GenerationOptions.DefaultPackageReadme
+                ? (Path.Combine(directory, package.Readme),
+                    Readme(projectName, description, externalDocs),
+                    true)
+                : null;
         var files = new List<(string Path, string Text, bool EndsWithNewline)>
         {
             (
@@ -94,6 +107,11 @@ internal static class ProjectScaffolder
                         package)),
                 true),
         };
+
+        if (PackageReadme(contractsDirectory, contractsProject, package.ContractsDescription) is { } contractsReadme)
+        {
+            files.Add(contractsReadme);
+        }
 
         if (apiProject is not null)
         {
@@ -110,6 +128,16 @@ internal static class ProjectScaffolder
                         ReferencedProjects: [contractsProject],
                         package)),
                 true));
+
+            if (PackageReadme(apiDirectory!, apiProject, package.ApiDescription) is { } apiReadme)
+            {
+                files.Add(apiReadme);
+            }
+        }
+
+        if (PackageReadme(sdkDirectory, sdkProject, package.ClientDescription) is { } sdkReadme)
+        {
+            files.Add(sdkReadme);
         }
 
         files.AddRange(new (string Path, string Text, bool EndsWithNewline)[]
@@ -610,6 +638,29 @@ internal static class ProjectScaffolder
         }
 
         lines.Add("</Project>");
+        return string.Join("\n", lines) + "\n";
+    }
+
+    /// <summary>
+    /// The readme a package project ships: the package's name, the description the project file
+    /// already carries, and, when the document points at prose with <c>externalDocs</c>, the link a
+    /// reader follows. Plain markdown, so the package renders it as written.
+    /// </summary>
+    private static string Readme(string projectName, string description, string? externalDocs)
+    {
+        var lines = new List<string>
+        {
+            $"# {projectName}",
+            string.Empty,
+            description,
+        };
+
+        if (externalDocs is not null)
+        {
+            lines.Add(string.Empty);
+            lines.Add($"See [the API documentation]({externalDocs}).");
+        }
+
         return string.Join("\n", lines) + "\n";
     }
 

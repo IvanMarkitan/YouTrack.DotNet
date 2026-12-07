@@ -608,7 +608,7 @@ public sealed class ScaffoldTests
             Assert.Equal(GenerationStatus.Succeeded, first.Status);
             var manifest = Assert.IsType<string>(first.OutputManifestFile);
             Assert.EndsWith("Acme.Sdk.apigen.manifest.json", manifest);
-            Assert.Equal(9, Entries(manifest, "scaffold").Count);
+            Assert.Equal(11, Entries(manifest, "scaffold").Count);
             Assert.Contains(
                 Entries(manifest, "generated"),
                 entry => entry["path"]!.GetValue<string>().EndsWith("Document.cs", StringComparison.Ordinal));
@@ -620,7 +620,7 @@ public sealed class ScaffoldTests
             Assert.Equal(GenerationStatus.Succeeded, second.Status);
             Assert.Equal(["Acme.Sdk/RetiredRuntime.cs"], second.RemovedScaffoldFiles);
             Assert.False(File.Exists(Path.Combine(sdk, "RetiredRuntime.cs")));
-            Assert.Equal(9, Entries(manifest, "scaffold").Count);
+            Assert.Equal(11, Entries(manifest, "scaffold").Count);
         }
         finally
         {

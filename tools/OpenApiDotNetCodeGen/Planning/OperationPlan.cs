@@ -397,6 +397,14 @@ internal sealed class OperationPlan
             : Operation.Summary;
         writer = writer.WithLine($"/// <summary>{Naming.Summary(summary)}</summary>");
 
+        // The document points a reader at its own prose when it writes externalDocs on the operation
+        // or on a tag the operation carries; the loader settled which URL that is.
+        if (Operation.ExternalDocs is { } externalDocs)
+        {
+            writer = writer.WithLine(
+                $"/// <remarks>See <see href=\"{Naming.Xml(externalDocs)}\">the API documentation</see>.</remarks>");
+        }
+
         if (_link is not null)
         {
             writer = writer.WithLine(

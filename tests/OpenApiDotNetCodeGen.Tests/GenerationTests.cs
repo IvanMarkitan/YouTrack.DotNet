@@ -67,14 +67,15 @@ public sealed class GenerationTests
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
 
-            // The answer is the tree: every code or project file the run laid down is in the set, and
-            // each one carries the text that landed.
+            // The answer is the tree: every code, project or readme file the run laid down is in the
+            // set, and each one carries the text that landed.
             var onDisk = Directory
                 .GetFiles(root, "*", SearchOption.AllDirectories)
                 .Where(static path =>
                     path.EndsWith(".cs", StringComparison.Ordinal) ||
                     path.EndsWith(".csproj", StringComparison.Ordinal) ||
-                    path.EndsWith(".slnx", StringComparison.Ordinal))
+                    path.EndsWith(".slnx", StringComparison.Ordinal) ||
+                    path.EndsWith(".md", StringComparison.Ordinal))
                 .Order(StringComparer.OrdinalIgnoreCase)
                 .ToList();
             Assert.Equal(

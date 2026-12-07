@@ -112,6 +112,10 @@ internal static class SpecLoader
         // are read into a list of their own: the payload is typed from them, but no method is.
         ReadWebhooks(draft, root);
 
+        // The tags are read, so an operation that writes no externalDocs of its own can take the one
+        // its first documented tag names.
+        ApplyTagExternalDocs(draft);
+
         // A re-export that lists the same schemas, properties and paths in another order is the same
         // document, so every collection is put in one canonical order before any pass reads it:
         // otherwise the members move about and bury the real change in churn. Ordering here rather
@@ -1706,6 +1710,7 @@ internal static class SpecLoader
             Summary = Text(read.Operation, "summary") ??
                 Text(read.Operation, "description") ??
                 read.PathDescription,
+            ExternalDocs = SpecExternalDocs.Url(read.Operation),
             BaseUrl = ReadOperationBaseUrl(read),
             Deprecated = read.Operation.TryGetProperty("deprecated", out var deprecated) &&
                 deprecated.ValueKind == JsonValueKind.True,
@@ -1878,12 +1883,47 @@ internal static class SpecLoader
                 Parent = Text(entry, "parent") is { } parent && !string.IsNullOrWhiteSpace(parent)
                     ? parent
                     : null,
+                ExternalDocs = SpecExternalDocs.Url(entry),
             })
             .Where(static tag => !string.IsNullOrWhiteSpace(tag.Name))
             .GroupBy(static tag => tag.Name, StringComparer.Ordinal)
             .Select(static group => group.First())
             .OrderBy(static tag => tag.Name, StringComparer.Ordinal)
             .ToList();
+    }
+
+    /// <summary>
+    /// Fills in the documentation URL an operation reads from a tag. The operation's own URL is
+    /// already settled, so only an operation that writes none takes the first URL its <c>tags</c>
+    /// array names. The hierarchy is not followed: a child tag does not inherit its parent's link,
+    /// because the operation names the tag it belongs to.
+    /// </summary>
+    private static void ApplyTagExternalDocs(Draft draft)
+    {
+        var urls = draft.Tags
+            .Where(static tag => tag.ExternalDocs is not null)
+            .ToDictionary(static tag => tag.Name, static tag => tag.ExternalDocs!, StringComparer.Ordinal);
+        if (urls.Count == 0)
+        {
+            return;
+        }
+
+        for (var index = 0; index < draft.Operations.Count; index++)
+        {
+            var operation = draft.Operations[index];
+            if (operation.ExternalDocs is not null)
+            {
+                continue;
+            }
+
+            var url = operation.Tags
+                .Select(tag => urls.GetValueOrDefault(tag))
+                .FirstOrDefault(static value => value is not null);
+            if (url is not null)
+            {
+                draft.Operations[index] = operation with { ExternalDocs = url };
+            }
+        }
     }
 
     /// <summary>

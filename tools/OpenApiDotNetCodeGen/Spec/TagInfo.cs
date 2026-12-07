@@ -16,10 +16,18 @@ internal sealed record TagInfo
     /// </summary>
     public string? Parent { get; init; }
 
+    /// <summary>
+    /// The <c>externalDocs.url</c> the tag writes, or null when it writes none. An operation that
+    /// carries the tag and writes no <c>externalDocs</c> of its own reads it, so the prose a tag
+    /// names reaches every member of its group.
+    /// </summary>
+    public string? ExternalDocs { get; init; }
+
     public bool Equals(TagInfo? other) =>
         other is not null &&
         Name == other.Name &&
-        Parent == other.Parent;
+        Parent == other.Parent &&
+        ExternalDocs == other.ExternalDocs;
 
     public override int GetHashCode() =>
         NodeEquality.Combine(Name.GetHashCode(), Parent?.GetHashCode() ?? 0);

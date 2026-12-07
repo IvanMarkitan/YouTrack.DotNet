@@ -15,6 +15,13 @@ internal sealed record OperationInfo
 
     public string? Summary { get; init; }
 
+    /// <summary>
+    /// The documentation URL the operation points a reader at: its own <c>externalDocs.url</c> when
+    /// it writes one, the URL of the first tag it carries that writes one otherwise, and null when
+    /// neither does. The loader settles it, so the emitter writes the answer without reading tags.
+    /// </summary>
+    public string? ExternalDocs { get; init; }
+
     /// <summary>The operation's <c>tags</c> in document order; the first names its feature group.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
 
@@ -73,6 +80,7 @@ internal sealed record OperationInfo
         Verb == other.Verb &&
         OperationId == other.OperationId &&
         Summary == other.Summary &&
+        ExternalDocs == other.ExternalDocs &&
         Deprecated == other.Deprecated &&
         BaseUrl == other.BaseUrl &&
         NodeEquality.SameSequence(Tags, other.Tags) &&
