@@ -37,7 +37,8 @@ internal static class GeneratedFileWriter
     /// <summary>
     /// Replaces <paramref name="path"/> through a sibling and a move, and takes the sibling out again
     /// when either step fails, so a write that cannot land leaves the previous file and nothing else
-    /// behind.
+    /// behind. The write's failure is the one the caller has to see, so a sibling that cannot be
+    /// removed either is not allowed to replace it with a second exception.
     /// </summary>
     public static void Replace(string path, string text)
     {
@@ -50,17 +51,28 @@ internal static class GeneratedFileWriter
         }
         catch
         {
-            try
-            {
-                File.Delete(temporary);
-            }
-            catch (Exception)
-            {
-                // The write failure is what the caller reports; a sibling that cannot be removed
-                // either must not replace it with a second exception.
-            }
-
+            DeleteLeftover(temporary);
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Removes the sibling a failed write left behind. A delete that fails too answers nothing: the
+    /// write's exception is already on its way to the caller, and a second one would hide it.
+    /// </summary>
+    private static void DeleteLeftover(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException)
+        {
+            return;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return;
         }
     }
 
