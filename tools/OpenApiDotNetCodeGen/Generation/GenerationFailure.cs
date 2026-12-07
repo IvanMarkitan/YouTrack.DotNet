@@ -6,6 +6,12 @@ namespace OpenApiDotNetCodeGen;
 /// </summary>
 public abstract record GenerationFailure : CodeGenFailure
 {
+    /// <summary>The run named no document: neither a path nor text the caller already held.</summary>
+    public sealed record NoDocument : GenerationFailure
+    {
+        public override string Message =>
+            "no document was named: pass a spec path, or the text of one the caller already holds.";
+    }
     /// <summary>The json-schema folder the run was given cannot be turned into a path.</summary>
     public sealed record UnusablePath(string Path, string Reason) : GenerationFailure
     {

@@ -38,6 +38,13 @@ internal static class RefreshCommand
             return 2;
         }
 
+        if (string.IsNullOrWhiteSpace(specsDirectory))
+        {
+            error.WriteLine("--specs needs a destination folder.");
+            error.WriteLine(Usage.Refresh);
+            return 2;
+        }
+
         if (rewriteHost is not null &&
             (rewriteHost.Contains("://", StringComparison.Ordinal) ||
              rewriteHost.Contains('/') ||

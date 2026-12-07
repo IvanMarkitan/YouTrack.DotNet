@@ -121,6 +121,8 @@ internal sealed record ProjectDefaults
     /// </summary>
     public static string? Find(string root)
     {
+        GuardFolder(root);
+
         foreach (var name in new[] { FileName, PreviousFileName, LegacyFileName })
         {
             var path = Path.Combine(root, name);
@@ -141,6 +143,8 @@ internal sealed record ProjectDefaults
     /// </summary>
     public static ProjectDefaults Read(string path)
     {
+        GuardFile(path);
+
         var full = Path.GetFullPath(path);
         IConfigurationRoot configuration;
         try
@@ -189,6 +193,8 @@ internal sealed record ProjectDefaults
     /// <summary>Writes the answers over <paramref name="path"/>, replacing what was there.</summary>
     public void Write(string path)
     {
+        GuardFile(path);
+
         var root = new JsonObject { ["$schema"] = SchemaReference };
 
         var spec = new JsonObject();
@@ -272,6 +278,37 @@ internal sealed record ProjectDefaults
                 $"the embedded {SchemaFileName} is missing from this build.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
+    }
+
+    /// <summary>
+    /// A folder a project is looked up in. A blank one would read the process's own working folder,
+    /// which is never the project the caller meant, so it is refused here instead.
+    /// </summary>
+    private static void GuardFolder(string root)
+    {
+        if (root is null)
+        {
+            throw new ArgumentNullException(nameof(root));
+        }
+
+        if (string.IsNullOrWhiteSpace(root))
+        {
+            throw new ArgumentException("a project folder is required.", nameof(root));
+        }
+    }
+
+    /// <summary>The file a project's answers are read from or written to; a blank one names no file.</summary>
+    private static void GuardFile(string path)
+    {
+        if (path is null)
+        {
+            throw new ArgumentNullException(nameof(path));
+        }
+
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            throw new ArgumentException("a config file path is required.", nameof(path));
+        }
     }
 
     private static Exception Innermost(Exception exception)

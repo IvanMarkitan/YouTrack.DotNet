@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using OpenApiDotNetCodeGen.Cli;
 
 namespace OpenApiDotNetCodeGen.Tests;
 
@@ -52,6 +53,97 @@ public sealed class MethodRuleTests
             .ToList();
 
         Assert.Empty(offenders);
+    }
+
+    /// <summary>
+    /// Rule 3's first clause over both halves of the tool. A public boundary answers the argument it
+    /// cannot work with before any stage reads it: the library's entry points throw for a null
+    /// argument and report a run that named no document as a failure, the three doors into a
+    /// project's saved answers refuse a blank folder or file, and the value a parse can present —
+    /// a document with no name — stays a failure rather than a throw. The emitted half is read from a
+    /// run just made rather than the checked-in <c>src/</c>, so a regeneration that dropped
+    /// <c>ArgumentNullException.ThrowIfNull</c> from the client fails here.
+    /// </summary>
+    [Fact]
+    public async Task BothTrees_GuardAnArgumentBeforeTheyReadIt()
+    {
+        Assert.Equal("options", Assert.Throws<ArgumentNullException>(
+            () => CodeGenerator.Generate(null!)).ParamName);
+        Assert.Equal("options", Assert.Throws<ArgumentNullException>(
+            () => CodeGenerator.GenerateText(null!, EmittedSpec)).ParamName);
+        Assert.Equal("text", Assert.Throws<ArgumentNullException>(
+            () => CodeGenerator.GenerateText(
+                new GenerationOptions { SpecPath = "openapi.json", SdkDirectory = "sdk" },
+                null!)).ParamName);
+        Assert.Equal("request", Assert.Throws<ArgumentNullException>(
+            () => CodeGenerator.GenerateText((TextGenerationRequest)null!)).ParamName);
+        Assert.Equal("url", (await Assert.ThrowsAsync<ArgumentException>(
+            () => RefreshService.RefreshAsync(" ", "specs"))).ParamName);
+        Assert.Equal("specsDirectory", (await Assert.ThrowsAsync<ArgumentException>(
+            () => RefreshService.RefreshAsync("https://acme.test/openapi.json", " "))).ParamName);
+
+        Assert.Equal("root", Assert.Throws<ArgumentException>(() => ProjectDefaults.Find(" ")).ParamName);
+        Assert.Equal("path", Assert.Throws<ArgumentException>(() => ProjectDefaults.Read(" ")).ParamName);
+        Assert.Equal("path", Assert.Throws<ArgumentException>(() => new ProjectDefaults().Write(" ")).ParamName);
+
+        // A run that names no document is a value the caller can present, so it is answered rather
+        // than thrown - and answered before a stage resolves a blank path against the working folder.
+        var unnamed = CodeGenerator.Generate(new GenerationOptions
+        {
+            SpecPath = " ",
+            SdkDirectory = "sdk",
+            ContractsDirectory = "contracts",
+        });
+        Assert.Equal(GenerationStatus.Failed, unnamed.Status);
+        Assert.Contains("no document was named", unnamed.Failure!.Message, StringComparison.Ordinal);
+
+        var root = Scratch();
+        try
+        {
+            var specPath = Path.Combine(root, "openapi.json");
+            File.WriteAllText(specPath, EmittedSpec);
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "Acme.Sdk"),
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var client = Path.Combine(root, "Acme.Sdk", "Features", "Items", "ItemsClient.cs");
+            Assert.True(File.Exists(client), $"no client at '{client}'");
+            var methods = CSharpSyntaxTree.ParseText(File.ReadAllText(client), path: client)
+                .GetRoot()
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .ToArray();
+
+            // The POST carries a body and the GET does not, so one guard is the whole tree's worth.
+            var guards = Guards(methods).ToArray();
+            var guard = Assert.Single(guards);
+            Assert.Equal("CreateItemAsync", guard.Method.Identifier.Text);
+            Assert.Contains(
+                guard.Argument,
+                guard.Method.ParameterList.Parameters.Select(static parameter => parameter.Identifier.Text));
+            var content = guard.Method
+                .DescendantNodes()
+                .OfType<AssignmentExpressionSyntax>()
+                .First(static assignment => assignment.Left.ToString() == "request.Content");
+            Assert.True(
+                guard.Position < content.SpanStart,
+                $"{Place(guard.Method)} guards '{guard.Argument}' after it builds the message");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     /// <summary>
@@ -243,6 +335,23 @@ public sealed class MethodRuleTests
             })
             .OfType<ParameterListSyntax>()
             .SelectMany(static list => list.Parameters);
+
+    /// <summary>
+    /// Every <c>ArgumentNullException.ThrowIfNull</c> call a tree makes, with the argument it reads
+    /// and where the call sits, so a fact can check a generated client the way a caller meets it.
+    /// </summary>
+    private static IEnumerable<(MethodDeclarationSyntax Method, string Argument, int Position)> Guards(
+        IEnumerable<MethodDeclarationSyntax> methods) =>
+        methods
+            .SelectMany(static method => method
+                .DescendantNodes()
+                .OfType<InvocationExpressionSyntax>()
+                .Where(static call => call.Expression is MemberAccessExpressionSyntax
+                {
+                    Expression: IdentifierNameSyntax { Identifier.Text: "ArgumentNullException" },
+                    Name.Identifier.Text: "ThrowIfNull",
+                } && call.ArgumentList.Arguments.Count == 1)
+                .Select(call => (method, Argument: call.ArgumentList.Arguments[0].Expression.ToString(), Position: call.SpanStart)));
 
     /// <summary>
     /// The blocking shape a node spells, or <see langword="null"/>. <c>GetResult</c> counts only when

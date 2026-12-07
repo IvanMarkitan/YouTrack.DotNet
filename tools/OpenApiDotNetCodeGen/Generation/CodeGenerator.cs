@@ -20,11 +20,23 @@ public static class CodeGenerator
     /// </summary>
     public static GenerationResult Generate(GenerationOptions options)
     {
-        var outcome = ReadSpec(GenerationRun.Start(options))
-            .Bind(Validate)
-            .Bind(Plan)
-            .Bind(Parse)
-            .Bind(Emit);
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        // A run with neither a path nor the text names no document, which is a value the caller can
+        // present rather than a defect, so it is answered as a failure naming the argument instead of
+        // thrown — and answered before a stage reads it against the working folder.
+        var run = GenerationRun.Start(options);
+        var outcome = DocumentNamed(options)
+            ? ReadSpec(run)
+                .Bind(Validate)
+                .Bind(Plan)
+                .Bind(Parse)
+                .Bind(Emit)
+            : Result<GenerationRun, GenerationStop>.Fail(
+                new GenerationStop.Fatal(run, new GenerationFailure.NoDocument()));
 
         try
         {
@@ -37,6 +49,10 @@ public static class CodeGenerator
             (outcome.Succeeded ? outcome.Value : outcome.Failure.Run).Parsed?.Dispose();
         }
     }
+
+    /// <summary>Whether the run was given a document: text in hand, or a path that names one on disk.</summary>
+    private static bool DocumentNamed(GenerationOptions options) =>
+        options.DocumentText is not null || !string.IsNullOrWhiteSpace(options.SpecPath);
 
     /// <summary>Reads the document from disk; nothing is checked, repaired or planned yet.</summary>
     private static Result<GenerationRun, GenerationStop> ReadSpec(GenerationRun run)
@@ -340,8 +356,20 @@ public static class CodeGenerator
     /// and the root its folders sit under, and carries whatever the caller decided for the names,
     /// the base URL and the model folders.
     /// </summary>
-    public static GenerationResult GenerateText(GenerationOptions options, string text) =>
-        Generate(options with { DocumentText = text, EmitOnly = true });
+    public static GenerationResult GenerateText(GenerationOptions options, string text)
+    {
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text));
+        }
+
+        return Generate(options with { DocumentText = text, EmitOnly = true });
+    }
 
     /// <summary>
     /// The same emit-only run, built from plain values. It is the entry point a caller compiled for
@@ -351,8 +379,14 @@ public static class CodeGenerator
     /// host loads is not the one such a caller compiled against. The values arrive as one record, so
     /// the caller names the field it fills instead of counting positions.
     /// </summary>
-    public static GenerationResult GenerateText(TextGenerationRequest request) =>
-        GenerateText(
+    public static GenerationResult GenerateText(TextGenerationRequest request)
+    {
+        if (request is null)
+        {
+            throw new ArgumentNullException(nameof(request));
+        }
+
+        return GenerateText(
             new GenerationOptions
             {
                 SpecPath = request.Path,
@@ -364,6 +398,7 @@ public static class CodeGenerator
                 ModelDomains = request.ModelDomains,
             },
             request.Text);
+    }
 
     /// <summary>
     /// The shell: stages what the emitters answered, swaps it in, records it in the manifest,

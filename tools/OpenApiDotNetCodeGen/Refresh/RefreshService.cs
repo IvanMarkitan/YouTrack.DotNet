@@ -14,6 +14,26 @@ public static class RefreshService
         string? serverHost = null,
         string? redactScopes = null)
     {
+        if (url is null)
+        {
+            throw new ArgumentNullException(nameof(url));
+        }
+
+        if (specsDirectory is null)
+        {
+            throw new ArgumentNullException(nameof(specsDirectory));
+        }
+
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            throw new ArgumentException("an export URL is required.", nameof(url));
+        }
+
+        if (string.IsNullOrWhiteSpace(specsDirectory))
+        {
+            throw new ArgumentException("a destination folder is required.", nameof(specsDirectory));
+        }
+
         var stage = RefreshStage.Download;
         var warnings = new List<string>();
         var patch = new PatchSummary(0, 0, 0, 0);
