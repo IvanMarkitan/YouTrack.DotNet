@@ -230,7 +230,11 @@ internal sealed class ClientEmitter
             }
         }
 
-        var endpoint = $"ApiEndpoints.{group}.{endpointName}";
+        // An operation whose own servers entry names a root sends there instead of the client's,
+        // so the route is written as the absolute URL it resolves to.
+        var endpoint = plan.Operation.BaseUrl is { } operationBaseUrl
+            ? $"\"{Naming.Literal(operationBaseUrl)}\" + ApiEndpoints.{group}.{endpointName}"
+            : $"ApiEndpoints.{group}.{endpointName}";
         var pathArguments = plan.PathParameters
             .Select(item => PathArgument(item.Parameter, item.Name, plan))
             .ToList();

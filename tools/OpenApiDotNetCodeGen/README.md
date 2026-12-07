@@ -60,7 +60,8 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
    disk, now applied to the in-memory copy so the file on disk is never touched.
 4. **Read the API.** `Spec/` turns the document into schemas, operations, parameters — all five
    locations, including 3.2's `querystring` — bodies, media types, responses, the callbacks an
-   operation declares, and the links a response declares.
+   operation declares, the links a response declares, and the base URL a path item or an operation
+   names in its own `servers`.
 5. **Plan.** `Planning/OperationPlan` holds everything one operation needs, so the client class and
    the interface are emitted from one description and cannot disagree. `Planning/ParameterGroup`
    decides the one shape that is not a direct argument: an operation with four or more query and
@@ -102,9 +103,7 @@ generated whole. What each still lacks:
 * **3.0** — the home ground, and the checked-in document is 3.0.1, but the 3.0 dialect is the one
   without JSON Schema 2020-12: a boolean schema is a lint error naming the position
   (`LintFinding.BooleanSchemaInOpenApi30`), where 3.1 and 3.2 read `true` as raw JSON. Read as
-  nothing, in every version: a union (typed
-  `JsonElement`), a scalar or array root and a path- or
-  operation-level `servers` entry.
+  nothing, in every version: a union (typed `JsonElement`) and a scalar or array root.
 * **3.1** — accepted and schema-validated, and the spellings it introduced are read: a `type` array
   including `"null"`, `$defs` wherever it is written, and a stray `nullable` exchanged for that
   union (`LintFinding.NullableRewritten`). What it still lacks is the rest of JSON Schema 2020-12 —

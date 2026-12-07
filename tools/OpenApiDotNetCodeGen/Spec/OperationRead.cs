@@ -27,6 +27,18 @@ internal sealed record OperationRead
 
     public string? PathDescription { get; init; }
 
+    /// <summary>
+    /// The path item the operation is written under, so a <c>servers</c> entry it declares is
+    /// inherited. Undefined for a callback delivery, which is not a route the client calls.
+    /// </summary>
+    public JsonElement PathItem { get; init; }
+
+    /// <summary>
+    /// The document's own base URL, which the path item's or operation's <c>servers</c> entry
+    /// resolves a relative URL against.
+    /// </summary>
+    public string? DocumentBaseUrl { get; init; }
+
     /// <summary>The JSON pointer that reaches the operation, when the document writes one.</summary>
     public string? Location { get; init; }
 

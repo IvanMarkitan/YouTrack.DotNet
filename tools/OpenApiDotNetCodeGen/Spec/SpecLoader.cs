@@ -782,9 +782,19 @@ internal static class SpecLoader
         return candidate;
     }
 
-    private static string? ReadBaseUrl(JsonElement root, string? fallbackBaseUrl)
+    private static string? ReadBaseUrl(JsonElement root, string? fallbackBaseUrl) =>
+        ReadServerUrl(root, Text(root, "$self")) ?? fallbackBaseUrl;
+
+    /// <summary>
+    /// The base URL the <c>servers</c> entry of <paramref name="owner"/> names, resolved the way the
+    /// document's root entry is: variables substituted, an http(s) URL taken as it stands and a
+    /// relative one resolved against <paramref name="relativeTo"/>. Null when the owner writes no
+    /// usable entry.
+    /// </summary>
+    private static string? ReadServerUrl(JsonElement owner, string? relativeTo)
     {
-        if (!root.TryGetProperty("servers", out var servers) ||
+        if (owner.ValueKind != JsonValueKind.Object ||
+            !owner.TryGetProperty("servers", out var servers) ||
             servers.ValueKind != JsonValueKind.Array ||
             servers.GetArrayLength() == 0 ||
             servers[0].ValueKind != JsonValueKind.Object ||
@@ -793,15 +803,20 @@ internal static class SpecLoader
             value.GetString() is not { } url ||
             string.IsNullOrWhiteSpace(url))
         {
-            return fallbackBaseUrl;
+            return null;
         }
 
-        url = SubstituteServerVariables(url, servers[0]);
+        return ResolveServerUrl(url, servers[0], relativeTo);
+    }
+
+    private static string? ResolveServerUrl(string url, JsonElement server, string? relativeTo)
+    {
+        url = SubstituteServerVariables(url, server);
 
         // A variable with no string default leaves a hole no caller can fill.
         if (url.IndexOf('{') >= 0 || url.IndexOf('}') >= 0)
         {
-            return fallbackBaseUrl;
+            return null;
         }
 
         // The client sends HTTP, so only http and https are usable: anything else, including the
@@ -811,17 +826,17 @@ internal static class SpecLoader
             return AsBaseUrl(url);
         }
 
-        // A relative server URL is resolved against the document's base URI: $self when it is
-        // absolute, otherwise the retrieval URI, which a local file cannot supply.
-        if (Text(root, "$self") is { } self &&
-            Uri.TryCreate(self, UriKind.Absolute, out var documentUri) &&
+        // A relative server URL is resolved against the document's base URI: $self for the root
+        // entry, the document's own base URL for a path or operation entry.
+        if (relativeTo is not null &&
+            Uri.TryCreate(relativeTo, UriKind.Absolute, out var documentUri) &&
             Uri.TryCreate(documentUri, url, out var resolved) &&
             IsHttp(resolved))
         {
             return AsBaseUrl(resolved.ToString());
         }
 
-        return fallbackBaseUrl;
+        return null;
     }
 
     /// <summary>
@@ -1141,6 +1156,8 @@ internal static class SpecLoader
                     Path = path,
                     PathLevel = pathLevel,
                     PathDescription = description,
+                    PathItem = item,
+                    DocumentBaseUrl = draft.DefaultBaseUrl,
                     Root = root,
                 });
             }
@@ -1163,6 +1180,8 @@ internal static class SpecLoader
                         Path = path,
                         PathLevel = pathLevel,
                         PathDescription = description,
+                        PathItem = item,
+                        DocumentBaseUrl = draft.DefaultBaseUrl,
                         Root = root,
                     });
                 }
@@ -1196,6 +1215,7 @@ internal static class SpecLoader
             Summary = Text(read.Operation, "summary") ??
                 Text(read.Operation, "description") ??
                 read.PathDescription,
+            BaseUrl = ReadOperationBaseUrl(read),
             Deprecated = read.Operation.TryGetProperty("deprecated", out var deprecated) &&
                 deprecated.ValueKind == JsonValueKind.True,
             Tags = ReadTags(read.Operation),
@@ -1212,6 +1232,18 @@ internal static class SpecLoader
 
         read.Operations.Add(model);
     }
+
+    /// <summary>
+    /// The base URL the operation sends to: its own <c>servers</c> entry when it writes a usable
+    /// one, its path item's when it does not, and null when neither does. A path or operation entry
+    /// is resolved against the document's own base URL, which the entry overrides rather than
+    /// inherits.
+    /// </summary>
+    private static string? ReadOperationBaseUrl(OperationRead read) =>
+        ReadServerUrl(read.Operation, read.DocumentBaseUrl) ??
+        (read.PathItem.ValueKind == JsonValueKind.Object
+            ? ReadServerUrl(read.PathItem, read.DocumentBaseUrl)
+            : null);
 
     /// <summary>
     /// Reads an operation's <c>callbacks</c> map. Each callback is a map of runtime expressions to

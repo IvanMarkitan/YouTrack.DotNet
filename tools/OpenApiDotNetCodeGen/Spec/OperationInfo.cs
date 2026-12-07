@@ -21,6 +21,14 @@ internal sealed record OperationInfo
     /// <summary>True when the operation itself is marked <c>deprecated</c>.</summary>
     public bool Deprecated { get; init; }
 
+    /// <summary>
+    /// The base URL the operation's own <c>servers</c> entry names, or its path item's when the
+    /// operation writes none; <see langword="null"/> when neither does, so the operation sends to
+    /// <see cref="Spec.DefaultBaseUrl"/>. A relative entry is resolved against the document base,
+    /// and an entry that cannot be used is left out rather than half-applied.
+    /// </summary>
+    public string? BaseUrl { get; init; }
+
     public IReadOnlyList<ParameterInfo> PathParameters { get; init; } = [];
 
     public IReadOnlyList<ParameterInfo> QueryParameters { get; init; } = [];
@@ -59,6 +67,7 @@ internal sealed record OperationInfo
         OperationId == other.OperationId &&
         Summary == other.Summary &&
         Deprecated == other.Deprecated &&
+        BaseUrl == other.BaseUrl &&
         NodeEquality.SameSequence(Tags, other.Tags) &&
         NodeEquality.SameSequence(PathParameters, other.PathParameters) &&
         NodeEquality.SameSequence(QueryParameters, other.QueryParameters) &&

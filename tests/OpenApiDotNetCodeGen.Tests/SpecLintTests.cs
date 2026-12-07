@@ -2041,14 +2041,9 @@ public sealed class SpecLintTests
             }
             """));
 
-        Assert.Contains(
+        Assert.DoesNotContain(
             report.Findings,
-            finding => finding.Message ==
-                "/x: path-level servers are ignored; only the document's servers[0].url is read");
-        Assert.Contains(
-            report.Findings,
-            finding => finding.Message ==
-                "GET /x: operation servers are ignored; only the document's servers[0].url is read");
+            finding => finding.Message.Contains("servers are ignored", StringComparison.Ordinal));
         Assert.Contains(
             report.Findings,
             finding => finding.Message ==

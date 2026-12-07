@@ -710,7 +710,10 @@ internal static class SpecLint
         CheckAdditionalOperations(check);
     }
 
-    /// <summary>A path item's own <c>servers</c>, which a run reads from the document's instead.</summary>
+    /// <summary>
+    /// A path item's own <c>servers</c>. A list is read as the base URL its operations send to, so
+    /// only a value that is not a list is reported.
+    /// </summary>
     private static void CheckPathServers(PathCheck check)
     {
         if (check.Item["servers"] is not { } pathServers)
@@ -718,11 +721,7 @@ internal static class SpecLint
             return;
         }
 
-        if (pathServers is JsonArray { Count: > 0 })
-        {
-            check.Walk.Findings.Add(new LintFinding.PathServersIgnored(check.Path));
-        }
-        else if (pathServers is not JsonArray)
+        if (pathServers is not JsonArray)
         {
             check.Walk.Findings.Add(new LintFinding.ServersNotAnArray(check.Path));
         }
@@ -910,16 +909,11 @@ internal static class SpecLint
 
         CheckCallbacks(where, operation, document, findings);
 
-        if (operation["servers"] is { } operationServers)
+        // An operation's own servers are read as the base URL it sends to, so only a value that is
+        // not a list is reported.
+        if (operation["servers"] is { } operationServers && operationServers is not JsonArray)
         {
-            if (operationServers is JsonArray { Count: > 0 })
-            {
-                findings.Add(new LintFinding.OperationServersIgnored(where));
-            }
-            else if (operationServers is not JsonArray)
-            {
-                findings.Add(new LintFinding.ServersNotAnArray(where));
-            }
+            findings.Add(new LintFinding.ServersNotAnArray(where));
         }
     }
 

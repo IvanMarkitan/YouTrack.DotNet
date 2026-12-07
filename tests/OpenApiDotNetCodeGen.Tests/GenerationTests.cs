@@ -1424,7 +1424,7 @@ public sealed class GenerationTests
     }
 
     [Fact]
-    public void Generate_KeepsTheRootServerWhenCallbacksWebhooksAndServersAppear()
+    public void Generate_SendsToTheRootAnOperationOrItsPathDeclares()
     {
         var root = Scratch();
         try
@@ -1442,41 +1442,32 @@ public sealed class GenerationTests
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
             Assert.Equal(1, result.ModelCount);
-            Assert.Equal(1, result.OperationCount);
+            Assert.Equal(2, result.OperationCount);
             Assert.Equal("https://root.example/api/", result.BaseUrl);
             Assert.DoesNotContain(
                 result.LintFindings,
                 finding => finding.Severity == LintSeverity.Error);
-            Assert.Equal(
-                3,
-                result.LintFindings.Count(finding => finding.Severity == LintSeverity.Warning));
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Message.Contains("servers are ignored", StringComparison.Ordinal));
             Assert.Contains(
                 result.LintFindings,
                 finding => finding.Message == "webhooks are not generated as client operations");
-            Assert.Contains(
-                result.LintFindings,
-                finding => finding.Message ==
-                    "/items: path-level servers are ignored; only the document's servers[0].url is read");
-            Assert.Contains(
-                result.LintFindings,
-                finding => finding.Message ==
-                    "GET /items: operation servers are ignored; only the document's servers[0].url is read");
             Assert.DoesNotContain(
                 result.LintFindings,
                 finding => finding.Message.Contains("callbacks are not generated"));
 
-            var features = Directory.GetFiles(
-                Path.Combine(sdk, "Features"),
-                "*.cs",
-                SearchOption.AllDirectories);
-            Assert.NotEmpty(features);
-            Assert.All(features, path =>
-            {
-                var text = File.ReadAllText(path);
-                Assert.DoesNotContain("root.example", text);
-                Assert.DoesNotContain("path.example", text);
-                Assert.DoesNotContain("op.example", text);
-            });
+            var features = string.Join(
+                "\n",
+                Directory
+                    .GetFiles(Path.Combine(sdk, "Features"), "*.cs", SearchOption.AllDirectories)
+                    .Select(File.ReadAllText));
+
+            // The operation's own entry is taken as written; the path item's relative one is
+            // resolved against the document base.
+            Assert.Contains("\"https://op.example/api/\" + ApiEndpoints.", features);
+            Assert.Contains("\"https://root.example/api/v2/\" + ApiEndpoints.", features);
+            Assert.DoesNotContain("\"https://root.example/api/\" + ApiEndpoints.", features);
         }
         finally
         {
@@ -3518,10 +3509,13 @@ public sealed class GenerationTests
           },
           "paths": {
             "/items": {
-              "servers": [ { "url": "https://path.example/api" } ],
+              "servers": [ { "url": "v2" } ],
               "get": {
                 "servers": [ { "url": "https://op.example/api" } ],
                 "callbacks": { "onEvent": {} },
+                "responses": { "204": { "description": "ok" } }
+              },
+              "put": {
                 "responses": { "204": { "description": "ok" } }
               }
             }

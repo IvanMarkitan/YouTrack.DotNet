@@ -227,7 +227,9 @@ The 3.2 constructs that change generated code are read too:
   `headers`, `allowReserved` or wildcard `contentType`; a text response returns `string` and a
   binary one a `Stream`, which the transport hands back unread so a caller copies a large download
   as it arrives — `--buffer-binary` reads it into a `byte[]` instead;
-- server variables and an absolute `$self`, used to resolve a relative `servers[0].url`;
+- server variables, an absolute `$self` used to resolve a relative root `servers[0].url`, and a path
+  item's or operation's own `servers` entry — every operation under it sends to that root, and a
+  relative entry is resolved against the document base;
 - a map (`type: object` with `additionalProperties`), typed `Dictionary<string, T>` from its value
   schema at a property, an `items` element, a component root, a request body and a response. A bare
   `additionalProperties: true`, and a free-form `type: object` that names neither a member nor a
@@ -311,6 +313,9 @@ reads the rule file next to the document, and a path reads one elsewhere — the
 `--base-url` supplies the base URL a document without `servers` lacks. Without it the run falls back to
 `https://<service>.example.com/api/` — `example.com` is reserved by RFC 2606, so the placeholder never
 resolves — and `--scaffold` still refuses, because a placeholder must not ship as a package default.
+The base URL is the document's alone: an operation that writes its own `servers` sends there, one that
+writes none inherits its path item's, and a relative entry is resolved against the document base the
+root entry was resolved against.
 `--file-suffix` sets what is appended to every file stem: empty (the default) keeps `<stem>.cs`, `.g.cs`
 marks a file as generated, and any other extension replaces `.cs`. `tools/generate_wiki.py` scans `*.cs`, so any other extension
 hides the files from it. The library exposes the same values on
@@ -560,8 +565,7 @@ repaired in memory:
 - **Warnings** are printed and generation continues: a `oneOf`/`anyOf` or type union that no single
   discriminated base can carry, and so maps to `JsonElement` (the members of one that are all
   references into such a hierarchy are typed as that base), a parameter with neither `schema` nor
-  `content`, a webhook not becoming a client operation, path- or operation-level
-  `servers` being replaced by the root server, the
+  `content`, a webhook not becoming a client operation, the
   `headers` of a status the method does not select, a `false` schema in a 3.1 or 3.2 document, which
   accepts no value and leaves no C# type that could express that, a `deepObject` parameter, a header
   parameter named `Accept`, `Content-Type` or `Authorization` being ignored by the transport,

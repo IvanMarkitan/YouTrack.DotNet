@@ -116,9 +116,6 @@ public abstract record LintFinding
         PathItemNotAnObject { Path: var path } => (
             LintSeverity.Error,
             $"{path}: path item is not an object"),
-        PathServersIgnored { Path: var path } => (
-            LintSeverity.Warning,
-            $"{path}: path-level servers are ignored; only the document's servers[0].url is read"),
         ServersNotAnArray { Where: var where } => (
             LintSeverity.Error,
             $"{where}: servers is not an array"),
@@ -152,9 +149,6 @@ public abstract record LintFinding
         CallbackDeliveryNotAnObject { Where: var where, Expression: var expression } => (
             LintSeverity.Error,
             $"{where}: callback delivery '{expression}' is not a path item"),
-        OperationServersIgnored { Where: var where } => (
-            LintSeverity.Warning,
-            $"{where}: operation servers are ignored; only the document's servers[0].url is read"),
         ParametersNotAnArray { Where: var where } => (
             LintSeverity.Error,
             $"{where}: parameters is not an array"),
@@ -442,8 +436,6 @@ public abstract record LintFinding
 
     public sealed record PathItemNotAnObject(string Path) : LintFinding;
 
-    public sealed record PathServersIgnored(string Path) : LintFinding;
-
     public sealed record ServersNotAnArray(string Where) : LintFinding;
 
     public sealed record PathItemFieldUnknown(string Path, string Field) : LintFinding;
@@ -465,8 +457,6 @@ public abstract record LintFinding
     public sealed record CallbackNotAnObject(string Where, string Name) : LintFinding;
 
     public sealed record CallbackDeliveryNotAnObject(string Where, string Expression) : LintFinding;
-
-    public sealed record OperationServersIgnored(string Where) : LintFinding;
 
     public sealed record ParametersNotAnArray(string Where) : LintFinding;
 
