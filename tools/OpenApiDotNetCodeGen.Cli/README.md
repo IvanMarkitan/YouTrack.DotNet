@@ -202,6 +202,37 @@ with it — the three folder names come from the service, not from an argument.
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out --scaffold --split-projects
 ```
 
+### Where a tree puts what it writes
+
+The folder shape is not the one a design brief usually names — a csproj, `Models/`, `Clients/` and
+`DependencyInjection/` across the top. A run fills this shape instead, and `--split-projects` moves
+the same files into the project that owns them, `Models/` into `.Contracts` and the rest into `.Sdk`
+and `.Api`, without renaming anything inside:
+
+| Path | What sits there |
+| --- | --- |
+| `Models/<Domain>/` | the generated models, one folder per model domain |
+| `Features/<Group>/` | the generated group interface, client, route constants and endpoints |
+| `Features/Shared/` | the generated `ApiEndpoints.cs` and the client interface |
+| `Transport/` | the scaffolded `ApiResponse.cs`, `ApiError.cs` and `<Service>BearerTokenHandler.cs` |
+| project root | the scaffolded client class, `<Service>Json.cs`, `<Service>ServiceCollectionExtensions.cs` and the csproj |
+
+Departing from that brief is deliberate:
+
+- There is no `Clients/` folder because a group's client belongs beside its interface, its route
+  constants and its endpoints, so one feature is one folder to open and one folder to read. A
+  single `Clients/` folder would split every feature across two places.
+- There is no `DependencyInjection/` folder because the two files it would hold — the JSON options
+  and the `Add<Service>Api` extension — are edited together with the client class they configure,
+  and all three sit at the root, where a reader who wants the entry point looks first.
+- `Transport/` is a folder of its own because the response envelope, the error type and the bearer
+  handler are the part of the tree a run never regenerates. Keeping them out of `Models/` and
+  `Features/` keeps the folders a rerun owns apart from the files a hand may edit.
+
+That split is also what makes a rerun safe: it rewrites the generated `Models/` and `Features/`
+files and never overwrites a scaffolded file it finds already there, so a change to the envelope,
+the handler or the DI extension survives the next run.
+
 The package options apply only to scaffolding, which every run does unless `--no-scaffold` is given.
 Every package property is written, and a value left
 out becomes a placeholder that makes `dotnet pack` fail until it is replaced, so a generated package
