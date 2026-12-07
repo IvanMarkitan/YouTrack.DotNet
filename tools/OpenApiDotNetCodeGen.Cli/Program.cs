@@ -1,23 +1,30 @@
 using OpenApiDotNetCodeGen;
 using OpenApiDotNetCodeGen.Cli;
 
-if (args.Length > 0 && args[0] == "refresh")
+// The verbs are commands in one tree, so the parsed invocation — not args[0] — names the one that runs.
+var invocation = Cli.Invoke(args, Console.Out);
+if (invocation.ExitCode is { } exitCode)
 {
-    return await RefreshCommand.RunAsync(args[1..], Console.Out, Console.Error);
+    return exitCode;
 }
 
-if (args.Length > 0 && args[0] == "validate")
+if (invocation.Command == "refresh")
 {
-    return Validate(args[1..]);
+    return await RefreshCommand.RunAsync(invocation.Arguments, Console.Out, Console.Error);
 }
 
-if (args.Length > 0 && args[0] == "init")
+if (invocation.Command == "validate")
 {
-    return InitCommand.Run(args[1..], Console.In, Console.Out, Console.Error);
+    return Validate(invocation.Arguments);
+}
+
+if (invocation.Command == "init")
+{
+    return InitCommand.Run(invocation.Arguments, Console.In, Console.Out, Console.Error);
 }
 
 var arguments = new GenerateArguments();
-switch (arguments.Parse(args))
+switch (arguments.Parse(invocation.Arguments))
 {
     case ParseOutcome.Help:
         Console.Out.WriteLine(Usage.Text);
@@ -235,13 +242,17 @@ static int Validate(string[] args)
         return 0;
     }
 
-    if (args.Length != 1 || string.IsNullOrWhiteSpace(args[0]))
+    var parse = Cli.ValidateVerb.Parse(args);
+    var documented = args.Length == 1 && parse.Errors.Count == 0
+        ? parse.GetValue(Cli.ValidateShape.Spec)
+        : null;
+    if (documented is null || string.IsNullOrWhiteSpace(documented))
     {
         Console.Error.WriteLine(Usage.Text);
         return 2;
     }
 
-    var path = Path.GetFullPath(args[0]);
+    var path = Path.GetFullPath(documented);
     var result = CodeGenerator.Validate(path);
     if (result.Error is not null)
     {

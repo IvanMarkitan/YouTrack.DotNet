@@ -1,3 +1,6 @@
+using System.CommandLine;
+using System.CommandLine.Parsing;
+
 namespace OpenApiDotNetCodeGen.Cli;
 
 internal enum ParseOutcome
@@ -91,368 +94,162 @@ internal sealed class GenerateArguments
 
     public ParseOutcome Parse(string[] args)
     {
-        var positional = new List<string>();
-
-        for (var index = 0; index < args.Length; index++)
+        // The tree reads the shape; the scan reads the two things it cannot: a token no verb knows,
+        // and a value option whose value is really the next option, or a positional it would swallow.
+        var outcome = Cli.Scan(args, Cli.GenerateShape.Arity, out var scanError);
+        if (outcome != ParseOutcome.Valid)
         {
-            switch (args[index])
-            {
-                case "-h" or "--help":
-                    return ParseOutcome.Help;
-                case "--validate":
-                    ValidateSchema = true;
-                    break;
-                case "--namespace":
-                    if (!Take(args, ref index, out var ns))
-                    {
-                        return Fail("--namespace needs a value.");
-                    }
-
-                    if (!Naming.IsNamespace(ns))
-                    {
-                        return Fail("--namespace must be a dotted C# namespace, for example Acme.Sdk.");
-                    }
-
-                    Namespace = ns;
-                    break;
-                case "--contracts-namespace":
-                    if (!Take(args, ref index, out var contracts))
-                    {
-                        return Fail("--contracts-namespace needs a value.");
-                    }
-
-                    if (!Naming.IsNamespace(contracts))
-                    {
-                        return Fail(
-                            "--contracts-namespace must be a dotted C# namespace, for example Acme.Sdk.Models.");
-                    }
-
-                    ContractsNamespace = contracts;
-                    break;
-                case "--client":
-                    if (!Take(args, ref index, out var client))
-                    {
-                        return Fail("--client needs a value.");
-                    }
-
-                    if (!Naming.IsIdentifier(client))
-                    {
-                        return Fail("--client must be a C# identifier, for example AcmeClient.");
-                    }
-
-                    ClientClassName = client;
-                    break;
-                case "--interface":
-                    if (!Take(args, ref index, out var api))
-                    {
-                        return Fail("--interface needs a value.");
-                    }
-
-                    if (!Naming.IsIdentifier(api))
-                    {
-                        return Fail("--interface must be a C# identifier, for example IAcmeApi.");
-                    }
-
-                    ApiInterfaceName = api;
-                    break;
-                case "--service":
-                    if (!Take(args, ref index, out var service))
-                    {
-                        return Fail("--service needs a value.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(service))
-                    {
-                        return Fail("--service must not be empty or whitespace.");
-                    }
-
-                    ServiceName = service;
-                    break;
-                case "--base-url":
-                    if (!Take(args, ref index, out var baseUrl))
-                    {
-                        return Fail("--base-url needs a value.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(baseUrl))
-                    {
-                        return Fail("--base-url must not be empty or whitespace.");
-                    }
-
-                    FallbackBaseUrl = baseUrl;
-                    break;
-                case "--file-suffix":
-                    if (!Take(args, ref index, out var suffix))
-                    {
-                        return Fail("--file-suffix needs a value; use \"\" for plain .cs names.");
-                    }
-
-                    FileSuffix = suffix;
-                    _fileSuffixGiven = true;
-                    break;
-                case "--model-domains":
-                    if (!Take(args, ref index, out var modelDomains))
-                    {
-                        return Fail("--model-domains needs a value: 'flat', 'prefix', 'beside' or a rule file.");
-                    }
-
-                    ModelDomains = modelDomains;
-                    break;
-                case "--fallback-model-domain":
-                    if (!Take(args, ref index, out var fallbackModelDomain) ||
-                        string.IsNullOrWhiteSpace(fallbackModelDomain))
-                    {
-                        return Fail("--fallback-model-domain needs a folder name.");
-                    }
-
-                    if (FileNameRules.ContainsReserved(fallbackModelDomain))
-                    {
-                        return Fail("--fallback-model-domain must be a folder name with no path characters.");
-                    }
-
-                    FallbackModelDomain = fallbackModelDomain;
-                    break;
-                case "--write-model-domains":
-                    // No value writes the file beside the document, named after the spec's platform.
-                    if (index + 1 < args.Length && !IsOption(args[index + 1]))
-                    {
-                        if (string.IsNullOrWhiteSpace(args[index + 1]))
-                        {
-                            return Fail("--write-model-domains needs a file path.");
-                        }
-
-                        WriteModelDomains = args[++index];
-                    }
-                    else
-                    {
-                        WriteModelDomainsBeside = true;
-                    }
-
-                    break;
-                case "--compact-model-domains":
-                    CompactModelDomains = true;
-                    break;
-                case "--strict-model-domains":
-                    StrictModelDomains = true;
-                    break;
-                case "--json-schema":
-                    if (!Take(args, ref index, out var jsonSchema) ||
-                        string.IsNullOrWhiteSpace(jsonSchema))
-                    {
-                        return Fail("--json-schema needs a directory.");
-                    }
-
-                    JsonSchemaDirectory = jsonSchema;
-                    break;
-                case "--scaffold":
-                    Scaffold = true;
-                    break;
-                case "--no-scaffold":
-                    Scaffold = false;
-                    break;
-                case "--clean":
-                    Clean = true;
-                    break;
-                case "--no-clean":
-                    Clean = false;
-                    break;
-                case "--split-projects":
-                    SplitProjects = true;
-                    break;
-                case "--container":
-                    Container = true;
-                    _containerGiven = true;
-                    break;
-                case "--no-container":
-                    Container = false;
-                    _containerGiven = true;
-                    break;
-                case "--output":
-                    if (!Take(args, ref index, out var outputDirectory))
-                    {
-                        return Fail("--output needs a directory.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(outputDirectory))
-                    {
-                        return Fail("--output must not be empty or whitespace.");
-                    }
-
-                    OutputDirectory = outputDirectory;
-                    break;
-                case "--project-name":
-                    if (!Take(args, ref index, out var projectName))
-                    {
-                        return Fail("--project-name needs a name.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(projectName))
-                    {
-                        return Fail("--project-name must not be empty or whitespace.");
-                    }
-
-                    if (FileNameRules.ContainsReserved(projectName))
-                    {
-                        return Fail("--project-name must be a name with no path characters.");
-                    }
-
-                    ProjectName = projectName;
-                    break;
-                case "--package-version":
-                    if (!Take(args, ref index, out var packageVersion))
-                    {
-                        return Fail("--package-version needs a value.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(packageVersion))
-                    {
-                        return Fail("--package-version must not be empty or whitespace.");
-                    }
-
-                    PackageVersion = packageVersion;
-                    break;
-                case "--package-author":
-                    if (!Take(args, ref index, out var packageAuthor))
-                    {
-                        return Fail("--package-author needs a value.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(packageAuthor))
-                    {
-                        return Fail("--package-author must not be empty or whitespace.");
-                    }
-
-                    PackageAuthor = packageAuthor;
-                    break;
-                case "--package-copyright-holder":
-                    if (!Take(args, ref index, out var packageHolder))
-                    {
-                        return Fail("--package-copyright-holder needs a value.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(packageHolder))
-                    {
-                        return Fail("--package-copyright-holder must not be empty or whitespace.");
-                    }
-
-                    PackageCopyrightHolder = packageHolder;
-                    break;
-                case "--package-url":
-                    if (!Take(args, ref index, out var packageUrl))
-                    {
-                        return Fail("--package-url needs a value.");
-                    }
-
-                    // An empty URL is the documented way to leave the property out, so only a blank
-                    // value is refused; the four sibling flags read "" the same way.
-                    if (packageUrl.Length > 0 && string.IsNullOrWhiteSpace(packageUrl))
-                    {
-                        return Fail("--package-url must be empty or a URL, not whitespace.");
-                    }
-
-                    PackageUrl = packageUrl;
-                    break;
-                case "--package-tags":
-                    if (!Take(args, ref index, out var packageTags))
-                    {
-                        return Fail("--package-tags needs a value; use \"\" for no shared tags.");
-                    }
-
-                    PackageTags = packageTags;
-                    break;
-                case "--package-license":
-                    if (!Take(args, ref index, out var packageLicense))
-                    {
-                        return Fail("--package-license needs a value; use \"\" for no license.");
-                    }
-
-                    PackageLicense = packageLicense;
-                    break;
-                case "--package-description":
-                    if (!Take(args, ref index, out var packageDescription))
-                    {
-                        return Fail("--package-description needs a value.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(packageDescription))
-                    {
-                        return Fail("--package-description must not be empty or whitespace.");
-                    }
-
-                    PackageDescription = packageDescription;
-                    break;
-                case "--package-contracts-description":
-                    if (!Take(args, ref index, out var contractsDescription))
-                    {
-                        return Fail("--package-contracts-description needs a value.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(contractsDescription))
-                    {
-                        return Fail("--package-contracts-description must not be empty or whitespace.");
-                    }
-
-                    PackageContractsDescription = contractsDescription;
-                    break;
-                case "--package-api-description":
-                    if (!Take(args, ref index, out var apiDescription))
-                    {
-                        return Fail("--package-api-description needs a value.");
-                    }
-
-                    if (string.IsNullOrWhiteSpace(apiDescription))
-                    {
-                        return Fail("--package-api-description must not be empty or whitespace.");
-                    }
-
-                    PackageApiDescription = apiDescription;
-                    break;
-                case "--package-readme":
-                    if (!Take(args, ref index, out var packageReadme))
-                    {
-                        return Fail("--package-readme needs a value; use \"\" to pack no readme.");
-                    }
-
-                    PackageReadme = packageReadme;
-                    break;
-                case "--package-icon":
-                    if (!Take(args, ref index, out var packageIcon))
-                    {
-                        return Fail("--package-icon needs a value; use \"\" to pack no icon.");
-                    }
-
-                    PackageIcon = packageIcon;
-                    break;
-                default:
-                    if (args[index].StartsWith("--", StringComparison.Ordinal))
-                    {
-                        return Fail($"unknown option '{args[index]}'.");
-                    }
-
-                    positional.Add(args[index]);
-                    break;
-            }
+            return outcome == ParseOutcome.Help ? ParseOutcome.Help : Fail(scanError!);
         }
 
-        // No positional is valid here: a run whose folder carries an apigen.config.json takes the document
-        // from that file, and the caller reports the missing document when the file offers none.
-        if (positional.Count > 3)
+        var parse = Cli.Root.Parse(args);
+        if (parse.Errors.Count > 0)
         {
-            return Fail("expected <openapi.json|yaml> [sdk-directory] [contracts-directory].");
+            return Fail(
+                parse.UnmatchedTokens.Count > 0
+                    ? "expected <openapi.json|yaml> [sdk-directory] [contracts-directory]."
+                    : parse.Errors[0].Message);
+        }
+
+        Bind(parse);
+        return Check();
+    }
+
+    /// <summary>Reads every value the tree bound, leaving the documented default where the run gave none.</summary>
+    private void Bind(ParseResult parse)
+    {
+        SpecPath = parse.GetValue(Cli.GenerateShape.Spec);
+        SdkDirectory = parse.GetValue(Cli.GenerateShape.SdkDirectory);
+        ContractsDirectory = parse.GetValue(Cli.GenerateShape.ContractsDirectory);
+        ValidateSchema = parse.GetValue(Cli.GenerateShape.ValidateSchema);
+        Namespace = parse.GetValue(Cli.GenerateShape.Namespace);
+        ContractsNamespace = parse.GetValue(Cli.GenerateShape.ContractsNamespace);
+        ClientClassName = parse.GetValue(Cli.GenerateShape.Client);
+        ApiInterfaceName = parse.GetValue(Cli.GenerateShape.Interface);
+        ServiceName = parse.GetValue(Cli.GenerateShape.Service);
+        FallbackBaseUrl = parse.GetValue(Cli.GenerateShape.BaseUrl);
+        ModelDomains = parse.GetValue(Cli.GenerateShape.ModelDomains);
+        FallbackModelDomain = parse.GetValue(Cli.GenerateShape.FallbackModelDomain);
+        CompactModelDomains = parse.GetValue(Cli.GenerateShape.CompactModelDomains);
+        StrictModelDomains = parse.GetValue(Cli.GenerateShape.StrictModelDomains);
+        JsonSchemaDirectory = parse.GetValue(Cli.GenerateShape.JsonSchema);
+        SplitProjects = parse.GetValue(Cli.GenerateShape.SplitProjects);
+        OutputDirectory = parse.GetValue(Cli.GenerateShape.Output);
+        ProjectName = parse.GetValue(Cli.GenerateShape.ProjectName);
+        PackageVersion = parse.GetValue(Cli.GenerateShape.PackageVersion);
+        PackageAuthor = parse.GetValue(Cli.GenerateShape.PackageAuthor);
+        PackageCopyrightHolder = parse.GetValue(Cli.GenerateShape.PackageCopyrightHolder);
+        PackageUrl = parse.GetValue(Cli.GenerateShape.PackageUrl);
+        PackageTags = parse.GetValue(Cli.GenerateShape.PackageTags);
+        PackageLicense = parse.GetValue(Cli.GenerateShape.PackageLicense);
+        PackageDescription = parse.GetValue(Cli.GenerateShape.PackageDescription);
+        PackageContractsDescription = parse.GetValue(Cli.GenerateShape.PackageContractsDescription);
+        PackageApiDescription = parse.GetValue(Cli.GenerateShape.PackageApiDescription);
+        PackageReadme = parse.GetValue(Cli.GenerateShape.PackageReadme);
+        PackageIcon = parse.GetValue(Cli.GenerateShape.PackageIcon);
+
+        // A switch that is absent is false, so its opposite is the default the run starts from.
+        Scaffold = !parse.GetValue(Cli.GenerateShape.NoScaffold);
+        Clean = !parse.GetValue(Cli.GenerateShape.NoClean);
+        Container = !parse.GetValue(Cli.GenerateShape.NoContainer);
+
+        // An empty suffix and a container are the defaults too, so the run remembers which flags were
+        // given before a saved answer may fill them.
+        _fileSuffixGiven = parse.GetResult(Cli.GenerateShape.FileSuffix) is not null;
+        _containerGiven =
+            Cli.Given(parse, Cli.GenerateShape.Container) ||
+            Cli.Given(parse, Cli.GenerateShape.NoContainer);
+        FileSuffix = parse.GetValue(Cli.GenerateShape.FileSuffix) ?? GenerationOptions.DefaultFileSuffix;
+
+        // No value names the file beside the document; a blank one is refused below.
+        if (parse.GetResult(Cli.GenerateShape.WriteModelDomains) is not null)
+        {
+            var written = parse.GetValue(Cli.GenerateShape.WriteModelDomains);
+            if (written is null)
+            {
+                WriteModelDomainsBeside = true;
+            }
+            else
+            {
+                WriteModelDomains = written;
+            }
+        }
+    }
+
+    /// <summary>The questions the bound answers raise: what a shape cannot state on its own.</summary>
+    private ParseOutcome Check()
+    {
+        if (WriteModelDomains is not null && string.IsNullOrWhiteSpace(WriteModelDomains))
+        {
+            return Fail("--write-model-domains needs a file path.");
         }
 
         // Path.GetFullPath rejects an empty or blank value with an ArgumentException, so a path is
         // refused here where every other bad argument is.
-        if (positional.Exists(static value => string.IsNullOrWhiteSpace(value)))
+        if (SpecPath is not null && string.IsNullOrWhiteSpace(SpecPath) ||
+            SdkDirectory is not null && string.IsNullOrWhiteSpace(SdkDirectory) ||
+            ContractsDirectory is not null && string.IsNullOrWhiteSpace(ContractsDirectory))
         {
             return Fail("the spec, sdk and contracts paths must not be empty or whitespace.");
         }
 
-        if (positional.Count > 0)
+        if (Namespace is not null && !Naming.IsNamespace(Namespace))
         {
-            SpecPath = positional[0];
-            SdkDirectory = positional.Count >= 2 ? positional[1] : null;
-            ContractsDirectory = positional.Count == 3 ? positional[2] : null;
+            return Fail("--namespace must be a dotted C# namespace, for example Acme.Sdk.");
+        }
+
+        if (ContractsNamespace is not null && !Naming.IsNamespace(ContractsNamespace))
+        {
+            return Fail(
+                "--contracts-namespace must be a dotted C# namespace, for example Acme.Sdk.Models.");
+        }
+
+        if (ClientClassName is not null && !Naming.IsIdentifier(ClientClassName))
+        {
+            return Fail("--client must be a C# identifier, for example AcmeClient.");
+        }
+
+        if (ApiInterfaceName is not null && !Naming.IsIdentifier(ApiInterfaceName))
+        {
+            return Fail("--interface must be a C# identifier, for example IAcmeApi.");
+        }
+
+        if (ServiceName is not null && string.IsNullOrWhiteSpace(ServiceName))
+        {
+            return Fail("--service must not be empty or whitespace.");
+        }
+
+        if (FallbackBaseUrl is not null && string.IsNullOrWhiteSpace(FallbackBaseUrl))
+        {
+            return Fail("--base-url must not be empty or whitespace.");
+        }
+
+        if (FallbackModelDomain is not null && string.IsNullOrWhiteSpace(FallbackModelDomain))
+        {
+            return Fail("--fallback-model-domain needs a folder name.");
+        }
+
+        if (JsonSchemaDirectory is not null && string.IsNullOrWhiteSpace(JsonSchemaDirectory))
+        {
+            return Fail("--json-schema needs a directory.");
+        }
+
+        if (OutputDirectory is not null && string.IsNullOrWhiteSpace(OutputDirectory))
+        {
+            return Fail("--output must not be empty or whitespace.");
+        }
+
+        if (ProjectName is not null)
+        {
+            if (string.IsNullOrWhiteSpace(ProjectName))
+            {
+                return Fail("--project-name must not be empty or whitespace.");
+            }
+
+            if (FileNameRules.ContainsReserved(ProjectName))
+            {
+                return Fail("--project-name must be a name with no path characters.");
+            }
         }
 
         if (FileSuffix.Length > 0 &&
@@ -462,6 +259,42 @@ internal sealed class GenerateArguments
         {
             return Fail(
                 "--file-suffix must be empty or an extension such as '.g.cs', with no path characters.");
+        }
+
+        if (Blank(PackageVersion))
+        {
+            return Fail("--package-version needs a value.");
+        }
+
+        if (Blank(PackageAuthor))
+        {
+            return Fail("--package-author needs a value.");
+        }
+
+        if (Blank(PackageCopyrightHolder))
+        {
+            return Fail("--package-copyright-holder needs a value.");
+        }
+
+        // An empty URL is the documented way to leave the property out, so only a blank one is refused.
+        if (PackageUrl is { Length: > 0 } url && string.IsNullOrWhiteSpace(url))
+        {
+            return Fail("--package-url must be empty or a URL, not whitespace.");
+        }
+
+        if (Blank(PackageDescription))
+        {
+            return Fail("--package-description needs a value.");
+        }
+
+        if (Blank(PackageContractsDescription))
+        {
+            return Fail("--package-contracts-description needs a value.");
+        }
+
+        if (Blank(PackageApiDescription))
+        {
+            return Fail("--package-api-description needs a value.");
         }
 
         if (CompactModelDomains && WriteModelDomains is null && !WriteModelDomainsBeside)
@@ -625,26 +458,11 @@ internal sealed class GenerateArguments
             PackageIcon = Option<string>.From(PackageIcon),
         };
 
+    private static bool Blank(string? value) => value is not null && string.IsNullOrWhiteSpace(value);
+
     private ParseOutcome Fail(string message)
     {
         Error = message;
         return ParseOutcome.Invalid;
     }
-
-    private static bool Take(string[] args, ref int index, out string value)
-    {
-        // An option that follows is a missing value, not a name: "--client --nope" must not
-        // declare a class called "--nope", and "--service -h" must not name a product "-h".
-        if (index + 1 >= args.Length || IsOption(args[index + 1]))
-        {
-            value = string.Empty;
-            return false;
-        }
-
-        value = args[++index];
-        return true;
-    }
-
-    private static bool IsOption(string token) =>
-        token.StartsWith("--", StringComparison.Ordinal) || token == "-h";
 }

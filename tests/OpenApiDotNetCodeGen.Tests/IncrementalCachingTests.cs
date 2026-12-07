@@ -1,6 +1,4 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Text;
 using OpenApiDotNetCodeGen.SourceGenerator;
 
 namespace OpenApiDotNetCodeGen.Tests;
@@ -15,8 +13,8 @@ public sealed class IncrementalCachingTests
     [Fact]
     public void Pipeline_AnUnchangedRebuildReusesEveryFile()
     {
-        GeneratorDriver driver = Create(new Document("pets.openapi.json", Plain));
-        var compilation = Compilation();
+        GeneratorDriver driver = Create(new GeneratorHarness.Document("pets.openapi.json", Plain));
+        var compilation = GeneratorHarness.Compilation();
 
         driver = driver.RunGenerators(compilation);
         var first = Entries(driver);
@@ -29,21 +27,22 @@ public sealed class IncrementalCachingTests
         Assert.All(
             second,
             static item => Assert.Equal(IncrementalStepRunReason.Cached, item.Output));
+        Assert.Empty(GeneratorHarness.Compile(driver.GetRunResult().Results[0]));
     }
 
     [Fact]
     public void Pipeline_AChangedPropertyReEmitsOnlyItsOwnFile()
     {
-        var original = new Document("pets.openapi.json", Plain);
+        var original = new GeneratorHarness.Document("pets.openapi.json", Plain);
         GeneratorDriver driver = Create(original);
-        driver = driver.RunGenerators(Compilation());
+        driver = driver.RunGenerators(GeneratorHarness.Compilation());
         var before = Entries(driver);
         Assert.Contains(before, static item => Hint(item.Entry) == "pets/Models/Pet/Pet.cs");
 
         driver = driver.ReplaceAdditionalText(
             original,
-            new Document("pets.openapi.json", Documented));
-        driver = driver.RunGenerators(Compilation());
+            new GeneratorHarness.Document("pets.openapi.json", Documented));
+        driver = driver.RunGenerators(GeneratorHarness.Compilation());
         var after = Entries(driver);
 
         Assert.Equal(
@@ -54,6 +53,7 @@ public sealed class IncrementalCachingTests
             after
                 .Where(static item => item.Output is IncrementalStepRunReason.Modified or IncrementalStepRunReason.New)
                 .Select(static item => Hint(item.Entry)));
+        Assert.Empty(GeneratorHarness.Compile(driver.GetRunResult().Results[0]));
     }
 
     /// <summary>The hint of a file entry, or an empty key for a finding, which no step orders by name.</summary>
@@ -61,19 +61,7 @@ public sealed class IncrementalCachingTests
         entry is GenerationEntry.Source source ? source.File.HintName : string.Empty;
 
     private static GeneratorDriver Create(params AdditionalText[] documents) =>
-        CSharpGeneratorDriver.Create(
-            generators: [new OpenApiSourceGenerator().AsSourceGenerator()],
-            additionalTexts: documents,
-            driverOptions: new GeneratorDriverOptions(
-                IncrementalGeneratorOutputKind.None,
-                trackIncrementalGeneratorSteps: true));
-
-    private static CSharpCompilation Compilation() =>
-        CSharpCompilation.Create(
-            "Consumer",
-            [CSharpSyntaxTree.ParseText("namespace Consumer; public sealed class Anchor { }")],
-            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        GeneratorHarness.Driver(options: null, trackSteps: true, documents);
 
     private static List<(GenerationEntry Entry, IncrementalStepRunReason Output)> Entries(
         GeneratorDriver driver)
@@ -92,14 +80,6 @@ public sealed class IncrementalCachingTests
         return entries
             .OrderBy(static item => Hint(item.Entry), StringComparer.Ordinal)
             .ToList();
-    }
-
-    private sealed class Document(string path, string text) : AdditionalText
-    {
-        public override string Path => path;
-
-        public override SourceText GetText(CancellationToken cancellationToken = default) =>
-            SourceText.From(text);
     }
 
     private const string Plain =

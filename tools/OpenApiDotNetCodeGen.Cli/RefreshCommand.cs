@@ -5,60 +5,29 @@ internal static class RefreshCommand
 {
     internal static async Task<int> RunAsync(string[] args, TextWriter output, TextWriter error)
     {
-        string? url = null;
-        string? rewriteHost = null;
-        string? redactScopes = null;
-        var specsDirectory = "specs";
-
-        for (var index = 0; index < args.Length; index++)
+        switch (Cli.Scan(args, Cli.RefreshShape.Arity, out var scanError))
         {
-            switch (args[index])
-            {
-                case "--url":
-                    if (++index >= args.Length)
-                    {
-                        error.WriteLine("--url needs a value.");
-                        return 2;
-                    }
-
-                    url = args[index];
-                    break;
-                case "--specs":
-                    if (++index >= args.Length)
-                    {
-                        error.WriteLine("--specs needs a value.");
-                        return 2;
-                    }
-
-                    specsDirectory = args[index];
-                    break;
-                case "--rewrite-host":
-                    if (++index >= args.Length)
-                    {
-                        error.WriteLine("--rewrite-host needs a value.");
-                        return 2;
-                    }
-
-                    rewriteHost = args[index];
-                    break;
-                case "--redact-scopes":
-                    if (++index >= args.Length)
-                    {
-                        error.WriteLine("--redact-scopes needs a value.");
-                        return 2;
-                    }
-
-                    redactScopes = args[index];
-                    break;
-                case "-h" or "--help":
-                    output.WriteLine(Usage.Text);
-                    return 0;
-                default:
-                    error.WriteLine($"unknown option '{args[index]}'.");
-                    error.WriteLine(Usage.Text);
-                    return 2;
-            }
+            case ParseOutcome.Help:
+                output.WriteLine(Usage.Text);
+                return 0;
+            case ParseOutcome.Invalid:
+                error.WriteLine(scanError);
+                error.WriteLine(Usage.Text);
+                return 2;
         }
+
+        var parse = Cli.RefreshVerb.Parse(args);
+        if (parse.Errors.Count > 0)
+        {
+            error.WriteLine(parse.Errors[0].Message);
+            error.WriteLine(Usage.Text);
+            return 2;
+        }
+
+        var url = parse.GetValue(Cli.RefreshShape.Url);
+        var specsDirectory = parse.GetValue(Cli.RefreshShape.Specs) ?? "specs";
+        var rewriteHost = parse.GetValue(Cli.RefreshShape.RewriteHost);
+        var redactScopes = parse.GetValue(Cli.RefreshShape.RedactScopes);
 
         url ??= Environment.GetEnvironmentVariable("OPENAPI_URL");
         if (string.IsNullOrWhiteSpace(url))

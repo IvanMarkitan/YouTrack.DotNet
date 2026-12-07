@@ -44,6 +44,14 @@ public sealed class SourceGeneratorTests
     }
 
     [Fact]
+    public void Generate_TheEmittedTreeCompiles()
+    {
+        var result = Run(("petstore.openapi.json", PetStore));
+
+        Assert.Empty(GeneratorHarness.Compile(result));
+    }
+
+    [Fact]
     public void Generate_IgnoresAFileThatIsNotAnOpenApiDocument()
     {
         var result = Run(("notes.json", PetStore));
@@ -111,7 +119,7 @@ public sealed class SourceGeneratorTests
     {
         var result = Run(
             [("petstore.openapi.json", PetStore)],
-            new Options(
+            new GeneratorHarness.Options(
                 new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     ["build_property.OpenApiNamespace"] = "Acme",
@@ -131,7 +139,7 @@ public sealed class SourceGeneratorTests
     {
         var result = Run(
             [("petstore.openapi.json", PetStore)],
-            new Options(
+            new GeneratorHarness.Options(
                 new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     ["build_property.OpenApiNamespace"] = "FromProperty",
@@ -163,68 +171,20 @@ public sealed class SourceGeneratorTests
                 hint.StartsWith("petstore/", StringComparison.Ordinal) ||
                 hint.StartsWith("notes/", StringComparison.Ordinal),
                 hint));
+        Assert.Empty(GeneratorHarness.Compile(result));
     }
 
     private static string Text(GeneratorRunResult result, string hintName) =>
-        result.GeneratedSources
-            .Single(source => source.HintName == hintName)
-            .SourceText
-            .ToString();
+        GeneratorHarness.Text(result, hintName);
 
     private static GeneratorRunResult Run(
         params (string Path, string Text)[] documents) =>
-        Run(documents, new Options(new Dictionary<string, string>()));
+        GeneratorHarness.Run(documents);
 
     private static GeneratorRunResult Run(
         (string Path, string Text)[] documents,
-        AnalyzerConfigOptionsProvider options)
-    {
-        var compilation = CSharpCompilation.Create(
-            "Consumer",
-            [CSharpSyntaxTree.ParseText("namespace Consumer; public sealed class Anchor { }")],
-            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-
-        var driver = CSharpGeneratorDriver.Create(
-            generators: [new OpenApiSourceGenerator().AsSourceGenerator()],
-            additionalTexts: documents.Select(document => new Document(document.Path, document.Text)),
-            optionsProvider: options);
-
-        return driver
-            .RunGenerators(compilation)
-            .GetRunResult()
-            .Results[0];
-    }
-
-    private sealed class Document(string path, string text) : AdditionalText
-    {
-        public override string Path => path;
-
-        public override SourceText GetText(CancellationToken cancellationToken = default) =>
-            SourceText.From(text);
-    }
-
-    /// <summary>The build properties and per-file metadata a compilation hands a generator.</summary>
-    private sealed class Options(
-        IReadOnlyDictionary<string, string> properties,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? metadata = null)
-        : AnalyzerConfigOptionsProvider
-    {
-        public override AnalyzerConfigOptions GlobalOptions { get; } = new Values(properties);
-
-        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => new Values(new Dictionary<string, string>());
-
-        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) =>
-            new Values(
-                metadata is not null && metadata.TryGetValue(textFile.Path, out var values)
-                    ? values
-                    : new Dictionary<string, string>());
-
-        private sealed class Values(IReadOnlyDictionary<string, string> values) : AnalyzerConfigOptions
-        {
-            public override bool TryGetValue(string key, out string value) => values.TryGetValue(key, out value!);
-        }
-    }
+        AnalyzerConfigOptionsProvider options) =>
+        GeneratorHarness.Run(documents, options);
 
     private const string WithoutInfoVersion =
         """
