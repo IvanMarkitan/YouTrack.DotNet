@@ -85,6 +85,7 @@ internal static class SpecLoader
         }
 
         RegisterDefsModels(draft);
+        PreferDiscriminatorBase(draft);
         ResolvePointers(draft);
         CollectChildren(draft);
 
@@ -848,6 +849,114 @@ internal static class SpecLoader
             }
         }
     }
+
+    /// <summary>
+    /// Extends the first further <c>allOf</c> base that anchors a discriminator, when the base the
+    /// document wrote first anchors none. A C# class has one base, so a subtype that reaches the
+    /// discriminated base only through a further base would sit outside the hierarchy that base
+    /// declares: the base would name no type for it, and a reader would build the base class and drop
+    /// the subtype's own members. The base it displaces keeps its members by the same copy every
+    /// further base already gets.
+    /// </summary>
+    private static void PreferDiscriminatorBase(Draft draft)
+    {
+        foreach (var schema in draft.Schemas.ToList())
+        {
+            if (schema.ExtraBaseReferences.Count == 0 ||
+                schema.BaseReference is not { } baseReference ||
+                AnchorsDiscriminator(draft, baseReference))
+            {
+                continue;
+            }
+
+            if (schema.ExtraBaseReferences.FirstOrDefault(reference =>
+                    !Extends(draft, schema, reference) &&
+                    !Reaches(draft, reference, schema.Name) &&
+                    AnchorsDiscriminator(draft, reference)) is not { } promoted)
+            {
+                continue;
+            }
+
+            draft.Replace(schema with
+            {
+                BaseReference = promoted,
+                ExtraBaseReferences =
+                [
+                    baseReference,
+                    .. schema.ExtraBaseReferences.Where(reference => !SameTarget(draft, reference, promoted)),
+                ],
+            });
+        }
+    }
+
+    /// <summary>True when the bases a reference names carry a discriminator anywhere in their chain.</summary>
+    private static bool AnchorsDiscriminator(Draft draft, string reference) =>
+        Chain(draft, reference).Any(static schema => schema.DiscriminatorProperty is not null);
+
+    /// <summary>True when <paramref name="name"/> is one of the models a reference reaches.</summary>
+    private static bool Reaches(Draft draft, string reference, string name) =>
+        Chain(draft, reference).Any(schema => string.Equals(schema.Name, name, StringComparison.Ordinal));
+
+    /// <summary>True when the class already extends the model a reference names, near or further.</summary>
+    private static bool Extends(Draft draft, SchemaInfo schema, string reference)
+    {
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var current = schema.BaseReference;
+        while (current is not null && visited.Add(current))
+        {
+            if (SameTarget(draft, current, reference))
+            {
+                return true;
+            }
+
+            current = draft.SchemaOf(current)?.BaseReference;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The models a reference reaches through the bases it names: the one it points at and every base
+    /// above it, near or further, once each. A reference that names no model contributes nothing.
+    /// </summary>
+    private static IReadOnlyList<SchemaInfo> Chain(Draft draft, string reference)
+    {
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var reached = new List<SchemaInfo>();
+        var pending = new Stack<string>();
+        pending.Push(reference);
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            if (!visited.Add(current) || draft.SchemaOf(current) is not { } schema)
+            {
+                continue;
+            }
+
+            reached.Add(schema);
+            if (schema.BaseReference is { } baseReference)
+            {
+                pending.Push(baseReference);
+            }
+
+            foreach (var further in schema.ExtraBaseReferences)
+            {
+                pending.Push(further);
+            }
+        }
+
+        return reached;
+    }
+
+    /// <summary>
+    /// True when two references name the same model. A pointer into a <c>$defs</c> container and a
+    /// component name can reach the one schema, so the resolved name decides it when both resolve.
+    /// </summary>
+    private static bool SameTarget(Draft draft, string left, string right) =>
+        string.Equals(
+            draft.SchemaOf(left)?.Name ?? left,
+            draft.SchemaOf(right)?.Name ?? right,
+            StringComparison.Ordinal);
 
     /// <summary>
     /// Names the subtypes of each discriminated base: a base keeps the children that name it, so a

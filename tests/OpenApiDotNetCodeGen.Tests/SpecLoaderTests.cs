@@ -2872,7 +2872,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_ReportsADiscriminatorBaseReachedOnlyAsAFurtherAllOfBase()
+    public void Emit_JoinsADiscriminatorBaseReachedThroughAFurtherAllOfBase()
     {
         var spec = LoadPatched(
             """
@@ -2887,16 +2887,26 @@ public sealed class SpecLoaderTests
                     "discriminator": { "propertyName": "$type" },
                     "properties": { "id": { "type": "string" } }
                   },
-                  "Other": {
-                    "type": "object",
-                    "properties": { "other": { "type": "string" } }
+                  "Mid": {
+                    "allOf": [{ "$ref": "#/components/schemas/Root" }],
+                    "properties": { "mid": { "type": "string" } }
                   },
-                  "Sub": {
+                  "Aside": {
+                    "type": "object",
+                    "properties": { "aside": { "type": "string" } }
+                  },
+                  "Deep": {
                     "allOf": [
-                      { "$ref": "#/components/schemas/Other" },
-                      { "$ref": "#/components/schemas/Root" }
+                      { "$ref": "#/components/schemas/Aside" },
+                      { "$ref": "#/components/schemas/Mid" }
                     ],
                     "properties": { "own": { "type": "string" } }
+                  },
+                  "Direct": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Aside" },
+                      { "$ref": "#/components/schemas/Root" }
+                    ]
                   }
                 }
               }
@@ -2912,20 +2922,89 @@ public sealed class SpecLoaderTests
             Emitted.Write(sources);
             warnings.AddRange(emitted);
 
-            // A C# class cannot take the second base, so the edge Root → Sub is what the run has to
-            // say out loud; the class shape itself stays what single inheritance allows.
-            Assert.Contains(
-                "Sub: further allOf base Root carries a discriminator, but a C# class has one base; "
-                + "Root gets no subtype for Sub.",
-                warnings);
+            // The further base is the one that anchors the discriminator, so it becomes the C# base:
+            // Deep extends Mid two levels below Root, and both bases name the subtype they gained.
+            Assert.True(warnings.Count == 0, string.Join("; ", warnings));
 
             var root = File.ReadAllText(
                 Directory.GetFiles(directory, "Root.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("[JsonPolymorphic(TypeDiscriminatorPropertyName = \"$type\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Mid), \"Mid\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Deep), \"Deep\")]", root);
+            Assert.Contains("[JsonDerivedType(typeof(Direct), \"Direct\")]", root);
+
+            var mid = File.ReadAllText(
+                Directory.GetFiles(directory, "Mid.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("[JsonDerivedType(typeof(Deep), \"Deep\")]", mid);
+
+            var deep = File.ReadAllText(
+                Directory.GetFiles(directory, "Deep.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public partial record Deep : Mid", deep);
+            Assert.Contains("public string? Aside { get; init; }", deep);
+            Assert.Contains("public string? Own { get; init; }", deep);
+
+            var direct = File.ReadAllText(
+                Directory.GetFiles(directory, "Direct.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public partial record Direct : Root", direct);
+            Assert.Contains("public string? Aside { get; init; }", direct);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Emit_ReportsTheSecondDiscriminatorBaseAClassCannotExtend()
+    {
+        var spec = LoadPatched(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Left": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "$type" },
+                    "properties": { "id": { "type": "string" } }
+                  },
+                  "Right": {
+                    "type": "object",
+                    "discriminator": { "propertyName": "$type" },
+                    "properties": { "id": { "type": "string" } }
+                  },
+                  "Sub": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Left" },
+                      { "$ref": "#/components/schemas/Right" }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+        var warnings = new List<string>();
+        var directory = Scratch();
+        try
+        {
+            var (sources, emitted) = ModelEmitter.Emit(
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default);
+            Emitted.Write(sources);
+            warnings.AddRange(emitted);
+
+            // Two discriminated bases leave one of them outside the class, and that one is named:
+            // the first is the base it extends, so only the second has no subtype for the class.
+            Assert.Contains(
+                "Sub: further allOf base Right carries a discriminator, but a C# class has one base; "
+                + "Right gets no subtype for Sub.",
+                warnings);
+
             var sub = File.ReadAllText(
                 Directory.GetFiles(directory, "Sub.cs", SearchOption.AllDirectories).Single());
-            Assert.DoesNotContain("[JsonPolymorphic(", root);
-            Assert.Contains("public partial record Sub : Other", sub);
-            Assert.Contains("public required string Type { get; init; }", sub);
+            Assert.Contains("public partial record Sub : Left", sub);
         }
         finally
         {
