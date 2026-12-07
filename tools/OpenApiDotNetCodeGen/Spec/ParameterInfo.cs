@@ -38,6 +38,12 @@ internal sealed record ParameterInfo
 
     public bool AllowReserved { get; init; }
 
+    /// <summary>
+    /// True when the document lets a query parameter be sent with no value: the caller passing
+    /// null sends <c>?name=</c> rather than leaving the pair out.
+    /// </summary>
+    public bool AllowEmptyValue { get; init; }
+
     public bool Equals(ParameterInfo? other) =>
         other is not null &&
         Name == other.Name &&
@@ -50,6 +56,7 @@ internal sealed record ParameterInfo
         Style == other.Style &&
         Explode == other.Explode &&
         AllowReserved == other.AllowReserved &&
+        AllowEmptyValue == other.AllowEmptyValue &&
         NodeEquality.SameSchema(Schema, other.Schema);
 
     public override int GetHashCode() =>

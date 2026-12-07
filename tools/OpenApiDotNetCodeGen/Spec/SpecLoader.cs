@@ -2002,6 +2002,8 @@ internal static class SpecLoader
                 Explode = explode,
                 AllowReserved = entry.TryGetProperty("allowReserved", out var reserved) &&
                     reserved.ValueKind == JsonValueKind.True,
+                AllowEmptyValue = entry.TryGetProperty("allowEmptyValue", out var emptyValue) &&
+                    emptyValue.ValueKind == JsonValueKind.True,
             });
         }
 

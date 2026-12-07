@@ -2184,6 +2184,40 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_SendsTheNameOfAnEmptyAllowedQueryParameterWithNoValue()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "parameters": [
+                      { "name": "filter", "in": "query", "allowEmptyValue": true, "schema": { "type": "string" } },
+                      { "name": "kind", "in": "query", "required": true, "allowEmptyValue": true, "schema": { "type": "string" } },
+                      { "name": "q", "in": "query", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        Assert.Contains(
+            """if (filter is not null) queryParameters.Add(new("filter", filter));""",
+            client);
+        Assert.Contains(
+            """if (filter is null) queryParameters.Add(new("filter", string.Empty));""",
+            client);
+        Assert.Contains("string kind,", client);
+        Assert.DoesNotContain("if (kind is null)", client);
+        Assert.DoesNotContain("if (q is null) queryParameters.Add", client);
+    }
+
+    [Fact]
     public void Load_ToleratesMalformedShapes()
     {
         var spec = Load(

@@ -363,6 +363,12 @@ internal sealed class ClientEmitter
         {
             case QueryKind.String:
                 writer = writer.WithLine($"{guard}queryParameters.Add(new(\"{queryName}\", {name}));");
+                if (SendsEmptyValue(parameter))
+                {
+                    writer = writer.WithLine(
+                        $"if ({name} is null) queryParameters.Add(new(\"{queryName}\", string.Empty));");
+                }
+
                 break;
             case QueryKind.DeepObject:
                 writer = writer.WithLine(
@@ -524,6 +530,15 @@ internal sealed class ClientEmitter
             or QueryKind.Json
             ? string.Empty
             : $"if ({name} is not null) ";
+
+    /// <summary>
+    /// True when leaving the value out would drop a pair the document asked to keep: a query
+    /// parameter declared <c>allowEmptyValue</c> whose C# value may be null sends <c>?name=</c>
+    /// instead of no pair at all. A required parameter the document's schema forbids null carries
+    /// a value whenever the method is called, so it needs no second line.
+    /// </summary>
+    private static bool SendsEmptyValue(ParameterInfo parameter) =>
+        parameter.AllowEmptyValue && !NonNullable(parameter);
 
     private static string HeaderValue(ParameterInfo parameter, string name, string entry) =>
         QueryTyping.KindOf(parameter) switch

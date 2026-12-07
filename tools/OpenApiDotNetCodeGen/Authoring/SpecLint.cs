@@ -1933,6 +1933,11 @@ internal static class SpecLint
                 findings.Add(new LintFinding.ParameterAllowReservedNotBoolean(where, name));
             }
 
+            if (parameter.TryGetPropertyValue("allowEmptyValue", out var emptyValue) && !IsBoolean(emptyValue))
+            {
+                findings.Add(new LintFinding.ParameterAllowEmptyValueNotBoolean(where, name));
+            }
+
             if (location == "querystring" && !parameter.ContainsKey("content"))
             {
                 findings.Add(new LintFinding.QueryStringParameterNeedsContent(where, name));
@@ -1971,6 +1976,16 @@ internal static class SpecLint
                 keepReserved)
             {
                 findings.Add(new LintFinding.AllowReservedIgnored(where, location, name));
+            }
+
+            // An empty pair is a query shape: a header, a cookie, a path segment and the
+            // querystring object all carry a value of their own, so the flag cannot apply there.
+            if (location is "header" or "cookie" or "path" or "querystring" &&
+                parameter["allowEmptyValue"] is JsonValue allowsEmpty &&
+                allowsEmpty.TryGetValue<bool>(out var sendsEmpty) &&
+                sendsEmpty)
+            {
+                findings.Add(new LintFinding.AllowEmptyValueIgnored(where, location, name));
             }
         }
 

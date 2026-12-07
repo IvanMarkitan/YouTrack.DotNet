@@ -284,6 +284,9 @@ public abstract record LintFinding
         ParameterAllowReservedNotBoolean { Where: var where, Name: var name } => (
             LintSeverity.Error,
             $"{where}: parameter '{name}' allowReserved is not a boolean"),
+        ParameterAllowEmptyValueNotBoolean { Where: var where, Name: var name } => (
+            LintSeverity.Error,
+            $"{where}: parameter '{name}' allowEmptyValue is not a boolean"),
         QueryStringParameterNeedsContent { Where: var where, Name: var name } => (
             LintSeverity.Error,
             $"{where}: querystring parameter '{name}' requires 'content'"),
@@ -299,6 +302,9 @@ public abstract record LintFinding
         AllowReservedIgnored { Where: var where, Location: var location, Name: var name } => (
             LintSeverity.Warning,
             $"{where}: allowReserved on {location} parameter '{name}' is ignored; only a query parameter keeps reserved characters"),
+        AllowEmptyValueIgnored { Where: var where, Location: var location, Name: var name } => (
+            LintSeverity.Warning,
+            $"{where}: allowEmptyValue on {location} parameter '{name}' is ignored; only a query parameter sends an empty value"),
         ParameterContentNotAnObject { Where: var where, Name: var name } => (
             LintSeverity.Error,
             $"{where}: parameter '{name}' content is not an object"),
@@ -560,6 +566,8 @@ public abstract record LintFinding
 
     public sealed record ParameterAllowReservedNotBoolean(string Where, string Name) : LintFinding;
 
+    public sealed record ParameterAllowEmptyValueNotBoolean(string Where, string Name) : LintFinding;
+
     public sealed record QueryStringParameterNeedsContent(string Where, string Name) : LintFinding;
 
     public sealed record PathParameterNotRequired(string Where, string Name) : LintFinding;
@@ -569,6 +577,8 @@ public abstract record LintFinding
     public sealed record DeepObjectNotSerialized(string Where, string Name, string Location) : LintFinding;
 
     public sealed record AllowReservedIgnored(string Where, string Location, string Name) : LintFinding;
+
+    public sealed record AllowEmptyValueIgnored(string Where, string Location, string Name) : LintFinding;
 
     public sealed record ParameterContentNotAnObject(string Where, string Name) : LintFinding;
 

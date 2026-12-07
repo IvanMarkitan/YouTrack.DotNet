@@ -4194,6 +4194,63 @@ public sealed class SpecLintTests
             finding => finding.Message == "GET /x: parameter 'q' allowReserved is not a boolean");
     }
 
+    [Fact]
+    public void Analyze_ReportsAnAllowEmptyValueThatIsNotABoolean()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "q", "in": "query", "allowEmptyValue": "yes", "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "A": { "type": "object" } } }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message == "GET /x: parameter 'q' allowEmptyValue is not a boolean");
+    }
+
+    [Fact]
+    public void Analyze_ReportsAnAllowEmptyValueOnAParameterThatCannotSendOne()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/x": {
+                  "get": {
+                    "parameters": [
+                      { "name": "X-Empty", "in": "header", "allowEmptyValue": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": { "A": { "type": "object" } } }
+            }
+            """));
+
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message ==
+                "GET /x: allowEmptyValue on header parameter 'X-Empty' is ignored; only a query parameter sends an empty value");
+    }
+
     /// <summary>
     /// A body reached through <paramref name="references"/> <c>$ref</c>s counted from the use site:
     /// the operation's own reference, one per intermediate hop, and the object at the end.
