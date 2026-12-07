@@ -11,7 +11,11 @@ internal enum ResponseKind
     Binary,
 }
 
-internal readonly record struct ResponseTypeInfo(ResponseKind Kind, string Element, string Signature);
+internal readonly record struct ResponseTypeInfo(
+    ResponseKind Kind,
+    string Element,
+    string Signature,
+    string Completion);
 
 
 /// <summary>
@@ -112,7 +116,9 @@ internal static class ResponseTyping
     /// <summary>
     /// The signature of the selected response. Every operation answers an <c>ApiResponse</c> envelope,
     /// which carries the status code and headers beside the body, so a caller always has the status
-    /// available and a header has somewhere to go whether or not the document declares one.
+    /// available and a header has somewhere to go whether or not the document declares one. The
+    /// completion option is settled here too, beside the type: the emitter writes the recorded one
+    /// into the call instead of deciding it again.
     /// </summary>
     public static ResponseTypeInfo Response(
         ResponseInfo response,
@@ -132,7 +138,12 @@ internal static class ResponseTyping
                 : "Task<ApiResponse<Stream>>",
             _ => $"Task<ApiResponse<{element}>>",
         };
-        return new ResponseTypeInfo(kind, element, signature);
+        // A buffered body is read whole as soon as the send returns, so the transport may wait for
+        // the content; a stream is handed to the caller unread, so only the headers may be awaited.
+        var completion = kind == ResponseKind.Binary && element == "Stream"
+            ? "HttpCompletionOption.ResponseHeadersRead"
+            : "HttpCompletionOption.ResponseContentRead";
+        return new ResponseTypeInfo(kind, element, signature, completion);
     }
 
     private static (ResponseKind Kind, string Element) Body(

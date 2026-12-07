@@ -981,7 +981,7 @@ public sealed class GenerationTests
             var content = client.IndexOf("request.Content = JsonBody(body);", StringComparison.Ordinal);
             var hook = client.IndexOf("configureRequest2?.Invoke(request);", StringComparison.Ordinal);
             var send = client.IndexOf(
-                "return await SendRequiredEnvelopeAsync<Contracts.Doc>(request, cancellationToken)",
+                "return await SendRequiredEnvelopeAsync<Contracts.Doc>(request, HttpCompletionOption.ResponseContentRead, cancellationToken)",
                 StringComparison.Ordinal);
             Assert.True(content >= 0, "the body is not written");
             Assert.True(hook > content, "the hook runs before the body is written");
@@ -1096,6 +1096,25 @@ public sealed class GenerationTests
             Assert.Contains("public async Task<ApiResponse<string>> GetNoteAsync(", client);
             Assert.Contains("public async Task<ApiResponse<Stream>> GetDownloadAsync(", client);
 
+            // The plan records how much of the body the transport may wait for, and the emitter writes
+            // that: every buffered answer reads its content, while the stream stops at the headers so a
+            // caller copies it as it arrives.
+            Assert.Contains(
+                "SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead,",
+                client);
+            Assert.Contains(
+                "SendRequiredEnvelopeAsync<Contracts.Doc>(request, HttpCompletionOption.ResponseContentRead,",
+                client);
+            Assert.Contains(
+                "SendArrayEnvelopeAsync<Contracts.Doc>(request, HttpCompletionOption.ResponseContentRead,",
+                client);
+            Assert.Contains(
+                "SendTextEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead,",
+                client);
+            Assert.Contains(
+                "SendStreamEnvelopeAsync(request, HttpCompletionOption.ResponseHeadersRead,",
+                client);
+
             // No signature escapes: the interface and the client state the same envelope.
             foreach (var file in new[] { client, api })
             {
@@ -1185,7 +1204,9 @@ public sealed class GenerationTests
                 Scaffold = true,
             });
             Assert.Contains("public async Task<ApiResponse<Stream>> GetDownloadAsync(", streaming);
-            Assert.Contains("SendStreamEnvelopeAsync(request", streaming);
+            Assert.Contains(
+                "SendStreamEnvelopeAsync(request, HttpCompletionOption.ResponseHeadersRead,",
+                streaming);
             Assert.Contains("private sealed class ResponseStream : Stream", streaming);
             Assert.DoesNotContain("ApiResponse<byte[]>", streaming, StringComparison.Ordinal);
 
@@ -1198,7 +1219,9 @@ public sealed class GenerationTests
                 BufferBinaryResponses = true,
             });
             Assert.Contains("public async Task<ApiResponse<byte[]>> GetDownloadAsync(", buffered);
-            Assert.Contains("SendBytesEnvelopeAsync(request", buffered);
+            Assert.Contains(
+                "SendBytesEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead,",
+                buffered);
             Assert.DoesNotContain("ResponseStream", buffered, StringComparison.Ordinal);
         }
         finally

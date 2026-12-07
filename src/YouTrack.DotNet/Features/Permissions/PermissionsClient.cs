@@ -29,6 +29,6 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Permissions.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.Permission>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.Permission>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 }

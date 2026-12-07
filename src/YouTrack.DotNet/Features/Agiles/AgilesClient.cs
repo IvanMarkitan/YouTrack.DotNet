@@ -29,7 +29,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Agiles.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.Agile>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAgilesAsync"/>
@@ -52,7 +52,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Agile>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAgilesByIdAsync"/>
@@ -66,7 +66,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAgilesByIdAsync"/>
@@ -83,7 +83,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Agile>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAgilesByIdAsync"/>
@@ -105,7 +105,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Agile>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Agile>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAgilesByIdSprintsAsync"/>
@@ -126,7 +126,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprints, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.Sprint>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAgilesByIdSprintsAsync"/>
@@ -150,7 +150,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Sprint>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteAgilesByIdSprintsBySprintIdAsync"/>
@@ -165,7 +165,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetAgilesByIdSprintsBySprintIdAsync"/>
@@ -183,7 +183,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Sprint>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostAgilesByIdSprintsBySprintIdAsync"/>
@@ -206,6 +206,6 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Sprint>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 }

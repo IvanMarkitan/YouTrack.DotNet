@@ -29,6 +29,6 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueCountResponse>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueCountResponse>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 }

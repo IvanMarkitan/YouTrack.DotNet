@@ -29,7 +29,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(ApiEndpoints.Issues.Base, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.Issue>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesAsync"/>
@@ -54,7 +54,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssuesByIdAsync"/>
@@ -68,7 +68,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ById, Uri.EscapeDataString(id)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdAsync"/>
@@ -85,7 +85,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdAsync"/>
@@ -109,7 +109,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdActivitiesAsync"/>
@@ -133,7 +133,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdActivities, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.ActivityItem>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.ActivityItem>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdActivitiesByActivityItemIdAsync"/>
@@ -151,7 +151,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdActivitiesByActivityItemId, Uri.EscapeDataString(id), Uri.EscapeDataString(activityItemId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.ActivityItem>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ActivityItem>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdActivitiesPageAsync"/>
@@ -175,7 +175,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdActivitiesPage, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.ActivityCursorPage>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.ActivityCursorPage>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdAttachmentsAsync"/>
@@ -196,7 +196,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.IssueAttachment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdAttachmentsAsync"/>
@@ -220,7 +220,7 @@ public sealed partial class YouTrackClient
         if (file is not null && fileName is not null) form.Add(new StreamContent(file), "files[0]", fileName);
         if (form.Any()) request.Content = form;
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.IssueAttachment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssuesByIdAttachmentsByIssueAttachmentIdAsync"/>
@@ -235,7 +235,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachmentsByIssueAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueAttachmentId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdAttachmentsByIssueAttachmentIdAsync"/>
@@ -253,7 +253,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdAttachmentsByIssueAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueAttachmentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueAttachment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdAttachmentsByIssueAttachmentIdAsync"/>
@@ -276,7 +276,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueAttachment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueAttachment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdCommentsAsync"/>
@@ -297,7 +297,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdComments, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.IssueComment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdCommentsAsync"/>
@@ -323,7 +323,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueComment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssuesByIdCommentsByIssueCommentIdAsync"/>
@@ -338,7 +338,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdCommentsByIssueCommentIdAsync"/>
@@ -356,7 +356,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueComment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdCommentsByIssueCommentIdAsync"/>
@@ -381,7 +381,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueComment>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueComment>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdCommentsByIssueCommentIdReactionsAsync"/>
@@ -403,7 +403,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactions, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.Reaction>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdCommentsByIssueCommentIdReactionsAsync"/>
@@ -426,7 +426,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Reaction>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync"/>
@@ -442,7 +442,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId), Uri.EscapeDataString(reactionId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdCommentsByIssueCommentIdReactionsByReactionIdAsync"/>
@@ -461,7 +461,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCommentsByIssueCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCommentId), Uri.EscapeDataString(reactionId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Reaction>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Reaction>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdCustomFieldsAsync"/>
@@ -482,7 +482,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCustomFields, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.IssueCustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.IssueCustomField>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdCustomFieldsByIssueCustomFieldIdAsync"/>
@@ -500,7 +500,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdCustomFieldsByIssueCustomFieldId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueCustomFieldId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueCustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueCustomField>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync"/>
@@ -525,7 +525,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueCustomField>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueCustomField>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdLinksAsync"/>
@@ -546,7 +546,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdLinks, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.IssueLink>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.IssueLink>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdLinksByIssueLinkIdAsync"/>
@@ -564,7 +564,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdLinksByIssueLinkId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueLinkId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueLink>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueLink>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdLinksByIssueLinkIdIssuesAsync"/>
@@ -586,7 +586,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdLinksByIssueLinkIdIssues, Uri.EscapeDataString(id), Uri.EscapeDataString(issueLinkId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.Issue>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdLinksByIssueLinkIdIssuesAsync"/>
@@ -611,7 +611,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Issue>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssuesByIdLinksByIssueLinkIdIssuesByIssueIdAsync"/>
@@ -627,7 +627,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdLinksByIssueLinkIdIssuesByIssueId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueLinkId), Uri.EscapeDataString(issueId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdProjectAsync"/>
@@ -644,7 +644,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdProject, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Project>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdProjectAsync"/>
@@ -668,7 +668,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Project>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Project>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdSprintsAsync"/>
@@ -689,7 +689,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdSprints, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.Sprint>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.Sprint>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdTagsAsync"/>
@@ -710,7 +710,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTags, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.Tag>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdTagsAsync"/>
@@ -732,7 +732,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssuesByIdTagsByTagIdAsync"/>
@@ -747,7 +747,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdTagsByTagIdAsync"/>
@@ -765,7 +765,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.Tag>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdTimeTrackingAsync"/>
@@ -782,7 +782,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTracking, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueTimeTracker>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueTimeTracker>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdTimeTrackingWorkItemsAsync"/>
@@ -803,7 +803,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItems, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.IssueWorkItem>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdTimeTrackingWorkItemsAsync"/>
@@ -827,7 +827,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync"/>
@@ -842,7 +842,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItemsByIssueWorkItemId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueWorkItemId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync"/>
@@ -860,7 +860,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdTimeTrackingWorkItemsByIssueWorkItemId, Uri.EscapeDataString(id), Uri.EscapeDataString(issueWorkItemId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync"/>
@@ -885,7 +885,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.IssueWorkItem>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdVcsChangesAsync"/>
@@ -906,7 +906,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChanges, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendArrayEnvelopeAsync<Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false);
+        return await SendArrayEnvelopeAsync<Contracts.VcsChange>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdVcsChangesAsync"/>
@@ -930,7 +930,7 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VcsChange>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.DeleteIssuesByIdVcsChangesByVcsChangeIdAsync"/>
@@ -945,7 +945,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChangesByVcsChangeId, Uri.EscapeDataString(id), Uri.EscapeDataString(vcsChangeId)), null);
         using var request = new HttpRequestMessage(HttpMethod.Delete, url);
         configureRequest?.Invoke(request);
-        return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);
+        return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.GetIssuesByIdVcsChangesByVcsChangeIdAsync"/>
@@ -963,7 +963,7 @@ public sealed partial class YouTrackClient
         var url = BuildUri(BuildPath(ApiEndpoints.Issues.ByIdVcsChangesByVcsChangeId, Uri.EscapeDataString(id), Uri.EscapeDataString(vcsChangeId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VcsChange>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="IYouTrackApi.PostIssuesByIdVcsChangesByVcsChangeIdAsync"/>
@@ -988,6 +988,6 @@ public sealed partial class YouTrackClient
             request.Content = JsonBody(body);
         }
         configureRequest?.Invoke(request);
-        return await SendRequiredEnvelopeAsync<Contracts.VcsChange>(request, cancellationToken).ConfigureAwait(false);
+        return await SendRequiredEnvelopeAsync<Contracts.VcsChange>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
     }
 }

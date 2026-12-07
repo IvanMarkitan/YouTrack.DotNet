@@ -1638,12 +1638,12 @@ public sealed class SpecLoaderTests
             "public async Task<ApiResponse<IReadOnlyList<Contracts.Doc>>> GetDocumentsAsync(",
             client);
         Assert.Contains(
-            "return await SendArrayEnvelopeAsync<Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendArrayEnvelopeAsync<Contracts.Doc>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);",
             client);
 
         Assert.Contains("public async Task<ApiResponse> DeleteDocumentsByIdAsync(", client);
         Assert.Contains(
-            "return await SendEnvelopeAsync(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendEnvelopeAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);",
             client);
 
         // A response that declares no header is wrapped the same way, so the status code is
@@ -1652,7 +1652,7 @@ public sealed class SpecLoaderTests
             "public async Task<ApiResponse<Contracts.Doc>> GetDocumentsPlainAsync(",
             client);
         Assert.Contains(
-            "return await SendRequiredEnvelopeAsync<Contracts.Doc>(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendRequiredEnvelopeAsync<Contracts.Doc>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);",
             client);
     }
 
@@ -4971,7 +4971,7 @@ public sealed class SpecLoaderTests
 
         Assert.Contains("Task<ApiResponse<Contracts.Document>> PostDocumentsAsync(", client);
         Assert.Contains("Contracts.Document body", client);
-        Assert.Contains("SendRequiredEnvelopeAsync<Contracts.Document>(request, cancellationToken)", client);
+        Assert.Contains("SendRequiredEnvelopeAsync<Contracts.Document>(request, HttpCompletionOption.ResponseContentRead, cancellationToken)", client);
         Assert.DoesNotContain("using Api.Contracts;", client);
     }
 
@@ -5055,7 +5055,7 @@ public sealed class SpecLoaderTests
 
         Assert.Contains("Task<ApiResponse<Contracts.UnionValue>> GetXAsync(", client);
         Assert.Contains(
-            "return await SendRequiredEnvelopeAsync<Contracts.UnionValue>(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendRequiredEnvelopeAsync<Contracts.UnionValue>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);",
             client);
         Assert.DoesNotContain("?? default!", client);
     }
@@ -6300,12 +6300,12 @@ public sealed class SpecLoaderTests
 
         // A list keeps the tolerant reading: an empty body names no entry.
         Assert.Contains(
-            "return await SendArrayEnvelopeAsync<Contracts.Pet>(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendArrayEnvelopeAsync<Contracts.Pet>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);",
             client);
         Assert.DoesNotContain("return result ?? [];", client);
         // A single value cannot be expressed as null, so its read refuses an empty body.
         Assert.Contains(
-            "return await SendRequiredEnvelopeAsync<Contracts.Pet>(request, cancellationToken).ConfigureAwait(false);",
+            "return await SendRequiredEnvelopeAsync<Contracts.Pet>(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);",
             client);
         Assert.DoesNotContain("?? default!", client);
         Assert.DoesNotContain("Array.Empty", client);

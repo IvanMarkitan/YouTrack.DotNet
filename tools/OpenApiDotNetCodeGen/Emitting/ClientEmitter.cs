@@ -315,25 +315,25 @@ internal sealed class ClientEmitter
         switch (plan.Response.Kind)
         {
             case ResponseKind.Void:
-                writer = writer.WithLine($"return await SendEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendEnvelopeAsync(request, {plan.Response.Completion}, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Text:
-                writer = writer.WithLine($"return await SendTextEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendTextEnvelopeAsync(request, {plan.Response.Completion}, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Binary:
                 writer = writer.WithLine(
                     plan.Response.Element == "Stream"
-                        ? $"return await SendStreamEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);"
-                        : $"return await SendBytesEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                        ? $"return await SendStreamEnvelopeAsync(request, {plan.Response.Completion}, {plan.CancellationToken}).ConfigureAwait(false);"
+                        : $"return await SendBytesEnvelopeAsync(request, {plan.Response.Completion}, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Single when plan.Response.Element == "JsonElement":
-                writer = writer.WithLine($"return await SendEnvelopeAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendEnvelopeAsync<JsonElement>(request, {plan.Response.Completion}, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Single:
-                writer = writer.WithLine($"return await SendRequiredEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendRequiredEnvelopeAsync<{plan.Response.Element}>(request, {plan.Response.Completion}, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             default:
-                writer = writer.WithLine($"return await SendArrayEnvelopeAsync<{plan.Response.Element}>(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine($"return await SendArrayEnvelopeAsync<{plan.Response.Element}>(request, {plan.Response.Completion}, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
         }
 

@@ -1062,17 +1062,19 @@ internal static class ProjectScaffolder
 
             private async Task<ApiResponse> SendEnvelopeAsync(
                 HttpRequestMessage request,
+                HttpCompletionOption completion,
                 CancellationToken cancellationToken)
             {
-                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                var envelope = await SendAndReadAsync(request, completion, cancellationToken).ConfigureAwait(false);
                 return new ApiResponse(envelope.StatusCode, envelope.Headers, envelope.Error);
             }
 
             private async Task<ApiResponse<T>> SendEnvelopeAsync<T>(
                 HttpRequestMessage request,
+                HttpCompletionOption completion,
                 CancellationToken cancellationToken)
             {
-                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                var envelope = await SendAndReadAsync(request, completion, cancellationToken).ConfigureAwait(false);
                 var data = envelope.Error is not null || string.IsNullOrWhiteSpace(envelope.Payload)
                     ? default!
                     : JsonSerializer.Deserialize<T>(envelope.Payload, {{service}}Json.TypeInfo<T>())!;
@@ -1088,9 +1090,10 @@ internal static class ProjectScaffolder
             /// </summary>
             private async Task<ApiResponse<T>> SendRequiredEnvelopeAsync<T>(
                 HttpRequestMessage request,
+                HttpCompletionOption completion,
                 CancellationToken cancellationToken)
             {
-                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                var envelope = await SendAndReadAsync(request, completion, cancellationToken).ConfigureAwait(false);
                 if (envelope.Error is not null)
                 {
                     return new ApiResponse<T>(default!, envelope.StatusCode, envelope.Headers, envelope.Error);
@@ -1110,9 +1113,10 @@ internal static class ProjectScaffolder
 
             private async Task<ApiResponse<IReadOnlyList<T>>> SendArrayEnvelopeAsync<T>(
                 HttpRequestMessage request,
+                HttpCompletionOption completion,
                 CancellationToken cancellationToken)
             {
-                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                var envelope = await SendAndReadAsync(request, completion, cancellationToken).ConfigureAwait(false);
                 IReadOnlyList<T> items = [];
                 if (envelope.Error is null && !string.IsNullOrWhiteSpace(envelope.Payload))
                 {
@@ -1124,20 +1128,26 @@ internal static class ProjectScaffolder
 
             private async Task<ApiResponse<string>> SendTextEnvelopeAsync(
                 HttpRequestMessage request,
+                HttpCompletionOption completion,
                 CancellationToken cancellationToken)
             {
-                var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
+                var envelope = await SendAndReadAsync(request, completion, cancellationToken).ConfigureAwait(false);
                 return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers, envelope.Error);
             }
 
         {{binarySend}}
 
+            /// <summary>
+            /// Sends the request with the completion option the plan recorded and reads the body as a
+            /// string: the whole body is needed either way, so a buffered answer is read once here.
+            /// </summary>
             private async Task<ResponseEnvelope> SendAndReadAsync(
                 HttpRequestMessage request,
+                HttpCompletionOption completion,
                 CancellationToken cancellationToken)
             {
                 using var response = await _httpClient
-                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    .SendAsync(request, completion, cancellationToken)
                     .ConfigureAwait(false);
                 var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
                 var headers = CollectHeaders(response);
@@ -2154,17 +2164,19 @@ internal static class ProjectScaffolder
     private const string StreamBinarySend = """
             /// <summary>
             /// Sends the request and returns the body without reading it: the transport stops after
-            /// the headers, so a caller copies a large download as it arrives rather than the client
-            /// buffering it whole. The envelope owns the body, so disposing the envelope closes the
-            /// response and returns its connection; a failed response carries status, headers and
-            /// <see cref="ApiResponse.Error"/> instead of a body.
+            /// the headers, the option the plan recorded, so a caller copies a large download as it
+            /// arrives rather than the client buffering it whole. The envelope owns the body, so
+            /// disposing the envelope closes the response and returns its connection; a failed
+            /// response carries status, headers and <see cref="ApiResponse.Error"/> instead of a
+            /// body.
             /// </summary>
             private async Task<ApiResponse<Stream>> SendStreamEnvelopeAsync(
                 HttpRequestMessage request,
+                HttpCompletionOption completion,
                 CancellationToken cancellationToken)
             {
                 var response = await _httpClient
-                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    .SendAsync(request, completion, cancellationToken)
                     .ConfigureAwait(false);
 
                 if (!response.IsSuccessStatusCode)
@@ -2270,10 +2282,11 @@ internal static class ProjectScaffolder
             /// </summary>
             private async Task<ApiResponse<byte[]>> SendBytesEnvelopeAsync(
                 HttpRequestMessage request,
+                HttpCompletionOption completion,
                 CancellationToken cancellationToken)
             {
                 using var response = await _httpClient
-                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    .SendAsync(request, completion, cancellationToken)
                     .ConfigureAwait(false);
 
                 if (!response.IsSuccessStatusCode)
