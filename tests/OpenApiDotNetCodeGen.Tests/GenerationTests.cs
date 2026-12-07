@@ -1203,7 +1203,7 @@ public sealed class GenerationTests
     }
 
     [Fact]
-    public void Generate_WritesNoClassForAScalarRoot()
+    public void Generate_NamesAScalarRootInsteadOfWideningItAtEachUse()
     {
         var root = Scratch();
         try
@@ -1254,9 +1254,16 @@ public sealed class GenerationTests
             Assert.Empty(result.UntypedReferences);
 
             var models = Path.Combine(contracts, "Models");
-            var model = Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories).Single();
-            Assert.EndsWith("Edge.cs", model, StringComparison.Ordinal);
-            Assert.Contains("public string? Status { get; init; }", File.ReadAllText(model));
+            var model = Assert.Single(
+                Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories),
+                path => Path.GetFileName(path) == "Edge.cs");
+            Assert.Contains("public Status? Status { get; init; }", File.ReadAllText(model));
+
+            // The enum is a named type of its own, with the converter that spells its texts.
+            Assert.Single(
+                Directory.GetFiles(models, "Status.cs", SearchOption.AllDirectories));
+            Assert.Single(
+                Directory.GetFiles(models, "StatusConverter.cs", SearchOption.AllDirectories));
         }
         finally
         {

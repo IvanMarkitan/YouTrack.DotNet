@@ -18,6 +18,7 @@ internal sealed class DocumentPlan
     private readonly IReadOnlyDictionary<string, SchemaInfo> _byPointer;
     private readonly ISet<string> _untyped;
     private readonly UnionCarrier _unions;
+    private readonly ScalarRoots _scalarRoots;
 
     private DocumentPlan(Spec spec, ISet<string> untyped, ModelDirection? direction)
     {
@@ -29,6 +30,7 @@ internal sealed class DocumentPlan
         _byPointer = spec.ByPointer;
         _untyped = untyped;
         _unions = UnionCarrier.Of(spec.Schemas);
+        _scalarRoots = ScalarRoots.Of(spec.Schemas);
         Direction = direction ?? ModelDirection.From(spec, untyped);
         Shapes = ModelShapes.From(spec, Direction);
         Components = ComponentsOf(spec.Document.RootElement);
@@ -130,6 +132,19 @@ internal sealed class DocumentPlan
     /// than by each position, so the properties that read it and the file that declares it agree.
     /// </summary>
     public UnionCarrier Unions => _unions;
+
+    /// <summary>
+    /// The component roots that write no class of their own, each carried by a type named after it
+    /// once a position references it.
+    /// </summary>
+    public ScalarRoots ScalarRoots => _scalarRoots;
+
+    /// <summary>
+    /// The type a reference to a classless component root is typed as — the root's own name, noted
+    /// so the file declaring it is written — or <see langword="null"/> when the root keeps its
+    /// shape because its values are carried as content.
+    /// </summary>
+    public string? ScalarRootType(SchemaInfo root) => _scalarRoots.Note(root);
 
     /// <summary>The class a union is typed as when no direction is asked for.</summary>
     public string? UnionTypeName(JsonElement union) => UnionTypeName(union, side: null);

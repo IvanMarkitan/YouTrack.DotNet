@@ -27,7 +27,6 @@ internal sealed class SchemaTyper
     public CsType Map(
         JsonElement schema,
         Func<string, string>? modelName = null,
-        HashSet<string>? resolving = null,
         string? inline = null,
         WireSide? side = null)
     {
@@ -62,23 +61,14 @@ internal sealed class SchemaTyper
             reference.ValueKind == JsonValueKind.String &&
             reference.GetString() is { } target)
         {
-            // A scalar root writes no class, so the reference is typed from the shape it names.
+            // A root that writes no class still names a type of its own, so the reference reads
+            // that name. A root whose values are carried as content keeps its shape: a byte
+            // sequence is read as content rather than through a serializer.
             if (_plan.SchemaOf(target) is { Root: SchemaRoot.Scalar } scalar)
             {
-                resolving ??= new HashSet<string>(StringComparer.Ordinal);
-                if (resolving.Add(scalar.Name))
-                {
-                    try
-                    {
-                        return Map(scalar.Shape, modelName, resolving, side: side);
-                    }
-                    finally
-                    {
-                        resolving.Remove(scalar.Name);
-                    }
-                }
-
-                return CsType.Raw;
+                return _plan.ScalarRootType(scalar) is { } root
+                    ? new CsType.Model(Model(root, modelName))
+                    : Map(scalar.Shape, modelName, side: side);
             }
 
             return _plan.TypeNameOf(target, side) is { } referenced
@@ -120,7 +110,7 @@ internal sealed class SchemaTyper
         {
             case "array":
                 var item = schema.TryGetProperty("items", out var items)
-                    ? Map(items, modelName, resolving, side: side)
+                    ? Map(items, modelName, side: side)
                     : CsType.Raw;
                 return new CsType.List(item, item is CsType.RawJson);
             case "object":
@@ -132,7 +122,7 @@ internal sealed class SchemaTyper
                 if (values.Count > 0)
                 {
                     var mapped = values
-                        .Select(value => Map(value, modelName, resolving, side: side))
+                        .Select(value => Map(value, modelName, side: side))
                         .ToList();
                     return mapped.All(mapping => mapping.Text == mapped[0].Text)
                         ? new CsType.Map(mapped[0], mapped[0] is CsType.RawJson)
@@ -181,6 +171,14 @@ internal sealed class SchemaTyper
                 ? CsType.ScalarKind.Stream
                 : CsType.ScalarKind.String;
     }
+
+    /// <summary>
+    /// True when the schema's text is read as content — a <c>base64</c> encoding, or a media type a
+    /// string cannot spell — so the value is bytes rather than a member the serializer carries.
+    /// </summary>
+    internal static bool CarriesContent(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object &&
+        TextKind(schema) is CsType.ScalarKind.Bytes or CsType.ScalarKind.Stream;
 
     /// <summary>The text a keyword holds, or <see langword="null"/> when it is absent or not a string.</summary>
     private static string? Keyword(JsonElement schema, string keyword) =>

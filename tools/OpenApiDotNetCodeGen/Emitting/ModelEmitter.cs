@@ -22,9 +22,33 @@ internal static class ModelEmitter
             .Select(model => Render(context, model))
             .ToList();
 
-        return (
-            rendered.Select(static item => item.Source).ToList(),
-            rendered.SelectMany(static item => item.Warnings).ToList());
+        var sources = rendered.Select(static item => item.Source).ToList();
+        sources.AddRange(ScalarRootSources(source, directory, settings));
+
+        return (sources, rendered.SelectMany(static item => item.Warnings).ToList());
+    }
+
+    /// <summary>
+    /// The files for every root a position has named and no file carries yet: a root that declares
+    /// no class of its own is carried by a type named after it, written only once something names
+    /// it. One root's type can name another — a map whose values reference a second root, or a map
+    /// whose values reference itself — so the files for whatever one root noted come next.
+    /// </summary>
+    public static IReadOnlyList<GeneratedSource> ScalarRootSources(
+        DocumentPlan source,
+        string directory,
+        CodeGenSettings settings)
+    {
+        if (source.ScalarRoots.Take() is not { } root)
+        {
+            return [];
+        }
+
+        return
+        [
+            .. ScalarRootEmitter.Emit(directory, settings, root),
+            .. ScalarRootSources(source, directory, settings),
+        ];
     }
 
     /// <summary>

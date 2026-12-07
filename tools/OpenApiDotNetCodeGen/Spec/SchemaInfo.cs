@@ -24,8 +24,9 @@ internal abstract record SchemaRoot
     public sealed record Tuple : SchemaRoot;
 
     /// <summary>
-    /// No class: the root declares a scalar, an array, a map, a boolean or an enum, so a reference
-    /// is typed from <see cref="SchemaInfo.Shape"/> instead.
+    /// No class: the root declares a scalar, an array, a map, a boolean or an enum, so a reference is
+    /// carried by a type named after the root (see <see cref="ScalarRoots"/>) rather than by the
+    /// shape, unless the document narrows the value with a keyword the name cannot restate.
     /// </summary>
     public sealed record Scalar : SchemaRoot;
 
@@ -80,8 +81,9 @@ internal sealed record SchemaInfo
 
     /// <summary>
     /// True when the root declares no member a class can hold — a scalar, an array, a map, or a
-    /// boolean schema, which admits every value or none — so no class is written and a reference
-    /// is typed from <see cref="Shape"/> instead.
+    /// boolean schema, which admits every value or none — so no class is written and a reference is
+    /// carried by the type named after the root, or by <see cref="Shape"/> when the document narrows
+    /// the value with a keyword that name cannot restate.
     /// </summary>
     public bool IsScalarRoot { get; init; }
 

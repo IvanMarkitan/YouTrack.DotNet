@@ -421,7 +421,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_TypesAScalarRootByItsShapeAndRemarksItsValues()
+    public void Emit_TypesAScalarRootByTheTypeNamedAfterIt()
     {
         var spec = Load(
             """
@@ -462,11 +462,15 @@ public sealed class SpecLoaderTests
                 Directory.GetFiles(directory, "Edge.cs", SearchOption.AllDirectories).Single());
 
             Assert.Contains("/// <remarks>Allowed values: open, closed.</remarks>", edge);
-            Assert.Contains("public required string Status { get; init; }", edge);
-            Assert.Contains("public int? Priority { get; init; }", edge);
-            Assert.Contains("public List<string>? States { get; init; }", edge);
-            Assert.Empty(Directory.GetFiles(directory, "Status.cs", SearchOption.AllDirectories));
-            Assert.Empty(Directory.GetFiles(directory, "Priority.cs", SearchOption.AllDirectories));
+            Assert.Contains("public required Status Status { get; init; }", edge);
+            Assert.Contains("public Priority? Priority { get; init; }", edge);
+            Assert.Contains("public List<Status>? States { get; init; }", edge);
+
+            // Each classless root is carried by a type named after it, so the component's own name
+            // is usable as a type: an enum for the texts, a wrapper for the unconstrained number.
+            Assert.Single(Directory.GetFiles(directory, "Status.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(directory, "StatusConverter.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(directory, "Priority.cs", SearchOption.AllDirectories));
         }
         finally
         {
@@ -475,7 +479,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_TypesAnArrayOrAnEnumOnlyRootByItsShape()
+    public void Emit_TypesAnArrayOrAnEnumOnlyRootByTheTypeNamedAfterIt()
     {
         var spec = Load(
             """
@@ -506,10 +510,10 @@ public sealed class SpecLoaderTests
         Assert.True(spec.ByName["Loop"].IsScalarRoot);
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public List<string>? Tags { get; init; }", holder);
+        Assert.Contains("public Tags? Tags { get; init; }", holder);
         Assert.Contains("/// <remarks>Allowed values: low, high.</remarks>", holder);
-        Assert.Contains("public JsonElement? Level { get; init; }", holder);
-        Assert.Contains("public List<JsonElement?>? Loop { get; init; }", holder);
+        Assert.Contains("public Level? Level { get; init; }", holder);
+        Assert.Contains("public Loop? Loop { get; init; }", holder);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -565,16 +569,19 @@ public sealed class SpecLoaderTests
                 Directory.GetFiles(directory, "Holder.cs", SearchOption.AllDirectories).Single());
 
             Assert.Contains("using System.Collections.Generic;", holder);
-            Assert.Contains("public Dictionary<string, string>? Labels { get; init; }", holder);
+            Assert.Contains("public Labels? Labels { get; init; }", holder);
             Assert.Contains("public Dictionary<string, double>? Inline { get; init; }", holder);
-            Assert.Contains("public Dictionary<string, Pet>? Pets { get; init; }", holder);
-            Assert.Contains("public Dictionary<string, JsonElement>? Open { get; init; }", holder);
-            Assert.Contains("public Dictionary<string, JsonElement?>? Loop { get; init; }", holder);
+            Assert.Contains("public Pets? Pets { get; init; }", holder);
+            Assert.Contains("public Open? Open { get; init; }", holder);
+            Assert.Contains("public Loop? Loop { get; init; }", holder);
             Assert.Contains("public List<Dictionary<string, bool>>? Rows { get; init; }", holder);
-            Assert.Empty(Directory.GetFiles(directory, "Labels.cs", SearchOption.AllDirectories));
-            Assert.Empty(Directory.GetFiles(directory, "Pets.cs", SearchOption.AllDirectories));
-            Assert.Empty(Directory.GetFiles(directory, "Open.cs", SearchOption.AllDirectories));
-            Assert.Empty(Directory.GetFiles(directory, "Loop.cs", SearchOption.AllDirectories));
+
+            // Each map root carries a type named after it, so a recursive map names itself through
+            // the wrapper's JSON value rather than through a shape that would have to spell the map.
+            Assert.Single(Directory.GetFiles(directory, "Labels.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(directory, "Pets.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(directory, "Open.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(directory, "Loop.cs", SearchOption.AllDirectories));
             Assert.Single(Directory.GetFiles(directory, "Pet.cs", SearchOption.AllDirectories));
         }
         finally
@@ -742,15 +749,16 @@ public sealed class SpecLoaderTests
         Assert.Empty(spec.UntypedReferences);
 
         var api = EmitApi(spec, "Maps");
-        Assert.Contains("Dictionary<string, string> body,", api);
+        Assert.Contains("Contracts.Labels body,", api);
         Assert.Contains("Dictionary<string, double> body,", api);
-        Assert.Contains("Dictionary<string, Contracts.Pet> body,", api);
-        Assert.Contains("Dictionary<string, Dictionary<string, string>> body,", api);
-        Assert.Contains("Dictionary<string, JsonElement> body,", api);
+        Assert.Contains("Contracts.Pets body,", api);
+        Assert.Contains("Contracts.Nested body,", api);
+        Assert.Contains("Contracts.Open body,", api);
+        Assert.Contains("Contracts.Loop body,", api);
         Assert.Contains("Contracts.Mixed body,", api);
-        Assert.Contains("Task<ApiResponse<Dictionary<string, string>>> GetMapsRespMapAsync(", api);
+        Assert.Contains("Task<ApiResponse<Contracts.Labels>> GetMapsRespMapAsync(", api);
         Assert.Contains("Task<ApiResponse<Dictionary<string, long>>> GetMapsRespInlineMapAsync(", api);
-        Assert.Contains("Task<ApiResponse<Dictionary<string, Contracts.Pet>>> GetMapsRespMapOfModelAsync(", api);
+        Assert.Contains("Task<ApiResponse<Contracts.Pets>> GetMapsRespMapOfModelAsync(", api);
 
         // A map is a container the client can send or read; an object query parameter is one value
         // on the wire, so the parameter position keeps its string.
@@ -762,7 +770,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_WritesNoClassForABooleanRootAndTypesItAsJsonElement()
+    public void Emit_CarriesABooleanRootByAWrapperNamedAfterIt()
     {
         var spec = Load(
             """
@@ -820,18 +828,21 @@ public sealed class SpecLoaderTests
             var doc = File.ReadAllText(
                 Directory.GetFiles(directory, "Doc.cs", SearchOption.AllDirectories).Single());
 
-            Assert.Contains("public JsonElement? Anything { get; init; }", doc);
-            Assert.Contains("public JsonElement? Nothing { get; init; }", doc);
-            Assert.Empty(Directory.GetFiles(directory, "Anything.cs", SearchOption.AllDirectories));
-            Assert.Empty(Directory.GetFiles(directory, "Nothing.cs", SearchOption.AllDirectories));
+            Assert.Contains("public Anything? Anything { get; init; }", doc);
+            Assert.Contains("public Nothing? Nothing { get; init; }", doc);
+
+            // A boolean schema admits every value or none, so the root is a documented raw value
+            // carried by a type named after it rather than the shape typed at each use site.
+            Assert.Single(Directory.GetFiles(directory, "Anything.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(directory, "Nothing.cs", SearchOption.AllDirectories));
         }
         finally
         {
             Directory.Delete(directory, recursive: true);
         }
 
-        Assert.Contains("Task<ApiResponse<JsonElement>> GetXAsync(", EmitApi(spec, "X"));
-        Assert.Contains("JsonElement body", EmitApi(spec, "Y"));
+        Assert.Contains("Task<ApiResponse<Contracts.Anything>> GetXAsync(", EmitApi(spec, "X"));
+        Assert.Contains("Contracts.Nothing body", EmitApi(spec, "Y"));
     }
 
     [Fact]
@@ -5214,7 +5225,7 @@ public sealed class SpecLoaderTests
         ReadGenerated(Path.Combine(directory, folder, fileName));
 
     [Fact]
-    public void Emit_TypesScalarArrayAndBooleanRootsAtABodyAndAResponse()
+    public void Emit_NamesScalarArrayAndBooleanRootsAtABodyAndAResponse()
     {
         var spec = Load(
             """
@@ -5268,10 +5279,10 @@ public sealed class SpecLoaderTests
 
         var client = EmitClient(spec);
 
-        Assert.Contains("Task<ApiResponse<IReadOnlyList<string>>> GetRootsAsync(", client);
-        Assert.Contains("Task<ApiResponse<bool>> PostRootsAsync(", client);
-        Assert.Contains("Task<ApiResponse<int>> PutRootsAsync(", client);
-        Assert.Contains("List<string> body", client);
+        Assert.Contains("Task<ApiResponse<Contracts.Names>> GetRootsAsync(", client);
+        Assert.Contains("Task<ApiResponse<Contracts.Flag>> PostRootsAsync(", client);
+        Assert.Contains("Task<ApiResponse<Contracts.Count>> PutRootsAsync(", client);
+        Assert.Contains("Contracts.Names body", client);
     }
 
     [Fact]
@@ -5300,9 +5311,11 @@ public sealed class SpecLoaderTests
             """,
             "Doc");
 
-        Assert.Contains("public string? Name { get; init; }", model);
+        // A required property whose schema reference allows null stays nullable: the root is carried by
+        // the type named after it, and the reference keeps the `?` that type allows.
+        Assert.Contains("public Name? Name { get; init; }", model);
         Assert.Contains("public string? Inline { get; init; }", model);
-        Assert.DoesNotContain("public required string Name { get; init; }", model);
+        Assert.DoesNotContain("public required Name Name { get; init; }", model);
     }
 
     [Fact]

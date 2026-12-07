@@ -342,6 +342,12 @@ public static class CodeGenerator
                 sources.Add(UnionValueEmitter.Emit(layout.ModelsStaging, settings, source.Unions.Name));
             }
 
+            // A root that declares no class of its own is carried by a type named after it, written
+            // only when a reference to the root named it. The client and the endpoints type the
+            // bodies and responses they pass to the serializer, so the roots they note are written
+            // here, once every position has been typed.
+            sources.AddRange(ModelEmitter.ScalarRootSources(source, layout.ModelsStaging, settings));
+
             // The client resolves its serializer metadata from a context the tree carries, so every
             // type it can read or write is named there: the models the document declares and the
             // bodies, parts and responses its operations pass to the serializer. A caller that
@@ -356,6 +362,7 @@ public static class CodeGenerator
                         .Where(static schema => schema.WritesClass)
                         .Select(schema => settings.Contract(Naming.Pascal(schema.Name)))
                         .Concat(source.Unions.Named ? [settings.Contract(source.Unions.Name)] : [])
+                        .Concat(source.ScalarRoots.Written.Select(root => settings.Contract(Naming.Pascal(root.Name))))
                         .Concat(source.Shapes.RequestTypes.Select(settings.Contract))
                         .Concat(client.SerializedTypes)));
             }

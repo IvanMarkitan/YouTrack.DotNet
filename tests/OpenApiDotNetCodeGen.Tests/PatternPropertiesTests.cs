@@ -8,8 +8,8 @@ namespace OpenApiDotNetCodeGen.Tests;
 
 /// <summary>
 /// Guards that a <c>patternProperties</c> schema types a pattern-keyed map: every pattern that names
-/// the same value schema makes one <c>Dictionary</c> of it, and a root whose only map shape is a
-/// pattern writes no class of its own.
+/// the same value schema makes one <c>Dictionary</c> of it, and a root whose map shape is a pattern
+/// carries a type named after it.
 /// </summary>
 public sealed class PatternPropertiesTests
 {
@@ -22,19 +22,20 @@ public sealed class PatternPropertiesTests
             var result = Run(root, Patterns);
             Assert.True(result.Succeeded);
 
-            // A root whose only map shape is a pattern writes no class: a reference to it is the
-            // map its value schema names, whether or not the document spells `type: object`.
-            Assert.Empty(Directory.GetFiles(Path.Combine(root, "contracts"), "Labels.cs", SearchOption.AllDirectories));
-            Assert.Empty(Directory.GetFiles(Path.Combine(root, "contracts"), "Pets.cs", SearchOption.AllDirectories));
+            // A root whose map shape is a pattern carries a type named after it, so a reference to
+            // it reads the root's name instead of re-typing the map at each use site; a pattern
+            // written inline at a property is still the map its value schema names.
+            Assert.Single(Directory.GetFiles(Path.Combine(root, "contracts"), "Labels.cs", SearchOption.AllDirectories));
+            Assert.Single(Directory.GetFiles(Path.Combine(root, "contracts"), "Pets.cs", SearchOption.AllDirectories));
             Assert.Single(Directory.GetFiles(Path.Combine(root, "contracts"), "Pet.cs", SearchOption.AllDirectories));
 
             var holder = File.ReadAllText(Model(root, "Holder"));
             Assert.Contains(
-                "public Dictionary<string, string>? Labels { get; init; }",
+                "public Labels? Labels { get; init; }",
                 holder,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "public Dictionary<string, Pet>? Pets { get; init; }",
+                "public Pets? Pets { get; init; }",
                 holder,
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -42,17 +43,23 @@ public sealed class PatternPropertiesTests
                 holder,
                 StringComparison.Ordinal);
 
-            // A pattern beside an `additionalProperties` of the same value type is still one map.
+            // A pattern beside an `additionalProperties` of the same value type is still one map,
+            // carried by the root's own name.
             Assert.Contains(
-                "public Dictionary<string, bool>? Typed { get; init; }",
+                "public Typed? Typed { get; init; }",
                 holder,
                 StringComparison.Ordinal);
 
             // Patterns that name different value schemas leave no single value type, so the keys
             // stay strings and the values are the JSON the document allows.
             Assert.Contains(
-                "public Dictionary<string, JsonElement>? Mixed { get; init; }",
+                "public Mixed? Mixed { get; init; }",
                 holder,
+                StringComparison.Ordinal);
+
+            Assert.Contains(
+                "public JsonElement Value { get; }",
+                File.ReadAllText(Model(root, "Labels")),
                 StringComparison.Ordinal);
         }
         finally
@@ -69,7 +76,6 @@ public sealed class PatternPropertiesTests
 
         var types = Emit(result);
         var holder = types.Single(static type => type.Name == "Holder");
-        var pet = types.Single(static type => type.Name == "Pet");
 
         // Any key the pattern matches is the map's key, and its value is the schema's model.
         const string json = """{"labels":{"a":"x","b":"y"},"pets":{"rex":{"name":"Rex"}}}""";
@@ -77,13 +83,12 @@ public sealed class PatternPropertiesTests
         var read = JsonSerializer.Deserialize(json, holder, options);
         Assert.NotNull(read);
 
-        var labels = Assert.IsType<Dictionary<string, string>>(holder.GetProperty("Labels")!.GetValue(read));
-        Assert.Equal("x", labels["a"]);
-        Assert.Equal("y", labels["b"]);
+        var labels = Raw(holder.GetProperty("Labels")!.GetValue(read));
+        Assert.Equal("x", labels.GetProperty("a").GetString());
+        Assert.Equal("y", labels.GetProperty("b").GetString());
 
-        var pets = Assert.IsAssignableFrom<System.Collections.IDictionary>(
-            holder.GetProperty("Pets")!.GetValue(read));
-        Assert.Equal("Rex", pet.GetProperty("Name")!.GetValue(pets["rex"]));
+        var pets = Raw(holder.GetProperty("Pets")!.GetValue(read));
+        Assert.Equal("Rex", pets.GetProperty("rex").GetProperty("name").GetString());
 
         // The keys the document never names are written back as the map holds them, and the value of
         // each one is the model its schema types.
@@ -113,6 +118,10 @@ public sealed class PatternPropertiesTests
 
         return Assembly.Load(stream.ToArray()).GetTypes();
     }
+
+    /// <summary>The raw JSON a named map root holds, as the wrapper the document's name declares it keeps it.</summary>
+    private static JsonElement Raw(object? wrapped) =>
+        (JsonElement)wrapped!.GetType().GetProperty("Value")!.GetValue(wrapped)!;
 
     private static GenerationResult Run(string root, string document)
     {
