@@ -1505,6 +1505,80 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_RefusesTwoComponentsThatShareOneCSharpType()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/docs": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "the lower one",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/issue" } }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "/docs/upper": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "the upper one",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/Issue" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "issue": { "type": "object", "properties": { "id": { "type": "string" } } },
+                      "Issue": { "type": "object", "properties": { "key": { "type": "string" } } }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            // Two components are one C# type once PascalCased. Neither is renamed — a suffix would
+            // leave a $ref pointing at a type the document never writes — so the run stops and names
+            // both, and nothing reaches either directory.
+            Assert.Equal(GenerationStatus.LintFailed, result.Status);
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "schemas issue, Issue all map to the C# type 'Issue'");
+            Assert.False(Directory.Exists(sdk));
+            Assert.False(Directory.Exists(contracts));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WarnsAboutAPathParameterTheRouteCannotUse()
     {
         var root = Scratch();

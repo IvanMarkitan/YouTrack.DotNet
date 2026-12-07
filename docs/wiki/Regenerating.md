@@ -523,6 +523,11 @@ repaired in memory:
   it must be, and a response `headers` or `links` value that is not an object. A shape the loader still
   trips over is reported as
   `error: <spec>: could not be generated: …` with the same exit code instead of a stack trace.
+  A component name is PascalCased exactly as the document spells it, so `issue` and `Issue` are the one
+  type `Issue`: the run names both and stops rather than emitting one of them. Neither is renamed,
+  because a suffix would leave a `$ref` pointing at a type the document never writes; the numeric
+  suffix is only for a model the generator synthesizes itself, such as an inline object or a `$defs`
+  member, and it is chosen so a component of that name keeps its own.
 - **Warnings** are printed and generation continues: a `oneOf`/`anyOf` or type union that no single
   discriminated base can carry, and so maps to `JsonElement` (the members of one that are all
   references into such a hierarchy are typed as that base), a parameter with neither `schema` nor
