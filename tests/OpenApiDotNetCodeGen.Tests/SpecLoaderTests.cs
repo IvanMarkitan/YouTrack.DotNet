@@ -1616,6 +1616,111 @@ public sealed class SpecLoaderTests
             client);
     }
 
+    /// <summary>
+    /// A document whose selected response declares one header inline and one it reaches through a
+    /// <c>$ref</c> into <c>components.headers</c>.
+    /// </summary>
+    private const string DeclaredHeaders =
+        """
+        {
+          "openapi": "3.1.0",
+          "info": { "title": "Documents", "version": "1.0" },
+          "paths": {
+            "/documents": {
+              "get": {
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "headers": {
+                      "X-Total-Count": { "required": true, "schema": { "type": "integer" } },
+                      "X-Rate-Limit": { "$ref": "#/components/headers/RateLimit" }
+                    },
+                    "content": {
+                      "application/json": {
+                        "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Doc" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } },
+            "headers": {
+              "RateLimit": {
+                "description": "Requests left in the window.",
+                "schema": { "type": "integer", "format": "int64" }
+              }
+            }
+          }
+        }
+        """;
+
+    [Fact]
+    public void Emit_TypesEveryDeclaredResponseHeader()
+    {
+        var headers = EmitResponseHeaders(Load(DeclaredHeaders));
+
+        // One typed member per declared header, and the schema a $ref names types its member the
+        // way an inline schema does.
+        Assert.Contains("public sealed record GetDocumentsResponseHeaders", headers);
+        Assert.Contains("public required int XTotalCount { get; init; }", headers);
+        Assert.Contains("public long? XRateLimit { get; init; }", headers);
+        Assert.Contains("/// <summary>The <c>X-Total-Count</c> response header.</summary>", headers);
+        Assert.Contains("/// <summary>Requests left in the window.</summary>", headers);
+
+        // The record reads the wire text the envelope carries: a required header straight from the
+        // map, and an optional one only when the server sent it.
+        Assert.Contains(
+            """XTotalCount = int.Parse(headers["X-Total-Count"], CultureInfo.InvariantCulture),""",
+            headers);
+        Assert.Contains(
+            """XRateLimit = headers.TryGetValue("X-Rate-Limit", out var xRateLimit) ? long.Parse(xRateLimit, CultureInfo.InvariantCulture) : null""",
+            headers);
+        Assert.Contains(
+            "public static GetDocumentsResponseHeaders Read(IReadOnlyDictionary<string, string> headers) => new()",
+            headers);
+        Assert.Contains("using System.Globalization;", headers);
+    }
+
+    [Fact]
+    public void Emit_PointsTheOperationAtItsResponseHeadersRecord()
+    {
+        var api = EmitApi(Load(DeclaredHeaders));
+
+        Assert.Contains(
+            """/// <remarks>HTTP GET /documents. The response headers are read as <see cref="Contracts.GetDocumentsResponseHeaders"/>.</remarks>""",
+            api);
+
+        var plain = EmitApi(Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/documents": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Doc" } } }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": { "Doc": { "type": "object", "properties": { "id": { "type": "string" } } } }
+              }
+            }
+            """));
+
+        // A response that declares no header keeps the remark it always had.
+        Assert.Contains("/// <remarks>HTTP GET /documents.</remarks>", plain);
+        Assert.DoesNotContain("response headers are read as", plain);
+    }
+
     [Fact]
     public void Emit_TakesTheReturnsTagFromTheSuccessResponseDescription()
     {
@@ -5275,6 +5380,26 @@ public sealed class SpecLoaderTests
                 Plan(spec), directory, OperationNaming.Assign(spec.Operations), CodeGenSettings.Default).Sources);
             return ReadGenerated(
                 Directory.GetFiles(directory, "*Parameters.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>The response-header record the document's typed-header operation writes.</summary>
+    private static string EmitResponseHeaders(Spec spec)
+    {
+        var directory = Scratch();
+        try
+        {
+            Emitted.Write(ResponseHeaders.Emit(new ResponseHeadersRequest(
+                Plan(spec),
+                directory,
+                OperationNaming.Assign(spec.Operations),
+                CodeGenSettings.Default)).Sources);
+            return ReadGenerated(
+                Directory.GetFiles(directory, "*ResponseHeaders.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {

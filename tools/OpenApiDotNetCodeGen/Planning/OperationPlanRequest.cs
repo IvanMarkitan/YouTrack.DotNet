@@ -16,6 +16,7 @@ namespace OpenApiDotNetCodeGen;
 /// <param name="Settings">The settings the run decided, or <see langword="null"/> for the defaults.</param>
 /// <param name="DefaultNames">The constant each hoisted long default is named by, or <see langword="null"/> for none.</param>
 /// <param name="ParametersType">The record the query and header parameters are carried in, or <see langword="null"/> when each is an argument of its own.</param>
+/// <param name="ResponseHeadersType">The record the selected response's declared headers are read as, or <see langword="null"/> when it declares none.</param>
 internal sealed record OperationPlanRequest(
     OperationInfo Operation,
     string MethodName,
@@ -24,4 +25,5 @@ internal sealed record OperationPlanRequest(
     SchemaTyper Typer,
     CodeGenSettings? Settings = null,
     IReadOnlyDictionary<ParameterInfo, string>? DefaultNames = null,
-    string? ParametersType = null);
+    string? ParametersType = null,
+    string? ResponseHeadersType = null);

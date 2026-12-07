@@ -29,6 +29,7 @@ internal sealed class OperationPlan
         CodeGenSettings settings,
         IReadOnlyDictionary<ParameterInfo, string>? defaultNames,
         string? parametersType,
+        string? responseHeadersType,
         IReadOnlyDictionary<ParameterInfo, string>? properties,
         HashSet<string> names)
     {
@@ -51,6 +52,7 @@ internal sealed class OperationPlan
         _defaultNames = defaultNames;
         _properties = properties;
         ParametersType = parametersType;
+        ResponseHeadersType = responseHeadersType;
         _names = names;
     }
 
@@ -86,6 +88,13 @@ internal sealed class OperationPlan
     /// <see langword="null"/> when each of them is an argument of its own.
     /// </summary>
     public string? ParametersType { get; }
+
+    /// <summary>
+    /// The record the selected response's declared headers are read as, written as its C# type, or
+    /// <see langword="null"/> when the response declares none. The envelope carries the wire text
+    /// either way; this is the type the documentation points a caller at to read it typed.
+    /// </summary>
+    public string? ResponseHeadersType { get; }
 
     public IReadOnlyList<(ParameterInfo Parameter, string Name)> PathParameters { get; }
 
@@ -261,6 +270,7 @@ internal sealed class OperationPlan
             settings,
             defaultNames,
             parametersType,
+            request.ResponseHeadersType,
             properties,
             used);
     }
@@ -341,8 +351,21 @@ internal sealed class OperationPlan
         writer = writer.WithLine($"/// <param name=\"{CancellationToken}\">The token that cancels the request.</param>");
         writer = writer.WithLine(Returns());
 
-        writer = writer.WithLine($"/// <remarks>HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.</remarks>");
+        writer = writer.WithLine($"/// <remarks>{Remarks()}</remarks>");
         return writer;
+    }
+
+    /// <summary>
+    /// The remarks line: the call the method sends, and — when the selected response declares
+    /// headers — the record that reads them typed, which is how a caller reaches it from the method
+    /// that answered with them.
+    /// </summary>
+    private string Remarks()
+    {
+        var call = $"HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.";
+        return ResponseHeadersType is { } headers
+            ? $"{call} The response headers are read as <see cref=\"{_settings.Contract(headers)}\"/>."
+            : call;
     }
 
     /// <summary>

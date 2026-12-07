@@ -1512,13 +1512,9 @@ internal static class SpecLoader
             return ResponseInfo.None;
         }
 
-        // A header the selected response declares reaches the caller, so even a response without
-        // a body needs a carrier; the map is read for emptiness alone, since its values are
-        // handed over as the wire strings the server sent.
-        var hasHeaders =
-            response.TryGetProperty("headers", out var headers) &&
-            headers.ValueKind == JsonValueKind.Object &&
-            headers.EnumerateObject().Any();
+        // A header the selected response declares reaches the caller, whether or not the response
+        // carries a body; each one keeps the schema that types its value.
+        var headers = ReadHeaders(response, root);
 
         // The prose the document writes for the selected status: a response's own description is
         // what the method's returns tag says when it carries one.
@@ -1527,7 +1523,7 @@ internal static class SpecLoader
         if (!response.TryGetProperty("content", out var content) ||
             content.ValueKind != JsonValueKind.Object)
         {
-            return new ResponseInfo { HasHeaders = hasHeaders, Description = description };
+            return new ResponseInfo { Headers = headers, Description = description };
         }
 
         return SelectMedia(content, root) is { } media
@@ -1536,11 +1532,66 @@ internal static class SpecLoader
                 HasContent = true,
                 Schema = media.Schema.ValueKind == JsonValueKind.Undefined ? null : media.Schema,
                 ContentType = media.MediaType,
-                HasHeaders = hasHeaders,
+                Headers = headers,
                 Description = description,
                 SchemaPointer = ResponsePointer(raw, path, verb, selectedName, media.MediaType),
             }
-            : new ResponseInfo { HasHeaders = hasHeaders, Description = description };
+            : new ResponseInfo { Headers = headers, Description = description };
+    }
+
+    /// <summary>
+    /// The headers the selected response declares, in document order. A header written as a
+    /// <c>$ref</c> into <c>components.headers</c> is read as the header object it names, so a shared
+    /// header is typed from its own schema rather than left as the wire string.
+    /// </summary>
+    private static List<HeaderInfo> ReadHeaders(JsonElement response, JsonElement root)
+    {
+        var headers = new List<HeaderInfo>();
+        if (!response.TryGetProperty("headers", out var map) || map.ValueKind != JsonValueKind.Object)
+        {
+            return headers;
+        }
+
+        foreach (var entry in map.EnumerateObject())
+        {
+            var header = Resolve(entry.Value, root);
+            if (header.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            JsonElement schema;
+            var serialized = false;
+            if (header.TryGetProperty("schema", out var declared))
+            {
+                schema = ResolveShape(declared, root);
+            }
+            else if (header.TryGetProperty("content", out var content) &&
+                content.ValueKind == JsonValueKind.Object &&
+                SelectMedia(content, root) is { } media)
+            {
+                // A header declared with content carries a representation of the whole value, so the
+                // schema is the media type's own and only a JSON one is read as JSON.
+                schema = ResolveShape(media.Schema, root);
+                serialized = MediaTypes.IsJson(media.MediaType);
+            }
+            else
+            {
+                schema = default;
+            }
+
+            headers.Add(new HeaderInfo
+            {
+                Name = entry.Name,
+                Schema = schema,
+                Serialized = serialized,
+                Required = header.TryGetProperty("required", out var required) &&
+                    required.ValueKind == JsonValueKind.True,
+                Description = Text(header, "description"),
+            });
+        }
+
+        return headers;
     }
 
     /// <summary>

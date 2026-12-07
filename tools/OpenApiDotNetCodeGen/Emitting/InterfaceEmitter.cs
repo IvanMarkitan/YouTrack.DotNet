@@ -59,6 +59,9 @@ internal sealed class InterfaceEmitter
                         DefaultNames: _defaults,
                         ParametersType: ParameterGroup.Applies(operation)
                             ? ParameterGroup.TypeName(_names[operation], _source)
+                            : null,
+                        ResponseHeadersType: ResponseHeaders.Applies(operation)
+                            ? ResponseHeaders.TypeName(_names[operation], _source)
                             : null)));
                 }
 

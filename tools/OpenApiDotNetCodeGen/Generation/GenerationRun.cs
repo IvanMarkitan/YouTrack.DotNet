@@ -73,8 +73,11 @@ internal sealed record GenerationRun
     /// </summary>
     public JsonDocument? Parsed { get; init; }
 
-    /// <summary>Parameter-group records written beside the models, which no rule file names.</summary>
-    public IReadOnlyList<string> ParameterRecords { get; init; } = [];
+    /// <summary>
+    /// The records the emitters write beside the models for one operation — its parameter group and
+    /// its response headers — which are no schema of the document, so no rule file names them.
+    /// </summary>
+    public IReadOnlyList<string> GeneratedRecords { get; init; } = [];
 
     /// <summary>Every file the emit stages answered with, waiting for the shell to write it.</summary>
     public IReadOnlyList<GeneratedSource> Sources { get; init; } = [];

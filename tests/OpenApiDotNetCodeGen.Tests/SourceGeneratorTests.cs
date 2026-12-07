@@ -62,6 +62,25 @@ public sealed class SourceGeneratorTests
     }
 
     [Fact]
+    public void Generate_EmitsTheResponseHeadersRecordAndTheTreeCompiles()
+    {
+        var result = Run(("petstore.openapi.json", PetStoreWithHeaders));
+
+        var hint = Assert.Single(
+            result.GeneratedSources.Select(static source => source.HintName),
+            static name => name.EndsWith("GetPetsResponseHeaders.cs", StringComparison.Ordinal));
+        Assert.StartsWith("petstore/Models/Responses/", hint, StringComparison.Ordinal);
+
+        // The declared header and the one a $ref names each get a member typed by its schema.
+        var headers = Text(result, hint);
+        Assert.Contains("public required int XTotalCount { get; init; }", headers);
+        Assert.Contains("public long? XRateLimit { get; init; }", headers);
+        Assert.Contains("using System.Globalization;", headers);
+
+        Assert.Empty(GeneratorHarness.Compile(result));
+    }
+
+    [Fact]
     public void Generate_IgnoresAFileThatIsNotAnOpenApiDocument()
     {
         var result = Run(("notes.json", PetStore));
@@ -265,6 +284,55 @@ public sealed class SourceGeneratorTests
               properties:
                 id: { type: string }
                 name: { type: string }
+        """;
+
+    private const string PetStoreWithHeaders =
+        """
+        {
+          "openapi": "3.0.3",
+          "info": { "title": "Petstore", "version": "1.0.0" },
+          "servers": [ { "url": "https://petstore.example.com/api" } ],
+          "paths": {
+            "/pets": {
+              "get": {
+                "tags": [ "Pets" ],
+                "summary": "List pets",
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "headers": {
+                      "X-Total-Count": { "required": true, "schema": { "type": "integer" } },
+                      "X-Rate-Limit": { "$ref": "#/components/headers/RateLimit" }
+                    },
+                    "content": {
+                      "application/json": {
+                        "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Pet" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "Pet": {
+                "type": "object",
+                "required": [ "id" ],
+                "properties": {
+                  "id": { "type": "string" },
+                  "name": { "type": "string" }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit": {
+                "description": "Requests left in the window.",
+                "schema": { "type": "integer", "format": "int64" }
+              }
+            }
+          }
+        }
         """;
 
     private const string PetStore =

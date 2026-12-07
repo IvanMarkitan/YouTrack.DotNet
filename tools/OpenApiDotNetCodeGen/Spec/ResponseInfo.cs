@@ -25,11 +25,14 @@ internal sealed record ResponseInfo
     public bool HasContent { get; init; }
 
     /// <summary>
-    /// True when the selected response declares a non-empty <c>headers</c> map. Every method hands
-    /// its caller an <c>ApiResponse</c> envelope, so these headers reach it; a response with headers
-    /// but no body still stops being void.
+    /// The headers the selected response declares, in document order, each with the schema that types
+    /// its value. Every method hands its caller an <c>ApiResponse</c> envelope, so the headers reach it
+    /// as the wire strings the server sent; the emitter reads them as their schemas declare.
     /// </summary>
-    public bool HasHeaders { get; init; }
+    public IReadOnlyList<HeaderInfo> Headers { get; init; } = [];
+
+    /// <summary>True when <see cref="Headers"/> is not empty.</summary>
+    public bool HasHeaders => Headers.Count > 0;
 
     /// <summary>
     /// The selected response's own <c>description</c> as the document writes it, or
@@ -46,7 +49,7 @@ internal sealed record ResponseInfo
         SchemaPointer == other.SchemaPointer &&
         Model == other.Model &&
         HasContent == other.HasContent &&
-        HasHeaders == other.HasHeaders &&
+        NodeEquality.SameSequence(Headers, other.Headers) &&
         Description == other.Description &&
         ContentType == other.ContentType &&
         (Schema is null
@@ -54,7 +57,9 @@ internal sealed record ResponseInfo
             : other.Schema is { } schema && NodeEquality.SameSchema(Schema.Value, schema));
 
     public override int GetHashCode() =>
-        NodeEquality.Combine(
-            ContentType.GetHashCode() ^ (Description?.GetHashCode() ?? 0),
-            Schema is { } schema ? NodeEquality.HashSchema(schema) : 0);
+        Headers.Aggregate(
+            NodeEquality.Combine(
+                ContentType.GetHashCode() ^ (Description?.GetHashCode() ?? 0),
+                Schema is { } schema ? NodeEquality.HashSchema(schema) : 0),
+            static (hash, header) => NodeEquality.Combine(hash, header.GetHashCode()));
 }

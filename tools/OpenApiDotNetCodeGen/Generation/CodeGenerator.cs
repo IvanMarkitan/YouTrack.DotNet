@@ -293,6 +293,12 @@ public static class CodeGenerator
                 ParameterGroup.Emit(source, layout.ModelsStaging, names, settings);
             sources.AddRange(parameterSources);
 
+            // A response's declared headers are read as the types their schemas name, in a record
+            // beside the response models; the caller reads it from the envelope the method answers.
+            var (headerSources, headerRecords) = ResponseHeaders.Emit(
+                new ResponseHeadersRequest(source, layout.ModelsStaging, names, settings));
+            sources.AddRange(headerSources);
+
             var jsonSchemaCount = 0;
             if (layout.JsonSchemaStaging is not null)
             {
@@ -340,7 +346,7 @@ public static class CodeGenerator
                 Settings = settings,
                 Sources = sources,
                 Warnings = [.. run.Warnings, .. warnings],
-                ParameterRecords = parameterRecords,
+                GeneratedRecords = [.. parameterRecords, .. headerRecords],
                 JsonSchemaCount = jsonSchemaCount,
                 UntypedReferences = source.Untyped.Order(StringComparer.Ordinal).ToList(),
             });
@@ -435,13 +441,13 @@ public static class CodeGenerator
 
             // Read from the staged tree, so the rule file and the folder counts only ever describe a
             // layout that then replaces the target: a failed write leaves the previous tree in place.
-            // A parameter record is not a schema, so no rule file names it and no folder count of
-            // the document's models includes it.
+            // A record the emitters wrote for one operation is not a schema, so no rule file names it
+            // and no folder count of the document's models includes it.
             var emitted = ModelDomainFile.Read(layout.ModelsStaging, settings.FileSuffix);
-            if (run.ParameterRecords.Count > 0)
+            if (run.GeneratedRecords.Count > 0)
             {
                 emitted = emitted
-                    .Where(model => !run.ParameterRecords.Contains(model.Type, StringComparer.Ordinal))
+                    .Where(model => !run.GeneratedRecords.Contains(model.Type, StringComparer.Ordinal))
                     .ToList();
             }
 
