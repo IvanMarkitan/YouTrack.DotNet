@@ -2621,6 +2621,92 @@ public sealed class GenerationTests
         }
     }
 
+    /// <summary>
+    /// The order files come back in is the sort key's order, compared ordinally: models follow the
+    /// component name the document spells, feature groups follow the Pascal group key, and neither
+    /// follows the order the document writes its paths and components in. Ordinal is what makes the
+    /// two orders differ — 'M' (77), 'Z' (90) then 'a' (97) for the raw names, against 'A', 'M', 'Z'
+    /// for the group keys — so a culture-aware comparison would quietly reorder the tree.
+    /// </summary>
+    [Fact]
+    public void Generate_OrdersModelsAndFeatureGroupsOrdinal()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.0.3",
+                  "info": { "title": "Order", "version": "1.0" },
+                  "paths": {
+                    "/apple": {
+                      "get": {
+                        "tags": ["apple"],
+                        "operationId": "listApple",
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/zebra": {
+                      "get": {
+                        "tags": ["Zebra"],
+                        "operationId": "listZebra",
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/mango": {
+                      "get": {
+                        "tags": ["Mango"],
+                        "operationId": "listMango",
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "apple": { "type": "object", "properties": { "kind": { "type": "string" } } },
+                      "Zebra": { "type": "object", "properties": { "stripe": { "type": "string" } } },
+                      "Mango": { "type": "object", "properties": { "ripe": { "type": "boolean" } } }
+                    }
+                  }
+                }
+                """);
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // The document arrives apple, zebra, mango in both maps; the models come back
+            // Mango, Zebra, Apple and the clients Apple, Mango, Zebra.
+            var ordered = result.Files
+                .Select(static file => Path.GetFileName(file.Path))
+                .Where(static name =>
+                    name is "Mango.cs" or "Zebra.cs" or "Apple.cs" or
+                        "AppleClient.cs" or "MangoClient.cs" or "ZebraClient.cs")
+                .ToList();
+            Assert.Equal(
+                [
+                    "Mango.cs",
+                    "Zebra.cs",
+                    "Apple.cs",
+                    "AppleClient.cs",
+                    "MangoClient.cs",
+                    "ZebraClient.cs",
+                ],
+                ordered);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     [Fact]
     public void Generate_SendsTheCredentialOfEverySchemeItCanCarry()
     {

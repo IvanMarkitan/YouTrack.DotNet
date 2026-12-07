@@ -139,7 +139,10 @@ CLI exposes all but the last two as `--namespace`, `--contracts-namespace`, `--c
 files keep plain `.cs` names; `.g.cs` marks them as generated and any other extension replaces `.cs`.
 
 Output is deterministic: the same spec produces byte-identical files, so `git diff` after a
-regeneration is empty unless the spec or the generator changed.
+regeneration is empty unless the spec or the generator changed. The order is the sort key's, compared
+ordinally rather than by culture: models follow the component name as the document spells it and
+feature groups follow the Pascal group key, so `Zebra` is written before `apple` while `Apple` comes
+before `Mango`, and the order the document lists its paths and schemas in never moves a file.
 
 ## One solution
 
