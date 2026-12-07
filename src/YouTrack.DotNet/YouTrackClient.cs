@@ -383,7 +383,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         CancellationToken cancellationToken)
     {
         var envelope = await SendAndReadAsync(request, completion, cancellationToken).ConfigureAwait(false);
-        return new ApiResponse(envelope.StatusCode, envelope.Headers, envelope.Error);
+        return new ApiResponse(envelope.StatusCode, envelope.Headers, envelope.Error, envelope.RequestUri);
     }
 
     private async Task<ApiResponse<T>> SendEnvelopeAsync<T>(
@@ -395,7 +395,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         var data = envelope.Error is not null || string.IsNullOrWhiteSpace(envelope.Payload)
             ? default!
             : JsonSerializer.Deserialize<T>(envelope.Payload, YouTrackJson.TypeInfo<T>())!;
-        return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers, envelope.Error);
+        return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers, envelope.Error, envelope.RequestUri);
     }
 
     /// <summary>
@@ -413,7 +413,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         var envelope = await SendAndReadAsync(request, completion, cancellationToken).ConfigureAwait(false);
         if (envelope.Error is not null)
         {
-            return new ApiResponse<T>(default!, envelope.StatusCode, envelope.Headers, envelope.Error);
+            return new ApiResponse<T>(default!, envelope.StatusCode, envelope.Headers, envelope.Error, envelope.RequestUri);
         }
 
         if (string.IsNullOrWhiteSpace(envelope.Payload))
@@ -425,7 +425,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         var data = JsonSerializer.Deserialize<T>(envelope.Payload, YouTrackJson.TypeInfo<T>())
             ?? throw new InvalidOperationException(
                 $"The response to {request.Method} {request.RequestUri} deserialized to null.");
-        return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers);
+        return new ApiResponse<T>(data, envelope.StatusCode, envelope.Headers, requestUri: envelope.RequestUri);
     }
 
     private async Task<ApiResponse<IReadOnlyList<T>>> SendArrayEnvelopeAsync<T>(
@@ -440,7 +440,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
             items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, YouTrackJson.TypeInfo<List<T>>()) ?? items;
         }
 
-        return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers, envelope.Error);
+        return new ApiResponse<IReadOnlyList<T>>(items, envelope.StatusCode, envelope.Headers, envelope.Error, envelope.RequestUri);
     }
 
     private async Task<ApiResponse<string>> SendTextEnvelopeAsync(
@@ -449,7 +449,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         CancellationToken cancellationToken)
     {
         var envelope = await SendAndReadAsync(request, completion, cancellationToken).ConfigureAwait(false);
-        return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers, envelope.Error);
+        return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers, envelope.Error, envelope.RequestUri);
     }
 
     /// <summary>
@@ -478,7 +478,8 @@ public sealed partial class YouTrackClient : IYouTrackApi
                     Stream.Null,
                     response.StatusCode,
                     CollectHeaders(response),
-                    ApiError.Read(response.StatusCode, request.RequestUri, body));
+                    ApiError.Read(response.StatusCode, request.RequestUri, body),
+                    request.RequestUri);
             }
         }
 
@@ -488,7 +489,8 @@ public sealed partial class YouTrackClient : IYouTrackApi
             return new ApiResponse<Stream>(
                 new ResponseStream(payload, response),
                 response.StatusCode,
-                CollectHeaders(response));
+                CollectHeaders(response),
+                requestUri: request.RequestUri);
         }
         catch
         {
@@ -573,12 +575,13 @@ public sealed partial class YouTrackClient : IYouTrackApi
         var payload = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         var headers = CollectHeaders(response);
         return response.IsSuccessStatusCode
-            ? new ResponseEnvelope(payload, response.StatusCode, headers, Error: null)
+            ? new ResponseEnvelope(payload, response.StatusCode, headers, Error: null, request.RequestUri)
             : new ResponseEnvelope(
                 payload,
                 response.StatusCode,
                 headers,
-                ApiError.Read(response.StatusCode, request.RequestUri, payload));
+                ApiError.Read(response.StatusCode, request.RequestUri, payload),
+                request.RequestUri);
     }
 
     /// <summary>
@@ -724,5 +727,6 @@ public sealed partial class YouTrackClient : IYouTrackApi
         string Payload,
         HttpStatusCode StatusCode,
         IReadOnlyDictionary<string, string> Headers,
-        ApiError? Error);
+        ApiError? Error,
+        Uri? RequestUri);
 }

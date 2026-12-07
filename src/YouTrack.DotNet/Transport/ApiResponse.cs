@@ -18,14 +18,17 @@ public class ApiResponse
     /// <param name="statusCode">The HTTP status code the server answered with.</param>
     /// <param name="headers">The response headers, keyed case-insensitively.</param>
     /// <param name="error">The failure, when the status code is not a 2xx success.</param>
+    /// <param name="requestUri">The URI the request was sent to, which a relative link resolves against.</param>
     public ApiResponse(
         HttpStatusCode statusCode,
         IReadOnlyDictionary<string, string> headers,
-        ApiError? error = null)
+        ApiError? error = null,
+        Uri? requestUri = null)
     {
         StatusCode = statusCode;
         Headers = headers;
         Error = error;
+        RequestUri = requestUri;
     }
 
     /// <summary>The HTTP status code the server answered with.</summary>
@@ -42,6 +45,12 @@ public class ApiResponse
     public bool IsSuccess => (int)StatusCode is >= 200 and < 300;
 
     /// <summary>
+    /// The URI the request was sent to, which a relative <c>Link</c> target resolves
+    /// against. Null when the envelope was built without one.
+    /// </summary>
+    public Uri? RequestUri { get; }
+
+    /// <summary>
     /// What the server asked the caller to wait for before retrying, read from the
     /// <c>Retry-After</c> header: <see cref="RetryConditionHeaderValue.Delta"/> when the
     /// header carries a delay in seconds, <see cref="RetryConditionHeaderValue.Date"/> when
@@ -55,11 +64,127 @@ public class ApiResponse
             : null;
 
     /// <summary>
+    /// The target of the <c>rel="next"</c> link in the <c>Link</c> header — RFC 8288 — as a
+    /// <see cref="Uri"/>: an absolute target as the server wrote it, a relative one resolved
+    /// against <see cref="RequestUri"/>. Null when the response carries no such relation, when
+    /// it carries one whose target is not a URI, or when a relative target has no request URI
+    /// to resolve against.
+    /// </summary>
+    public Uri? Next => LinkTarget("next");
+
+    /// <summary>
     /// The failure a non-2xx status produces: the status code, the request URI, the raw body
     /// and that body parsed as JSON. It is null for a successful response, and a failed method
     /// returns its envelope rather than throwing.
     /// </summary>
     public ApiError? Error { get; }
+
+    /// <summary>
+    /// The target a <c>Link</c> header names for one relation, resolved the way
+    /// <see cref="Next"/> resolves it. A repeated header has already been joined into one
+    /// value, so every link-value the response carries is read here.
+    /// </summary>
+    private Uri? LinkTarget(string relation)
+    {
+        if (!Headers.TryGetValue("Link", out var header) || string.IsNullOrWhiteSpace(header))
+        {
+            return null;
+        }
+
+        foreach (var value in LinkValues(header))
+        {
+            if (LinkOf(value) is not { } link || !link.Relations.Contains(relation, StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (Uri.TryCreate(link.Target, UriKind.Absolute, out var absolute))
+            {
+                return absolute;
+            }
+
+            return RequestUri is not null && Uri.TryCreate(RequestUri, link.Target, out var resolved)
+                ? resolved
+                : null;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The link-values of a <c>Link</c> header, split on the commas between them: a comma
+    /// inside a target's angle brackets, or inside a quoted parameter, does not end the value.
+    /// </summary>
+    private static IEnumerable<string> LinkValues(string header)
+    {
+        var start = 0;
+        var inTarget = false;
+        var inQuotes = false;
+        for (var index = 0; index < header.Length; index++)
+        {
+            switch (header[index])
+            {
+                case '<' when !inQuotes:
+                    inTarget = true;
+                    break;
+                case '>' when !inQuotes:
+                    inTarget = false;
+                    break;
+                case '"' when !inTarget:
+                    inQuotes = !inQuotes;
+                    break;
+                case ',' when !inTarget && !inQuotes:
+                    yield return header[start..index];
+                    start = index + 1;
+                    break;
+            }
+        }
+
+        yield return header[start..];
+    }
+
+    /// <summary>
+    /// One link-value: the target its angle brackets hold and the relation types its
+    /// <c>rel</c> parameter names, a space-separated list quoted as one value. Null when the
+    /// value has no bracketed target, which is not a link at all.
+    /// </summary>
+    private static Link? LinkOf(string value)
+    {
+        var open = value.IndexOf('<');
+        var close = open < 0 ? -1 : value.IndexOf('>', open + 1);
+        if (open < 0 || close < 0)
+        {
+            return null;
+        }
+
+        var target = value[(open + 1)..close].Trim();
+        if (target.Length == 0)
+        {
+            return null;
+        }
+
+        var relations = new List<string>();
+        foreach (var parameter in value[(close + 1)..].Split(';'))
+        {
+            var separator = parameter.IndexOf('=');
+            if (separator < 0 ||
+                !parameter[..separator].Trim().Equals("rel", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            relations.AddRange(
+                parameter[(separator + 1)..]
+                    .Trim()
+                    .Trim('"')
+                    .Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        return new Link(target, relations);
+    }
+
+    /// <summary>One parsed link-value: its target and the relation types it names.</summary>
+    private readonly record struct Link(string Target, IReadOnlyList<string> Relations);
 }
 
 /// <summary>
@@ -82,12 +207,14 @@ public sealed class ApiResponse<T> : ApiResponse, IDisposable
     /// <param name="statusCode">The HTTP status code the server answered with.</param>
     /// <param name="headers">The response headers, keyed case-insensitively.</param>
     /// <param name="error">The failure, when the status code is not a 2xx success.</param>
+    /// <param name="requestUri">The URI the request was sent to, which a relative link resolves against.</param>
     public ApiResponse(
         T data,
         HttpStatusCode statusCode,
         IReadOnlyDictionary<string, string> headers,
-        ApiError? error = null)
-        : base(statusCode, headers, error)
+        ApiError? error = null,
+        Uri? requestUri = null)
+        : base(statusCode, headers, error, requestUri)
     {
         _data = data;
     }
