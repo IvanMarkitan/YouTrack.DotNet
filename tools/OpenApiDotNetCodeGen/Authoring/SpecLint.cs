@@ -2273,21 +2273,21 @@ internal static class SpecLint
                 {
                     // A union some schema derives from is the base of a hierarchy: the class is
                     // written for it, so the union is represented. So is a union whose members are
-                    // the subtypes of one discriminated base: it is typed as that base. Neither
-                    // maps to JsonElement.
-                    var unionMapsToJsonElement = !modelBases.Contains(where) &&
+                    // the subtypes of one discriminated base: it is typed as that base. Neither is
+                    // carried as raw JSON.
+                    var unionHasNoModel = !modelBases.Contains(where) &&
                         !UnionNamesADiscriminatedBase(item, document);
-                    if (unionMapsToJsonElement && item.ContainsKey("oneOf"))
+                    if (unionHasNoModel && item.ContainsKey("oneOf"))
                     {
                         unions.Add("oneOf", ShapeOf(item["oneOf"]), shapeInSingle: false, where);
                     }
 
-                    if (unionMapsToJsonElement && item.ContainsKey("anyOf"))
+                    if (unionHasNoModel && item.ContainsKey("anyOf"))
                     {
                         unions.Add("anyOf", ShapeOf(item["anyOf"]), shapeInSingle: false, where);
                     }
 
-                    if (unionMapsToJsonElement && item["type"] is JsonArray types)
+                    if (unionHasNoModel && item["type"] is JsonArray types)
                     {
                         // A repeated name is still one type: the loader reads the set, so it is not a union.
                         var names = types
@@ -2373,7 +2373,7 @@ internal static class SpecLint
             foreach (var key in _order)
             {
                 var site = _byKey[key];
-                findings.Add(new LintFinding.UnionMapsToJsonElement(
+                findings.Add(new LintFinding.UnionHasNoModel(
                     site.Places[0],
                     site.Kind,
                     site.Shape,

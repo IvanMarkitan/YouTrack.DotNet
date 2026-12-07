@@ -17,6 +17,7 @@ internal sealed class DocumentPlan
 {
     private readonly IReadOnlyDictionary<string, SchemaInfo> _byPointer;
     private readonly ISet<string> _untyped;
+    private readonly UnionCarrier _unions;
 
     private DocumentPlan(Spec spec, ISet<string> untyped, ModelDirection? direction)
     {
@@ -27,6 +28,7 @@ internal sealed class DocumentPlan
         ByName = spec.ByName;
         _byPointer = spec.ByPointer;
         _untyped = untyped;
+        _unions = UnionCarrier.Of(spec.Schemas);
         Direction = direction ?? ModelDirection.From(spec, untyped);
         Shapes = ModelShapes.From(spec, Direction);
         Components = ComponentsOf(spec.Document.RootElement);
@@ -114,21 +116,34 @@ internal sealed class DocumentPlan
     /// The C# type a reference names on one side of the wire, or <see langword="null"/> when it names
     /// no class. A model both sides reach is typed as its request class in a request and as the class
     /// the document declares in a response; a model one side reaches is typed as the shape it is
-    /// written in.
+    /// written in. A union component names no class of its own, so it is carried by the union type.
     /// </summary>
     public string? TypeNameOf(string reference, WireSide? side) =>
         SchemaIndex.TypeNameOf(ByName, _byPointer, reference, Untyped) is { } name
             ? Shapes.Type(name, side)
-            : null;
+            : SchemaOf(reference) is { Root: SchemaRoot.Union }
+                ? _unions.Note()
+                : null;
+
+    /// <summary>
+    /// The type a union with no discriminated base is carried by. Its name is settled here rather
+    /// than by each position, so the properties that read it and the file that declares it agree.
+    /// </summary>
+    public UnionCarrier Unions => _unions;
 
     /// <summary>The class a union is typed as when no direction is asked for.</summary>
     public string? UnionTypeName(JsonElement union) => UnionTypeName(union, side: null);
 
-    /// <summary>The class a union is typed as on one side of the wire, or <see langword="null"/> when no class carries it.</summary>
+    /// <summary>
+    /// The class a union is typed as on one side of the wire: the base its members share, or the
+    /// document's own union type when they share none, so no union position is left as raw JSON.
+    /// </summary>
     public string? UnionTypeName(JsonElement union, WireSide? side) =>
         SchemaIndex.UnionTypeName(ByName, _byPointer, union, Untyped) is { } name
             ? Shapes.Type(name, side)
-            : null;
+            : SchemaTypes.IsUnion(union)
+                ? _unions.Note()
+                : null;
 
     public SchemaInfo? UnionBase(JsonElement union) =>
         SchemaIndex.UnionBase(ByName, _byPointer, union, Untyped);

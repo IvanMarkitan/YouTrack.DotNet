@@ -129,7 +129,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_FallsBackToJsonElementForATypeUnion()
+    public void Emit_TypesATypeUnionAsTheUnionValue()
     {
         var model = EmitModel(
             """
@@ -149,11 +149,11 @@ public sealed class SpecLoaderTests
             """,
             "Document");
 
-        Assert.Contains("public JsonElement? Mixed { get; init; }", model);
+        Assert.Contains("public UnionValue? Mixed { get; init; }", model);
     }
 
     [Fact]
-    public void Emit_MapsAUnionSchemaWithoutDescendantsToJsonElement()
+    public void Emit_TypesAUnionSchemaWithoutDescendantsAsTheUnionValue()
     {
         var spec = Load(
             """
@@ -189,9 +189,9 @@ public sealed class SpecLoaderTests
         Assert.IsType<SchemaRoot.Class>(spec.ByName["Holder"].Root);
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public JsonElement? Whole { get; init; }", holder);
-        Assert.Contains("public JsonElement? Mixed { get; init; }", holder);
-        Assert.Contains("public JsonElement? Val { get; init; }", holder);
+        Assert.Contains("public UnionValue? Whole { get; init; }", holder);
+        Assert.Contains("public UnionValue? Mixed { get; init; }", holder);
+        Assert.Contains("public UnionValue? Val { get; init; }", holder);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -303,7 +303,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_LeavesAUnionWithoutOneDiscriminatedBaseAsJsonElement()
+    public void Emit_TypesAUnionWithoutADiscriminatedBaseAsTheUnionValue()
     {
         var spec = Load(
             """
@@ -353,14 +353,14 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        // The shared base carries no discriminator, so the converter could not tell the members
-        // apart, and an inline member names no class at all.
-        Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Shared"));
-        Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Inline"));
+        // The shared base carries no discriminator, and an inline member names no class at all, so
+        // neither union has a base to be typed as: both are carried by the document's union type.
+        Assert.Equal("UnionValue", Plan(spec).TypeNameOf("#/components/schemas/Shared"));
+        Assert.Equal("UnionValue", Plan(spec).TypeNameOf("#/components/schemas/Inline"));
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public JsonElement? Shared { get; init; }", holder);
-        Assert.Contains("public JsonElement? Inline { get; init; }", holder);
+        Assert.Contains("public UnionValue? Shared { get; init; }", holder);
+        Assert.Contains("public UnionValue? Inline { get; init; }", holder);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -3326,8 +3326,9 @@ public sealed class SpecLoaderTests
         Assert.Contains("IReadOnlyList<Contracts.Pet>>> GetPetsAsync(", client);
         Assert.Contains("int? limit = null", client);
 
-        // A union names no class, so a sibling beside its reference still yields JsonElement.
-        Assert.Contains("Task<ApiResponse<JsonElement>> GetPetsClashAsync(", client);
+        // A union with no base to be typed as is the document's own union type, so a sibling beside
+        // its reference still resolves to that type rather than to raw JSON.
+        Assert.Contains("Task<ApiResponse<Contracts.UnionValue>> GetPetsClashAsync(", client);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -3684,15 +3685,15 @@ public sealed class SpecLoaderTests
         Assert.Contains("public DocPlain? Plain { get; init; }", doc);
         Assert.Contains("public List<DocItemsItem>? Items { get; init; }", doc);
         Assert.Contains("public DocComposed? Composed { get; init; }", doc);
-        Assert.Contains("public JsonElement? Union { get; init; }", doc);
+        Assert.Contains("public UnionValue? Union { get; init; }", doc);
 
         // A property, an items element and an allOf part each name a model of their own, so an
         // inline object is a class however deep the document writes it; only a union of inline
-        // schemas has no discriminator to tell its shapes apart and stays raw JSON.
+        // schemas has no base to be typed as, so it is carried by the document's union type.
         Assert.Contains("Contracts.PostAllofRequest body", EmitApi(spec, "Allof"));
         Assert.Contains("Task<ApiResponse<Contracts.PostAllofResponse>> PostAllofAsync(", EmitApi(spec, "Allof"));
         Assert.Contains("JsonElement body", EmitApi(spec, "Form"));
-        Assert.Contains("Task<ApiResponse<JsonElement>> GetUnionAsync(", EmitApi(spec, "Union"));
+        Assert.Contains("Task<ApiResponse<Contracts.UnionValue>> GetUnionAsync(", EmitApi(spec, "Union"));
 
         // An allOf whose part names a component is that component, so its base is kept.
         Assert.Contains("Contracts.Base body", EmitApi(spec, "ComposedBase"));
@@ -4555,7 +4556,7 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
-    public void Emit_ReturnsJsonElementWithoutNullCoalescing()
+    public void Emit_ReturnsTheUnionValueOfATypeUnionResponse()
     {
         var client = EmitClient(
             """
@@ -4580,8 +4581,10 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("Task<ApiResponse<JsonElement>> GetXAsync(", client);
-        Assert.Contains("return await SendEnvelopeAsync<JsonElement>(request, cancellationToken).ConfigureAwait(false);", client);
+        Assert.Contains("Task<ApiResponse<Contracts.UnionValue>> GetXAsync(", client);
+        Assert.Contains(
+            "return await SendRequiredEnvelopeAsync<Contracts.UnionValue>(request, cancellationToken).ConfigureAwait(false);",
+            client);
         Assert.DoesNotContain("?? default!", client);
     }
 

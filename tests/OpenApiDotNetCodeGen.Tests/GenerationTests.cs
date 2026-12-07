@@ -308,14 +308,20 @@ public sealed class GenerationTests
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
             Assert.Equal(1, result.ModelCount);
             Assert.Contains(result.LintFindings, finding =>
-                finding.Message == "$/components/schemas/Whole: oneOf maps to JsonElement");
+                finding.Message == "$/components/schemas/Whole: oneOf has no discriminated base, so the value is raw JSON");
             Assert.Empty(result.UntypedReferences);
 
             var models = Path.Combine(contracts, "Models");
-            Assert.Single(Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories));
-            var wrapper = File.ReadAllText(
-                Directory.GetFiles(models, "Wrapper.cs", SearchOption.AllDirectories).Single());
-            Assert.Contains("public JsonElement? Item { get; init; }", wrapper);
+            var files = Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories);
+            Assert.Equal(2, files.Length);
+            var wrapper = File.ReadAllText(files.Single(path => Path.GetFileName(path) == "Wrapper.cs"));
+            Assert.Contains("public UnionValue? Item { get; init; }", wrapper);
+
+            // The union the schema declares is carried by one type of the document's own, written
+            // beside the models and read through a converter that keeps the JSON as it arrived.
+            var carrier = File.ReadAllText(files.Single(path => Path.GetFileName(path) == "UnionValue.cs"));
+            Assert.Contains("[JsonConverter(typeof(UnionValue.Converter))]", carrier);
+            Assert.Contains("public string? AsString()", carrier);
         }
         finally
         {

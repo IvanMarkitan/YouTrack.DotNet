@@ -294,7 +294,7 @@ public sealed class SpecLintTests
             """));
 
         Assert.Equal(0, report.ErrorCount);
-        Assert.Contains(report.Findings, finding => finding.Message.EndsWith("oneOf maps to JsonElement", StringComparison.Ordinal));
+        Assert.Contains(report.Findings, finding => finding.Message.EndsWith("oneOf has no discriminated base, so the value is raw JSON", StringComparison.Ordinal));
         Assert.Contains(report.Findings, finding => finding.Message.Contains("type union [string, integer]"));
     }
 
@@ -949,7 +949,7 @@ public sealed class SpecLintTests
 
         Assert.Equal(0, report.ErrorCount);
         Assert.Contains(report.Findings, finding =>
-            finding.Message == "$/components/schemas/Whole: oneOf maps to JsonElement");
+            finding.Message == "$/components/schemas/Whole: oneOf has no discriminated base, so the value is raw JSON");
         Assert.Contains(report.Findings, finding =>
             finding.Message.Contains("$/components/schemas/Val: type union [string, integer]"));
     }
@@ -981,11 +981,11 @@ public sealed class SpecLintTests
         Assert.Equal(0, report.ErrorCount);
         Assert.Equal(
             [
-                "$/components/schemas/First: anyOf [string, object] maps to JsonElement at 2 positions",
-                "$/components/schemas/Third: oneOf maps to JsonElement",
+                "$/components/schemas/First: anyOf [string, object] has no discriminated base, so the value is raw JSON at 2 positions",
+                "$/components/schemas/Third: oneOf has no discriminated base, so the value is raw JSON",
             ],
             report.Findings
-                .Where(static finding => finding.Message.Contains("JsonElement", StringComparison.Ordinal))
+                .Where(static finding => finding.Message.Contains("raw JSON", StringComparison.Ordinal))
                 .Select(static finding => finding.Message));
     }
 
@@ -1009,9 +1009,9 @@ public sealed class SpecLintTests
             """));
 
         Assert.Equal(
-            ["$/components/schemas/One: type union [string, integer] maps to JsonElement at 2 positions"],
+            ["$/components/schemas/One: type union [string, integer] has no discriminated base, so the value is raw JSON at 2 positions"],
             report.Findings
-                .Where(static finding => finding.Message.Contains("JsonElement", StringComparison.Ordinal))
+                .Where(static finding => finding.Message.Contains("raw JSON", StringComparison.Ordinal))
                 .Select(static finding => finding.Message));
     }
 
@@ -1114,7 +1114,7 @@ public sealed class SpecLintTests
         // Members in unrelated hierarchies still name no one class.
         Assert.Contains(
             report.Findings,
-            finding => finding.Message == "$/components/schemas/Unrelated: oneOf maps to JsonElement");
+            finding => finding.Message == "$/components/schemas/Unrelated: oneOf has no discriminated base, so the value is raw JSON");
     }
 
     [Fact]
@@ -1736,7 +1736,7 @@ public sealed class SpecLintTests
             """));
 
         Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("A/properties"));
-        Assert.Contains(report.Findings, finding => finding.Message == "$/components/schemas/A: oneOf maps to JsonElement");
+        Assert.Contains(report.Findings, finding => finding.Message == "$/components/schemas/A: oneOf has no discriminated base, so the value is raw JSON");
     }
 
     [Fact]
@@ -3478,7 +3478,7 @@ public sealed class SpecLintTests
         Assert.Contains(
             report.Findings,
             finding => finding.Message ==
-                "$/components/schemas/Pet/properties/state: type union [string, integer] maps to JsonElement");
+                "$/components/schemas/Pet/properties/state: type union [string, integer] has no discriminated base, so the value is raw JSON");
     }
 
     [Fact]
@@ -4156,7 +4156,7 @@ public sealed class SpecLintTests
         Assert.Contains(report.Findings, finding => finding.Message.EndsWith("/nullable is not a boolean", StringComparison.Ordinal));
         Assert.Contains(
             report.Findings,
-            finding => finding.Message.Contains("oneOf") && finding.Message.Contains("maps to JsonElement"));
+            finding => finding.Message.Contains("oneOf") && finding.Message.Contains("has no discriminated base, so the value is raw JSON"));
 
         // A webhook's operations are read like a path's, so a payload written as a reference is
         // resolved: this one names no schema, and that is reported where the document writes it.

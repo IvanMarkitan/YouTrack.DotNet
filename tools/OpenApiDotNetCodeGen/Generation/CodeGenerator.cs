@@ -334,6 +334,14 @@ public static class CodeGenerator
             sources.AddRange(client.Emit());
             sources.AddRange(new InterfaceEmitter(source, layout.SurfaceStaging, names, settings).Emit());
 
+            // A union whose members share no discriminated base is carried by one type of the
+            // document's own. Every position has been typed by now, so the carrier knows whether the
+            // document declared one and under which name; a document with none writes no file.
+            if (source.Unions.Named)
+            {
+                sources.Add(UnionValueEmitter.Emit(layout.ModelsStaging, settings, source.Unions.Name));
+            }
+
             // The client resolves its serializer metadata from a context the tree carries, so every
             // type it can read or write is named there: the models the document declares and the
             // bodies, parts and responses its operations pass to the serializer. A caller that
@@ -347,6 +355,7 @@ public static class CodeGenerator
                     source.Schemas
                         .Where(static schema => schema.WritesClass)
                         .Select(schema => settings.Contract(Naming.Pascal(schema.Name)))
+                        .Concat(source.Unions.Named ? [settings.Contract(source.Unions.Name)] : [])
                         .Concat(source.Shapes.RequestTypes.Select(settings.Contract))
                         .Concat(client.SerializedTypes)));
             }

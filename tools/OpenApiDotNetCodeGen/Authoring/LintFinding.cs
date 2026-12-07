@@ -332,11 +332,11 @@ public abstract record LintFinding
         RefDoesNotResolve { Where: var where, Reference: var reference } => (
             LintSeverity.Error,
             $"{where}: $ref '{reference}' does not resolve"),
-        UnionMapsToJsonElement { Where: var where, Kind: var kind, Shape: var shape, ShapeInSingle: var inSingle, Places: var places } => (
+        UnionHasNoModel { Where: var where, Kind: var kind, Shape: var shape, ShapeInSingle: var inSingle, Places: var places } => (
             LintSeverity.Warning,
             places == 1
-                ? $"{where}: {kind}{(inSingle ? $" [{shape}]" : string.Empty)} maps to JsonElement"
-                : $"{where}: {kind} [{shape}] maps to JsonElement at {places} positions"),
+                ? $"{where}: {kind}{(inSingle ? $" [{shape}]" : string.Empty)} has no discriminated base, so the value is raw JSON"
+                : $"{where}: {kind} [{shape}] has no discriminated base, so the value is raw JSON at {places} positions"),
         ServerBaseUrlMissing { Fallback: var fallback } => (
             LintSeverity.Warning,
             fallback is null
@@ -592,7 +592,11 @@ public abstract record LintFinding
 
     public sealed record RefDoesNotResolve(string Where, string Reference) : LintFinding;
 
-    public sealed record UnionMapsToJsonElement(string Where, string Kind, string Shape, bool ShapeInSingle, int Places) : LintFinding;
+    /// <summary>
+    /// A union position whose members share no discriminated base, so no model describes it and the
+    /// value crosses the wire as the JSON the document wrote.
+    /// </summary>
+    public sealed record UnionHasNoModel(string Where, string Kind, string Shape, bool ShapeInSingle, int Places) : LintFinding;
 
     public sealed record ServerBaseUrlMissing(string? Fallback) : LintFinding;
 

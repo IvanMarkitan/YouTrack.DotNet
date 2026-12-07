@@ -103,7 +103,9 @@ internal sealed class SchemaTyper
         }
 
         // A union of a discriminated hierarchy's subtypes is carried by that base: the generated
-        // converter reads the discriminator and builds the subtype, so the value is not raw JSON.
+        // converter reads the discriminator and builds the subtype. A union whose members share no
+        // such base is carried by the document's union type, whose members name the shape the value
+        // holds, so a caller narrows the value instead of reading raw JSON.
         if (SchemaTypes.IsUnion(schema) && _plan.UnionTypeName(schema, side) is { } union)
         {
             return new CsType.Model(Model(union, modelName));
