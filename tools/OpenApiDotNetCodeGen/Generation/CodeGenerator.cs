@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -10,61 +11,90 @@ namespace OpenApiDotNetCodeGen;
 /// </summary>
 public static class CodeGenerator
 {
+    /// <summary>
+    /// Runs the five named stages as one pipeline — <c>ReadSpec</c>, <c>Validate</c>, <c>Plan</c>,
+    /// <c>Parse</c> and <c>Emit</c>, each a function of the run the one before it answered — and then
+    /// lets the shell write, swap, record and scaffold what they produced. A stage that stops the run
+    /// answers a <see cref="GenerationStop"/> carrying the run as far as it got, so the failure still
+    /// reports what had been found by then.
+    /// </summary>
     public static GenerationResult Generate(GenerationOptions options)
     {
-        JsonObject document;
+        var outcome = ReadSpec(GenerationRun.Start(options))
+            .Bind(Validate)
+            .Bind(Plan)
+            .Bind(Parse)
+            .Bind(Emit);
+
         try
         {
-            var loaded = SpecDocument.Load(options.SpecPath);
-            if (loaded.Failed)
-            {
-                return new GenerationResult
-                {
-                    Status = GenerationStatus.Failed,
-                    Failure = loaded.Failure,
-                };
-            }
+            return outcome.Match(Complete, Failed);
+        }
+        finally
+        {
+            // The typed document reads through a snapshot, and the result the shell answers carries
+            // nothing of it, so the run's copy is given back once both paths have finished with it.
+            (outcome.Succeeded ? outcome.Value : outcome.Failure.Run).Parsed?.Dispose();
+        }
+    }
 
-            document = loaded.Value;
+    /// <summary>Reads the document from disk; nothing is checked, repaired or planned yet.</summary>
+    private static Result<GenerationRun, GenerationStop> ReadSpec(GenerationRun run)
+    {
+        try
+        {
+            var loaded = SpecDocument.Load(run.Options.SpecPath);
+            return loaded.Succeeded
+                ? Ok(run with
+                {
+                    Document = loaded.Value,
+                    SchemaVersion = SpecSchemaValidator.VersionOf(loaded.Value),
+                })
+                : Fatal(run, loaded.Failure);
         }
         catch (Exception exception)
         {
-            return new GenerationResult
-            {
-                Status = GenerationStatus.Failed,
-                Failure = new CodeGenFailure.Unhandled(exception.Message),
-            };
+            return Fatal(run, new CodeGenFailure.Unhandled(exception.Message));
+        }
+    }
+
+    /// <summary>
+    /// Checks the document the user wrote against the official schema, when the caller asked for it.
+    /// It runs before the references are imported and before the repair pass, so what it reports is
+    /// the document as it arrived.
+    /// </summary>
+    private static Result<GenerationRun, GenerationStop> Validate(GenerationRun run)
+    {
+        if (!run.Options.ValidateAgainstOfficialSchema)
+        {
+            return Ok(run);
         }
 
-        var schemaVersion = SpecSchemaValidator.VersionOf(document);
-        if (options.ValidateAgainstOfficialSchema)
-        {
-            var schemaFindings = SpecSchemaValidator.Validate(document);
-            if (schemaFindings.Count > 0)
-            {
-                return new GenerationResult
-                {
-                    Status = GenerationStatus.SchemaInvalid,
-                    SchemaChecked = true,
-                    SchemaVersion = schemaVersion ?? "unknown",
-                    SchemaFindings = schemaFindings,
-                };
-            }
-        }
+        var findings = SpecSchemaValidator.Validate(run.Document!);
+        var checkedRun = run with { SchemaChecked = true, SchemaFindings = findings };
+        return findings.Count > 0
+            ? Result<GenerationRun, GenerationStop>.Fail(new GenerationStop.SchemaInvalid(checkedRun))
+            : Ok(checkedRun);
+    }
+
+    /// <summary>
+    /// Imports the components another file holds, resolves the run's names, and decides the rule file,
+    /// the folder layout and the lint's verdict — everything a run must settle before it may write.
+    /// A lint error stops the run here, so the repair pass never sees a document it refused.
+    /// </summary>
+    private static Result<GenerationRun, GenerationStop> Plan(GenerationRun run)
+    {
+        var options = run.Options;
 
         // After the schema check, which reads the document the user wrote: a reference to another
         // file is imported so the lint and the loader read the whole of a split document.
-        var resolved = SpecReferences.Resolve(document, options.SpecPath);
+        var resolved = SpecReferences.Resolve(run.Document!, options.SpecPath);
         if (resolved.Failed)
         {
-            return new GenerationResult
-            {
-                Status = GenerationStatus.Failed,
-                SchemaChecked = options.ValidateAgainstOfficialSchema,
-                SchemaVersion = schemaVersion,
-                Failure = resolved.Failure,
-            };
+            return Fatal(run, resolved.Failure);
         }
+
+        var document = resolved.Value;
 
         SpecNames identity;
         try
@@ -73,11 +103,7 @@ public static class CodeGenerator
         }
         catch (InvalidOperationException exception)
         {
-            return new GenerationResult
-            {
-                Status = GenerationStatus.Failed,
-                Failure = new CodeGenFailure.Unhandled(exception.Message),
-            };
+            return Fatal(run, new CodeGenFailure.Unhandled(exception.Message));
         }
 
         var policy = ModelDomainPolicy.For(
@@ -86,44 +112,448 @@ public static class CodeGenerator
             options.SpecPath);
         if (policy.Failed)
         {
-            return new GenerationResult
-            {
-                Status = GenerationStatus.Failed,
-                Failure = policy.Failure,
-            };
+            return Fatal(run, policy.Failure);
         }
 
-        var domains = policy.Value;
-        var direction = new ModelDirection();
-        string? modelDomainsPolicy = null;
-        var output = ValidateModelDomainsOutput(options);
-        if (output.Failed)
+        var ruleFile = ValidateModelDomainsOutput(options);
+        if (ruleFile.Failed)
         {
-            return new GenerationResult
-            {
-                Status = GenerationStatus.Failed,
-                Failure = output.Failure,
-            };
+            return Fatal(run, ruleFile.Failure);
         }
 
-        var modelDomainsFile = output.Value;
+        var layout = LayoutOf(options, identity);
+        if (layout.Failed)
+        {
+            return Fatal(run, layout.Failure);
+        }
 
         // A document without a server still gets a base URL to report and to generate against: the
         // caller's value, or a reserved example.com host named after the service.
         var fallbackBaseUrl =
             options.FallbackBaseUrl ?? SpecIdentity.PlaceholderBaseUrl(identity.ServiceName);
 
-        var build = CodeGenSettings.From(options, identity, domains, direction);
-        if (build.Failed)
+        var lint = SpecLint.Analyze(document, fix: true, fallbackBaseUrl);
+        var linted = run with { Document = document, Lint = lint };
+        if (lint.ErrorCount > 0)
         {
+            return Result<GenerationRun, GenerationStop>.Fail(new GenerationStop.LintErrors(linted));
+        }
+
+        return Ok(linted with
+        {
+            Plan = new GenerationPlan(
+                identity,
+                policy.Value,
+                ruleFile.Value,
+                fallbackBaseUrl,
+                layout.Value),
+        });
+    }
+
+    /// <summary>
+    /// Repairs the document, loads it as typed values and decides what the repair found. The roots,
+    /// the counts and the policy line are all read before anything is written, so a run that stops
+    /// here leaves the previous tree in place.
+    /// </summary>
+    private static Result<GenerationRun, GenerationStop> Parse(GenerationRun run)
+    {
+        var plan = run.Plan!;
+        var document = run.Document!;
+        var warnings = new List<string>();
+        JsonDocument? snapshot = null;
+
+        try
+        {
+            var counts = SpecPatcher.Patch(document, warnings);
+            var patch = new PatchSummary(
+                counts.SecurityFixed,
+                counts.CredentialsRemoved,
+                counts.DiscriminatorsFixed,
+                counts.RefSiblingsWrapped);
+
+            // The snapshot owns the elements the typed document reads through, so the run keeps it
+            // alive until the shell has answered; Generate gives it back after that.
+            snapshot = JsonDocument.Parse(document.ToJsonString());
+            var spec = SpecLoader.Load(snapshot, run.Options.FallbackBaseUrl);
+
+            // The roots decide the folder of the models they name, so they are read before anything
+            // is written and before the policy line describes the layout.
+            var direction = ModelDirection.From(spec);
+            var policyLine = run.Options.ModelDomainSelector is null
+                ? DescribeModelDomains(plan.Domains, direction)
+                : null;
+
+            // The placeholder is only for reporting and for relative routes; a package must not ship it.
+            var placeholder = spec.DefaultBaseUrl is null && run.Options.FallbackBaseUrl is null;
+
+            var parsed = run with
+            {
+                Patch = patch,
+                Warnings = [.. run.Warnings, .. warnings],
+                Spec = spec,
+                Parsed = snapshot,
+                Direction = direction,
+                ModelDomainsPolicy = policyLine,
+                BaseUrl = spec.DefaultBaseUrl ?? plan.FallbackBaseUrl,
+                ModelCount = spec.Schemas.Count(static schema => schema.Root is SchemaRoot.Class),
+                OperationCount = spec.Operations.Count,
+            };
+
+            // A strict run refuses the fallback the warning would report, before anything is written.
+            if (run.Options.StrictModelDomains && run.Options.ModelDomainSelector is null &&
+                UnmatchedModelDomains(spec, plan.Domains, direction) is { Count: > 0 } unmatched)
+            {
+                return Fatal(parsed, new GenerationFailure.UnmatchedDomains(
+                    unmatched.Count,
+                    plan.Domains.Fallback,
+                    unmatched));
+            }
+
+            // The scaffolded client carries a DefaultBaseUrl constant, so it needs a real URL.
+            return run.Options.Scaffold && placeholder
+                ? Fatal(parsed, new GenerationFailure.NoBaseUrlForScaffold())
+                : Ok(parsed);
+        }
+        catch (Exception exception)
+        {
+            snapshot?.Dispose();
+            return Fatal(
+                run with { Warnings = [.. run.Warnings, .. warnings] },
+                new CodeGenFailure.Unhandled(exception.Message));
+        }
+    }
+
+    /// <summary>
+    /// Answers every file the run writes, all of them computed from the parsed document and the plan.
+    /// It opens nothing: the swap, the manifest and the scaffold are the shell's, and
+    /// <see cref="WriteSources"/> is the one place a generated file is opened at all.
+    /// </summary>
+    private static Result<GenerationRun, GenerationStop> Emit(GenerationRun run)
+    {
+        var options = run.Options;
+        var plan = run.Plan!;
+        var layout = plan.Layout;
+        var spec = run.Spec!;
+
+        var built = CodeGenSettings.From(options, plan.Identity, plan.Domains, run.Direction!);
+        if (built.Failed)
+        {
+            return Fatal(run, built.Failure);
+        }
+
+        var settings = built.Value;
+
+        try
+        {
+            var warnings = new List<string>();
+            var sources = new List<GeneratedSource>();
+
+            var modelPlan = ModelPlan.From(spec);
+            var (modelSources, modelWarnings) =
+                ModelEmitter.Emit(spec, layout.ModelsStaging, modelPlan, settings);
+            sources.AddRange(modelSources);
+            warnings.AddRange(modelWarnings);
+
+            var names = OperationNaming.Assign(spec.Operations);
+            var (parameterSources, parameterRecords) =
+                ParameterGroup.Emit(spec, layout.ModelsStaging, names, settings);
+            sources.AddRange(parameterSources);
+
+            var jsonSchemaCount = 0;
+            if (layout.JsonSchemaStaging is not null)
+            {
+                var schemaSources = new JsonSchemaEmitter(spec, layout.JsonSchemaStaging, warnings, settings).Emit();
+                jsonSchemaCount = schemaSources.Count;
+                sources.AddRange(schemaSources);
+            }
+
+            sources.AddRange(
+                new ApiSurfaceEmitter(layout.SurfaceStaging, settings, namesClient: layout.ApiDirectory is null).Emit());
+            sources.AddRange(new ApiEndpointsEmitter(spec, layout.SurfaceStaging, settings).Emit());
+            var security = SecurityPlan.For(spec, warnings);
+            sources.AddRange(new ClientEmitter(spec, layout.FeaturesStaging, names, settings, security).Emit());
+            sources.AddRange(new InterfaceEmitter(spec, layout.SurfaceStaging, names, settings).Emit());
+
+            // The hoisted parameter defaults are one type shared by every slice, so they live in a
+            // file of their own. A split run keeps a copy in each project that names them.
+            var parameterDefaults = ParameterDefaults.For(spec.Operations).Declarations;
+            sources.AddRange(ParameterDefaults.Emit(layout.FeaturesStaging, settings, parameterDefaults));
+            if (!string.Equals(layout.SurfaceStaging, layout.FeaturesStaging, StringComparison.OrdinalIgnoreCase))
+            {
+                sources.AddRange(ParameterDefaults.Emit(layout.SurfaceStaging, settings, parameterDefaults));
+            }
+
+            return Ok(run with
+            {
+                Settings = settings,
+                Sources = sources,
+                Warnings = [.. run.Warnings, .. warnings],
+                ParameterRecords = parameterRecords,
+                JsonSchemaCount = jsonSchemaCount,
+                UntypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList(),
+            });
+        }
+        catch (Exception exception)
+        {
+            return Fatal(run, new CodeGenFailure.Unhandled(exception.Message));
+        }
+    }
+
+    /// <summary>
+    /// The shell: stages what the emitters answered, swaps it in, records it in the manifest and
+    /// scaffolds the project pair. It is the only place the run touches the disk, so a failure here
+    /// leaves the previous tree in place and is reported as a swap failure.
+    /// </summary>
+    private static GenerationResult Complete(GenerationRun run)
+    {
+        var options = run.Options;
+        var plan = run.Plan!;
+        var layout = plan.Layout;
+        var settings = run.Settings!;
+        var warnings = run.Warnings.ToList();
+
+        try
+        {
+            OutputTree.Remove(layout.ModelsStaging);
+            OutputTree.Remove(layout.FeaturesStaging);
+            if (layout.EndpointsStaging is not null)
+            {
+                OutputTree.Remove(layout.EndpointsStaging);
+            }
+
+            if (layout.JsonSchemaStaging is not null)
+            {
+                OutputTree.Remove(layout.JsonSchemaStaging);
+            }
+
+            OutputTree.Remove(Path.Combine(layout.SdkDirectory, "Generated"));
+
+            WriteSources(run.Sources);
+
+            // Read from the staged tree, so the rule file and the folder counts only ever describe a
+            // layout that then replaces the target: a failed write leaves the previous tree in place.
+            // A parameter record is not a schema, so no rule file names it and no folder count of
+            // the document's models includes it.
+            var emitted = ModelDomainFile.Read(layout.ModelsStaging, settings.FileSuffix);
+            if (run.ParameterRecords.Count > 0)
+            {
+                emitted = emitted
+                    .Where(model => !run.ParameterRecords.Contains(model.Type, StringComparer.Ordinal))
+                    .ToList();
+            }
+
+            var modelDomainRuleCount = plan.RuleFile switch
+            {
+                null => 0,
+                _ when options.CompactModelDomains => ModelDomainFile.WriteCompact(plan.RuleFile, emitted),
+                _ => ModelDomainFile.Write(plan.RuleFile, emitted),
+            };
+
+            var folders = emitted
+                .GroupBy(static model => model.Folder, StringComparer.Ordinal)
+                .OrderByDescending(static group => group.Count())
+                .ThenBy(static group => group.Key, StringComparer.Ordinal)
+                .ToList();
+            var largest = folders.FirstOrDefault();
+
+            var swaps = new List<(string Staging, string Target)>
+            {
+                (layout.ModelsStaging, layout.ModelsDirectory),
+                (layout.FeaturesStaging, layout.FeaturesDirectory),
+            };
+            if (layout.EndpointsStaging is not null && layout.EndpointsDirectory is not null)
+            {
+                swaps.Add((layout.EndpointsStaging, layout.EndpointsDirectory));
+            }
+
+            if (layout.JsonSchemaStaging is not null && layout.JsonSchemaDirectory is not null)
+            {
+                swaps.Add((layout.JsonSchemaStaging, layout.JsonSchemaDirectory));
+            }
+
+            var kept = OutputTree.ReplaceAll([.. swaps]);
+            warnings.AddRange(kept.Select(path => $"the previous tree is kept at '{path}'"));
+
+            // What the swapped trees hold now: the record covers them, so a tree a later run stops
+            // writing (a dropped --json-schema, say) can be pruned file by file.
+            var generated = new List<string>();
+            foreach (var tree in new[] { layout.ModelsDirectory, layout.FeaturesDirectory, layout.EndpointsDirectory })
+            {
+                if (tree is not null)
+                {
+                    generated.AddRange(Directory.EnumerateFiles(tree, "*", SearchOption.AllDirectories));
+                }
+            }
+
+            if (layout.JsonSchemaDirectory is not null)
+            {
+                generated.AddRange(
+                    Directory.EnumerateFiles(layout.JsonSchemaDirectory, "*", SearchOption.AllDirectories));
+            }
+
+            var scaffolded = new List<string>();
+            var keptScaffold = new List<string>();
+            var scaffoldProduced = new List<string>();
+            var scaffoldOwned = new List<(string Path, string Sha256)>();
+            string? solutionFile = null;
+            string? manifestFile = null;
+            IReadOnlyList<string> removedScaffold = [];
+            IReadOnlyList<string> removedGenerated = [];
+            if (options.Scaffold)
+            {
+                solutionFile = ProjectScaffolder.Write(
+                    settings,
+                    options,
+                    layout.SdkDirectory,
+                    layout.ApiDirectory,
+                    layout.ContractsDirectory,
+                    layout.ConsumerDirectory,
+                    run.BaseUrl,
+                    scaffolded,
+                    keptScaffold,
+                    scaffoldProduced,
+                    scaffoldOwned,
+                    warnings,
+                    layout.SolutionName);
+
+                manifestFile = OutputManifest.PathFor(solutionFile);
+                var owned = new Dictionary<string, string>(OutputManifest.PathComparer);
+                foreach (var (path, hash) in scaffoldOwned)
+                {
+                    owned[OutputManifest.Relative(manifestFile, path)] = hash;
+                }
+
+                var removed = OutputManifest.Sync(
+                    manifestFile,
+                    scaffoldProduced
+                        .Select(path => OutputManifest.Relative(manifestFile, path))
+                        .ToList(),
+                    owned,
+                    generated
+                        .Select(path => OutputManifest.Relative(manifestFile, path))
+                        .ToList(),
+                    options.Clean,
+                    warnings);
+                removedScaffold = removed.Scaffold;
+                removedGenerated = removed.Generated;
+            }
+
+            return new GenerationResult
+            {
+                Status = GenerationStatus.Succeeded,
+                SchemaChecked = run.SchemaChecked,
+                SchemaVersion = run.SchemaVersion,
+                LintFindings = run.LintFindings,
+                Patch = run.Patch,
+                Warnings = warnings,
+                UntypedReferences = run.UntypedReferences,
+                ScaffoldedFiles = scaffolded,
+                KeptScaffoldFiles = keptScaffold,
+                RemovedScaffoldFiles = removedScaffold,
+                RemovedGeneratedFiles = removedGenerated,
+                OutputManifestFile = manifestFile,
+                SolutionFile = solutionFile,
+                BaseUrl = run.BaseUrl,
+                ModelCount = run.ModelCount,
+                OperationCount = run.OperationCount,
+                ContractsDirectory = layout.ContractsDirectory,
+                SdkDirectory = layout.SdkDirectory,
+                ApiDirectory = layout.ApiDirectory,
+                ConsumerDirectory = layout.ConsumerDirectory,
+                ModelDomainsFile = plan.RuleFile,
+                ModelDomainRuleCount = modelDomainRuleCount,
+                ModelDomainsPolicy = run.ModelDomainsPolicy,
+                ModelFolderCount = folders.Count,
+                SingleModelFolderCount = folders.Count(static group => group.Count() == 1),
+                LargestModelFolder = largest?.Key,
+                LargestModelFolderCount = largest?.Count() ?? 0,
+                JsonSchemaDirectory = layout.JsonSchemaDirectory,
+                JsonSchemaCount = run.JsonSchemaCount,
+            };
+        }
+        catch (Exception exception)
+        {
+            RemoveStaging(layout.ModelsStaging, warnings);
+            RemoveStaging(layout.FeaturesStaging, warnings);
+            if (layout.EndpointsStaging is not null)
+            {
+                RemoveStaging(layout.EndpointsStaging, warnings);
+            }
+
+            if (layout.JsonSchemaStaging is not null)
+            {
+                RemoveStaging(layout.JsonSchemaStaging, warnings);
+            }
+
             return new GenerationResult
             {
                 Status = GenerationStatus.Failed,
-                Failure = build.Failure,
+                Failure = new GenerationFailure.SwapFailed(exception.Message),
+                SchemaChecked = run.SchemaChecked,
+                SchemaVersion = run.SchemaVersion,
+                LintFindings = run.LintFindings,
+                Patch = run.Patch,
+                Warnings = warnings,
+                UntypedReferences = run.UntypedReferences,
+                BaseUrl = run.BaseUrl,
+                ModelCount = run.ModelCount,
+                OperationCount = run.OperationCount,
+                ModelDomainsPolicy = run.ModelDomainsPolicy,
+                JsonSchemaDirectory = layout.JsonSchemaDirectory,
             };
         }
+    }
 
-        var settings = build.Value;
+    /// <summary>The failure the caller gets, read from the stop's one case and the run it carries.</summary>
+    private static GenerationResult Failed(GenerationStop stop)
+    {
+        var run = stop.Run;
+        var report = new GenerationResult
+        {
+            Status = GenerationStatus.Failed,
+            SchemaChecked = run.SchemaChecked,
+            SchemaVersion = run.SchemaVersion,
+            LintFindings = run.LintFindings,
+            Patch = run.Patch,
+            Warnings = run.Warnings,
+            UntypedReferences = run.UntypedReferences,
+            BaseUrl = run.BaseUrl,
+            ModelCount = run.ModelCount,
+            OperationCount = run.OperationCount,
+            ModelDomainsPolicy = run.ModelDomainsPolicy,
+            JsonSchemaDirectory = run.Plan?.Layout.JsonSchemaDirectory,
+        };
+
+        return stop switch
+        {
+            GenerationStop.SchemaInvalid => report with
+            {
+                Status = GenerationStatus.SchemaInvalid,
+                SchemaFindings = run.SchemaFindings,
+                SchemaVersion = run.SchemaVersion ?? "unknown",
+            },
+            GenerationStop.LintErrors => report with { Status = GenerationStatus.LintFailed },
+            GenerationStop.Fatal fatal => report with { Failure = fatal.Failure },
+            _ => throw new UnreachableException($"No failure arm for {stop.GetType().Name}."),
+        };
+    }
+
+    private static Result<GenerationRun, GenerationStop> Ok(GenerationRun run) =>
+        Result<GenerationRun, GenerationStop>.Ok(run);
+
+    private static Result<GenerationRun, GenerationStop> Fatal(
+        GenerationRun run,
+        CodeGenFailure failure) =>
+        Result<GenerationRun, GenerationStop>.Fail(new GenerationStop.Fatal(run, failure));
+
+    /// <summary>
+    /// Resolves every folder a run uses, refusing a JSON Schema destination that holds, or sits
+    /// inside, a tree the run swaps. It is a function of the options and the document's identity.
+    /// </summary>
+    private static Result<GenerationLayout, CodeGenFailure> LayoutOf(
+        GenerationOptions options,
+        SpecNames identity)
+    {
         string sdkDirectory;
         string? apiDirectory = null;
         string? consumerDirectory = null;
@@ -151,26 +581,20 @@ public static class CodeGenerator
             {
                 contractsDirectory = Path.GetFullPath(
                     options.ContractsDirectory
-                        ?? Path.Combine(options.SdkDirectory, "..", settings.ContractsNamespace));
+                        ?? Path.Combine(options.SdkDirectory, "..", identity.ContractsNamespace));
             }
         }
         catch (ArgumentException exception)
         {
-            return new GenerationResult
-            {
-                Status = GenerationStatus.Failed,
-                Failure = new CodeGenFailure.Unhandled(exception.Message),
-            };
+            return Result<GenerationLayout, CodeGenFailure>.Fail(
+                new CodeGenFailure.Unhandled(exception.Message));
         }
+
         var modelsDirectory = Path.Combine(contractsDirectory, "Models");
         var featuresDirectory = Path.Combine(sdkDirectory, "Features");
         var endpointsDirectory = apiDirectory is null ? null : Path.Combine(apiDirectory, "Features");
-        var modelsStaging = modelsDirectory + ".tmp";
-        var featuresStaging = featuresDirectory + ".tmp";
-        var endpointsStaging = endpointsDirectory is null ? null : endpointsDirectory + ".tmp";
 
         string? jsonSchemaDirectory = null;
-        string? jsonSchemaStaging = null;
         if (options.JsonSchemaDirectory is { } jsonSchema)
         {
             try
@@ -180,11 +604,8 @@ public static class CodeGenerator
             catch (Exception exception)
                 when (exception is ArgumentException or NotSupportedException or PathTooLongException)
             {
-                return new GenerationResult
-                {
-                    Status = GenerationStatus.Failed,
-                    Failure = new GenerationFailure.UnusablePath(jsonSchema, exception.Message),
-                };
+                return Result<GenerationLayout, CodeGenFailure>.Fail(
+                    new GenerationFailure.UnusablePath(jsonSchema, exception.Message));
             }
 
             // A destination that holds, or sits inside, a tree the run swaps would be deleted by
@@ -193,325 +614,26 @@ public static class CodeGenerator
             {
                 if (tree is not null && Overlaps(jsonSchemaDirectory, tree))
                 {
-                    return new GenerationResult
-                    {
-                        Status = GenerationStatus.Failed,
-                        Failure = new GenerationFailure.OverlappingFolder(jsonSchema, tree),
-                    };
+                    return Result<GenerationLayout, CodeGenFailure>.Fail(
+                        new GenerationFailure.OverlappingFolder(jsonSchema, tree));
                 }
             }
-
-            jsonSchemaStaging = jsonSchemaDirectory + ".tmp";
         }
 
-        var warnings = new List<string>();
-        LintReport? lint = null;
-        var patch = new PatchSummary(0, 0, 0, 0);
-
-        // The document decides these before the swap, so a run that fails while swapping reports them.
-        string? baseUrl = null;
-        var modelCount = 0;
-        var operationCount = 0;
-        var jsonSchemaCount = 0;
-        IReadOnlyList<string> untypedReferences = [];
-
-        try
-        {
-            lint = SpecLint.Analyze(document, fix: true, fallbackBaseUrl);
-            if (lint.ErrorCount > 0)
-            {
-                return new GenerationResult
-                {
-                    Status = GenerationStatus.LintFailed,
-                    SchemaChecked = options.ValidateAgainstOfficialSchema,
-                    SchemaVersion = schemaVersion,
-                    LintFindings = lint.Findings,
-                };
-            }
-
-            var counts = SpecPatcher.Patch(document, warnings);
-            patch = new PatchSummary(
-                counts.SecurityFixed,
-                counts.CredentialsRemoved,
-                counts.DiscriminatorsFixed,
-                counts.RefSiblingsWrapped);
-
-            using var fixedDocument = JsonDocument.Parse(document.ToJsonString());
-            var spec = SpecLoader.Load(fixedDocument, options.FallbackBaseUrl);
-
-            // The roots decide the folder of the models they name, so they are read before anything
-            // is written and before the policy line describes the layout.
-            direction.Read(spec);
-            modelDomainsPolicy = options.ModelDomainSelector is null
-                ? DescribeModelDomains(domains, direction)
-                : null;
-
-            // The placeholder is only for reporting and for relative routes; a package must not ship it.
-            var placeholder = spec.DefaultBaseUrl is null && options.FallbackBaseUrl is null;
-            baseUrl = spec.DefaultBaseUrl ?? fallbackBaseUrl;
-            modelCount = spec.Schemas.Count(static schema => schema.Root is SchemaRoot.Class);
-            operationCount = spec.Operations.Count;
-
-            // A strict run refuses the fallback the warning would report, before anything is written.
-            if (options.StrictModelDomains && options.ModelDomainSelector is null &&
-                UnmatchedModelDomains(spec, domains, direction) is { Count: > 0 } unmatched)
-            {
-                return new GenerationResult
-                {
-                    Status = GenerationStatus.Failed,
-                    Failure = new GenerationFailure.UnmatchedDomains(
-                        unmatched.Count,
-                        domains.Fallback,
-                        unmatched),
-                    LintFindings = lint.Findings,
-                    Patch = patch,
-                    ModelCount = modelCount,
-                    OperationCount = operationCount,
-                    ModelDomainsPolicy = modelDomainsPolicy,
-                };
-            }
-
-            // The scaffolded client carries a DefaultBaseUrl constant, so it needs a real URL.
-            if (options.Scaffold && placeholder)
-            {
-                return new GenerationResult
-                {
-                    Status = GenerationStatus.Failed,
-                    Failure = new GenerationFailure.NoBaseUrlForScaffold(),
-                    LintFindings = lint.Findings,
-                    Patch = patch,
-                    ModelCount = modelCount,
-                    OperationCount = operationCount,
-                    ModelDomainsPolicy = modelDomainsPolicy,
-                };
-            }
-
-            // Emit beside the targets, then swap: a failure leaves the previous tree in place.
-            OutputTree.Remove(modelsStaging);
-            OutputTree.Remove(featuresStaging);
-            if (endpointsStaging is not null)
-            {
-                OutputTree.Remove(endpointsStaging);
-            }
-
-            if (jsonSchemaStaging is not null)
-            {
-                OutputTree.Remove(jsonSchemaStaging);
-            }
-
-            OutputTree.Remove(Path.Combine(sdkDirectory, "Generated"));
-
-            // The interfaces, endpoint constants and shared surface belong to the Api project in a
-            // split run; without it they share the SDK tree with the client, as they always have.
-            var surfaceStaging = endpointsStaging ?? featuresStaging;
-
-            var sources = new List<GeneratedSource>();
-            var modelPlan = ModelPlan.From(spec);
-            var (modelSources, modelWarnings) =
-                ModelEmitter.Emit(spec, modelsStaging, modelPlan, settings);
-            sources.AddRange(modelSources);
-            warnings.AddRange(modelWarnings);
-            var names = OperationNaming.Assign(spec.Operations);
-            var (parameterSources, parameterRecords) =
-                ParameterGroup.Emit(spec, modelsStaging, names, settings);
-            sources.AddRange(parameterSources);
-            if (jsonSchemaStaging is not null)
-            {
-                var schemaSources = new JsonSchemaEmitter(spec, jsonSchemaStaging, warnings, settings).Emit();
-                jsonSchemaCount = schemaSources.Count;
-                sources.AddRange(schemaSources);
-            }
-
-            sources.AddRange(
-                new ApiSurfaceEmitter(surfaceStaging, settings, namesClient: apiDirectory is null).Emit());
-            sources.AddRange(new ApiEndpointsEmitter(spec, surfaceStaging, settings).Emit());
-            var security = SecurityPlan.For(spec, warnings);
-            sources.AddRange(new ClientEmitter(spec, featuresStaging, names, settings, security).Emit());
-            sources.AddRange(new InterfaceEmitter(spec, surfaceStaging, names, settings).Emit());
-
-            // The hoisted parameter defaults are one type shared by every slice, so they live in a
-            // file of their own. A split run keeps a copy in each project that names them.
-            var parameterDefaults = ParameterDefaults.For(spec.Operations).Declarations;
-            sources.AddRange(ParameterDefaults.Emit(featuresStaging, settings, parameterDefaults));
-            if (!string.Equals(surfaceStaging, featuresStaging, StringComparison.OrdinalIgnoreCase))
-            {
-                sources.AddRange(ParameterDefaults.Emit(surfaceStaging, settings, parameterDefaults));
-            }
-
-            // Every stage above answered with data; this is the run's only write.
-            WriteSources(sources);
-
-            untypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList();
-
-            // Read from the staged tree, so the rule file and the folder counts only ever describe a
-            // layout that then replaces the target: a failed write leaves the previous tree in place.
-            // A parameter record is not a schema, so no rule file names it and no folder count of
-            // the document's models includes it.
-            var emitted = ModelDomainFile.Read(modelsStaging, settings.FileSuffix);
-            if (parameterRecords.Count > 0)
-            {
-                emitted = emitted
-                    .Where(model => !parameterRecords.Contains(model.Type, StringComparer.Ordinal))
-                    .ToList();
-            }
-            var modelDomainRuleCount = modelDomainsFile switch
-            {
-                null => 0,
-                _ when options.CompactModelDomains => ModelDomainFile.WriteCompact(modelDomainsFile, emitted),
-                _ => ModelDomainFile.Write(modelDomainsFile, emitted),
-            };
-
-            var folders = emitted
-                .GroupBy(static model => model.Folder, StringComparer.Ordinal)
-                .OrderByDescending(static group => group.Count())
-                .ThenBy(static group => group.Key, StringComparer.Ordinal)
-                .ToList();
-            var largest = folders.FirstOrDefault();
-
-            var swaps = new List<(string Staging, string Target)>
-            {
-                (modelsStaging, modelsDirectory),
-                (featuresStaging, featuresDirectory),
-            };
-            if (endpointsStaging is not null && endpointsDirectory is not null)
-            {
-                swaps.Add((endpointsStaging, endpointsDirectory));
-            }
-
-            if (jsonSchemaStaging is not null && jsonSchemaDirectory is not null)
-            {
-                swaps.Add((jsonSchemaStaging, jsonSchemaDirectory));
-            }
-
-            var kept = OutputTree.ReplaceAll([.. swaps]);
-            warnings.AddRange(kept.Select(path => $"the previous tree is kept at '{path}'"));
-
-            // What the swapped trees hold now: the record covers them, so a tree a later run stops
-            // writing (a dropped --json-schema, say) can be pruned file by file.
-            var generated = new List<string>();
-            foreach (var tree in new[] { modelsDirectory, featuresDirectory, endpointsDirectory })
-            {
-                if (tree is not null)
-                {
-                    generated.AddRange(Directory.EnumerateFiles(tree, "*", SearchOption.AllDirectories));
-                }
-            }
-
-            if (jsonSchemaDirectory is not null)
-            {
-                generated.AddRange(
-                    Directory.EnumerateFiles(jsonSchemaDirectory, "*", SearchOption.AllDirectories));
-            }
-
-            var scaffolded = new List<string>();
-            var keptScaffold = new List<string>();
-            var scaffoldProduced = new List<string>();
-            var scaffoldOwned = new List<(string Path, string Sha256)>();
-            string? solutionFile = null;
-            string? manifestFile = null;
-            IReadOnlyList<string> removedScaffold = [];
-            IReadOnlyList<string> removedGenerated = [];
-            if (options.Scaffold)
-            {
-                solutionFile = ProjectScaffolder.Write(
-                    settings,
-                    options,
-                    sdkDirectory,
-                    apiDirectory,
-                    contractsDirectory,
-                    consumerDirectory,
-                    baseUrl!,
-                    scaffolded,
-                    keptScaffold,
-                    scaffoldProduced,
-                    scaffoldOwned,
-                    warnings,
-                    solutionName);
-
-                manifestFile = OutputManifest.PathFor(solutionFile);
-                var owned = new Dictionary<string, string>(OutputManifest.PathComparer);
-                foreach (var (path, hash) in scaffoldOwned)
-                {
-                    owned[OutputManifest.Relative(manifestFile, path)] = hash;
-                }
-
-                var removed = OutputManifest.Sync(
-                    manifestFile,
-                    scaffoldProduced
-                        .Select(path => OutputManifest.Relative(manifestFile, path))
-                        .ToList(),
-                    owned,
-                    generated
-                        .Select(path => OutputManifest.Relative(manifestFile, path))
-                        .ToList(),
-                    options.Clean,
-                    warnings);
-                removedScaffold = removed.Scaffold;
-                removedGenerated = removed.Generated;
-            }
-
-            return new GenerationResult
-            {
-                Status = GenerationStatus.Succeeded,
-                SchemaChecked = options.ValidateAgainstOfficialSchema,
-                SchemaVersion = schemaVersion,
-                LintFindings = lint.Findings,
-                Patch = patch,
-                Warnings = warnings,
-                UntypedReferences = untypedReferences,
-                ScaffoldedFiles = scaffolded,
-                KeptScaffoldFiles = keptScaffold,
-                RemovedScaffoldFiles = removedScaffold,
-                RemovedGeneratedFiles = removedGenerated,
-                OutputManifestFile = manifestFile,
-                SolutionFile = solutionFile,
-                BaseUrl = baseUrl ?? string.Empty,
-                ModelCount = modelCount,
-                OperationCount = operationCount,
-                ContractsDirectory = contractsDirectory,
-                SdkDirectory = sdkDirectory,
-                ApiDirectory = apiDirectory,
-                ConsumerDirectory = consumerDirectory,
-                ModelDomainsFile = modelDomainsFile,
-                ModelDomainRuleCount = modelDomainRuleCount,
-                ModelDomainsPolicy = modelDomainsPolicy,
-                ModelFolderCount = folders.Count,
-                SingleModelFolderCount = folders.Count(static group => group.Count() == 1),
-                LargestModelFolder = largest?.Key,
-                LargestModelFolderCount = largest?.Count() ?? 0,
-                JsonSchemaDirectory = jsonSchemaDirectory,
-                JsonSchemaCount = jsonSchemaCount,
-            };
-        }
-        catch (Exception exception)
-        {
-            RemoveStaging(modelsStaging, warnings);
-            RemoveStaging(featuresStaging, warnings);
-            if (endpointsStaging is not null)
-            {
-                RemoveStaging(endpointsStaging, warnings);
-            }
-
-            if (jsonSchemaStaging is not null)
-            {
-                RemoveStaging(jsonSchemaStaging, warnings);
-            }
-
-            return new GenerationResult
-            {
-                Status = GenerationStatus.Failed,
-                Failure = new GenerationFailure.SwapFailed(exception.Message),
-                LintFindings = lint?.Findings ?? [],
-                Patch = patch,
-                Warnings = warnings,
-                UntypedReferences = untypedReferences,
-                BaseUrl = baseUrl ?? string.Empty,
-                ModelCount = modelCount,
-                OperationCount = operationCount,
-                ModelDomainsPolicy = modelDomainsPolicy,
-                JsonSchemaDirectory = jsonSchemaDirectory,
-            };
-        }
+        return Result<GenerationLayout, CodeGenFailure>.Ok(new GenerationLayout(
+            sdkDirectory,
+            contractsDirectory,
+            apiDirectory,
+            consumerDirectory,
+            solutionName,
+            modelsDirectory,
+            featuresDirectory,
+            endpointsDirectory,
+            modelsDirectory + ".tmp",
+            featuresDirectory + ".tmp",
+            endpointsDirectory is null ? null : endpointsDirectory + ".tmp",
+            jsonSchemaDirectory,
+            jsonSchemaDirectory is null ? null : jsonSchemaDirectory + ".tmp"));
     }
 
     /// <summary>

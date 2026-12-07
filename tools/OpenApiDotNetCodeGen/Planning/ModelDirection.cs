@@ -26,10 +26,21 @@ internal sealed class ModelDirection
     public int RelocatedModels { get; private set; }
 
     /// <summary>
+    /// Reads the direction of every operation root in one pass and answers the settled value, so a
+    /// caller never holds a direction that is only half read.
+    /// </summary>
+    public static ModelDirection From(Spec spec)
+    {
+        var direction = new ModelDirection();
+        direction.Read(spec);
+        return direction;
+    }
+
+    /// <summary>
     /// Reads the body and response root of every operation. Called once the document is loaded and
     /// before anything is emitted, because the folder policy asks this class while it writes.
     /// </summary>
-    public void Read(Spec spec)
+    private void Read(Spec spec)
     {
         foreach (var operation in spec.Operations)
         {
