@@ -29,12 +29,12 @@ http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer
 
 var client = new YouTrackClient(http);
 
-var issues = await client.GetIssuesAsync(
+var issues = (await client.GetIssuesAsync(
     new GetIssuesParameters
     {
         Query = "project: DEMO #Unresolved",
         Fields = "$type,id,idReadable,summary,project(id,name)",
-    });
+    })).Data;
 
 foreach (var issue in issues)
 {

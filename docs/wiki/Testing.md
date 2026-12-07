@@ -6,8 +6,8 @@ The solution has three offline xUnit suites; none needs a YouTrack instance or a
 dotnet test YouTrack.DotNet.slnx
 ```
 
-Expected result: **906 passed** — 19 in `tests/YouTrack.DotNet.Tests` for the client, 89 in
-`tests/YouTrack.DotNet.Sample.Tests` for the sample and 798 in
+Expected result: **918 passed** — 20 in `tests/YouTrack.DotNet.Tests` for the client, 89 in
+`tests/YouTrack.DotNet.Sample.Tests` for the sample and 809 in
 `tests/OpenApiDotNetCodeGen.Tests` for the generator. Every project is listed in
 `YouTrack.DotNet.slnx`, so `dotnet build` builds them and `dotnet test` runs them.
 

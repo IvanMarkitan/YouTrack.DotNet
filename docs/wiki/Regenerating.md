@@ -128,13 +128,14 @@ folder. A folder still holding the older `apigen.json` or `apigen.config` is rea
 `apigen.config.json` sits beside it. `init` writes that file, so a configured project regenerates with
 no arguments; a file that cannot be read, or carries an unknown key, stops the run at exit 2 naming it.
 
-Run from the repository root and the folder name is `YouTrackApi`, so a bare run scaffolds
-`src/YouTrackApiApi/YouTrackApi` rather than the checked-in `src/YouTrack.DotNet`; the project and
-package names follow the folder, while the product names are derived from the document. A
-`--split-projects` run with no root reads `<working directory>/src` as its root and puts its
-`<folder name>.Api` and siblings in that same `<folder name>Api` container; a root given explicitly
-keeps the document's name instead. Passing both paths, as above, is how the
-checked-in pair is targeted. Run from outside the folders being replaced: Windows refuses to swap a
+Run from the repository root and the `apigen.config.json` there supplies the answers, so a bare run
+targets the checked-in `src/YouTrack.DotNet`; in a folder without that file the project name follows
+the folder (`YouTrackApi`), which would scaffold `src/YouTrackApiApi/YouTrackApi`, while the product
+names are derived from the document. A `--split-projects` run with no root reads
+`<working directory>/src` as its root and puts its `<folder name>.Api` and siblings in that same
+`<folder name>Api` container; a root given explicitly keeps the document's name instead. Passing
+both paths, as above, is how the checked-in pair is targeted. Run from outside the folders being
+replaced: Windows refuses to swap a
 directory that is the working directory, and the run then fails with
 `could not be generated: The process cannot access the file because it is being used by another process.`
 
@@ -252,11 +253,13 @@ spec:       F:\...\specs\YouTrack_2026.3.json
 base url:   https://youtrack.example.com:443/api/
 sdk:        F:\...\src\YouTrack.DotNet
 contracts:  F:\...\src\YouTrack.DotNet.Contracts
+solution:   F:\...\YouTrack.DotNet.slnx
 features:   F:\...\src\YouTrack.DotNet\Features
 models:     232
 operations: 281
-policy:     87 rule(s) in F:\...\specs\YouTrack.model-domains.json
-folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
+policy:     87 rule(s) in F:\...\specs\YouTrack.model-domains.json, 9 root model(s) by direction
+folders:    20 folder(s), 3 holding one (largest CustomFields, 56)
+scaffold:   wrote 0 file(s), kept 9
 ```
 
 `--write-model-domains [<path>]` adds one line, `domains:    <n> rule(s) in <path>`, naming the rule
@@ -350,9 +353,10 @@ no property and no line to the generated tree.
 
 A generate run writes the generated sources and, by default, the files a fresh pair needs — only the
 ones that are missing: both `csproj` files with their package block, `<Client>.cs`,
-`Transport/ApiResponse.cs`, `Transport/ApiError.cs`, `<Service>Json.cs`,
-`<Service>ServiceCollectionExtensions.cs` and the solution that lists the projects — eight files in
-all, eleven when the run also splits the pair into three projects and writes their consumer.
+`Transport/ApiResponse.cs`, `Transport/ApiError.cs`, `Transport/YouTrackBearerTokenHandler.cs`,
+`<Service>Json.cs`, `<Service>ServiceCollectionExtensions.cs` and the solution that lists the
+projects — nine files in all, twelve when the run also splits the pair into three projects and
+writes their consumer.
 `--no-scaffold` writes the generated sources alone, and `--scaffold` remains accepted as the default.
 
 The DI extension registers the typed client with its base address and bearer token. `--resilience`

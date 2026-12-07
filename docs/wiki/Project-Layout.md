@@ -8,14 +8,15 @@ src/
 ├── YouTrack.DotNet.apigen.manifest.json  the scaffold record --clean prunes from
 ├── YouTrack.DotNet.Contracts/
 │   ├── YouTrack.DotNet.Contracts.csproj  net10.0, no package references
-│   ├── Models/<Domain>/                232 generated files, grouped by domain
-│   ├── Models/Requests/                9 request-only models and 11 <Operation>Parameters records
+│   ├── Models/<Domain>/                223 generated files, grouped by domain
+│   ├── Models/Requests/                11 <Operation>Parameters records
 │   └── Models/Responses/               9 response-only models
 └── YouTrack.DotNet/
     ├── YouTrack.DotNet.csproj         net10.0; references Contracts and Microsoft.Extensions.Http
     ├── YouTrackClient.cs              hand-written HTTP plumbing (partial class)
     ├── Transport/ApiResponse.cs       hand-written response envelope
     ├── Transport/ApiError.cs          hand-written failed-response record
+    ├── Transport/YouTrackBearerTokenHandler.cs  hand-written handler that sends the permanent token
     ├── YouTrackJson.cs                hand-written serializer options, resolved by the generated context
     ├── YouTrackServiceCollectionExtensions.cs   hand-written AddYouTrackApi registration
     └── Features/                      one vertical slice per resource group
@@ -90,7 +91,7 @@ generator (see [Regenerating](Regenerating)).
 ## What is in the client's hand-written half
 
 * `DefaultBaseUrl` — the installation the spec was exported from.
-* Two constructors — one owns its `HttpClient`, one wraps yours.
+* One constructor — `YouTrackClient(HttpClient)` — which wraps the `HttpClient` you own.
 * `BuildUri(relativePath, query, rawQuery)` — appends `?key=value` pairs and percent-encodes both
   sides with `Uri.EscapeDataString`, which is why `$skip` survives as `%24skip` and `$type,id` as
   `%24type%2Cid`; a 3.2 `querystring` value is passed through `rawQuery`.
@@ -110,10 +111,12 @@ generator (see [Regenerating](Regenerating)).
 
 ## The generator
 
-`tools/` holds the generator as two projects. `OpenApiDotNetCodeGen.Cli` is the command line: it
-parses `generate`, `validate` and `refresh`, prints the findings and chooses the exit code.
+`tools/` holds the generator as three projects. `OpenApiDotNetCodeGen.Cli` is the command line: it
+parses `generate`, `init`, `validate` and `refresh`, prints the findings and chooses the exit code.
 `OpenApiDotNetCodeGen` is the library it calls, exposing `CodeGenerator.Generate`,
-`CodeGenerator.Validate` and `RefreshService.RefreshAsync` over these stages:
+`CodeGenerator.Validate` and `RefreshService.RefreshAsync` over these stages, and
+`OpenApiDotNetCodeGen.SourceGenerator` is the incremental source generator that runs a document's
+generation during a build:
 
 | Library folder | Responsibility |
 | --- | --- |
@@ -123,12 +126,15 @@ parses `generate`, `validate` and `refresh`, prints the findings and chooses the
 | `Planning/` | `DocumentPlan` is what every emitter reads — the operations, the schemas, the class each reference is typed as, and the long defaults the document hoists, all settled before a file is written; `SchemaIndex` holds the one resolution rule the loader and the plan share; `OperationPlan` turns one operation into the shared signature plan both the client and interface emitters use, and `ModelPlan`, `ParameterGroup`, `ParameterDefaults`, `SecurityPlan`, `MultipartPlan`, `ModelDirection`, `QueryTyping` and `ResponseTyping` carry the rest of the decisions |
 | `Naming/` | `Naming` holds identifier, XML and literal helpers; `EndpointNaming` names routes; `OperationNaming` assigns the global method names; `ModelDomains` maps a schema to its model domain folder, with `Shared` for anything no rule recognizes |
 | `Emitting/` | `CodeWriter` handles indentation; every emitter takes a `DocumentPlan` and never the parsed document, so a decision that needs the document is made before the first file is written; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiEndpoints.cs` and the interface file beside it; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
-| `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact; `GeneratedFileWriter` is the one place a file is opened for writing, so a run's whole output exists as text first and `GenerationResult.Files` hands it back; `CodeGenSettings` carries the namespace, class and attribute names into the emitters |
+| `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact; `GeneratedFileWriter` is the one place a file is opened for writing, so a run's whole output exists as text first and `GenerationResult.Files` hands it back; `CodeGenSettings` carries the namespace, class, service and file names into the emitters |
+| `Compatibility/` | the netstandard2.0 shims — collection and string helpers, `IsExternalInit`, `RequiredMembers`, `UnreachableException` — that let the one source tree also compile for the analyzer package |
+| `Functional/` | `Option`, `Result`, `Unit` and `CodeGenFailure`, the types the engine's outcomes are carried in |
 | `Refresh/` | `RefreshService` downloads an export, lints and patches it, and writes `specs/<platform>_<version>.json` atomically |
 | `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |
 
-The CLI project adds only `Program.cs`, `GenerateArguments.cs`, `CliOutput.cs`, `Usage.cs` and
-`RefreshCommand.cs`. The library never writes to the console, so a test can assert on findings and
+The CLI project adds only `Program.cs`, `Cli.cs`, `CliOutput.cs`, `CliStyle.cs`,
+`GenerateArguments.cs`, `InitCommand.cs`, `ProjectDefaults.cs`, `RefreshCommand.cs` and `Usage.cs`.
+The library never writes to the console, so a test can assert on findings and
 counts instead of captured output.
 
 The defaults reproduce the YouTrack.DotNet SDK. `GenerationOptions` overrides `Namespace`,

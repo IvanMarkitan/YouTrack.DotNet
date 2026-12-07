@@ -77,13 +77,14 @@ var api = provider.GetRequiredService<IYouTrackApi>();
 
 ```
 src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus one vertical slice per resource group under Features/
-src/YouTrack.DotNet.Contracts/    domain-grouped generated models and the $type discriminator attribute
+src/YouTrack.DotNet.Contracts/    domain-grouped generated models, polymorphic through the serializer's attributes
 samples/YouTrack.DotNet.Sample/   61-scenario console sample on the published package: Cli/ for the command line, Scenarios/ for the use cases
 tests/YouTrack.DotNet.Tests/      offline xUnit suite for the client, no server needed
 tests/OpenApiDotNetCodeGen.Tests/  generator conformance, lint, patcher and naming tests
 tests/YouTrack.DotNet.Sample.Tests/  the sample scenarios replayed against canned JSON, no server needed
 tools/OpenApiDotNetCodeGen/  the generator library: reader, lint, plans, emitters and schemas
 tools/OpenApiDotNetCodeGen.Cli/  the generator CLI that produces the checked-in sources
+tools/OpenApiDotNetCodeGen.SourceGenerator/  the incremental source generator that builds a client during a build
 tools/vendor_openapi_schemas.py   refreshes the official OpenAPI schemas it validates against
 tools/*.py                        wiki generator and the retained Kiota pipeline scripts
 specs/YouTrack_2026.3.json        the OpenAPI document the client is generated from
