@@ -193,7 +193,7 @@ internal sealed class ClientEmitter
 
         if (sendsQuery)
         {
-            writer = writer.WithLine("var queryParameters = new List<KeyValuePair<string, string?>>();");
+            writer = writer.WithLine("List<KeyValuePair<string, string?>> queryParameters = [];");
             foreach (var scheme in queryKeys)
             {
                 writer = WriteQueryCredential(writer, scheme);
@@ -413,7 +413,7 @@ internal sealed class ClientEmitter
             return writer;
         }
 
-        writer = writer.WithLine("var cookies = new List<string>();");
+        writer = writer.WithLine("List<string> cookies = [];");
         foreach (var scheme in cookieKeys)
         {
             var property = _security!.Property(scheme);

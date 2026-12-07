@@ -21,7 +21,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Commands.Base, queryParameters);
@@ -41,7 +41,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Commands.Assist, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);

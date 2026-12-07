@@ -20,7 +20,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (parameters.Query is not null) queryParameters.Add(new("query", parameters.Query));
         if (parameters.StartDate is not null) queryParameters.Add(new("startDate", parameters.StartDate));
         if (parameters.EndDate is not null) queryParameters.Add(new("endDate", parameters.EndDate));
@@ -50,7 +50,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.WorkItems.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);

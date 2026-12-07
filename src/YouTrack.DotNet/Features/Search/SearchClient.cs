@@ -20,7 +20,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Search.Assist, queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);

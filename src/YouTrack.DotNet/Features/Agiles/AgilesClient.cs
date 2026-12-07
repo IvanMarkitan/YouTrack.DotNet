@@ -22,7 +22,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
@@ -42,7 +42,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (template is not null) queryParameters.Add(new("template", template));
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(ApiEndpoints.Agiles.Base, queryParameters);
@@ -76,7 +76,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -94,7 +94,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
@@ -115,7 +115,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
@@ -136,7 +136,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprints, Uri.EscapeDataString(id)), queryParameters);
@@ -172,7 +172,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -191,7 +191,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Agiles.ByIdSprintsBySprintId, Uri.EscapeDataString(id), Uri.EscapeDataString(sprintId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);

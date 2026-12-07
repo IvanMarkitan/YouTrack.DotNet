@@ -22,7 +22,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
@@ -43,7 +43,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (draftId is not null) queryParameters.Add(new("draftId", draftId));
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
@@ -78,7 +78,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ById, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -97,7 +97,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ById, Uri.EscapeDataString(id)), queryParameters);
@@ -119,7 +119,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
@@ -140,7 +140,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachments, Uri.EscapeDataString(id)), queryParameters);
@@ -176,7 +176,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachmentsByArticleAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleAttachmentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -195,7 +195,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdAttachmentsByArticleAttachmentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleAttachmentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
@@ -216,7 +216,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
@@ -237,7 +237,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticles, Uri.EscapeDataString(id)), queryParameters);
@@ -273,7 +273,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticlesByArticleId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -293,7 +293,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdChildArticlesByArticleId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleId)), queryParameters);
@@ -315,7 +315,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
@@ -337,7 +337,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (draftId is not null) queryParameters.Add(new("draftId", draftId));
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
@@ -374,7 +374,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -394,7 +394,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (muteUpdateNotifications is not null) queryParameters.Add(new("muteUpdateNotifications", muteUpdateNotifications.Value ? "true" : "false"));
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), queryParameters);
@@ -417,7 +417,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
@@ -438,7 +438,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactions, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
@@ -475,7 +475,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdCommentsByArticleCommentIdReactionsByReactionId, Uri.EscapeDataString(id), Uri.EscapeDataString(articleCommentId), Uri.EscapeDataString(reactionId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -492,7 +492,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdParentArticle, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -511,7 +511,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         if (skip is not null) queryParameters.Add(new("$skip", skip.Value.ToString(CultureInfo.InvariantCulture)));
         if (top is not null) queryParameters.Add(new("$top", top.Value.ToString(CultureInfo.InvariantCulture)));
@@ -531,7 +531,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTags, Uri.EscapeDataString(id)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
@@ -566,7 +566,7 @@ public sealed partial class YouTrackClient
         CancellationToken cancellationToken = default
     )
     {
-        var queryParameters = new List<KeyValuePair<string, string?>>();
+        List<KeyValuePair<string, string?>> queryParameters = [];
         if (fields is not null) queryParameters.Add(new("fields", fields));
         var url = BuildUri(BuildPath(ApiEndpoints.Articles.ByIdTagsByTagId, Uri.EscapeDataString(id), Uri.EscapeDataString(tagId)), queryParameters);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);

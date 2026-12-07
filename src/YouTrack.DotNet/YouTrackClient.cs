@@ -179,12 +179,12 @@ public sealed partial class YouTrackClient : IYouTrackApi
             {
                 foreach (var item in property.Value.EnumerateArray())
                 {
-                    yield return new KeyValuePair<string, string>(property.Name, FormValue(item));
+                    yield return new(property.Name, FormValue(item));
                 }
             }
             else
             {
-                yield return new KeyValuePair<string, string>(property.Name, FormValue(property.Value));
+                yield return new(property.Name, FormValue(property.Value));
             }
         }
     }
@@ -269,7 +269,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         CancellationToken cancellationToken)
     {
         var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<T> items = Array.Empty<T>();
+        IReadOnlyList<T> items = [];
         if (envelope.Error is null && !string.IsNullOrWhiteSpace(envelope.Payload))
         {
             items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, YouTrackJson.TypeInfo<List<T>>()) ?? items;
@@ -298,7 +298,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
         {
             var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             return new ApiResponse<byte[]>(
-                Array.Empty<byte>(),
+                [],
                 response.StatusCode,
                 CollectHeaders(response),
                 ApiError.Read(response.StatusCode, request.RequestUri, body));
@@ -332,7 +332,7 @@ public sealed partial class YouTrackClient : IYouTrackApi
     /// </summary>
     private static IReadOnlyDictionary<string, string> CollectHeaders(HttpResponseMessage response)
     {
-        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
         foreach (var header in response.Headers)
         {
             headers[header.Key] = string.Join(", ", header.Value);

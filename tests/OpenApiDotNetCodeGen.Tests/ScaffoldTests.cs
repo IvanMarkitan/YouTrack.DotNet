@@ -976,6 +976,86 @@ public sealed class ScaffoldTests
         }
     }
 
+    /// <summary>
+    /// The emitted C# reads like hand-written C# of its own language version: a collection
+    /// expression wherever a list starts empty and a target-typed <c>new</c> wherever the declared
+    /// type already names the type.
+    /// </summary>
+    [Fact]
+    public void Generate_EmitsModernCollectionSyntax()
+    {
+        var root = Scratch();
+        try
+        {
+            var spec = Path.Combine(root, "openapi.json");
+            File.WriteAllText(
+                spec,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Acme", "version": "2026.3" },
+                  "servers": [ { "url": "https://acme.test/api/" } ],
+                  "paths": {
+                    "/documents": {
+                      "get": {
+                        "parameters": [
+                          { "name": "q", "in": "query", "schema": { "type": "string" } }
+                        ],
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": {
+                                "schema": {
+                                  "type": "array",
+                                  "items": { "$ref": "#/components/schemas/Doc" }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": { "Doc": { "type": "object", "properties": { "name": { "type": "string" } } } }
+                  }
+                }
+                """);
+
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = spec,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var client = File.ReadAllText(
+                Path.Combine(sdk, "Features", "Documents", "DocumentsClient.cs"));
+            Assert.Contains("List<KeyValuePair<string, string?>> queryParameters = [];", client);
+            Assert.DoesNotContain("new List<", client);
+
+            var runtime = File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs"));
+            Assert.Contains("IReadOnlyList<T> items = [];", runtime);
+            Assert.Contains("Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);", runtime);
+            Assert.DoesNotContain("Array.Empty", runtime);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string WriteSpec(string directory)
     {
         var path = Path.Combine(directory, "openapi.json");

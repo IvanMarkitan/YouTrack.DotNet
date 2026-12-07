@@ -761,12 +761,12 @@ internal static class ProjectScaffolder
                     {
                         foreach (var item in property.Value.EnumerateArray())
                         {
-                            yield return new KeyValuePair<string, string>(property.Name, FormValue(item));
+                            yield return new(property.Name, FormValue(item));
                         }
                     }
                     else
                     {
-                        yield return new KeyValuePair<string, string>(property.Name, FormValue(property.Value));
+                        yield return new(property.Name, FormValue(property.Value));
                     }
                 }
             }
@@ -851,7 +851,7 @@ internal static class ProjectScaffolder
                 CancellationToken cancellationToken)
             {
                 var envelope = await SendAndReadAsync(request, cancellationToken).ConfigureAwait(false);
-                IReadOnlyList<T> items = Array.Empty<T>();
+                IReadOnlyList<T> items = [];
                 if (envelope.Error is null && !string.IsNullOrWhiteSpace(envelope.Payload))
                 {
                     items = JsonSerializer.Deserialize<List<T>>(envelope.Payload, {{service}}Json.TypeInfo<List<T>>()) ?? items;
@@ -880,7 +880,7 @@ internal static class ProjectScaffolder
                 {
                     var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
                     return new ApiResponse<byte[]>(
-                        Array.Empty<byte>(),
+                        [],
                         response.StatusCode,
                         CollectHeaders(response),
                         ApiError.Read(response.StatusCode, request.RequestUri, body));
@@ -914,7 +914,7 @@ internal static class ProjectScaffolder
             /// </summary>
             private static IReadOnlyDictionary<string, string> CollectHeaders(HttpResponseMessage response)
             {
-                var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
                 foreach (var header in response.Headers)
                 {
                     headers[header.Key] = string.Join(", ", header.Value);
