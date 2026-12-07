@@ -1,5 +1,6 @@
 using System.Net;
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -265,5 +266,44 @@ public sealed class YouTrackClientTests
     public void Client_OwnsNothingToDispose()
     {
         Assert.False(typeof(IDisposable).IsAssignableFrom(typeof(YouTrackClient)));
+    }
+
+    [Fact]
+    public async Task Response_ReadsRetryAfterAsADelayOrAnInstantAndRefusesARepeatedOrBadValue()
+    {
+        var delayed = await ReadRetryAfterAsync("120");
+        Assert.Equal(TimeSpan.FromMinutes(2), delayed.RetryAfter?.Delta);
+        Assert.Null(delayed.RetryAfter?.Date);
+
+        var dated = await ReadRetryAfterAsync("Wed, 21 Oct 2015 07:28:00 GMT");
+        Assert.Null(dated.RetryAfter?.Delta);
+        Assert.Equal(
+            new DateTimeOffset(2015, 10, 21, 7, 28, 0, TimeSpan.Zero),
+            dated.RetryAfter?.Date);
+
+        Assert.Null((await ReadRetryAfterAsync()).RetryAfter);
+
+        // A repeated header arrives joined with ", ", which is neither form, so no delay wins.
+        Assert.Null((await ReadRetryAfterAsync("120", "60")).RetryAfter);
+        Assert.Null((await ReadRetryAfterAsync("soon")).RetryAfter);
+    }
+
+    private static async Task<ApiResponse<Me>> ReadRetryAfterAsync(params string[] retryAfter)
+    {
+        var handler = new StubHttpMessageHandler(_ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+            {
+                Content = new StringContent(string.Empty, Encoding.UTF8, "application/json"),
+            };
+            foreach (var value in retryAfter)
+            {
+                response.Headers.TryAddWithoutValidation("Retry-After", value);
+            }
+
+            return response;
+        });
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/api/") };
+        return await new YouTrackClient(httpClient).GetUsersMeAsync();
     }
 }

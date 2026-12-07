@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 
 namespace YouTrack.DotNet;
 
@@ -39,6 +40,19 @@ public class ApiResponse
 
     /// <summary>True when <see cref="StatusCode"/> is a 2xx success.</summary>
     public bool IsSuccess => (int)StatusCode is >= 200 and < 300;
+
+    /// <summary>
+    /// What the server asked the caller to wait for before retrying, read from the
+    /// <c>Retry-After</c> header: <see cref="RetryConditionHeaderValue.Delta"/> when the
+    /// header carries a delay in seconds, <see cref="RetryConditionHeaderValue.Date"/> when
+    /// it carries an HTTP-date. Null when the header is absent or is neither form, which
+    /// includes a server that repeated it, since one value is what the header means.
+    /// </summary>
+    public RetryConditionHeaderValue? RetryAfter =>
+        Headers.TryGetValue("Retry-After", out var value) &&
+        RetryConditionHeaderValue.TryParse(value, out var retryAfter)
+            ? retryAfter
+            : null;
 
     /// <summary>
     /// The failure a non-2xx status produces: the status code, the request URI, the raw body
