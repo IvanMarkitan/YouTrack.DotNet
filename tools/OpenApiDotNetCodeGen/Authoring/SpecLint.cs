@@ -1267,7 +1267,7 @@ internal static class SpecLint
     private static (string MediaType, JsonObject Media)? SelectedMedia(JsonObject content)
     {
         (string MediaType, JsonObject Media)? chosen = null;
-        var chosenRank = 0;
+        MediaPreference? chosenRank = null;
         var chosenSchema = false;
         foreach (var (mediaType, node) in content)
         {
@@ -1281,8 +1281,9 @@ internal static class SpecLint
             var better = chosen is null ||
                 (hasSchema && !chosenSchema) ||
                 (hasSchema == chosenSchema &&
-                    (rank < chosenRank ||
-                        (rank == chosenRank &&
+                    (chosenRank is not { } taken ||
+                        rank < taken ||
+                        (rank == taken &&
                             string.CompareOrdinal(mediaType, chosen.Value.MediaType) < 0)));
             if (better)
             {
@@ -1327,7 +1328,7 @@ internal static class SpecLint
             {
                 findings.Add(new LintFinding.ResponseHeadersNotAnObject(where));
             }
-            else if (headerMap.Count > 0 && status is not null && !IsSelectableStatus(status))
+            else if (headerMap.Count > 0 && status is not null && !ResponseStatus.IsSelectable(status))
             {
                 findings.Add(new LintFinding.ResponseHeadersNotGenerated(where));
             }
@@ -1345,16 +1346,6 @@ internal static class SpecLint
             }
         }
     }
-
-    /// <summary>
-    /// Mirrors the keys <c>SpecLoader.ReadResponse</c> selects from — an exact 2xx code, the
-    /// <c>2XX</c> range or <c>default</c> — so the header rule follows what the loader will carry.
-    /// </summary>
-    private static bool IsSelectableStatus(string status) =>
-        status == "default" ||
-        status.Equals("2XX", StringComparison.OrdinalIgnoreCase) ||
-        (int.TryParse(status, NumberStyles.None, CultureInfo.InvariantCulture, out var code) &&
-            code is >= 200 and <= 299);
 
     /// <summary>
     /// Follows the <c>$ref</c> a request body or a response is written as, the way the loader's

@@ -27,7 +27,9 @@ internal sealed record CodeGenSettings(
         "ApiClient",
         "IApi",
         "Api",
-        static _ => "Shared",
+        // The fallback model domain, not the transport folder: two decisions that share one word and
+        // are read from their own names rather than from a literal that could drift between them.
+        static _ => GenerationOptions.DefaultFallbackModelDomain,
         null,
         GenerationOptions.DefaultFileSuffix);
 

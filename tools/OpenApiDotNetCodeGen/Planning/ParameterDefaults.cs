@@ -153,7 +153,7 @@ internal static class ParameterDefaults
         [
             GeneratedFile.Render(
                 writer,
-                Path.Combine(directory, "Shared", settings.FileName(ClassName)),
+                Path.Combine(directory, TreeFolders.Shared, settings.FileName(ClassName)),
                 settings.Namespace),
         ];
     }

@@ -147,6 +147,91 @@ public sealed class MethodRuleTests
     }
 
     /// <summary>
+    /// Rule 2's third clause: a value that stands for a decision is named once, where the decision is
+    /// made, and read from that name afterwards. The three the row names are pinned here as the
+    /// closed sets those names answer — the media-type rank, the response-status boundary and the
+    /// folders a run writes — and then as a scan of the tool's own sources, so a literal that spells
+    /// one of them again is a second copy of a decision whether or not it agrees. A literal that
+    /// initializers a <c>const</c> is the declaration, not a copy. The schema keyword <c>default</c>
+    /// is left out of the scan because a document spells it for a payload too; the status table
+    /// below is where the response map's use of it is pinned.
+    /// </summary>
+    [Fact]
+    public void Tools_TakeEachDecisionFromItsNameRatherThanALiteral()
+    {
+        // The status boundary, as the loader takes it and the linter follows it: an exact 2xx code,
+        // the 2XX range in either case, or default. Nothing else is a success the run reads.
+        Assert.True(ResponseStatus.IsSelectable("default"));
+        Assert.True(ResponseStatus.IsSelectable("2XX"));
+        Assert.True(ResponseStatus.IsSelectable("2xx"));
+        Assert.True(ResponseStatus.IsSelectable("200"));
+        Assert.True(ResponseStatus.IsSelectable("299"));
+        Assert.False(ResponseStatus.IsSelectable("199"));
+        Assert.False(ResponseStatus.IsSelectable("300"));
+        Assert.False(ResponseStatus.IsSelectable("4XX"));
+        Assert.False(ResponseStatus.IsSelectable("OK"));
+        Assert.False(ResponseStatus.IsSelectable("+200"));
+        Assert.False(ResponseStatus.IsSelectable(" 200"));
+        Assert.Equal(204, ResponseStatus.SuccessCode("204"));
+        Assert.Null(ResponseStatus.SuccessCode("404"));
+
+        // Both readers take that boundary from the one place, so neither can follow a copy of it.
+        var readers = Roots()
+            .Select(root => (Root: root, Name: Path.GetFileName(root.SyntaxTree.FilePath)))
+            .Where(static entry => entry.Name is "SpecLoader.cs" or "SpecLint.cs")
+            .ToList();
+        Assert.Equal(2, readers.Count);
+        Assert.All(
+            readers,
+            static entry => Assert.Contains(
+                entry.Root.DescendantNodes().OfType<IdentifierNameSyntax>(),
+                static name => name.Identifier.Text == nameof(ResponseStatus)));
+
+        // The media ranks, as one set whose order is the reading order: a rank that moves is a
+        // decision made here rather than a number drifting apart at two comparisons.
+        Assert.Equal(
+            new[]
+            {
+                MediaPreference.ConcreteJson, MediaPreference.JsonSuffix, MediaPreference.Wildcard,
+                MediaPreference.FormData, MediaPreference.Multipart, MediaPreference.Text,
+                MediaPreference.Binary, MediaPreference.Other,
+            },
+            Enum.GetValues<MediaPreference>());
+
+        // Which representation lands in which rank: the set a document's media map is read against.
+        Assert.Equal(
+            new[]
+            {
+                MediaPreference.ConcreteJson, MediaPreference.JsonSuffix, MediaPreference.JsonSuffix,
+                MediaPreference.Wildcard, MediaPreference.FormData, MediaPreference.Multipart,
+                MediaPreference.Text, MediaPreference.Binary, MediaPreference.Other,
+            },
+            new[]
+            {
+                "application/json", "text/json", "application/vnd.acme+json", "*/*",
+                "application/x-www-form-urlencoded", "multipart/form-data", "text/plain",
+                "application/octet-stream", "application/x-protobuf",
+            }.Select(MediaTypes.Rank));
+
+        // The folders a run writes, by name, and then every other spelling of a decided value in
+        // the tool's sources. The status boundary's numbers are scanned with them: a range written
+        // out again is the same copy as a folder's name written out again.
+        Assert.Equal("Models", TreeFolders.Models);
+        Assert.Equal("Features", TreeFolders.Features);
+        Assert.Equal("Shared", TreeFolders.Shared);
+        Assert.Equal("Transport", TreeFolders.Transport);
+
+        // The tool's own sources spell none of them again, and the scan is shown to bite: a scratch
+        // tree that copies a folder name reports it, and one that names it once does not.
+        Assert.Empty(Copies(Roots()));
+        var sent = Assert.Single(Copies(
+            [Parsed("internal static class Sent { internal static string Where => \"Features\"; }")]));
+        Assert.Equal("scratch.cs:1 \"Features\"", sent);
+        Assert.Empty(Copies(
+            [Parsed("internal static class Named { internal const string Where = \"Features\"; }")]));
+    }
+
+    /// <summary>
     /// Rule 1's two clauses over both halves of the tool. Every name that answers a task ends
     /// <c>Async</c>: in the tool's own sources, and in a tree a run just generated rather than the
     /// checked-in <c>src/</c>, which a regeneration could leave a version behind. The other clause,
@@ -445,6 +530,63 @@ public sealed class MethodRuleTests
 
     private static string Place(SyntaxNode node) =>
         $"{Path.GetFileName(node.SyntaxTree.FilePath)}:{node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}";
+
+    /// <summary>
+    /// Every literal in <paramref name="roots"/> that spells a value a decision is named by without
+    /// being the declaration that names it. A folder a run writes, the range key a success is read
+    /// under and the two codes that bound it are each one decision; a literal anywhere else that
+    /// reads the same is a second copy of it, whether or not the two still agree.
+    /// </summary>
+    private static IReadOnlyList<string> Copies(IEnumerable<SyntaxNode> roots)
+    {
+        var decided = new HashSet<string>(StringComparer.Ordinal)
+        {
+            TreeFolders.Models,
+            TreeFolders.Features,
+            TreeFolders.Shared,
+            TreeFolders.Transport,
+            ResponseStatus.SuccessRange,
+        };
+
+        return roots
+            .SelectMany(static root => root.DescendantNodes().OfType<LiteralExpressionSyntax>())
+            .Where(static literal => !Declares(literal))
+            .Where(literal => literal.Kind() switch
+            {
+                SyntaxKind.StringLiteralExpression => decided.Contains(literal.Token.ValueText),
+                SyntaxKind.NumericLiteralExpression => literal.Token.Value is int number &&
+                    number is ResponseStatus.FirstSuccess or ResponseStatus.LastSuccess,
+                _ => false,
+            })
+            .Select(static literal => $"{Place(literal)} {literal}")
+            .ToList();
+    }
+
+    /// <summary>
+    /// Whether a literal is the value a declaration gives its name, so the decision is made there,
+    /// rather than a copy of a value another file already named.
+    /// </summary>
+    private static bool Declares(LiteralExpressionSyntax literal)
+    {
+        if (literal.Parent is not EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator } ||
+            declarator.Parent is not VariableDeclarationSyntax { Parent: var owner })
+        {
+            return false;
+        }
+
+        return owner switch
+        {
+            FieldDeclarationSyntax field => field.Modifiers.Any(SyntaxKind.ConstKeyword) ||
+                (field.Modifiers.Any(SyntaxKind.StaticKeyword) &&
+                    field.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)),
+            LocalDeclarationStatementSyntax local => local.IsConst,
+            _ => false,
+        };
+    }
+
+    /// <summary>A scratch tree parsed as C#, named so a reported place reads like a file's.</summary>
+    private static SyntaxNode Parsed(string source) =>
+        CSharpSyntaxTree.ParseText(source, path: "scratch.cs").GetRoot();
 
     /// <summary>
     /// One group and two operations — a GET with a path parameter and a POST with a body — so the

@@ -14,6 +14,38 @@ internal enum BodyKind
 }
 
 /// <summary>
+/// The order a document's representations are taken in, best first. A reader compares two of these
+/// and never arithmetic on them, so the order is a named set rather than a notation: a rank that
+/// moves renames one member here instead of editing numbers at every comparison.
+/// </summary>
+internal enum MediaPreference
+{
+    /// <summary><c>application/json</c> itself, the representation a client asks for by default.</summary>
+    ConcreteJson,
+
+    /// <summary>A <c>+json</c> suffix, as concrete as JSON and read through the same syntax.</summary>
+    JsonSuffix,
+
+    /// <summary>A wildcard such as <c>*/*</c>, which names no representation of its own.</summary>
+    Wildcard,
+
+    /// <summary>A form body, structured but written by its own syntax.</summary>
+    FormData,
+
+    /// <summary>A multipart body.</summary>
+    Multipart,
+
+    /// <summary>A text body that is not JSON.</summary>
+    Text,
+
+    /// <summary>Opaque bytes, the last structured choice.</summary>
+    Binary,
+
+    /// <summary>Anything the generator does not know how to write.</summary>
+    Other,
+}
+
+/// <summary>
 /// Classifies and ranks media types. A document may offer several representations; the reader
 /// picks one deterministically, preferring JSON and then the structured <c>+json</c> suffix.
 /// </summary>
@@ -83,12 +115,12 @@ internal static class MediaTypes
     /// Orders the representations a document offers. Concrete JSON wins, then a <c>+json</c>
     /// suffix, a wildcard, form data, multipart, text, binary and finally anything else.
     /// </summary>
-    public static int Rank(string mediaType)
+    public static MediaPreference Rank(string mediaType)
     {
         var bare = Bare(mediaType);
         if (bare == "application/json")
         {
-            return 0;
+            return MediaPreference.ConcreteJson;
         }
 
         // text/json is as concrete as application/json and is read as JSON, so it outranks a
@@ -97,35 +129,35 @@ internal static class MediaTypes
             bare.EndsWith("+json", StringComparison.Ordinal) ||
             bare.EndsWith("*+json", StringComparison.Ordinal))
         {
-            return 1;
+            return MediaPreference.JsonSuffix;
         }
 
         if (bare == "*/*" || bare.EndsWith("/*", StringComparison.Ordinal))
         {
-            return 2;
+            return MediaPreference.Wildcard;
         }
 
         if (bare == "application/x-www-form-urlencoded")
         {
-            return 4;
+            return MediaPreference.FormData;
         }
 
         if (bare.StartsWith("multipart/", StringComparison.Ordinal))
         {
-            return 5;
+            return MediaPreference.Multipart;
         }
 
         if (bare.StartsWith("text/", StringComparison.Ordinal))
         {
-            return 6;
+            return MediaPreference.Text;
         }
 
         if (bare == "application/octet-stream")
         {
-            return 7;
+            return MediaPreference.Binary;
         }
 
-        return 8;
+        return MediaPreference.Other;
     }
 
     /// <summary>

@@ -211,7 +211,7 @@ foreach (var reference in result.UntypedReferences)
         "mapped to JsonElement.");
 }
 
-var featuresDirectory = Path.Combine(result.SdkDirectory, "Features");
+var featuresDirectory = Path.Combine(result.SdkDirectory, TreeFolders.Features);
 Console.WriteLine($"spec:       {specPath}");
 Console.WriteLine($"base url:   {result.BaseUrl}");
 if (result.ApiDirectory is { } apiDirectory)

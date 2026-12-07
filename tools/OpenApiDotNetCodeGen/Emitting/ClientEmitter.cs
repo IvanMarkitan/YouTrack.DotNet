@@ -124,7 +124,7 @@ internal sealed class ClientEmitter
 
         return GeneratedFile.Render(
             writer,
-            Path.Combine(_directory, "Shared", _settings.FileName(_settings.ClientClassName + "Security")),
+            Path.Combine(_directory, TreeFolders.Shared, _settings.FileName(_settings.ClientClassName + "Security")),
             _settings.Namespace,
             contractsImport: _settings.ContractsImport);
     }

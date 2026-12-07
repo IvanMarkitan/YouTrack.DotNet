@@ -48,7 +48,7 @@ internal static class JsonContextEmitter
 
         return GeneratedFile.Render(
             writer,
-            Path.Combine(directory, "Shared", settings.FileName(settings.ServiceName + "JsonContext")),
+            Path.Combine(directory, TreeFolders.Shared, settings.FileName(settings.ServiceName + "JsonContext")),
             settings.Namespace,
             contractsImport: settings.ContractsImport);
     }

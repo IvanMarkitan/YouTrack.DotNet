@@ -124,17 +124,17 @@ internal static class ProjectScaffolder
                         StringComparison.Ordinal),
                 false),
             (
-                Path.Combine(apiDirectory ?? sdkDirectory, "Transport", "ApiResponse.cs"),
+                Path.Combine(apiDirectory ?? sdkDirectory, TreeFolders.Transport, "ApiResponse.cs"),
                 Fill(ApiResponse, settings, sdkProject, contractsProject),
                 false),
             (
-                Path.Combine(apiDirectory ?? sdkDirectory, "Transport", "ApiError.cs"),
+                Path.Combine(apiDirectory ?? sdkDirectory, TreeFolders.Transport, "ApiError.cs"),
                 Fill(ApiError, settings, sdkProject, contractsProject),
                 false),
             (
                 Path.Combine(
                     apiDirectory ?? sdkDirectory,
-                    "Transport",
+                    TreeFolders.Transport,
                     settings.ServiceName + "BearerTokenHandler.cs"),
                 Fill(BearerTokenHandler, settings, sdkProject, contractsProject),
                 false),

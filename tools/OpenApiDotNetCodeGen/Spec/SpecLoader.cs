@@ -1461,12 +1461,11 @@ internal static class SpecLoader
 
         foreach (var entry in responses.EnumerateObject())
         {
-            if (entry.Name == "default")
+            if (entry.Name == ResponseStatus.Default)
             {
                 fallback = entry.Value;
             }
-            else if (int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var code) &&
-                code is >= 200 and <= 299)
+            else if (ResponseStatus.SuccessCode(entry.Name) is { } code)
             {
                 if (code < exactCode)
                 {
@@ -1475,7 +1474,7 @@ internal static class SpecLoader
                     exactName = entry.Name;
                 }
             }
-            else if (entry.Name.Equals("2XX", StringComparison.OrdinalIgnoreCase))
+            else if (ResponseStatus.IsSuccessRange(entry.Name))
             {
                 range = entry.Value;
                 rangeName = entry.Name;
@@ -1497,7 +1496,7 @@ internal static class SpecLoader
         else if (fallback is not null)
         {
             selectedNode = fallback;
-            selectedName = "default";
+            selectedName = ResponseStatus.Default;
         }
 
         if (selectedNode is not { } raw)
@@ -1571,7 +1570,7 @@ internal static class SpecLoader
         JsonElement content,
         JsonElement root)
     {
-        var entries = new List<(string MediaType, int Rank, bool HasSchema, JsonElement Schema, JsonElement Encoding)>();
+        var entries = new List<(string MediaType, MediaPreference Rank, bool HasSchema, JsonElement Schema, JsonElement Encoding)>();
         foreach (var property in content.EnumerateObject())
         {
             var media = Resolve(property.Value, root);

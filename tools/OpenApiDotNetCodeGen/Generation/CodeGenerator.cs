@@ -758,9 +758,11 @@ public static class CodeGenerator
                 new CodeGenFailure.Unhandled(exception.Message));
         }
 
-        var modelsDirectory = Path.Combine(contractsDirectory, "Models");
-        var featuresDirectory = Path.Combine(sdkDirectory, "Features");
-        var endpointsDirectory = apiDirectory is null ? null : Path.Combine(apiDirectory, "Features");
+        var modelsDirectory = Path.Combine(contractsDirectory, TreeFolders.Models);
+        var featuresDirectory = Path.Combine(sdkDirectory, TreeFolders.Features);
+        var endpointsDirectory = apiDirectory is null
+            ? null
+            : Path.Combine(apiDirectory, TreeFolders.Features);
 
         string? jsonSchemaDirectory = null;
         if (options.JsonSchemaDirectory is { } jsonSchema)

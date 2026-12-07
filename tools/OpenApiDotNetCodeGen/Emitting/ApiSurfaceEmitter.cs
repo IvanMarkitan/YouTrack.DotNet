@@ -33,7 +33,7 @@ internal sealed class ApiSurfaceEmitter
             .WithLine("}");
         return GeneratedFile.Render(
             endpoints,
-            Path.Combine(_directory, "Shared", _settings.FileName("ApiEndpoints")),
+            Path.Combine(_directory, TreeFolders.Shared, _settings.FileName("ApiEndpoints")),
             _settings.Namespace);
     }
 
@@ -51,7 +51,7 @@ internal sealed class ApiSurfaceEmitter
             .WithLine("}");
         return GeneratedFile.Render(
             surface,
-            Path.Combine(_directory, "Shared", _settings.FileName(_settings.ApiInterfaceName)),
+            Path.Combine(_directory, TreeFolders.Shared, _settings.FileName(_settings.ApiInterfaceName)),
             _settings.Namespace);
     }
 }
