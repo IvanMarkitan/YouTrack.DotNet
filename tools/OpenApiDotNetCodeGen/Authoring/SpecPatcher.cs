@@ -136,30 +136,7 @@ internal static class SpecPatcher
                 {
                     if (!schemaNames && key == "security")
                     {
-                        if (value is JsonObject)
-                        {
-                            problems.Add($"security written as an object at {where}/security");
-                        }
-                        else if (value is JsonArray requirements)
-                        {
-                            for (var index = 0; index < requirements.Count; index++)
-                            {
-                                if (requirements[index] is not JsonObject requirement)
-                                {
-                                    continue;
-                                }
-
-                                foreach (var (scheme, scopes) in requirement)
-                                {
-                                    if (scopes is not JsonArray && StringValue(scopes) is not null)
-                                    {
-                                        problems.Add(
-                                            $"scope list written as a string at {where}/security[{index}]/{scheme}");
-                                    }
-                                }
-                            }
-                        }
-
+                        CheckSecurityValue(value, where, problems);
                         continue;
                     }
 
@@ -181,6 +158,46 @@ internal static class SpecPatcher
                 }
 
                 break;
+        }
+    }
+
+    /// <summary>
+    /// One <c>security</c> value: an object where a list of requirements belongs, or a list whose
+    /// requirements are read one at a time.
+    /// </summary>
+    private static void CheckSecurityValue(JsonNode? value, string where, List<string> problems)
+    {
+        if (value is JsonObject)
+        {
+            problems.Add($"security written as an object at {where}/security");
+            return;
+        }
+
+        if (value is not JsonArray requirements)
+        {
+            return;
+        }
+
+        for (var index = 0; index < requirements.Count; index++)
+        {
+            CheckRequirement(requirements[index], $"{where}/security[{index}]", problems);
+        }
+    }
+
+    /// <summary>One requirement's scope lists: a list per scheme, never one string.</summary>
+    private static void CheckRequirement(JsonNode? requirement, string where, List<string> problems)
+    {
+        if (requirement is not JsonObject schemes)
+        {
+            return;
+        }
+
+        foreach (var (scheme, scopes) in schemes)
+        {
+            if (scopes is not JsonArray && StringValue(scopes) is not null)
+            {
+                problems.Add($"scope list written as a string at {where}/{scheme}");
+            }
         }
     }
 

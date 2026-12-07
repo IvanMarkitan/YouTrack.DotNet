@@ -464,6 +464,57 @@ public sealed class MethodRuleTests
         _ => null,
     };
 
+    /// <summary>
+    /// Rule 2's first two clauses: one method performs one task, and a body stays small enough to read
+    /// as that task. The ceiling is measured from the tree rather than chosen, and the longest body is
+    /// named so a split that lowers it shows up as a number to lower here, not as prose to revise.
+    /// </summary>
+    [Fact]
+    public void Tools_KeepOneTaskPerMethodWithinAMeasuredCeiling()
+    {
+        var bodies = Roots()
+            .SelectMany(static root => root.DescendantNodes().OfType<BaseMethodDeclarationSyntax>())
+            .Where(static method => method.Body is not null)
+            .Select(method => (
+                Method: method,
+                Statements: Statements(method.Body!),
+                Depth: Depth(method.Body!)))
+            .ToList();
+
+        var over = bodies
+            .Where(entry => entry.Statements > StatementCeiling || entry.Depth > NestingCeiling)
+            .Select(entry => $"{Place(entry.Method)} {entry.Statements} statement(s), depth {entry.Depth}")
+            .ToList();
+
+        Assert.Empty(over);
+
+        // The ceiling is the tree's own maximum, so it falls when a body is split and cannot rise
+        // quietly: the longest body is named here rather than left to be discovered again.
+        var longest = bodies
+            .OrderByDescending(static entry => entry.Statements)
+            .ThenBy(static entry => Place(entry.Method), StringComparer.Ordinal)
+            .First();
+        Assert.Equal(StatementCeiling, longest.Statements);
+        Assert.Equal("InitCommand.cs", Path.GetFileName(longest.Method.SyntaxTree.FilePath));
+        Assert.Equal("Run", Assert.IsType<MethodDeclarationSyntax>(longest.Method).Identifier.Text);
+        Assert.Equal(NestingCeiling, bodies.Max(static entry => entry.Depth));
+    }
+
+    /// <summary>
+    /// The most statements one body may carry, measured from the tree as the row that added it left
+    /// it. A body is split rather than excused: the longest left is <c>InitCommand.Run</c>, the
+    /// questionnaire whose twenty answers thread through one body, so the next pass starts from 88.
+    /// </summary>
+    private const int StatementCeiling = 88;
+
+    /// <summary>
+    /// The deepest a statement may nest, counting its method's own block as the first, measured from
+    /// the same tree. Splitting the security-shape walk from the requirement it reads took the
+    /// maximum from seven, and the schema check's keyword ladder from its descent took it here: six
+    /// bodies sit at five, and no body may drift past them.
+    /// </summary>
+    private const int NestingCeiling = 5;
+
     /// <summary>The three projects' own sources, parsed, in ordinal order.</summary>
     private static IEnumerable<SyntaxNode> Roots() =>
         Directory
@@ -587,6 +638,27 @@ public sealed class MethodRuleTests
     /// <summary>A scratch tree parsed as C#, named so a reported place reads like a file's.</summary>
     private static SyntaxNode Parsed(string source) =>
         CSharpSyntaxTree.ParseText(source, path: "scratch.cs").GetRoot();
+
+    /// <summary>
+    /// How many statements a body performs: every statement under it that is not itself a block, so a
+    /// nested <c>if</c> counts once and the statements it guards count on their own.
+    /// </summary>
+    private static int Statements(SyntaxNode body) =>
+        body.DescendantNodes()
+            .OfType<StatementSyntax>()
+            .Count(static statement => statement is not BlockSyntax);
+
+    /// <summary>
+    /// How deeply a body nests: the most blocks one of its statements sits inside, counting the
+    /// body's own block as the first.
+    /// </summary>
+    private static int Depth(SyntaxNode body) =>
+        body.DescendantNodes()
+            .OfType<StatementSyntax>()
+            .Where(static statement => statement is not BlockSyntax)
+            .Select(static statement => statement.Ancestors().OfType<BlockSyntax>().Count())
+            .DefaultIfEmpty(0)
+            .Max();
 
     /// <summary>
     /// One group and two operations — a GET with a path parameter and a POST with a body — so the

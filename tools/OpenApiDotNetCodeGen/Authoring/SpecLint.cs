@@ -457,6 +457,18 @@ internal static class SpecLint
             return;
         }
 
+        CheckSchemaShapes(schema, where, findings);
+        CheckSchemaChildren(schema, where, findings);
+    }
+
+    /// <summary>
+    /// The keywords this object holds itself. The loader reads a discriminator only as an object, a
+    /// properties only as a map, a required only as an array of strings, a readOnly or writeOnly only
+    /// as a boolean and an enum only as an array, so any other shape would drop the polymorphism, the
+    /// member, the remark or the allowed values with nothing printed.
+    /// </summary>
+    private static void CheckSchemaShapes(JsonObject schema, string where, List<LintFinding> findings)
+    {
         if (schema.TryGetPropertyValue("type", out var type) && !IsTypeName(type))
         {
             findings.Add(new LintFinding.TypeNotAName(where));
@@ -469,10 +481,6 @@ internal static class SpecLint
             findings.Add(new LintFinding.ItemsNotASchema(where));
         }
 
-        // The loader reads a discriminator only as an object, a properties only as a map, a required
-        // only as an array of strings, a readOnly or writeOnly only as a boolean and an enum only as
-        // an array, so any other shape would drop the polymorphism, the member, the remark or the
-        // allowed values with nothing printed.
         if (schema.TryGetPropertyValue("discriminator", out var discriminator) &&
             discriminator is not JsonObject)
         {
@@ -503,7 +511,15 @@ internal static class SpecLint
         {
             findings.Add(new LintFinding.EnumNotAnArray(where));
         }
+    }
 
+    /// <summary>
+    /// The members and composition keywords that hold a schema of their own, checked at the pointer
+    /// each one sits at. A payload's members are data and are left alone, and a name map's members
+    /// are names, so only a schema-shaped member is descended into.
+    /// </summary>
+    private static void CheckSchemaChildren(JsonObject schema, string where, List<LintFinding> findings)
+    {
         foreach (var (key, child) in schema)
         {
             if (PayloadKeys.Contains(key))
@@ -513,21 +529,7 @@ internal static class SpecLint
 
             if (SchemaMapKeys.Contains(key))
             {
-                if (child is JsonObject members)
-                {
-                    foreach (var (name, member) in members)
-                    {
-                        if (member is JsonObject || IsBoolean(member))
-                        {
-                            CheckSchemaKeyword(member, $"{where}/{key}/{name}", findings);
-                        }
-                        else
-                        {
-                            findings.Add(new LintFinding.SchemaMemberNotAnObject(where, key, name));
-                        }
-                    }
-                }
-
+                CheckSchemaMembers(child, new NameMapWalk(key, where, findings));
                 continue;
             }
 
@@ -543,6 +545,30 @@ internal static class SpecLint
             }
         }
     }
+
+    /// <summary>One name map's members: each is a schema or an error, never a payload.</summary>
+    private static void CheckSchemaMembers(JsonNode? child, NameMapWalk walk)
+    {
+        if (child is not JsonObject members)
+        {
+            return;
+        }
+
+        foreach (var (name, member) in members)
+        {
+            if (member is JsonObject || IsBoolean(member))
+            {
+                CheckSchemaKeyword(member, $"{walk.Where}/{walk.Key}/{name}", walk.Findings);
+            }
+            else
+            {
+                walk.Findings.Add(new LintFinding.SchemaMemberNotAnObject(walk.Where, walk.Key, name));
+            }
+        }
+    }
+
+    /// <summary>One name map, the pointer it sits at, and the list its findings go to.</summary>
+    private sealed record NameMapWalk(string Key, string Where, List<LintFinding> Findings);
 
     /// <summary>Descends into one composition keyword's value: a schema or an array of them.</summary>
     private static void CheckSchemaPart(JsonNode? part, string where, List<LintFinding> findings)
@@ -619,98 +645,157 @@ internal static class SpecLint
 
         // Members of one cycle reach it through different paths, so the set of pointers a walk
         // followed names the cycle itself; the first walk reports it and the rest stay quiet.
-        var reportedLoops = new HashSet<string>(StringComparer.Ordinal);
+        var walk = new PathWalk(document, findings, new HashSet<string>(StringComparer.Ordinal));
         foreach (var (path, node) in paths)
         {
             // The Paths Object accepts extensions beside its paths.
-            if (IsExtension(path))
+            if (!IsExtension(path))
             {
+                CheckPath(path, node, walk);
+            }
+        }
+    }
+
+    /// <summary>
+    /// What every path of one document is checked against, threaded through the steps so that each
+    /// of them takes no more than the three parameters a method may carry.
+    /// </summary>
+    private sealed record PathWalk(
+        JsonObject Document,
+        List<LintFinding> Findings,
+        HashSet<string> ReportedLoops);
+
+    /// <summary>One path item, resolved and read, and the walk it belongs to.</summary>
+    private sealed record PathCheck(
+        string Path,
+        JsonObject Item,
+        List<JsonObject> Parameters,
+        PathWalk Walk);
+
+    /// <summary>One path's key and item, and then the item's four parts.</summary>
+    private static void CheckPath(string path, JsonNode? node, PathWalk walk)
+    {
+        // Every member is a path template, and a template begins with '/'. A key that does not
+        // would become a folder, a route constant and a request URL the document never described,
+        // so it is refused instead.
+        if (!path.StartsWith('/'))
+        {
+            walk.Findings.Add(new LintFinding.PathTemplateNotRooted(path));
+            return;
+        }
+
+        if (node is not JsonObject item)
+        {
+            walk.Findings.Add(new LintFinding.PathItemNotAnObject(path));
+            return;
+        }
+
+        CheckPathItemRef(path, item, walk.Document, walk.Findings, walk.ReportedLoops);
+
+        // A path item reached through $ref is checked as the loader reads it: the target's members
+        // with the referring object's own members winning.
+        var resolved = ResolvePathItem(item, walk.Document);
+        var parameters = CheckParameters(
+            path,
+            Parameters(resolved, path, walk.Findings),
+            walk.Document,
+            walk.Findings);
+        CheckPathParameterNames(path, path, parameters, walk.Findings);
+        CheckDuplicates(path, parameters, walk.Findings);
+
+        var check = new PathCheck(path, resolved, parameters, walk);
+        CheckPathServers(check);
+        CheckPathOperations(check);
+        CheckAdditionalOperations(check);
+    }
+
+    /// <summary>A path item's own <c>servers</c>, which a run reads from the document's instead.</summary>
+    private static void CheckPathServers(PathCheck check)
+    {
+        if (check.Item["servers"] is not { } pathServers)
+        {
+            return;
+        }
+
+        if (pathServers is JsonArray { Count: > 0 })
+        {
+            check.Walk.Findings.Add(new LintFinding.PathServersIgnored(check.Path));
+        }
+        else if (pathServers is not JsonArray)
+        {
+            check.Walk.Findings.Add(new LintFinding.ServersNotAnArray(check.Path));
+        }
+    }
+
+    /// <summary>The item's fixed method fields, read as operations and named when they are not.</summary>
+    private static void CheckPathOperations(PathCheck check)
+    {
+        foreach (var (verb, operationNode) in check.Item)
+        {
+            if (SpecLoader.Verbs.Contains(verb))
+            {
+                CheckOperation(
+                    check.Path,
+                    verb.ToLowerInvariant(),
+                    operationNode,
+                    check.Parameters,
+                    check.Walk.Document,
+                    check.Walk.Findings);
                 continue;
             }
 
-            // Every other member is a path template, and a template begins with '/'. A key that
-            // does not would become a folder, a route constant and a request URL the document never
-            // described, so it is refused instead.
-            if (!path.StartsWith('/'))
+            // A path item holds only its fixed fields, the methods among them, and
+            // additionalOperations for a method that has no fixed field. Anything else is not read,
+            // so a key carrying an operation is named rather than dropped.
+            if (!PathItemFields.Contains(verb) && !IsExtension(verb))
             {
-                findings.Add(new LintFinding.PathTemplateNotRooted(path));
+                check.Walk.Findings.Add(new LintFinding.PathItemFieldUnknown(check.Path, verb));
+            }
+        }
+    }
+
+    /// <summary>
+    /// The methods 3.2 lets a path item carry beside its fixed fields. The key is sent as the method,
+    /// and <c>HttpMethod</c> refuses a token it cannot carry, so an operation generated from one
+    /// would throw on its first call; a repeated verb and an untokenizable name are both named.
+    /// </summary>
+    private static void CheckAdditionalOperations(PathCheck check)
+    {
+        if (!check.Item.TryGetPropertyValue("additionalOperations", out var additionalNode) ||
+            additionalNode is null)
+        {
+            return;
+        }
+
+        if (additionalNode is not JsonObject additional)
+        {
+            check.Walk.Findings.Add(new LintFinding.AdditionalOperationsNotAnObject(check.Path));
+            return;
+        }
+
+        foreach (var (method, operationNode) in additional)
+        {
+            if (SpecLoader.Verbs.Contains(method))
+            {
+                check.Walk.Findings.Add(
+                    new LintFinding.AdditionalOperationRepeatsMethod(check.Path, method));
                 continue;
             }
 
-            if (node is not JsonObject item)
+            if (!SpecLoader.IsMethodToken(method))
             {
-                findings.Add(new LintFinding.PathItemNotAnObject(path));
+                check.Walk.Findings.Add(
+                    new LintFinding.AdditionalOperationNotAToken(check.Path, method));
                 continue;
             }
 
-            CheckPathItemRef(path, item, document, findings, reportedLoops);
-
-            // A path item reached through $ref is checked as the loader reads it: the target's
-            // members with the referring object's own members winning.
-            var resolved = ResolvePathItem(item, document);
-            var effectivePathParameters = CheckParameters(path, Parameters(resolved, path, findings), document, findings);
-            CheckPathParameterNames(path, path, effectivePathParameters, findings);
-            CheckDuplicates(path, effectivePathParameters, findings);
-            if (resolved["servers"] is { } pathServers)
-            {
-                if (pathServers is JsonArray { Count: > 0 })
-                {
-                    findings.Add(new LintFinding.PathServersIgnored(path));
-                }
-                else if (pathServers is not JsonArray)
-                {
-                    findings.Add(new LintFinding.ServersNotAnArray(path));
-                }
-            }
-
-            foreach (var (verb, operationNode) in resolved)
-            {
-                if (!SpecLoader.Verbs.Contains(verb))
-                {
-                    // A path item holds only its fixed fields, the methods among them, and
-                    // additionalOperations for a method that has no fixed field. Anything else is
-                    // not read, so a key carrying an operation is named rather than dropped.
-                    if (!PathItemFields.Contains(verb) && !IsExtension(verb))
-                    {
-                        findings.Add(new LintFinding.PathItemFieldUnknown(path, verb));
-                    }
-
-                    continue;
-                }
-
-                CheckOperation(path, verb.ToLowerInvariant(), operationNode, effectivePathParameters, document, findings);
-            }
-
-            if (!resolved.TryGetPropertyValue("additionalOperations", out var additionalNode) ||
-                additionalNode is null)
-            {
-                continue;
-            }
-
-            if (additionalNode is not JsonObject additional)
-            {
-                findings.Add(new LintFinding.AdditionalOperationsNotAnObject(path));
-                continue;
-            }
-
-            foreach (var (method, operationNode) in additional)
-            {
-                if (SpecLoader.Verbs.Contains(method))
-                {
-                    findings.Add(new LintFinding.AdditionalOperationRepeatsMethod(path, method));
-                    continue;
-                }
-
-                // The key is sent as the method, and HttpMethod refuses a token it cannot carry,
-                // so an operation generated from one would throw on its first call.
-                if (!SpecLoader.IsMethodToken(method))
-                {
-                    findings.Add(new LintFinding.AdditionalOperationNotAToken(path, method));
-                    continue;
-                }
-
-                CheckOperation(path, method, operationNode, effectivePathParameters, document, findings);
-            }
+            CheckOperation(
+                check.Path,
+                method,
+                operationNode,
+                check.Parameters,
+                check.Walk.Document,
+                check.Walk.Findings);
         }
     }
 
