@@ -10,6 +10,19 @@ internal enum ParseOutcome
     Invalid,
 }
 
+/// <summary>
+/// What a verb's raw tokens say before any value is bound, and the one sentence an invalid run
+/// reports. A help or a valid scan carries no sentence, so the two answers cannot disagree.
+/// </summary>
+internal sealed record ScanResult(ParseOutcome Outcome, string? Error)
+{
+    public static ScanResult Valid { get; } = new(ParseOutcome.Valid, null);
+
+    public static ScanResult Help { get; } = new(ParseOutcome.Help, null);
+
+    public static ScanResult Invalid(string error) => new(ParseOutcome.Invalid, error);
+}
+
 /// <summary>Parses the generate form: positional paths plus the naming options.</summary>
 internal sealed class GenerateArguments
 {
@@ -105,10 +118,10 @@ internal sealed class GenerateArguments
     {
         // The tree reads the shape; the scan reads the two things it cannot: a token no verb knows,
         // and a value option whose value is really the next option, or a positional it would swallow.
-        var outcome = Cli.Scan(args, Cli.GenerateShape.Arity, out var scanError);
-        if (outcome != ParseOutcome.Valid)
+        var scan = Cli.Scan(args, Cli.GenerateShape.Arity);
+        if (scan.Outcome != ParseOutcome.Valid)
         {
-            return outcome == ParseOutcome.Help ? ParseOutcome.Help : Fail(scanError!);
+            return scan.Outcome == ParseOutcome.Help ? ParseOutcome.Help : Fail(scan.Error!);
         }
 
         var parse = Cli.Root.Parse(args);

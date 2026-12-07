@@ -464,10 +464,10 @@ internal sealed class InitOptions
     {
         // The tree reads the shape; the scan reads the two things it cannot: a token no verb knows,
         // and a value option whose value is really the next option, or the directory it would swallow.
-        var outcome = Cli.Scan(args, Cli.InitShape.Arity, out var scanError);
-        if (outcome != ParseOutcome.Valid)
+        var scan = Cli.Scan(args, Cli.InitShape.Arity);
+        if (scan.Outcome != ParseOutcome.Valid)
         {
-            return outcome == ParseOutcome.Help ? ParseOutcome.Help : Fail(scanError!);
+            return scan.Outcome == ParseOutcome.Help ? ParseOutcome.Help : Fail(scan.Error!);
         }
 
         var parse = Cli.InitVerb.Parse(args);

@@ -235,11 +235,11 @@ internal static class SpecDocument
                     _ => Failed(new DocumentFailure.InvalidTag("bool", value)),
                 };
             case "int":
-                return TryInteger(value, out var taggedInteger)
+                return Integer(value) is { } taggedInteger
                     ? Converted(JsonValue.Create(taggedInteger))
                     : Failed(new DocumentFailure.InvalidTag("int", value));
             case "float":
-                return TryFloat(value, out var taggedReal)
+                return Float(value) is { } taggedReal
                     ? Converted(JsonValue.Create(taggedReal))
                     : Failed(new DocumentFailure.InvalidTag("float", value));
         }
@@ -264,12 +264,12 @@ internal static class SpecDocument
             return Converted(JsonValue.Create(false));
         }
 
-        if (TryInteger(value, out var integer))
+        if (Integer(value) is { } integer)
         {
             return Converted(JsonValue.Create(integer));
         }
 
-        if (TryFloat(value, out var real))
+        if (Float(value) is { } real)
         {
             return Converted(JsonValue.Create(real));
         }
@@ -295,21 +295,16 @@ internal static class SpecDocument
         value == "~" ||
         value is "null" or "Null" or "NULL";
 
-    private static bool TryInteger(string value, out long result)
+    /// <summary>The integer a YAML 1.2 core scalar spells, or <see langword="null"/> when it is not one.</summary>
+    private static long? Integer(string value)
     {
-        result = 0;
-
         if (HexadecimalPattern.IsMatch(value))
         {
             var sign = value[0] == '-' ? -1 : 1;
             var digits = value.TrimStart('+', '-')[2..];
-            if (long.TryParse(digits, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hexadecimal))
-            {
-                result = sign * hexadecimal;
-                return true;
-            }
-
-            return false;
+            return long.TryParse(digits, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hexadecimal)
+                ? sign * hexadecimal
+                : null;
         }
 
         if (OctalPattern.IsMatch(value))
@@ -318,38 +313,28 @@ internal static class SpecDocument
             var digits = value.TrimStart('+', '-')[2..];
             try
             {
-                result = sign * System.Convert.ToInt64(digits, 8);
-                return true;
+                return sign * System.Convert.ToInt64(digits, 8);
             }
             catch (FormatException)
             {
-                return false;
+                return null;
             }
             catch (OverflowException)
             {
-                return false;
+                return null;
             }
         }
 
-        if (IntegerPattern.IsMatch(value) &&
-            long.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out result))
-        {
-            return true;
-        }
-
-        result = 0;
-        return false;
+        return IntegerPattern.IsMatch(value) &&
+            long.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var parsed)
+                ? parsed
+                : null;
     }
 
-    private static bool TryFloat(string value, out double result)
-    {
-        if (FloatPattern.IsMatch(value) &&
-            double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result))
-        {
-            return true;
-        }
-
-        result = 0;
-        return false;
-    }
+    /// <summary>The real a YAML 1.2 core scalar spells, or <see langword="null"/> when it is not one.</summary>
+    private static double? Float(string value) =>
+        FloatPattern.IsMatch(value) &&
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed
+            : null;
 }

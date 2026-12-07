@@ -30,7 +30,7 @@ internal static class JsonPointers
             var name = Unescape(segment);
             if (target.ValueKind == JsonValueKind.Array)
             {
-                if (!TryIndex(name, target.GetArrayLength(), out var index))
+                if (Index(name, target.GetArrayLength()) is not { } index)
                 {
                     return null;
                 }
@@ -73,7 +73,7 @@ internal static class JsonPointers
 
                     break;
                 case JsonArray array:
-                    if (!TryIndex(name, array.Count, out var index))
+                    if (Index(name, array.Count) is not { } index)
                     {
                         return null;
                     }
@@ -93,19 +93,17 @@ internal static class JsonPointers
     /// no leading zero, inside <paramref name="length"/>. A member name is never read as an index, and
     /// <c>-</c> — the patch position that names an element not yet there — resolves nothing.
     /// </summary>
-    private static bool TryIndex(string segment, int length, out int index)
+    private static int? Index(string segment, int length)
     {
-        index = 0;
         if (segment.Length == 0 ||
             (segment.Length > 1 && segment[0] == '0') ||
             !int.TryParse(segment, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) ||
             parsed >= length)
         {
-            return false;
+            return null;
         }
 
-        index = parsed;
-        return true;
+        return parsed;
     }
 
     /// <summary>

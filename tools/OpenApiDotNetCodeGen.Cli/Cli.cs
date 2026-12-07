@@ -25,18 +25,15 @@ internal static class Cli
         Root.Subcommands.Single(command => command.Name == name);
 
     /// <summary>What a verb's raw tokens say before any value is bound.</summary>
-    public static ParseOutcome Scan(
+    public static ScanResult Scan(
         string[] args,
-        IReadOnlyDictionary<string, (OptionArity Arity, string? Message)> options,
-        out string? error)
+        IReadOnlyDictionary<string, (OptionArity Arity, string? Message)> options)
     {
-        error = null;
-
         for (var index = 0; index < args.Length; index++)
         {
             if (args[index] is "-h" or "--help")
             {
-                return ParseOutcome.Help;
+                return ScanResult.Help;
             }
 
             if (!args[index].StartsWith("--", StringComparison.Ordinal))
@@ -46,8 +43,7 @@ internal static class Cli
 
             if (!options.TryGetValue(args[index], out var option))
             {
-                error = $"unknown option '{args[index]}'.";
-                return ParseOutcome.Invalid;
+                return ScanResult.Invalid($"unknown option '{args[index]}'.");
             }
 
             if (option.Arity == OptionArity.Switch)
@@ -59,8 +55,7 @@ internal static class Cli
             {
                 if (option.Arity == OptionArity.Value)
                 {
-                    error = option.Message ?? $"{args[index]} needs a value.";
-                    return ParseOutcome.Invalid;
+                    return ScanResult.Invalid(option.Message ?? $"{args[index]} needs a value.");
                 }
 
                 continue;
@@ -69,7 +64,7 @@ internal static class Cli
             index++;
         }
 
-        return ParseOutcome.Valid;
+        return ScanResult.Valid;
     }
 
     /// <summary>

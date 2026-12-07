@@ -5,13 +5,14 @@ internal static class RefreshCommand
 {
     internal static async Task<int> RunAsync(string[] args, TextWriter output, TextWriter error)
     {
-        switch (Cli.Scan(args, Cli.RefreshShape.Arity, out var scanError))
+        var scan = Cli.Scan(args, Cli.RefreshShape.Arity);
+        switch (scan.Outcome)
         {
             case ParseOutcome.Help:
                 output.WriteLine(Usage.Refresh);
                 return 0;
             case ParseOutcome.Invalid:
-                error.WriteLine(scanError);
+                error.WriteLine(scan.Error);
                 error.WriteLine(Usage.Refresh);
                 return 2;
         }

@@ -65,7 +65,7 @@ internal static class SpecReferences
                 case JsonObject item:
                     foreach (var (key, value) in item.ToList())
                     {
-                        if (key == "$ref" && TryText(value, out var reference))
+                        if (key == "$ref" && Text(value) is { } reference)
                         {
                             var local = Rewrite(reference, source, table);
                             if (local.Failed)
@@ -127,7 +127,7 @@ internal static class SpecReferences
         {
             foreach (var (value, target) in mapping.ToList())
             {
-                if (!TryText(target, out var reference))
+                if (Text(target) is not { } reference)
                 {
                     continue;
                 }
@@ -399,17 +399,8 @@ internal static class SpecReferences
             file.StartsWith("//", StringComparison.Ordinal) ||
             file.StartsWith("urn:", StringComparison.OrdinalIgnoreCase);
 
-        private static bool TryText(JsonNode? node, out string text)
-        {
-            if (node is JsonValue value && value.TryGetValue<string>(out var found))
-            {
-                text = found;
-                return true;
-            }
-
-            text = string.Empty;
-            return false;
-        }
+        private static string? Text(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<string>(out var found) ? found : null;
 
         private static string? LastSegment(string fragment)
         {

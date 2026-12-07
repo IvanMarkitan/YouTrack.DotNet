@@ -2241,7 +2241,7 @@ internal static class SpecLint
             return;
         }
 
-        if (SpecLoader.IsHttpUrl(substituted, out _) ||
+        if (SpecLoader.IsHttpUrl(substituted) ||
             ResolvesAgainstSelf(document, substituted))
         {
             // A base URL is combined with an operation path, so a query or fragment cannot survive:

@@ -762,7 +762,7 @@ internal static class SpecLoader
 
         // The client sends HTTP, so only http and https are usable: anything else, including the
         // file:// URI Windows parses "//host/path" into, is resolved like a relative reference.
-        if (IsHttpUrl(url, out _))
+        if (IsHttpUrl(url))
         {
             return AsBaseUrl(url);
         }
@@ -791,8 +791,8 @@ internal static class SpecLoader
         return path.EndsWith('/') ? path : path + "/";
     }
 
-    internal static bool IsHttpUrl(string url, out Uri? absolute) =>
-        Uri.TryCreate(url, UriKind.Absolute, out absolute) && IsHttp(absolute);
+    internal static bool IsHttpUrl(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var absolute) && IsHttp(absolute);
 
     internal static bool IsHttp(Uri uri) =>
         uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps;
@@ -850,7 +850,7 @@ internal static class SpecLoader
         {
             foreach (var part in allOf.EnumerateArray())
             {
-                ReadAllOfPart(part, ref baseReference, extraBaseReferences, required, properties);
+                baseReference = ReadAllOfPart(part, baseReference, extraBaseReferences, required, properties);
             }
         }
 
@@ -940,16 +940,16 @@ internal static class SpecLoader
     /// reference it carries, and a part composed by an <c>allOf</c> of its own contributes that
     /// base too, which is the shape the <c>$ref</c>-sibling wrap produces.
     /// </summary>
-    private static void ReadAllOfPart(
+    private static string? ReadAllOfPart(
         JsonElement part,
-        ref string? baseReference,
+        string? baseReference,
         List<string> extraBaseReferences,
         HashSet<string> required,
         List<PropertyInfo> properties)
     {
         if (part.ValueKind != JsonValueKind.Object)
         {
-            return;
+            return baseReference;
         }
 
         ReadRequired(part, required);
@@ -973,9 +973,11 @@ internal static class SpecLoader
         {
             foreach (var entry in nested.EnumerateArray())
             {
-                ReadAllOfPart(entry, ref baseReference, extraBaseReferences, required, properties);
+                baseReference = ReadAllOfPart(entry, baseReference, extraBaseReferences, required, properties);
             }
         }
+
+        return baseReference;
     }
 
     /// <summary>
