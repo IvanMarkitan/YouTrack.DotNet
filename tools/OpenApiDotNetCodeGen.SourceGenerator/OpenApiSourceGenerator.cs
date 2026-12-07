@@ -33,22 +33,26 @@ public sealed class OpenApiSourceGenerator : IIncrementalGenerator
             .Where(static document => document is not null)
             .Select(static (document, _) => document!);
 
+        // A document's answer is flattened into one item per file, so each emitted file is its own
+        // source-output step: an edit that changes one model's text re-adds that file and leaves the
+        // document's other nine cached. A refusal is the one item that carries the diagnostic.
+        var entries = documents
+            .Select(static (document, _) => Generation.Sources(document))
+            .SelectMany(static (output, _) => output.Entries());
+
         context.RegisterSourceOutput(
-            documents.Select(static (document, _) => Generation.Sources(document)),
-            static (production, output) => Produce(production, output));
+            entries,
+            static (production, entry) => Produce(production, entry));
     }
 
-    private static void Produce(SourceProductionContext context, GenerationOutput output)
+    private static void Produce(SourceProductionContext context, GenerationEntry entry)
     {
-        if (output.Failure is { } failure)
+        if (entry.Failure is { } failure)
         {
             context.ReportDiagnostic(Diagnostic.Create(NotGenerated, Location.None, failure));
             return;
         }
 
-        foreach (var source in output.Sources)
-        {
-            context.AddSource(source.HintName, source.Text);
-        }
+        context.AddSource(entry.Source!.HintName, entry.Source.Text);
     }
 }

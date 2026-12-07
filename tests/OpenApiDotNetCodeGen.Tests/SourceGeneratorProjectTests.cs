@@ -28,6 +28,7 @@ public sealed class SourceGeneratorProjectTests
         Assert.Equal("true", Property(project, "IsRoslynComponent"));
         Assert.Equal("Analyzer", Property(project, "PackageType"));
         Assert.Equal("false", Property(project, "IncludeBuildOutput"));
+        Assert.Equal("true", Property(project, "DevelopmentDependency"));
         Assert.Contains(
             project.Descendants("None"),
             element =>

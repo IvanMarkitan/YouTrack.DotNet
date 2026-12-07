@@ -14,6 +14,7 @@
     <PropertyGroup>
         <IsPackable>true</IsPackable>
         <PackageType>Analyzer</PackageType>
+        <DevelopmentDependency>true</DevelopmentDependency>
         <Version>0.1.6</Version>
         <Authors>IvanMarkitan</Authors>
         <Description>Roslyn incremental source generator that builds a typed .NET client from an OpenAPI document.</Description>
@@ -25,6 +26,11 @@
         <IncludeBuildOutput>false</IncludeBuildOutput>
         <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The caching test reads the entries the pipeline caches between builds. -->
+        <InternalsVisibleTo Include="OpenApiDotNetCodeGen.Tests" />
+    </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\OpenApiDotNetCodeGen\OpenApiDotNetCodeGen.csproj" />
