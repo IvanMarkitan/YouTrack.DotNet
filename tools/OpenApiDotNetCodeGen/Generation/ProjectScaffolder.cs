@@ -1389,6 +1389,7 @@ internal static class ProjectScaffolder
         """;
 
     private const string ConsumerProgram = """
+        using System.Net.Http.Headers;
         using {{sdkNamespace}};
 
         // The installation and its token come from the environment: the document's own base URL is a
@@ -1401,7 +1402,11 @@ internal static class ProjectScaffolder
             return 1;
         }
 
-        using var client = new {{client}}(address, token);
+        // The client wraps a caller-owned HttpClient and never disposes it, and the header stays with
+        // the caller too, so both are set here before the client is built.
+        using var http = new HttpClient { BaseAddress = new Uri(address) };
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var client = new {{client}}(http);
         Console.WriteLine($"client:   {client.GetType().Name}");
         Console.WriteLine($"base url: {address}");
         Console.WriteLine("The typed operations live on the client; add the calls this consumer needs.");

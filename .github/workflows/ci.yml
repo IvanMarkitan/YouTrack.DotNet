@@ -40,6 +40,28 @@ jobs:
       - name: Check generated wiki
         run: python tools/generate_wiki.py --check
 
+  publish-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the native AOT toolchain
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Publish the probe trimmed and as native AOT
+        run: python tools/publish_probe.py
+
   docs:
     runs-on: ubuntu-latest
     steps:

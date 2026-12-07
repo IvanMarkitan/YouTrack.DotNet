@@ -129,13 +129,17 @@ public sealed class OptionsGenerationTests
             Assert.Contains("Microsoft.Extensions.Http", sdkProject);
 
             // The consumer is a runnable app that references the Sdk and takes both values from the
-            // environment, so the document's placeholder host is never called.
+            // environment, so the document's placeholder host is never called. The client wraps a
+            // caller-owned HttpClient, so the consumer builds one and sets the header on it.
             var consumerProject = File.ReadAllText(Path.Combine(consumer, "Acme.Consumer.csproj"));
             Assert.Contains("..\\Acme.Sdk\\Acme.Sdk.csproj", consumerProject);
             Assert.Contains("<OutputType>Exe</OutputType>", consumerProject);
             var program = File.ReadAllText(Path.Combine(consumer, "Program.cs"));
             Assert.Contains("ACME_URL", program);
-            Assert.Contains("new AcmeClient(address, token)", program);
+            Assert.Contains("new AcmeClient(http)", program);
+            Assert.Contains(
+                "http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(\"Bearer\", token);",
+                program);
 
             // The container names the solution, and it lists all four projects in dependency order.
             var solutionPath = Path.Combine(container, "AcmeApi.slnx");

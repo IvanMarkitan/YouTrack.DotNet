@@ -10,22 +10,30 @@ current generator replaced it.
 | `OpenApiDotNetCodeGen/` | The generator library: document reader, lint, plans, emitters and schemas. See its [README](OpenApiDotNetCodeGen/README.md). |
 | `OpenApiDotNetCodeGen.Cli/` | The command line that produces the checked-in sources. See its [README](OpenApiDotNetCodeGen.Cli/README.md). |
 | `generate_wiki.py` | Rebuilds the reference pages of `docs/wiki/` from the generated client. |
+| `publish_probe.py` | Scaffolds a document and publishes the generated consumer trimmed and as native AOT, failing on any IL2026 or IL3050. |
 | `mkdocs_hooks.py` | MkDocs hook that rewrites wiki-style links for the static site build. |
 | `vendor_openapi_schemas.py` | Refreshes or verifies the official OpenAPI schemas the generator validates against. |
 | `sync_client.py` and six more | The retained Kiota pipeline. Nothing calls it any more; see below. |
 
 ## Documentation and schema helpers
 
-These three are live: CI runs `generate_wiki.py --check`, the MkDocs build loads `mkdocs_hooks.py`
-from `mkdocs.yml`, and `vendor_openapi_schemas.py` is how `tools/OpenApiDotNetCodeGen/Schemas/` is
-refreshed.
+These are live: CI runs `generate_wiki.py --check` and `publish_probe.py`, the MkDocs build loads
+`mkdocs_hooks.py` from `mkdocs.yml`, and `vendor_openapi_schemas.py` is how
+`tools/OpenApiDotNetCodeGen/Schemas/` is refreshed.
 
 ```
 python tools/generate_wiki.py                 # rewrite the API pages, Models table and sidebar links
 python tools/generate_wiki.py --check         # verify only, exit 1 on drift
 python tools/vendor_openapi_schemas.py        # download and convert the three schemas
 python tools/vendor_openapi_schemas.py --check
+python tools/publish_probe.py                 # scaffold, publish trimmed and native AOT, clean up
 ```
+
+`publish_probe.py` scaffolds `specs/YouTrack_2026.3.json` into `.temp/publish-probe`, publishes the
+generated consumer app with `PublishTrimmed=true` and then with `PublishAot=true`, and fails if either
+publish reports IL2026 or IL3050 — the codes that mark a reflection-only path a trimmed or native
+build would break. Native AOT needs `clang` and `zlib1g-dev` on Linux, and Visual Studio's C++ workload
+with the Windows SDK on Windows.
 
 `generate_wiki.py` touches only the files it owns — the `API-*.md` pages, `API-Reference.md`,
 `Models.md` and the API links in `_Sidebar.md` — so hand-written prose is never read or rewritten, and
