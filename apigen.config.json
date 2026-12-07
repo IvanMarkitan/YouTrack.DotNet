@@ -20,15 +20,16 @@
   },
   "Package": {
     "Version": "0.2.0",
-    "Author": "Ivan Markitan",
+    "Author": "IvanMarkitan",
     "CopyrightHolder": "Ivan Markitan",
     "CopyrightYear": "2026",
     "Url": "https://github.com/IvanMarkitan/YouTrack.DotNet",
-    "Tags": "youtrack;jetbrains;rest;api;httpclient",
+    "Tags": "youtrack;jetbrains",
     "License": "MIT",
     "Description": "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document.",
+    "ContractsDescription": "Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document.",
     "ApiDescription": "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document.",
-    "Readme": "docs/package-readme.md",
-    "Icon": "docs/wiki/assets/icon-128.png"
+    "Readme": "..\\..\\docs\\package-readme.md",
+    "Icon": "..\\..\\docs\\wiki\\assets\\icon-128.png"
   }
 }

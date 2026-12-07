@@ -27,6 +27,8 @@ public static class YouTrackServiceCollectionExtensions
     /// rather than the client's default headers, and the handler is built for this registration
     /// alone instead of being put in the container, so no other registration can replace the
     /// credential this one was given.
+    /// The schemes' own details — an OAuth 2.0 flow's endpoints and scopes, an OpenID
+    /// Connect discovery document, a bearer format — are in <see cref="YouTrackSecuritySchemes"/>.
     /// The client resolves to a transient, so do not capture it in a singleton.
     /// </remarks>
     public static IHttpClientBuilder AddYouTrackApi(

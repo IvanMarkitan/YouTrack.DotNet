@@ -461,6 +461,48 @@ public sealed class ScaffoldTests
     }
 
     /// <summary>
+    /// A tag the author already listed is not repeated when the project's own tags are joined, so a
+    /// package carries each tag once however the answers spell it.
+    /// </summary>
+    [Fact]
+    public void Generate_JoinsProjectTagsWithoutRepeatingTheAuthorsOwn()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var contracts = Path.Combine(root, "Acme.Contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+                PackageTags = Option<string>.Some("acme;REST;contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var sdkProject = File.ReadAllText(Path.Combine(sdk, "Acme.Sdk.csproj"));
+            Assert.Contains("<PackageTags>acme;REST;contracts;api;httpclient</PackageTags>", sdkProject);
+
+            var contractsProject = File.ReadAllText(Path.Combine(contracts, "Acme.Contracts.csproj"));
+            Assert.Contains("<PackageTags>acme;REST;contracts;models</PackageTags>", contractsProject);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
     /// Every generated file declares one top-level type, so a change that packs a second type into
     /// an existing file fails here rather than after a reader opens the file. A generic and its
     /// non-generic counterpart are one type family and share a file.

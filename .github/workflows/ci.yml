@@ -40,6 +40,9 @@ jobs:
       - name: Sweep the corpus
         run: python tools/sweep_corpus.py
 
+      - name: Check the checked-in tree
+        run: python tools/check_src.py
+
       - name: Check generated wiki
         run: python tools/generate_wiki.py --check
 

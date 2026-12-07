@@ -10,6 +10,7 @@ current generator replaced it.
 | `OpenApiDotNetCodeGen/` | The generator library: document reader, lint, plans, emitters and schemas. See its [README](OpenApiDotNetCodeGen/README.md). |
 | `OpenApiDotNetCodeGen.Cli/` | The command line that produces the checked-in sources. See its [README](OpenApiDotNetCodeGen.Cli/README.md). |
 | `generate_wiki.py` | Rebuilds the reference pages of `docs/wiki/` from the generated client. |
+| `check_src.py` | Regenerates the checked-in tree into a scratch folder and fails when `src/` differs, a file is missing or a recorded hash no longer matches. |
 | `publish_probe.py` | Scaffolds a document and publishes the generated consumer trimmed and as native AOT, failing on any IL2026 or IL3050. |
 | `sweep_corpus.py` | Generates and builds every document under `specs/`, printing a count and a build result per document. |
 | `mkdocs_hooks.py` | MkDocs hook that rewrites wiki-style links for the static site build. |
@@ -18,9 +19,9 @@ current generator replaced it.
 
 ## Documentation and schema helpers
 
-These are live: CI runs `generate_wiki.py --check`, `publish_probe.py` and `sweep_corpus.py`, the MkDocs
-build loads `mkdocs_hooks.py` from `mkdocs.yml`, and `vendor_openapi_schemas.py` is how
-`tools/OpenApiDotNetCodeGen/Schemas/` is refreshed.
+These are live: CI runs `generate_wiki.py --check`, `publish_probe.py`, `sweep_corpus.py` and
+`check_src.py`, the MkDocs build loads `mkdocs_hooks.py` from `mkdocs.yml`, and `vendor_openapi_schemas.py`
+is how `tools/OpenApiDotNetCodeGen/Schemas/` is refreshed.
 
 ```
 python tools/generate_wiki.py                 # rewrite the API pages, Models table and sidebar links
@@ -29,6 +30,7 @@ python tools/vendor_openapi_schemas.py        # download and convert the three s
 python tools/vendor_openapi_schemas.py --check
 python tools/publish_probe.py                 # scaffold, publish trimmed and native AOT, clean up
 python tools/sweep_corpus.py                  # generate and build every document under specs/
+python tools/check_src.py                     # regenerate src/ into .temp/src-check and compare
 ```
 
 `sweep_corpus.py` scaffolds each document into `.temp/corpus-sweep` with `--split-projects`, reads the
@@ -41,6 +43,13 @@ generated consumer app with `PublishTrimmed=true` and then with `PublishAot=true
 publish reports IL2026 or IL3050 — the codes that mark a reflection-only path a trimmed or native
 build would break. Native AOT needs `clang` and `zlib1g-dev` on Linux, and Visual Studio's C++ workload
 with the Windows SDK on Windows.
+
+`check_src.py` copies `apigen.config.json` into `.temp/src-check`, points its two spec paths back at the
+repository, runs the same bare generate there and compares the tree it wrote with `src/` byte for byte.
+It exits 1 on a file that differs or is missing, on a file `src/` holds that the run no longer writes, and
+on any manifest entry whose `sha256` no longer matches its bytes. A scaffold file the saved manifest does
+not record is the author's own — the generator never rewrites a file that exists — so an edited csproj
+stays out of the comparison and is named instead. `--keep` leaves the fresh tree in place.
 
 `generate_wiki.py` touches only the files it owns — the `API-*.md` pages, `API-Reference.md`,
 `Models.md` and the API links in `_Sidebar.md` — so hand-written prose is never read or rewritten, and

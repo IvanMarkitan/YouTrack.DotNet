@@ -106,6 +106,12 @@ tools/OpenApiDotNetCodeGen.Cli` regenerates the same pair in place: `Project.Con
 puts the projects in `src` itself rather than a `src/YouTrack.DotNetApi` folder, and
 `Generation.ModelDomains` is `beside`, which reads the 87-rule file and keeps the 19 model folders.
 
+`python tools/check_src.py` runs that same bare generate in a scratch folder and compares the tree it
+wrote with `src/`, so the checked-in tree is verified to be what the generator writes rather than
+assumed to be; CI runs it on every push and names each file that differs, is missing or no longer
+matches its recorded manifest hash. A scaffold file the manifest does not record is the author's own,
+since the generator never rewrites a file that exists, and is reported rather than failed.
+
 Arguments are `<openapi.json|yaml> [sdk-directory] [contracts-directory]`. Omit the SDK directory and
 the run treats the working directory as the root, writing `<working directory>/src/<folder name>Api/`
 with the project `<folder name>` and its contracts project `<folder name>.Contracts` inside; a run

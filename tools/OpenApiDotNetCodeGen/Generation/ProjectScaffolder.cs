@@ -751,12 +751,24 @@ internal static class ProjectScaffolder
         /// <summary>
         /// Joins the author's tags with ones only this kind of project carries. Nothing given stays
         /// nothing, and a value the author gave stays as it is, so a scaffold writes the placeholder
-        /// exactly rather than a placeholder with a tail.
+        /// exactly rather than a placeholder with a tail. A tag the author already listed is not
+        /// repeated, so naming one of the project's own tags in the answers changes nothing.
         /// </summary>
         public Option<string> TaggedWith(string tail) => Tags.Map(
             tags => tags.Length == 0 || tags == GenerationOptions.DefaultPackageTags
                 ? tags
-                : tags + ";" + tail);
+                : MissingTags(tags, tail) is { Length: > 0 } missing
+                    ? tags + ";" + missing
+                    : tags);
+
+        /// <summary>The tail's own tags the author's list does not already carry, joined in order.</summary>
+        private static string MissingTags(string tags, string tail) =>
+            string.Join(
+                ";",
+                tail.Split(';').Where(candidate =>
+                    candidate.Length > 0 &&
+                    !tags.Split(';').Any(
+                        given => string.Equals(given, candidate, StringComparison.OrdinalIgnoreCase))));
     }
 
     private const string Client = """
