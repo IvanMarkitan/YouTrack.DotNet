@@ -2,47 +2,32 @@ using System.Text.Json;
 
 namespace OpenApiDotNetCodeGen;
 
-internal sealed class Spec
+/// <summary>
+/// The document as a load settled it: the models, the operations and the base URL, each in one
+/// canonical order. Every member is fixed when the value is built, so a stage that reads a
+/// <see cref="Spec"/> cannot change what a later stage sees, and two loads of one document compare
+/// equal.
+/// </summary>
+internal sealed record Spec
 {
-    public Spec(JsonDocument document) => Document = document;
-
-    /// <summary>Kept alive because every model keeps a reference into it.</summary>
-    public JsonDocument Document { get; }
+    /// <summary>
+    /// Kept alive because every model keeps a reference into it. The document is the elements'
+    /// backing store rather than part of the shape, so it is left out of equality.
+    /// </summary>
+    public required JsonDocument Document { get; init; }
 
     /// <summary>
     /// The base URL the document supplies, or <see langword="null"/> when it supplies none and the
     /// caller gave no fallback; the run then emits relative routes with no default base URL.
     /// </summary>
-    public string? DefaultBaseUrl { get; set; }
+    public string? DefaultBaseUrl { get; init; }
 
     /// <summary>
-    /// References that name no component schema: a type position writes <c>JsonElement</c> for one,
-    /// and a further <c>allOf</c> base is reported instead of inheriting what it names.
+    /// References the load itself met that name no component schema: a type position writes
+    /// <c>JsonElement</c> for one, and a further <c>allOf</c> base is reported instead of inheriting
+    /// what it names. A stage that types a position keeps a log of its own beside this settled list.
     /// </summary>
-    public HashSet<string> UntypedReferences { get; } = new(StringComparer.Ordinal);
-
-    /// <summary>
-    /// The C# type a reference names, or <see langword="null"/> when it does not point at a
-    /// component schema that becomes a class. A caller that types a member then falls back to
-    /// <c>JsonElement</c>, and either way the reference is remembered so the run can report it
-    /// instead of emitting a type that does not exist. A union schema that maps to
-    /// <c>JsonElement</c> is not remembered: it does exist, it simply has no class — unless its
-    /// members are the subtypes of one discriminated base, which it is then typed as.
-    /// </summary>
-    public string? TypeNameOf(string reference) =>
-        SchemaIndex.TypeNameOf(ByName, ByPointer, reference, UntypedReferences);
-
-    /// <summary>
-    /// The class a union is typed as, or <see langword="null"/> when no class can carry it; see
-    /// <see cref="SchemaIndex.UnionBase"/> for the rule. An unresolved member reference is
-    /// remembered in <see cref="UntypedReferences"/>.
-    /// </summary>
-    public SchemaInfo? UnionBase(JsonElement union) =>
-        SchemaIndex.UnionBase(ByName, ByPointer, union, UntypedReferences);
-
-    /// <summary>The class name <see cref="UnionBase"/> answers, for a caller that types a member.</summary>
-    public string? UnionTypeName(JsonElement union) =>
-        SchemaIndex.UnionTypeName(ByName, ByPointer, union, UntypedReferences);
+    public IReadOnlyCollection<string> UntypedReferences { get; init; } = [];
 
     /// <summary>
     /// The schema a local reference names, or <see langword="null"/> when it names none: a
@@ -52,19 +37,36 @@ internal sealed class Spec
     public SchemaInfo? SchemaOf(string reference) =>
         SchemaIndex.Of(ByName, ByPointer, reference);
 
-    public List<SchemaInfo> Schemas { get; } = [];
+    public required IReadOnlyList<SchemaInfo> Schemas { get; init; }
 
-    public Dictionary<string, SchemaInfo> ByName { get; } = new(StringComparer.Ordinal);
+    public required IReadOnlyDictionary<string, SchemaInfo> ByName { get; init; }
 
     /// <summary>The model a <c>$defs</c> member became, keyed by the pointer that reaches it.</summary>
-    public Dictionary<string, SchemaInfo> ByPointer { get; } = new(StringComparer.Ordinal);
+    public required IReadOnlyDictionary<string, SchemaInfo> ByPointer { get; init; }
 
     /// <summary>
     /// The schemes <c>components.securitySchemes</c> declares, keyed by the name a
     /// <c>security</c> requirement reaches them by. A requirement that names another key names
     /// nothing the document declares.
     /// </summary>
-    public Dictionary<string, SecurityScheme> SecuritySchemes { get; } = new(StringComparer.Ordinal);
+    public required IReadOnlyDictionary<string, SecurityScheme> SecuritySchemes { get; init; }
 
-    public List<OperationInfo> Operations { get; } = [];
+    public required IReadOnlyList<OperationInfo> Operations { get; init; }
+
+    public bool Equals(Spec? other) =>
+        other is not null &&
+        DefaultBaseUrl == other.DefaultBaseUrl &&
+        NodeEquality.SameSet(UntypedReferences, other.UntypedReferences) &&
+        NodeEquality.SameSequence(Schemas, other.Schemas) &&
+        NodeEquality.SameMap(ByName, other.ByName) &&
+        NodeEquality.SameMap(ByPointer, other.ByPointer) &&
+        NodeEquality.SameMap(SecuritySchemes, other.SecuritySchemes) &&
+        NodeEquality.SameSequence(Operations, other.Operations);
+
+    public override int GetHashCode() =>
+        NodeEquality.Combine(
+            NodeEquality.HashSequence(Schemas),
+            NodeEquality.Combine(
+                NodeEquality.HashSequence(Operations),
+                NodeEquality.HashMap(SecuritySchemes)));
 }

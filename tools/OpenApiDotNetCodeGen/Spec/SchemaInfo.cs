@@ -24,12 +24,12 @@ internal abstract record SchemaRoot
 
     /// <summary>
     /// No class: a union nothing derives from, so a reference is raw JSON unless its members are
-    /// the subtypes of one discriminated base, which <see cref="Spec.UnionBase"/> then names.
+    /// the subtypes of one discriminated base, which <see cref="DocumentPlan.UnionBase"/> then names.
     /// </summary>
     public sealed record Union : SchemaRoot;
 }
 
-internal sealed class SchemaInfo
+internal sealed record SchemaInfo
 {
     public required string Name { get; init; }
 
@@ -72,21 +72,49 @@ internal sealed class SchemaInfo
     /// as a pointer into a <c>$defs</c> container names the model that member became, which is not
     /// the pointer's tail.
     /// </summary>
-    public string? BaseName { get; set; }
+    public string? BaseName { get; init; }
 
     /// <summary>The reference the base type came from, kept so a non-schema target can be reported.</summary>
     public string? BaseReference { get; init; }
 
     /// <summary>Further <c>allOf</c> bases, whose properties are copied in for single inheritance.</summary>
-    public List<string> ExtraBaseReferences { get; init; } = [];
+    public IReadOnlyList<string> ExtraBaseReferences { get; init; } = [];
 
-    public List<PropertyInfo> Properties { get; init; } = [];
+    public IReadOnlyList<PropertyInfo> Properties { get; init; } = [];
 
-    public HashSet<string> Required { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>The property names the document requires, in the order it writes them.</summary>
+    public IReadOnlyCollection<string> Required { get; init; } = [];
 
     public string? DiscriminatorProperty { get; init; }
 
-    public Dictionary<string, string> DiscriminatorMapping { get; init; } = new(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, string> DiscriminatorMapping { get; init; } =
+        new Dictionary<string, string>(StringComparer.Ordinal);
 
-    public List<string> Children { get; } = [];
+    public IReadOnlyList<string> Children { get; init; } = [];
+
+    public bool Equals(SchemaInfo? other) =>
+        other is not null &&
+        Name == other.Name &&
+        IsUnion == other.IsUnion &&
+        IsScalarRoot == other.IsScalarRoot &&
+        ReadOnly == other.ReadOnly &&
+        WriteOnly == other.WriteOnly &&
+        Deprecated == other.Deprecated &&
+        Description == other.Description &&
+        BaseName == other.BaseName &&
+        BaseReference == other.BaseReference &&
+        DiscriminatorProperty == other.DiscriminatorProperty &&
+        NodeEquality.SameSchema(Shape, other.Shape) &&
+        NodeEquality.SameSequence(ExtraBaseReferences, other.ExtraBaseReferences) &&
+        NodeEquality.SameSequence(Properties, other.Properties) &&
+        NodeEquality.SameSequence(Children, other.Children) &&
+        NodeEquality.SameSet(Required, other.Required) &&
+        NodeEquality.SameMap(DiscriminatorMapping, other.DiscriminatorMapping);
+
+    public override int GetHashCode() =>
+        NodeEquality.Combine(
+            Name.GetHashCode(),
+            NodeEquality.Combine(
+                NodeEquality.HashSchema(Shape),
+                NodeEquality.HashSequence(Properties)));
 }

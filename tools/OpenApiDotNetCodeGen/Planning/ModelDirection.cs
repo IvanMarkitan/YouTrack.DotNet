@@ -35,9 +35,14 @@ internal sealed class ModelDirection
 
     /// <summary>
     /// Reads the direction of every operation root in one pass and answers the settled value, so a
-    /// caller never holds a direction that is only half read.
+    /// caller never holds a direction that is only half read. A reference that names no schema is
+    /// reported into <paramref name="untyped"/> when a caller shares one log across stages.
     /// </summary>
-    public static ModelDirection From(Spec spec) => new(RequestBodyNames(spec), ResponseBodyNames(spec));
+    public static ModelDirection From(Spec spec, ISet<string>? untyped = null)
+    {
+        var references = untyped ?? new HashSet<string>(spec.UntypedReferences, StringComparer.Ordinal);
+        return new(RequestBodyNames(spec, references), ResponseBodyNames(spec, references));
+    }
 
     /// <summary>
     /// The direction folder for a type name, or <see langword="null"/> when the model-domain policy
@@ -48,22 +53,23 @@ internal sealed class ModelDirection
             ? (_responses.Contains(name) ? null : Requests)
             : (_responses.Contains(name) ? Responses : null);
 
-    private static HashSet<string> RequestBodyNames(Spec spec) =>
+    private static HashSet<string> RequestBodyNames(Spec spec, ISet<string> untyped) =>
         new(
             spec.Operations
                 .Select(static operation => operation.Body)
                 .OfType<BodyInfo>()
-                .Select(body => Root(spec, body.Schema, body.Model, body.Kind))
+                .Select(body => Root(spec, untyped, body.Schema, body.Model, body.Kind))
                 .OfType<string>(),
             StringComparer.Ordinal);
 
-    private static HashSet<string> ResponseBodyNames(Spec spec) =>
+    private static HashSet<string> ResponseBodyNames(Spec spec, ISet<string> untyped) =>
         new(
             spec.Operations
                 .Select(static operation => operation.Response)
                 .Where(static response => response.Schema is not null)
                 .Select(response => Root(
                     spec,
+                    untyped,
                     response.Schema!.Value,
                     response.Model,
                     MediaTypes.KindOf(response.ContentType, response.Schema.Value)))
@@ -75,12 +81,17 @@ internal sealed class ModelDirection
     /// map or scalar root writes no class, so only a reference, a union base or a registered inline
     /// model is kept.
     /// </summary>
-    private static string? Root(Spec spec, JsonElement schema, string? model, BodyKind kind) =>
+    private static string? Root(
+        Spec spec,
+        ISet<string> untyped,
+        JsonElement schema,
+        string? model,
+        BodyKind kind) =>
         kind != BodyKind.Json
             ? null
             : SchemaTypes.Reference(schema) is { } reference
-                ? spec.TypeNameOf(reference)
-                : spec.UnionTypeName(schema) is { } union
+                ? SchemaIndex.TypeNameOf(spec.ByName, spec.ByPointer, reference, untyped)
+                : SchemaIndex.UnionTypeName(spec.ByName, spec.ByPointer, schema, untyped) is { } union
                     ? union
                     : model;
 }

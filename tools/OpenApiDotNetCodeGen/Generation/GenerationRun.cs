@@ -37,6 +37,12 @@ internal sealed record GenerationRun
     /// <summary>References that named no component schema and became <c>JsonElement</c>.</summary>
     public IReadOnlyList<string> UntypedReferences { get; init; } = [];
 
+    /// <summary>
+    /// The log a stage writes an unresolved reference into while it types a position, seeded with the
+    /// ones the load met. The stages share it so the run reports each reference once.
+    /// </summary>
+    public ISet<string> Untyped { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+
     /// <summary>The base URL the document or the fallback chose; empty before the document is parsed.</summary>
     public string BaseUrl { get; init; } = string.Empty;
 

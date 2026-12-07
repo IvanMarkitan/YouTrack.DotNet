@@ -26,7 +26,7 @@ internal enum SecurityKind
 /// One entry of <c>components.securitySchemes</c>: the shape the document names, never the secret
 /// it carries. The kind decides whether the client can send the credential at all, and where.
 /// </summary>
-internal sealed class SecurityScheme
+internal sealed record SecurityScheme
 {
     public required string Name { get; init; }
 
@@ -76,6 +76,17 @@ internal sealed class SecurityScheme
             _ => Type is { Length: > 0 } ? Type : "an unknown type",
         };
 
+    public bool Equals(SecurityScheme? other) =>
+        other is not null &&
+        Name == other.Name &&
+        Type == other.Type &&
+        HttpScheme == other.HttpScheme &&
+        Location == other.Location &&
+        ParameterName == other.ParameterName;
+
+    public override int GetHashCode() =>
+        NodeEquality.Combine(Name.GetHashCode(), Type.GetHashCode());
+
     private bool Is(string scheme) =>
         string.Equals(HttpScheme, scheme, StringComparison.OrdinalIgnoreCase);
 }
@@ -85,7 +96,12 @@ internal sealed class SecurityScheme
 /// array holds alternatives, so a request satisfies any one of them; the generated client sends
 /// the first, because choosing another is the caller's policy rather than the document's.
 /// </summary>
-internal sealed class SecurityRequirement
+internal sealed record SecurityRequirement
 {
-    public List<string> Schemes { get; } = [];
+    public IReadOnlyList<string> Schemes { get; init; } = [];
+
+    public bool Equals(SecurityRequirement? other) =>
+        other is not null && NodeEquality.SameSequence(Schemes, other.Schemes);
+
+    public override int GetHashCode() => NodeEquality.HashSequence(Schemes);
 }

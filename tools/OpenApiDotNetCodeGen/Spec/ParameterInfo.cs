@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace OpenApiDotNetCodeGen;
 
-internal sealed class ParameterInfo
+internal sealed record ParameterInfo
 {
     public required string Name { get; init; }
 
@@ -30,4 +30,22 @@ internal sealed class ParameterInfo
     public bool Explode { get; init; }
 
     public bool AllowReserved { get; init; }
+
+    public bool Equals(ParameterInfo? other) =>
+        other is not null &&
+        Name == other.Name &&
+        In == other.In &&
+        Required == other.Required &&
+        Nullable == other.Nullable &&
+        Description == other.Description &&
+        ContentType == other.ContentType &&
+        Style == other.Style &&
+        Explode == other.Explode &&
+        AllowReserved == other.AllowReserved &&
+        NodeEquality.SameSchema(Schema, other.Schema);
+
+    public override int GetHashCode() =>
+        NodeEquality.Combine(
+            Name.GetHashCode(),
+            NodeEquality.Combine(In.GetHashCode(), NodeEquality.HashSchema(Schema)));
 }

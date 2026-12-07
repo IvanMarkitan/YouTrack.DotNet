@@ -183,8 +183,10 @@ public static class CodeGenerator
             var spec = SpecLoader.Load(snapshot, run.Options.FallbackBaseUrl);
 
             // The roots decide the folder of the models they name, so they are read before anything
-            // is written and before the policy line describes the layout.
-            var direction = ModelDirection.From(spec);
+            // is written and before the policy line describes the layout. Both stages report an
+            // unresolved reference into one log, so the run lists each one once.
+            var untyped = new HashSet<string>(spec.UntypedReferences, StringComparer.Ordinal);
+            var direction = ModelDirection.From(spec, untyped);
             var policyLine = run.Options.ModelDomainSelector is null
                 ? DescribeModelDomains(plan.Domains, direction)
                 : null;
@@ -198,6 +200,7 @@ public static class CodeGenerator
                 Warnings = [.. run.Warnings, .. warnings],
                 Spec = spec,
                 Parsed = snapshot,
+                Untyped = untyped,
                 Direction = direction,
                 ModelDomainsPolicy = policyLine,
                 BaseUrl = spec.DefaultBaseUrl ?? plan.FallbackBaseUrl,
@@ -257,7 +260,7 @@ public static class CodeGenerator
             // The plan is what emission reads: the document stays the loader's, and every decision
             // that needs it — the class a reference names, the hoisted defaults, the models' domains
             // — is settled here, before the first file is written.
-            var source = DocumentPlan.From(spec);
+            var source = DocumentPlan.From(spec, run.Untyped);
 
             var modelPlan = ModelPlan.From(spec);
             var (modelSources, modelWarnings) =

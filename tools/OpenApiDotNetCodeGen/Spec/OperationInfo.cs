@@ -1,6 +1,6 @@
 namespace OpenApiDotNetCodeGen;
 
-internal sealed class OperationInfo
+internal sealed record OperationInfo
 {
     public required string Path { get; init; }
 
@@ -10,21 +10,21 @@ internal sealed class OperationInfo
     public string? Summary { get; init; }
 
     /// <summary>The operation's <c>tags</c> in document order; the first names its feature group.</summary>
-    public List<string> Tags { get; init; } = [];
+    public IReadOnlyList<string> Tags { get; init; } = [];
 
     /// <summary>True when the operation itself is marked <c>deprecated</c>.</summary>
     public bool Deprecated { get; init; }
 
-    public List<ParameterInfo> PathParameters { get; } = [];
+    public IReadOnlyList<ParameterInfo> PathParameters { get; init; } = [];
 
-    public List<ParameterInfo> QueryParameters { get; } = [];
+    public IReadOnlyList<ParameterInfo> QueryParameters { get; init; } = [];
 
-    public List<ParameterInfo> HeaderParameters { get; } = [];
+    public IReadOnlyList<ParameterInfo> HeaderParameters { get; init; } = [];
 
-    public List<ParameterInfo> CookieParameters { get; } = [];
+    public IReadOnlyList<ParameterInfo> CookieParameters { get; init; } = [];
 
     /// <summary>The single 3.2 <c>querystring</c> parameter, which replaces individual query parameters.</summary>
-    public ParameterInfo? QueryStringParameter { get; set; }
+    public ParameterInfo? QueryStringParameter { get; init; }
 
     public BodyInfo? Body { get; init; }
 
@@ -36,5 +36,26 @@ internal sealed class OperationInfo
     /// operation asks for no credential — either the document declares none or the operation opted
     /// out with <c>security: []</c>.
     /// </summary>
-    public List<SecurityRequirement> Security { get; init; } = [];
+    public IReadOnlyList<SecurityRequirement> Security { get; init; } = [];
+
+    public bool Equals(OperationInfo? other) =>
+        other is not null &&
+        Path == other.Path &&
+        Verb == other.Verb &&
+        Summary == other.Summary &&
+        Deprecated == other.Deprecated &&
+        NodeEquality.SameSequence(Tags, other.Tags) &&
+        NodeEquality.SameSequence(PathParameters, other.PathParameters) &&
+        NodeEquality.SameSequence(QueryParameters, other.QueryParameters) &&
+        NodeEquality.SameSequence(HeaderParameters, other.HeaderParameters) &&
+        NodeEquality.SameSequence(CookieParameters, other.CookieParameters) &&
+        EqualityComparer<ParameterInfo>.Default.Equals(QueryStringParameter, other.QueryStringParameter) &&
+        EqualityComparer<BodyInfo>.Default.Equals(Body, other.Body) &&
+        Response.Equals(other.Response) &&
+        NodeEquality.SameSequence(Security, other.Security);
+
+    public override int GetHashCode() =>
+        NodeEquality.Combine(
+            Path.GetHashCode(),
+            NodeEquality.Combine(Verb.GetHashCode(), NodeEquality.HashSequence(PathParameters)));
 }

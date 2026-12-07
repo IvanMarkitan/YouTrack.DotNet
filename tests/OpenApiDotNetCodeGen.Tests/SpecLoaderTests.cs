@@ -264,8 +264,8 @@ public sealed class SpecLoaderTests
             """);
 
         Assert.IsType<SchemaRoot.Union>(spec.ByName["Pet"].Root);
-        Assert.Equal("Animal", spec.TypeNameOf("#/components/schemas/Pet"));
-        Assert.Equal("Animal", spec.UnionTypeName(spec.ByName["Pet"].Shape));
+        Assert.Equal("Animal", Plan(spec).TypeNameOf("#/components/schemas/Pet"));
+        Assert.Equal("Animal", Plan(spec).UnionTypeName(spec.ByName["Pet"].Shape));
 
         var holder = EmitModel(spec, "Holder");
         Assert.Contains("public Animal? Named { get; set; }", holder);
@@ -326,8 +326,8 @@ public sealed class SpecLoaderTests
 
         // The shared base carries no discriminator, so the converter could not tell the members
         // apart, and an inline member names no class at all.
-        Assert.Null(spec.TypeNameOf("#/components/schemas/Shared"));
-        Assert.Null(spec.TypeNameOf("#/components/schemas/Inline"));
+        Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Shared"));
+        Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Inline"));
 
         var holder = EmitModel(spec, "Holder");
         Assert.Contains("public JsonElement? Shared { get; set; }", holder);
@@ -421,7 +421,7 @@ public sealed class SpecLoaderTests
         Assert.True(spec.ByName["Status"].IsScalarRoot);
         Assert.True(spec.ByName["Priority"].IsScalarRoot);
         Assert.False(spec.ByName["Edge"].IsScalarRoot);
-        Assert.Null(spec.TypeNameOf("#/components/schemas/Status"));
+        Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Status"));
         Assert.Empty(spec.UntypedReferences);
 
         var directory = Scratch();
@@ -524,7 +524,7 @@ public sealed class SpecLoaderTests
         Assert.True(spec.ByName["Open"].IsScalarRoot);
         Assert.True(spec.ByName["Loop"].IsScalarRoot);
         Assert.False(spec.ByName["Holder"].IsScalarRoot);
-        Assert.Null(spec.TypeNameOf("#/components/schemas/Labels"));
+        Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Labels"));
         Assert.Empty(spec.UntypedReferences);
 
         var directory = Scratch();
@@ -770,8 +770,8 @@ public sealed class SpecLoaderTests
 
         Assert.True(spec.ByName["Anything"].IsScalarRoot);
         Assert.True(spec.ByName["Nothing"].IsScalarRoot);
-        Assert.Null(spec.TypeNameOf("#/components/schemas/Anything"));
-        Assert.Null(spec.TypeNameOf("#/components/schemas/Nothing"));
+        Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Anything"));
+        Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Nothing"));
         Assert.Empty(spec.UntypedReferences);
 
         var directory = Scratch();
@@ -1848,8 +1848,99 @@ public sealed class SpecLoaderTests
         Assert.DoesNotContain("Allowed values", model);
     }
 
+    [Fact]
+    public void Load_TwoReadsOfOneDocumentAreEqual()
+    {
+        const string json =
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Pets", "version": "1" },
+              "security": [{ "token": [] }],
+              "components": {
+                "securitySchemes": { "token": { "type": "http", "scheme": "bearer" } },
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "required": ["kind"],
+                    "discriminator": { "propertyName": "kind", "mapping": { "cat": "#/components/schemas/Cat" } },
+                    "properties": {
+                      "kind": { "type": "string" },
+                      "tag": { "$ref": "#/components/schemas/Pet/$defs/Tag" }
+                    },
+                    "$defs": { "Tag": { "type": "object", "properties": { "label": { "type": "string" } } } }
+                  },
+                  "Cat": {
+                    "allOf": [
+                      { "$ref": "#/components/schemas/Pet" },
+                      { "type": "object", "properties": { "whiskers": { "type": "integer" } } }
+                    ]
+                  }
+                }
+              },
+              "paths": {
+                "/pets/{id}": {
+                  "get": {
+                    "tags": ["Pets"],
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+                      { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } },
+                      { "name": "X-Trace", "in": "header", "schema": { "type": "string" } }
+                    ],
+                    "responses": {
+                      "200": {
+                        "description": "one",
+                        "headers": { "ETag": { "schema": { "type": "string" } } },
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """;
+
+        var first = Load(json);
+        var second = Load(json);
+
+        Assert.NotSame(first, second);
+        Assert.Equal(first, second);
+        Assert.Equal(first.GetHashCode(), second.GetHashCode());
+        Assert.Equal(first.Schemas, second.Schemas);
+        Assert.Equal(first.Operations, second.Operations);
+    }
+
+    [Fact]
+    public void Load_AChangedSchemaMakesTwoReadsDiffer()
+    {
+        const string json =
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Document": {
+                    "type": "object",
+                    "properties": { "title": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """;
+
+        Assert.NotEqual(Load(json), Load(json.Replace(
+            "\"properties\": { \"title\": { \"type\": \"string\" } }",
+            "\"properties\": { \"title\": { \"type\": \"integer\" } }")));
+    }
+
     /// <summary>The plan an emitter takes, built the way a run builds it.</summary>
     private static DocumentPlan Plan(Spec spec) => DocumentPlan.From(spec);
+
+    /// <summary>The plan an emitter takes, reporting into the log a run shares between its stages.</summary>
+    private static DocumentPlan Plan(Spec spec, ISet<string>? untyped) =>
+        untyped is null ? DocumentPlan.From(spec) : DocumentPlan.From(spec, untyped);
 
     private static Spec Load(string json)
     {
@@ -1922,10 +2013,11 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        var model = EmitModel(spec, "Document");
+        var untyped = new HashSet<string>(StringComparer.Ordinal);
+        var model = EmitModel(spec, "Document", untyped);
 
         Assert.Contains("public JsonElement? Page { get; set; }", model);
-        Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
+        Assert.Contains("#/components/parameters/Page", untyped);
     }
 
     [Fact]
@@ -1948,8 +2040,9 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        Assert.Contains("public JsonElement? Extra { get; set; }", EmitModel(spec, "Document"));
-        Assert.Contains("https://other.test/spec.json#/Extra", spec.UntypedReferences);
+        var untyped = new HashSet<string>(StringComparer.Ordinal);
+        Assert.Contains("public JsonElement? Extra { get; set; }", EmitModel(spec, "Document", untyped));
+        Assert.Contains("https://other.test/spec.json#/Extra", untyped);
     }
 
     [Fact]
@@ -1987,7 +2080,8 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        var client = EmitClient(spec);
+        var untyped = new HashSet<string>(StringComparer.Ordinal);
+        var client = EmitClient(spec, untyped);
 
         Assert.Contains("JsonElement limit,", client);
         Assert.Contains("JsonElement? filter = null", client);
@@ -1997,8 +2091,8 @@ public sealed class SpecLoaderTests
         Assert.Contains("if (filter is not null) queryParameters.Add(new(\"filter\", JsonQueryString(filter)));", client);
         Assert.Contains("TryAddWithoutValidation(\"X-Trace\", JsonQueryString(xTrace));", client);
         Assert.Contains("cookies.Add(\"session=\" + JsonQueryString(session));", client);
-        Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
-        Assert.Contains("https://other.test/spec.json#/Extra", spec.UntypedReferences);
+        Assert.Contains("#/components/parameters/Page", untyped);
+        Assert.Contains("https://other.test/spec.json#/Extra", untyped);
     }
 
     [Fact]
@@ -2066,10 +2160,11 @@ public sealed class SpecLoaderTests
             }
             """);
 
-        var model = EmitModel(spec, "Document");
+        var untyped = new HashSet<string>(StringComparer.Ordinal);
+        var model = EmitModel(spec, "Document", untyped);
 
         Assert.Contains("public partial class Document\n{", model);
-        Assert.Contains("#/components/parameters/Page", spec.UntypedReferences);
+        Assert.Contains("#/components/parameters/Page", untyped);
     }
 
     [Fact]
@@ -3094,7 +3189,7 @@ public sealed class SpecLoaderTests
 
         Assert.Equal(2, spec.Schemas.Count);
         Assert.Same(spec.ByName["PetTag"], spec.SchemaOf("#/components/schemas/Pet/$defs/Tag"));
-        Assert.Equal("PetTag", spec.TypeNameOf("#/components/schemas/Pet/$defs/Tag"));
+        Assert.Equal("PetTag", Plan(spec).TypeNameOf("#/components/schemas/Pet/$defs/Tag"));
         Assert.Contains("public PetTag? Tag { get; set; }", EmitModel(spec, "Pet"));
         Assert.Contains("public string? Label { get; set; }", EmitModel(spec, "PetTag"));
     }
@@ -3506,15 +3601,16 @@ public sealed class SpecLoaderTests
 
         // The reference's tail is a component name here, but the class it names is in another
         // document: the model joins no hierarchy and keeps the property it declares.
-        var pet = EmitModel(spec, "Pet");
+        var untyped = new HashSet<string>(StringComparer.Ordinal);
+        var pet = EmitModel(spec, "Pet", untyped);
         Assert.Contains("typeof(Cat)", pet);
         Assert.DoesNotContain("typeof(Dog)", pet);
 
-        var dog = EmitModel(spec, "Dog");
+        var dog = EmitModel(spec, "Dog", untyped);
         Assert.Contains("public partial class Dog", dog);
         Assert.DoesNotContain("class Dog : Pet", dog);
         Assert.Contains("public string? Name { get; set; }", dog);
-        Assert.Contains("https://other.test/spec.yaml#/components/schemas/Pet", spec.UntypedReferences);
+        Assert.Contains("https://other.test/spec.yaml#/components/schemas/Pet", untyped);
     }
 
     [Fact]
@@ -4023,7 +4119,7 @@ public sealed class SpecLoaderTests
 
         var reference = SchemaTypes.Reference(spec.ByName["Shelter"].Properties.Single().Schema);
         Assert.Equal("#/components/schemas/Pet", reference);
-        Assert.Equal("Pet", spec.TypeNameOf(reference!));
+        Assert.Equal("Pet", Plan(spec).TypeNameOf(reference!));
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -4096,7 +4192,7 @@ public sealed class SpecLoaderTests
         Assert.Equal(
             "#/components/schemas/Pet",
             SchemaTypes.Reference(operation.Body.Schema));
-        Assert.Equal("Pet", spec.TypeNameOf(SchemaTypes.Reference(operation.Body.Schema)!));
+        Assert.Equal("Pet", Plan(spec).TypeNameOf(SchemaTypes.Reference(operation.Body.Schema)!));
 
         Assert.Equal(
             "#/components/schemas/Page",
@@ -4939,13 +5035,19 @@ public sealed class SpecLoaderTests
         return EmitModel(spec, schemaName);
     }
 
-    private static string EmitModel(Spec spec, string schemaName)
+    private static string EmitModel(Spec spec, string schemaName) => EmitModel(spec, schemaName, null);
+
+    /// <summary>
+    /// Emits one model, reporting a reference that named no schema into
+    /// <paramref name="untyped"/>, the log the run shares between its stages.
+    /// </summary>
+    private static string EmitModel(Spec spec, string schemaName, ISet<string>? untyped)
     {
         var directory = Scratch();
         try
         {
             Emitted.Write(ModelEmitter.Emit(
-                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
+                Plan(spec, untyped), directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             return ReadGenerated(
                 Directory.GetFiles(directory, $"{schemaName}.cs", SearchOption.AllDirectories).Single());
         }
@@ -4974,14 +5076,16 @@ public sealed class SpecLoaderTests
 
     private static string EmitClient(string json) => EmitClient(Load(json));
 
-    private static string EmitClient(Spec spec)
+    private static string EmitClient(Spec spec) => EmitClient(spec, null);
+
+    private static string EmitClient(Spec spec, ISet<string>? untyped)
     {
         var names = OperationNaming.Assign(spec.Operations);
         var directory = Scratch();
         try
         {
             Emitted.Write(new ApiSurfaceEmitter(directory).Emit());
-            Emitted.Write(new ClientEmitter(Plan(spec), directory, names).Emit());
+            Emitted.Write(new ClientEmitter(Plan(spec, untyped), directory, names).Emit());
             return ReadGenerated(Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories).Single());
         }
         finally

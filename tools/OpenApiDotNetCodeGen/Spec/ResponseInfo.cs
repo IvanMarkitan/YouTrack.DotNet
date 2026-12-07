@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace OpenApiDotNetCodeGen;
 
-internal sealed class ResponseInfo
+internal sealed record ResponseInfo
 {
     public static ResponseInfo None { get; } = new() { Schema = null };
 
@@ -18,7 +18,7 @@ internal sealed class ResponseInfo
     /// The C# model the loader registered an inline object response as, or <see langword="null"/>
     /// when the body is typed another way — a reference, a union, an array or raw JSON.
     /// </summary>
-    public string? Model { get; set; }
+    public string? Model { get; init; }
 
     /// <summary>True when the document selected a representation, whether or not it declared a
     /// schema; a response whose content map is empty or absent stays false.</summary>
@@ -33,4 +33,20 @@ internal sealed class ResponseInfo
 
     /// <summary>The representation the response carries; JSON when the document does not say.</summary>
     public string ContentType { get; init; } = "application/json";
+
+    public bool Equals(ResponseInfo? other) =>
+        other is not null &&
+        SchemaPointer == other.SchemaPointer &&
+        Model == other.Model &&
+        HasContent == other.HasContent &&
+        HasHeaders == other.HasHeaders &&
+        ContentType == other.ContentType &&
+        (Schema is null
+            ? other.Schema is null
+            : other.Schema is { } schema && NodeEquality.SameSchema(Schema.Value, schema));
+
+    public override int GetHashCode() =>
+        NodeEquality.Combine(
+            ContentType.GetHashCode(),
+            Schema is { } schema ? NodeEquality.HashSchema(schema) : 0);
 }

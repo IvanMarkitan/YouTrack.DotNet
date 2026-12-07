@@ -54,9 +54,7 @@ internal static class SpecLoader
     public static Spec Load(JsonDocument document, string? fallbackBaseUrl = null)
     {
         var root = document.RootElement;
-        var spec = new Spec(document);
-
-        spec.DefaultBaseUrl = ReadBaseUrl(root, fallbackBaseUrl);
+        var draft = new Draft(document) { DefaultBaseUrl = ReadBaseUrl(root, fallbackBaseUrl) };
 
         if (root.TryGetProperty("components", out var components) &&
             components.ValueKind == JsonValueKind.Object)
@@ -66,9 +64,7 @@ internal static class SpecLoader
             {
                 foreach (var entry in schemas.EnumerateObject())
                 {
-                    var schema = ReadSchema(entry.Name, entry.Value);
-                    spec.Schemas.Add(schema);
-                    spec.ByName[schema.Name] = schema;
+                    draft.Add(ReadSchema(entry.Name, entry.Value));
                 }
             }
 
@@ -77,34 +73,17 @@ internal static class SpecLoader
             {
                 foreach (var entry in schemes.EnumerateObject())
                 {
-                    spec.SecuritySchemes[entry.Name] = ReadSecurityScheme(entry.Name, entry.Value);
+                    draft.SecuritySchemes[entry.Name] = ReadSecurityScheme(entry.Name, entry.Value);
                 }
             }
         }
 
-        RegisterDefsModels(spec);
-        ResolvePointers(spec);
-
-        foreach (var schema in spec.Schemas)
-        {
-            if (schema.BaseName is not null && spec.ByName.TryGetValue(schema.BaseName, out var parent))
-            {
-                parent.Children.Add(schema.Name);
-            }
-        }
+        RegisterDefsModels(draft);
+        ResolvePointers(draft);
+        CollectChildren(draft);
 
         // C# has single inheritance, so properties of any further allOf base become own members.
-        foreach (var schema in spec.Schemas)
-        {
-            foreach (var reference in schema.ExtraBaseReferences)
-            {
-                CopyExtraBaseProperties(
-                    spec,
-                    schema,
-                    reference,
-                    new HashSet<string>(StringComparer.Ordinal));
-            }
-        }
+        InheritExtraBaseProperties(draft);
 
         if (root.TryGetProperty("paths", out var paths) &&
             paths.ValueKind == JsonValueKind.Object)
@@ -118,7 +97,7 @@ internal static class SpecLoader
                     continue;
                 }
 
-                ReadPath(spec, entry.Name, entry.Value, root);
+                ReadPath(draft, entry.Name, entry.Value, root);
             }
         }
 
@@ -128,7 +107,7 @@ internal static class SpecLoader
         // than in an emitter keeps the names assigned downstream stable too — a duplicate method
         // suffix and a discriminator value shared by two schemas both used to go to whichever
         // entry came first.
-        spec.Operations.Sort(static (left, right) =>
+        draft.Operations.Sort(static (left, right) =>
         {
             var byPath = string.CompareOrdinal(left.Path, right.Path);
             return byPath != 0 ? byPath : string.CompareOrdinal(left.Verb, right.Verb);
@@ -136,25 +115,18 @@ internal static class SpecLoader
 
         // The inline models take names derived from the operation order, so they are registered
         // after that order is fixed and before the model list is sorted.
-        RegisterInlineModels(spec);
+        RegisterInlineModels(draft);
 
         // An inline model is read after the first pass, so a base or a mapping target it names is
         // exchanged here too; every earlier pointer was already settled, so the call is a no-op
         // for them.
-        ResolvePointers(spec);
+        ResolvePointers(draft);
 
         // Nullability written on a component schema belongs to the schema, not to the reference
         // that names it, so a property written as a $ref is read once the models exist.
-        ResolvePropertyNullability(spec);
+        ResolvePropertyNullability(draft);
 
-        spec.Schemas.Sort(static (left, right) => string.CompareOrdinal(left.Name, right.Name));
-        foreach (var schema in spec.Schemas)
-        {
-            schema.Properties.Sort(static (left, right) =>
-                string.CompareOrdinal(left.JsonName, right.JsonName));
-        }
-
-        return spec;
+        return draft.Build();
     }
 
     /// <summary>
@@ -163,37 +135,60 @@ internal static class SpecLoader
     /// property naming a nullable root is emitted non-nullable with <c>= default!</c>, while the
     /// same declaration written inline is nullable.
     /// </summary>
-    private static void ResolvePropertyNullability(Spec spec)
+    private static void ResolvePropertyNullability(Draft draft)
     {
-        foreach (var schema in spec.Schemas)
+        foreach (var schema in draft.Schemas.ToList())
         {
-            foreach (var property in schema.Properties)
+            List<PropertyInfo>? resolved = null;
+            for (var index = 0; index < schema.Properties.Count; index++)
             {
-                if (property.Nullable || SchemaTypes.Reference(property.Schema) is not { } reference)
+                var property = schema.Properties[index];
+                if (property.Nullable || !NullableThrough(draft, property.Schema))
                 {
                     continue;
                 }
 
-                var seen = new HashSet<string>(StringComparer.Ordinal);
-                var target = spec.SchemaOf(reference);
-                while (target is not null && seen.Add(target.Name))
-                {
-                    if (SchemaTypes.Nullable(target.Shape))
-                    {
-                        property.Nullable = true;
-                        break;
-                    }
+                resolved ??= [.. schema.Properties];
+                resolved[index] = property with { Nullable = true };
+            }
 
-                    if (SchemaTypes.Reference(target.Shape) is not { } next)
-                    {
-                        break;
-                    }
-
-                    reference = next;
-                    target = spec.SchemaOf(reference);
-                }
+            if (resolved is not null)
+            {
+                draft.Replace(schema with { Properties = resolved });
             }
         }
+    }
+
+    /// <summary>
+    /// True when the schema, or a schema it reaches by <c>$ref</c>, declares the value nullable. The
+    /// walk is bounded by a model it has already named, so a chain that closes still answers.
+    /// </summary>
+    private static bool NullableThrough(Draft draft, JsonElement schema)
+    {
+        if (SchemaTypes.Reference(schema) is not { } reference)
+        {
+            return false;
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var target = draft.SchemaOf(reference);
+        while (target is not null && seen.Add(target.Name))
+        {
+            if (SchemaTypes.Nullable(target.Shape))
+            {
+                return true;
+            }
+
+            if (SchemaTypes.Reference(target.Shape) is not { } next)
+            {
+                return false;
+            }
+
+            reference = next;
+            target = draft.SchemaOf(reference);
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -204,25 +199,25 @@ internal static class SpecLoader
     /// then follows every position below them, so a container written beside a property, an
     /// <c>items</c>, an <c>allOf</c> part or an inline body or response is read too (GAP-56).
     /// </summary>
-    private static void RegisterDefsModels(Spec spec)
+    private static void RegisterDefsModels(Draft draft)
     {
         // The walk decides which synthesized name is free, so it runs in a fixed order: a
         // re-export that only moves a schema or a $defs member renames nothing.
-        RegisterDefsAt(spec, string.Empty, spec.Document.RootElement, "#");
+        RegisterDefsAt(draft, string.Empty, draft.Document.RootElement, "#");
 
-        foreach (var component in spec.Schemas
+        foreach (var component in draft.Schemas
             .OrderBy(static schema => schema.Name, StringComparer.Ordinal)
             .ToList())
         {
             WalkPositions(
-                spec,
+                draft,
                 component,
                 component.Shape,
                 "#/components/schemas/" + Pointer(component.Name),
                 Naming.Pascal(component.Name));
         }
 
-        RegisterParameterDefs(spec);
+        RegisterParameterDefs(draft);
     }
 
     /// <summary>
@@ -231,7 +226,7 @@ internal static class SpecLoader
     /// becomes one named after the model that holds the property.
     /// </summary>
     private static void WalkPositions(
-        Spec spec,
+        Draft draft,
         SchemaInfo model,
         JsonElement node,
         string pointer,
@@ -242,7 +237,36 @@ internal static class SpecLoader
             return;
         }
 
-        RegisterDefsAt(spec, owner, node, pointer);
+        // The model an inline object at a property became is settled once the whole node is read,
+        // so the walk collects the names and the model is rebuilt with them in one step.
+        var models = new Dictionary<string, string>(StringComparer.Ordinal);
+        WalkNode(draft, node, pointer, owner, models);
+
+        if (models.Count == 0)
+        {
+            return;
+        }
+
+        draft.Replace(model with
+        {
+            Properties =
+            [
+                .. model.Properties.Select(property =>
+                    models.TryGetValue(property.JsonName, out var name)
+                        ? property with { Model = name }
+                        : property),
+            ],
+        });
+    }
+
+    private static void WalkNode(
+        Draft draft,
+        JsonElement node,
+        string pointer,
+        string owner,
+        Dictionary<string, string> models)
+    {
+        RegisterDefsAt(draft, owner, node, pointer);
 
         if (node.TryGetProperty("properties", out var properties) &&
             properties.ValueKind == JsonValueKind.Object)
@@ -250,14 +274,14 @@ internal static class SpecLoader
             foreach (var entry in properties.EnumerateObject()
                 .OrderBy(static member => member.Name, StringComparer.Ordinal))
             {
-                var property = model.Properties.FirstOrDefault(
-                    candidate => candidate.JsonName == entry.Name);
-                RegisterPosition(
-                    spec,
+                if (RegisterPosition(
+                    draft,
                     entry.Value,
                     $"{pointer}/properties/{Pointer(entry.Name)}",
-                    owner + Naming.Pascal(entry.Name),
-                    property is null ? null : name => property.Model = name);
+                    owner + Naming.Pascal(entry.Name)) is { } name)
+                {
+                    models[entry.Name] = name;
+                }
             }
         }
 
@@ -269,7 +293,7 @@ internal static class SpecLoader
             var index = 0;
             foreach (var part in allOf.EnumerateArray())
             {
-                WalkPositions(spec, model, part, $"{pointer}/allOf/{index}", owner);
+                WalkNode(draft, part, $"{pointer}/allOf/{index}", owner, models);
                 index++;
             }
         }
@@ -280,7 +304,7 @@ internal static class SpecLoader
         {
             if (node.TryGetProperty(keyword, out var child))
             {
-                RegisterDefsBelow(spec, owner, child, $"{pointer}/{keyword}");
+                RegisterDefsBelow(draft, owner, child, $"{pointer}/{keyword}");
             }
         }
     }
@@ -292,14 +316,14 @@ internal static class SpecLoader
     /// container is registered, so a <c>$ref</c> into it is typed instead of falling back to raw
     /// JSON.
     /// </summary>
-    private static void RegisterDefsBelow(Spec spec, string owner, JsonElement node, string pointer)
+    private static void RegisterDefsBelow(Draft draft, string owner, JsonElement node, string pointer)
     {
         if (node.ValueKind != JsonValueKind.Object)
         {
             return;
         }
 
-        RegisterDefsAt(spec, owner, node, pointer);
+        RegisterDefsAt(draft, owner, node, pointer);
 
         foreach (var property in node.EnumerateObject())
         {
@@ -311,7 +335,7 @@ internal static class SpecLoader
                     .OrderBy(static entry => entry.Name, StringComparer.Ordinal))
                 {
                     RegisterDefsBelow(
-                        spec,
+                        draft,
                         owner + Naming.Pascal(member.Name),
                         member.Value,
                         $"{pointer}/properties/{Pointer(member.Name)}");
@@ -330,13 +354,13 @@ internal static class SpecLoader
                 var index = 0;
                 foreach (var part in child.EnumerateArray())
                 {
-                    RegisterDefsBelow(spec, owner, part, $"{pointer}/{key}/{index}");
+                    RegisterDefsBelow(draft, owner, part, $"{pointer}/{key}/{index}");
                     index++;
                 }
             }
             else
             {
-                RegisterDefsBelow(spec, owner, child, $"{pointer}/{key}");
+                RegisterDefsBelow(draft, owner, child, $"{pointer}/{key}");
             }
         }
     }
@@ -346,9 +370,9 @@ internal static class SpecLoader
     /// the model walk never visits: path-level and operation-level parameters, and the
     /// <c>components.parameters</c> and <c>components.headers</c> maps.
     /// </summary>
-    private static void RegisterParameterDefs(Spec spec)
+    private static void RegisterParameterDefs(Draft draft)
     {
-        var root = spec.Document.RootElement;
+        var root = draft.Document.RootElement;
         if (root.TryGetProperty("components", out var components) &&
             components.ValueKind == JsonValueKind.Object)
         {
@@ -367,7 +391,7 @@ internal static class SpecLoader
                         entry.Value.TryGetProperty("schema", out var schema))
                     {
                         RegisterDefsBelow(
-                            spec,
+                            draft,
                             Naming.Pascal(entry.Name),
                             schema,
                             $"#/components/{folder}/{Pointer(entry.Name)}/schema");
@@ -395,19 +419,19 @@ internal static class SpecLoader
 
             var owner = Naming.Pascal(path.Name);
             var pointer = "#/paths/" + Pointer(path.Name);
-            RegisterParameterSchemas(spec, owner, path.Value, pointer);
+            RegisterParameterSchemas(draft, owner, path.Value, pointer);
             foreach (var operation in path.Value.EnumerateObject())
             {
                 if (operation.Value.ValueKind == JsonValueKind.Object)
                 {
-                    RegisterParameterSchemas(spec, owner, operation.Value, $"{pointer}/{operation.Name}");
+                    RegisterParameterSchemas(draft, owner, operation.Value, $"{pointer}/{operation.Name}");
                 }
             }
         }
     }
 
     private static void RegisterParameterSchemas(
-        Spec spec,
+        Draft draft,
         string owner,
         JsonElement ownerNode,
         string pointer)
@@ -424,14 +448,14 @@ internal static class SpecLoader
             if (parameter.ValueKind == JsonValueKind.Object &&
                 parameter.TryGetProperty("schema", out var schema))
             {
-                RegisterDefsBelow(spec, owner, schema, $"{pointer}/parameters/{index}/schema");
+                RegisterDefsBelow(draft, owner, schema, $"{pointer}/parameters/{index}/schema");
             }
 
             index++;
         }
     }
 
-    private static void RegisterDefsAt(Spec spec, string owner, JsonElement schema, string pointer)
+    private static void RegisterDefsAt(Draft draft, string owner, JsonElement schema, string pointer)
     {
         if (schema.ValueKind != JsonValueKind.Object ||
             !schema.TryGetProperty("$defs", out var defs) ||
@@ -443,69 +467,60 @@ internal static class SpecLoader
         foreach (var entry in defs.EnumerateObject()
             .OrderBy(static member => member.Name, StringComparer.Ordinal))
         {
-            var name = UniqueModelName(spec, owner + Naming.Pascal(entry.Name));
+            var name = UniqueModelName(draft, owner + Naming.Pascal(entry.Name));
             var model = ReadSchema(name, entry.Value);
-            spec.Schemas.Add(model);
-            spec.ByName[name] = model;
             var defPointer = $"{pointer}/$defs/{Pointer(entry.Name)}";
-            spec.ByPointer[defPointer] = model;
-            WalkPositions(spec, model, entry.Value, defPointer, Naming.Pascal(name));
+            draft.Add(model, defPointer);
+            WalkPositions(draft, model, entry.Value, defPointer, Naming.Pascal(name));
         }
     }
 
     /// <summary>
     /// Registers the schema written at one property, <c>items</c> or body position as a model when
-    /// a class can hold it, and records its name through <paramref name="capture"/>. An array
-    /// hands its items the same callback, so a property or body typed <c>List&lt;T&gt;</c> names
-    /// the model its element is written as.
+    /// a class can hold it, and answers the name the position is typed as. An array answers for its
+    /// items, so a property or body typed <c>List&lt;T&gt;</c> names the model its element is
+    /// written as.
     /// </summary>
-    private static void RegisterPosition(
-        Spec spec,
+    private static string? RegisterPosition(
+        Draft draft,
         JsonElement schema,
         string pointer,
-        string stem,
-        Action<string>? capture)
+        string stem)
     {
         if (schema.ValueKind != JsonValueKind.Object)
         {
-            return;
+            return null;
         }
 
         // Two operations can name the same body by $ref, and a position is only one schema: the
         // model registered for the first use is the one every later use is typed as.
-        if (spec.ByPointer.TryGetValue(pointer, out var registered))
+        if (draft.ByPointer.TryGetValue(pointer, out var registered))
         {
-            capture?.Invoke(Naming.Pascal(registered.Name));
-            return;
+            return Naming.Pascal(registered.Name);
         }
 
         if (SchemaTypes.Name(schema) == "array")
         {
             // A container beside the array belongs to the array, not to its element type.
-            RegisterDefsAt(spec, stem, schema, pointer);
-            if (schema.TryGetProperty("items", out var items))
-            {
-                RegisterPosition(spec, items, $"{pointer}/items", stem + "Item", capture);
-            }
-
-            return;
+            RegisterDefsAt(draft, stem, schema, pointer);
+            return schema.TryGetProperty("items", out var items)
+                ? RegisterPosition(draft, items, $"{pointer}/items", stem + "Item")
+                : null;
         }
 
         if (!IsInlineModel(schema))
         {
             // A union, a reference or a free-form object names no member a class could hold, but a
             // $defs container beside it still names models of its own.
-            RegisterDefsAt(spec, stem, schema, pointer);
-            return;
+            RegisterDefsAt(draft, stem, schema, pointer);
+            return null;
         }
 
-        var name = UniqueModelName(spec, stem);
+        var name = UniqueModelName(draft, stem);
         var model = ReadSchema(name, schema);
-        spec.Schemas.Add(model);
-        spec.ByName[name] = model;
-        spec.ByPointer[pointer] = model;
-        capture?.Invoke(Naming.Pascal(name));
-        WalkPositions(spec, model, schema, pointer, Naming.Pascal(name));
+        draft.Add(model, pointer);
+        WalkPositions(draft, model, schema, pointer, Naming.Pascal(name));
+        return Naming.Pascal(name);
     }
 
     /// <summary>
@@ -596,19 +611,58 @@ internal static class SpecLoader
     /// name, because its tail could equal an unrelated local schema and make that class the base, or
     /// give a local subtype the discriminator value written for another document's schema.
     /// </summary>
-    private static void ResolvePointers(Spec spec)
+    private static void ResolvePointers(Draft draft)
     {
-        foreach (var schema in spec.Schemas)
+        foreach (var schema in draft.Schemas.ToList())
         {
-            if (schema.BaseReference is { } baseReference)
+            if (schema.BaseReference is null && schema.DiscriminatorMapping.Count == 0)
             {
-                schema.BaseName = spec.SchemaOf(baseReference)?.Name;
+                continue;
             }
 
-            foreach (var (value, target) in schema.DiscriminatorMapping.ToList())
+            var baseName = schema.BaseReference is { } baseReference
+                ? draft.SchemaOf(baseReference)?.Name
+                : schema.BaseName;
+            var mapping = schema.DiscriminatorMapping.Count == 0
+                ? schema.DiscriminatorMapping
+                : schema.DiscriminatorMapping.ToDictionary(
+                    static entry => entry.Key,
+                    entry => draft.SchemaOf(entry.Value)?.Name ?? entry.Value,
+                    StringComparer.Ordinal);
+
+            if (baseName != schema.BaseName ||
+                !NodeEquality.SameMap(mapping, schema.DiscriminatorMapping))
             {
-                schema.DiscriminatorMapping[value] = spec.SchemaOf(target)?.Name ?? target;
+                draft.Replace(schema with { BaseName = baseName, DiscriminatorMapping = mapping });
             }
+        }
+    }
+
+    /// <summary>
+    /// Names the subtypes of each discriminated base: a base keeps the children that name it, so a
+    /// class can declare its derived types. Nothing else reads a child list.
+    /// </summary>
+    private static void CollectChildren(Draft draft)
+    {
+        var children = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (var schema in draft.Schemas)
+        {
+            if (schema.BaseName is null || !draft.ByName.ContainsKey(schema.BaseName))
+            {
+                continue;
+            }
+
+            if (!children.TryGetValue(schema.BaseName, out var names))
+            {
+                children[schema.BaseName] = names = [];
+            }
+
+            names.Add(schema.Name);
+        }
+
+        foreach (var entry in children)
+        {
+            draft.Replace(draft.ByName[entry.Key] with { Children = entry.Value });
         }
     }
 
@@ -621,30 +675,39 @@ internal static class SpecLoader
     /// it had. The name is the operation's method name without its <c>Async</c> ending, plus the
     /// position: <c>GetThingsResponse</c> for a response, <c>PostThingsRequest</c> for inline body.
     /// </summary>
-    private static void RegisterInlineModels(Spec spec)
+    private static void RegisterInlineModels(Draft draft)
     {
-        foreach (var operation in spec.Operations)
+        for (var index = 0; index < draft.Operations.Count; index++)
         {
+            var operation = draft.Operations[index];
             var stem = MethodStem(operation);
-            if (operation.Body is { Kind: BodyKind.Json } body)
-            {
+            var body = operation.Body;
+            var response = operation.Response;
+
+            if (body is { Kind: BodyKind.Json } inlineBody &&
                 RegisterPosition(
-                    spec,
-                    body.Schema,
-                    body.SchemaPointer ?? "#/components/requestBodies/inline",
-                    stem + "Request",
-                    name => body.Model = name);
+                    draft,
+                    inlineBody.Schema,
+                    inlineBody.SchemaPointer ?? "#/components/requestBodies/inline",
+                    stem + "Request") is { } bodyModel)
+            {
+                body = inlineBody with { Model = bodyModel };
             }
 
-            if (operation.Response.Schema is { } schema &&
-                MediaTypes.KindOf(operation.Response.ContentType, schema) == BodyKind.Json)
-            {
+            if (response.Schema is { } schema &&
+                MediaTypes.KindOf(response.ContentType, schema) == BodyKind.Json &&
                 RegisterPosition(
-                    spec,
+                    draft,
                     schema,
-                    operation.Response.SchemaPointer ?? "#/components/responses/inline",
-                    stem + "Response",
-                    name => operation.Response.Model = name);
+                    response.SchemaPointer ?? "#/components/responses/inline",
+                    stem + "Response") is { } responseModel)
+            {
+                response = response with { Model = responseModel };
+            }
+
+            if (body != operation.Body || response != operation.Response)
+            {
+                draft.Operations[index] = operation with { Body = body, Response = response };
             }
         }
     }
@@ -661,10 +724,10 @@ internal static class SpecLoader
     /// has a schema by that name keeps it and the inline one takes a numeric suffix, the way two
     /// operations that would share a method name do.
     /// </summary>
-    private static string UniqueModelName(Spec spec, string stem)
+    private static string UniqueModelName(Draft draft, string stem)
     {
         var used = new HashSet<string>(
-            spec.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            draft.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
             StringComparer.Ordinal);
         var candidate = stem;
         for (var suffix = 2; !used.Add(candidate); suffix++)
@@ -915,10 +978,43 @@ internal static class SpecLoader
         }
     }
 
+    /// <summary>
+    /// Copies the properties of every further <c>allOf</c> base into the schema that extended it,
+    /// because C# has single inheritance. The walk runs on the schemas as they were read: a base's
+    /// own properties are copied once, and a name the schema already holds keeps its own copy.
+    /// </summary>
+    private static void InheritExtraBaseProperties(Draft draft)
+    {
+        foreach (var schema in draft.Schemas.ToList())
+        {
+            if (schema.ExtraBaseReferences.Count == 0)
+            {
+                continue;
+            }
+
+            var inherited = new List<PropertyInfo>();
+            foreach (var reference in schema.ExtraBaseReferences)
+            {
+                CopyExtraBaseProperties(
+                    draft,
+                    schema.Properties,
+                    reference,
+                    inherited,
+                    new HashSet<string>(StringComparer.Ordinal));
+            }
+
+            if (inherited.Count > 0)
+            {
+                draft.Replace(schema with { Properties = [.. schema.Properties, .. inherited] });
+            }
+        }
+    }
+
     private static void CopyExtraBaseProperties(
-        Spec spec,
-        SchemaInfo target,
+        Draft draft,
+        IReadOnlyList<PropertyInfo> own,
         string reference,
+        List<PropertyInfo> inherited,
         HashSet<string> visited)
     {
         // The reference itself keys the walk: two $defs members can share a name, so the tail
@@ -930,32 +1026,35 @@ internal static class SpecLoader
 
         // The lookup a type position makes, so a further base that names no component schema is
         // reported as untyped instead of dropping the properties it asked to inherit.
-        if (spec.SchemaOf(reference) is not { } source)
+        if (draft.SchemaOf(reference) is not { } source)
         {
-            spec.TypeNameOf(reference);
+            draft.Untyped.Add(reference);
             return;
         }
 
         if (source.BaseReference is not null)
         {
-            CopyExtraBaseProperties(spec, target, source.BaseReference, visited);
+            CopyExtraBaseProperties(draft, own, source.BaseReference, inherited, visited);
         }
 
-        foreach (var inherited in source.ExtraBaseReferences)
+        foreach (var further in source.ExtraBaseReferences)
         {
-            CopyExtraBaseProperties(spec, target, inherited, visited);
+            CopyExtraBaseProperties(draft, own, further, inherited, visited);
         }
 
         foreach (var property in source.Properties)
         {
-            if (!target.Properties.Any(existing => existing.JsonName == property.JsonName))
+            if (own.Any(existing => existing.JsonName == property.JsonName) ||
+                inherited.Any(existing => existing.JsonName == property.JsonName))
             {
-                target.Properties.Add(property);
+                continue;
             }
+
+            inherited.Add(property);
         }
     }
 
-    private static void ReadPath(Spec spec, string path, JsonElement item, JsonElement root)
+    private static void ReadPath(Draft draft, string path, JsonElement item, JsonElement root)
     {
         item = ResolvePathItem(item, root);
         if (item.ValueKind != JsonValueKind.Object)
@@ -971,7 +1070,7 @@ internal static class SpecLoader
             if (Verbs.Contains(entry.Name))
             {
                 ReadOperation(
-                    spec,
+                    draft,
                     entry.Value,
                     entry.Name.ToLowerInvariant(),
                     path,
@@ -990,14 +1089,14 @@ internal static class SpecLoader
             {
                 if (!Verbs.Contains(entry.Name))
                 {
-                    ReadOperation(spec, entry.Value, entry.Name, path, pathLevel, description, root);
+                    ReadOperation(draft, entry.Value, entry.Name, path, pathLevel, description, root);
                 }
             }
         }
     }
 
     private static void ReadOperation(
-        Spec spec,
+        Draft draft,
         JsonElement operation,
         string verb,
         string path,
@@ -1021,18 +1120,17 @@ internal static class SpecLoader
             Deprecated = operation.TryGetProperty("deprecated", out var deprecated) &&
                 deprecated.ValueKind == JsonValueKind.True,
             Tags = ReadTags(operation),
+            PathParameters = ReadPathParameters(path, merged),
+            QueryParameters = [.. merged.Where(static p => p.In == "query")],
+            HeaderParameters = [.. merged.Where(static p => p.In == "header" && !IsReservedHeader(p.Name))],
+            CookieParameters = [.. merged.Where(static p => p.In == "cookie")],
+            QueryStringParameter = merged.FirstOrDefault(static p => p.In == "querystring"),
             Body = ReadBody(operation, root, path, verb),
             Response = ReadResponse(operation, root, path, verb),
             Security = ReadSecurity(operation, root),
         };
 
-        ReadPathParameters(path, merged, model);
-        model.QueryParameters.AddRange(merged.Where(static p => p.In == "query"));
-        model.HeaderParameters.AddRange(merged.Where(static p => p.In == "header" && !IsReservedHeader(p.Name)));
-        model.CookieParameters.AddRange(merged.Where(static p => p.In == "cookie"));
-        model.QueryStringParameter = merged.FirstOrDefault(static p => p.In == "querystring");
-
-        spec.Operations.Add(model);
+        draft.Operations.Add(model);
     }
 
     /// <summary>
@@ -1108,12 +1206,13 @@ internal static class SpecLoader
         return current;
     }
 
-    private static void ReadPathParameters(string path, List<ParameterInfo> merged, OperationInfo operation)
+    private static List<ParameterInfo> ReadPathParameters(string path, List<ParameterInfo> merged)
     {
+        var parameters = new List<ParameterInfo>();
         foreach (var name in RouteTemplate.Names(path))
         {
             var parameter = merged.FirstOrDefault(p => p.In == "path" && p.Name == name);
-            operation.PathParameters.Add(parameter ?? new ParameterInfo
+            parameters.Add(parameter ?? new ParameterInfo
             {
                 Name = name,
                 In = "path",
@@ -1122,6 +1221,8 @@ internal static class SpecLoader
                 Style = "simple",
             });
         }
+
+        return parameters;
     }
 
     private static List<ParameterInfo> ReadParameters(JsonElement owner, JsonElement root)
@@ -1582,20 +1683,113 @@ internal static class SpecLoader
         var alternatives = new List<SecurityRequirement>();
         foreach (var entry in security.EnumerateArray())
         {
-            var requirement = new SecurityRequirement();
-            if (entry.ValueKind == JsonValueKind.Object)
-            {
-                foreach (var scheme in entry.EnumerateObject())
-                {
-                    requirement.Schemes.Add(scheme.Name);
-                }
-            }
-
-            alternatives.Add(requirement);
+            var schemes = entry.ValueKind == JsonValueKind.Object
+                ? entry.EnumerateObject().Select(static scheme => scheme.Name).ToList()
+                : [];
+            alternatives.Add(new SecurityRequirement { Schemes = schemes });
         }
 
         return alternatives;
     }
 
     public static string RefName(string reference) => reference[(reference.LastIndexOf('/') + 1)..];
+
+    /// <summary>
+    /// The collections a load fills before it answers an immutable <see cref="Spec"/>: the schemas by
+    /// name and by pointer, the operations, and the references the load met that name no schema. It
+    /// is the only mutable state a load keeps, and nothing outside this class ever sees it.
+    /// </summary>
+    private sealed class Draft
+    {
+        private readonly Dictionary<string, int> _positions = new(StringComparer.Ordinal);
+
+        public Draft(JsonDocument document) => Document = document;
+
+        public JsonDocument Document { get; }
+
+        public string? DefaultBaseUrl { get; set; }
+
+        public List<SchemaInfo> Schemas { get; } = [];
+
+        public List<OperationInfo> Operations { get; } = [];
+
+        public Dictionary<string, SchemaInfo> ByName { get; } = new(StringComparer.Ordinal);
+
+        public Dictionary<string, SchemaInfo> ByPointer { get; } = new(StringComparer.Ordinal);
+
+        public Dictionary<string, SecurityScheme> SecuritySchemes { get; } = new(StringComparer.Ordinal);
+
+        public HashSet<string> Untyped { get; } = new(StringComparer.Ordinal);
+
+        public SchemaInfo? SchemaOf(string reference) =>
+            SchemaIndex.Of(ByName, ByPointer, reference);
+
+        public void Add(SchemaInfo schema, string? pointer = null)
+        {
+            _positions[schema.Name] = Schemas.Count;
+            Schemas.Add(schema);
+            ByName[schema.Name] = schema;
+            if (pointer is not null)
+            {
+                ByPointer[pointer] = schema;
+            }
+        }
+
+        /// <summary>
+        /// Puts a schema in place of the one registered under the same name. Every pointer that
+        /// named it follows, so both indexes keep answering the one instance.
+        /// </summary>
+        public void Replace(SchemaInfo schema)
+        {
+            Schemas[_positions[schema.Name]] = schema;
+            ByName[schema.Name] = schema;
+
+            var name = schema.Name;
+            foreach (var pointer in ByPointer
+                .Where(entry => entry.Value.Name == name)
+                .Select(static entry => entry.Key)
+                .ToList())
+            {
+                ByPointer[pointer] = schema;
+            }
+        }
+
+        /// <summary>
+        /// The settled document: one canonical order for the schemas and their members, and the two
+        /// indexes rebuilt over the very instances the list holds.
+        /// </summary>
+        public Spec Build()
+        {
+            var schemas = Schemas
+                .OrderBy(static schema => schema.Name, StringComparer.Ordinal)
+                .Select(static schema => schema with
+                {
+                    Properties =
+                    [
+                        .. schema.Properties.OrderBy(
+                            static property => property.JsonName,
+                            StringComparer.Ordinal),
+                    ],
+                    Children = [.. schema.Children.OrderBy(static child => child, StringComparer.Ordinal)],
+                })
+                .ToArray();
+            var byName = schemas.ToDictionary(static schema => schema.Name, StringComparer.Ordinal);
+            var byPointer = ByPointer.ToDictionary(
+                static entry => entry.Key,
+                entry => byName[entry.Value.Name],
+                StringComparer.Ordinal);
+
+            return new Spec
+            {
+                Document = Document,
+                DefaultBaseUrl = DefaultBaseUrl,
+                UntypedReferences = [.. Untyped.Order(StringComparer.Ordinal)],
+                Schemas = schemas,
+                ByName = byName,
+                ByPointer = byPointer,
+                SecuritySchemes = SecuritySchemes,
+                Operations = [.. Operations],
+            };
+        }
+    }
 }
