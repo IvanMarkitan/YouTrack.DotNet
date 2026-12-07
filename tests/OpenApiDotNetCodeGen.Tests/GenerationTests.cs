@@ -1,6 +1,7 @@
 namespace OpenApiDotNetCodeGen.Tests;
 
 using System.Globalization;
+using System.Text.Json.Nodes;
 
 /// <summary>Guards the public facade: results and counts, not console output.</summary>
 public sealed class GenerationTests
@@ -407,6 +408,136 @@ public sealed class GenerationTests
             Assert.Contains("[JsonPolymorphic(TypeDiscriminatorPropertyName = \"kind\")]", animal);
             Assert.Contains("[JsonDerivedType(typeof(Cat), \"Cat\")]", animal);
             Assert.Contains("[JsonDerivedType(typeof(Dog), \"Dog\")]", animal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_ServesARemoteBaseAndEmitsTheHierarchyItAnchors()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/pets": {
+                      "get": {
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/json": { "schema": { "$ref": "#/components/schemas/Kitten" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Animal": {
+                        "type": "object",
+                        "discriminator": {
+                          "propertyName": "kind",
+                          "mapping": { "dog": "https://schemas.test/pets.json#/components/schemas/Dog" }
+                        },
+                        "properties": { "kind": { "type": "string" } }
+                      },
+                      "Kitten": {
+                        "allOf": [
+                          { "$ref": "https://schemas.test/pets.json#/components/schemas/Pet" },
+                          { "type": "object", "properties": { "cute": { "type": "boolean" } } }
+                        ]
+                      },
+                      "Kennel": {
+                        "type": "object",
+                        "properties": {
+                          "dogs": {
+                            "type": "array",
+                            "items": { "$ref": "https://schemas.test/pets.json#/components/schemas/Dog" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+            var reads = new Dictionary<string, int>(StringComparer.Ordinal);
+            const string Served =
+                """
+                {
+                  "components": {
+                    "schemas": {
+                      "Pet": {
+                        "type": "object",
+                        "discriminator": {
+                          "propertyName": "kind",
+                          "mapping": { "dog": "#/components/schemas/Dog" }
+                        },
+                        "properties": { "kind": { "type": "string" } }
+                      },
+                      "Dog": {
+                        "allOf": [
+                          { "$ref": "#/components/schemas/Pet" },
+                          { "type": "object", "properties": { "bark": { "type": "string" } } }
+                        ]
+                      }
+                    }
+                  }
+                }
+                """;
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "sdk"),
+                ContractsDirectory = contracts,
+                RemoteDocuments = url =>
+                {
+                    reads[url] = reads.TryGetValue(url, out var seen) ? seen + 1 : 1;
+                    return url == "https://schemas.test/pets.json"
+                        ? SpecDocument.TryParse(Served)
+                        : Result<JsonObject, DocumentFailure>.Fail(
+                            new DocumentFailure.MissingDocument(url, url));
+                },
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Equal(1, reads["https://schemas.test/pets.json"]);
+            Assert.Empty(result.UntypedReferences);
+
+            var models = Path.Combine(contracts, "Models");
+            var pet = File.ReadAllText(
+                Directory.GetFiles(models, "Pet.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("[JsonPolymorphic(TypeDiscriminatorPropertyName = \"kind\")]", pet);
+            Assert.Contains("[JsonDerivedType(typeof(Dog), \"dog\")]", pet);
+            Assert.Contains("[JsonDerivedType(typeof(Kitten), \"Kitten\")]", pet);
+
+            var kitten = File.ReadAllText(
+                Directory.GetFiles(models, "Kitten.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public partial record Kitten : Pet", kitten);
+            Assert.Contains("public bool? Cute { get; init; }", kitten);
+
+            // The subtype the local mapping names is a model of the tree, deriving from the base it
+            // was written against in the document that served it.
+            var dog = File.ReadAllText(
+                Directory.GetFiles(models, "Dog.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("public partial record Dog : Pet", dog);
+            Assert.Contains("public string? Bark { get; init; }", dog);
+
+            var kennel = File.ReadAllText(
+                Directory.GetFiles(models, "Kennel.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains("List<Dog>", kennel);
         }
         finally
         {

@@ -42,12 +42,14 @@ internal static class SpecLoader
     /// Reads the document at <paramref name="path"/>. A document that cannot be read is a failure
     /// rather than an exception, so the caller decides what it is worth.
     /// </summary>
-    public static Result<Spec, DocumentFailure> Load(string path)
+    public static Result<Spec, DocumentFailure> Load(
+        string path,
+        Func<string, Result<JsonObject, DocumentFailure>>? fetch = null)
     {
-        // A document split across files reads like a bundle: every external reference is imported
-        // beside the components before anything else looks at it.
+        // A document split across files or URLs reads like a bundle: every external reference is
+        // imported beside the components before anything else looks at it.
         return SpecDocument.Load(path)
-            .Bind(document => SpecReferences.Resolve(document, path))
+            .Bind(document => SpecReferences.Resolve(document, path, fetch))
             .Map(document => Load(JsonDocument.Parse(document.ToJsonString())));
     }
 

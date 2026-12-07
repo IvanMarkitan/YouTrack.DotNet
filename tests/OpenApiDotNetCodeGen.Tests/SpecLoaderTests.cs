@@ -4447,6 +4447,102 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Load_ServesARemoteDocumentOnceToEveryReferenceIntoIt()
+    {
+        var reads = new Dictionary<string, int>(StringComparer.Ordinal);
+        var spec = LoadRemote(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {
+                "/pets": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "schema": { "$ref": "#/components/schemas/Kitten" } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Animal": {
+                    "type": "object",
+                    "discriminator": {
+                      "propertyName": "kind",
+                      "mapping": { "dog": "https://schemas.test/pets.json#/components/schemas/Dog" }
+                    },
+                    "properties": { "kind": { "type": "string" } }
+                  },
+                  "Kitten": {
+                    "allOf": [
+                      { "$ref": "https://schemas.test/pets.json#/components/schemas/Pet" },
+                      { "type": "object", "properties": { "cute": { "type": "boolean" } } }
+                    ]
+                  },
+                  "Kennel": {
+                    "type": "object",
+                    "properties": {
+                      "dogs": {
+                        "type": "array",
+                        "items": { "$ref": "https://schemas.test/pets.json#/components/schemas/Dog" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """,
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["https://schemas.test/pets.json"] =
+                    """
+                    {
+                      "components": {
+                        "schemas": {
+                          "Pet": {
+                            "type": "object",
+                            "discriminator": {
+                              "propertyName": "kind",
+                              "mapping": { "dog": "#/components/schemas/Dog" }
+                            },
+                            "properties": { "kind": { "type": "string" } }
+                          },
+                          "Dog": {
+                            "allOf": [
+                              { "$ref": "#/components/schemas/Pet" },
+                              { "type": "object", "properties": { "bark": { "type": "string" } } }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                    """,
+            },
+            reads);
+
+        // One GET answers every reference the run makes: the local mapping, the local subtype's base
+        // and the local property that names the remote subtype.
+        Assert.Equal(1, reads["https://schemas.test/pets.json"]);
+        Assert.Empty(spec.UntypedReferences);
+
+        var pet = spec.ByName["Pet"];
+        Assert.Equal(["Dog", "Kitten"], pet.Children);
+        Assert.Equal("Dog", pet.DiscriminatorMapping["dog"]);
+        Assert.Equal("Pet", spec.ByName["Dog"].BaseName);
+        Assert.Equal("Pet", spec.ByName["Kitten"].BaseName);
+
+        // A local mapping that names another document's schema now names the model it was imported
+        // as, so the subtype it points at is the one the hierarchy holds.
+        Assert.Equal("Dog", spec.ByName["Animal"].DiscriminatorMapping["dog"]);
+    }
+
+    [Fact]
     public void Emit_UsesJsonElementForAResponseReferenceThatIsNotASchema()
     {
         var client = EmitClient(
@@ -5204,6 +5300,37 @@ public sealed class SpecLoaderTests
 
     private static Spec LoadFiles(string root, params (string Path, string Text)[] files) =>
         TryLoadFiles(root, files).Value;
+
+    /// <summary>
+    /// Loads a document whose remote references are answered from <paramref name="served"/>, counting
+    /// the URLs the run asks for, so a test can prove one fetch serves every reference into it.
+    /// </summary>
+    private static Spec LoadRemote(
+        string root,
+        IReadOnlyDictionary<string, string> served,
+        IDictionary<string, int> reads)
+    {
+        var directory = Scratch();
+        try
+        {
+            var path = Path.Combine(directory, "openapi.json");
+            File.WriteAllText(path, root);
+            return SpecLoader.Load(
+                path,
+                url =>
+                {
+                    reads[url] = reads.TryGetValue(url, out var seen) ? seen + 1 : 1;
+                    return served.TryGetValue(url, out var text)
+                        ? SpecDocument.TryParse(text)
+                        : Result<JsonObject, DocumentFailure>.Fail(
+                            new DocumentFailure.MissingDocument(url, url));
+                }).Value;
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
 
     /// <summary>The plain namespace imports a file carries, so an alias declaration is not one of them.</summary>
     private static string[] Imports(string text) => text

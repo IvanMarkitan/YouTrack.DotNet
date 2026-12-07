@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>Everything a generation run needs; the library reads and writes only these paths.</summary>
@@ -45,6 +47,14 @@ public sealed record GenerationOptions
     /// library opening the document; the path still names the run and its folders.
     /// </summary>
     public string? DocumentText { get; init; }
+
+    /// <summary>
+    /// What a remote <c>$ref</c> reads, when the caller already holds those documents: the tests
+    /// serve them from a table, so a run against a URL needs no socket. A run that sets nothing
+    /// fetches over the network, and the compiler-facing build, which reaches none, leaves every
+    /// URL external for lint to report.
+    /// </summary>
+    internal Func<string, Result<JsonObject, DocumentFailure>>? RemoteDocuments { get; init; }
 
     /// <summary>
     /// Answers the whole file set and writes nothing: no staging tree, no swap, no manifest and no

@@ -113,8 +113,11 @@ public static class CodeGenerator
         var options = run.Options;
 
         // After the schema check, which reads the document the user wrote: a reference to another
-        // file is imported so the lint and the loader read the whole of a split document.
-        var resolved = SpecReferences.Resolve(run.Document!, options.SpecPath);
+        // file or URL is imported so the lint and the loader read the whole of a split document.
+        var resolved = SpecReferences.Resolve(
+            run.Document!,
+            options.SpecPath,
+            options.RemoteDocuments ?? RemoteDocument.Fetch);
         if (resolved.Failed)
         {
             return Fatal(run, resolved.Failure);

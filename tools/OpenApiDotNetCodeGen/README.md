@@ -50,10 +50,16 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
 2. **Conformance, when asked.** `Documents/SpecSchemaValidator` validates against the schema published
    for the document's own version, using the files embedded from `Schemas/`. Its findings name a
    location such as `#/info/title`.
-3. **Lint, then repair in memory.** `Authoring/SpecLint` reports errors, warnings and the fixes it
+3. **Import, lint, then repair in memory.** `Documents/SpecReferences` rewrites every `$ref` into
+   another file — read from beside the document that writes it — or an `http`/`https` URL, which
+   `Documents/RemoteDocument` reads with one GET and the run keeps for every later reference to it.
+   The target is copied into the component table its position needs, so lint and the loader see the
+   one document a bundle would be. `Authoring/SpecLint` then reports errors, warnings and the fixes it
    applied: errors stop the run, warnings are printed and generation continues, and a 3.1 document
-   that still spells nullability as 3.0's `nullable` is repaired. Anything that would need another
-   file — a dangling or external `$ref`, a Swagger 2.0 document — is reported instead of rewritten.
+   that still spells nullability as 3.0's `nullable` is repaired. What has no target to import — a
+   `$ref` that names nothing, a `urn` or another scheme this run does not read, a Swagger 2.0
+   document — is reported instead of rewritten. The compiler-facing build reaches no network, so it
+   reports a remote reference rather than following it.
    `Authoring/SpecPatcher` then normalizes a security requirement's shape, adds `$type` to a
    discriminator's `required`, wraps `$ref` siblings in `allOf`, and removes a scope only when the
    caller's redaction pattern names it; these are the repairs `tools/patch_openapi.py` used to write to
@@ -145,7 +151,7 @@ nothing about how faithfully the emitted client follows it.
 | Folder | Contents |
 | --- | --- |
 | `Authoring/` | `SpecLint` (the checks and the fixes it may apply), `SpecPatcher` (the credential, discriminator and `$ref` repairs) and `LintReport` with `LintFinding`/`LintSeverity` |
-| `Documents/` | `SpecDocument` (JSON/YAML reader), `SpecDocumentWriter`, `SpecSchemaValidator` and `JsonPointers` |
+| `Documents/` | `SpecDocument` (JSON/YAML reader), `SpecDocumentWriter`, `SpecSchemaValidator`, `SpecReferences` (external `$ref` import), `RemoteDocument` (the one GET a URL costs) and `JsonPointers` |
 | `Emitting/` | `ModelEmitter`, `ClientEmitter`, `InterfaceEmitter`, `ApiEndpointsEmitter`, `ApiSurfaceEmitter`, plus `CodeWriter` and `GeneratedFile` |
 | `Generation/` | `CodeGenerator` (the entry point), `GenerationOptions`, `CodeGenSettings`, `GenerationResult`, `OutputTree`, `ProjectScaffolder` and `OutputManifest` |
 | `Naming/` | `Naming` (identifiers, keywords and XML text), `OperationNaming`, `EndpointNaming`, `SpecIdentity` (the names derived from `info.title`) and `ModelDomainPolicy` (the `flat`/`prefix`/rule-file folder policy) |

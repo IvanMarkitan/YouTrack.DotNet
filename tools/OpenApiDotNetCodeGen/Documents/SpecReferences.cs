@@ -6,20 +6,27 @@ using System.Text.Json.Nodes;
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
-/// Imports what a document reaches through a <c>$ref</c> that names another file, so a document split
-/// across files reads like the one file a bundle would be. The target is copied into the component
-/// table its position needs — a schema beside the components, a parameter beside the parameters — and
-/// the reference becomes local, which is the only form the rest of the generator reads.
+/// Imports what a document reaches through a <c>$ref</c> that names another file or a URL, so a
+/// document split across files reads like the one file a bundle would be. The target is copied into
+/// the component table its position needs — a schema beside the components, a parameter beside the
+/// parameters — and the reference becomes local, which is the only form the rest of the generator
+/// reads.
 /// </summary>
 internal static class SpecReferences
 {
     /// <summary>
     /// Rewrites every external reference <paramref name="document"/> reaches, reading each file
-    /// relative to the document that writes the reference. A remote URL is not fetched: fetching would
-    /// make a run depend on the network, so it stays external and lint keeps warning about it.
+    /// relative to the document that writes the reference and each URL with one GET. A URL is read
+    /// into a component the same way a file is, so a remote base or subtype is typed rather than
+    /// reported; a scheme this run does not fetch stays external and lint keeps warning about it.
+    /// <paramref name="fetch"/> answers a URL, and a run that has none — the compiler-facing build,
+    /// which reaches no network — leaves every URL external.
     /// </summary>
-    public static Result<JsonObject, DocumentFailure> Resolve(JsonObject document, string path) =>
-        new Resolution(document, path).Run();
+    public static Result<JsonObject, DocumentFailure> Resolve(
+        JsonObject document,
+        string path,
+        Func<string, Result<JsonObject, DocumentFailure>>? fetch = null) =>
+        new Resolution(document, path, fetch).Run();
 
     /// <summary>The component tables an imported target can be placed in.</summary>
     private enum Table
@@ -41,13 +48,18 @@ internal static class SpecReferences
     {
         private readonly JsonObject _document;
         private readonly string _path;
+        private readonly Func<string, Result<JsonObject, DocumentFailure>>? _fetch;
         private readonly Dictionary<string, JsonObject> _documents = new(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _imported = new(StringComparer.Ordinal);
 
-        public Resolution(JsonObject document, string path)
+        public Resolution(
+            JsonObject document,
+            string path,
+            Func<string, Result<JsonObject, DocumentFailure>>? fetch)
         {
             _document = document;
             _path = Path.GetFullPath(path);
+            _fetch = fetch;
             _documents[_path] = document;
         }
 
@@ -149,9 +161,9 @@ internal static class SpecReferences
 
         /// <summary>
         /// The local reference that stands for <paramref name="reference"/> read in
-        /// <paramref name="source"/>, or the reference itself when it stays external: a URL is not
-        /// fetched, and a target no component table can hold is left to lint. A reference that
-        /// names nothing is the failure the run reports.
+        /// <paramref name="source"/>, or the reference itself when it stays external: a scheme this
+        /// run does not read, and a target no component table can hold, are left to lint. A reference
+        /// that names nothing is the failure the run reports.
         /// </summary>
         private Result<string, DocumentFailure> Rewrite(string reference, string source, Table table)
         {
@@ -168,25 +180,32 @@ internal static class SpecReferences
                     : Import(source, fragment, table).Map(local => local ?? reference);
             }
 
-            if (IsRemote(file))
-            {
-                return Result<string, DocumentFailure>.Ok(reference);
-            }
-
             // A URI a schema in the referring document declares as its $id names that schema, not a
-            // file beside it, so the reference stays for the loader to resolve.
+            // document beside it, so the reference stays for the loader to resolve.
             if (_documents.TryGetValue(source, out var document) &&
                 JsonPointers.Resolve(document, file) is not null)
             {
                 return Result<string, DocumentFailure>.Ok(reference);
             }
 
+            if (IsRemote(file))
+            {
+                return IsFetchable(file) && _fetch is not null
+                    ? Import(file, fragment, table).Map(local => local ?? reference)
+                    : Result<string, DocumentFailure>.Ok(reference);
+            }
+
             string target;
             try
             {
-                target = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, file));
+                // A reference written inside a fetched document is relative to that URL, so it is
+                // resolved the way a browser would rather than against a folder on this machine.
+                target = IsRemote(source)
+                    ? new Uri(new Uri(source, UriKind.Absolute), file).AbsoluteUri
+                    : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, file));
             }
-            catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+            catch (Exception exception) when (exception is
+                ArgumentException or NotSupportedException or PathTooLongException or UriFormatException)
             {
                 return Result<string, DocumentFailure>.Ok(reference);
             }
@@ -198,8 +217,8 @@ internal static class SpecReferences
         /// The local reference that replaces <paramref name="source"/>'s <paramref name="fragment"/>,
         /// or a succeeded result holding <see langword="null"/> when the target is not something a
         /// component table holds, which leaves the reference as written for lint to report. The
-        /// memo is written before the content is walked, so a file that references itself, directly or
-        /// through another file, imports once.
+        /// memo is written before the content is walked, so a document that references itself,
+        /// directly or through another one, imports once.
         /// </summary>
         private Result<string?, DocumentFailure> Import(string source, string fragment, Table table)
         {
@@ -254,11 +273,34 @@ internal static class SpecReferences
                 : Result<string?, DocumentFailure>.Ok(local);
         }
 
+        /// <summary>
+        /// The document <paramref name="source"/> names — a file read from disk or a URL read with
+        /// one GET — kept so the second reference into it costs nothing. A failure from the fetcher
+        /// is already written against the URL, so it is returned as it stands.
+        /// </summary>
         private Result<JsonObject, DocumentFailure> DocumentOf(string source, string reference)
         {
             if (_documents.TryGetValue(source, out var document))
             {
                 return Result<JsonObject, DocumentFailure>.Ok(document);
+            }
+
+            if (IsRemote(source))
+            {
+                if (_fetch is null)
+                {
+                    return Result<JsonObject, DocumentFailure>.Fail(
+                        new DocumentFailure.UnreadableDocument(source, "this run reads no URL"));
+                }
+
+                var fetched = _fetch(source);
+                if (fetched.Failed)
+                {
+                    return fetched;
+                }
+
+                _documents[source] = fetched.Value;
+                return fetched;
             }
 
             if (!File.Exists(source))
@@ -406,6 +448,11 @@ internal static class SpecReferences
             file.Contains("://", StringComparison.Ordinal) ||
             file.StartsWith("//", StringComparison.Ordinal) ||
             file.StartsWith("urn:", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>The one scheme this run reads, since a <c>urn</c> or a bare authority has no body.</summary>
+        private static bool IsFetchable(string file) =>
+            file.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            file.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 
         private static string? Text(JsonNode? node) =>
             node is JsonValue value && value.TryGetValue<string>(out var found) ? found : null;
