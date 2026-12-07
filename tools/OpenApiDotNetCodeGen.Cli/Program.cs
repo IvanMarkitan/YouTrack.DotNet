@@ -1,7 +1,7 @@
 using OpenApiDotNetCodeGen;
 using OpenApiDotNetCodeGen.Cli;
 
-// The verbs are commands in one tree, so the parsed invocation — not args[0] — names the one that runs.
+// The verbs are commands in one tree, so the parsed invocation â€” not args[0] â€” names the one that runs.
 var invocation = Cli.Invoke(args, Console.Out);
 if (invocation.ExitCode is { } exitCode)
 {
@@ -27,16 +27,16 @@ var arguments = new GenerateArguments();
 switch (arguments.Parse(invocation.Arguments))
 {
     case ParseOutcome.Help:
-        Console.Out.WriteLine(Usage.Text);
+        Console.Out.WriteLine(Usage.Generate);
         return 0;
     case ParseOutcome.Invalid:
         Console.Error.WriteLine(arguments.Error);
-        Console.Error.WriteLine(Usage.Text);
+        Console.Error.WriteLine(Usage.Generate);
         return 2;
 }
 
-// A run reads the answers init saved from the folder it writes into — the --output folder, the sdk
-// directory it was given, or the working directory — and never from an ancestor. An explicit flag
+// A run reads the answers init saved from the folder it writes into â€” the --output folder, the sdk
+// directory it was given, or the working directory â€” and never from an ancestor. An explicit flag
 // wins over the file, and the file wins over the derivation below.
 var root = arguments.OutputDirectory is { } outputDirectory
     ? Path.GetFullPath(outputDirectory)
@@ -59,26 +59,68 @@ if (configPath is not null)
     }
 }
 
-var documentedPath = arguments.SpecPath;
-if (documentedPath is null)
-{
-    Console.Error.WriteLine("expected <openapi.json|yaml> [sdk-directory] [contracts-directory].");
-    Console.Error.WriteLine(Usage.Text);
-    return 2;
-}
-
 if (arguments.ConflictAfterDefaults() is { } conflict)
 {
     Console.Error.WriteLine(conflict);
-    Console.Error.WriteLine(Usage.Text);
+    Console.Error.WriteLine(Usage.Generate);
     return 2;
 }
 
-// A document named by the file is relative to that file's folder, so --output can point at the
-// project while the command runs from somewhere else.
-var specPath = specFromConfig
-    ? Path.GetFullPath(documentedPath, root)
-    : Path.GetFullPath(documentedPath);
+// A --url run downloads the export, patches it and writes it under specs/ before generating, so the
+// tree it emits is the one the checked-in document reproduces; the run itself is then the same as a
+// run over that file.
+string specPath;
+if (arguments.Url is { } url)
+{
+    var fetched = await RefreshService.RefreshAsync(
+        url, "specs", arguments.RewriteHost, arguments.RedactScopes);
+    CliOutput.WriteLint(fetched.LintFindings, Console.Out);
+
+    if (fetched.Status == RefreshStatus.Rejected)
+    {
+        var errors = fetched.LintFindings.Count(finding => finding.Severity == LintSeverity.Error);
+        Console.Error.WriteLine(
+            $"{CliStyle.Label("aborted", Console.Error)}{errors} lint error(s); nothing was written.");
+        return 2;
+    }
+
+    if (fetched.Destination is not { } downloaded)
+    {
+        Console.Error.WriteLine(
+            $"{CliStyle.Label("error", Console.Error)}{url}: {fetched.Failure?.Message ?? "no document was written"}");
+        return 2;
+    }
+
+    CliOutput.WritePatch(fetched.Patch, fetched.Warnings, Console.Out);
+    Console.Out.WriteLine($"source:     {url}");
+    if (fetched.Description is { Length: > 0 } description)
+    {
+        Console.Out.WriteLine($"export:     {description}");
+    }
+
+    foreach (var problem in fetched.Problems)
+    {
+        Console.Out.WriteLine($"{CliStyle.Label("warning", Console.Out)}{problem}");
+    }
+
+    specPath = downloaded;
+}
+else
+{
+    var documentedPath = arguments.SpecPath;
+    if (documentedPath is null)
+    {
+        Console.Error.WriteLine("expected <openapi.json|yaml> [sdk-directory] [contracts-directory].");
+        Console.Error.WriteLine(Usage.Generate);
+        return 2;
+    }
+
+    // A document named by the file is relative to that file's folder, so --output can point at the
+    // project while the command runs from somewhere else.
+    specPath = specFromConfig
+        ? Path.GetFullPath(documentedPath, root)
+        : Path.GetFullPath(documentedPath);
+}
 
 string sdkDirectory;
 string? contractsDirectory;
@@ -110,7 +152,7 @@ else
         Console.Error.WriteLine(
             $"cannot name a project after the drive root '{root}'; pass an sdk directory, " +
             "--output <folder> or --project-name <name>.");
-        Console.Error.WriteLine(Usage.Text);
+        Console.Error.WriteLine(Usage.Generate);
         return 2;
     }
 
@@ -236,19 +278,13 @@ return 0;
 
 static int Validate(string[] args)
 {
-    if (args.Length == 1 && args[0] is "-h" or "--help")
-    {
-        Console.Out.WriteLine(Usage.Text);
-        return 0;
-    }
-
     var parse = Cli.ValidateVerb.Parse(args);
     var documented = args.Length == 1 && parse.Errors.Count == 0
-        ? parse.GetValue(Cli.ValidateShape.Spec)
+        ? parse.GetValue(Cli.ValidateShape.Document)
         : null;
     if (documented is null || string.IsNullOrWhiteSpace(documented))
     {
-        Console.Error.WriteLine(Usage.Text);
+        Console.Error.WriteLine(Usage.Validate);
         return 2;
     }
 

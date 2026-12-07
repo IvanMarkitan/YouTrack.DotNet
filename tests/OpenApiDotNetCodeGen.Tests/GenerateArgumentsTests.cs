@@ -282,6 +282,86 @@ public sealed class GenerateArgumentsTests
         Assert.False(arguments.ToOptions("openapi.json", "root", null).Container);
     }
 
+    [Fact]
+    public void Url_FetchesTheDocumentInsteadOfReadingOne()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["--url", "https://example.test/api/openapi.json", "--no-scaffold"]);
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.Equal("https://example.test/api/openapi.json", arguments.Url);
+        Assert.Null(arguments.SpecPath);
+    }
+
+    [Fact]
+    public void Url_TakesThePatchOptionsRefreshTakes()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(
+            ["--url", "https://example.test/api/openapi.json", "--rewrite-host", "example.test", "--redact-scopes", "^perm-"]);
+
+        Assert.Equal(ParseOutcome.Valid, outcome);
+        Assert.Equal("example.test", arguments.RewriteHost);
+        Assert.Equal("^perm-", arguments.RedactScopes);
+    }
+
+    [Fact]
+    public void Url_WithADocumentPath_IsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "--url", "https://example.test/api/openapi.json"]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Contains("no document path can be given", arguments.Error);
+    }
+
+    [Theory]
+    [InlineData("not-a-url")]
+    [InlineData("ftp://example.test/openapi.json")]
+    [InlineData("openapi.json")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Url_ThatIsNotAnAbsoluteHttpUrl_IsRefused(string url)
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["--url", url]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Contains("--url", arguments.Error);
+    }
+
+    [Fact]
+    public void RewriteHost_WithoutAUrlRun_IsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["openapi.json", "--rewrite-host", "example.test"]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Contains("applies to a --url run", arguments.Error);
+    }
+
+    [Fact]
+    public void RewriteHost_ThatIsAUrl_IsRefused()
+    {
+        var arguments = new GenerateArguments();
+        var outcome = arguments.Parse(["--url", "https://example.test/a.json", "--rewrite-host", "https://example.test"]);
+
+        Assert.Equal(ParseOutcome.Invalid, outcome);
+        Assert.Contains("host[:port]", arguments.Error);
+    }
+
+    [Fact]
+    public void Url_LeavesASavedDocumentUnread()
+    {
+        var arguments = new GenerateArguments();
+
+        Assert.Equal(ParseOutcome.Valid, arguments.Parse(["--url", "https://example.test/a.json"]));
+        arguments.FillFrom(new ProjectDefaults { SpecPath = "specs/acme.json" }, "apigen.config.json");
+
+        // The URL is the document this run downloads, so the saved one is not a second source.
+        Assert.Null(arguments.SpecPath);
+    }
+
     private static (ParseOutcome Outcome, GenerateArguments Arguments) Parse(params string[] options)
     {
         var arguments = new GenerateArguments();

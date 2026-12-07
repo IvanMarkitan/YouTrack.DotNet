@@ -6,13 +6,16 @@ generation logic of its own.
 
 ```
 usage: OpenApiDotNetCodeGen.Cli <openapi.json|yaml> [sdk-directory] [contracts-directory] [options]
+       OpenApiDotNetCodeGen.Cli generate [<openapi.json|yaml>] [sdk-directory] [contracts-directory] [options]
        OpenApiDotNetCodeGen.Cli init [<directory>] [--yes] [options]
        OpenApiDotNetCodeGen.Cli validate <openapi.json|yaml>
        OpenApiDotNetCodeGen.Cli refresh [--url <openapi-url>] [--specs <directory>]
 ```
 
-There is no `generate` verb: a run that does not start with `init`, `validate` or `refresh` is a
-generation run. The document may be JSON or YAML, and may be OpenAPI 3.0.x, 3.1.x or 3.2.x.
+A run that does not start with `init`, `validate` or `refresh` is a generation run; `generate` may
+also be written out, and then it takes the same positionals and options. Each command answers
+`--help` with its own block, so `refresh --help` lists the refresh options and nothing else. The
+document may be JSON or YAML, and may be OpenAPI 3.0.x, 3.1.x or 3.2.x.
 
 ## Init
 
@@ -76,6 +79,22 @@ configured folder's terms, so the later generate run resolves it.
 ```cmd
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
+
+`--url <url>` takes the document from a URL instead of a path, so the download, the patch and the
+generation are one run:
+
+```cmd
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- generate --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm-|=" --model-domains beside --namespace YouTrack.DotNet
+```
+
+The export is downloaded, patched and written to `<working directory>/specs/<platform>_<version>.json`
+— the same file `refresh` writes, named the same way — and the run then generates from that file, so
+the tree a URL run emits is the one the written document reproduces. `--rewrite-host <host[:port]>` and
+`--redact-scopes <regex>` are the two options `refresh` takes for the same job, and both apply to the
+copy this run writes. The report names the URL on a `source:` line and the export on an `export:` line
+above the `spec:` line the written file gets. A document path and `--url` cannot be given together, and
+a configured project whose `apigen.config.json` names a document ignores that path for the URL. A
+download that fails, a document the lint rejects, and a run the generator refuses all exit `2`.
 
 The run reads `apigen.config.json` from the folder it writes into — the `--output` folder, the sdk
 directory it is given, or the working directory, never a parent — and treats its answers as defaults:
@@ -253,7 +272,9 @@ folders:    19 folder(s), 3 holding one (largest CustomFields, 56)
 ```
 
 `schema:` appears only with `--validate`, `lint:` only when the document produced a finding, `fixed:`
-only when the run repaired or removed something, and `warning:` once per item; `policy:` names what
+only when the run repaired or removed something, and `warning:` once per item; a `--url` run adds
+`source:` naming the URL it downloaded and `export:` naming the title and version it read, above the
+`spec:` line of the file it wrote; `policy:` names what
 chose the model folders — `prefix`, `flat`, or the rule file it read — and `folders:` reports how the
 folders came out; `schemas:` appears only with `--json-schema` and names the schema tree with its file
 count; `domains:` names the rule file `--write-model-domains` wrote;

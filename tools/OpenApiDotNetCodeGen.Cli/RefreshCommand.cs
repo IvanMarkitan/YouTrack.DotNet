@@ -8,11 +8,11 @@ internal static class RefreshCommand
         switch (Cli.Scan(args, Cli.RefreshShape.Arity, out var scanError))
         {
             case ParseOutcome.Help:
-                output.WriteLine(Usage.Text);
+                output.WriteLine(Usage.Refresh);
                 return 0;
             case ParseOutcome.Invalid:
                 error.WriteLine(scanError);
-                error.WriteLine(Usage.Text);
+                error.WriteLine(Usage.Refresh);
                 return 2;
         }
 
@@ -20,7 +20,7 @@ internal static class RefreshCommand
         if (parse.Errors.Count > 0)
         {
             error.WriteLine(parse.Errors[0].Message);
-            error.WriteLine(Usage.Text);
+            error.WriteLine(Usage.Refresh);
             return 2;
         }
 
@@ -33,7 +33,7 @@ internal static class RefreshCommand
         if (string.IsNullOrWhiteSpace(url))
         {
             error.WriteLine("refresh needs --url <openapi-url> or the OPENAPI_URL variable.");
-            error.WriteLine(Usage.Text);
+            error.WriteLine(Usage.Refresh);
             return 2;
         }
 
@@ -44,7 +44,7 @@ internal static class RefreshCommand
              string.IsNullOrWhiteSpace(rewriteHost)))
         {
             error.WriteLine("--rewrite-host takes a host[:port], not a URL.");
-            error.WriteLine(Usage.Text);
+            error.WriteLine(Usage.Refresh);
             return 2;
         }
 

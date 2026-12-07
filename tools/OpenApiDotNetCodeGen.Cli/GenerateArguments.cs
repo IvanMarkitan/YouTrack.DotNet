@@ -25,6 +25,13 @@ internal sealed class GenerateArguments
 
     public bool ValidateSchema { get; private set; }
 
+    /// <summary>The export a <c>--url</c> run downloads, patches and generates from.</summary>
+    public string? Url { get; private set; }
+
+    public string? RewriteHost { get; private set; }
+
+    public string? RedactScopes { get; private set; }
+
     public string? Namespace { get; private set; }
 
     public string? ContractsNamespace { get; private set; }
@@ -122,6 +129,9 @@ internal sealed class GenerateArguments
         SdkDirectory = parse.GetValue(Cli.GenerateShape.SdkDirectory);
         ContractsDirectory = parse.GetValue(Cli.GenerateShape.ContractsDirectory);
         ValidateSchema = parse.GetValue(Cli.GenerateShape.ValidateSchema);
+        Url = parse.GetValue(Cli.GenerateShape.Url);
+        RewriteHost = parse.GetValue(Cli.GenerateShape.RewriteHost);
+        RedactScopes = parse.GetValue(Cli.GenerateShape.RedactScopes);
         Namespace = parse.GetValue(Cli.GenerateShape.Namespace);
         ContractsNamespace = parse.GetValue(Cli.GenerateShape.ContractsNamespace);
         ClientClassName = parse.GetValue(Cli.GenerateShape.Client);
@@ -182,6 +192,43 @@ internal sealed class GenerateArguments
         if (WriteModelDomains is not null && string.IsNullOrWhiteSpace(WriteModelDomains))
         {
             return Fail("--write-model-domains needs a file path.");
+        }
+
+        // A --url run downloads the document the positional would name, so it takes one or the other.
+        if (Url is not null)
+        {
+            if (string.IsNullOrWhiteSpace(Url))
+            {
+                return Fail("--url must be an OpenAPI export URL, not whitespace.");
+            }
+
+            if (!Uri.TryCreate(Url, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                return Fail("--url must be an absolute http or https URL.");
+            }
+
+            if (SpecPath is not null)
+            {
+                return Fail("--url names the document to fetch, so no document path can be given with it.");
+            }
+        }
+        else if (RewriteHost is not null)
+        {
+            return Fail("--rewrite-host applies to a --url run, which is the run that downloads.");
+        }
+        else if (RedactScopes is not null)
+        {
+            return Fail("--redact-scopes applies to a --url run, which is the run that downloads.");
+        }
+
+        if (RewriteHost is not null &&
+            (RewriteHost.Contains("://", StringComparison.Ordinal) ||
+             RewriteHost.Contains('/') ||
+             RewriteHost.Contains('\\') ||
+             string.IsNullOrWhiteSpace(RewriteHost)))
+        {
+            return Fail("--rewrite-host takes a host[:port], not a URL.");
         }
 
         // Path.GetFullPath rejects an empty or blank value with an ArgumentException, so a path is
@@ -343,7 +390,11 @@ internal sealed class GenerateArguments
                 $"{configPath}: 'Project.Name' must be a name with no path characters.");
         }
 
-        SpecPath ??= defaults.SpecPath;
+        // A --url run fetches its own document, so the saved one is not a document this run lacks.
+        if (Url is null)
+        {
+            SpecPath ??= defaults.SpecPath;
+        }
         ProjectName ??= defaults.ProjectName;
         SplitProjects |= defaults.SplitProjects;
         if (!_containerGiven && defaults.Container is { } savedContainer)

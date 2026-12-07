@@ -94,6 +94,15 @@ internal static class Cli
         public static System.CommandLine.Option<bool> ValidateSchema { get; } =
             new("--validate") { Description = "Check the official OpenAPI JSON Schema first." };
 
+        public static System.CommandLine.Option<string> Url { get; } =
+            new("--url") { Description = "Download the document from this URL instead of reading a file." };
+
+        public static System.CommandLine.Option<string> RewriteHost { get; } =
+            new("--rewrite-host") { Description = "With --url, the host[:port] written into servers[0].url." };
+
+        public static System.CommandLine.Option<string> RedactScopes { get; } =
+            new("--redact-scopes") { Description = "With --url, the regex matching security scopes to remove." };
+
         public static System.CommandLine.Option<string> Namespace { get; } =
             new("--namespace") { Description = "Emitted client namespace." };
 
@@ -202,6 +211,9 @@ internal static class Cli
             new Dictionary<string, (OptionArity, string?)>(StringComparer.Ordinal)
             {
                 ["--validate"] = (OptionArity.Switch, null),
+                ["--url"] = (OptionArity.Value, "--url needs an OpenAPI export URL."),
+                ["--rewrite-host"] = (OptionArity.Value, "--rewrite-host takes a host[:port], not a URL."),
+                ["--redact-scopes"] = (OptionArity.Value, "--redact-scopes needs a regex."),
                 ["--namespace"] = (OptionArity.Value, null),
                 ["--contracts-namespace"] = (OptionArity.Value, null),
                 ["--client"] = (OptionArity.Value, null),
@@ -357,8 +369,8 @@ internal static class Cli
     /// <summary>The validate shape: the one document to check.</summary>
     internal static class ValidateShape
     {
-        public static System.CommandLine.Argument<string?> Spec { get; } =
-            new("spec") { Arity = ArgumentArity.ZeroOrOne, Description = "The document to validate." };
+        public static System.CommandLine.Argument<string?> Document { get; } =
+            new("document") { Arity = ArgumentArity.ZeroOrOne, Description = "The document to validate." };
     }
 
     /// <summary>The refresh shape: where the export comes from and where the patched copy lands.</summary>
@@ -388,7 +400,8 @@ internal static class Cli
 
     /// <summary>
     /// Reads the verb <paramref name="args"/> names, and hands the tokens after it to that verb. A
-    /// bare run is the generate verb, and <c>-h</c> or <c>--help</c> anywhere prints the usage text.
+    /// bare run is the generate verb, and <c>-h</c> or <c>--help</c> prints the help of the command
+    /// the parser reached, so a verb answers with its own block and the root with the whole usage.
     /// </summary>
     public static Invocation Invoke(string[] args, TextWriter output)
     {
@@ -398,13 +411,7 @@ internal static class Cli
 
         if (parse.Action is System.CommandLine.Help.HelpAction)
         {
-            // init and refresh print help of their own, which is longer than the shared usage block.
-            if (verb is "init" or "refresh")
-            {
-                return new Invocation(verb, args[1..], null);
-            }
-
-            output.WriteLine(Usage.Text);
+            output.WriteLine(Usage.For(verb == name ? name : "root"));
             return new Invocation("help", [], 0);
         }
 
@@ -429,7 +436,8 @@ internal static class Cli
 
         System.CommandLine.Option[] generateOptions =
         [
-            GenerateShape.ValidateSchema, GenerateShape.Namespace, GenerateShape.ContractsNamespace, GenerateShape.Client,
+            GenerateShape.ValidateSchema, GenerateShape.Url, GenerateShape.RewriteHost, GenerateShape.RedactScopes,
+            GenerateShape.Namespace, GenerateShape.ContractsNamespace, GenerateShape.Client,
             GenerateShape.Interface, GenerateShape.Service, GenerateShape.BaseUrl, GenerateShape.FileSuffix, GenerateShape.ModelDomains,
             GenerateShape.FallbackModelDomain, GenerateShape.WriteModelDomains, GenerateShape.CompactModelDomains,
             GenerateShape.StrictModelDomains, GenerateShape.JsonSchema, GenerateShape.Scaffold, GenerateShape.NoScaffold,
@@ -452,7 +460,7 @@ internal static class Cli
             init.Add(option);
         }
 
-        validate.Add(ValidateShape.Spec);
+        validate.Add(ValidateShape.Document);
         refresh.Add(RefreshShape.Url);
         refresh.Add(RefreshShape.Specs);
         refresh.Add(RefreshShape.RewriteHost);

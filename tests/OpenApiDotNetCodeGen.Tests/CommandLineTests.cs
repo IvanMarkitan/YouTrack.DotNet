@@ -5,8 +5,8 @@ namespace OpenApiDotNetCodeGen.Tests;
 
 /// <summary>
 /// Pins the command line tree itself: the four verbs exist as commands, the generate shape sits on
-/// the root as well as on its verb, and an invocation is dispatched by what the parser read rather
-/// than by the first raw token.
+/// the root as well as on its verb, an invocation is dispatched by what the parser read rather than
+/// by the first raw token, and each verb answers with help of its own.
 /// </summary>
 public sealed class CommandLineTests
 {
@@ -21,8 +21,10 @@ public sealed class CommandLineTests
         Assert.Equal(3, CommandLine.Root.Arguments.Count);
         Assert.Contains(CommandLine.GenerateShape.Namespace, CommandLine.Root.Options);
         Assert.Contains(CommandLine.GenerateShape.Namespace, CommandLine.GenerateVerb.Options);
+        Assert.Contains(CommandLine.GenerateShape.Url, CommandLine.Root.Options);
+        Assert.Contains(CommandLine.GenerateShape.Url, CommandLine.GenerateVerb.Options);
         Assert.Contains(CommandLine.InitShape.Yes, CommandLine.InitVerb.Options);
-        Assert.Contains(CommandLine.ValidateShape.Spec, CommandLine.ValidateVerb.Arguments);
+        Assert.Contains(CommandLine.ValidateShape.Document, CommandLine.ValidateVerb.Arguments);
         Assert.Contains(CommandLine.RefreshShape.Url, CommandLine.RefreshVerb.Options);
     }
 
@@ -67,17 +69,67 @@ public sealed class CommandLineTests
         var help = CommandLine.Invoke(["--help"], output);
 
         Assert.Equal(0, help.ExitCode);
+        Assert.Equal("help", help.Command);
         Assert.Equal(Usage.Text, output.ToString().TrimEnd('\r', '\n'));
     }
 
-    [Fact]
-    public void Invoke_LeavesTheVerbsOwnHelpToIt()
+    [Theory]
+    [InlineData("generate")]
+    [InlineData("init")]
+    [InlineData("validate")]
+    [InlineData("refresh")]
+    public void Invoke_PrintsTheHelpOfTheVerbItReached(string verb)
     {
-        // init and refresh answer -h with help of their own, which is longer than the shared block.
-        var init = CommandLine.Invoke(["init", "-h"], TextWriter.Null);
+        var output = new StringWriter();
 
-        Assert.Equal("init", init.Command);
-        Assert.Equal(["-h"], init.Arguments);
-        Assert.Equal("refresh", CommandLine.Invoke(["refresh", "--help"], TextWriter.Null).Command);
+        var help = CommandLine.Invoke([verb, "--help"], output);
+
+        Assert.Equal(0, help.ExitCode);
+        Assert.Equal("help", help.Command);
+        Assert.Equal(Usage.For(verb), output.ToString().TrimEnd('\r', '\n'));
+    }
+
+    [Fact]
+    public void VerbHelp_ListsThatVerbsOptionsAndNoOthers()
+    {
+        // A verb's block is built from its own shape, so an option another verb takes cannot appear.
+        foreach (var option in CommandLine.GenerateShape.Arity.Keys)
+        {
+            Assert.Contains(option, Usage.Generate);
+        }
+
+        foreach (var option in CommandLine.InitShape.Arity.Keys)
+        {
+            Assert.Contains(option, Usage.Init);
+        }
+
+        foreach (var option in CommandLine.RefreshShape.Arity.Keys)
+        {
+            Assert.Contains(option, Usage.Refresh);
+        }
+
+        Assert.DoesNotContain("--namespace", Usage.Refresh);
+        Assert.DoesNotContain("--package-version", Usage.Refresh);
+        Assert.DoesNotContain("--namespace", Usage.Validate);
+        Assert.DoesNotContain("--url", Usage.Validate);
+        Assert.DoesNotContain("--specs", Usage.Generate);
+        Assert.DoesNotContain("--yes", Usage.Generate);
+    }
+
+    [Fact]
+    public void NoPositionalArgument_IsNamedTwiceBetweenVerbs()
+    {
+        // The root carries the generate positionals for a bare run, so it is not one of the verbs
+        // here; a name two verbs share would make their usage lines ambiguous.
+        var names = new[]
+            {
+                CommandLine.GenerateVerb, CommandLine.InitVerb, CommandLine.ValidateVerb, CommandLine.RefreshVerb,
+            }
+            .SelectMany(static command => command.Arguments.Select(static argument => argument.Name))
+            .ToList();
+
+        Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
+        Assert.Contains("document", names);
+        Assert.DoesNotContain("spec", names.GetRange(3, names.Count - 3));
     }
 }

@@ -1,13 +1,34 @@
 namespace OpenApiDotNetCodeGen.Cli;
 
+/// <summary>
+/// The help each command answers with. The root prints every verb, because a bare run generates and
+/// a reader arriving at <c>--help</c> needs to see the three verbs beside it; a verb prints its own
+/// block only, so <c>refresh --help</c> never lists a generate option and <c>init --help</c> names the
+/// questions it asks. The generate blocks share one options list with the root, so the two cannot drift.
+/// </summary>
 internal static class Usage
 {
-    internal const string Text = """
+    /// <summary>The command the help belongs to; <c>root</c> answers with the whole usage block.</summary>
+    internal static string For(string command) => command switch
+    {
+        "generate" => Generate,
+        "init" => Init,
+        "validate" => Validate,
+        "refresh" => Refresh,
+        _ => Text,
+    };
+
+    private const string UsageLines =
+        """
         usage: OpenApiDotNetCodeGen.Cli <openapi.json|yaml> [sdk-directory] [contracts-directory] [options]
+               OpenApiDotNetCodeGen.Cli generate [<openapi.json|yaml>] [sdk-directory] [contracts-directory] [options]
                OpenApiDotNetCodeGen.Cli init [<directory>] [--yes] [options]
                OpenApiDotNetCodeGen.Cli validate <openapi.json|yaml>
                OpenApiDotNetCodeGen.Cli refresh [--url <openapi-url>] [--specs <directory>]
+        """;
 
+    private const string Intro =
+        """
         The document may be JSON or YAML. Generation reads OpenAPI 3.0.x, 3.1.x and 3.2.x.
 
         A run reads apigen.config.json, the file init writes, from the folder it writes into — the
@@ -41,8 +62,18 @@ internal static class Usage
         Every product name defaults to the document: info.title with a version tail and words such as
         API and REST dropped, so "Stripe REST API" yields Stripe, StripeClient and IStripeApi; the
         spec file name is used when the title is missing. An option always wins.
+        """;
 
+    private const string GenerationOptions =
+        """
         options for generation:
+          --url <url>                    download the document from this URL instead of reading a
+                                         file; the run fetches, patches and writes it to
+                                         <working directory>/specs/<platform>_<version>.json, then
+                                         generates from that copy
+          --rewrite-host <host[:port]>   with --url, the host written into servers[0].url so the
+                                         written copy stays installation-neutral
+          --redact-scopes <regex>        with --url, the regex matching security scopes to remove
           --validate                     check the official OpenAPI JSON Schema first
           --namespace <name>             emitted client namespace (default: from info.title)
           --contracts-namespace <name>   emitted model namespace (default: <namespace>.Contracts)
@@ -95,7 +126,10 @@ internal static class Usage
                                          default)
           --no-container                 write the projects directly in the root, with no <name>Api
                                          folder above them
+        """;
 
+    private const string PackageOptions =
+        """
         package options apply to --scaffold only; every package property is written, and a value the author
         leaves out becomes a placeholder that keeps the package from packing until it is replaced:
           --package-version <version>    package version (default: 0.0.0)
@@ -117,9 +151,13 @@ internal static class Usage
           --package-icon <path>          packed icon, relative to the project (default: icon-128.png)
         pass "" for --package-url, --package-tags, --package-license, --package-readme or
         --package-icon to leave that property out of the csproj instead.
+        """;
 
-        validate reports whether the document conforms to the official schema and writes nothing.
+    private const string ValidateNote =
+        "validate reports whether the document conforms to the official schema and writes nothing.";
 
+    private const string RefreshOptions =
+        """
         refresh downloads a raw OpenAPI export, patches it and writes
         <specs>/<platform>_<version>.json:
           --url            OpenAPI export URL (default: the OPENAPI_URL variable)
@@ -128,12 +166,75 @@ internal static class Usage
                            installation-neutral (default: keep the export's own host)
           --redact-scopes  regex matching security scopes to remove, such as a token the export
                            carries (default: keep every scope)
+        """;
 
+    private const string StatusNote =
+        """
         status labels are colored on a terminal; output redirected to a file or a pipe, TERM=dumb and
         a set NO_COLOR keep them plain.
         """;
 
-    internal const string Init = """
+    internal const string Text =
+        UsageLines
+        + "\n\n"
+        + Intro
+        + "\n\n"
+        + GenerationOptions
+        + "\n\n"
+        + PackageOptions
+        + "\n\n"
+        + ValidateNote
+        + "\n\n"
+        + RefreshOptions
+        + "\n\n"
+        + StatusNote;
+
+    internal const string Generate =
+        """
+        usage: OpenApiDotNetCodeGen.Cli generate [<openapi.json|yaml>] [sdk-directory] [contracts-directory] [options]
+               OpenApiDotNetCodeGen.Cli generate --url <openapi-url> [options]
+
+        A bare run with no verb is this command. The document may be a path or, with --url, a URL the
+        run downloads first: the export is patched and written to
+        <working directory>/specs/<platform>_<version>.json, and the run then generates from that file,
+        so the tree a URL run emits is the one the written document reproduces. JSON and YAML are read,
+        and the versions are OpenAPI 3.0.x, 3.1.x and 3.2.x. A configured project reads the document and
+        the answers from apigen.config.json, which init writes, when no path or --url is given.
+        """
+        + "\n\n"
+        + GenerationOptions
+        + "\n\n"
+        + PackageOptions
+        + "\n\n"
+        + StatusNote;
+
+    internal const string Validate =
+        """
+        usage: OpenApiDotNetCodeGen.Cli validate <openapi.json|yaml>
+
+        Reports whether the document conforms to the official OpenAPI JSON Schema and writes nothing.
+        It prints the version it read and one line per finding, and exits 0 when the document conforms
+        and 2 when it does not or no document is given.
+        """
+        + "\n\n"
+        + StatusNote;
+
+    internal const string Refresh =
+        """
+        usage: OpenApiDotNetCodeGen.Cli refresh [--url <openapi-url>] [--specs <directory>]
+
+        Downloads a raw OpenAPI export, patches it and writes <specs>/<platform>_<version>.json: the
+        platform comes from info.title and the version from info.version. A patched document that still
+        has a problem prints it under problems: and exits 1, a failed download or write exits 1, and bad
+        arguments or a lint rejection exit 2. Generate --url runs the same download before it generates.
+        """
+        + "\n\n"
+        + RefreshOptions
+        + "\n\n"
+        + StatusNote;
+
+    internal const string Init =
+        """
         usage: OpenApiDotNetCodeGen.Cli init [<directory>] [--yes] [options]
 
         Asks the questions a project needs answered and writes them to <directory>/apigen.config.json

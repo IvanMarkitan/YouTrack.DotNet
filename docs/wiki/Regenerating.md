@@ -35,6 +35,19 @@ dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://you
 - Refreshing an unchanged server reproduces the committed file byte for byte, so `git status` stays
   empty.
 
+`generate --url` runs the same download and then generates, patching the export in memory and writing
+it to `<working directory>/specs/<platform>_<version>.json` first, so the tree it emits is the one the
+written document reproduces. It takes `--rewrite-host` and `--redact-scopes` too, which is what makes
+the one-command form below safe to commit:
+
+```
+dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- generate --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|=" --namespace YouTrack.DotNet --contracts-namespace YouTrack.DotNet.Contracts --model-domains beside
+```
+
+The report adds a `source:` line naming the URL and an `export:` line naming what was downloaded, and
+a failed download, a lint rejection or a document the generator refuses exits `2` rather than `1`, so a
+generate run still answers `0` or `2` only.
+
 ## Init
 
 `init [<directory>] [--yes]` writes the answers a project needs to `apigen.config.json` in that folder
