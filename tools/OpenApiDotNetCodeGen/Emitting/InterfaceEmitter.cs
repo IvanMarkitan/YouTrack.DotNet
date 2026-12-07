@@ -29,7 +29,7 @@ internal sealed class InterfaceEmitter
 
     public IReadOnlyList<GeneratedSource> Emit() =>
         _source.Operations
-            .GroupBy(EndpointNaming.Group)
+            .GroupBy(operation => EndpointNaming.Group(operation, _source.Tags))
             .OrderBy(static group => group.Key, StringComparer.Ordinal)
             .Select(group => RenderSlice(group.Key, group.ToList()))
             .ToList();
@@ -70,7 +70,9 @@ internal sealed class InterfaceEmitter
 
         return GeneratedFile.Render(
             writer,
-            Path.Combine(_directory, group, _settings.FileName($"{group}Api")),
+            Path.Combine(
+                EndpointNaming.Folder(_directory, group),
+                _settings.FileName($"{EndpointNaming.Leaf(group)}Api")),
             _settings.Namespace,
             operations.Any(operation => Deprecation.OperationNamesDeprecatedModel(_source, operation)),
             _settings.ContractsImport);

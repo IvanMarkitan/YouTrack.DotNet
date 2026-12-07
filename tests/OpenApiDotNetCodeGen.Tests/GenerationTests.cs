@@ -186,6 +186,79 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_NestsATagBeneathTheParentItDeclares()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "tags": [
+                    { "name": "Issues" },
+                    { "name": "Issue Attachments", "parent": "Issues" }
+                  ],
+                  "paths": {
+                    "/issues": {
+                      "get": {
+                        "tags": [ "Issues" ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/issues/{id}/attachments": {
+                      "get": {
+                        "tags": [ "Issue Attachments" ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": { "Issue": { "type": "object" } } }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // The child tag's slice sits inside its parent's folder, and the parent keeps its own.
+            Assert.True(File.Exists(
+                Path.Combine(sdk, "Features", "Issues", "IssueAttachments", "IssueAttachmentsClient.cs")));
+            Assert.True(File.Exists(Path.Combine(sdk, "Features", "Issues", "IssuesClient.cs")));
+            Assert.False(Directory.Exists(Path.Combine(sdk, "Features", "IssueAttachments")));
+
+            // The nested group's type name runs its segments together, so a route constant is still
+            // a single identifier.
+            var endpoints = File.ReadAllText(Path.Combine(
+                sdk,
+                "Features",
+                "Issues",
+                "IssueAttachments",
+                "IssuesIssueAttachmentsEndpoints.cs"));
+            Assert.Contains("public static class IssuesIssueAttachments", endpoints, StringComparison.Ordinal);
+
+            var client = ReadClient(sdk, "IssueAttachmentsClient.cs");
+            Assert.Contains(
+                "ApiEndpoints.IssuesIssueAttachments.ByIdAttachments",
+                client,
+                StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesNoClassForAUnionSchema()
     {
         var root = Scratch();

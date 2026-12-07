@@ -39,7 +39,7 @@ internal static class ParameterDefaults
     /// falls back to the resource group of the first one, and a second value of the same parameter
     /// reads as <c>IssuesFields2</c>.
     /// </summary>
-    public static Named For(IEnumerable<OperationInfo> operations)
+    public static Named For(IEnumerable<OperationInfo> operations, IEnumerable<TagInfo>? tags = null)
     {
         var taken = new HashSet<string>(StringComparer.Ordinal);
 
@@ -61,7 +61,7 @@ internal static class ParameterDefaults
 
         var named = hoisted
             .GroupBy(static item => item.Expression, StringComparer.Ordinal)
-            .Select(shared => (Name: Unique(Stem(shared), taken), Items: shared.ToList()))
+            .Select(shared => (Name: Unique(Stem(shared, tags), taken), Items: shared.ToList()))
             .ToList();
 
         var names = named
@@ -83,7 +83,8 @@ internal static class ParameterDefaults
     /// lists first. Otherwise the resource group of the first operation that carries it.
     /// </summary>
     private static string Stem(
-        IGrouping<string, (OperationInfo Operation, ParameterInfo Parameter, string Expression)> users)
+        IGrouping<string, (OperationInfo Operation, ParameterInfo Parameter, string Expression)> users,
+        IEnumerable<TagInfo>? tags)
     {
         var elements = users
             .Select(static user => ResponseElement(user.Operation.Response))
@@ -92,7 +93,7 @@ internal static class ParameterDefaults
         var first = users.First();
         var owner = elements.Count == 1 && elements[0] is { } only
             ? only
-            : EndpointNaming.Group(first.Operation);
+            : EndpointNaming.Group(first.Operation, tags);
         return Naming.Pascal(owner) + Naming.Pascal(first.Parameter.Name.TrimStart('@'));
     }
 

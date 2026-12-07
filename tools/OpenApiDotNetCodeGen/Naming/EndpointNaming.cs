@@ -15,13 +15,14 @@ internal static class EndpointNaming
     private static readonly HashSet<string> ContainerSegments =
         new(StringComparer.OrdinalIgnoreCase) { "api", "rest" };
 
-    public static string Group(OperationInfo operation)
+    public static string Group(OperationInfo operation, IEnumerable<TagInfo>? tags = null)
     {
-        // A declared tag says what the operation serves, whatever its path spells.
+        // A declared tag says what the operation serves, whatever its path spells. A tag the
+        // document nests under a parent is grouped beneath it.
         var tag = operation.Tags.FirstOrDefault(static tag => !string.IsNullOrWhiteSpace(tag));
         if (tag is not null)
         {
-            return Naming.Pascal(tag);
+            return Chain(tag, tags ?? []);
         }
 
         var segments = Segments(operation);
@@ -36,6 +37,49 @@ internal static class EndpointNaming
             ? Naming.Pascal(segments[index])
             : RootGroup;
     }
+
+    /// <summary>
+    /// The group a tag names through the hierarchy the root <c>tags</c> array declares: the tag and
+    /// each parent above it, from the root down, joined by a dot. A tag nested under <c>Issues</c>
+    /// therefore reads <c>Issues.IssueAttachments</c> rather than standing alone. A parent the
+    /// document writes but does not declare still names a level, and a chain that repeats a name —
+    /// a document that makes a tag its own ancestor — stops at the repeat rather than looping.
+    /// </summary>
+    private static string Chain(string tag, IEnumerable<TagInfo> tags)
+    {
+        var parents = tags
+            .GroupBy(static value => value.Name, StringComparer.Ordinal)
+            .ToDictionary(
+                static group => group.Key,
+                static group => group.First().Parent,
+                StringComparer.Ordinal);
+
+        var chain = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        string? current = tag;
+        while (!string.IsNullOrWhiteSpace(current) && seen.Add(current))
+        {
+            chain.Add(current);
+            current = parents.GetValueOrDefault(current);
+        }
+
+        chain.Reverse();
+        return string.Join(".", chain.Select(Naming.Pascal));
+    }
+
+    /// <summary>
+    /// The identifier a group's types are named by: its segments run together, so
+    /// <c>Issues.IssueAttachments</c> reads <c>IssuesIssueAttachments</c>. A group with no parent
+    /// keeps the name it had.
+    /// </summary>
+    public static string TypeName(string group) => string.Concat(group.Split('.'));
+
+    /// <summary>The last segment of a group's chain, which names its files.</summary>
+    public static string Leaf(string group) => group[(group.LastIndexOf('.') + 1)..];
+
+    /// <summary>The folder a group's files are written to, one level per segment of its chain.</summary>
+    public static string Folder(string directory, string group) =>
+        Path.Combine([directory, .. group.Split('.')]);
 
     /// <summary><c>v1</c>, <c>V2</c> and <c>v1.0</c> number the API, not a resource.</summary>
     internal static bool IsVersionSegment(string segment)
@@ -169,7 +213,7 @@ internal static class EndpointNaming
                 continue;
             }
 
-            if (name == group)
+            if (name == TypeName(group))
             {
                 // A member may not be named like its enclosing type, so the group's own name falls
                 // back to the numbered Base scheme.

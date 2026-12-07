@@ -51,6 +51,13 @@ internal sealed record Spec
     /// </summary>
     public required IReadOnlyDictionary<string, SecurityScheme> SecuritySchemes { get; init; }
 
+    /// <summary>
+    /// The root <c>tags</c> array, in name order: the hierarchy an operation's first tag is read
+    /// through, so a child tag's operations are grouped beneath the tag it names as its parent. A
+    /// document that declares no tags groups its operations by path alone.
+    /// </summary>
+    public IReadOnlyList<TagInfo> Tags { get; init; } = [];
+
     public required IReadOnlyList<OperationInfo> Operations { get; init; }
 
     /// <summary>
@@ -68,6 +75,7 @@ internal sealed record Spec
         NodeEquality.SameMap(ByName, other.ByName) &&
         NodeEquality.SameMap(ByPointer, other.ByPointer) &&
         NodeEquality.SameMap(SecuritySchemes, other.SecuritySchemes) &&
+        NodeEquality.SameSequence(Tags, other.Tags) &&
         NodeEquality.SameSequence(Operations, other.Operations) &&
         NodeEquality.SameSequence(Webhooks, other.Webhooks);
 
@@ -77,6 +85,8 @@ internal sealed record Spec
             NodeEquality.Combine(
                 NodeEquality.HashSequence(Operations),
                 NodeEquality.Combine(
-                    NodeEquality.HashSequence(Webhooks),
-                    NodeEquality.HashMap(SecuritySchemes))));
+                    NodeEquality.HashSequence(Tags),
+                    NodeEquality.Combine(
+                        NodeEquality.HashSequence(Webhooks),
+                        NodeEquality.HashMap(SecuritySchemes)))));
 }

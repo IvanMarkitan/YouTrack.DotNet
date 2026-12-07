@@ -19,13 +19,14 @@ internal sealed class ApiEndpointsEmitter
 
     public IReadOnlyList<GeneratedSource> Emit() =>
         _source.Operations
-            .GroupBy(EndpointNaming.Group)
+            .GroupBy(operation => EndpointNaming.Group(operation, _source.Tags))
             .OrderBy(static group => group.Key, StringComparer.Ordinal)
             .Select(group => RenderSlice(group.Key, group.ToList()))
             .ToList();
 
     private GeneratedSource RenderSlice(string group, List<OperationInfo> operations)
     {
+        var name = EndpointNaming.TypeName(group);
         var prefix = EndpointNaming.Prefix(operations[0]);
         var writer = CodeWriter.Empty.WithBlock(
             "public static partial class ApiEndpoints",
@@ -33,7 +34,7 @@ internal sealed class ApiEndpointsEmitter
                 .WithLine(prefix.Length == 0
                     ? "/// <summary>Routes that do not start with a resource segment.</summary>"
                     : $"/// <summary>Routes under <c>/{Naming.Xml(prefix)}</c>.</summary>")
-                .WithBlock($"public static class {group}", inner =>
+                .WithBlock($"public static class {name}", inner =>
                 {
                     inner = inner
                         .WithLine(prefix.Length == 0
@@ -63,7 +64,9 @@ internal sealed class ApiEndpointsEmitter
 
         return GeneratedFile.Render(
             writer,
-            Path.Combine(_directory, group, _settings.FileName($"{group}Endpoints")),
+            Path.Combine(
+                EndpointNaming.Folder(_directory, group),
+                _settings.FileName($"{name}Endpoints")),
             _settings.Namespace);
     }
 }

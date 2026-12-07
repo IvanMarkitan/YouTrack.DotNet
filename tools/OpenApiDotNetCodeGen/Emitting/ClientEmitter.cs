@@ -31,7 +31,7 @@ internal sealed class ClientEmitter
     public IReadOnlyList<GeneratedSource> Emit()
     {
         var groups = _source.Operations
-            .GroupBy(EndpointNaming.Group)
+            .GroupBy(operation => EndpointNaming.Group(operation, _source.Tags))
             .OrderBy(static group => group.Key, StringComparer.Ordinal)
             .Select(group => RenderFile(group.Key, Plans(group.Key, group)))
             .ToList();
@@ -176,7 +176,9 @@ internal sealed class ClientEmitter
 
         return GeneratedFile.Render(
             writer,
-            Path.Combine(_directory, group, _settings.FileName($"{group}Client")),
+            Path.Combine(
+                EndpointNaming.Folder(_directory, group),
+                _settings.FileName($"{EndpointNaming.Leaf(group)}Client")),
             _settings.Namespace,
             operations.Any(item => Deprecation.OperationNamesDeprecatedModel(_source, item.Plan.Operation)),
             _settings.ContractsImport);
@@ -233,8 +235,8 @@ internal sealed class ClientEmitter
         // An operation whose own servers entry names a root sends there instead of the client's,
         // so the route is written as the absolute URL it resolves to.
         var endpoint = plan.Operation.BaseUrl is { } operationBaseUrl
-            ? $"\"{Naming.Literal(operationBaseUrl)}\" + ApiEndpoints.{group}.{endpointName}"
-            : $"ApiEndpoints.{group}.{endpointName}";
+            ? $"\"{Naming.Literal(operationBaseUrl)}\" + ApiEndpoints.{EndpointNaming.TypeName(group)}.{endpointName}"
+            : $"ApiEndpoints.{EndpointNaming.TypeName(group)}.{endpointName}";
         var pathArguments = plan.PathParameters
             .Select(item => PathArgument(item.Parameter, item.Name, plan))
             .ToList();

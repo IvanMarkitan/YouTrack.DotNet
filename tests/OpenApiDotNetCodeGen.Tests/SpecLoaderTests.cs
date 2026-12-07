@@ -68,6 +68,35 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Load_ReadsTheTagHierarchy()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {},
+              "tags": [
+                { "name": "Issue Attachments", "parent": "Issues" },
+                { "name": "Issues" },
+                { "name": "Issues", "parent": "Elsewhere" },
+                { "name": "Orphan", "parent": " " },
+                { "name": 7 },
+                "Opaque"
+              ]
+            }
+            """);
+
+        Assert.Equal(
+            [
+                new TagInfo { Name = "Issue Attachments", Parent = "Issues" },
+                new TagInfo { Name = "Issues" },
+                new TagInfo { Name = "Orphan" },
+            ],
+            spec.Tags);
+    }
+
+    [Fact]
     public void Emit_Maps31TypeArraysToNullableTypes()
     {
         var model = EmitModel(

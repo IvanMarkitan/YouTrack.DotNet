@@ -22,6 +22,7 @@ internal sealed class DocumentPlan
     {
         Operations = spec.Operations;
         Webhooks = spec.Webhooks;
+        Tags = spec.Tags;
         Schemas = spec.Schemas;
         ByName = spec.ByName;
         _byPointer = spec.ByPointer;
@@ -30,7 +31,7 @@ internal sealed class DocumentPlan
         Shapes = ModelShapes.From(spec, Direction);
         Components = ComponentsOf(spec.Document.RootElement);
         Root = spec.Document.RootElement;
-        Defaults = ParameterDefaults.For(spec.Operations);
+        Defaults = ParameterDefaults.For(spec.Operations, spec.Tags);
     }
 
     /// <summary>
@@ -53,6 +54,12 @@ internal sealed class DocumentPlan
     /// payload it reads.
     /// </summary>
     public IReadOnlyList<WebhookInfo> Webhooks { get; }
+
+    /// <summary>
+    /// The root <c>tags</c> array as the loader read it: the hierarchy a group is named through,
+    /// so a child tag's operations are grouped beneath the tag it names as its parent.
+    /// </summary>
+    public IReadOnlyList<TagInfo> Tags { get; }
 
     public IReadOnlyList<SchemaInfo> Schemas { get; }
 

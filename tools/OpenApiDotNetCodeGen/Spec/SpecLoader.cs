@@ -54,7 +54,11 @@ internal static class SpecLoader
     public static Spec Load(JsonDocument document, string? fallbackBaseUrl = null)
     {
         var root = document.RootElement;
-        var draft = new Draft(document) { DefaultBaseUrl = ReadBaseUrl(root, fallbackBaseUrl) };
+        var draft = new Draft(document)
+        {
+            DefaultBaseUrl = ReadBaseUrl(root, fallbackBaseUrl),
+            Tags = ReadTagHierarchy(root),
+        };
 
         if (root.TryGetProperty("components", out var components) &&
             components.ValueKind == JsonValueKind.Object)
@@ -1702,6 +1706,36 @@ internal static class SpecLoader
         ReferenceOf(node) is not { } reference || followed.Add(reference);
 
     /// <summary>
+    /// The root <c>tags</c> array: each entry's name and the tag it names as its parent. A tag is
+    /// free text, so an entry naming none is dropped, and an entry that is not an object — or writes
+    /// <c>parent</c> as something other than a string — names no level. The standard leaves a
+    /// duplicate name undefined, so the first entry keeps it.
+    /// </summary>
+    private static List<TagInfo> ReadTagHierarchy(JsonElement root)
+    {
+        if (!root.TryGetProperty("tags", out var value) || value.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return value
+            .EnumerateArray()
+            .Where(static entry => entry.ValueKind == JsonValueKind.Object)
+            .Select(static entry => new TagInfo
+            {
+                Name = Text(entry, "name") ?? string.Empty,
+                Parent = Text(entry, "parent") is { } parent && !string.IsNullOrWhiteSpace(parent)
+                    ? parent
+                    : null,
+            })
+            .Where(static tag => !string.IsNullOrWhiteSpace(tag.Name))
+            .GroupBy(static tag => tag.Name, StringComparer.Ordinal)
+            .Select(static group => group.First())
+            .OrderBy(static tag => tag.Name, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>
     /// The operation's tag names, in the order the document writes them. A tag is free text, so a
     /// blank one names no group; the standard leaves a malformed entry undefined and it is dropped.
     /// </summary>
@@ -2444,6 +2478,8 @@ internal static class SpecLoader
 
         public string? DefaultBaseUrl { get; set; }
 
+        public List<TagInfo> Tags { get; set; } = [];
+
         public List<SchemaInfo> Schemas { get; } = [];
 
         public List<OperationInfo> Operations { get; } = [];
@@ -2525,6 +2561,7 @@ internal static class SpecLoader
                 ByName = byName,
                 ByPointer = byPointer,
                 SecuritySchemes = SecuritySchemes,
+                Tags = [.. Tags],
                 Operations = [.. Operations],
                 Webhooks = [.. Webhooks],
             };
