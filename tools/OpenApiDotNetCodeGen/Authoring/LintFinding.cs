@@ -191,6 +191,12 @@ public abstract record LintFinding
         StructuredBodyNotWritten { Where: var where, MediaType: var mediaType } => (
             LintSeverity.Error,
             $"{where}: request body media type '{mediaType}' is not a syntax the generator writes, so its structured schema is refused; declare application/json, a +json suffix, a form, multipart or text"),
+        SequenceBodyNotWritten { Where: var where, MediaType: var mediaType } => (
+            LintSeverity.Error,
+            $"{where}: request body media type '{mediaType}' declares a sequence by its entries, which the generator only writes as JSON; declare application/json, a +json suffix or a wildcard"),
+        ItemSchemaNotASchema { Where: var where } => (
+            LintSeverity.Error,
+            $"{where}: itemSchema is not a schema object"),
         MultipartMediaTypeSubstituted { Where: var where, MediaType: var mediaType } => (
             LintSeverity.Warning,
             $"{where}: '{mediaType}' is sent as multipart/form-data"),
@@ -491,6 +497,10 @@ public abstract record LintFinding
     public sealed record ContentMissing(string Where) : LintFinding;
 
     public sealed record StructuredBodyNotWritten(string Where, string MediaType) : LintFinding;
+
+    public sealed record SequenceBodyNotWritten(string Where, string MediaType) : LintFinding;
+
+    public sealed record ItemSchemaNotASchema(string Where) : LintFinding;
 
     public sealed record MultipartMediaTypeSubstituted(string Where, string MediaType) : LintFinding;
 

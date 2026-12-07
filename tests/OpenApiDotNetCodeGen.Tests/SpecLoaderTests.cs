@@ -1899,6 +1899,67 @@ public sealed class SpecLoaderTests
         }
         """;
 
+    private const string DeclaredSequence =
+        """
+        {
+          "openapi": "3.2.0",
+          "info": { "title": "Events", "version": "1.0" },
+          "paths": {
+            "/events": {
+              "post": {
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "itemSchema": {
+                        "type": "object",
+                        "required": [ "name" ],
+                        "properties": { "name": { "type": "string" } }
+                      },
+                      "prefixEncoding": [ { "contentType": "application/vnd.start+json" } ],
+                      "itemEncoding": { "contentType": "application/vnd.event+json" }
+                    }
+                  }
+                },
+                "responses": { "204": { "description": "accepted" } }
+              }
+            }
+          }
+        }
+        """;
+
+    [Fact]
+    public void Load_ReadsOneMediaTypeThatDeclaresItsEntries()
+    {
+        var spec = Load(DeclaredSequence);
+        var body = Assert.Single(spec.Operations).Body;
+
+        Assert.NotNull(body);
+        Assert.True(body!.IsSequence);
+        Assert.Equal(JsonValueKind.Object, body.ItemSchema.ValueKind);
+        Assert.Equal(JsonValueKind.Array, body.PrefixEncoding.ValueKind);
+        Assert.Equal(JsonValueKind.Object, body.ItemEncoding.ValueKind);
+
+        // The entry is a model of its own, registered where the document wrote its schema.
+        Assert.Equal("PostEventsRequestItem", body.Model);
+        Assert.Contains(spec.Schemas, schema => schema.Name == "PostEventsRequestItem");
+    }
+
+    [Fact]
+    public void Emit_TypesTheSequenceEntryAndDescribesItsEncoding()
+    {
+        var spec = Load(DeclaredSequence);
+
+        var client = EmitClient(spec);
+        Assert.Contains("List<Contracts.PostEventsRequestItem> body", client);
+        Assert.Contains("request.Content = JsonBody(body);", client);
+
+        // The entry model is what the body parameter is typed by, so the body is its list.
+        var api = EmitApi(spec);
+        Assert.Contains("The request body is a sequence of entries, the first of which is written with the prefix encoding.", api);
+        Assert.Contains("Each remaining entry is written as application/vnd.event+json.", api);
+    }
+
     [Fact]
     public void Load_ReadsOneWebhookIntoItsPayload()
     {

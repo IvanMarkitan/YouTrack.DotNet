@@ -2305,6 +2305,108 @@ public sealed class SpecLintTests
     }
 
     [Fact]
+    public void Analyze_IsQuietForASequenceBodyWrittenAsJson()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/events": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {
+                          "itemSchema": {
+                            "type": "object",
+                            "properties": { "name": { "type": "string" } }
+                          },
+                          "itemEncoding": { "contentType": "application/vnd.event+json" }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void Analyze_RefusesASequenceBodyInAMediaTypeItDoesNotWrite()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/events": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/xml": {
+                          "itemSchema": {
+                            "type": "object",
+                            "properties": { "name": { "type": "string" } }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "POST /events: request body media type 'application/xml' declares a sequence by its entries, " +
+            "which the generator only writes as JSON; declare application/json, a +json suffix or a wildcard",
+            finding.Message);
+        Assert.Equal(LintSeverity.Error, finding.Severity);
+    }
+
+    [Fact]
+    public void Analyze_ReportsAnItemSchemaThatIsNotASchema()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.2.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/events": {
+                  "post": {
+                    "requestBody": {
+                      "content": { "application/json": { "itemSchema": "one entry" } }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(
+            "#/paths//events/post/requestBody/content/application/json: itemSchema is not a schema object",
+            finding.Message);
+        Assert.Equal(LintSeverity.Error, finding.Severity);
+    }
+
+    [Fact]
     public void Analyze_RefusesNoBodyWhenAWrittenRepresentationIsBesideTheOpaqueOne()
     {
         var report = SpecLint.Analyze(Parse(

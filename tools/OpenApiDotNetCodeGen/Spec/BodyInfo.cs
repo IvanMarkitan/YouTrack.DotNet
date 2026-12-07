@@ -15,6 +15,24 @@ internal sealed record BodyInfo
     public required JsonElement Schema { get; init; }
 
     /// <summary>
+    /// The media type's <c>itemSchema</c>: the schema of one entry when the representation carries
+    /// a sequence of values rather than a single one, or an undefined value when it declares none.
+    /// </summary>
+    public JsonElement ItemSchema { get; init; }
+
+    /// <summary>
+    /// The media type's <c>prefixEncoding</c>: one encoding for each entry written together before
+    /// the entries the item encoding describes, or an undefined value when the document writes none.
+    /// </summary>
+    public JsonElement PrefixEncoding { get; init; }
+
+    /// <summary>
+    /// The media type's <c>itemEncoding</c>: how each remaining entry of a sequence is written, or
+    /// an undefined value when the document writes none.
+    /// </summary>
+    public JsonElement ItemEncoding { get; init; }
+
+    /// <summary>
     /// The media type's <c>encoding</c> map, which says how a multipart part is serialized and
     /// what media type it carries, or an undefined value when the document writes none.
     /// </summary>
@@ -42,6 +60,15 @@ internal sealed record BodyInfo
 
     public bool IsMultipart => Kind == BodyKind.Multipart;
 
+    /// <summary>
+    /// True when the media type describes a sequence by its entries: it declares an
+    /// <c>itemSchema</c> and no whole-value <c>schema</c>, which would otherwise already describe
+    /// the value the entries make up.
+    /// </summary>
+    public bool IsSequence =>
+        Schema.ValueKind == JsonValueKind.Undefined &&
+        ItemSchema.ValueKind == JsonValueKind.Object;
+
     public bool Equals(BodyInfo? other) =>
         other is not null &&
         ContentType == other.ContentType &&
@@ -50,6 +77,9 @@ internal sealed record BodyInfo
         Example == other.Example &&
         Model == other.Model &&
         NodeEquality.SameSchema(Schema, other.Schema) &&
+        NodeEquality.SameSchema(ItemSchema, other.ItemSchema) &&
+        NodeEquality.SameSchema(PrefixEncoding, other.PrefixEncoding) &&
+        NodeEquality.SameSchema(ItemEncoding, other.ItemEncoding) &&
         NodeEquality.SameSchema(Encoding, other.Encoding);
 
     public override int GetHashCode() =>
@@ -57,5 +87,11 @@ internal sealed record BodyInfo
             ContentType.GetHashCode(),
             NodeEquality.Combine(
                 NodeEquality.HashSchema(Schema),
-                NodeEquality.HashSchema(Encoding)));
+                NodeEquality.Combine(
+                    NodeEquality.HashSchema(ItemSchema),
+                    NodeEquality.Combine(
+                        NodeEquality.HashSchema(Encoding),
+                        NodeEquality.Combine(
+                            NodeEquality.HashSchema(PrefixEncoding),
+                            NodeEquality.HashSchema(ItemEncoding))))));
 }

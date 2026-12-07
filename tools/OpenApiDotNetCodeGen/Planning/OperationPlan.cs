@@ -315,10 +315,13 @@ internal sealed class OperationPlan
         }
         else if (BodyName is not null)
         {
+            var description = Operation.Body is { IsSequence: true } sequence
+                ? SequenceEntries(sequence)
+                : "The request body.";
             writer = writer.WithLine(
                 Examples.Sentence(Operation.Body?.Example) is { } bodyExample
-                    ? $"/// <param name=\"{BodyName}\">The request body. {bodyExample}</param>"
-                    : $"/// <param name=\"{BodyName}\">The request body.</param>");
+                    ? $"/// <param name=\"{BodyName}\">{description} {bodyExample}</param>"
+                    : $"/// <param name=\"{BodyName}\">{description}</param>");
         }
 
         if (ParametersType is not null)
@@ -357,6 +360,31 @@ internal sealed class OperationPlan
 
         writer = writer.WithLine($"/// <remarks>{Remarks()}</remarks>");
         return writer;
+    }
+
+    /// <summary>
+    /// How a sequential body's entries are written, read from the media type's prefix and item
+    /// encodings: the entries a prefix encodes together and the media type each remaining entry
+    /// carries. A media type that declares neither still says the body is a sequence of entries.
+    /// </summary>
+    private static string SequenceEntries(BodyInfo body)
+    {
+        var prefixed = body.PrefixEncoding.ValueKind == JsonValueKind.Array
+            ? body.PrefixEncoding.GetArrayLength()
+            : 0;
+        var sentence = prefixed switch
+        {
+            0 => "The request body is a sequence of entries.",
+            1 => "The request body is a sequence of entries, the first of which is written with the prefix encoding.",
+            _ => $"The request body is a sequence of entries, the first {prefixed} of which are written with the prefix encoding.",
+        };
+
+        return body.ItemEncoding.ValueKind == JsonValueKind.Object &&
+            body.ItemEncoding.TryGetProperty("contentType", out var contentType) &&
+            contentType.ValueKind == JsonValueKind.String &&
+            contentType.GetString() is { } mediaType
+                ? $"{sentence} Each remaining entry is written as {Naming.Xml(mediaType)}."
+                : sentence;
     }
 
     /// <summary>

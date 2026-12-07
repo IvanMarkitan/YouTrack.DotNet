@@ -105,7 +105,18 @@ internal static class CallbackRoutes
     /// </summary>
     private static string? PayloadName(CallbackInfo callback, DocumentPlan source)
     {
-        if (callback.Operation.Body is not { Schema: { ValueKind: JsonValueKind.Object } } body)
+        if (callback.Operation.Body is not { } body)
+        {
+            return null;
+        }
+
+        // A sequence is delivered as its entries, so the link names the list of them.
+        if (body.IsSequence)
+        {
+            return body.Model is { } entry ? $"IReadOnlyList<{entry}>" : null;
+        }
+
+        if (body.Schema.ValueKind != JsonValueKind.Object)
         {
             return null;
         }

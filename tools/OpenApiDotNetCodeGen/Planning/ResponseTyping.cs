@@ -27,6 +27,17 @@ internal static class ResponseTyping
         SchemaTyper typer,
         CodeGenSettings settings)
     {
+        if (body.IsSequence)
+        {
+            // A sequential representation declares the schema of one entry instead of the whole
+            // value, so the body is the sequence of that entry: the model it names, or the shape
+            // a scalar entry is typed by.
+            return ArrayElement(body.ItemSchema, typeName, unionType, typer, WireSide.Request, body.Model)
+                is { } entry
+                ? $"List<{Contract(entry, settings)}>"
+                : $"List<{typer.Map(body.ItemSchema, name => Contract(name, settings), side: WireSide.Request).Text}>";
+        }
+
         if (body.Schema.ValueKind == JsonValueKind.Object)
         {
             if (SchemaTypes.Reference(body.Schema) is { } reference &&

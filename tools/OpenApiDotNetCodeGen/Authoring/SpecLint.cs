@@ -437,15 +437,19 @@ internal static class SpecLint
                         continue;
                     }
 
-                    if (!schemaNames && key == "schema")
+                    if (!schemaNames && key is "schema" or "itemSchema")
                     {
                         if (child is JsonObject || IsBoolean(child))
                         {
-                            CheckSchemaKeyword(child, $"{where}/schema", findings);
+                            CheckSchemaKeyword(child, $"{where}/{key}", findings);
+                        }
+                        else if (key == "schema")
+                        {
+                            findings.Add(new LintFinding.SchemaKeywordNotAnObject(where));
                         }
                         else
                         {
-                            findings.Add(new LintFinding.SchemaKeywordNotAnObject(where));
+                            findings.Add(new LintFinding.ItemSchemaNotASchema(where));
                         }
 
                         continue;
@@ -1253,6 +1257,7 @@ internal static class SpecLint
             {
                 CheckMultipartBody(where, component, document, findings);
                 CheckOpaqueBody(where, component, document, findings);
+                CheckSequenceBody(where, component, findings);
             }
 
             return;
@@ -1265,6 +1270,7 @@ internal static class SpecLint
             CheckRequestBodyObject(site, target, findings);
             CheckMultipartBody(where, target, document, findings);
             CheckOpaqueBody(where, target, document, findings);
+            CheckSequenceBody(where, target, findings);
         }
     }
 
@@ -1307,6 +1313,28 @@ internal static class SpecLint
         }
 
         findings.Add(new LintFinding.StructuredBodyNotWritten(where, selected.MediaType));
+    }
+
+    /// <summary>
+    /// A media type that declares each entry in <c>itemSchema</c> rather than the whole value in
+    /// <c>schema</c> describes a sequence, and the generator writes a sequence as the JSON array it
+    /// serializes. Under any other syntax the entries have no writer, so the body is refused rather
+    /// than handed over as one value.
+    /// </summary>
+    private static void CheckSequenceBody(
+        string where,
+        JsonObject body,
+        List<LintFinding> findings)
+    {
+        if (body["content"] is not JsonObject content ||
+            SelectedMedia(content) is not { } selected ||
+            selected.Media["itemSchema"] is null ||
+            MediaTypes.KindOf(selected.MediaType) == BodyKind.Json)
+        {
+            return;
+        }
+
+        findings.Add(new LintFinding.SequenceBodyNotWritten(where, selected.MediaType));
     }
 
     /// <summary>
@@ -1603,7 +1631,7 @@ internal static class SpecLint
             }
 
             var rank = MediaTypes.Rank(mediaType);
-            var hasSchema = media["schema"] is not null;
+            var hasSchema = media["schema"] is not null || media["itemSchema"] is not null;
             var better = chosen is null ||
                 (hasSchema && !chosenSchema) ||
                 (hasSchema == chosenSchema &&

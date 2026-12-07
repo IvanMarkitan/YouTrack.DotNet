@@ -137,8 +137,9 @@ arrays such as `["string", "null"]`, `$ref` beside other schema keywords, `$ref`
 `components/parameters`, `requestBodies`, `responses` and `pathItems`, and a `$defs` container
 beside a component schema, whose members become models of their own (`Pet`'s `$defs/Tag` is
 `PetTag`); it sends all five parameter locations (path, query, header, cookie and 3.2
-`querystring`), the `query` method and `additionalOperations`, and chooses a request or response
-representation from the content map.
+`querystring`), the `query` method and `additionalOperations`, a request body whose representation
+declares its entries with `itemSchema` (typed as the list of that entry, with its `prefixEncoding`
+and `itemEncoding` read), and chooses a request or response representation from the content map.
 
 To check a document against the official OpenAPI JSON Schema instead of generating:
 

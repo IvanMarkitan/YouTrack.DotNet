@@ -96,6 +96,14 @@ internal static class WebhookReceivers
             return null;
         }
 
+        // A sequence is delivered as its entries, so the receiver reads the list of them.
+        if (body.IsSequence)
+        {
+            return body.Model is { } entry
+                ? ($"IReadOnlyList<{entry}>", true)
+                : ("JsonElement", false);
+        }
+
         if (body.Schema.ValueKind != JsonValueKind.Object)
         {
             return ("JsonElement", false);

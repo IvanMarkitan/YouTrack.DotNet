@@ -889,14 +889,21 @@ internal static class SpecLoader
             var body = operation.Body;
             var response = operation.Response;
 
-            if (body is { Kind: BodyKind.Json } inlineBody &&
-                RegisterPosition(
-                    draft,
-                    inlineBody.Schema,
-                    inlineBody.SchemaPointer ?? "#/components/requestBodies/inline",
-                    stem + "Request") is { } bodyModel)
+            if (body is { Kind: BodyKind.Json } inlineBody)
             {
-                body = inlineBody with { Model = bodyModel };
+                // A sequential body registers the schema of one entry at the pointer the document
+                // writes `itemSchema` at, and that entry model is what the body is typed by, as the
+                // element of an array body already is.
+                var position = inlineBody.IsSequence ? inlineBody.ItemSchema : inlineBody.Schema;
+                var stemOfEntry = inlineBody.IsSequence ? stem + "RequestItem" : stem + "Request";
+                if (RegisterPosition(
+                        draft,
+                        position,
+                        inlineBody.SchemaPointer ?? "#/components/requestBodies/inline",
+                        stemOfEntry) is { } bodyModel)
+                {
+                    body = inlineBody with { Model = bodyModel };
+                }
             }
 
             if (response.Schema is { } schema &&
@@ -940,9 +947,11 @@ internal static class SpecLoader
                 if (callback.Operation.Body is not { Kind: BodyKind.Json } body ||
                     RegisterPosition(
                         draft,
-                        body.Schema,
+                        body.IsSequence ? body.ItemSchema : body.Schema,
                         body.SchemaPointer ?? $"#/callbacks/{Pointer(callback.Name)}/requestBody",
-                        Naming.Pascal(callback.Name) + "Payload") is not { } model)
+                        body.IsSequence
+                            ? Naming.Pascal(callback.Name) + "PayloadItem"
+                            : Naming.Pascal(callback.Name) + "Payload") is not { } model)
                 {
                     continue;
                 }
@@ -971,9 +980,11 @@ internal static class SpecLoader
             if (webhook.Operation.Body is not { Kind: BodyKind.Json } body ||
                 RegisterPosition(
                     draft,
-                    body.Schema,
+                    body.IsSequence ? body.ItemSchema : body.Schema,
                     body.SchemaPointer ?? $"#/webhooks/{Pointer(webhook.Name)}/requestBody",
-                    Naming.Pascal(webhook.Name) + "Payload") is not { } model)
+                    body.IsSequence
+                        ? Naming.Pascal(webhook.Name) + "PayloadItem"
+                        : Naming.Pascal(webhook.Name) + "Payload") is not { } model)
             {
                 continue;
             }
@@ -1963,15 +1974,20 @@ internal static class SpecLoader
 
         // The pointer is what a $ref into the document writes, so a $defs container beside the
         // schema is registered where the document looks for it. A pointer the node did not come
-        // from — a remote file, say — is left unset rather than guessed.
+        // from — a remote file, say — is left unset rather than guessed. A sequential media type
+        // writes its entry schema under `itemSchema`, so the pointer names that keyword instead.
         var bodyOwner = rawBody.ValueKind == JsonValueKind.Object &&
             rawBody.TryGetProperty("$ref", out var bodyReference) &&
             bodyReference.ValueKind == JsonValueKind.String
                 ? bodyReference.GetString()
                 : owner;
+        var schemaKeyword = selected.Schema.ValueKind == JsonValueKind.Undefined &&
+            selected.ItemSchema.ValueKind != JsonValueKind.Undefined
+                ? "itemSchema"
+                : "schema";
         var pointer = bodyOwner is null || !bodyOwner.StartsWith('#')
             ? null
-            : $"{bodyOwner}/content/{Pointer(selected.MediaType)}/schema";
+            : $"{bodyOwner}/content/{Pointer(selected.MediaType)}/{schemaKeyword}";
 
         return new BodyInfo
         {
@@ -1979,7 +1995,10 @@ internal static class SpecLoader
             Required = requestBody.TryGetProperty("required", out var required) &&
                 required.ValueKind == JsonValueKind.True,
             Schema = selected.Schema,
+            ItemSchema = selected.ItemSchema,
             Encoding = selected.Encoding,
+            PrefixEncoding = selected.PrefixEncoding,
+            ItemEncoding = selected.ItemEncoding,
             Example = selected.Example,
             SchemaPointer = pointer,
         };
@@ -2230,14 +2249,27 @@ internal static class SpecLoader
     }
 
     /// <summary>
+    /// The representation a content map offers: the media type, the schema of the whole value or of
+    /// one entry of a sequence, the encodings that describe a sequence's entries, and its example.
+    /// </summary>
+    private sealed record MediaSelection(
+        string MediaType,
+        JsonElement Schema,
+        JsonElement ItemSchema,
+        JsonElement Encoding,
+        JsonElement PrefixEncoding,
+        JsonElement ItemEncoding,
+        string? Example);
+
+    /// <summary>
     /// Picks the representation to read when a content map offers several. JSON wins, then the
     /// structured suffix, a wildcard, form data, multipart, text and binary.
     /// </summary>
-    private static (string MediaType, JsonElement Schema, JsonElement Encoding, string? Example)? SelectMedia(
+    private static MediaSelection? SelectMedia(
         JsonElement content,
         JsonElement root)
     {
-        var entries = new List<(string MediaType, MediaPreference Rank, bool HasSchema, JsonElement Schema, JsonElement Encoding, string? Example)>();
+        var entries = new List<(string MediaType, MediaPreference Rank, bool HasSchema, MediaSelection Selected)>();
         foreach (var property in content.EnumerateObject())
         {
             var media = Resolve(property.Value, root);
@@ -2246,14 +2278,23 @@ internal static class SpecLoader
                 continue;
             }
 
+            // A sequential representation declares the schema of one entry in `itemSchema` instead
+            // of the schema of the whole value in `schema`, so either one makes it the richer choice.
             var schema = media.TryGetProperty("schema", out var declared) ? declared : default;
+            var itemSchema = media.TryGetProperty("itemSchema", out var declaredItem) ? declaredItem : default;
             entries.Add((
                 property.Name,
                 MediaTypes.Rank(property.Name),
-                schema.ValueKind != JsonValueKind.Undefined,
-                schema,
-                media.TryGetProperty("encoding", out var encoding) ? encoding : default,
-                Examples.Of(media, root)));
+                schema.ValueKind != JsonValueKind.Undefined ||
+                    itemSchema.ValueKind != JsonValueKind.Undefined,
+                new MediaSelection(
+                    property.Name,
+                    schema,
+                    itemSchema,
+                    media.TryGetProperty("encoding", out var encoding) ? encoding : default,
+                    media.TryGetProperty("prefixEncoding", out var prefix) ? prefix : default,
+                    media.TryGetProperty("itemEncoding", out var item) ? item : default,
+                    Examples.Of(media, root))));
         }
 
         if (entries.Count == 0)
@@ -2274,7 +2315,7 @@ internal static class SpecLoader
             chosen = ranked[0];
         }
 
-        return (chosen.MediaType, chosen.Schema, chosen.Encoding, chosen.Example);
+        return chosen.Selected;
     }
 
     private static string DefaultStyle(string location) => location switch

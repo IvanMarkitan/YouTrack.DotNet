@@ -1672,6 +1672,73 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_WritesTheEntryModelOfASequenceRequestBody()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.2.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/events": {
+                      "post": {
+                        "requestBody": {
+                          "required": true,
+                          "content": {
+                            "application/json": {
+                              "itemSchema": {
+                                "type": "object",
+                                "required": ["name"],
+                                "properties": { "name": { "type": "string" } }
+                              },
+                              "itemEncoding": { "contentType": "application/vnd.event+json" }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "accepted" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Severity == LintSeverity.Error);
+            Assert.Equal(1, result.OperationCount);
+
+            // The entry of a sequence body is that body's model, so it is written beside the requests.
+            var entry = File.ReadAllText(
+                Path.Combine(contracts, "Models", "Requests", "PostEventsRequestItem.cs"));
+            Assert.Contains("public partial record PostEventsRequestItem", entry);
+
+            var client = ReadClient(sdk, "EventsClient.cs");
+            Assert.Contains("List<Contracts.PostEventsRequestItem> body", client);
+            Assert.Contains("request.Content = JsonBody(body);", client);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesThePayloadAndReceiverOfOneWebhook()
     {
         var root = Scratch();

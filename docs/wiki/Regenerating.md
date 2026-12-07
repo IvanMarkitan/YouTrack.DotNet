@@ -253,6 +253,12 @@ The 3.2 constructs that change generated code are read too:
   `headers`, `allowReserved` or wildcard `contentType`; a text response returns `string` and a
   binary one a `Stream`, which the transport hands back unread so a caller copies a large download
   as it arrives — `--buffer-binary` reads it into a `byte[]` instead;
+- a media type that declares its entries with `itemSchema` instead of one value: the body is typed
+  as the list of one entry — `List<T>` on a client method, `IReadOnlyList<T>` on a callback or a
+  webhook receiver — with the entry a model of its own (`PostEventsRequestItem` for an inline body,
+  `<Key>PayloadItem` for a callback or a webhook), and the XML docs say how many entries the
+  `prefixEncoding` writes together and the media type the `itemEncoding` gives each remaining entry;
+  only a JSON representation is written, so a sequence under any other media type is an error;
 - server variables, an absolute `$self` used to resolve a relative root `servers[0].url`, and a path
   item's or operation's own `servers` entry — every operation under it sends to that root, and a
   relative entry is resolved against the document base;
@@ -583,7 +589,9 @@ repaired in memory:
 - **Errors** stop the run with exit code 2 and nothing is written: a missing `openapi` version or one
   that is not 3.0.x/3.1.x/3.2.x (Swagger 2.0 included), a `$ref` that does not resolve, two schemas
   that would share one C# type, a boolean schema in a 3.0 document, a parameter with both `content` and
-  `schema`, a `querystring` parameter without `content`, a query and a `querystring` parameter on one
+  `schema`, an `itemSchema` that is not a schema object, a request body declaring `itemSchema` under a
+  media type that is not JSON, a `querystring` parameter without `content`, a query and a `querystring`
+  parameter on one
   operation, a duplicate `name`/`in` pair, and a `parameters`,
   `responses`, `requestBody`, `content`, media-type or `servers` value that is not the object or array
   it must be, a response `headers`, `links` or link `parameters` value that is not an object, a link
