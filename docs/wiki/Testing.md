@@ -17,8 +17,8 @@ method, URI, body, content type, `Authorization` header — and returns a canned
 
 ```csharp
 var handler = new StubHttpMessageHandler(HttpStatusCode.OK, """[{"$type":"Issue","id":"1-1"}]""");
-var http = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/api/") };
-using var client = new YouTrackClient(http);
+using var http = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/api/") };
+var client = new YouTrackClient(http);
 
 var issues = await client.GetIssuesAsync(
     new GetIssuesParameters { Query = "project: DEMO" });

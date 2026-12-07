@@ -20,10 +20,14 @@ The source, releases and package metadata are on
   committed, so a spec change shows up as a reviewable diff instead of a build-time surprise.
 
 ```csharp
+using System.Net.Http.Headers;
 using YouTrack.DotNet;
 using YouTrack.DotNet.Contracts;
 
-using var client = new YouTrackClient("https://youtrack.example.com/api", token);
+var http = new HttpClient { BaseAddress = new Uri("https://youtrack.example.com/api/") };
+http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+var client = new YouTrackClient(http);
 
 var issues = await client.GetIssuesAsync(
     new GetIssuesParameters

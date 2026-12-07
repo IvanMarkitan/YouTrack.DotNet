@@ -1,11 +1,14 @@
 # Cookbook
 
 Task-level recipes built from the generated operations. Each one assumes a client that is already
-configured — see [Getting started](Getting-Started) for the constructors and
+configured — see [Getting started](Getting-Started) for the constructor and
 [Authentication](Authentication) for the token:
 
 ```csharp
-using var client = new YouTrackClient("https://youtrack.example.com/api", token);
+var http = new HttpClient { BaseAddress = new Uri("https://youtrack.example.com/api/") };
+http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+var client = new YouTrackClient(http);
 IYouTrackApi api = client;
 ```
 

@@ -37,15 +37,17 @@ The sequence is always:
 There is no retry policy, no rate limiter, no logging and no telemetry in the client. Those belong
 to the `HttpClient` or the DI handler chain you configure around it.
 
-## Constructors and base address
+## The constructor and base address
 
-`YouTrackClient` wraps an `HttpClient` in both cases; the difference is ownership and
-authentication:
+`YouTrackClient` has one constructor and takes an `HttpClient` you own. It never creates one,
+never sets a header on it and never disposes it:
 
 | Constructor | Creates `HttpClient` | Sets bearer token | Disposes the client |
 | --- | --- | --- | --- |
-| `YouTrackClient(string baseUrl, string permanentToken)` | yes | yes | yes |
 | `YouTrackClient(HttpClient httpClient)` | no | no — yours must already have it | no |
+
+For the base-address-and-token pair in one call, register through `AddYouTrackApi`, which
+configures the typed client's `HttpClient`; the client itself stays a wrapper.
 
 The base address is normalized to end with `/`, because every generated route is relative
 (`issues`, `issues/{id}`). Without the slash, `new Uri(baseUri, "issues")` would replace the last
@@ -61,12 +63,12 @@ That is also why a base URL must include the deployment path: `https://host/api`
 `https://host/issues`, which 404s. `DefaultBaseUrl` is the placeholder from the spec
 (`https://youtrack.example.com/api/`), not a working installation.
 
-When you wrap your own `HttpClient`, the constructor takes `BaseAddress` if it is set and falls
-back to `DefaultBaseUrl` otherwise. The bearer header is **not** copied or added — it must already
-be on `DefaultRequestHeaders`, as shown in [Authentication](Authentication).
+The constructor takes `BaseAddress` if it is set and falls back to `DefaultBaseUrl` otherwise. The
+bearer header is **not** copied or added — it must already be on `DefaultRequestHeaders`, as shown
+in [Authentication](Authentication).
 
-The DI registration constructs the client through the `HttpClient`-taking constructor inside
-`AddHttpClient`, so the factory owns the socket lifetime and the client never disposes it:
+The DI registration constructs the client through that constructor inside `AddHttpClient`, so the
+factory owns the socket lifetime:
 
 ```csharp
 services.AddHttpClient<IYouTrackApi, YouTrackClient>(client =>
@@ -247,16 +249,16 @@ attachment model, fetched with your own `HttpClient` if you need the bytes.
 
 ## Ownership, lifetime and threading
 
-* The client holds no mutable state: base URI, one `HttpClient`, a bool for ownership, and a static
-  serializer configuration. Concurrent calls are safe as long as the client is not disposed while
-  they are in flight.
-* Use one instance per base address/token pair, or let DI manage the typed client. Creating a client
-  per call with the string constructor creates a new connection pool per call; that is the usual
+* The client holds no mutable state: base URI, the `HttpClient` it wraps, and a static serializer
+  configuration. Concurrent calls are safe as long as the client is not used after you dispose the
+  `HttpClient` underneath it.
+* Use one instance per base address/token pair, or let DI manage the typed client. Share one
+  `HttpClient` (or let the factory hand them out); creating one per call is the usual
   socket-exhaustion mistake.
-* `Dispose` is idempotent through `HttpClient` and disposes only an `HttpClient` the client created.
-  Wrapping your own means you own its lifetime and headers.
-* The bearer token is captured in `DefaultRequestHeaders` at construction. Rotating a token means a
-  new client (or a handler that injects the current token per request).
+* The client implements no disposal: it owns nothing. Wrapping your own `HttpClient` means you own
+  its lifetime and its headers.
+* The bearer token sits in the `HttpClient`'s `DefaultRequestHeaders`. Rotating a token means a new
+  client (or a handler that injects the current token per request).
 
 ## Changing behaviour
 

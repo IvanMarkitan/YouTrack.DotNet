@@ -11,29 +11,26 @@ than the repository.
 
 ## Passing it to the client
 
+The client wraps an `HttpClient` you own, so the header goes on that client:
+
 ```csharp
 var token = Environment.GetEnvironmentVariable("YOUTRACK_TOKEN")
     ?? throw new InvalidOperationException("YOUTRACK_TOKEN is not set");
 
-using var client = new YouTrackClient("https://youtrack.example.com/api", token);
-```
-
-The constructor validates both arguments, sets `HttpClient.BaseAddress`, and adds the Bearer
-header to `DefaultRequestHeaders`, so every request carries it without further work.
-
-If you already have an `HttpClient` with the header configured, use the other constructor:
-
-```csharp
 var http = new HttpClient { BaseAddress = new Uri("https://youtrack.example.com/api/") };
 http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-using var client = new YouTrackClient(http);   // does not dispose http
+var client = new YouTrackClient(http);
 ```
+
+Every request then carries the header without further work. The client copies nothing and
+disposes nothing: `http` stays yours, and the base address is normalized to end with `/`.
 
 ## Registering with dependency injection
 
-`AddYouTrackApi` registers `IYouTrackApi` as a typed client with the bearer header already
-configured:
+`AddYouTrackApi` takes the base address and the token in one call and registers `IYouTrackApi` as
+a typed client with the bearer header already configured — this is the replacement for the old
+base-URL-and-token constructor:
 
 ```csharp
 services.AddYouTrackApi(new Uri("https://youtrack.example.com/api"), token);

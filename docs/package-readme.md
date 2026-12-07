@@ -18,10 +18,14 @@ without a second reference.
 ## Quick start
 
 ```csharp
+using System.Net.Http.Headers;
 using YouTrack.DotNet;
 using YouTrack.DotNet.Contracts;
 
-using var client = new YouTrackClient("https://youtrack.example.com/api", token);
+var http = new HttpClient { BaseAddress = new Uri("https://youtrack.example.com/api/") };
+http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+var client = new YouTrackClient(http);
 
 var issues = (await client.GetIssuesAsync(
     new GetIssuesParameters

@@ -242,9 +242,28 @@ public sealed class YouTrackClientTests
         httpClient.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "test-token");
 
-        using var client = new YouTrackClient(httpClient);
+        var client = new YouTrackClient(httpClient);
         await client.GetUsersMeAsync();
 
         Assert.Equal("Bearer test-token", Assert.Single(handler.Requests).Authorization);
+    }
+
+    [Fact]
+    public async Task Client_UsesTheDefaultBaseUrlWhenTheWrappedClientHasNone()
+    {
+        var handler = new StubHttpMessageHandler(HttpStatusCode.OK, """{"$type":"Me","id":"2-1"}""");
+        var client = new YouTrackClient(new HttpClient(handler));
+
+        await client.GetUsersMeAsync();
+
+        Assert.StartsWith(
+            YouTrackClient.DefaultBaseUrl.AbsoluteUri,
+            Assert.Single(handler.Requests).Uri.AbsoluteUri);
+    }
+
+    [Fact]
+    public void Client_OwnsNothingToDispose()
+    {
+        Assert.False(typeof(IDisposable).IsAssignableFrom(typeof(YouTrackClient)));
     }
 }

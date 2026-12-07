@@ -98,7 +98,7 @@ generator (see [Regenerating](Regenerating)).
   bodyless response, `ApiResponse<T>` for one value or a schema-less `JsonElement`,
   `ApiResponse<IReadOnlyList<T>>` for an array, and one sender each for text and bytes. An empty
   payload is an empty list, while a single value that carries no body is a contract violation.
-* `Dispose` — disposes the `HttpClient` only when the client created it.
+* The class implements no `IDisposable`: it wraps a caller-owned `HttpClient` and owns nothing.
 
 ## The generator
 

@@ -515,7 +515,6 @@ internal static class ProjectScaffolder
     private const string Client = """
         using System.Globalization;
         using System.Net;
-        using System.Net.Http.Headers;
         using System.Text;
         using System.Text.Json;
         using System.Text.Json.Serialization;
@@ -527,29 +526,28 @@ internal static class ProjectScaffolder
         /// operations live in the <c>Features</c> folder and extend this partial class.
         /// </summary>
         /// <remarks>
-        /// An instance is safe for concurrent calls and keeps no per-request state. It owns an
-        /// <see cref="HttpClient"/> only when it was constructed with a base URL and token; wrapping an
-        /// existing client leaves ownership and the <c>Authorization</c> header to the caller.
+        /// An instance is safe for concurrent calls and keeps no per-request state. It wraps a
+        /// caller-owned <see cref="HttpClient"/>: ownership and the <c>Authorization</c> header stay
+        /// with the caller, and this type never disposes the client.
         /// </remarks>
-        public sealed partial class {{client}} : {{interface}}, IDisposable
+        public sealed partial class {{client}} : {{interface}}
         {
             /// <summary>The API root published by the OpenAPI document.</summary>
             /// <remarks>
-            /// A placeholder from the spec, not a working installation. Pass the API root of your own
-            /// server to the constructor.
+            /// A placeholder from the spec, not a working installation. A wrapped client with no base
+            /// address resolves its routes against this one, so set the address of your own server
+            /// before wrapping it.
             /// </remarks>
             public static readonly Uri DefaultBaseUrl = new("{{baseUrl}}");
 
             private static readonly JsonSerializerOptions SerializerOptions = {{service}}Json.Options;
 
             private readonly HttpClient _httpClient;
-            private readonly bool _disposeHttpClient;
             private readonly Uri _baseUri;
 
             /// <summary>
-            /// Wraps an existing <see cref="HttpClient"/>, using its base address when one
-            /// is set and <see cref="DefaultBaseUrl"/> otherwise. The client is not disposed
-            /// by this instance.
+            /// Wraps a caller-owned <see cref="HttpClient"/>, using its base address when one
+            /// is set and <see cref="DefaultBaseUrl"/> otherwise.
             /// </summary>
             /// <param name="httpClient">The client whose connection pool and handler chain are reused.</param>
             /// <exception cref="ArgumentNullException">
@@ -557,53 +555,16 @@ internal static class ProjectScaffolder
             /// </exception>
             /// <remarks>
             /// The <c>Authorization</c> header is not added or copied: configure it on
-            /// <paramref name="httpClient"/> before calling this constructor. The base address is
-            /// normalized to end with <c>/</c>; relative routes are resolved against it.
+            /// <paramref name="httpClient"/> before calling this constructor, or register the client
+            /// through <c>Add{{service}}Api</c>, which takes the token instead. The base address is
+            /// normalized to end with <c>/</c>; relative routes are resolved against it. This instance
+            /// never disposes <paramref name="httpClient"/>.
             /// </remarks>
             public {{client}}(HttpClient httpClient)
-                : this(httpClient, disposeHttpClient: false)
-            {
-            }
-
-            /// <summary>
-            /// Creates a client for a {{service}} installation that authenticates every request
-            /// with a permanent token.
-            /// </summary>
-            /// <param name="baseUrl">
-            /// The API root, for example <c>https://host/api</c>. A trailing slash is optional.
-            /// </param>
-            /// <param name="permanentToken">A {{service}} permanent token, sent as a bearer token.</param>
-            /// <exception cref="ArgumentNullException">
-            /// <paramref name="baseUrl"/> or <paramref name="permanentToken"/> is <see langword="null"/>.
-            /// </exception>
-            /// <exception cref="ArgumentException">
-            /// <paramref name="baseUrl"/> or <paramref name="permanentToken"/> is empty or whitespace.
-            /// </exception>
-            /// <exception cref="UriFormatException">
-            /// <paramref name="baseUrl"/> is not a valid absolute URI.
-            /// </exception>
-            /// <remarks>
-            /// This constructor creates and owns the <see cref="HttpClient"/>, so disposing the client also
-            /// disposes the connection pool. The base URL must include the deployment path (<c>/api</c>);
-            /// it is not appended for you.
-            /// </remarks>
-            public {{client}}(string baseUrl, string permanentToken)
-                : this(new HttpClient(), disposeHttpClient: true)
-            {
-                ArgumentException.ThrowIfNullOrWhiteSpace(baseUrl);
-                ArgumentException.ThrowIfNullOrWhiteSpace(permanentToken);
-
-                _baseUri = NormalizeBaseUri(new Uri(baseUrl, UriKind.Absolute));
-                _httpClient.BaseAddress = _baseUri;
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", permanentToken);
-            }
-
-            private {{client}}(HttpClient httpClient, bool disposeHttpClient)
             {
                 ArgumentNullException.ThrowIfNull(httpClient);
 
                 _httpClient = httpClient;
-                _disposeHttpClient = disposeHttpClient;
                 _baseUri = httpClient.BaseAddress is { } address ? NormalizeBaseUri(address) : DefaultBaseUrl;
             }
 
@@ -904,18 +865,6 @@ internal static class ProjectScaffolder
                 HttpStatusCode StatusCode,
                 IReadOnlyDictionary<string, string> Headers,
                 ApiError? Error);
-
-            /// <summary>
-            /// Disposes the underlying <see cref="HttpClient"/> when this instance created it. A wrapped
-            /// client is left open for its owner.
-            /// </summary>
-            public void Dispose()
-            {
-                if (_disposeHttpClient)
-                {
-                    _httpClient.Dispose();
-                }
-            }
         }
         """;
 

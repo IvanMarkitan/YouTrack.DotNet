@@ -81,7 +81,9 @@ public sealed class ScaffoldTests
 
             var client = File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs"));
             Assert.Contains("namespace Acme.Sdk;", client);
-            Assert.Contains("public sealed partial class AcmeClient : IAcmeApi, IDisposable", client);
+            Assert.Contains("public sealed partial class AcmeClient : IAcmeApi", client);
+            Assert.DoesNotContain("IDisposable", client, StringComparison.Ordinal);
+            Assert.DoesNotContain("new HttpClient(", client, StringComparison.Ordinal);
             Assert.Contains("DefaultBaseUrl = new(\"https://acme.test/api/\");", client);
             Assert.DoesNotContain("YouTrack", client, StringComparison.Ordinal);
 

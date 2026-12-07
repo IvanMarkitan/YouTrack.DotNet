@@ -63,19 +63,18 @@ builds the contracts, client, sample and tests.
 the generated half adds one method per operation. It is thread-safe for concurrent calls as long
 as you use it that way with a single instance, because it only wraps `HttpClient`.
 
-Two constructors are available.
+The client owns nothing, so it has a single constructor that wraps an `HttpClient` you created
+and configure:
 
 ```csharp
-// 1. Own the HttpClient: the client creates it, sets the base address and the Bearer header,
-//    and disposes it when the YouTrackClient is disposed.
-using var client = new YouTrackClient("https://youtrack.example.com/api", permanentToken);
-
-// 2. Wrap an existing HttpClient. You keep ownership and disposal; the client uses the
-//    client's BaseAddress when one is set, otherwise DefaultBaseUrl.
 var http = new HttpClient { BaseAddress = new Uri("https://youtrack.example.com/api/") };
 http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", permanentToken);
 var client = new YouTrackClient(http);
 ```
+
+You keep ownership and disposal of `http`, and the client uses its `BaseAddress` when one is set,
+otherwise `DefaultBaseUrl`. For the base-address-and-token pair in one call, register the client
+through dependency injection instead — see below.
 
 The base address is normalized to end with `/`, so `https://host/api` and `https://host/api/`
 behave identically. `YouTrackClient.DefaultBaseUrl` is the API root published by the bundled
@@ -87,7 +86,7 @@ spec (`https://youtrack.example.com/api/`); pass your own URL in almost every ca
 interface when a consumer should not depend on the concrete class:
 
 ```csharp
-using var client = new YouTrackClient("https://youtrack.example.com/api", token);
+var client = new YouTrackClient(http);
 IYouTrackApi api = client;
 
 var me = await api.GetUsersMeAsync();

@@ -31,7 +31,7 @@ public sealed class SampleScenarioTests
         {
             BaseAddress = new Uri("https://example.test/api/"),
         };
-        using var client = new YouTrackClient(http);
+        var client = new YouTrackClient(http);
 
         var context = new SampleContext(
             client,

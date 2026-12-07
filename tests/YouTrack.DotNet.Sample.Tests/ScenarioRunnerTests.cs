@@ -13,7 +13,7 @@ public sealed class ScenarioRunnerTests
     {
         var track = Fixtures.Load("users.me");
         using var http = new HttpClient(track.Handler) { BaseAddress = ApiRoot };
-        using var client = new YouTrackClient(http);
+        var client = new YouTrackClient(http);
 
         var output = new StringWriter();
         var error = new StringWriter();
@@ -32,7 +32,7 @@ public sealed class ScenarioRunnerTests
     public async Task RunAsync_ReportsAFailureAndExitsNonZero()
     {
         using var http = new HttpClient { BaseAddress = ApiRoot };
-        using var client = new YouTrackClient(http);
+        var client = new YouTrackClient(http);
 
         var output = new StringWriter();
         var error = new StringWriter();
@@ -48,7 +48,7 @@ public sealed class ScenarioRunnerTests
     public async Task RunAsync_StopsAtTheFirstCancellation()
     {
         using var http = new HttpClient { BaseAddress = ApiRoot };
-        using var client = new YouTrackClient(http);
+        var client = new YouTrackClient(http);
 
         var output = new StringWriter();
         var error = new StringWriter();

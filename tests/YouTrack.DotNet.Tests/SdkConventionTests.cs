@@ -13,7 +13,7 @@ public sealed class SdkConventionTests
         {
             BaseAddress = new Uri("https://example.test/api/"),
         };
-        using var client = new YouTrackClient(http);
+        var client = new YouTrackClient(http);
 
         Assert.IsAssignableFrom<IYouTrackApi>(client);
     }
