@@ -32,6 +32,21 @@ public sealed record GenerationOptions
 
     public required string SpecPath { get; init; }
 
+    /// <summary>
+    /// The document itself, read instead of the file <see cref="SpecPath"/> names. It is how a caller
+    /// that already holds the text — a compiler's <c>AdditionalText</c>, say — generates without the
+    /// library opening the document; the path still names the run and its folders.
+    /// </summary>
+    public string? DocumentText { get; init; }
+
+    /// <summary>
+    /// Answers the whole file set and writes nothing: no staging tree, no swap, no manifest and no
+    /// scaffold. A caller that places the text itself, such as a Roslyn generator adding sources to a
+    /// compilation, sets this and reads <see cref="GenerationResult.Files"/>. The folders stay under
+    /// <see cref="SdkDirectory"/>, because such a caller names each file by a path relative to one root.
+    /// </summary>
+    public bool EmitOnly { get; init; }
+
     public required string SdkDirectory { get; init; }
 
     /// <summary>Defaults to a folder named after <see cref="ContractsNamespace"/> beside the SDK.</summary>

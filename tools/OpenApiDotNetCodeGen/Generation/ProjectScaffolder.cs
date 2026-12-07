@@ -22,6 +22,46 @@ internal static class ProjectScaffolder
     /// and <paramref name="owned"/> the hash of each file it writes or finds already holding exactly
     /// those bytes, so a later run can tell its own output from the author's edits.
     /// </summary>
+    /// <summary>
+    /// Answers the hand-written runtime a generated tree needs as data and writes nothing: the client
+    /// transport, the response and error wrappers and the serializer options. A project file, a
+    /// solution and the DI extension are left out — a caller that places sources into a compilation
+    /// has no project to describe, and the DI extension needs a package such a caller cannot add —
+    /// so the rest compiles against the base framework alone.
+    /// </summary>
+    public static IReadOnlyList<GeneratedSource> RenderRuntime(
+        CodeGenSettings settings,
+        GenerationOptions options,
+        string sdkDirectory,
+        string? apiDirectory,
+        string contractsDirectory,
+        string baseUrl,
+        string? solutionName = null)
+    {
+        var rendered = new List<GeneratedSource>();
+        Write(
+            settings,
+            options,
+            sdkDirectory,
+            apiDirectory,
+            contractsDirectory,
+            consumerDirectory: null,
+            baseUrl,
+            rendered,
+            kept: [],
+            produced: [],
+            owned: [],
+            warnings: [],
+            solutionName,
+            renderOnly: true);
+
+        var extension = settings.ServiceName + "ServiceCollectionExtensions.cs";
+        return rendered
+            .Where(file => file.Path.EndsWith(".cs", StringComparison.Ordinal))
+            .Where(file => !file.Path.EndsWith(extension, StringComparison.Ordinal))
+            .ToList();
+    }
+
     public static string Write(
         CodeGenSettings settings,
         GenerationOptions options,
@@ -35,7 +75,8 @@ internal static class ProjectScaffolder
         List<string> produced,
         List<(string Path, string Sha256)> owned,
         List<string> warnings,
-        string? solutionName = null)
+        string? solutionName = null,
+        bool renderOnly = false)
     {
         var sdkProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(sdkDirectory));
         var contractsProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(contractsDirectory));
@@ -150,6 +191,16 @@ internal static class ProjectScaffolder
                 var bytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(content);
 
                 produced.Add(path);
+
+                // A render-only pass answers every file whether or not one already sits there, so a
+                // caller reading the set gets the whole runtime rather than what a tree was missing.
+                if (renderOnly)
+                {
+                    outgoing.Add(new GeneratedSource(path, content));
+                    owned.Add((path, OutputManifest.HashOf(bytes)));
+                    continue;
+                }
+
                 if (File.Exists(path))
                 {
                     kept.Add(path);

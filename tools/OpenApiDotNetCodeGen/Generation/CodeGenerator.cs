@@ -28,7 +28,7 @@ public static class CodeGenerator
 
         try
         {
-            return outcome.Match(Complete, Failed);
+            return outcome.Match(options.EmitOnly ? Answered : Complete, Failed);
         }
         finally
         {
@@ -43,7 +43,11 @@ public static class CodeGenerator
     {
         try
         {
-            var loaded = SpecDocument.Load(run.Options.SpecPath);
+            // A caller that already holds the text — a compiler handing over an additional file — is
+            // read from memory, so the run never opens the document it was given.
+            var loaded = run.Options.DocumentText is { } text
+                ? SpecDocument.TryParse(text)
+                : SpecDocument.Load(run.Options.SpecPath);
             return loaded.Succeeded
                 ? Ok(run with
                 {
@@ -314,6 +318,21 @@ public static class CodeGenerator
     }
 
     /// <summary>
+    /// Generates a document the caller already holds, answering every file as text and writing
+    /// nothing. It is the whole run in emit-only mode with the folders under
+    /// <paramref name="rootDirectory"/>, which a caller that names each file itself — a Roslyn
+    /// generator adding sources to a compilation — reads as the tree they belong in.
+    /// </summary>
+    public static GenerationResult GenerateText(string path, string text, string rootDirectory) =>
+        Generate(new GenerationOptions
+        {
+            SpecPath = path,
+            DocumentText = text,
+            SdkDirectory = rootDirectory,
+            EmitOnly = true,
+        });
+
+    /// <summary>
     /// The shell: stages what the emitters answered, swaps it in, records it in the manifest,
     /// scaffolds the project pair and answers the whole file set as text. It is the only place the
     /// run touches the disk, and every write goes through <see cref="GeneratedFileWriter"/>, so a
@@ -371,20 +390,7 @@ public static class CodeGenerator
                 .ToList();
             var largest = folders.FirstOrDefault();
 
-            var swaps = new List<(string Staging, string Target)>
-            {
-                (layout.ModelsStaging, layout.ModelsDirectory),
-                (layout.FeaturesStaging, layout.FeaturesDirectory),
-            };
-            if (layout.EndpointsStaging is not null && layout.EndpointsDirectory is not null)
-            {
-                swaps.Add((layout.EndpointsStaging, layout.EndpointsDirectory));
-            }
-
-            if (layout.JsonSchemaStaging is not null && layout.JsonSchemaDirectory is not null)
-            {
-                swaps.Add((layout.JsonSchemaStaging, layout.JsonSchemaDirectory));
-            }
+            var swaps = SwapsOf(layout);
 
             var kept = OutputTree.ReplaceAll([.. swaps]);
             warnings.AddRange(kept.Select(path => $"the previous tree is kept at '{path}'"));
@@ -525,6 +531,70 @@ public static class CodeGenerator
         }
     }
 
+    /// <summary>
+    /// The emit-only shell: it answers the stages' file set at the paths a written run would have
+    /// swapped it in at, beside the hand-written runtime, and touches nothing. The manifest, the
+    /// rule file and the project files are a written run's business, so none of them runs here.
+    /// </summary>
+    private static GenerationResult Answered(GenerationRun run)
+    {
+        var plan = run.Plan!;
+        var layout = plan.Layout;
+        var settings = run.Settings!;
+        var swaps = SwapsOf(layout);
+
+        var runtime = ProjectScaffolder.RenderRuntime(
+            settings,
+            run.Options,
+            layout.SdkDirectory,
+            layout.ApiDirectory,
+            layout.ContractsDirectory,
+            run.BaseUrl,
+            layout.SolutionName);
+
+        return new GenerationResult
+        {
+            Status = GenerationStatus.Succeeded,
+            SchemaChecked = run.SchemaChecked,
+            SchemaVersion = run.SchemaVersion,
+            LintFindings = run.LintFindings,
+            Patch = run.Patch,
+            Warnings = run.Warnings,
+            UntypedReferences = run.UntypedReferences,
+            Files = [.. run.Sources.Select(source => At(source, swaps)), .. runtime],
+            BaseUrl = run.BaseUrl,
+            ModelCount = run.ModelCount,
+            OperationCount = run.OperationCount,
+            ContractsDirectory = layout.ContractsDirectory,
+            SdkDirectory = layout.SdkDirectory,
+            ApiDirectory = layout.ApiDirectory,
+            ModelDomainsFile = plan.RuleFile,
+            ModelDomainsPolicy = run.ModelDomainsPolicy,
+        };
+    }
+
+    /// <summary>The staging tree each target replaces: what a file's path becomes once the run is done.</summary>
+    private static List<(string Staging, string Target)> SwapsOf(GenerationLayout layout)
+    {
+        var swaps = new List<(string Staging, string Target)>
+        {
+            (layout.ModelsStaging, layout.ModelsDirectory),
+            (layout.FeaturesStaging, layout.FeaturesDirectory),
+        };
+
+        if (layout.EndpointsStaging is not null && layout.EndpointsDirectory is not null)
+        {
+            swaps.Add((layout.EndpointsStaging, layout.EndpointsDirectory));
+        }
+
+        if (layout.JsonSchemaStaging is not null && layout.JsonSchemaDirectory is not null)
+        {
+            swaps.Add((layout.JsonSchemaStaging, layout.JsonSchemaDirectory));
+        }
+
+        return swaps;
+    }
+
     /// <summary>The failure the caller gets, read from the stop's one case and the run it carries.</summary>
     private static GenerationResult Failed(GenerationStop stop)
     {
@@ -600,9 +670,14 @@ public static class CodeGenerator
             }
             else
             {
+                // An emit-only run answers every file from one root, because a caller naming each
+                // source — a generator adding hints to a compilation — needs a path relative to the
+                // folder it treats as the tree, not a sibling contracts folder it never created.
                 contractsDirectory = Path.GetFullPath(
                     options.ContractsDirectory
-                        ?? Path.Combine(options.SdkDirectory, "..", identity.ContractsNamespace));
+                        ?? (options.EmitOnly
+                            ? options.SdkDirectory
+                            : Path.Combine(options.SdkDirectory, "..", identity.ContractsNamespace)));
             }
         }
         catch (ArgumentException exception)

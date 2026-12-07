@@ -35,7 +35,16 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- The analyzer release tracking the diagnostic OPENAPI001 is listed in. -->
+        <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+        <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The analyzer path carries the generator and the core it calls, both netstandard2.0, so
+             a consumer's compiler loads one consistent pair and needs no package reference. -->
         <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+        <None Include="$(OutputPath)\OpenApiDotNetCodeGen.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     </ItemGroup>
 
 </Project>
