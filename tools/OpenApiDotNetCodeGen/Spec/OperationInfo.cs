@@ -45,6 +45,13 @@ internal sealed record OperationInfo
     public ResponseInfo Response { get; init; } = ResponseInfo.None;
 
     /// <summary>
+    /// The <c>application/problem+json</c> body one of the operation's responses declares, read
+    /// apart from <see cref="Response"/> because that body usually sits on a 4xx or 5xx the method
+    /// does not answer with. Null when no response declares one.
+    /// </summary>
+    public ProblemInfo? Problem { get; init; }
+
+    /// <summary>
     /// The callbacks the operation declares, in document order: each names the runtime expression
     /// the server delivers to and the operation it sends. Empty when the operation declares none.
     /// A callback is read as an operation of its own, but not one the client calls, so it never
@@ -76,6 +83,7 @@ internal sealed record OperationInfo
         EqualityComparer<ParameterInfo>.Default.Equals(QueryStringParameter, other.QueryStringParameter) &&
         EqualityComparer<BodyInfo>.Default.Equals(Body, other.Body) &&
         Response.Equals(other.Response) &&
+        EqualityComparer<ProblemInfo>.Default.Equals(Problem, other.Problem) &&
         NodeEquality.SameSequence(Callbacks, other.Callbacks) &&
         NodeEquality.SameSequence(Security, other.Security);
 

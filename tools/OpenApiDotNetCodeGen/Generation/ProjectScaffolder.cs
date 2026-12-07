@@ -140,7 +140,12 @@ internal static class ProjectScaffolder
                 false),
             (
                 Path.Combine(apiDirectory ?? sdkDirectory, TreeFolders.Transport, "ApiError.cs"),
-                Fill(ApiError, settings, sdkProject, contractsProject),
+                Fill(ApiError, settings, sdkProject, contractsProject)
+                    .Replace(
+                        "{{problemUsing}}",
+                        settings.ProblemType is null ? string.Empty : settings.ContractsImport,
+                        StringComparison.Ordinal)
+                    .Replace("{{problemMember}}", ProblemMember(settings), StringComparison.Ordinal),
                 false),
             (
                 Path.Combine(
@@ -422,6 +427,48 @@ internal static class ProjectScaffolder
     /// generator cannot see another generator's output, so the options resolve metadata themselves.
     /// </summary>
     private const string ReflectedTypeInfo = "(JsonTypeInfo<T>)Options.GetTypeInfo(typeof(T));";
+
+    /// <summary>
+    /// The member the failure record carries when the document describes its
+    /// <c>application/problem+json</c> body: a property read through the serializer settings the
+    /// client already uses, so the failure's own members are typed rather than left as raw JSON. The
+    /// empty string when the document describes no single failure shape, which leaves the raw
+    /// <c>Content</c> as the only way to read a failed body.
+    /// </summary>
+    private static string ProblemMember(CodeGenSettings settings)
+    {
+        if (settings.ProblemType is not { } type)
+        {
+            return string.Empty;
+        }
+
+        var contract = settings.Contract(type);
+        var json = settings.ServiceName + "Json";
+        return "\n" + string.Join(
+            "\n",
+            "            /// <summary>",
+            "            /// The body read as the <c>application/problem+json</c> document the API",
+            "            /// declares, or null when the body is not JSON or does not fit that shape.",
+            "            /// <see cref=\"Content\"/> keeps the body either way, so a failure shape the",
+            "            /// document does not describe is still readable.",
+            "            /// </summary>",
+            $"            public {contract}? Problem =>",
+            "                Content is { } content ? ProblemOf(content) : null;",
+            "",
+            $"            private static {contract}? ProblemOf(JsonElement content)",
+            "            {",
+            "                try",
+            "                {",
+            $"                    return JsonSerializer.Deserialize<{contract}>(",
+            "                        content,",
+            $"                        {json}.TypeInfo<{contract}>());",
+            "                }",
+            "                catch (JsonException)",
+            "                {",
+            "                    return null;",
+            "                }",
+            "            }") + "\n";
+    }
 
     private static string Fill(string template, CodeGenSettings settings, string sdkProject, string contractsProject) =>
         template
@@ -1257,7 +1304,7 @@ internal static class ProjectScaffolder
     private const string ApiError = """
         using System.Net;
         using System.Text.Json;
-
+        {{problemUsing}}
         namespace {{sdkNamespace}};
 
         /// <summary>
@@ -1275,7 +1322,7 @@ internal static class ProjectScaffolder
             /// read from the payload rather than guessed at here.
             /// </summary>
             public JsonElement? Content { get; init; }
-
+        {{problemMember}}
             /// <summary>A one-line summary of the failure.</summary>
             public string Message => $"{{service}} returned {(int)StatusCode} ({StatusCode}) for {RequestUri}.";
 

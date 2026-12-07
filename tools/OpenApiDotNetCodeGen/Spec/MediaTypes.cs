@@ -66,6 +66,18 @@ internal static class MediaTypes
             bare.EndsWith("*+json", StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// True for the problem document RFC 9457 defines, <c>application/problem+json</c>, and any
+    /// <c>+problem+json</c> spelling of it: a failure body is read by that one shape whichever
+    /// status carries it.
+    /// </summary>
+    public static bool IsProblem(string mediaType)
+    {
+        var bare = Bare(mediaType);
+        return bare == "application/problem+json" ||
+            bare.EndsWith("+problem+json", StringComparison.Ordinal);
+    }
+
     public static BodyKind KindOf(string mediaType)
     {
         var bare = Bare(mediaType);

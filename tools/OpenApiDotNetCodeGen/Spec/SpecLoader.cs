@@ -992,7 +992,8 @@ internal static class SpecLoader
     /// schema a class can hold qualifies — an object written in place with a fixed set of
     /// properties — and only under a JSON representation: a form or multipart body keeps the shape
     /// it had. The name is the operation's method name without its <c>Async</c> ending, plus the
-    /// position: <c>GetThingsResponse</c> for a response, <c>PostThingsRequest</c> for inline body.
+    /// position: <c>GetThingsResponse</c> for a response, <c>PostThingsRequest</c> for inline body,
+    /// <c>GetThingsProblem</c> for the <c>application/problem+json</c> failure body.
     /// </summary>
     private static void RegisterInlineModels(Draft draft)
     {
@@ -1031,9 +1032,28 @@ internal static class SpecLoader
                 response = response with { Model = responseModel };
             }
 
-            if (body != operation.Body || response != operation.Response)
+            // The problem body is registered at its own position, so a failure object written inline
+            // on a 4xx becomes a class the same way an inline success body does; a $ref names the
+            // component class it points at and registers nothing.
+            var problem = operation.Problem;
+            if (problem is not null &&
+                RegisterPosition(
+                    draft,
+                    problem.Schema,
+                    problem.SchemaPointer ?? "#/components/responses/inlineProblem",
+                    stem + "Problem") is { } problemModel)
             {
-                draft.Operations[index] = operation with { Body = body, Response = response };
+                problem = problem with { Model = problemModel };
+            }
+
+            if (body != operation.Body || response != operation.Response || problem != operation.Problem)
+            {
+                draft.Operations[index] = operation with
+                {
+                    Body = body,
+                    Response = response,
+                    Problem = problem,
+                };
             }
         }
     }
@@ -1697,6 +1717,7 @@ internal static class SpecLoader
             QueryStringParameter = merged.FirstOrDefault(static p => p.In == "querystring"),
             Body = ReadBody(read.Operation, read.Root, $"{basePointer}/requestBody"),
             Response = ReadResponse(read.Operation, read.Root, basePointer),
+            Problem = ReadProblem(read.Operation, read.Root, basePointer),
             Security = ReadSecurity(read.Operation, read.Root),
             Callbacks = ReadCallbacks(read, basePointer),
         };
@@ -2270,6 +2291,60 @@ internal static class SpecLoader
                 SchemaPointer = ResponsePointer(raw, basePointer, selectedName, media.MediaType),
             }
             : new ResponseInfo { Headers = headers, Links = links, Description = description };
+    }
+
+    /// <summary>
+    /// The <c>application/problem+json</c> body the operation's responses declare, read apart from
+    /// the selected response: a document writes that body on the 4xx or 5xx the method fails with,
+    /// which <see cref="ReadResponse"/> never selects, and the runtime still reads it when the
+    /// server fails. The first response that declares one wins in document order, so a document that
+    /// repeats the same schema on several statuses names it once; a response without a schema, or
+    /// one whose media type is not a problem document, contributes nothing.
+    /// </summary>
+    private static ProblemInfo? ReadProblem(JsonElement operation, JsonElement root, string basePointer)
+    {
+        if (!operation.TryGetProperty("responses", out var responses) ||
+            responses.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        foreach (var entry in responses.EnumerateObject())
+        {
+            var response = Resolve(entry.Value, root);
+            if (response.ValueKind != JsonValueKind.Object ||
+                !response.TryGetProperty("content", out var content) ||
+                content.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            foreach (var media in content.EnumerateObject())
+            {
+                if (!MediaTypes.IsProblem(media.Name))
+                {
+                    continue;
+                }
+
+                var body = Resolve(media.Value, root);
+                if (body.ValueKind != JsonValueKind.Object ||
+                    !body.TryGetProperty("schema", out var schema) ||
+                    schema.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                // The schema is kept as written, so a $ref names the component class it points at
+                // rather than the shape behind it; an inline object is registered where it sits.
+                return new ProblemInfo
+                {
+                    Schema = schema,
+                    SchemaPointer = ResponsePointer(entry.Value, basePointer, entry.Name, media.Name),
+                };
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

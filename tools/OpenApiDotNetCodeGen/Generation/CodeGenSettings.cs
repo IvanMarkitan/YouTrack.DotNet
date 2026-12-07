@@ -13,7 +13,8 @@ internal sealed record CodeGenSettings(
     Func<string, string> ModelDomain,
     Func<string, bool>? ModelDomainMissed,
     string FileSuffix,
-    bool BufferBinary = false)
+    bool BufferBinary = false,
+    string? ProblemType = null)
 {
     internal const string ToolName = "OpenApiDotNetCodeGen";
 

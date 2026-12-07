@@ -128,6 +128,42 @@ internal sealed class DocumentPlan
                 : null;
 
     /// <summary>
+    /// The C# type a failed method's <c>application/problem+json</c> body is read as, or
+    /// <see langword="null"/> when the document declares none, describes one only as raw JSON, or
+    /// has its operations name more than one class. The runtime answers one <c>ApiError</c> for the
+    /// whole client, so a document whose operations write several different failure bodies keeps
+    /// them in the raw <c>Content</c> rather than typing one and misreading the others — two inline
+    /// copies of the one shape are two classes, and are declined the same way.
+    /// </summary>
+    /// <remarks>
+    /// A method rather than a property because reading the name notes a union or an unresolved
+    /// reference in the plan's log, which a caller reads once the run is done.
+    /// </remarks>
+    public string? ProblemType()
+    {
+        var types = Operations
+            .Select(ProblemTypeOf)
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        return types.Count == 1 ? types[0] : null;
+    }
+
+    /// <summary>
+    /// The type one operation's problem body is read as: the model an inline object became, or the
+    /// class a reference names; null when the schema is raw JSON or none is declared.
+    /// </summary>
+    private string? ProblemTypeOf(OperationInfo operation) =>
+        operation.Problem switch
+        {
+            null => null,
+            { Model: { } model } => model,
+            var problem => SchemaTypes.Reference(problem.Schema) is { } reference
+                ? TypeNameOf(reference, WireSide.Response)
+                : null,
+        };
+
+    /// <summary>
     /// The type a union with no discriminated base is carried by. Its name is settled here rather
     /// than by each position, so the properties that read it and the file that declares it agree.
     /// </summary>

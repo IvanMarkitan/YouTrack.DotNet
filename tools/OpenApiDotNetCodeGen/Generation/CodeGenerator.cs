@@ -285,6 +285,10 @@ public static class CodeGenerator
             // — is settled here, before the first file is written.
             var source = DocumentPlan.From(spec, run.Untyped, run.Direction);
 
+            // The failure body the document describes is read once for the whole client, since the
+            // runtime carries one ApiError: the settings decide whether the scaffold types it.
+            settings = settings with { ProblemType = source.ProblemType() };
+
             var modelPlan = ModelPlan.From(spec);
             var (modelSources, modelWarnings) =
                 ModelEmitter.Emit(source, layout.ModelsStaging, modelPlan, settings);
