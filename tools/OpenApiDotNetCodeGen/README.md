@@ -107,7 +107,7 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
 | --- | --- |
 | `CodeGenerator.Generate(GenerationOptions)` | Runs the whole pipeline and returns a `GenerationResult`. |
 | `CodeGenerator.Validate(path)` | Checks a document against the official schema and writes nothing. |
-| `GenerationOptions` | The paths, the schema check, the names and model-domain policy, the base URL, the file suffix, the scaffold package values and the clean switch. |
+| `GenerationOptions` | The paths, the schema check, the names and model-domain policy, the base URL, the file suffix, the scaffold package values, the clean switch and the resilience switch. |
 | `GenerationResult`, `GenerationStatus` | The outcome: status, findings, patch counts, warnings, untyped references, base URL and the model and operation counts. |
 | `PatchSummary`, `LintFinding`, `SchemaFinding` | The findings the CLI prints, as records. |
 | `RefreshService.RefreshAsync(url, specsDirectory, serverHost?, redactScopes?)` | Downloads a raw export, patches it and writes `specs/<platform>_<version>.json`; a host rewrites `servers[0].url` and a pattern removes the security scopes it matches. |

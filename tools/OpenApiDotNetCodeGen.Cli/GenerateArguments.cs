@@ -64,6 +64,8 @@ internal sealed class GenerateArguments
 
     public bool Clean { get; private set; } = true;
 
+    public bool Resilience { get; private set; }
+
     public bool SplitProjects { get; private set; }
 
     public bool Container { get; private set; } = true;
@@ -144,6 +146,7 @@ internal sealed class GenerateArguments
         StrictModelDomains = parse.GetValue(Cli.GenerateShape.StrictModelDomains);
         JsonSchemaDirectory = parse.GetValue(Cli.GenerateShape.JsonSchema);
         SplitProjects = parse.GetValue(Cli.GenerateShape.SplitProjects);
+        Resilience = parse.GetValue(Cli.GenerateShape.Resilience);
         OutputDirectory = parse.GetValue(Cli.GenerateShape.Output);
         ProjectName = parse.GetValue(Cli.GenerateShape.ProjectName);
         PackageVersion = parse.GetValue(Cli.GenerateShape.PackageVersion);
@@ -493,6 +496,7 @@ internal sealed class GenerateArguments
             FileSuffix = FileSuffix,
             Scaffold = Scaffold,
             Clean = Clean,
+            Resilience = Resilience,
             SplitProjects = SplitProjects,
             Container = Container,
             ProjectName = projectName,

@@ -158,6 +158,12 @@ internal static class Cli
         public static System.CommandLine.Option<bool> NoClean { get; } =
             new("--no-clean") { Description = "Leave stale files in place." };
 
+        public static System.CommandLine.Option<bool> Resilience { get; } =
+            new("--resilience")
+            {
+                Description = "Register the standard resilience pipeline in the scaffolded DI extension.",
+            };
+
         public static System.CommandLine.Option<bool> SplitProjects { get; } =
             new("--split-projects") { Description = "Write the four dotted projects under one root." };
 
@@ -232,6 +238,7 @@ internal static class Cli
                 ["--no-scaffold"] = (OptionArity.Switch, null),
                 ["--clean"] = (OptionArity.Switch, null),
                 ["--no-clean"] = (OptionArity.Switch, null),
+                ["--resilience"] = (OptionArity.Switch, null),
                 ["--split-projects"] = (OptionArity.Switch, null),
                 ["--container"] = (OptionArity.Switch, null),
                 ["--no-container"] = (OptionArity.Switch, null),
@@ -441,7 +448,7 @@ internal static class Cli
             GenerateShape.Interface, GenerateShape.Service, GenerateShape.BaseUrl, GenerateShape.FileSuffix, GenerateShape.ModelDomains,
             GenerateShape.FallbackModelDomain, GenerateShape.WriteModelDomains, GenerateShape.CompactModelDomains,
             GenerateShape.StrictModelDomains, GenerateShape.JsonSchema, GenerateShape.Scaffold, GenerateShape.NoScaffold,
-            GenerateShape.Clean, GenerateShape.NoClean, GenerateShape.SplitProjects, GenerateShape.Container, GenerateShape.NoContainer,
+            GenerateShape.Clean, GenerateShape.NoClean, GenerateShape.Resilience, GenerateShape.SplitProjects, GenerateShape.Container, GenerateShape.NoContainer,
             GenerateShape.Output, GenerateShape.ProjectName, GenerateShape.PackageVersion, GenerateShape.PackageAuthor,
             GenerateShape.PackageCopyrightHolder, GenerateShape.PackageUrl, GenerateShape.PackageTags, GenerateShape.PackageLicense,
             GenerateShape.PackageDescription, GenerateShape.PackageContractsDescription, GenerateShape.PackageApiDescription,

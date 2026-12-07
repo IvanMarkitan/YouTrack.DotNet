@@ -112,6 +112,11 @@ internal static class Usage
                                          <solution>.apigen.manifest.json
           --no-clean                     leave stale files in place; the record is still rewritten but
                                          nothing is deleted
+          --resilience                   chain the standard resilience handler onto the scaffolded
+                                         typed registration and reference
+                                         Microsoft.Extensions.Http.Resilience (default: off, so the
+                                         package gains no retry, timeout or circuit-breaker
+                                         dependency)
           --output <directory>           root a run with no sdk directory writes into (default: the
                                          working directory; the folder's name names the tree
                                          unless --project-name does)

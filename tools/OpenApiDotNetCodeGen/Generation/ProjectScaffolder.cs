@@ -101,6 +101,7 @@ internal static class ProjectScaffolder
                     package.TaggedWith("contracts;models"),
                     referencedProjects: [],
                     http: false,
+                    resilience: false,
                     package),
                 true),
         };
@@ -118,6 +119,7 @@ internal static class ProjectScaffolder
                     package.TaggedWith("api;interfaces"),
                     referencedProjects: [contractsProject],
                     http: false,
+                    resilience: false,
                     package),
                 true));
         }
@@ -133,6 +135,7 @@ internal static class ProjectScaffolder
                     package.TaggedWith("rest;api;httpclient"),
                     apiProject is null ? [contractsProject] : [apiProject, contractsProject],
                     http: true,
+                    resilience: options.Resilience,
                     package),
                 true),
             (
@@ -154,7 +157,19 @@ internal static class ProjectScaffolder
                 false),
             (
                 Path.Combine(sdkDirectory, settings.ServiceName + "ServiceCollectionExtensions.cs"),
-                Fill(ServiceCollectionExtensions, settings, sdkProject, contractsProject),
+                Fill(ServiceCollectionExtensions, settings, sdkProject, contractsProject)
+                    .Replace(
+                        "{{builder}}",
+                        options.Resilience ? BuilderDeclaration : ReturnStatement,
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{resilienceTail}}",
+                        options.Resilience ? ResilienceTail : string.Empty,
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "{{resilienceDoc}}",
+                        options.Resilience ? ResilienceDoc : string.Empty,
+                        StringComparison.Ordinal),
                 false),
         });
 
@@ -336,6 +351,7 @@ internal static class ProjectScaffolder
         Option<string> tags,
         IReadOnlyList<string> referencedProjects,
         bool http,
+        bool resilience,
         PackageBlock package)
     {
         var tagText = tags.OrElse(GenerationOptions.DefaultPackageTags);
@@ -425,6 +441,12 @@ internal static class ProjectScaffolder
             {
                 lines.Add("  <ItemGroup>");
                 lines.Add("    <PackageReference Include=\"Microsoft.Extensions.Http\" Version=\"11.0.0\" />");
+                if (resilience)
+                {
+                    lines.Add(
+                        "    <PackageReference Include=\"Microsoft.Extensions.Http.Resilience\" Version=\"11.0.0\" />");
+                }
+
                 lines.Add("  </ItemGroup>");
                 lines.Add(string.Empty);
             }
@@ -1080,7 +1102,7 @@ internal static class ProjectScaffolder
             /// <remarks>
             /// Registers <see cref="{{interface}}"/> with a typed <see cref="HttpClient"/> whose base address
             /// is set verbatim; the client normalizes it later and does not append <c>/api</c>. The client
-            /// resolves to a transient, so do not capture it in a singleton.
+            /// resolves to a transient, so do not capture it in a singleton.{{resilienceDoc}}
             /// </remarks>
             public static IHttpClientBuilder Add{{service}}Api(
                 this IServiceCollection services,
@@ -1091,12 +1113,28 @@ internal static class ProjectScaffolder
                 ArgumentNullException.ThrowIfNull(baseAddress);
                 ArgumentException.ThrowIfNullOrWhiteSpace(permanentToken);
 
-                return services.AddHttpClient<{{interface}}, {{client}}>(client =>
+                {{builder}} services.AddHttpClient<{{interface}}, {{client}}>(client =>
                 {
                     client.BaseAddress = baseAddress;
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", permanentToken);
-                });
+                });{{resilienceTail}}
             }
         }
         """;
+
+    /// <summary>
+    /// The statement the registration starts with: a direct <c>return</c>, or a declared builder the
+    /// standard resilience pipeline is chained onto before it is returned. The tail adds that chain,
+    /// and the remark explains it; both are empty when the run asks for neither.
+    /// </summary>
+    private const string ReturnStatement = "return";
+
+    private const string BuilderDeclaration = "IHttpClientBuilder builder =";
+
+    private const string ResilienceTail =
+        "\n\n        builder.AddStandardResilienceHandler();\n        return builder;";
+
+    private const string ResilienceDoc =
+        "\n    /// The pipeline retries a transient failure, times it out and trips a circuit breaker,\n" +
+        "    /// the standard resilience handler's defaults.";
 }

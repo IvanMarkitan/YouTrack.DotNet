@@ -19,6 +19,19 @@ public sealed class GenerateArgumentsTests
     }
 
     [Fact]
+    public void Resilience_IsOffByDefaultAndTheSwitchTurnsItOn()
+    {
+        var arguments = new GenerateArguments();
+        Assert.Equal(ParseOutcome.Valid, arguments.Parse(["openapi.json", "root"]));
+        Assert.False(arguments.Resilience);
+
+        var on = new GenerateArguments();
+        Assert.Equal(ParseOutcome.Valid, on.Parse(["openapi.json", "root", "--resilience"]));
+        Assert.True(on.Resilience);
+        Assert.True(on.ToOptions("openapi.json", "root", null).Resilience);
+    }
+
+    [Fact]
     public void WriteModelDomains_WithoutAPath_NamesTheFileBesideTheSpec()
     {
         var (outcome, arguments) = Parse("--write-model-domains", "--compact-model-domains");

@@ -180,6 +180,14 @@ public sealed record GenerationOptions
     /// </summary>
     public bool Clean { get; init; }
 
+    /// <summary>
+    /// Chains the standard resilience pipeline onto the typed registration: the scaffolded DI
+    /// extension calls <c>AddStandardResilienceHandler</c> and the Sdk project references
+    /// <c>Microsoft.Extensions.Http.Resilience</c>. Off by default, so a scaffolded package carries no
+    /// retry, timeout or circuit-breaker dependency unless its author asks for one.
+    /// </summary>
+    public bool Resilience { get; init; }
+
     /// <summary>The version both scaffolded projects declare; <c>0.0.0</c> until the author supplies one.</summary>
     public string PackageVersion { get; init; } = DefaultPackageVersion;
 

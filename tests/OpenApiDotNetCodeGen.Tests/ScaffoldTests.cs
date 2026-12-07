@@ -63,6 +63,7 @@ public sealed class ScaffoldTests
                 "<ProjectReference Include=\"..\\Acme.Contracts\\Acme.Contracts.csproj\" />",
                 sdkProject);
             Assert.Contains("Microsoft.Extensions.Http", sdkProject);
+            Assert.DoesNotContain("Microsoft.Extensions.Http.Resilience", sdkProject);
             Assert.Contains(
                 $"Copyright (c) {DateTime.UtcNow.Year} Acme Team",
                 sdkProject);
@@ -92,6 +93,10 @@ public sealed class ScaffoldTests
             Assert.False(File.Exists(Path.Combine(sdk, "AcmeApiException.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeJson.cs")));
             Assert.True(File.Exists(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")));
+            Assert.DoesNotContain(
+                "AddStandardResilienceHandler",
+                File.ReadAllText(Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs")),
+                StringComparison.Ordinal);
             Assert.False(File.Exists(Path.Combine(sdk, "AcmeDiscriminatorConverterFactory.cs")));
             Assert.False(File.Exists(Path.Combine(contracts, "AcmeDiscriminatorAttribute.cs")));
 
@@ -776,6 +781,45 @@ public sealed class ScaffoldTests
           }
         }
         """;
+
+    [Fact]
+    public void Generate_WithResilience_ChainsTheHandlerAndReferencesThePackage()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var extension = Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs");
+            var options = new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+                Resilience = true,
+            };
+
+            Assert.Equal(GenerationStatus.Succeeded, CodeGenerator.Generate(options).Status);
+
+            var code = File.ReadAllText(extension);
+            Assert.Contains(".AddStandardResilienceHandler();", code, StringComparison.Ordinal);
+            Assert.Contains("the standard resilience handler's defaults", code, StringComparison.Ordinal);
+            Assert.Contains(
+                "<PackageReference Include=\"Microsoft.Extensions.Http.Resilience\" Version=\"11.0.0\" />",
+                File.ReadAllText(Path.Combine(sdk, "Acme.Sdk.csproj")),
+                StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
 
     private static string WriteSpec(string directory)
     {

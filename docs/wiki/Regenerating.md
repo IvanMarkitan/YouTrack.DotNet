@@ -353,6 +353,12 @@ ones that are missing: both `csproj` files with their package block, `<Client>.c
 all, eleven when the run also splits the pair into three projects and writes their consumer.
 `--no-scaffold` writes the generated sources alone, and `--scaffold` remains accepted as the default.
 
+The DI extension registers the typed client with its base address and bearer token. `--resilience`
+also chains the standard resilience handler onto that registration and adds
+`Microsoft.Extensions.Http.Resilience` to the sdk project, so the client retries a transient failure,
+times it out and trips a circuit breaker with the handler's defaults. The switch is off by default,
+which is why the checked-in pair references only `Microsoft.Extensions.Http`.
+
 The solution sits beside the sdk folder and is named after the sdk project, so this repository's pair
 generates `src/YouTrack.DotNet.slnx`; a split run writes `<name>Api.slnx` inside the `<name>Api`
 container instead. It lists every project the pass wrote, relative to its own folder and with forward
