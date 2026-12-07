@@ -5,9 +5,9 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace OpenApiDotNetCodeGen.Tests;
 
 /// <summary>
-/// Drives a webhook delivery through the dispatcher a scaffolded tree carries, so the hosting path is
-/// proven to reach the receiver the document declares, to refuse a representation it does not, and to
-/// answer a name it does not declare.
+/// Drives a webhook and a callback delivery through the dispatcher a scaffolded tree carries, so the
+/// hosting path is proven to reach the receiver the document declares, to refuse a representation it
+/// does not, and to answer a name or route it does not declare.
 /// </summary>
 public sealed class ReceiverDispatchTests
 {
@@ -41,6 +41,37 @@ public sealed class ReceiverDispatchTests
             // answer it with a status code instead of catching an exception.
             Assert.Equal("Unknown", facts[3]);
             Assert.Equal("notDeclared", facts[4]);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Dispatch_AnswersTheRouteACallbackDeclares()
+    {
+        var root = Scratch();
+        try
+        {
+            var spec = Path.Combine(root, "callbacks.json");
+            File.WriteAllText(spec, Callback);
+            var result = Generate(spec, root);
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var facts = Drive(Load(result, CallbackProbe));
+
+            // A callback is declared on an operation the client calls, but the server makes the call,
+            // so the route and verb the document writes reach the receiver a host registered.
+            Assert.Equal("Delivered", facts[0]);
+            Assert.Equal("POST {$request.body#/callbackUrl}", facts[1]);
+            Assert.Equal("evt-1", facts[2]);
+
+            // A route the document declares no callback for comes back as a value, the way a webhook
+            // the document does not declare does.
+            Assert.Equal("Unknown", facts[3]);
+            Assert.Equal("POST /not-declared", facts[4]);
         }
         finally
         {
@@ -251,17 +282,17 @@ public sealed class ReceiverDispatchTests
                 var payload = document.RootElement.Clone();
 
                 var delivered = await dispatcher.DispatchAsync(
-                    "newIssue", "application/json", payload, CancellationToken.None);
+                    "newIssue", null, null, "application/json", payload, CancellationToken.None);
                 var unknown = await dispatcher.DispatchAsync(
-                    "notDeclared", "application/json", payload, CancellationToken.None);
+                    "notDeclared", null, null, "application/json", payload, CancellationToken.None);
 
                 return
                 [
                     delivered.Status.ToString(),
-                    delivered.Webhook,
+                    delivered.Delivery,
                     receiver.Payload!.Id,
                     unknown.Status.ToString(),
-                    unknown.Webhook,
+                    unknown.Delivery,
                 ];
             }
         }
@@ -379,19 +410,124 @@ public sealed class ReceiverDispatchTests
                 var payload = document.RootElement.Clone();
 
                 var json = await dispatcher.DispatchAsync(
-                    "newIssue", "application/json", payload, CancellationToken.None);
+                    "newIssue", null, null, "application/json", payload, CancellationToken.None);
                 var suffix = await dispatcher.DispatchAsync(
-                    "newIssue", "application/vnd.acme+json; charset=utf-8", payload, CancellationToken.None);
+                    "newIssue", null, null, "application/vnd.acme+json; charset=utf-8", payload, CancellationToken.None);
                 var text = await dispatcher.DispatchAsync(
-                    "newIssue", "text/plain", payload, CancellationToken.None);
+                    "newIssue", null, null, "text/plain", payload, CancellationToken.None);
 
                 return
                 [
                     json.Status.ToString(),
                     suffix.Status.ToString(),
                     text.Status.ToString(),
-                    text.Webhook,
+                    text.Delivery,
                     receiver.Reads.ToString(),
+                ];
+            }
+        }
+        """;
+
+    /// <summary>
+    /// A document whose one operation declares a callback the server delivers to, so the dispatcher
+    /// has a route and verb to answer beside the webhook names it already knows.
+    /// </summary>
+    private const string Callback =
+        """
+        {
+          "openapi": "3.1.0",
+          "info": { "title": "Acme", "version": "2026.3" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
+          "paths": {
+            "/subscriptions": {
+              "post": {
+                "callbacks": {
+                  "onEvent": {
+                    "{$request.body#/callbackUrl}": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": {
+                                "type": "object",
+                                "required": ["eventId"],
+                                "properties": { "eventId": { "type": "string" } }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "ok" } }
+                      }
+                    }
+                  }
+                },
+                "responses": { "204": { "description": "done" } }
+              }
+            }
+          },
+          "components": { "schemas": {} }
+        }
+        """;
+
+    /// <summary>
+    /// The probe the callback fact drives: a receiver for the declared route, and the smallest
+    /// provider the dispatcher needs, driven once with the route the document writes and once with
+    /// one it does not.
+    /// </summary>
+    private const string CallbackProbe =
+        """
+        using System;
+        using System.Text.Json;
+        using System.Threading;
+        using System.Threading.Tasks;
+        using Acme.Contracts;
+        using Acme.Sdk;
+
+        namespace Probe;
+
+        /// <summary>Records the payload the dispatcher hands it.</summary>
+        internal sealed class RecordingReceiver : IOnEventReceiver
+        {
+            internal OnEventPayload? Payload { get; private set; }
+
+            public void Receive(OnEventPayload payload) => Payload = payload;
+        }
+
+        /// <summary>The provider the dispatcher reads: one receiver, or nothing.</summary>
+        internal sealed class OneReceiver : IServiceProvider
+        {
+            private readonly object _receiver;
+
+            internal OneReceiver(object receiver) => _receiver = receiver;
+
+            public object? GetService(Type serviceType) =>
+                serviceType == typeof(IOnEventReceiver) ? _receiver : null;
+        }
+
+        /// <summary>Drives the dispatcher with the declared route and with one it does not declare.</summary>
+        public static class Driver
+        {
+            /// <summary>Answers each dispatch's status, the delivery it named and the id it read.</summary>
+            /// <returns>The two statuses, the refused delivery and the event id the receiver read.</returns>
+            public static async Task<object[]> RunAsync()
+            {
+                var receiver = new RecordingReceiver();
+                var dispatcher = new AcmeReceiverDispatcher(new OneReceiver(receiver));
+                using var document = JsonDocument.Parse("{\"eventId\":\"evt-1\"}");
+                var payload = document.RootElement.Clone();
+
+                var delivered = await dispatcher.DispatchAsync(
+                    null, "POST", "{$request.body#/callbackUrl}", "application/json", payload, CancellationToken.None);
+                var unknown = await dispatcher.DispatchAsync(
+                    null, "POST", "/not-declared", "application/json", payload, CancellationToken.None);
+
+                return
+                [
+                    delivered.Status.ToString(),
+                    delivered.Delivery,
+                    receiver.Payload!.EventId,
+                    unknown.Status.ToString(),
+                    unknown.Delivery,
                 ];
             }
         }

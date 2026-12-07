@@ -86,10 +86,10 @@ internal sealed record GenerationRun
     public IReadOnlyList<string> GeneratedRecords { get; init; } = [];
 
     /// <summary>
-    /// The receivers the document's webhooks write, each with the name of the webhook it serves, so
-    /// the scaffold can register the interfaces a host implements; empty until emitted.
+    /// The deliveries the document declares, each with the webhook name or the callback route it
+    /// serves, so the scaffold can register the interfaces a host implements; empty until emitted.
     /// </summary>
-    public IReadOnlyList<WebhookReceiver> Receivers { get; init; } = [];
+    public IReadOnlyList<Delivery> Receivers { get; init; } = [];
 
     /// <summary>Every file the emit stages answered with, waiting for the shell to write it.</summary>
     public IReadOnlyList<GeneratedSource> Sources { get; init; } = [];

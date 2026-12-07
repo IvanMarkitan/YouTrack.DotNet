@@ -20,4 +20,4 @@ internal sealed record ScaffoldRequest(
     string? SolutionName = null,
     bool RenderOnly = false,
     SecurityPlan? Security = null,
-    IReadOnlyList<WebhookReceiver>? Receivers = null);
+    IReadOnlyList<Delivery>? Receivers = null);

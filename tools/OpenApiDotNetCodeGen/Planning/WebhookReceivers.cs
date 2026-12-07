@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 
 namespace OpenApiDotNetCodeGen;
 
@@ -16,16 +15,13 @@ namespace OpenApiDotNetCodeGen;
 /// </remarks>
 internal static class WebhookReceivers
 {
-    /// <summary>The suffix the interface takes after the webhook's name.</summary>
-    internal const string Suffix = "Receiver";
-
     /// <summary>
     /// Renders one interface per webhook name, and answers the files beside the receivers they
     /// declare, so the scaffold that registers them knows which interface serves which webhook. A
     /// webhook's body is the payload a receiver reads, so the interface lands beside the request
     /// models whatever the model-domain policy chose for the schemas.
     /// </summary>
-    internal static (IReadOnlyList<GeneratedSource> Sources, IReadOnlyList<WebhookReceiver> Receivers) Emit(
+    internal static (IReadOnlyList<GeneratedSource> Sources, IReadOnlyList<Delivery> Receivers) Emit(
         WebhookReceiversRequest request)
     {
         var taken = new HashSet<string>(
@@ -33,7 +29,7 @@ internal static class WebhookReceivers
             StringComparer.Ordinal);
 
         var rendered = request.Source.Webhooks
-            .Select(webhook => (Webhook: webhook, Payload: Payload(webhook.Operation, request.Source)))
+            .Select(webhook => (Webhook: webhook, Payload: DeliveryPayload.Read(webhook.Operation, request.Source)))
             .Where(static item => item.Payload is not null)
 
             // One webhook is named once, however many verbs it declares, so two deliveries of one
@@ -42,13 +38,15 @@ internal static class WebhookReceivers
             .Select(static group => group.First())
             .Select(delivery =>
             {
-                var typeName = Unique(taken, "I" + Naming.Pascal(delivery.Webhook.Name) + Suffix);
+                var typeName = Unique(taken, "I" + Naming.Pascal(delivery.Webhook.Name) + Delivery.Suffix);
                 return (
-                    Receiver: new WebhookReceiver(
-                        delivery.Webhook.Name,
-                        typeName,
-                        delivery.Payload!.Value.Type,
-                        ContentTypes(delivery.Webhook.Operation)),
+                    Receiver: new Delivery
+                    {
+                        Interface = typeName,
+                        Payload = delivery.Payload!.Value.Type,
+                        ContentTypes = DeliveryPayload.ContentTypes(delivery.Webhook.Operation),
+                        Webhook = delivery.Webhook.Name,
+                    },
                     Source: GeneratedFile.Render(
                         Write(typeName, delivery.Webhook, delivery.Payload!.Value),
                         Path.Combine(
@@ -87,70 +85,6 @@ internal static class WebhookReceivers
             .WithOutdent()
             .WithLine("}");
     }
-
-    /// <summary>
-    /// The type a webhook's payload is read as: the class the loader registered for an inline body,
-    /// the component's own type for a body written as a <c>$ref</c>, the base a union shares, and raw
-    /// JSON when the document types none. A webhook whose operation has no JSON body carries nothing
-    /// to receive, so it yields no receiver.
-    /// </summary>
-    private static (string Type, bool Named)? Payload(OperationInfo operation, DocumentPlan source)
-    {
-        if (operation.Body is not { Kind: BodyKind.Json } body)
-        {
-            return null;
-        }
-
-        // A sequence is delivered as its entries, so the receiver reads the list of them.
-        if (body.IsSequence)
-        {
-            return body.Model is { } entry
-                ? ($"IReadOnlyList<{entry}>", true)
-                : ("JsonElement", false);
-        }
-
-        if (body.Schema.ValueKind != JsonValueKind.Object)
-        {
-            return ("JsonElement", false);
-        }
-
-        // A body written as a JSON array is delivered as its entries, the way a client sends one, so
-        // the receiver reads the list rather than one entry of the delivery.
-        if (SchemaTypes.Name(body.Schema) == "array" && body.Schema.TryGetProperty("items", out var items))
-        {
-            var element = SchemaTypes.Reference(items) is { } item && source.TypeNameOf(item) is { } namedEntry
-                ? namedEntry
-                : body.Model;
-            return element is { } entry
-                ? ($"IReadOnlyList<{entry}>", true)
-                : ("JsonElement", false);
-        }
-
-        if (SchemaTypes.Reference(body.Schema) is { } reference && source.TypeNameOf(reference) is { } named)
-        {
-            return (named, true);
-        }
-
-        return body.Model is { } model
-            ? (model, true)
-            : source.UnionTypeName(body.Schema) is { } union
-                ? (union, true)
-                : ("JsonElement", false);
-    }
-
-    /// <summary>
-    /// The media types a webhook declares for its body, narrowed to the ones read as JSON: the
-    /// receiver deserializes the delivery, so a representation the document writes another way is
-    /// not one it could read. A body whose content map was not read keeps the media type the
-    /// generator selected, so a tree written before this list existed still dispatches.
-    /// </summary>
-    private static IReadOnlyList<string> ContentTypes(OperationInfo operation) =>
-        operation.Body is { } body
-            ? body.ContentTypes
-                .Where(MediaTypes.IsJson)
-                .DefaultIfEmpty(body.ContentType)
-                .ToList()
-            : [];
 
     /// <summary>
     /// The interface a webhook takes: its name read as an identifier behind the <c>I</c> convention,
