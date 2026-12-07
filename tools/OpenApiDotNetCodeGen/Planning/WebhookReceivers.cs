@@ -28,7 +28,7 @@ internal static class WebhookReceivers
         WebhookReceiversRequest request)
     {
         var taken = new HashSet<string>(
-            request.Source.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            request.Source.Schemas.Select(static schema => schema.TypeName),
             StringComparer.Ordinal);
 
         var rendered = request.Source.Webhooks

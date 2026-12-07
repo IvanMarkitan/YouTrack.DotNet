@@ -42,7 +42,7 @@ internal sealed record ModelPlan(
         // "$type": "User" — so the base answers to its own value before any subtype does.
         var own = values.GetValueOrDefault(root.Name, root.Name);
         var seed = (
-            Types: new List<DerivedType> { new(Naming.Pascal(root.Name), own) },
+            Types: new List<DerivedType> { new(root.TypeName, own) },
             Warnings: new List<string>(),
             Used: new HashSet<string>(StringComparer.Ordinal) { own, property });
 
@@ -62,7 +62,7 @@ internal sealed record ModelPlan(
                 value = assigned;
             }
 
-            state.Types.Add(new DerivedType(Naming.Pascal(descendant), value));
+            state.Types.Add(new DerivedType(spec.TypeNameOf(descendant), value));
             return state;
         });
 

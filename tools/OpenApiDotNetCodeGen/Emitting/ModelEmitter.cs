@@ -57,7 +57,7 @@ internal static class ModelEmitter
     /// </summary>
     private static IEnumerable<ModelClass> ClassesOf(DocumentPlan source, SchemaInfo schema)
     {
-        var primary = TypeName(schema.Name);
+        var primary = schema.TypeName;
         yield return new ModelClass(schema, primary, source.Shapes.Primary(schema.Name), Variant: false);
         if (source.Shapes.RequestType(primary) is { } requestType)
         {
@@ -638,7 +638,7 @@ internal static class ModelEmitter
     /// request-side class of a base that has one, and the base's own declared shape otherwise.
     /// </summary>
     private static WireSide? BaseShape(Context context, SchemaInfo parent, bool variant) =>
-        variant && context.Source.Shapes.RequestType(TypeName(parent.Name)) is not null
+        variant && context.Source.Shapes.RequestType(parent.TypeName) is not null
             ? WireSide.Request
             : context.Source.Shapes.Primary(parent.Name);
 
@@ -813,8 +813,6 @@ internal static class ModelEmitter
                     ? value.GetString()
                     : value.GetRawText())) + "."
             : null;
-
-    private static string TypeName(string schemaName) => Naming.Pascal(schemaName);
 
     /// <summary>The inputs one run reads, carried together so no method reaches for a field.</summary>
     private sealed record Context(

@@ -37,7 +37,7 @@ internal sealed class UnionCarrier
     private static string Pick(IReadOnlyList<SchemaInfo> schemas)
     {
         var taken = new HashSet<string>(
-            schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            schemas.Select(static schema => schema.TypeName),
             StringComparer.Ordinal);
         var name = Preferred;
         var suffix = 2;

@@ -57,7 +57,7 @@ internal static class SchemaIndex
             return schema.Root switch
             {
                 SchemaRoot.Union => UnionTypeName(byName, byPointer, schema.Shape, untyped),
-                SchemaRoot.Class or SchemaRoot.Tuple => Naming.Pascal(schema.Name),
+                SchemaRoot.Class or SchemaRoot.Tuple => schema.TypeName,
                 _ => null,
             };
         }
@@ -72,7 +72,7 @@ internal static class SchemaIndex
         IReadOnlyDictionary<string, SchemaInfo> byPointer,
         JsonElement union,
         ISet<string> untyped) =>
-        UnionBase(byName, byPointer, union, untyped) is { } schema ? Naming.Pascal(schema.Name) : null;
+        UnionBase(byName, byPointer, union, untyped) is { } schema ? schema.TypeName : null;
 
     /// <summary>
     /// The class a union is typed as, or <see langword="null"/> when no class can carry it. A

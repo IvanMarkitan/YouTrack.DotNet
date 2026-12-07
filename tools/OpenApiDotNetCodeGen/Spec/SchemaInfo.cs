@@ -39,7 +39,28 @@ internal abstract record SchemaRoot
 
 internal sealed record SchemaInfo
 {
+    /// <summary>
+    /// The name the schema is registered by: the component key, or the name the loader synthesized
+    /// for an inline model. Every reference and every base is written in it, so it stays the wire's
+    /// name however the class it names is spelled.
+    /// </summary>
     public required string Name { get; init; }
+
+    /// <summary>
+    /// The <c>title</c> the schema writes, when it writes one: the document's own name for what the
+    /// schema types, which the generated type is written under. It is kept beside the registered
+    /// name rather than in its place, because a reference names the registered one.
+    /// </summary>
+    public string? Title { get; init; }
+
+    /// <summary>
+    /// The C# name the schema's model is written under, settled when the load registers it: the
+    /// title repaired the way any other name is when the schema writes one, and the registered name
+    /// otherwise, numbered when another model already holds it. Every stage reads this field rather
+    /// than repairing a name of its own, so the class that is declared and the member that is typed
+    /// cannot disagree.
+    /// </summary>
+    public string TypeName { get; init; } = string.Empty;
 
     /// <summary>True when the schema declares a union at its root, which no class of its own can carry.</summary>
     public bool IsUnion { get; init; }
@@ -129,6 +150,7 @@ internal sealed record SchemaInfo
     public bool Equals(SchemaInfo? other) =>
         other is not null &&
         Name == other.Name &&
+        TypeName == other.TypeName &&
         IsUnion == other.IsUnion &&
         IsScalarRoot == other.IsScalarRoot &&
         IsTuple == other.IsTuple &&
@@ -152,6 +174,8 @@ internal sealed record SchemaInfo
         NodeEquality.Combine(
             Name.GetHashCode(),
             NodeEquality.Combine(
-                NodeEquality.HashSchema(Shape),
-                NodeEquality.HashSequence(Properties)));
+                TypeName.GetHashCode(),
+                NodeEquality.Combine(
+                    NodeEquality.HashSchema(Shape),
+                    NodeEquality.HashSequence(Properties))));
 }

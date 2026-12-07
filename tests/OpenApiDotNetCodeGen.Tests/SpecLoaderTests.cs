@@ -3995,6 +3995,174 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_NamesAComponentByTheTitleItWrites()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Billing", "version": "1" },
+              "paths": {
+                "/accounts/{id}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": { "$ref": "#/components/schemas/v2.core.account" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "v2.core.account": {
+                    "title": "Account",
+                    "type": "object",
+                    "properties": {
+                      "email": { "type": "string" },
+                      "owner": { "$ref": "#/components/schemas/v2.core.account_person" }
+                    }
+                  },
+                  "v2.core.account_person": {
+                    "type": "object",
+                    "properties": { "name": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        // The title names the class the component is written as, while the registered name stays the
+        // key every reference, base and discriminator resolves through.
+        Assert.Equal("Account", spec.TypeNameOf("v2.core.account"));
+        Assert.Equal("V2CoreAccountPerson", spec.TypeNameOf("v2.core.account_person"));
+        Assert.Contains("public partial record Account\n", EmitModel(spec, "v2.core.account"));
+        Assert.Contains("public V2CoreAccountPerson? Owner { get; init; }", EmitModel(spec, "v2.core.account"));
+        Assert.Contains("Task<ApiResponse<Contracts.Account>> GetAccountsByIdAsync(", EmitClient(spec));
+    }
+
+    [Fact]
+    public void Emit_RepairsATitleThatIsNotAnIdentifier()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Reading", "version": "1" },
+              "paths": {
+                "/things": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": { "$ref": "#/components/schemas/Thing" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Thing": {
+                    "title": "read:thing",
+                    "type": "object",
+                    "properties": { "id": { "type": "integer" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A title is repaired the way any other name is, so one carrying punctuation still names a
+        // compilable type, and the registered name it replaces is nowhere in the written C#.
+        Assert.Equal("ReadThing", spec.TypeNameOf("Thing"));
+        Assert.Contains("public partial record ReadThing\n", EmitModel(spec, "Thing"));
+        Assert.Contains("Task<ApiResponse<Contracts.ReadThing>> GetThingsAsync(", EmitClient(spec));
+    }
+
+    [Fact]
+    public void Emit_NamesAnInlineModelByItsTitle()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Things", "version": "1" },
+              "paths": {
+                "/things": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "title": "Reading",
+                              "type": "object",
+                              "properties": { "id": { "type": "integer" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A model written in place carries its own title as well, so the class the response reads is
+        // the one the document named rather than the one the operation would have synthesized.
+        Assert.Equal("Reading", spec.TypeNameOf("GetThingsResponse"));
+        Assert.Contains("public partial record Reading\n", EmitModel(spec, "GetThingsResponse"));
+        Assert.Contains("Task<ApiResponse<Contracts.Reading>> GetThingsAsync(", EmitClient(spec));
+    }
+
+    [Fact]
+    public void Emit_NumbersATitleAnotherModelHolds()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Billing", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Account": {
+                    "type": "object",
+                    "properties": { "id": { "type": "integer" } }
+                  },
+                  "billing_account": {
+                    "title": "Account",
+                    "type": "object",
+                    "properties": { "email": { "type": "string" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        // Two schemas cannot name one class, so a title another model already holds is numbered the
+        // way a repeated name is.
+        Assert.Equal("Account", spec.TypeNameOf("Account"));
+        Assert.Equal("Account2", spec.TypeNameOf("billing_account"));
+        Assert.Contains("public partial record Account2\n", EmitModel(spec, "billing_account"));
+    }
+
+    [Fact]
     public void Emit_ReadsADefsMemberAsAModel()
     {
         var spec = Load(
@@ -6163,8 +6331,9 @@ public sealed class SpecLoaderTests
         {
             Emitted.Write(ModelEmitter.Emit(
                 Plan(spec, untyped), directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
+            var typeName = spec.TypeNameOf(schemaName);
             return ReadGenerated(
-                Directory.GetFiles(directory, $"{schemaName}.cs", SearchOption.AllDirectories).Single());
+                Directory.GetFiles(directory, $"{typeName}.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {

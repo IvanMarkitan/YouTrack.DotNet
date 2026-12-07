@@ -244,7 +244,7 @@ internal static class SpecLoader
                 component,
                 component.Shape,
                 "#/components/schemas/" + Pointer(component.Name),
-                Naming.Pascal(component.Name));
+                component.TypeName);
         }
 
         RegisterParameterDefs(draft);
@@ -519,8 +519,8 @@ internal static class SpecLoader
             var name = UniqueModelName(draft, owner + Naming.Pascal(entry.Name));
             var model = ReadSchema(name, entry.Value);
             var defPointer = $"{pointer}/$defs/{Pointer(entry.Name)}";
-            draft.Add(model, defPointer);
-            WalkPositions(draft, model, entry.Value, defPointer, Naming.Pascal(name));
+            var added = draft.Add(model, defPointer);
+            WalkPositions(draft, added, entry.Value, defPointer, added.TypeName);
         }
     }
 
@@ -545,7 +545,7 @@ internal static class SpecLoader
         // model registered for the first use is the one every later use is typed as.
         if (draft.ByPointer.TryGetValue(pointer, out var registered))
         {
-            return Naming.Pascal(registered.Name);
+            return registered.TypeName;
         }
 
         if (IsTupleSchema(schema))
@@ -559,8 +559,7 @@ internal static class SpecLoader
                 TupleItems = RegisterTupleItems(draft, schema, pointer, stem),
                 TupleTail = RegisterTupleTail(draft, schema, pointer, stem),
             };
-            draft.Add(tuple, pointer);
-            return Naming.Pascal(tupleName);
+            return draft.Add(tuple, pointer).TypeName;
         }
 
         if (SchemaTypes.Name(schema) == "array")
@@ -582,9 +581,9 @@ internal static class SpecLoader
 
         var name = UniqueModelName(draft, stem);
         var model = ReadSchema(name, schema);
-        draft.Add(model, pointer);
-        WalkPositions(draft, model, schema, pointer, Naming.Pascal(name));
-        return Naming.Pascal(name);
+        var added = draft.Add(model, pointer);
+        WalkPositions(draft, added, schema, pointer, added.TypeName);
+        return added.TypeName;
     }
 
     /// <summary>
@@ -1126,7 +1125,7 @@ internal static class SpecLoader
     private static string UniqueModelName(Draft draft, string stem)
     {
         var used = new HashSet<string>(
-            draft.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            draft.Schemas.Select(static schema => schema.TypeName),
             StringComparer.Ordinal);
         var candidate = stem;
         for (var suffix = 2; !used.Add(candidate); suffix++)
@@ -1135,6 +1134,25 @@ internal static class SpecLoader
         }
 
         return candidate;
+    }
+
+    /// <summary>
+    /// The model name a schema's own <c>title</c> gives it, or <see langword="null"/> when it writes
+    /// none: a title is the name the document means the type to read by, so it is repaired the way
+    /// any other name is. A title that repairs to no letter is no name at all, so it is ignored.
+    /// </summary>
+    private static string? TitleStem(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object ||
+            !schema.TryGetProperty("title", out var title) ||
+            title.ValueKind != JsonValueKind.String ||
+            title.GetString() is not { } text ||
+            string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        return Naming.Pascal(text);
     }
 
     private static string? ReadBaseUrl(JsonElement root, string? fallbackBaseUrl) =>
@@ -1352,6 +1370,7 @@ internal static class SpecLoader
         return new SchemaInfo
         {
             Name = name,
+            Title = Text(value, "title"),
             IsUnion = isUnion,
             IsScalarRoot = scalarRoot && !tupleRoot,
             IsTuple = tupleRoot,
@@ -2656,15 +2675,38 @@ internal static class SpecLoader
         public SchemaInfo? SchemaOf(string reference) =>
             SchemaIndex.Of(ByName, ByPointer, reference);
 
-        public void Add(SchemaInfo schema, string? pointer = null)
+        public SchemaInfo Add(SchemaInfo schema, string? pointer = null)
         {
-            _positions[schema.Name] = Schemas.Count;
-            Schemas.Add(schema);
-            ByName[schema.Name] = schema;
+            var added = schema with { TypeName = TypeNameFor(schema) };
+            _positions[added.Name] = Schemas.Count;
+            Schemas.Add(added);
+            ByName[added.Name] = added;
             if (pointer is not null)
             {
-                ByPointer[pointer] = schema;
+                ByPointer[pointer] = added;
             }
+
+            return added;
+        }
+
+        /// <summary>
+        /// The C# name a model is written under: the schema's own <c>title</c> when it writes one,
+        /// repaired the way any other name is, and the name it is registered by otherwise. A title
+        /// another model already holds is numbered, so two schemas cannot name one class.
+        /// </summary>
+        private string TypeNameFor(SchemaInfo schema)
+        {
+            var desired = TitleStem(schema.Shape) is { } title ? title : Naming.Pascal(schema.Name);
+            var taken = new HashSet<string>(
+                Schemas.Select(static registered => registered.TypeName),
+                StringComparer.Ordinal);
+            var candidate = desired;
+            for (var suffix = 2; !taken.Add(candidate); suffix++)
+            {
+                candidate = desired + suffix.ToString(CultureInfo.InvariantCulture);
+            }
+
+            return candidate;
         }
 
         /// <summary>

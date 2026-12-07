@@ -37,6 +37,16 @@ internal sealed record Spec
     public SchemaInfo? SchemaOf(string reference) =>
         SchemaIndex.Of(ByName, ByPointer, reference);
 
+    /// <summary>
+    /// The C# name the model a schema is registered by is written under, or the repaired name when
+    /// the document declares no such schema: a stage that holds a name rather than the schema reads
+    /// the same answer here that the emitter writes.
+    /// </summary>
+    public string TypeNameOf(string schemaName) =>
+        ByName.GetValueOrDefault(schemaName) is { TypeName.Length: > 0 } schema
+            ? schema.TypeName
+            : Naming.Pascal(schemaName);
+
     public required IReadOnlyList<SchemaInfo> Schemas { get; init; }
 
     public required IReadOnlyDictionary<string, SchemaInfo> ByName { get; init; }

@@ -24,7 +24,7 @@ internal static class GeneratedTypeName
     internal static string Take(string stem, string suffix, DocumentPlan source)
     {
         var used = new HashSet<string>(
-            source.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            source.Schemas.Select(static schema => schema.TypeName),
             StringComparer.Ordinal);
         var candidate = stem + suffix;
         for (var number = 2; !used.Add(candidate); number++)

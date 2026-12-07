@@ -38,13 +38,16 @@ internal sealed class ModelShapes
     private const string RequestSuffix = "Request";
 
     private readonly ModelDirection _direction;
+    private readonly IReadOnlyDictionary<string, string> _typeNames;
     private readonly Dictionary<string, string> _requestTypes;
 
     private ModelShapes(
         ModelDirection direction,
+        IReadOnlyDictionary<string, string> typeNames,
         Dictionary<string, string> requestTypes)
     {
         _direction = direction;
+        _typeNames = typeNames;
         _requestTypes = requestTypes;
     }
 
@@ -53,7 +56,13 @@ internal sealed class ModelShapes
     /// request-side class of every split model, and the side each declared class is written for.
     /// </summary>
     public static ModelShapes From(Spec spec, ModelDirection direction) =>
-        new(direction, RequestTypeNames(spec, Split(spec, direction)));
+        new(
+            direction,
+            spec.Schemas.ToDictionary(
+                static schema => schema.Name,
+                static schema => schema.TypeName,
+                StringComparer.Ordinal),
+            RequestTypeNames(spec, Split(spec, direction)));
 
     /// <summary>
     /// The shape the class the document declares is written in: the response one for a model that
@@ -63,7 +72,7 @@ internal sealed class ModelShapes
     /// </summary>
     public WireSide? Primary(string schemaName)
     {
-        var name = Naming.Pascal(schemaName);
+        var name = _typeNames.GetValueOrDefault(schemaName) ?? Naming.Pascal(schemaName);
         if (_requestTypes.ContainsKey(name) || _direction.IsResponse(name))
         {
             return WireSide.Response;
@@ -123,7 +132,7 @@ internal sealed class ModelShapes
 
     private static bool BothSides(ModelDirection direction, SchemaInfo schema)
     {
-        var type = Naming.Pascal(schema.Name);
+        var type = schema.TypeName;
         return direction.IsBody(type) && direction.IsResponse(type);
     }
 
@@ -178,12 +187,12 @@ internal sealed class ModelShapes
     private static Dictionary<string, string> RequestTypeNames(Spec spec, HashSet<string> split)
     {
         var taken = new HashSet<string>(
-            spec.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            spec.Schemas.Select(static schema => schema.TypeName),
             StringComparer.Ordinal);
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var schema in spec.Schemas.Where(schema => split.Contains(schema.Name)))
         {
-            var primary = Naming.Pascal(schema.Name);
+            var primary = schema.TypeName;
             var stem = primary + RequestSuffix;
             var candidate = stem;
             for (var suffix = 2; !taken.Add(candidate); suffix++)

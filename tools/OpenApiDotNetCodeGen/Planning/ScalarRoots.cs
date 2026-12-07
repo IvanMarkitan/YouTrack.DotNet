@@ -41,7 +41,7 @@ internal sealed class ScalarRoots
             return null;
         }
 
-        var name = Naming.Pascal(root.Name);
+        var name = root.TypeName;
         if (_noted.Add(name))
         {
             _pending.Enqueue(root);

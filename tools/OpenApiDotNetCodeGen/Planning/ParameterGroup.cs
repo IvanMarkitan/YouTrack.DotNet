@@ -33,7 +33,7 @@ internal static class ParameterGroup
             : methodName;
         var candidate = stem + "Parameters";
         var used = new HashSet<string>(
-            source.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            source.Schemas.Select(static schema => schema.TypeName),
             StringComparer.Ordinal);
         for (var suffix = 2; !used.Add(candidate); suffix++)
         {

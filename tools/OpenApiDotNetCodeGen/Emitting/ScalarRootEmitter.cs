@@ -21,7 +21,7 @@ internal sealed class ScalarRootEmitter
         _directory = directory;
         _settings = settings;
         _root = root;
-        _name = Naming.Pascal(root.Name);
+        _name = root.TypeName;
     }
 
     /// <summary>

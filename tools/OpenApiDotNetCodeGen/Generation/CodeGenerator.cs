@@ -363,9 +363,9 @@ public static class CodeGenerator
                     settings,
                     source.Schemas
                         .Where(static schema => schema.WritesClass)
-                        .Select(schema => settings.Contract(Naming.Pascal(schema.Name)))
+                        .Select(schema => settings.Contract(schema.TypeName))
                         .Concat(source.Unions.Named ? [settings.Contract(source.Unions.Name)] : [])
-                        .Concat(source.ScalarRoots.Written.Select(root => settings.Contract(Naming.Pascal(root.Name))))
+                        .Concat(source.ScalarRoots.Written.Select(root => settings.Contract(root.TypeName)))
                         .Concat(source.Shapes.RequestTypes.Select(settings.Contract))
                         .Concat(client.SerializedTypes)));
             }
@@ -894,8 +894,8 @@ public static class CodeGenerator
         ModelDirection direction) =>
         spec.Schemas
             .Where(static schema => schema.WritesClass)
-            .Where(schema => direction.Folder(Naming.Pascal(schema.Name)) is null)
-            .Where(schema => domains.FallsBack(Naming.Pascal(schema.Name)))
+            .Where(schema => direction.Folder(schema.TypeName) is null)
+            .Where(schema => domains.FallsBack(schema.TypeName))
             .Select(static schema => schema.Name)
             .ToList();
 
