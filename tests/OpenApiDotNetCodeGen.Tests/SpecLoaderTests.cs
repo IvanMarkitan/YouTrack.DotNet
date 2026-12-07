@@ -1721,6 +1721,67 @@ public sealed class SpecLoaderTests
         Assert.DoesNotContain("response headers are read as", plain);
     }
 
+    /// <summary>A document whose one operation declares one callback the server delivers to.</summary>
+    private const string DeclaredCallback =
+        """
+        {
+          "openapi": "3.1.0",
+          "info": { "title": "Subscriptions", "version": "1.0" },
+          "paths": {
+            "/subscriptions": {
+              "post": {
+                "callbacks": {
+                  "onEvent": {
+                    "{$request.body#/callbackUrl}": {
+                      "post": {
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": {
+                                "type": "object",
+                                "required": ["eventId"],
+                                "properties": { "eventId": { "type": "string" } }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "ok" } }
+                      }
+                    }
+                  }
+                },
+                "responses": { "204": { "description": "done" } }
+              }
+            }
+          },
+          "components": { "schemas": {} }
+        }
+        """;
+
+    [Fact]
+    public void Load_ReadsOneCallbackIntoItsExpressionAndPayload()
+    {
+        var spec = Load(DeclaredCallback);
+        var callback = Assert.Single(Assert.Single(spec.Operations).Callbacks);
+
+        Assert.Equal("onEvent", callback.Name);
+        Assert.Equal("{$request.body#/callbackUrl}", callback.Expression);
+        Assert.Equal("post", callback.Operation.Verb);
+        Assert.Equal("{$request.body#/callbackUrl}", callback.Operation.Path);
+        Assert.Equal("OnEventPayload", callback.Operation.Body?.Model);
+        Assert.Contains(spec.Schemas, schema => schema.Name == "OnEventPayload");
+    }
+
+    [Fact]
+    public void Emit_NamesTheRouteAndPayloadOfOneCallback()
+    {
+        var routes = EmitCallbacks(Load(DeclaredCallback));
+
+        Assert.Contains("public static class PostSubscriptionsCallbacks", routes);
+        Assert.Contains("public const string OnEvent = \"{$request.body#/callbackUrl}\";", routes);
+        Assert.Contains("<see cref=\"OnEventPayload\"/>", routes);
+    }
+
     [Fact]
     public void Emit_TakesTheReturnsTagFromTheSuccessResponseDescription()
     {
@@ -5400,6 +5461,26 @@ public sealed class SpecLoaderTests
                 CodeGenSettings.Default)).Sources);
             return ReadGenerated(
                 Directory.GetFiles(directory, "*ResponseHeaders.cs", SearchOption.AllDirectories).Single());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>The callback route class the document's callback-declaring operation writes.</summary>
+    private static string EmitCallbacks(Spec spec)
+    {
+        var directory = Scratch();
+        try
+        {
+            Emitted.Write(CallbackRoutes.Emit(new CallbackRoutesRequest(
+                Plan(spec),
+                directory,
+                OperationNaming.Assign(spec.Operations),
+                CodeGenSettings.Default)).Sources);
+            return ReadGenerated(
+                Directory.GetFiles(directory, "*Callbacks.cs", SearchOption.AllDirectories).Single());
         }
         finally
         {

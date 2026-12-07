@@ -57,6 +57,7 @@ internal static class SpecLint
         CheckSchemaKeywords(document, findings);
         CheckNullableFlags(document, "#", findings);
         CheckPaths(document, findings);
+        CheckComponentCallbacks(document, findings);
         CheckComponentBodies(document, findings);
         CheckRefs(document, "$", document, findings, new HashSet<string>(StringComparer.Ordinal));
         var unions = new UnionSites();
@@ -191,10 +192,10 @@ internal static class SpecLint
             case JsonObject item:
                 foreach (var (key, child) in item)
                 {
-                    // Callbacks and webhooks are warned about and not read, so a schema in them is not
-                    // a schema this generator loads; an extension is not read at all.
+                    // A webhook operation is warned about and not read, so a schema in one is not a
+                    // schema this generator loads; an extension is not read at all.
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
                     {
                         continue;
                     }
@@ -331,7 +332,7 @@ internal static class SpecLint
                 foreach (var (key, value) in item)
                 {
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
                     {
                         continue;
                     }
@@ -380,10 +381,10 @@ internal static class SpecLint
             case JsonObject item:
                 foreach (var (key, child) in item)
                 {
-                    // Callbacks and webhooks are warned about and not read, so a schema in them is not
+                    // A webhook operation is warned about and not read, so a schema in one is not
                     // one this generator loads; an extension and a payload are data.
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
                     {
                         continue;
                     }
@@ -907,17 +908,7 @@ internal static class SpecLint
         CheckRequestBody(where, operation, document, findings);
         CheckQueryStringConflict(where, pathParameters, effectiveParameters, findings);
 
-        if (operation["callbacks"] is { } callbacks)
-        {
-            if (callbacks is JsonObject { Count: > 0 })
-            {
-                findings.Add(new LintFinding.CallbacksNotGenerated(where));
-            }
-            else if (callbacks is not JsonObject)
-            {
-                findings.Add(new LintFinding.CallbacksNotAnObject(where));
-            }
-        }
+        CheckCallbacks(where, operation, document, findings);
 
         if (operation["servers"] is { } operationServers)
         {
@@ -928,6 +919,118 @@ internal static class SpecLint
             else if (operationServers is not JsonArray)
             {
                 findings.Add(new LintFinding.ServersNotAnArray(where));
+            }
+        }
+    }
+
+    /// <summary>
+    /// The <c>callbacks</c> map an operation declares. A callback the document writes in place is
+    /// read as the deliveries it describes, since the server's payload is typed from them; one
+    /// written as a <c>$ref</c> is checked where the component is written, so the same delivery is
+    /// not reported once per operation that names it.
+    /// </summary>
+    private static void CheckCallbacks(
+        string where,
+        JsonObject operation,
+        JsonObject document,
+        List<LintFinding> findings)
+    {
+        if (!operation.TryGetPropertyValue("callbacks", out var node) || node is null)
+        {
+            return;
+        }
+
+        if (node is not JsonObject callbacks)
+        {
+            findings.Add(new LintFinding.CallbacksNotAnObject(where));
+            return;
+        }
+
+        foreach (var (name, entry) in callbacks)
+        {
+            if (IsExtension(name))
+            {
+                continue;
+            }
+
+            if (entry is not JsonObject callback)
+            {
+                findings.Add(new LintFinding.CallbackNotAnObject(where, name));
+                continue;
+            }
+
+            if (!callback.ContainsKey("$ref"))
+            {
+                CheckCallbackDeliveries($"{where} callback {name}", callback, document, findings);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The <c>callbacks</c> components a document shares between operations, checked where they are
+    /// written so a callback named by several operations is read once.
+    /// </summary>
+    private static void CheckComponentCallbacks(JsonObject document, List<LintFinding> findings)
+    {
+        if (document["components"] is not JsonObject components ||
+            components["callbacks"] is not JsonObject callbacks)
+        {
+            return;
+        }
+
+        foreach (var (name, node) in callbacks)
+        {
+            if (IsExtension(name))
+            {
+                continue;
+            }
+
+            if (node is not JsonObject callback)
+            {
+                findings.Add(new LintFinding.CallbackNotAnObject("#/components/callbacks", name));
+                continue;
+            }
+
+            if (!callback.ContainsKey("$ref"))
+            {
+                CheckCallbackDeliveries($"#/components/callbacks/{name}", callback, document, findings);
+            }
+        }
+    }
+
+    /// <summary>
+    /// One callback's deliveries: each runtime expression maps to a path item, and the item's
+    /// operations are read like any other — their parameters, body and responses — since the payload
+    /// the server sends is typed from them. An operation is named by its expression, which is the
+    /// route the server delivers to.
+    /// </summary>
+    private static void CheckCallbackDeliveries(
+        string site,
+        JsonObject callback,
+        JsonObject document,
+        List<LintFinding> findings)
+    {
+        foreach (var (expression, node) in callback)
+        {
+            if (IsExtension(expression))
+            {
+                continue;
+            }
+
+            if (node is not JsonObject pathItem)
+            {
+                findings.Add(new LintFinding.CallbackDeliveryNotAnObject(site, expression));
+                continue;
+            }
+
+            var resolved = ResolvePathItem(pathItem, document);
+            var parameters = CheckParameters(expression, Parameters(resolved, expression, findings), document, findings);
+            foreach (var (verb, operationNode) in resolved)
+            {
+                if (SpecLoader.Verbs.Contains(verb))
+                {
+                    CheckOperation(expression, verb.ToLowerInvariant(), operationNode, parameters, document, findings);
+                }
             }
         }
     }
@@ -1947,7 +2050,7 @@ internal static class SpecLint
                 foreach (var (key, value) in item.ToList())
                 {
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
                     {
                         continue;
                     }
@@ -2060,7 +2163,7 @@ internal static class SpecLint
                 foreach (var (key, value) in item)
                 {
                     if (!schemaNames &&
-                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "callbacks" or "webhooks"))
+                        (PayloadKeys.Contains(key) || IsExtension(key) || key is "webhooks"))
                     {
                         continue;
                     }
@@ -2521,12 +2624,12 @@ internal static class SpecLint
 
                 foreach (var (key, value) in item.ToList())
                 {
-                    // Callbacks and webhooks are warned about and never generated, so a nullable in
+                    // A webhook operation is warned about and never generated, so a nullable in
                     // one is not a repair the run could honour; an extension and a payload are data.
                     if (!schemaNames &&
                         (PayloadKeys.Contains(key) ||
                             IsExtension(key) ||
-                            key is "callbacks" or "webhooks"))
+                            key is "webhooks"))
                     {
                         continue;
                     }

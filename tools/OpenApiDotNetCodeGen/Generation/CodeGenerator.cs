@@ -299,6 +299,12 @@ public static class CodeGenerator
                 new ResponseHeadersRequest(source, layout.ModelsStaging, names, settings));
             sources.AddRange(headerSources);
 
+            // A callback is a route the server delivers to, so its operation names no method but a
+            // class of constants; the payload it delivers is a model the plan already carries.
+            var (callbackSources, callbackClasses) = CallbackRoutes.Emit(
+                new CallbackRoutesRequest(source, layout.ModelsStaging, names, settings));
+            sources.AddRange(callbackSources);
+
             var jsonSchemaCount = 0;
             if (layout.JsonSchemaStaging is not null)
             {
@@ -346,7 +352,7 @@ public static class CodeGenerator
                 Settings = settings,
                 Sources = sources,
                 Warnings = [.. run.Warnings, .. warnings],
-                GeneratedRecords = [.. parameterRecords, .. headerRecords],
+                GeneratedRecords = [.. parameterRecords, .. headerRecords, .. callbackClasses],
                 JsonSchemaCount = jsonSchemaCount,
                 UntypedReferences = source.Untyped.Order(StringComparer.Ordinal).ToList(),
             });

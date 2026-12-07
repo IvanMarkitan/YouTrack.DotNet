@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
@@ -21,23 +19,8 @@ internal static class ResponseHeaders
     /// <see cref="Suffix"/>. A component schema already named that keeps its name, the way an inline
     /// model does, so the record takes a numbered suffix instead.
     /// </summary>
-    internal static string TypeName(string methodName, DocumentPlan source)
-    {
-        const string ending = "Async";
-        var stem = methodName.EndsWith(ending, StringComparison.Ordinal)
-            ? methodName[..^ending.Length]
-            : methodName;
-        var used = new HashSet<string>(
-            source.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
-            StringComparer.Ordinal);
-        var candidate = stem + Suffix;
-        for (var number = 2; !used.Add(candidate); number++)
-        {
-            candidate = stem + number.ToString(CultureInfo.InvariantCulture) + Suffix;
-        }
-
-        return candidate;
-    }
+    internal static string TypeName(string methodName, DocumentPlan source) =>
+        GeneratedTypeName.Take(GeneratedTypeName.Stem(methodName), Suffix, source);
 
     /// <summary>
     /// Renders one record per operation whose selected response declares headers, and answers the

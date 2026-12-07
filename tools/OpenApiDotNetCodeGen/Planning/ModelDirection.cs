@@ -62,6 +62,11 @@ internal sealed class ModelDirection
     private static HashSet<string> RequestBodyNames(Spec spec, ISet<string> untyped) =>
         new(
             spec.Operations
+                // A callback operation has a requestBody too: the body the server sends to the
+                // receiver is the request half of that operation, so its model is a request model.
+                .SelectMany(static operation => operation.Callbacks
+                    .Select(static callback => callback.Operation)
+                    .Prepend(operation))
                 .Select(static operation => operation.Body)
                 .OfType<BodyInfo>()
                 .Select(body => Root(spec, untyped, body.Schema, body.Model, body.Kind))

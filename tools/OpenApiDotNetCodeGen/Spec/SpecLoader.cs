@@ -117,6 +117,10 @@ internal static class SpecLoader
         // after that order is fixed and before the model list is sorted.
         RegisterInlineModels(draft);
 
+        // A callback is delivered by the server, so its body is the payload a receiver reads: it
+        // takes a model of its own even though the callback itself takes no method.
+        RegisterCallbackModels(draft);
+
         // An inline model is read after the first pass, so a base or a mapping target it names is
         // exchanged here too; every earlier pointer was already settled, so the call is a no-op
         // for them.
@@ -712,6 +716,46 @@ internal static class SpecLoader
         }
     }
 
+    /// <summary>
+    /// Registers each callback operation's JSON request body as a model of its own, so the route
+    /// the server delivers to names the payload it delivers. A callback takes no method, so this
+    /// model is the one type it contributes; the name is the callback key plus <c>Payload</c>, and a
+    /// document that already has that schema keeps it the way an inline body does.
+    /// </summary>
+    private static void RegisterCallbackModels(Draft draft)
+    {
+        for (var index = 0; index < draft.Operations.Count; index++)
+        {
+            var operation = draft.Operations[index];
+            if (operation.Callbacks.Count == 0)
+            {
+                continue;
+            }
+
+            var callbacks = operation.Callbacks.ToList();
+            for (var position = 0; position < callbacks.Count; position++)
+            {
+                var callback = callbacks[position];
+                if (callback.Operation.Body is not { Kind: BodyKind.Json } body ||
+                    RegisterPosition(
+                        draft,
+                        body.Schema,
+                        body.SchemaPointer ?? $"#/callbacks/{Pointer(callback.Name)}/requestBody",
+                        Naming.Pascal(callback.Name) + "Payload") is not { } model)
+                {
+                    continue;
+                }
+
+                callbacks[position] = callback with
+                {
+                    Operation = callback.Operation with { Body = body with { Model = model } },
+                };
+            }
+
+            draft.Operations[index] = operation with { Callbacks = callbacks };
+        }
+    }
+
     private static string MethodStem(OperationInfo operation)
     {
         const string ending = "Async";
@@ -1089,14 +1133,16 @@ internal static class SpecLoader
         {
             if (Verbs.Contains(entry.Name))
             {
-                ReadOperation(
-                    draft,
-                    entry.Value,
-                    entry.Name.ToLowerInvariant(),
-                    path,
-                    pathLevel,
-                    description,
-                    root);
+                ReadOperation(new OperationRead
+                {
+                    Operations = draft.Operations,
+                    Operation = entry.Value,
+                    Verb = entry.Name.ToLowerInvariant(),
+                    Path = path,
+                    PathLevel = pathLevel,
+                    PathDescription = description,
+                    Root = root,
+                });
             }
         }
 
@@ -1109,50 +1155,182 @@ internal static class SpecLoader
             {
                 if (!Verbs.Contains(entry.Name))
                 {
-                    ReadOperation(draft, entry.Value, entry.Name, path, pathLevel, description, root);
+                    ReadOperation(new OperationRead
+                    {
+                        Operations = draft.Operations,
+                        Operation = entry.Value,
+                        Verb = entry.Name,
+                        Path = path,
+                        PathLevel = pathLevel,
+                        PathDescription = description,
+                        Root = root,
+                    });
                 }
             }
         }
     }
 
-    private static void ReadOperation(
-        Draft draft,
-        JsonElement operation,
-        string verb,
-        string path,
-        List<ParameterInfo> pathLevel,
-        string? pathDescription,
-        JsonElement root)
+    /// <summary>
+    /// Reads one operation into the list it names, which is the document's own for a path item and a
+    /// callback's private one otherwise. Its <see cref="OperationRead.Location"/> is the JSON pointer
+    /// that reaches the operation object, so a schema written inside a callback registers under the
+    /// pointer the document itself writes; a path item supplies none and the pointer is read from
+    /// its path and verb.
+    /// </summary>
+    private static void ReadOperation(OperationRead read)
     {
-        if (operation.ValueKind != JsonValueKind.Object)
+        if (read.Operation.ValueKind != JsonValueKind.Object)
         {
             return;
         }
 
-        var merged = Merge(pathLevel, ReadParameters(operation, root));
+        var basePointer = read.Location ?? $"#/paths/{Pointer(read.Path)}/{read.Verb}";
+        var merged = Merge(read.PathLevel, ReadParameters(read.Operation, read.Root));
         var model = new OperationInfo
         {
-            Path = path,
-            Verb = verb,
-            OperationId = Text(operation, "operationId"),
+            Path = read.Path,
+            Verb = read.Verb,
+            OperationId = Text(read.Operation, "operationId"),
             // Kept as the document writes it; the emitter escapes and caps it once when it writes the
             // comment, so an entity in the summary is not escaped twice.
-            Summary = Text(operation, "summary") ?? Text(operation, "description") ?? pathDescription,
-            Deprecated = operation.TryGetProperty("deprecated", out var deprecated) &&
+            Summary = Text(read.Operation, "summary") ??
+                Text(read.Operation, "description") ??
+                read.PathDescription,
+            Deprecated = read.Operation.TryGetProperty("deprecated", out var deprecated) &&
                 deprecated.ValueKind == JsonValueKind.True,
-            Tags = ReadTags(operation),
-            PathParameters = ReadPathParameters(path, merged),
+            Tags = ReadTags(read.Operation),
+            PathParameters = ReadPathParameters(read.Path, merged),
             QueryParameters = [.. merged.Where(static p => p.In == "query")],
             HeaderParameters = [.. merged.Where(static p => p.In == "header" && !IsReservedHeader(p.Name))],
             CookieParameters = [.. merged.Where(static p => p.In == "cookie")],
             QueryStringParameter = merged.FirstOrDefault(static p => p.In == "querystring"),
-            Body = ReadBody(operation, root, path, verb),
-            Response = ReadResponse(operation, root, path, verb),
-            Security = ReadSecurity(operation, root),
+            Body = ReadBody(read.Operation, read.Root, $"{basePointer}/requestBody"),
+            Response = ReadResponse(read.Operation, read.Root, basePointer),
+            Security = ReadSecurity(read.Operation, read.Root),
+            Callbacks = ReadCallbacks(read, basePointer),
         };
 
-        draft.Operations.Add(model);
+        read.Operations.Add(model);
     }
+
+    /// <summary>
+    /// Reads an operation's <c>callbacks</c> map. Each callback is a map of runtime expressions to
+    /// path items, and every path item is read as an operation of its own — with its own
+    /// parameters, body and responses — so the payload the server delivers is typed like any other
+    /// request body. A key below a callback whose value is not an object, or a callback written
+    /// with no expression, contributes nothing; lint names the shapes that cannot be read.
+    /// </summary>
+    private static List<CallbackInfo> ReadCallbacks(OperationRead read, string basePointer)
+    {
+        var callbacks = new List<CallbackInfo>();
+        if (!read.Operation.TryGetProperty("callbacks", out var map) ||
+            map.ValueKind != JsonValueKind.Object)
+        {
+            return callbacks;
+        }
+
+        var followed = read.Followed ?? new HashSet<string>(StringComparer.Ordinal);
+        foreach (var entry in map.EnumerateObject())
+        {
+            if (entry.Name.StartsWith("x-", StringComparison.Ordinal) || !Follow(entry.Value, followed))
+            {
+                continue;
+            }
+
+            var callback = Resolve(entry.Value, read.Root);
+            if (callback.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            var owner = $"{basePointer}/callbacks/{Pointer(entry.Name)}";
+            foreach (var expression in callback.EnumerateObject())
+            {
+                if (expression.Name.StartsWith("x-", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                ReadCallbackDelivery(callbacks, entry.Name, expression.Name, expression.Value, read, owner, followed);
+            }
+        }
+
+        return callbacks;
+    }
+
+    /// <summary>
+    /// Reads one callback delivery: the path item a runtime expression names, read once per verb it
+    /// declares. The expression is the operation's path, since that is the route the server sends
+    /// to, and the pointer below it is the document's own so a model registered for the payload
+    /// keeps the location a <c>$ref</c> beside it names.
+    /// </summary>
+    private static void ReadCallbackDelivery(
+        List<CallbackInfo> callbacks,
+        string name,
+        string expression,
+        JsonElement raw,
+        OperationRead read,
+        string owner,
+        HashSet<string> followed)
+    {
+        if (!Follow(raw, followed))
+        {
+            return;
+        }
+
+        var item = ResolvePathItem(raw, read.Root);
+        if (item.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        var pathLevel = ReadParameters(item, read.Root);
+        var description = Text(item, "description");
+        var operations = new List<OperationInfo>();
+        foreach (var entry in item.EnumerateObject())
+        {
+            if (!Verbs.Contains(entry.Name))
+            {
+                continue;
+            }
+
+            var verb = entry.Name.ToLowerInvariant();
+            ReadOperation(new OperationRead
+            {
+                Operations = operations,
+                Operation = entry.Value,
+                Verb = verb,
+                Path = expression,
+                PathLevel = pathLevel,
+                PathDescription = description,
+                Root = read.Root,
+                Location = $"{owner}/{Pointer(expression)}/{verb}",
+                Followed = followed,
+            });
+        }
+
+        foreach (var operation in operations)
+        {
+            callbacks.Add(new CallbackInfo { Name = name, Expression = expression, Operation = operation });
+        }
+    }
+
+    /// <summary>The local <c>$ref</c> a node writes, when it writes one.</summary>
+    private static string? ReferenceOf(JsonElement node) =>
+        node.ValueKind == JsonValueKind.Object &&
+        node.TryGetProperty("$ref", out var reference) &&
+        reference.ValueKind == JsonValueKind.String
+            ? reference.GetString()
+            : null;
+
+    /// <summary>
+    /// Records that a reference is being read, so a callback that reaches a shared callback through
+    /// a chain returning to one already read stops there instead of nesting until the stack runs
+    /// out. A node written in place carries no reference and is read wherever it appears, since
+    /// structure cannot loop on its own.
+    /// </summary>
+    private static bool Follow(JsonElement node, HashSet<string> followed) =>
+        ReferenceOf(node) is not { } reference || followed.Add(reference);
 
     /// <summary>
     /// The operation's tag names, in the order the document writes them. A tag is free text, so a
@@ -1399,7 +1577,12 @@ internal static class SpecLoader
         return merged;
     }
 
-    private static BodyInfo? ReadBody(JsonElement operation, JsonElement root, string path, string verb)
+    /// <summary>
+    /// Reads the operation's <c>requestBody</c>. <paramref name="owner"/> is the pointer to the
+    /// operation's <c>requestBody</c> itself, so a body read inside a callback registers its schema
+    /// where the document writes it rather than under a path it has no part in.
+    /// </summary>
+    private static BodyInfo? ReadBody(JsonElement operation, JsonElement root, string owner)
     {
         if (!operation.TryGetProperty("requestBody", out var rawBody))
         {
@@ -1426,7 +1609,7 @@ internal static class SpecLoader
             rawBody.TryGetProperty("$ref", out var bodyReference) &&
             bodyReference.ValueKind == JsonValueKind.String
                 ? bodyReference.GetString()
-                : $"#/paths/{Pointer(path)}/{verb}/requestBody";
+                : owner;
         var pointer = bodyOwner is null || !bodyOwner.StartsWith('#')
             ? null
             : $"{bodyOwner}/content/{Pointer(selected.MediaType)}/schema";
@@ -1445,8 +1628,7 @@ internal static class SpecLoader
     private static ResponseInfo ReadResponse(
         JsonElement operation,
         JsonElement root,
-        string path,
-        string verb)
+        string basePointer)
     {
         if (!operation.TryGetProperty("responses", out var responses) ||
             responses.ValueKind != JsonValueKind.Object)
@@ -1534,7 +1716,7 @@ internal static class SpecLoader
                 ContentType = media.MediaType,
                 Headers = headers,
                 Description = description,
-                SchemaPointer = ResponsePointer(raw, path, verb, selectedName, media.MediaType),
+                SchemaPointer = ResponsePointer(raw, basePointer, selectedName, media.MediaType),
             }
             : new ResponseInfo { Headers = headers, Description = description };
     }
@@ -1600,8 +1782,7 @@ internal static class SpecLoader
     /// </summary>
     private static string? ResponsePointer(
         JsonElement raw,
-        string path,
-        string verb,
+        string basePointer,
         string? code,
         string mediaType)
     {
@@ -1609,7 +1790,7 @@ internal static class SpecLoader
             raw.TryGetProperty("$ref", out var reference) &&
             reference.ValueKind == JsonValueKind.String
                 ? reference.GetString()
-                : code is null ? null : $"#/paths/{Pointer(path)}/{verb}/responses/{Pointer(code)}";
+                : code is null ? null : $"{basePointer}/responses/{Pointer(code)}";
         return owner is null || !owner.StartsWith('#')
             ? null
             : $"{owner}/content/{Pointer(mediaType)}/schema";

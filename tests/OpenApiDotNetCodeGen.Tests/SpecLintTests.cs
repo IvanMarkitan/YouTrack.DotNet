@@ -3854,7 +3854,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_IgnoresACallbackAndAWebhook()
+    public void Analyze_ReadsACallbackAndIgnoresAWebhook()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -3906,14 +3906,16 @@ public sealed class SpecLintTests
             }
             """));
 
-        Assert.Equal(0, report.ErrorCount);
-        Assert.Contains(report.Findings, finding => finding.Message == "GET /x: callbacks are not generated");
+        Assert.Equal(1, report.ErrorCount);
+        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("callbacks are not generated"));
+        Assert.Contains(report.Findings, finding => finding.Message.EndsWith("/nullable is not a boolean", StringComparison.Ordinal));
+        Assert.Contains(
+            report.Findings,
+            finding => finding.Message.Contains("oneOf") && finding.Message.Contains("maps to JsonElement"));
         Assert.Contains(
             report.Findings,
             finding => finding.Message == "webhooks are not generated as client operations");
-        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("nullable is not a boolean"));
         Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("does not resolve"));
-        Assert.DoesNotContain(report.Findings, finding => finding.Message.Contains("oneOf"));
     }
 
     [Fact]

@@ -37,6 +37,14 @@ internal sealed record OperationInfo
     public ResponseInfo Response { get; init; } = ResponseInfo.None;
 
     /// <summary>
+    /// The callbacks the operation declares, in document order: each names the runtime expression
+    /// the server delivers to and the operation it sends. Empty when the operation declares none.
+    /// A callback is read as an operation of its own, but not one the client calls, so it never
+    /// takes a method of its own.
+    /// </summary>
+    public IReadOnlyList<CallbackInfo> Callbacks { get; init; } = [];
+
+    /// <summary>
     /// The alternatives the operation accepts, in document order: its own <c>security</c> when it
     /// writes one, and the document's root <c>security</c> otherwise. An empty list means the
     /// operation asks for no credential — either the document declares none or the operation opted
@@ -59,6 +67,7 @@ internal sealed record OperationInfo
         EqualityComparer<ParameterInfo>.Default.Equals(QueryStringParameter, other.QueryStringParameter) &&
         EqualityComparer<BodyInfo>.Default.Equals(Body, other.Body) &&
         Response.Equals(other.Response) &&
+        NodeEquality.SameSequence(Callbacks, other.Callbacks) &&
         NodeEquality.SameSequence(Security, other.Security);
 
     public override int GetHashCode() =>

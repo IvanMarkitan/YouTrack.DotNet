@@ -1448,7 +1448,7 @@ public sealed class GenerationTests
                 result.LintFindings,
                 finding => finding.Severity == LintSeverity.Error);
             Assert.Equal(
-                4,
+                3,
                 result.LintFindings.Count(finding => finding.Severity == LintSeverity.Warning));
             Assert.Contains(
                 result.LintFindings,
@@ -1461,9 +1461,9 @@ public sealed class GenerationTests
                 result.LintFindings,
                 finding => finding.Message ==
                     "GET /items: operation servers are ignored; only the document's servers[0].url is read");
-            Assert.Contains(
+            Assert.DoesNotContain(
                 result.LintFindings,
-                finding => finding.Message == "GET /items: callbacks are not generated");
+                finding => finding.Message.Contains("callbacks are not generated"));
 
             var features = Directory.GetFiles(
                 Path.Combine(sdk, "Features"),
@@ -1477,6 +1477,80 @@ public sealed class GenerationTests
                 Assert.DoesNotContain("path.example", text);
                 Assert.DoesNotContain("op.example", text);
             });
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesThePayloadAndRouteOfOneCallback()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/subscriptions": {
+                      "post": {
+                        "callbacks": {
+                          "onEvent": {
+                            "{$request.body#/callbackUrl}": {
+                              "post": {
+                                "requestBody": {
+                                  "content": {
+                                    "application/json": {
+                                      "schema": {
+                                        "type": "object",
+                                        "required": ["eventId"],
+                                        "properties": { "eventId": { "type": "string" } }
+                                      }
+                                    }
+                                  }
+                                },
+                                "responses": { "204": { "description": "ok" } }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": { "schemas": {} }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.DoesNotContain(
+                result.LintFindings,
+                finding => finding.Severity == LintSeverity.Error);
+
+            var payload = File.ReadAllText(
+                Path.Combine(contracts, "Models", "Requests", "OnEventPayload.cs"));
+            Assert.Contains("public partial record OnEventPayload", payload);
+
+            var routes = File.ReadAllText(
+                Path.Combine(contracts, "Models", "Requests", "PostSubscriptionsCallbacks.cs"));
+            Assert.Contains("public static class PostSubscriptionsCallbacks", routes);
+            Assert.Contains("public const string OnEvent = \"{$request.body#/callbackUrl}\";", routes);
+            Assert.Contains("<see cref=\"OnEventPayload\"/>", routes);
         }
         finally
         {

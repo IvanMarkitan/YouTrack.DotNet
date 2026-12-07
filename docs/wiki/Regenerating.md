@@ -485,7 +485,10 @@ repository's `src` — the folder a bare pair run writes into — and the same r
 1. Emits into `Models.tmp/` and `Features.tmp/` beside the targets: one model file per schema in its
    domain folder under `Models/`, or in `Requests` or `Responses` when only one direction names it,
    plus one `Requests/<Operation>Parameters.cs` record for an operation that carries four or more
-   query and header parameters, and one vertical slice folder per resource group in Features. Each
+   query and header parameters, one `Requests/<Operation>Callbacks.cs` class for an operation that
+   declares a callback — a `const string` per runtime expression the server delivers that callback
+   to, its doc comment naming the payload model read from the body the server sends — and one
+   vertical slice folder per resource group in Features. Each
    slice holds `<Group>Client.cs`, `<Group>Endpoints.cs` and `<Group>Api.cs`;
    `Features/Shared/ApiEndpoints.cs` and `Features/Shared/IYouTrackApi.cs` declare the partial types
    they extend, `Features/Shared/ParameterDefaults.cs` holds the long parameter defaults a signature
@@ -545,9 +548,9 @@ repaired in memory:
 - **Warnings** are printed and generation continues: a `oneOf`/`anyOf` or type union that no single
   discriminated base can carry, and so maps to `JsonElement` (the members of one that are all
   references into such a hierarchy are typed as that base), a parameter with neither `schema` nor
-  `content`, callbacks and webhooks not becoming client operations, path- or operation-level
-  `servers` being replaced by the root server, a response's `headers` or `links` not reaching the
-  client because a method returns the body alone, a `false` schema in a 3.1 or 3.2 document, which
+  `content`, a webhook not becoming a client operation, path- or operation-level
+  `servers` being replaced by the root server, a response `link` not reaching the client and the
+  `headers` of a status the method does not select, a `false` schema in a 3.1 or 3.2 document, which
   accepts no value and leaves no C# type that could express that, a `deepObject` parameter, a header
   parameter named `Accept`, `Content-Type` or `Authorization` being ignored by the transport,
   a security scheme the client cannot carry, a `security` name the document never declares, a

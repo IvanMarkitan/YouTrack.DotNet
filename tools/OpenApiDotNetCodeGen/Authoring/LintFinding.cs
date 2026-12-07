@@ -143,12 +143,15 @@ public abstract record LintFinding
         OperationNotAnObject { Where: var where } => (
             LintSeverity.Error,
             $"{where}: operation is not an object"),
-        CallbacksNotGenerated { Where: var where } => (
-            LintSeverity.Warning,
-            $"{where}: callbacks are not generated"),
         CallbacksNotAnObject { Where: var where } => (
             LintSeverity.Error,
             $"{where}: callbacks is not an object"),
+        CallbackNotAnObject { Where: var where, Name: var name } => (
+            LintSeverity.Error,
+            $"{where}: callback '{name}' is not an object"),
+        CallbackDeliveryNotAnObject { Where: var where, Expression: var expression } => (
+            LintSeverity.Error,
+            $"{where}: callback delivery '{expression}' is not a path item"),
         OperationServersIgnored { Where: var where } => (
             LintSeverity.Warning,
             $"{where}: operation servers are ignored; only the document's servers[0].url is read"),
@@ -445,9 +448,11 @@ public abstract record LintFinding
 
     public sealed record OperationNotAnObject(string Where) : LintFinding;
 
-    public sealed record CallbacksNotGenerated(string Where) : LintFinding;
-
     public sealed record CallbacksNotAnObject(string Where) : LintFinding;
+
+    public sealed record CallbackNotAnObject(string Where, string Name) : LintFinding;
+
+    public sealed record CallbackDeliveryNotAnObject(string Where, string Expression) : LintFinding;
 
     public sealed record OperationServersIgnored(string Where) : LintFinding;
 
