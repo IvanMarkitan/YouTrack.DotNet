@@ -144,8 +144,9 @@ while working in the IDE.
 Two scenarios depend on the installation, not the client: `articles.*` needs the knowledge base,
 and `issues.work-item` needs time tracking enabled in the project. A missing feature fails that
 scenario with the server's own message and leaves the rest of the run untouched. The activity
-endpoints also reject a request without a `categories` filter, so the two activity scenarios pass
-`IssueCreatedCategory,CommentsCategory`.
+endpoints also reject a request without a `categories` filter, so every `activities.*` scenario
+passes one: `IssueCreatedCategory,CommentsCategory`, and `IssueCreatedCategory` alone in
+`activities.filtered`.
 
 ## How a scenario is written
 
@@ -177,9 +178,9 @@ public sealed class SearchScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
 }
 ```
 
-`ScenarioBase` derives `Name` and `Group` from those two constants and the class name, and
-`IsMutating` defaults to `false`; a writing scenario overrides it. Adding a use case means adding a
-file to the group's folder and one line to its `ScenarioGroup.Scenarios` list.
+`ScenarioBase` builds `Name` from the prefix constant and the class name and takes `Group` from the
+name constant, and `IsMutating` defaults to `false`; a writing scenario overrides it. Adding a use
+case means adding a file to the group's folder and one line to its `ScenarioGroup.Scenarios` list.
 
 A writing scenario wraps the probe in `try`/`finally`, so an exception still removes what it
 created:

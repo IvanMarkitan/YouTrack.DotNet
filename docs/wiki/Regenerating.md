@@ -178,7 +178,7 @@ reports the policy it used and what the layout came to — `policy:     87 rule(
 F:\...\specs\YouTrack.model-domains.json, 9 root model(s) by direction` and `folders:    20
 folder(s), 3 holding one (largest CustomFields, 56)` — so a fragmenting default is visible without
 opening the tree; see
-[Choosing model folders](Choosing-model-folders.md) for the measured alternatives.
+[Choosing model folders](Choosing-model-folders) for the measured alternatives.
 
 `--json-schema <directory>` writes a second tree: every component schema as its own draft 2020-12
 JSON Schema file, in the folder `--model-domains` chose and under the type name the client uses, so
@@ -386,8 +386,8 @@ scaffold it is written once and kept after that, so hand edits to it survive a r
 dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --service Acme --package-tags acme --scaffold
 ```
 
-The run ends with `scaffold:   wrote 10 file(s), kept 0`; an identical second run prints
-`wrote 0 file(s), kept 10` and leaves the files alone, so hand edits and a later version bump
+The run ends with `scaffold:   wrote 9 file(s), kept 0`; an identical second run prints
+`wrote 0 file(s), kept 9` and leaves the files alone, so hand edits and a later version bump
 survive. The `solution:` line names the file either way.
 
 ### The output record and what a run cleans

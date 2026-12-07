@@ -11,9 +11,8 @@ The source, releases and package metadata are on
   admin, and the rest of the 2026.3 surface.
 * **232 models** mirroring the spec's schemas, including its `allOf` inheritance chains and
   `$type` discriminators.
-* **Interface-first surface.** `YouTrackClient` implements `IYouTrackApi`, and the generated
-  `ApiEndpoints` table holds every route template once — the same convention as the course SDK
-  in `6.SDK`.
+* **Interface-first surface.** `YouTrackClient` implements `IYouTrackApi`, so a consumer can depend
+  on the interface, and the generated `ApiEndpoints` table holds every route template once.
 * **One small dependency.** The client is `HttpClient` plus `System.Text.Json`;
   `Microsoft.Extensions.Http` is used only for the optional `AddYouTrackApi` registration.
 * **Checked-in sources.** `src/YouTrack.DotNet.Contracts/Models/` and `src/YouTrack.DotNet/Features/` are

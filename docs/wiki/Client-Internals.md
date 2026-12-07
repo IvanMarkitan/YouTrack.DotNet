@@ -275,6 +275,8 @@ attachment model, fetched with your own `HttpClient` if you need the bytes.
 
 The split is deliberate: generated files are deleted and rewritten, hand-written files are not.
 If a change affects the wire format, URI building, JSON settings, error mapping or DI registration,
-edit these four files and add a test in `tests/YouTrack.DotNet.Tests`. If it affects method names,
+edit the hand-written files — `YouTrackClient.cs`, `YouTrackJson.cs`, `Transport/ApiResponse.cs`
+and `Transport/ApiError.cs`, plus `YouTrackServiceCollectionExtensions.cs` for registration — and
+add a test in `tests/YouTrack.DotNet.Tests`. If it affects method names,
 parameters, routes, models or discriminator maps, change the generator and regenerate — see
 [Regenerating](Regenerating) for the emitter-to-symptom table.

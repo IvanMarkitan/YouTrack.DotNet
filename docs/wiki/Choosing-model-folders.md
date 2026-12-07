@@ -117,5 +117,5 @@ without adding meaning. Nothing in the generator knows a product's areas, so the
 
 ## See also
 
-- [Regenerating](Regenerating.md) — the command, the policy flags and what a run touches.
-- [Models](Models.md) — what a model class contains.
+- [Regenerating](Regenerating) — the command, the policy flags and what a run touches.
+- [Models](Models) — what a model class contains.
