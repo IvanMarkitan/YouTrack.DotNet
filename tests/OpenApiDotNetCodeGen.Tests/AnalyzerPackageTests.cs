@@ -139,7 +139,7 @@ public sealed class AnalyzerPackageTests
             <CompilerGeneratedFilesOutputPath>generated</CompilerGeneratedFilesOutputPath>
           </PropertyGroup>
           <ItemGroup>
-            <PackageReference Include="OpenApiDotNetCodeGen.SourceGenerator" Version="0.1.6" />
+            <PackageReference Include="OpenApiDotNetCodeGen.SourceGenerator" Version="0.2.0" />
             <AdditionalFiles Include="pets.openapi.json" />
           </ItemGroup>
         </Project>
@@ -161,7 +161,7 @@ public sealed class AnalyzerPackageTests
             <OpenApiModelDomains>flat</OpenApiModelDomains>
           </PropertyGroup>
           <ItemGroup>
-            <PackageReference Include="OpenApiDotNetCodeGen.SourceGenerator" Version="0.1.6" />
+            <PackageReference Include="OpenApiDotNetCodeGen.SourceGenerator" Version="0.2.0" />
             <AdditionalFiles Include="pets.openapi.json" />
           </ItemGroup>
         </Project>
@@ -180,7 +180,7 @@ public sealed class AnalyzerPackageTests
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
 
-        // The package keeps version 0.1.6 between runs, so the probe restores into its own cache:
+        // The package keeps version 0.2.0 between runs, so the probe restores into its own cache:
         // the global one still holds the earlier extraction of that version, without the props file.
         if (packages is not null)
         {
