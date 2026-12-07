@@ -52,6 +52,8 @@ public sealed class ScaffoldTests
             Assert.Contains("<RootNamespace>Acme.Sdk</RootNamespace>", sdkProject);
             Assert.Contains("<IsTrimmable>true</IsTrimmable>", sdkProject);
             Assert.Contains("<IsAotCompatible>true</IsAotCompatible>", sdkProject);
+            Assert.Contains("<EnableNETAnalyzers>true</EnableNETAnalyzers>", sdkProject);
+            Assert.Contains("<TreatWarningsAsErrors>true</TreatWarningsAsErrors>", sdkProject);
             Assert.Contains("<PackageId>Acme.Sdk</PackageId>", sdkProject);
             Assert.Contains("<Version>2.3.4</Version>", sdkProject);
             Assert.Contains("<Authors>AcmeTeam</Authors>", sdkProject);
@@ -80,6 +82,8 @@ public sealed class ScaffoldTests
             Assert.Contains("<PackageId>Acme.Contracts</PackageId>", contractsProject);
             Assert.Contains("<IsTrimmable>true</IsTrimmable>", contractsProject);
             Assert.Contains("<IsAotCompatible>true</IsAotCompatible>", contractsProject);
+            Assert.Contains("<EnableNETAnalyzers>true</EnableNETAnalyzers>", contractsProject);
+            Assert.Contains("<TreatWarningsAsErrors>true</TreatWarningsAsErrors>", contractsProject);
             Assert.Contains("<PackageTags>acme;client;contracts;models</PackageTags>", contractsProject);
             Assert.DoesNotContain("<ProjectReference", contractsProject);
             Assert.DoesNotContain("Microsoft.Extensions.Http", contractsProject);
