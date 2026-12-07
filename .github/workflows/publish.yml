@@ -76,7 +76,11 @@ jobs:
         run: dotnet test YouTrack.DotNet.slnx --no-build -c Release
 
       - name: Pack
-        run: dotnet pack YouTrack.DotNet.slnx -c Release --no-build -o artifacts
+        # The solution also holds the analyzer project, whose package is packed on demand rather
+        # than published: nothing loads it from a compiler until the core targets netstandard2.0.
+        run: |
+          dotnet pack src/YouTrack.DotNet/YouTrack.DotNet.csproj -c Release --no-build -o artifacts
+          dotnet pack src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj -c Release --no-build -o artifacts
 
       - name: List packages
         run: ls -l artifacts

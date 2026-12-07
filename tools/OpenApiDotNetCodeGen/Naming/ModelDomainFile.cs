@@ -126,7 +126,7 @@ internal static class ModelDomainFile
             .ToJsonString(new JsonSerializerOptions { WriteIndented = true });
 
         // The repository keeps every text file with CRLF line endings.
-        File.WriteAllText(
+        GeneratedFileWriter.Text(
             path,
             text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal) +
             "\r\n");

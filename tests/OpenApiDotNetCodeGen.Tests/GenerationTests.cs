@@ -45,6 +45,97 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_AnswersEveryFileItWroteAsText()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root, ValidSpec);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // The answer is the tree: every code or project file the run laid down is in the set, and
+            // each one carries the text that landed.
+            var onDisk = Directory
+                .GetFiles(root, "*", SearchOption.AllDirectories)
+                .Where(static path =>
+                    path.EndsWith(".cs", StringComparison.Ordinal) ||
+                    path.EndsWith(".csproj", StringComparison.Ordinal) ||
+                    path.EndsWith(".slnx", StringComparison.Ordinal))
+                .Order(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            Assert.Equal(
+                onDisk,
+                result.Files
+                    .Select(static file => file.Path)
+                    .Order(StringComparer.OrdinalIgnoreCase));
+            Assert.All(result.Files, file => Assert.Equal(File.ReadAllText(file.Path), file.Text));
+
+            var model = Assert.Single(
+                result.Files,
+                static file => file.Path.EndsWith("Document.cs", StringComparison.Ordinal));
+            Assert.Contains("class Document", model.Text, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WithoutScaffold_WritesTheSourcesAndNothingElse()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(root, ValidSpec);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.Null(result.SolutionFile);
+            Assert.Null(result.OutputManifestFile);
+            Assert.Empty(result.ScaffoldedFiles);
+            Assert.All(
+                result.Files,
+                static file => Assert.EndsWith(".cs", file.Path, StringComparison.Ordinal));
+
+            // Nothing but the sources landed: apart from the spec itself, every file is a source.
+            var onDisk = Directory.GetFiles(root, "*", SearchOption.AllDirectories);
+            Assert.DoesNotContain(
+                onDisk,
+                static path =>
+                    path.EndsWith(".csproj", StringComparison.Ordinal) ||
+                    path.EndsWith(".slnx", StringComparison.Ordinal) ||
+                    path.Contains("apigen.manifest", StringComparison.Ordinal));
+            Assert.Equal(
+                onDisk.Length - 1,
+                onDisk.Except([specPath], StringComparer.OrdinalIgnoreCase)
+                    .Count(static path => path.EndsWith(".cs", StringComparison.Ordinal)));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_GroupsByTheFirstTagAndSkipsTheVersionSegment()
     {
         var root = Scratch();

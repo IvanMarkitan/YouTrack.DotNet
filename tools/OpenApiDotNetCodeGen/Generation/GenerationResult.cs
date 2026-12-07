@@ -46,6 +46,16 @@ public sealed record GenerationResult
     /// <summary>References that named no component schema and became <c>JsonElement</c>.</summary>
     public IReadOnlyList<string> UntypedReferences { get; init; } = [];
 
+    /// <summary>
+    /// Every file the run wrote, with the exact text it wrote there and the path the file ended up
+    /// at: the emitted models, features, interface and endpoint files, the JSON Schema tree when one
+    /// was asked for, and — when the run scaffolded — the project files, the solution and the
+    /// hand-written runtime. The manifest and the model-domain rule file are bookkeeping the run
+    /// keeps for itself and are not part of it. A caller can place this set itself instead of letting
+    /// the run write it.
+    /// </summary>
+    public IReadOnlyList<GeneratedSource> Files { get; init; } = [];
+
     /// <summary>Project and runtime files the scaffold pass wrote; empty without <c>--scaffold</c>.</summary>
     public IReadOnlyList<string> ScaffoldedFiles { get; init; } = [];
 

@@ -226,7 +226,7 @@ public static class CodeGenerator
     /// <summary>
     /// Answers every file the run writes, all of them computed from the parsed document and the plan.
     /// It opens nothing: the swap, the manifest and the scaffold are the shell's, and
-    /// <see cref="WriteSources"/> is the one place a generated file is opened at all.
+    /// <see cref="GeneratedFileWriter"/> is the one place a file is opened at all.
     /// </summary>
     private static Result<GenerationRun, GenerationStop> Emit(GenerationRun run)
     {
@@ -300,9 +300,10 @@ public static class CodeGenerator
     }
 
     /// <summary>
-    /// The shell: stages what the emitters answered, swaps it in, records it in the manifest and
-    /// scaffolds the project pair. It is the only place the run touches the disk, so a failure here
-    /// leaves the previous tree in place and is reported as a swap failure.
+    /// The shell: stages what the emitters answered, swaps it in, records it in the manifest,
+    /// scaffolds the project pair and answers the whole file set as text. It is the only place the
+    /// run touches the disk, and every write goes through <see cref="GeneratedFileWriter"/>, so a
+    /// failure here leaves the previous tree in place and is reported as a swap failure.
     /// </summary>
     private static GenerationResult Complete(GenerationRun run)
     {
@@ -328,7 +329,7 @@ public static class CodeGenerator
 
             OutputTree.Remove(Path.Combine(layout.SdkDirectory, "Generated"));
 
-            WriteSources(run.Sources);
+            GeneratedFileWriter.Write(run.Sources);
 
             // Read from the staged tree, so the rule file and the folder counts only ever describe a
             // layout that then replaces the target: a failed write leaves the previous tree in place.
@@ -392,6 +393,7 @@ public static class CodeGenerator
             }
 
             var scaffolded = new List<string>();
+            var scaffoldOutgoing = new List<GeneratedSource>();
             var keptScaffold = new List<string>();
             var scaffoldProduced = new List<string>();
             var scaffoldOwned = new List<(string Path, string Sha256)>();
@@ -409,12 +411,16 @@ public static class CodeGenerator
                     layout.ContractsDirectory,
                     layout.ConsumerDirectory,
                     run.BaseUrl,
-                    scaffolded,
+                    scaffoldOutgoing,
                     keptScaffold,
                     scaffoldProduced,
                     scaffoldOwned,
                     warnings,
                     layout.SolutionName);
+
+                // The scaffold writes each project file through the same adapter as the sources and hands
+                // it back too, so the run can answer the whole set it laid down.
+                scaffolded.AddRange(scaffoldOutgoing.Select(static file => file.Path));
 
                 manifestFile = OutputManifest.PathFor(solutionFile);
                 var owned = new Dictionary<string, string>(OutputManifest.PathComparer);
@@ -447,6 +453,7 @@ public static class CodeGenerator
                 Patch = run.Patch,
                 Warnings = warnings,
                 UntypedReferences = run.UntypedReferences,
+                Files = [.. run.Sources.Select(source => At(source, swaps)), .. scaffoldOutgoing],
                 ScaffoldedFiles = scaffolded,
                 KeptScaffoldFiles = keptScaffold,
                 RemovedScaffoldFiles = removedScaffold,
@@ -637,24 +644,23 @@ public static class CodeGenerator
     }
 
     /// <summary>
-    /// Writes the files the emit stages answered with. It is the one place a generated file is
-    /// opened, which is why no emitter under <c>Emitting</c> or <c>Planning</c> names
-    /// <see cref="File"/> or <see cref="Directory"/>.
+    /// One answered file at the path it occupies once the run is done: a source is written into a
+    /// staging tree that the swap renames, so the answer names the tree that replaced it rather than
+    /// the scratch folder it was written through.
     /// </summary>
-    private static void WriteSources(IEnumerable<GeneratedSource> sources)
+    private static GeneratedSource At(
+        GeneratedSource source,
+        IReadOnlyList<(string Staging, string Target)> swaps)
     {
-        foreach (var source in sources)
+        foreach (var (staging, target) in swaps)
         {
-            if (Path.GetDirectoryName(source.Path) is { Length: > 0 } directory)
+            if (source.Path.StartsWith(staging + Path.DirectorySeparatorChar, StringComparison.Ordinal))
             {
-                Directory.CreateDirectory(directory);
+                return source with { Path = target + source.Path[staging.Length..] };
             }
-
-            File.WriteAllText(
-                source.Path,
-                source.Text,
-                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
+
+        return source;
     }
 
     /// <summary>A second failure while cleaning up must not replace the failure being reported.</summary>

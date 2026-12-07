@@ -16,10 +16,11 @@ internal static class ProjectScaffolder
 
     /// <summary>
     /// Adds the missing scaffold files under <paramref name="sdkDirectory"/> and
-    /// <paramref name="contractsDirectory"/>; reports what it wrote and what it kept, and returns the
-    /// path of the solution that lists them. <paramref name="produced"/> collects every path the
-    /// pass targets and <paramref name="owned"/> the hash of each file it writes or finds already
-    /// holding exactly those bytes, so a later run can tell its own output from the author's edits.
+    /// <paramref name="contractsDirectory"/>; reports what it kept, writes the files still missing
+    /// through <see cref="GeneratedFileWriter"/> and answers them as data too, and returns the path of
+    /// the solution that lists them. <paramref name="produced"/> collects every path the pass targets
+    /// and <paramref name="owned"/> the hash of each file it writes or finds already holding exactly
+    /// those bytes, so a later run can tell its own output from the author's edits.
     /// </summary>
     public static string Write(
         CodeGenSettings settings,
@@ -29,7 +30,7 @@ internal static class ProjectScaffolder
         string contractsDirectory,
         string? consumerDirectory,
         string baseUrl,
-        List<string> written,
+        List<GeneratedSource> outgoing,
         List<string> kept,
         List<string> produced,
         List<(string Path, string Sha256)> owned,
@@ -163,9 +164,11 @@ internal static class ProjectScaffolder
                     continue;
                 }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllBytes(path, bytes);
-                written.Add(path);
+                // A file still to be laid down is written through the same adapter every other file
+                // goes through, and answered as well so the run can hand the whole set back.
+                var file = new GeneratedSource(path, content);
+                GeneratedFileWriter.Write(file);
+                outgoing.Add(file);
                 owned.Add((path, OutputManifest.HashOf(bytes)));
             }
             catch (Exception exception)

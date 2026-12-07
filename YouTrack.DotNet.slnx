@@ -7,4 +7,5 @@
   <Project Path="tests/YouTrack.DotNet.Sample.Tests/YouTrack.DotNet.Sample.Tests.csproj" />
   <Project Path="tools/OpenApiDotNetCodeGen/OpenApiDotNetCodeGen.csproj" />
   <Project Path="tools/OpenApiDotNetCodeGen.Cli/OpenApiDotNetCodeGen.Cli.csproj" />
+  <Project Path="tools/OpenApiDotNetCodeGen.SourceGenerator/OpenApiDotNetCodeGen.SourceGenerator.csproj" />
 </Solution>

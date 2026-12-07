@@ -1,8 +1,20 @@
+using System.Runtime.CompilerServices;
+
 namespace OpenApiDotNetCodeGen.Tests;
 
 /// <summary>Guards the emit contract: a stage answers with the file's text, never with a written file.</summary>
 public sealed class GeneratedFileTests
 {
+    /// <summary>Every way the core could open a file for writing; only its writer may name one.</summary>
+    private static readonly string[] WriteCalls =
+    [
+        "File.WriteAllText",
+        "File.WriteAllBytes",
+        "File.WriteAllLines",
+        "File.AppendAllText",
+        "new StreamWriter",
+    ];
+
     [Fact]
     public void Render_AnswersTheTextAndCreatesNothing()
     {
@@ -31,4 +43,25 @@ public sealed class GeneratedFileTests
             StringComparison.Ordinal);
         Assert.False(Directory.Exists(root));
     }
+
+    [Fact]
+    public void OnlyTheWriterOpensAFile()
+    {
+        var writers = Directory
+            .EnumerateFiles(
+                Path.Combine(Root(), "tools", "OpenApiDotNetCodeGen"),
+                "*.cs",
+                SearchOption.AllDirectories)
+            .Where(path => !path.Contains(
+                $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",
+                StringComparison.Ordinal))
+            .Where(path => WriteCalls.Any(call => File.ReadAllText(path).Contains(call, StringComparison.Ordinal)))
+            .Select(Path.GetFileName)
+            .ToList();
+
+        Assert.Equal(["GeneratedFileWriter.cs"], writers);
+    }
+
+    private static string Root([CallerFilePath] string here = "") =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "..", ".."));
 }

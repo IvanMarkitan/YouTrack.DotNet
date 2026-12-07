@@ -769,7 +769,7 @@ public sealed class SpecPatcherTests
     }
 
     [Fact]
-    public void WriteAtomic_DropsTheTemporaryCopyWhenTheDestinationCannotBeReplaced()
+    public void Replace_DropsTheTemporaryCopyWhenTheDestinationCannotBeReplaced()
     {
         var root = Path.Combine(
             Path.GetTempPath(),
@@ -781,7 +781,7 @@ public sealed class SpecPatcherTests
 
         try
         {
-            var failure = Record.Exception(() => RefreshService.WriteAtomic(destination, "new spec"));
+            var failure = Record.Exception(() => GeneratedFileWriter.Replace(destination, "new spec"));
 
             Assert.IsAssignableFrom<SystemException>(failure);
             Assert.Equal("previous spec", File.ReadAllText(Path.Combine(destination, "kept.txt")));

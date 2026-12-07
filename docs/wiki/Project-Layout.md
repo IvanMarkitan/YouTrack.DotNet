@@ -33,8 +33,9 @@ samples/YouTrack.DotNet.Sample/
 └── Scenarios/                      61 use cases in 18 folders, plus ISampleScenario and ScenarioBase
 tests/YouTrack.DotNet.Tests/        offline xUnit suite for the client
 tests/YouTrack.DotNet.Sample.Tests/ the sample scenarios replayed against canned JSON
-tools/OpenApiDotNetCodeGen/       the generator library: reader, lint, plans, emitters and schemas
-tools/OpenApiDotNetCodeGen.Cli/   the generator CLI: arguments, output and exit codes
+tools/OpenApiDotNetCodeGen/                   the generator library: reader, lint, plans, emitters and schemas
+tools/OpenApiDotNetCodeGen.Cli/               the generator CLI: arguments, output and exit codes
+tools/OpenApiDotNetCodeGen.SourceGenerator/   the Roslyn analyzer package that builds against the core
 tools/generate_wiki.py              rebuilds the reference pages under docs/wiki/
 docs/wiki/                          this documentation
 .github/                            CI workflow, issue and pull-request templates, contribution docs
@@ -114,7 +115,7 @@ parses `generate`, `validate` and `refresh`, prints the findings and chooses the
 | `Planning/` | `OperationPlan` turns one operation into the shared signature plan both the client and interface emitters use |
 | `Naming/` | `Naming` holds identifier, XML and literal helpers; `EndpointNaming` names routes; `OperationNaming` assigns the global method names; `ModelDomains` maps a schema to its model domain folder, with `Shared` for anything no rule recognizes |
 | `Emitting/` | `CodeWriter` handles indentation; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiEndpoints.cs` and the interface file beside it; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
-| `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact; `CodeGenSettings` carries the namespace, class and attribute names into the emitters |
+| `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact; `GeneratedFileWriter` is the one place a file is opened for writing, so a run's whole output exists as text first and `GenerationResult.Files` hands it back; `CodeGenSettings` carries the namespace, class and attribute names into the emitters |
 | `Refresh/` | `RefreshService` downloads an export, lints and patches it, and writes `specs/<platform>_<version>.json` atomically |
 | `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |
 

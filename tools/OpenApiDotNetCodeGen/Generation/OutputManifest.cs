@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -268,8 +267,7 @@ internal static class OutputManifest
             .Replace("\r\n", "\n", StringComparison.Ordinal)
             .Replace("\n", "\r\n", StringComparison.Ordinal);
 
-        Directory.CreateDirectory(Path.GetDirectoryName(manifestPath)!);
-        File.WriteAllText(manifestPath, text + "\r\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        GeneratedFileWriter.Text(manifestPath, text + "\r\n");
     }
 
     private static JsonArray Array(IEnumerable<(string Path, string Sha256)> entries)

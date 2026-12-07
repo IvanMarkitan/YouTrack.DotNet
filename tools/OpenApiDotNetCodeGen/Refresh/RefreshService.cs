@@ -82,8 +82,7 @@ public static class RefreshService
             destination = Path.GetFullPath(Path.Combine(specsDirectory, name.Value));
 
             stage = RefreshStage.Write;
-            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            WriteAtomic(destination, SpecDocumentWriter.Render(document, crlf: true));
+            GeneratedFileWriter.Replace(destination, SpecDocumentWriter.Render(document, crlf: true));
 
             stage = RefreshStage.Scan;
             var problems = SpecPatcher.FindProblems(document, redactScopes);
@@ -243,34 +242,6 @@ public static class RefreshService
             authority[hostEnd..],
             address[authorityEnd..]);
         return true;
-    }
-
-    /// <summary>
-    /// Writes through a sibling and a move, and takes the sibling out again when either step fails, so a
-    /// refresh that cannot replace the spec leaves the previous file and nothing else behind.
-    /// </summary>
-    internal static void WriteAtomic(string destination, string text)
-    {
-        var temporary = destination + ".tmp";
-        try
-        {
-            File.WriteAllText(temporary, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-            File.Move(temporary, destination, overwrite: true);
-        }
-        catch
-        {
-            try
-            {
-                File.Delete(temporary);
-            }
-            catch (Exception)
-            {
-                // The write failure is what the caller reports; a sibling that cannot be removed either
-                // must not replace it with a second exception.
-            }
-
-            throw;
-        }
     }
 
     /// <summary>Reads the response body as the document it should hold.</summary>
