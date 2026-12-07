@@ -246,7 +246,10 @@ internal static class SpecLoader
         var models = new Dictionary<string, string>(StringComparer.Ordinal);
         WalkNode(draft, node, pointer, owner, models);
 
-        if (models.Count == 0)
+        // A tuple root names no member, but each position is a model of its own that the record
+        // reads, so the walk registers them here the way a tuple below a property is registered.
+        var tuple = model.IsTuple && model.TupleItems.Count == 0;
+        if (models.Count == 0 && !tuple)
         {
             return;
         }
@@ -260,6 +263,8 @@ internal static class SpecLoader
                         ? property with { Model = name }
                         : property),
             ],
+            TupleItems = tuple ? RegisterTupleItems(draft, node, pointer, owner) : model.TupleItems,
+            TupleTail = tuple ? RegisterTupleTail(draft, node, pointer, owner) : model.TupleTail,
         });
     }
 
@@ -302,14 +307,28 @@ internal static class SpecLoader
             }
         }
 
-        // A $defs container below an items, an additionalProperties value or a composition part
-        // is read too. The value itself names no class here, since no property carries its name.
-        foreach (var keyword in new[] { "items", "additionalProperties", "anyOf", "oneOf", "not" })
+        // A $defs container below an items, a tuple position or a composition part is read too. The
+        // value itself names no class here, since no property carries its name.
+        foreach (var keyword in new[] { "items", "prefixItems", "additionalProperties", "anyOf", "oneOf", "not" })
         {
-            if (node.TryGetProperty(keyword, out var child))
+            if (!node.TryGetProperty(keyword, out var child))
             {
-                RegisterDefsBelow(draft, owner, child, $"{pointer}/{keyword}");
+                continue;
             }
+
+            if (child.ValueKind == JsonValueKind.Array)
+            {
+                var index = 0;
+                foreach (var part in child.EnumerateArray())
+                {
+                    RegisterDefsBelow(draft, owner, part, $"{pointer}/{keyword}/{index}");
+                    index++;
+                }
+
+                continue;
+            }
+
+            RegisterDefsBelow(draft, owner, child, $"{pointer}/{keyword}");
         }
     }
 
@@ -348,7 +367,7 @@ internal static class SpecLoader
                 continue;
             }
 
-            if (key is not ("items" or "additionalProperties" or "allOf" or "anyOf" or "oneOf" or "not"))
+            if (key is not ("items" or "prefixItems" or "additionalProperties" or "allOf" or "anyOf" or "oneOf" or "not"))
             {
                 continue;
             }
@@ -503,12 +522,27 @@ internal static class SpecLoader
             return Naming.Pascal(registered.Name);
         }
 
+        if (IsTupleSchema(schema))
+        {
+            // A container beside the array belongs to the array, not to its positions.
+            RegisterDefsAt(draft, stem, schema, pointer);
+
+            var tupleName = UniqueModelName(draft, stem);
+            var tuple = ReadSchema(tupleName, schema) with
+            {
+                TupleItems = RegisterTupleItems(draft, schema, pointer, stem),
+                TupleTail = RegisterTupleTail(draft, schema, pointer, stem),
+            };
+            draft.Add(tuple, pointer);
+            return Naming.Pascal(tupleName);
+        }
+
         if (SchemaTypes.Name(schema) == "array")
         {
             // A container beside the array belongs to the array, not to its element type.
             RegisterDefsAt(draft, stem, schema, pointer);
-            return schema.TryGetProperty("items", out var items)
-                ? RegisterPosition(draft, items, $"{pointer}/items", stem + "Item")
+            return schema.TryGetProperty("items", out var element)
+                ? RegisterPosition(draft, element, $"{pointer}/items", stem + "Item")
                 : null;
         }
 
@@ -526,6 +560,58 @@ internal static class SpecLoader
         WalkPositions(draft, model, schema, pointer, Naming.Pascal(name));
         return Naming.Pascal(name);
     }
+
+    /// <summary>
+    /// True when the schema types an array by position: <c>prefixItems</c> lists a schema for each
+    /// one, so a record rather than a list of one element type carries it. A document may leave
+    /// <c>type</c> to the keyword, which only an array accepts.
+    /// </summary>
+    private static bool IsTupleSchema(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object &&
+        SchemaTypes.Name(schema) is null or "array" &&
+        schema.TryGetProperty("prefixItems", out var prefix) &&
+        prefix.ValueKind == JsonValueKind.Array &&
+        prefix.GetArrayLength() > 0;
+
+    /// <summary>
+    /// Registers the model an inline object at each <c>prefixItems</c> position is written as, in
+    /// order, and answers the name each position is typed by — the empty string for one no class
+    /// holds.
+    /// </summary>
+    private static IReadOnlyList<string> RegisterTupleItems(
+        Draft draft,
+        JsonElement schema,
+        string pointer,
+        string stem)
+    {
+        var names = new List<string>();
+        if (!schema.TryGetProperty("prefixItems", out var prefix) ||
+            prefix.ValueKind != JsonValueKind.Array)
+        {
+            return names;
+        }
+
+        foreach (var position in prefix.EnumerateArray())
+        {
+            var index = names.Count + 1;
+            names.Add(RegisterPosition(
+                draft,
+                position,
+                $"{pointer}/prefixItems/{index - 1}",
+                stem + "Item" + index.ToString(CultureInfo.InvariantCulture)) ?? string.Empty);
+        }
+
+        return names;
+    }
+
+    /// <summary>
+    /// Registers the model an inline object at the array's <c>items</c> tail is written as, and
+    /// answers its name — the empty string when the tail is a scalar, a reference, a list or absent.
+    /// </summary>
+    private static string RegisterTupleTail(Draft draft, JsonElement schema, string pointer, string stem) =>
+        schema.TryGetProperty("items", out var tail) && tail.ValueKind == JsonValueKind.Object
+            ? RegisterPosition(draft, tail, $"{pointer}/items", stem + "Items") ?? string.Empty
+            : string.Empty;
 
     /// <summary>
     /// True when the schema is an object written in place with a fixed member list — its own
@@ -975,11 +1061,25 @@ internal static class SpecLoader
                         value.TryGetProperty("enum", out var rootEnum) &&
                         rootEnum.ValueKind == JsonValueKind.Array)));
 
+        // A `prefixItems` list types each position of the array, so the root becomes a positional
+        // record: typed as one element type (or raw JSON) it would lose every position but the tail.
+        // A document may leave the type to the keyword, which only an array accepts.
+        var tupleRoot = scalarName is null or "array" &&
+            properties.Count == 0 &&
+            baseReference is null &&
+            extraBaseReferences.Count == 0 &&
+            discriminatorProperty is null &&
+            !isUnion &&
+            value.TryGetProperty("prefixItems", out var prefix) &&
+            prefix.ValueKind == JsonValueKind.Array &&
+            prefix.GetArrayLength() > 0;
+
         return new SchemaInfo
         {
             Name = name,
             IsUnion = isUnion,
-            IsScalarRoot = scalarRoot,
+            IsScalarRoot = scalarRoot && !tupleRoot,
+            IsTuple = tupleRoot,
             ReadOnly = value.TryGetProperty("readOnly", out var readOnly) &&
                 readOnly.ValueKind == JsonValueKind.True,
             WriteOnly = value.TryGetProperty("writeOnly", out var writeOnly) &&

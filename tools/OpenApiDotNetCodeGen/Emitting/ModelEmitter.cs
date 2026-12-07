@@ -17,7 +17,7 @@ internal static class ModelEmitter
     {
         var context = new Context(source, new SchemaTyper(source), plan, settings, directory);
         var rendered = source.Schemas
-            .Where(static schema => schema.Root is SchemaRoot.Class)
+            .Where(static schema => schema.WritesClass)
             .SelectMany(schema => ClassesOf(source, schema))
             .Select(model => Render(context, model))
             .ToList();
@@ -94,11 +94,13 @@ internal static class ModelEmitter
         }
 
         var baseName = BaseType(context, model);
-        writer = writer.WithBlock(
-            baseName is null
-                ? $"public partial record {model.Name}"
-                : $"public partial record {model.Name} : {baseName}",
-            body => WriteProperties(body, context, model));
+        writer = schema.Root is SchemaRoot.Tuple
+            ? WritePositions(writer, context, model)
+            : writer.WithBlock(
+                baseName is null
+                    ? $"public partial record {model.Name}"
+                    : $"public partial record {model.Name} : {baseName}",
+                body => WriteProperties(body, context, model));
 
         var domain = variant ? ModelDirection.Requests : context.Settings.ModelDomain(model.Name);
         if (!variant && context.Settings.ModelDomainMissed?.Invoke(model.Name) == true)
@@ -114,6 +116,315 @@ internal static class ModelEmitter
                 NamesObsoleteModel(context, schema, derived)),
             warnings);
     }
+
+    /// <summary>
+    /// Writes a root whose <c>prefixItems</c> types its positions: a positional record read through
+    /// a converter of its own, so the value crosses the wire as the JSON array the document
+    /// declares while a caller reads each position by the name of its member.
+    /// </summary>
+    private static CodeWriter WritePositions(CodeWriter writer, Context context, ModelClass model)
+    {
+        var schema = model.Schema;
+        var plan = PositionsOf(context, model);
+        var declared = string.Join(
+            ", ",
+            plan.Members.Select(static member => member.Type + " " + member.Name));
+
+        if (schema.Deprecated)
+        {
+            writer = writer.WithLine(Deprecation.Attribute);
+        }
+
+        writer = writer.WithLine(
+            "/// <remarks>Written as a JSON array whose members read the document's positions.</remarks>");
+        foreach (var remark in Constraints.Of(schema.Shape, new CsType.Model(model.Name), context.Source).Remarks)
+        {
+            writer = writer.WithLine($"/// <remarks>{remark}</remarks>");
+        }
+
+        foreach (var member in plan.Members)
+        {
+            writer = writer.WithLine($"/// <param name=\"{member.Name}\">{member.Description}</param>");
+        }
+
+        writer = writer
+            .WithLine($"[JsonConverter(typeof({model.Name}.Converter))]")
+            .WithLine($"public partial record {model.Name}({declared})")
+            .WithLine("{")
+            .WithIndent();
+
+        writer = WriteConverter(writer, model, plan);
+
+        return writer
+            .WithOutdent()
+            .WithLine("}");
+    }
+
+    /// <summary>One member of a positional record, and the sentence that documents it.</summary>
+    private sealed record Position(string Name, string Type, string Description, bool Required);
+
+    /// <summary>The members a positional record declares, and the element type its tail keeps, if it has one.</summary>
+    private sealed record PositionsPlan(IReadOnlyList<Position> Members, string? TailElement);
+
+    /// <summary>
+    /// The members the record declares: one per <c>prefixItems</c> entry — optional when the document
+    /// lets the array be shorter than its positions — and then the tail the <c>items</c> schema types,
+    /// which a document writes as <c>false</c> to forbid elements past the positions.
+    /// </summary>
+    private static PositionsPlan PositionsOf(Context context, ModelClass model)
+    {
+        var schema = model.Schema;
+        var shapes = PrefixItems(schema.Shape);
+        var minimum = MinimumItems(schema.Shape);
+        var members = shapes
+            .Select((shape, index) =>
+            {
+                var registered = index < schema.TupleItems.Count ? schema.TupleItems[index] : string.Empty;
+                var type = context.Typer.Map(shape, inline: registered.Length == 0 ? null : registered);
+                var required = index < minimum && !SchemaTypes.Nullable(shape);
+                return new Position(
+                    $"Item{index + 1}",
+                    required ? type.Text : type.Text + "?",
+                    Describe(shape) ?? $"The value at position {index + 1}.",
+                    required);
+            })
+            .ToList();
+
+        string? tailElement = null;
+        if (TailShape(schema.Shape) is { } tail)
+        {
+            var declared = context.Typer.Map(
+                tail,
+                inline: schema.TupleTail.Length == 0 ? null : schema.TupleTail);
+            tailElement = SchemaTypes.Nullable(tail) ? declared.Text + "?" : declared.Text;
+            members.Add(new Position(
+                "AdditionalItems",
+                new CsType.List(declared, SchemaTypes.Nullable(tail)).Text + "?",
+                "The elements past the typed positions.",
+                Required: false));
+        }
+
+        return new PositionsPlan(members, tailElement);
+    }
+
+    /// <summary>
+    /// Writes the converter the record carries: the array is read position by position into the
+    /// record's members and written back the same way, so a document that describes a tuple crosses
+    /// the wire as one rather than as an object.
+    /// </summary>
+    private static CodeWriter WriteConverter(CodeWriter writer, ModelClass model, PositionsPlan plan)
+    {
+        var name = model.Name;
+        var tail = plan.TailElement is not null;
+        var positions = tail ? plan.Members.Take(plan.Members.Count - 1).ToList() : plan.Members;
+        var arguments = plan.Members
+            .Select(static member => Naming.Camel(member.Name))
+            .ToList();
+
+        writer = writer
+            .WithLine("/// <summary>Reads and writes the record as the JSON array the document declares.</summary>")
+            .WithLine($"private sealed class Converter : JsonConverter<{name}>")
+            .WithLine("{")
+            .WithIndent()
+            .WithLine("/// <summary>Reads the array's positions into the record.</summary>")
+            .WithLine($"public override {name} Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)")
+            .WithLine("{")
+            .WithIndent()
+            .WithLine("if (reader.TokenType != JsonTokenType.StartArray)")
+            .WithLine("{")
+            .WithIndent()
+            .WithLine($"throw new JsonException(\"A {name} is written as a JSON array.\");")
+            .WithOutdent()
+            .WithLine("}")
+            .WithLine();
+
+        for (var index = 0; index < positions.Count; index++)
+        {
+            var position = positions[index];
+            var variable = Naming.Camel(position.Name);
+            if (position.Required)
+            {
+                var count = index + 1;
+                writer = writer
+                    .WithLine($"var {variable} = Next(ref reader)")
+                    .WithIndent()
+                    .WithLine($"? ReadItem<{position.Type}>(ref reader, options)")
+                    .WithLine($": throw new JsonException(\"A {name} needs at least {count} " +
+                        $"{(count == 1 ? "element" : "elements")}.\");")
+                    .WithOutdent();
+            }
+            else
+            {
+                writer = writer.WithLine(
+                    $"var {variable} = Next(ref reader) ? ReadItem<{position.Type}>(ref reader, options) : default;");
+            }
+        }
+
+        if (plan.TailElement is { } tailElement)
+        {
+            writer = writer
+                .WithLine($"var additionalItems = new List<{tailElement}>();")
+                .WithLine("while (Next(ref reader))")
+                .WithLine("{")
+                .WithIndent()
+                .WithLine($"additionalItems.Add(ReadItem<{tailElement}>(ref reader, options));")
+                .WithOutdent()
+                .WithLine("}");
+        }
+        else
+        {
+            writer = writer
+                .WithLine("if (Next(ref reader))")
+                .WithLine("{")
+                .WithIndent()
+                .WithLine($"throw new JsonException(\"A {name} holds {positions.Count} " +
+                    $"{(positions.Count == 1 ? "element" : "elements")} and no more.\");")
+                .WithOutdent()
+                .WithLine("}");
+        }
+
+        writer = writer
+            .WithLine()
+            .WithLine($"return new {name}({string.Join(", ", arguments)});")
+            .WithOutdent()
+            .WithLine("}")
+            .WithLine()
+            .WithLine("/// <summary>Writes the record as the array its positions describe.</summary>")
+            .WithLine($"public override void Write(Utf8JsonWriter writer, {name} value, JsonSerializerOptions options)")
+            .WithLine("{")
+            .WithIndent()
+            .WithLine("writer.WriteStartArray();");
+
+        // A document may accept a shorter array than its positions, so a trailing position that holds
+        // nothing is left out rather than written as a null the document may not allow there.
+        var head = 0;
+        while (head < positions.Count && positions[head].Required)
+        {
+            head++;
+        }
+
+        for (var index = 0; index < head; index++)
+        {
+            writer = writer.WithLine($"WriteItem(writer, value.{positions[index].Name}, options);");
+        }
+
+        if (head < positions.Count)
+        {
+            writer = writer.WithLine($"var written = {head};");
+            for (var index = head; index < positions.Count; index++)
+            {
+                writer = writer
+                    .WithLine($"if (value.{positions[index].Name} is not null)")
+                    .WithLine("{")
+                    .WithIndent()
+                    .WithLine($"written = {index + 1};")
+                    .WithOutdent()
+                    .WithLine("}");
+            }
+
+            for (var index = head; index < positions.Count; index++)
+            {
+                writer = writer
+                    .WithLine($"if (written >= {index + 1})")
+                    .WithLine("{")
+                    .WithIndent()
+                    .WithLine($"WriteItem(writer, value.{positions[index].Name}, options);")
+                    .WithOutdent()
+                    .WithLine("}");
+            }
+        }
+
+        if (tail)
+        {
+            writer = writer
+                .WithLine("if (value.AdditionalItems is { } additionalItems)")
+                .WithLine("{")
+                .WithIndent()
+                .WithLine("foreach (var element in additionalItems)")
+                .WithLine("{")
+                .WithIndent()
+                .WithLine("WriteItem(writer, element, options);")
+                .WithOutdent()
+                .WithLine("}")
+                .WithOutdent()
+                .WithLine("}");
+        }
+
+        return writer
+            .WithLine()
+            .WithLine("writer.WriteEndArray();")
+            .WithOutdent()
+            .WithLine("}")
+            .WithLine()
+            .WithLine("/// <summary>Moves to the next element, answering whether the array holds one.</summary>")
+            .WithLine("private static bool Next(ref Utf8JsonReader reader)")
+            .WithLine("{")
+            .WithIndent()
+            .WithLine("reader.Read();")
+            .WithLine("return reader.TokenType != JsonTokenType.EndArray;")
+            .WithOutdent()
+            .WithLine("}")
+            .WithLine()
+            .WithLine("/// <summary>Reads one value through the metadata the options resolve, so no reflection is needed.</summary>")
+            .WithLine("private static T ReadItem<T>(ref Utf8JsonReader reader, JsonSerializerOptions options) =>")
+            .WithIndent()
+            .WithLine("(T)JsonSerializer.Deserialize(ref reader, options.GetTypeInfo(typeof(T))!)!;")
+            .WithOutdent()
+            .WithLine()
+            .WithLine("/// <summary>Writes one value through the metadata the options resolve.</summary>")
+            .WithLine("private static void WriteItem<T>(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>")
+            .WithIndent()
+            .WithLine("JsonSerializer.Serialize(writer, value, options.GetTypeInfo(typeof(T))!);")
+            .WithOutdent()
+            .WithOutdent()
+            .WithLine("}");
+    }
+
+    /// <summary>The schemas a tuple writes at its positions, in the order the document spells them.</summary>
+    private static IReadOnlyList<JsonElement> PrefixItems(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object &&
+        schema.TryGetProperty("prefixItems", out var prefix) &&
+        prefix.ValueKind == JsonValueKind.Array
+            ? prefix.EnumerateArray().ToList()
+            : [];
+
+    /// <summary>
+    /// The <c>items</c> schema the elements past the positions carry, or <see langword="null"/> when
+    /// the document forbids any: <c>items: false</c>. An absent keyword leaves them unconstrained, so
+    /// the default element names no type and they are kept as raw JSON.
+    /// </summary>
+    private static JsonElement? TailShape(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        if (!schema.TryGetProperty("items", out var items))
+        {
+            return default(JsonElement);
+        }
+
+        return items.ValueKind == JsonValueKind.False ? null : items;
+    }
+
+    /// <summary>The least number of elements the document accepts, or zero when it names none.</summary>
+    private static int MinimumItems(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object &&
+        schema.TryGetProperty("minItems", out var minimum) &&
+        minimum.ValueKind == JsonValueKind.Number &&
+        minimum.TryGetInt32(out var count) &&
+        count > 0
+            ? count
+            : 0;
+
+    private static string? Describe(JsonElement shape) =>
+        shape.ValueKind == JsonValueKind.Object &&
+        shape.TryGetProperty("description", out var description) &&
+        description.ValueKind == JsonValueKind.String &&
+        !string.IsNullOrWhiteSpace(description.GetString())
+            ? Naming.Summary(description.GetString()!)
+            : null;
 
     /// <summary>
     /// The base the class derives from: the class the document declares for a response-side shape,
@@ -141,6 +452,8 @@ internal static class ModelEmitter
             context.Source.SchemaOf(baseReference)?.Deprecated == true) ||
         (derived is not null && derived.Descendants.Any(descendant =>
             context.Source.ByName.GetValueOrDefault(descendant)?.Deprecated == true)) ||
+        schema.TupleItems.Any(name => context.Source.ByName.GetValueOrDefault(name)?.Deprecated == true) ||
+        context.Source.ByName.GetValueOrDefault(schema.TupleTail)?.Deprecated == true ||
         schema.Properties.Any(property => Deprecation.NamesDeprecatedModel(context.Source, property.Schema));
 
     private static CodeWriter WriteProperties(

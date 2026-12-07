@@ -20,7 +20,7 @@ internal static class GeneratedFile
         ("System.Net.Http", new[] { "HttpRequestMessage", "HttpMethod.", "StringContent", "StreamContent", "MultipartFormDataContent" }),
         ("System.Net.Http.Headers", new[] { "MediaTypeHeaderValue" }),
         ("System.Text", new[] { "Encoding." }),
-        ("System.Text.Json", new[] { "JsonElement", "JsonSerializer", "JsonDocument" }),
+        ("System.Text.Json", new[] { "JsonElement", "JsonSerializer", "JsonDocument", "Utf8JsonReader", "Utf8JsonWriter", "JsonException", "JsonTokenType" }),
         ("System.Text.Json.Serialization", new[] { "JsonPropertyName", "JsonConverter", "JsonPolymorphic", "JsonDerivedType", "JsonSerializable", "JsonSerializerContext" }),
     };
 

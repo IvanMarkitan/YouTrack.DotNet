@@ -107,9 +107,10 @@ generated whole. What each still lacks:
   (`LintFinding.BooleanSchemaInOpenApi30`), where 3.1 and 3.2 read `true` as raw JSON. Read as
   nothing, in every version: a union (typed `JsonElement`) and a scalar or array root.
 * **3.1** — accepted and schema-validated, and the spellings it introduced are read: a `type` array
-  including `"null"`, `$defs` wherever it is written, and a stray `nullable` exchanged for that
-  union (`LintFinding.NullableRewritten`). What it still lacks is the rest of JSON Schema 2020-12 —
-  `prefixItems`, `patternProperties`, `dependentSchemas`, `if`/`then`/`else`, `const`,
+  including `"null"`, `$defs` wherever it is written, `prefixItems` as a positional record (a JSON
+  array on the wire, with `items: false` closing it after the typed positions), and a stray
+  `nullable` exchanged for that union (`LintFinding.NullableRewritten`). What it still lacks is the
+  rest of JSON Schema 2020-12 — `patternProperties`, `dependentSchemas`, `if`/`then`/`else`, `const`,
   `propertyNames`, `unevaluatedProperties`/`unevaluatedItems`, `contains`, `contentEncoding`,
   `$anchor`/`$id` and a numeric `exclusiveMinimum` are not modelled, so a document that leans on them
   generates with a looser type rather than failing. `webhooks` warn and are not generated.

@@ -40,6 +40,7 @@ internal static class Constraints
                 .. format.Remarks,
                 .. Multiples(schema, lookup),
                 .. Uniqueness(schema, type, lookup),
+                .. Arity(schema, lookup),
                 .. Properties(schema, lookup),
                 .. Not(schema, lookup),
             ]);
@@ -210,6 +211,37 @@ internal static class Constraints
         }
 
         return remarks;
+    }
+
+    /// <summary>
+    /// An array a <c>prefixItems</c> list types as the sentences naming how many elements it holds.
+    /// The positions are the shortest array the document accepts, and <c>items: false</c> makes them
+    /// the longest, so the count is a sentence: the member is a record, which no length annotation
+    /// fits.
+    /// </summary>
+    private static IReadOnlyList<string> Arity(JsonElement schema, Lookup lookup)
+    {
+        if (Find(schema, "prefixItems", lookup) is not { ValueKind: JsonValueKind.Array } prefix ||
+            prefix.GetArrayLength() == 0)
+        {
+            return [];
+        }
+
+        var positions = prefix.GetArrayLength();
+        var minimum = Whole(schema, "minItems", lookup) ?? 0;
+        if (Find(schema, "items", lookup) is { ValueKind: JsonValueKind.False })
+        {
+            return
+            [
+                minimum == positions
+                    ? $"Exactly {positions} {(positions == 1 ? "element" : "elements")}."
+                    : minimum > 0
+                        ? $"Between {minimum} and {positions} elements."
+                        : $"At most {positions} {(positions == 1 ? "element" : "elements")}.",
+            ];
+        }
+
+        return minimum > 0 ? [$"At least {minimum} elements."] : [];
     }
 
     /// <summary>The schema a value must not match, as one sentence quoting it.</summary>

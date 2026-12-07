@@ -224,7 +224,7 @@ public static class CodeGenerator
                 Direction = direction,
                 ModelDomainsPolicy = policyLine,
                 BaseUrl = spec.DefaultBaseUrl ?? plan.FallbackBaseUrl,
-                ModelCount = spec.Schemas.Count(static schema => schema.Root is SchemaRoot.Class),
+                ModelCount = spec.Schemas.Count(static schema => schema.WritesClass),
                 OperationCount = spec.Operations.Count,
             };
 
@@ -338,7 +338,7 @@ public static class CodeGenerator
                     layout.FeaturesStaging,
                     settings,
                     source.Schemas
-                        .Where(static schema => schema.Root is SchemaRoot.Class)
+                        .Where(static schema => schema.WritesClass)
                         .Select(schema => settings.Contract(Naming.Pascal(schema.Name)))
                         .Concat(source.Shapes.RequestTypes.Select(settings.Contract))
                         .Concat(client.SerializedTypes)));
@@ -864,7 +864,7 @@ public static class CodeGenerator
         ModelDomainPolicy domains,
         ModelDirection direction) =>
         spec.Schemas
-            .Where(static schema => schema.Root is SchemaRoot.Class)
+            .Where(static schema => schema.WritesClass)
             .Where(schema => direction.Folder(Naming.Pascal(schema.Name)) is null)
             .Where(schema => domains.FallsBack(Naming.Pascal(schema.Name)))
             .Select(static schema => schema.Name)

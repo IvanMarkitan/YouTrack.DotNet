@@ -57,7 +57,7 @@ internal static class SchemaIndex
             return schema.Root switch
             {
                 SchemaRoot.Union => UnionTypeName(byName, byPointer, schema.Shape, untyped),
-                SchemaRoot.Class => Naming.Pascal(schema.Name),
+                SchemaRoot.Class or SchemaRoot.Tuple => Naming.Pascal(schema.Name),
                 _ => null,
             };
         }

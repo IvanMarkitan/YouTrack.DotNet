@@ -17,6 +17,13 @@ internal abstract record SchemaRoot
     public sealed record Class : SchemaRoot;
 
     /// <summary>
+    /// A class of its own, but not one the document's members describe: an array whose
+    /// <c>prefixItems</c> types each position, written as a positional record so a caller reads the
+    /// value by name rather than by index.
+    /// </summary>
+    public sealed record Tuple : SchemaRoot;
+
+    /// <summary>
     /// No class: the root declares a scalar, an array, a map, a boolean or an enum, so a reference
     /// is typed from <see cref="SchemaInfo.Shape"/> instead.
     /// </summary>
@@ -43,8 +50,33 @@ internal sealed record SchemaInfo
     /// </summary>
     public SchemaRoot Root =>
         IsUnion && Children.Count == 0 ? new SchemaRoot.Union()
+        : IsTuple ? new SchemaRoot.Tuple()
         : IsScalarRoot ? new SchemaRoot.Scalar()
         : new SchemaRoot.Class();
+
+    /// <summary>
+    /// True when the root writes a class of its own — the members the document declares, or the
+    /// positions a <c>prefixItems</c> list types — so a reference to it names that class.
+    /// </summary>
+    public bool WritesClass => Root is SchemaRoot.Class or SchemaRoot.Tuple;
+
+    /// <summary>
+    /// True when the root arrays its values by position: a <c>prefixItems</c> list types each one, so
+    /// the root is written as a positional record rather than as an array of one element type.
+    /// </summary>
+    public bool IsTuple { get; init; }
+
+    /// <summary>
+    /// The model registered for each <c>prefixItems</c> entry, in order, or the empty string for one
+    /// no class holds. <see cref="SchemaInfo.Shape"/> keeps the schemas themselves.
+    /// </summary>
+    public IReadOnlyList<string> TupleItems { get; init; } = [];
+
+    /// <summary>
+    /// The model the <c>items</c> tail of a tuple is typed as, or the empty string when its elements
+    /// name no class: the tail is read as raw JSON, a list or a scalar.
+    /// </summary>
+    public string TupleTail { get; init; } = string.Empty;
 
     /// <summary>
     /// True when the root declares no member a class can hold — a scalar, an array, a map, or a
@@ -97,6 +129,7 @@ internal sealed record SchemaInfo
         Name == other.Name &&
         IsUnion == other.IsUnion &&
         IsScalarRoot == other.IsScalarRoot &&
+        IsTuple == other.IsTuple &&
         ReadOnly == other.ReadOnly &&
         WriteOnly == other.WriteOnly &&
         Deprecated == other.Deprecated &&
@@ -106,6 +139,8 @@ internal sealed record SchemaInfo
         DiscriminatorProperty == other.DiscriminatorProperty &&
         NodeEquality.SameSchema(Shape, other.Shape) &&
         NodeEquality.SameSequence(ExtraBaseReferences, other.ExtraBaseReferences) &&
+        NodeEquality.SameSequence(TupleItems, other.TupleItems) &&
+        TupleTail == other.TupleTail &&
         NodeEquality.SameSequence(Properties, other.Properties) &&
         NodeEquality.SameSequence(Children, other.Children) &&
         NodeEquality.SameSet(Required, other.Required) &&

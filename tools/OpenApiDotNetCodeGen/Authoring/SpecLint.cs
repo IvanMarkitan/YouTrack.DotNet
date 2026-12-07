@@ -39,9 +39,10 @@ internal static class SpecLint
     /// <summary>
     /// Keys whose value the generator reads as a schema in its own right. <c>additionalProperties</c>
     /// is absent on purpose: OpenAPI 3.0 accepts a boolean there, and the loader never reads it.
+    /// <c>prefixItems</c> holds one schema per position, so each entry is a schema too.
     /// </summary>
     private static readonly HashSet<string> SchemaChildKeys =
-        new(StringComparer.Ordinal) { "items", "not", "allOf", "anyOf", "oneOf" };
+        new(StringComparer.Ordinal) { "items", "prefixItems", "not", "allOf", "anyOf", "oneOf" };
 
     public static LintReport Analyze(
         JsonObject document,
@@ -290,6 +291,13 @@ internal static class SpecLint
                         continue;
                     }
 
+                    if (key == "items" && ClosedTuple(schema))
+                    {
+                        // A tuple's `items: false` forbids elements past the typed positions, which
+                        // the generated record expresses by declaring no tail.
+                        continue;
+                    }
+
                     if (SchemaChildKeys.Contains(key))
                     {
                         CheckBooleanSchema(child, $"{where}/{key}", findings, allowsBoolean);
@@ -306,6 +314,20 @@ internal static class SpecLint
                 break;
         }
     }
+
+    /// <summary>
+    /// True when a schema types its positions and closes the array there: its <c>prefixItems</c> list
+    /// is non-empty and its <c>items</c> is the false schema. The generated record reads such a schema
+    /// as a positional type with no tail, so nothing is left for a warning about an unexpressible
+    /// value.
+    /// </summary>
+    private static bool ClosedTuple(JsonObject schema) =>
+        schema["prefixItems"] is JsonArray positions &&
+        positions.Count > 0 &&
+        IsBoolean(schema["items"]) &&
+        schema["items"] is JsonValue value &&
+        value.TryGetValue<bool>(out var accepted) &&
+        !accepted;
 
     /// <summary>
     /// <c>nullable</c> is a boolean flag in a 3.0 document and an unknown annotation from 3.1 on, so a

@@ -43,6 +43,13 @@ internal sealed class SchemaTyper
                 return new CsType.Model(inlineName);
             }
 
+            // A `prefixItems` list types each position, so the loader registered a record for the
+            // array itself rather than for its elements, and the position is that record.
+            if (IsTuple(schema))
+            {
+                return new CsType.Model(inlineName);
+            }
+
             // An element the document lets be null keeps the `?` the same position carries when
             // it is a scalar or a reference.
             var nullable = schema.TryGetProperty("items", out var element) &&
@@ -173,6 +180,12 @@ internal sealed class SchemaTyper
 
     /// <summary>The class a name is written as on <paramref name="side"/>: the request one for a split model.</summary>
     public string Type(string name, WireSide? side) => _plan.Shapes.Type(name, side);
+
+    /// <summary>True when the schema types its array by position rather than by one element type.</summary>
+    private static bool IsTuple(JsonElement schema) =>
+        schema.TryGetProperty("prefixItems", out var prefix) &&
+        prefix.ValueKind == JsonValueKind.Array &&
+        prefix.GetArrayLength() > 0;
 
     /// <summary>True when the schema names a fixed member list, directly or through an allOf part.</summary>
     private static bool HasProperties(JsonElement schema)
