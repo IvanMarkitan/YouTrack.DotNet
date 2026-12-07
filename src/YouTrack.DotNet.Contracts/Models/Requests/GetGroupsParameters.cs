@@ -11,7 +11,7 @@ public sealed record GetGroupsParameters
     /// <summary>A search query.</summary>
     public string? Query { get; init; } = null;
 
-    /// <summary>The <c>fields</c> parameter.</summary>
+    /// <summary>The <c>fields</c> parameter. For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</summary>
     public string? Fields { get; init; } = "$type,allUsersGroup,id,name,ringId";
 
     /// <summary>The <c>$skip</c> parameter.</summary>

@@ -21,6 +21,12 @@ internal sealed record BodyInfo
     public JsonElement Encoding { get; init; }
 
     /// <summary>
+    /// The example the selected media type writes, as one line of XML-escaped JSON, or
+    /// <see langword="null"/> when it writes none.
+    /// </summary>
+    public string? Example { get; init; }
+
+    /// <summary>
     /// The JSON pointer that reaches <see cref="Schema"/>, so a <c>$defs</c> container beside it
     /// can be registered under the pointer the document writes to reach it.
     /// </summary>
@@ -41,6 +47,7 @@ internal sealed record BodyInfo
         ContentType == other.ContentType &&
         Required == other.Required &&
         SchemaPointer == other.SchemaPointer &&
+        Example == other.Example &&
         Model == other.Model &&
         NodeEquality.SameSchema(Schema, other.Schema) &&
         NodeEquality.SameSchema(Encoding, other.Encoding);

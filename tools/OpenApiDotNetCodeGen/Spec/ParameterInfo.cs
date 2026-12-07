@@ -21,6 +21,13 @@ internal sealed record ParameterInfo
 
     public string? Description { get; init; }
 
+    /// <summary>
+    /// The example the parameter writes, as one line of XML-escaped JSON, or <see langword="null"/>
+    /// when it writes none: its own <c>example</c> or <c>examples</c> entry, and the one its schema
+    /// carries when the parameter writes none.
+    /// </summary>
+    public string? Example { get; init; }
+
     /// <summary>The media type of a parameter described with <c>content</c>.</summary>
     public string? ContentType { get; init; }
 
@@ -38,6 +45,7 @@ internal sealed record ParameterInfo
         Required == other.Required &&
         Nullable == other.Nullable &&
         Description == other.Description &&
+        Example == other.Example &&
         ContentType == other.ContentType &&
         Style == other.Style &&
         Explode == other.Explode &&

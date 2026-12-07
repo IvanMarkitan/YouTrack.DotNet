@@ -11,7 +11,7 @@ public sealed record GetAssignedRolesParameters
     /// <summary>The <c>query</c> parameter.</summary>
     public string? Query { get; init; } = null;
 
-    /// <summary>The <c>fields</c> parameter.</summary>
+    /// <summary>The <c>fields</c> parameter. For example: <c>"$type,id"</c>.</summary>
     public string? Fields { get; init; } = "$type,id";
 
     /// <summary>The <c>$skip</c> parameter.</summary>

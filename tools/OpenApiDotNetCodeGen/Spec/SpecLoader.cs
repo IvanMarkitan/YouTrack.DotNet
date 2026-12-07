@@ -1514,6 +1514,7 @@ internal static class SpecLoader
                 Schema = schema,
                 Nullable = SchemaTypes.Nullable(schema),
                 Description = Text(entry, "description"),
+                Example = Examples.Of(entry, root) ?? Examples.Of(schema, root),
                 ContentType = contentType,
                 Style = style,
                 Explode = explode,
@@ -1653,6 +1654,7 @@ internal static class SpecLoader
                 required.ValueKind == JsonValueKind.True,
             Schema = selected.Schema,
             Encoding = selected.Encoding,
+            Example = selected.Example,
             SchemaPointer = pointer,
         };
     }
@@ -1905,11 +1907,11 @@ internal static class SpecLoader
     /// Picks the representation to read when a content map offers several. JSON wins, then the
     /// structured suffix, a wildcard, form data, multipart, text and binary.
     /// </summary>
-    private static (string MediaType, JsonElement Schema, JsonElement Encoding)? SelectMedia(
+    private static (string MediaType, JsonElement Schema, JsonElement Encoding, string? Example)? SelectMedia(
         JsonElement content,
         JsonElement root)
     {
-        var entries = new List<(string MediaType, MediaPreference Rank, bool HasSchema, JsonElement Schema, JsonElement Encoding)>();
+        var entries = new List<(string MediaType, MediaPreference Rank, bool HasSchema, JsonElement Schema, JsonElement Encoding, string? Example)>();
         foreach (var property in content.EnumerateObject())
         {
             var media = Resolve(property.Value, root);
@@ -1924,7 +1926,8 @@ internal static class SpecLoader
                 MediaTypes.Rank(property.Name),
                 schema.ValueKind != JsonValueKind.Undefined,
                 schema,
-                media.TryGetProperty("encoding", out var encoding) ? encoding : default));
+                media.TryGetProperty("encoding", out var encoding) ? encoding : default,
+                Examples.Of(media, root)));
         }
 
         if (entries.Count == 0)
@@ -1945,7 +1948,7 @@ internal static class SpecLoader
             chosen = ranked[0];
         }
 
-        return (chosen.MediaType, chosen.Schema, chosen.Encoding);
+        return (chosen.MediaType, chosen.Schema, chosen.Encoding, chosen.Example);
     }
 
     private static string DefaultStyle(string location) => location switch

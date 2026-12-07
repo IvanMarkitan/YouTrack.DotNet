@@ -12,7 +12,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /roles.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -29,7 +29,7 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends POST /roles.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Role</returns>
@@ -55,7 +55,7 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends GET /roles/{id}.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Role</returns>
@@ -70,7 +70,7 @@ public partial interface IYouTrackApi
     /// <summary>Sends POST /roles/{id}.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Role</returns>

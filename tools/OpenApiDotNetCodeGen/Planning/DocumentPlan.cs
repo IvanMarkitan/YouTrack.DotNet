@@ -28,6 +28,7 @@ internal sealed class DocumentPlan
         Direction = direction ?? ModelDirection.From(spec, untyped);
         Shapes = ModelShapes.From(spec, Direction);
         Components = ComponentsOf(spec.Document.RootElement);
+        Root = spec.Document.RootElement;
         Defaults = ParameterDefaults.For(spec.Operations);
     }
 
@@ -67,6 +68,12 @@ internal sealed class DocumentPlan
     /// keywords the loader never reads, so it starts from the written shape rather than the model.
     /// </summary>
     public JsonElement Components { get; }
+
+    /// <summary>
+    /// The document root as the loader read it, so an example that reaches
+    /// <c>components.examples</c> through <c>$ref</c> can be resolved while a file is written.
+    /// </summary>
+    public JsonElement Root { get; }
 
     /// <summary>
     /// The references that name no component schema, reported once the run has finished deciding

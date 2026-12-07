@@ -11,7 +11,7 @@ public sealed record GetTagsParameters
     /// <summary>Tag search query. Use the name of the tag to filter the list of tags. To learn more about search queries, see Query Syntax (api-query-syntax.topic).</summary>
     public string? Query { get; init; } = null;
 
-    /// <summary>The <c>fields</c> parameter.</summary>
+    /// <summary>The <c>fields</c> parameter. For example: <c>"$type,id,name,owner($type,id,login,ringId)"</c>.</summary>
     public string? Fields { get; init; } = "$type,id,name,owner($type,id,login,ringId)";
 
     /// <summary>The <c>$skip</c> parameter.</summary>

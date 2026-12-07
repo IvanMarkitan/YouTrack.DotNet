@@ -12,7 +12,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -31,7 +31,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="draftId">ID of a draft to publish as a new article. If no `draftId` is provided, the article is created from scratch. In this case, you must specify the project in the request payload.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Article</returns>
@@ -59,7 +59,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access articles in the YouTrack knowledge base.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Article</returns>
@@ -75,7 +75,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Article</returns>
@@ -91,7 +91,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -111,7 +111,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ArticleAttachment</returns>
@@ -142,7 +142,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with attachments in a specific article.</summary>
     /// <param name="id"/>
     /// <param name="articleAttachmentId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ArticleAttachment</returns>
@@ -159,7 +159,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="articleAttachmentId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,author($type,id,login,ringId),charset,created,extension,id,metaData,mimeType,name,size,updated,url"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ArticleAttachment</returns>
@@ -175,7 +175,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -195,7 +195,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Article</returns>
@@ -226,7 +226,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the sub-articles of the current article.</summary>
     /// <param name="id"/>
     /// <param name="articleId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Article</returns>
@@ -244,7 +244,7 @@ public partial interface IYouTrackApi
     /// <param name="articleId"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Article</returns>
@@ -261,7 +261,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with comments to an article.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -282,7 +282,7 @@ public partial interface IYouTrackApi
     /// <param name="body">The request body.</param>
     /// <param name="draftId">The ID of an existing draft that should be published. This parameter is optional.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ArticleComment</returns>
@@ -314,7 +314,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with comments to an article.</summary>
     /// <param name="id"/>
     /// <param name="articleCommentId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ArticleComment</returns>
@@ -332,7 +332,7 @@ public partial interface IYouTrackApi
     /// <param name="articleCommentId"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,attachments($type,id),author($type,id,login,ringId),created,id,text,updated,visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ArticleComment</returns>
@@ -350,7 +350,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with reactions to an article comment.</summary>
     /// <param name="id"/>
     /// <param name="articleCommentId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -371,7 +371,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="articleCommentId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Reaction</returns>
@@ -405,7 +405,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="articleCommentId"/>
     /// <param name="reactionId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Reaction</returns>
@@ -421,7 +421,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you get the parent article of the current one.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Article</returns>
@@ -435,7 +435,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -454,7 +454,7 @@ public partial interface IYouTrackApi
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Tag</returns>
@@ -484,7 +484,7 @@ public partial interface IYouTrackApi
     /// <summary>This sub-resource lets you work with the tags that are added to the specific article.</summary>
     /// <param name="id"/>
     /// <param name="tagId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Tag</returns>

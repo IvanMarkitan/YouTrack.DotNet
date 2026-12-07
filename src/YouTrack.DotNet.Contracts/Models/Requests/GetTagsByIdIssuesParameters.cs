@@ -11,7 +11,7 @@ public sealed record GetTagsByIdIssuesParameters
     /// <summary>The name of the custom field to show in the response. When you use this parameter and request the custom field data in the request URL, the response only shows the requested custom fields instead of all of them. To show more than one custom field, use this parameter several times. See Sample 2 for reference.</summary>
     public string? CustomFields { get; init; } = null;
 
-    /// <summary>The <c>fields</c> parameter.</summary>
+    /// <summary>The <c>fields</c> parameter. For example: <c>"$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resol…</c>.</summary>
     public string? Fields { get; init; } = "$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resolved,summary,updated,updater($type,id,login,ringId),visibility($type,id,permittedGroups($type,id,name,ringId),permittedUsers($type,id,login,ringId))";
 
     /// <summary>The <c>$skip</c> parameter.</summary>

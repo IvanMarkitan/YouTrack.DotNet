@@ -12,7 +12,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($typ…</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -30,7 +30,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="template">The name of the board template that should be used. Possible values: `kanban`, `scrum`, `version`, `custom`, `personal`.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($typ…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Agile</returns>
@@ -57,7 +57,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($typ…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Agile</returns>
@@ -72,7 +72,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with agile boards in YouTrack using the REST API.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,columnSettings($type,columns($type,id),field($type,fieldType($type,id),id,localizedName,name),id),id,name,owner($type,id,login,ringId),projects($type,id,name,shortName),status($type,id,valid),swimlaneSettings($type,enabled,field($typ…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Agile</returns>
@@ -87,7 +87,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,finish,id,isDefault,name,start"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -107,7 +107,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,finish,id,isDefault,name,start"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Sprint</returns>
@@ -138,7 +138,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with sprints of the specific agile board.</summary>
     /// <param name="id"/>
     /// <param name="sprintId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,finish,id,isDefault,name,start"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Sprint</returns>
@@ -155,7 +155,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="sprintId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,finish,id,isDefault,name,start"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Sprint</returns>

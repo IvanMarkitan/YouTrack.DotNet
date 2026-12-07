@@ -25,7 +25,7 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends POST /groups.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserGroup</returns>
@@ -51,7 +51,7 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends GET /groups/{id}.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserGroup</returns>
@@ -66,7 +66,7 @@ public partial interface IYouTrackApi
     /// <summary>Sends POST /groups/{id}.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserGroup</returns>
@@ -81,7 +81,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the users added to the user group directly.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -101,7 +101,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="userId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single User</returns>
@@ -117,7 +117,7 @@ public partial interface IYouTrackApi
 
     /// <summary>The subgroups of the user group.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -135,7 +135,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the users in the group.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>

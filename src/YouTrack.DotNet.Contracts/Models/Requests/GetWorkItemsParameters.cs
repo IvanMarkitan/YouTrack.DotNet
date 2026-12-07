@@ -41,7 +41,7 @@ public sealed record GetWorkItemsParameters
     /// <summary>The <c>creator</c> parameter.</summary>
     public string? Creator { get; init; } = null;
 
-    /// <summary>The <c>fields</c> parameter.</summary>
+    /// <summary>The <c>fields</c> parameter. For example: <c>"$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated"</c>.</summary>
     public string? Fields { get; init; } = "$type,author($type,id,login,ringId),created,creator($type,id,login,ringId),date,duration($type,id),id,text,updated";
 
     /// <summary>The <c>$skip</c> parameter.</summary>

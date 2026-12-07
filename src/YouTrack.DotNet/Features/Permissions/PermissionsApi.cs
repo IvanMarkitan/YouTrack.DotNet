@@ -12,7 +12,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /permissions.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>

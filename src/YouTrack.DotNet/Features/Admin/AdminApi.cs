@@ -12,7 +12,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>This resource provides operations with sets of builds.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -29,7 +29,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with sets of builds.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single BuildBundle</returns>
@@ -55,7 +55,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with sets of builds.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single BuildBundle</returns>
@@ -70,7 +70,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource provides operations with sets of builds.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single BuildBundle</returns>
@@ -85,7 +85,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,assembleDate,color($type,background,foreground,id),id,name,ordinal"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -104,7 +104,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,assembleDate,color($type,background,foreground,id),id,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single BuildBundleElement</returns>
@@ -134,7 +134,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of builds (build bundle).</summary>
     /// <param name="id"/>
     /// <param name="buildBundleElementId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,assembleDate,color($type,background,foreground,id),id,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single BuildBundleElement</returns>
@@ -151,7 +151,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="buildBundleElementId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,assembleDate,color($type,background,foreground,id),id,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single BuildBundleElement</returns>
@@ -166,7 +166,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -183,7 +183,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single EnumBundle</returns>
@@ -209,7 +209,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single EnumBundle</returns>
@@ -224,7 +224,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with a set of values of the `enum` type.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single EnumBundle</returns>
@@ -239,7 +239,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,localizedName,name,ordinal"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -258,7 +258,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single EnumBundleElement</returns>
@@ -288,7 +288,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of enumerated values (enum bundle).</summary>
     /// <param name="id"/>
     /// <param name="enumBundleElementId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single EnumBundleElement</returns>
@@ -305,7 +305,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="enumBundleElementId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single EnumBundleElement</returns>
@@ -320,7 +320,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -337,7 +337,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single OwnedBundle</returns>
@@ -363,7 +363,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with owned field bundles.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single OwnedBundle</returns>
@@ -378,7 +378,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource provides operations with owned field bundles.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single OwnedBundle</returns>
@@ -393,7 +393,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -412,7 +412,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single OwnedBundleElement</returns>
@@ -442,7 +442,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of owned values (owned bundle).</summary>
     /// <param name="id"/>
     /// <param name="ownedBundleElementId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single OwnedBundleElement</returns>
@@ -459,7 +459,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="ownedBundleElementId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,name,ordinal,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single OwnedBundleElement</returns>
@@ -474,7 +474,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -491,7 +491,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single StateBundle</returns>
@@ -517,7 +517,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single StateBundle</returns>
@@ -532,7 +532,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource provides operations with sets of values of the `state` type.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single StateBundle</returns>
@@ -547,7 +547,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -566,7 +566,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single StateBundleElement</returns>
@@ -596,7 +596,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the values in a specific set of states (state bundle).</summary>
     /// <param name="id"/>
     /// <param name="stateBundleElementId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single StateBundleElement</returns>
@@ -613,7 +613,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="stateBundleElementId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,color($type,background,foreground,id),id,isResolved,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single StateBundleElement</returns>
@@ -628,7 +628,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -645,7 +645,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserBundle</returns>
@@ -671,7 +671,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserBundle</returns>
@@ -686,7 +686,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the sets of users in YouTrack.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserBundle</returns>
@@ -701,7 +701,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read the list of all users that the specific bundle contains, both that were added as members of groups and individually.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -719,7 +719,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -738,7 +738,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserGroup</returns>
@@ -768,7 +768,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the user groups that are added to the specific set of users.</summary>
     /// <param name="id"/>
     /// <param name="userGroupId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserGroup</returns>
@@ -783,7 +783,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -802,7 +802,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single User</returns>
@@ -832,7 +832,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle).</summary>
     /// <param name="id"/>
     /// <param name="userId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single User</returns>
@@ -846,7 +846,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -863,7 +863,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single VersionBundle</returns>
@@ -889,7 +889,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single VersionBundle</returns>
@@ -904,7 +904,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource provides operations with version bundles. Version bundles are used as the set of allowed values for custom fields of the `version` type.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single VersionBundle</returns>
@@ -919,7 +919,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -938,7 +938,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single VersionBundleElement</returns>
@@ -968,7 +968,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the version values in a specific set of versions (version bundle).</summary>
     /// <param name="id"/>
     /// <param name="versionBundleElementId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single VersionBundleElement</returns>
@@ -985,7 +985,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="versionBundleElementId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,color($type,background,foreground,id),id,name,ordinal,releaseDate,released"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single VersionBundleElement</returns>
@@ -1000,7 +1000,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1017,7 +1017,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single CustomField</returns>
@@ -1043,7 +1043,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single CustomField</returns>
@@ -1058,7 +1058,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the custom fields. In the old REST API we called them "prototypes".</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,fieldType($type,id),id,isAutoAttached,isUpdateable,localizedName,name,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single CustomField</returns>
@@ -1073,7 +1073,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,id,isPublic"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single CustomFieldDefaults</returns>
@@ -1088,7 +1088,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you read and update default settings of a custom field in a project.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,id,isPublic"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single CustomFieldDefaults</returns>
@@ -1103,7 +1103,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read a so called instances of the custom fields - settings of the custom field in each project that uses it.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1120,7 +1120,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the list of supported types of custom fields in YouTrack.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1136,7 +1136,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &lt;emphasis&gt;Low-level Read Administration&lt;/emphasis&gt; permissions.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,creationDate,id,link,name,size"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1153,7 +1153,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access the database backup files. The user account that performs the operation must have &lt;emphasis&gt;Low-level Read Administration&lt;/emphasis&gt; permissions.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,creationDate,id,link,name,size"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single BackupFile</returns>
@@ -1166,7 +1166,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure settings of the database backup.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,availableDiskSpace,backupStatus($type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id),id,isOn,location"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single DatabaseBackupSettings</returns>
@@ -1179,7 +1179,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you configure settings of the database backup.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,availableDiskSpace,backupStatus($type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id),id,isOn,location"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single DatabaseBackupSettings</returns>
@@ -1192,7 +1192,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get the status of the back up process.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,backupCancelled,backupError($type,date,errorMessage,id),backupInProgress,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single BackupStatus</returns>
@@ -1204,7 +1204,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>Provides operations with global application settings.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,appearanceSettings($type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)),id,license($type,error,id,license,username),localeSettings($type,id,isRTL,locale($type,community,id,langua…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single GlobalSettings</returns>
@@ -1217,7 +1217,7 @@ public partial interface IYouTrackApi
 
     /// <summary>Provides operations with global application settings.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,appearanceSettings($type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)),id,license($type,error,id,license,username),localeSettings($type,id,isRTL,locale($type,community,id,langua…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single GlobalSettings</returns>
@@ -1230,7 +1230,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single AppearanceSettings</returns>
@@ -1243,7 +1243,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the Visual settings of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,timeZone($type,id,offset,presentation)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single AppearanceSettings</returns>
@@ -1256,7 +1256,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,error,id,license,username"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single License</returns>
@@ -1269,7 +1269,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the license of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,error,id,license,username"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single License</returns>
@@ -1282,7 +1282,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,isRTL,locale($type,community,id,language,locale,name)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single LocaleSettings</returns>
@@ -1295,7 +1295,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the system language settings of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,isRTL,locale($type,community,id,language,locale,name)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single LocaleSettings</returns>
@@ -1308,7 +1308,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,emailSettings($type,id,isEnabled),id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single NotificationSettings</returns>
@@ -1321,7 +1321,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,emailSettings($type,id,isEnabled),id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single NotificationSettings</returns>
@@ -1334,7 +1334,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allowAllOrigins,allowedOrigins,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single RestCorsSettings</returns>
@@ -1347,7 +1347,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the Resource Sharing settings of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allowAllOrigins,allowedOrigins,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single RestCorsSettings</returns>
@@ -1360,7 +1360,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single SystemSettings</returns>
@@ -1373,7 +1373,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the System settings of your YouTrack service.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,baseUrl,id,isApplicationReadOnly,isBaseUrlReadOnly,maxExportItems,maxUploadFileSize"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single SystemSettings</returns>
@@ -1386,7 +1386,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1403,7 +1403,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Organization</returns>
@@ -1429,7 +1429,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Organization</returns>
@@ -1444,7 +1444,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with organizations in YouTrack.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Organization</returns>
@@ -1458,7 +1458,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource provides access to projects.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1476,7 +1476,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource provides access to projects.</summary>
     /// <param name="body">The request body.</param>
     /// <param name="template">If the `template` is not specified, then the new project will use the default settings. &lt;emphasis&gt;Optional&lt;/emphasis&gt;. Lets you specify the template to use for the new project. Possible values: `scrum`, `kanban`.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Project</returns>
@@ -1503,7 +1503,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource provides access to projects.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Project</returns>
@@ -1518,7 +1518,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource provides access to projects.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,archived,customFields,id,leader($type,id,login,ringId),name,shortName"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Project</returns>
@@ -1533,7 +1533,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with articles that belong to the project.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,content,created,id,idReadable,parentArticle($type,id,idReadable),project($type,id,name,shortName),summary,updated,updatedBy($type,id,login,ringId)"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1551,7 +1551,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1570,7 +1570,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ProjectCustomField</returns>
@@ -1600,7 +1600,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you access and configure custom fields in the specific project.</summary>
     /// <param name="id"/>
     /// <param name="projectCustomFieldId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ProjectCustomField</returns>
@@ -1617,7 +1617,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="projectCustomFieldId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,bundle($type,id),canBeEmpty,defaultValues($type,id,name),emptyFieldText,field($type,fieldType($type,id),id,localizedName,name),id,isPublic,ordinal"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ProjectCustomField</returns>
@@ -1649,7 +1649,7 @@ public partial interface IYouTrackApi
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resol…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Issue</returns>
@@ -1680,7 +1680,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with issues within the particular project.</summary>
     /// <param name="id"/>
     /// <param name="issueId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resol…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Issue</returns>
@@ -1698,7 +1698,7 @@ public partial interface IYouTrackApi
     /// <param name="issueId"/>
     /// <param name="body">The request body.</param>
     /// <param name="muteUpdateNotifications">Set this parameter to `true` if no notifications should be sent on changes made by this request. This doesn't mute notifications sent by any workflow rules. Using this parameter requires Apply Commands Silently permission in all projects affected by the request. Available since 2021.3.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,created,customFields($type,id,name,value($type,id,name)),description,id,idReadable,links($type,direction,id,linkType($type,id,localizedName,name)),numberInProject,project($type,id,name,shortName),reporter($type,id,login,ringId),resol…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Issue</returns>
@@ -1715,7 +1715,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read and update the project team.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ProjectTeam</returns>
@@ -1730,7 +1730,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you read and update the project team.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ProjectTeam</returns>
@@ -1745,7 +1745,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1764,7 +1764,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the groups added to the project team.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allUsersGroup,id,name,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single UserGroup</returns>
@@ -1793,7 +1793,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1812,7 +1812,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you work with the users added to the project team directly.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single User</returns>
@@ -1841,7 +1841,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read the users in the project team.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1859,7 +1859,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,enabled,estimate($type,field($type,fieldType($type,id),id,localizedName,name),id),id,timeSpent($type,field($type,fieldType($type,id),id,localizedName,name),id)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ProjectTimeTrackingSettings</returns>
@@ -1874,7 +1874,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you configure the time tracking settings for the specific project.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,enabled,estimate($type,field($type,fieldType($type,id),id,localizedName,name),id),id,timeSpent($type,field($type,fieldType($type,id),id,localizedName,name),id)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single ProjectTimeTrackingSettings</returns>
@@ -1889,7 +1889,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you configure work item types of the project.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,autoAttached,id,name"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1908,7 +1908,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you configure work item types of the project.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,autoAttached,id,name"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single WorkItemType</returns>
@@ -1938,7 +1938,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you configure work item types of the project.</summary>
     /// <param name="id"/>
     /// <param name="workItemTypeId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,autoAttached,id,name"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single WorkItemType</returns>
@@ -1952,7 +1952,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you get telemetry data of your YouTrack service.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,allocatedMemory,articlesCount,availableMemory,availableProcessors,blobStringsCacheHitRate,cachedResultsCountInDBQueriesCache,databaseBackgroundThreads,databaseLocation,databaseQueriesCacheHitRate,databaseSize,fullDatabaseSize,id,inst…</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Telemetry</returns>
@@ -1964,7 +1964,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure system-wide time tracking settings.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,workItemTypes($type,id,name),workTimeSettings($type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single GlobalTimeTrackingSettings</returns>
@@ -1976,7 +1976,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,autoAttached,id,name"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -1993,7 +1993,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,autoAttached,id,name"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single WorkItemType</returns>
@@ -2019,7 +2019,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
     /// <param name="workItemTypeId"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,autoAttached,id,name"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single WorkItemType</returns>
@@ -2034,7 +2034,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you read, update, and delete types of work items.</summary>
     /// <param name="workItemTypeId"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,autoAttached,id,name"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single WorkItemType</returns>
@@ -2048,7 +2048,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you configure the system-wide work time settings.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single WorkTimeSettings</returns>
@@ -2061,7 +2061,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you configure the system-wide work time settings.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,daysAWeek,firstDayOfWeek,id,minutesADay,workDays"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single WorkTimeSettings</returns>

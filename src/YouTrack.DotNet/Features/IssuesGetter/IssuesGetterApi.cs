@@ -12,7 +12,7 @@ public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you get the number of issues returned by a search.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,count,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single IssueCountResponse</returns>

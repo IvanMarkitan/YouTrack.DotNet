@@ -12,7 +12,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>Sends GET /users.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -29,7 +29,7 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends POST /users.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single User</returns>
@@ -42,7 +42,7 @@ public partial interface IYouTrackApi
     );
 
     /// <summary>This resource lets you read the settings of your account and your own profile in YouTrack.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Me</returns>
@@ -55,7 +55,7 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends GET /users/{id}.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single User</returns>
@@ -70,7 +70,7 @@ public partial interface IYouTrackApi
     /// <summary>Sends POST /users/{id}.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,banned,email,fullName,guest,id,login,ringId"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single User</returns>
@@ -85,7 +85,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single GeneralUserProfile</returns>
@@ -100,7 +100,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you read and update general settings in the YouTrack profile of the specified user.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,dateFieldFormat($type,datePattern,id,pattern,presentation),id,locale($type,community,id,language,locale,name),timezone($type,id,offset,presentation)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single GeneralUserProfile</returns>
@@ -115,7 +115,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single NotificationsUserProfile</returns>
@@ -130,7 +130,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you read and update notification settings in the profile of the specific user.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single NotificationsUserProfile</returns>
@@ -145,7 +145,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,periodFormat($type,id)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single TimeTrackingUserProfile</returns>
@@ -160,7 +160,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you configure the time tracking settings in the user's profile.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,periodFormat($type,id)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single TimeTrackingUserProfile</returns>
@@ -175,7 +175,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you get the list of saved searches that the specific user created.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId),query"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -193,7 +193,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you work with tags that belong to specific user.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>

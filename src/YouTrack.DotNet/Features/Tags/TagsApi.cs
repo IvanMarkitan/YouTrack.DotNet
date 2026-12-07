@@ -25,7 +25,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Tag</returns>
@@ -51,7 +51,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Tag</returns>
@@ -66,7 +66,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you access and work with tags in YouTrack.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId)"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single Tag</returns>

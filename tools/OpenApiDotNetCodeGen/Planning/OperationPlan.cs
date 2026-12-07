@@ -315,7 +315,10 @@ internal sealed class OperationPlan
         }
         else if (BodyName is not null)
         {
-            writer = writer.WithLine($"/// <param name=\"{BodyName}\">The request body.</param>");
+            writer = writer.WithLine(
+                Examples.Sentence(Operation.Body?.Example) is { } bodyExample
+                    ? $"/// <param name=\"{BodyName}\">The request body. {bodyExample}</param>"
+                    : $"/// <param name=\"{BodyName}\">The request body.</param>");
         }
 
         if (ParametersType is not null)
@@ -397,9 +400,9 @@ internal sealed class OperationPlan
     }
 
     /// <summary>
-    /// Documents a parameter with the text the document gives it. A parameter it does not describe
-    /// keeps an empty tag: the signature already spells the name out, and a member that documents
-    /// one parameter must name them all.
+    /// Documents a parameter with the text the document gives it and the example it writes. A
+    /// parameter it does neither for keeps an empty tag: the signature already spells the name out,
+    /// and a member that documents one parameter must name them all.
     /// </summary>
     private static CodeWriter WriteParameter(CodeWriter writer, ParameterInfo parameter, string name)
     {
@@ -409,10 +412,20 @@ internal sealed class OperationPlan
             : $"/// <param name=\"{escaped}\"/>");
     }
 
-    private static string? Describe(ParameterInfo parameter) =>
-        string.IsNullOrWhiteSpace(parameter.Description)
+    private static string? Describe(ParameterInfo parameter)
+    {
+        var description = string.IsNullOrWhiteSpace(parameter.Description)
             ? null
             : Naming.Summary(parameter.Description);
+        var example = Examples.Sentence(parameter.Example);
+        return (description, example) switch
+        {
+            (null, null) => null,
+            (null, _) => example,
+            (_, null) => description,
+            _ => $"{description} {example}",
+        };
+    }
 
     public List<string> ParameterLines()
     {

@@ -206,6 +206,12 @@ own `#/…` references resolved in that file — so a document split across file
 bundle; a URL is not fetched, and a file reference that names no file fails the run rather than
 degrading quietly.
 
+An `example` or `examples` entry written at a parameter, at a media type or at a schema reaches the
+generated XML docs as one line, `For example: <c>…</c>`, capped at 240 characters; an `examples`
+entry may point at a shared one through `$ref` into `components/examples`, and a parameter that
+writes none inherits its schema's. The `--json-schema` export keeps the same keyword in each
+draft 2020-12 file.
+
 The 3.2 constructs that change generated code are read too:
 
 - all fixed methods plus `query` and the `additionalOperations` map, sent as written (`COPY`);

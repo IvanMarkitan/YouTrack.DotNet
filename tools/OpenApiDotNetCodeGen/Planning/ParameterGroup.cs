@@ -143,11 +143,19 @@ internal static class ParameterGroup
             rendered.Select(static item => item.Name).ToList());
     }
 
-    /// <summary>The document's description of a parameter, or the tag the member already spells out.</summary>
-    private static string Describe(ParameterInfo parameter) =>
-        string.IsNullOrWhiteSpace(parameter.Description)
+    /// <summary>
+    /// The document's description of a parameter and the example it writes, or the tag the member
+    /// already spells out.
+    /// </summary>
+    private static string Describe(ParameterInfo parameter)
+    {
+        var description = string.IsNullOrWhiteSpace(parameter.Description)
             ? $"The <c>{Naming.Xml(parameter.Name)}</c> parameter."
             : Naming.Summary(parameter.Description);
+        return Examples.Sentence(parameter.Example) is { } example
+            ? $"{description} {example}"
+            : description;
+    }
 
     /// <summary>One property of a parameter record.</summary>
     internal sealed record Member(

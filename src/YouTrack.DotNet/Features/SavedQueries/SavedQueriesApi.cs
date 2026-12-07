@@ -12,7 +12,7 @@ namespace YouTrack.DotNet;
 public partial interface IYouTrackApi
 {
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId),query"</c>.</param>
     /// <param name="skip"/>
     /// <param name="top"/>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
@@ -29,7 +29,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId),query"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single SavedQuery</returns>
@@ -55,7 +55,7 @@ public partial interface IYouTrackApi
 
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId),query"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single SavedQuery</returns>
@@ -70,7 +70,7 @@ public partial interface IYouTrackApi
     /// <summary>This resource lets you access and work with saved searches in YouTrack.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id,name,owner($type,id,login,ringId),query"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single SavedQuery</returns>

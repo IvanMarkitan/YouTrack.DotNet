@@ -1475,6 +1475,131 @@ public sealed class GenerationTests
         }
     }
 
+    /// <summary>
+    /// An example written at a parameter, at a media type, at a schema and at a schema's property
+    /// reaches the generated docs, and an <c>examples</c> entry reaches a shared one through
+    /// <c>components.examples</c>.
+    /// </summary>
+    [Fact]
+    public void Generate_ReadsAnExampleWrittenAtEveryPositionIntoTheDocs()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/widgets": {
+                      "post": {
+                        "parameters": [
+                          {
+                            "name": "scope",
+                            "in": "query",
+                            "example": "everything",
+                            "schema": { "type": "string" }
+                          },
+                          {
+                            "name": "shared",
+                            "in": "query",
+                            "schema": { "type": "string" },
+                            "examples": {
+                              "sample": { "$ref": "#/components/examples/WidgetSample" }
+                            }
+                          }
+                        ],
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "example": { "name": "probe" },
+                              "schema": { "$ref": "#/components/schemas/Widget" }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    },
+                    "/grouped": {
+                      "get": {
+                        "parameters": [
+                          { "name": "one", "in": "query", "schema": { "type": "string" } },
+                          { "name": "two", "in": "query", "schema": { "type": "string" } },
+                          { "name": "three", "in": "query", "schema": { "type": "string" } },
+                          {
+                            "name": "four",
+                            "in": "query",
+                            "example": "grouped",
+                            "schema": { "type": "string" }
+                          }
+                        ],
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "examples": {
+                      "WidgetSample": { "summary": "one", "value": { "name": "shared" } }
+                    },
+                    "schemas": {
+                      "Widget": {
+                        "type": "object",
+                        "example": { "name": "root" },
+                        "properties": {
+                          "name": { "type": "string", "example": "property" }
+                        }
+                      }
+                    }
+                  }
+                }
+                """);
+            var contracts = Path.Combine(root, "contracts");
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var model = File.ReadAllText(
+                Directory.GetFiles(contracts, "Widget.cs", SearchOption.AllDirectories).Single());
+            Assert.Contains(
+                "/// <remarks>For example: <c>{\"name\":\"root\"}</c>.</remarks>",
+                model);
+            Assert.Contains("For example: <c>\"property\"</c>.", model);
+
+            var client = ReadClient(sdk, "WidgetsApi.cs");
+            Assert.Contains(
+                "/// <param name=\"scope\">For example: <c>\"everything\"</c>.</param>",
+                client);
+            Assert.Contains(
+                "/// <param name=\"shared\">For example: <c>{\"name\":\"shared\"}</c>.</param>",
+                client);
+            Assert.Contains(
+                "/// <param name=\"body\">The request body. " +
+                "For example: <c>{\"name\":\"probe\"}</c>.</param>",
+                client);
+
+            // A parameter hoisted into the record of a wide operation keeps its example too.
+            var grouped = File.ReadAllText(
+                Path.Combine(contracts, "Models", "Requests", "GetGroupedParameters.cs"));
+            Assert.Contains(
+                "/// <summary>The <c>four</c> parameter. For example: <c>\"grouped\"</c>.</summary>",
+                grouped);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     [Fact]
     public void Generate_WritesThePayloadAndRouteOfOneCallback()
     {

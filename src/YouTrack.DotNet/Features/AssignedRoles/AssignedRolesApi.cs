@@ -37,7 +37,7 @@ public partial interface IYouTrackApi
 
     /// <summary>Sends GET /assignedRoles/{id}.</summary>
     /// <param name="id"/>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single AssignedRole</returns>
@@ -52,7 +52,7 @@ public partial interface IYouTrackApi
     /// <summary>Sends POST /assignedRoles/{id}.</summary>
     /// <param name="id"/>
     /// <param name="body">The request body.</param>
-    /// <param name="fields"/>
+    /// <param name="fields">For example: <c>"$type,id"</c>.</param>
     /// <param name="configureRequest">Amends the request message before it is sent.</param>
     /// <param name="cancellationToken">The token that cancels the request.</param>
     /// <returns>single AssignedRole</returns>

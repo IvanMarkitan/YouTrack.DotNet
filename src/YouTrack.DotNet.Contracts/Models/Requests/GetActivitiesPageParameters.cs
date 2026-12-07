@@ -32,6 +32,6 @@ public sealed record GetActivitiesPageParameters
     /// <summary>ID of the activity that should be included in the page. The activity is allocated to the middle of the page.</summary>
     public string? ActivityId { get; init; } = null;
 
-    /// <summary>The <c>fields</c> parameter.</summary>
+    /// <summary>The <c>fields</c> parameter. For example: <c>"$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,has…</c>.</summary>
     public string? Fields { get; init; } = "$type,activities($type,added,author($type,id,login,ringId),category($type,id),field($type,customField($type,fieldType($type,id),id,localizedName,name),id,name),id,removed,target,targetMember,timestamp),afterCursor,beforeCursor,hasAfter,hasBefore,id";
 }

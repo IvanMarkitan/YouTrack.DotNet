@@ -60,8 +60,10 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
    disk, now applied to the in-memory copy so the file on disk is never touched.
 4. **Read the API.** `Spec/` turns the document into schemas, operations, parameters — all five
    locations, including 3.2's `querystring` — bodies, media types, responses, the callbacks an
-   operation declares, the links a response declares, and the base URL a path item or an operation
-   names in its own `servers`.
+   operation declares, the links a response declares, the base URL a path item or an operation
+   names in its own `servers`, and the `example` or `examples` entry a parameter, a media type or a
+   schema writes, which `Spec/Examples` resolves through `components.examples` and renders as one
+   line of the generated docs.
 5. **Plan.** `Planning/OperationPlan` holds everything one operation needs, so the client class and
    the interface are emitted from one description and cannot disagree. `Planning/ParameterGroup`
    decides the one shape that is not a direct argument: an operation with four or more query and

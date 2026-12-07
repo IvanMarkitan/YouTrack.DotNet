@@ -58,6 +58,11 @@ internal static class ModelEmitter
             ? $"/// <summary>Model for the <c>{Naming.Xml(schema.Name)}</c> schema.</summary>"
             : $"/// <summary>{Naming.Summary(schema.Description)}</summary>");
 
+        if (Examples.Of(schema.Shape, context.Source.Root) is { } modelExample)
+        {
+            writer = writer.WithLine($"/// <remarks>{Examples.Sentence(modelExample)}</remarks>");
+        }
+
         var derived = context.Plan.Roots.GetValueOrDefault(schema.Name);
 
         var warnings = new List<string>(variant ? [] : WarningsAboutFurtherDiscriminatorBases(context, schema));
@@ -222,6 +227,15 @@ internal static class ModelEmitter
             if (remarks.Length > 0)
             {
                 writer = writer.WithLine($"/// <remarks>{Naming.Xml(string.Join(" ", remarks))}</remarks>");
+            }
+
+            // An example keeps the markup that sets it apart, so it is written beside the plain
+            // remarks rather than through the reader that strips a tag.
+            var example = Examples.Of(property.Schema, context.Source.Root) ??
+                (referenced is null ? null : Examples.Of(referenced.Shape, context.Source.Root));
+            if (Examples.Sentence(example) is { } exampleLine)
+            {
+                writer = writer.WithLine($"/// <remarks>{exampleLine}</remarks>");
             }
 
             if (property.Deprecated || referenced?.Deprecated == true)
