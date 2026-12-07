@@ -32,7 +32,8 @@ internal sealed class OperationPlan
         string? parametersType,
         string? responseHeadersType,
         IReadOnlyDictionary<ParameterInfo, string>? properties,
-        HashSet<string> names)
+        HashSet<string> names,
+        LinkCall? link)
     {
         Operation = operation;
         MethodName = methodName;
@@ -56,6 +57,7 @@ internal sealed class OperationPlan
         ParametersType = parametersType;
         ResponseHeadersType = responseHeadersType;
         _names = names;
+        _link = link;
     }
 
     private readonly Func<string, string?> _typeName;
@@ -81,38 +83,79 @@ internal sealed class OperationPlan
     /// </summary>
     private readonly HashSet<string> _names;
 
+    /// <summary>
+    /// The arguments a response link supplies, or <see langword="null"/> for an operation the
+    /// document declares. A linked plan carries the declaring response as its first argument and
+    /// leaves the parameters the link fills out of its signature.
+    /// </summary>
+    private readonly LinkCall? _link;
+
     public OperationInfo Operation { get; }
 
     public string MethodName { get; }
 
     /// <summary>
-    /// A copy of this plan that emits the same operation under another method name. The route, the
-    /// parameters, the body and the answer stay the operation's own, so a response link's call is the
-    /// call the document describes rather than a second description of it.
+    /// A copy of this plan that emits the same operation as the call a response link makes: the same
+    /// route, body and answer, with the arguments the link supplies read from the response that
+    /// declared it and left out of the signature. The caller supplies only the parameters no rule
+    /// could read, which the remark names. <paramref name="sourceResponse"/> is the envelope of the
+    /// response that declared the link, which the call takes as its first argument.
     /// </summary>
-    public OperationPlan Renamed(string methodName) => new(
-        Operation,
-        methodName,
-        PathParameters,
-        QueryParameters,
-        HeaderParameters,
-        CookieParameters,
-        QueryString,
-        BodyName,
-        MultipartParts,
-        FormFields,
-        ConfigureRequest,
-        CancellationToken,
-        Response,
-        _typeName,
-        _unionType,
-        _typer,
-        _settings,
-        _defaultNames,
-        ParametersType,
-        ResponseHeadersType,
-        _properties,
-        _names);
+    public OperationPlan Linked(LinkFollowUp followUp, string sourceResponse)
+    {
+        var names = PathParameters
+            .Concat(QueryParameters)
+            .Concat(HeaderParameters)
+            .Concat(CookieParameters)
+            .ToDictionary(
+                static item => item.Parameter,
+                static item => item.Name);
+
+        // A local keeps the argument's own name, so every emitter that already reads it writes the
+        // same expression whether the caller or the response supplied the value.
+        var locals = followUp.Arguments
+            .Where(argument => names.ContainsKey(argument.Parameter))
+            .ToDictionary(
+                static argument => argument.Parameter,
+                argument => names[argument.Parameter]);
+        var bound = followUp.Arguments
+            .Where(argument => locals.ContainsKey(argument.Parameter))
+            .ToList();
+
+        return new OperationPlan(
+            Operation,
+            followUp.MethodName,
+            PathParameters,
+            QueryParameters,
+            HeaderParameters,
+            CookieParameters,
+            QueryString,
+            BodyName,
+            MultipartParts,
+            FormFields,
+            ConfigureRequest,
+            CancellationToken,
+            Response,
+            _typeName,
+            _unionType,
+            _typer,
+            _settings,
+            _defaultNames,
+            ParametersType,
+            ResponseHeadersType,
+            _properties,
+            _names,
+            new LinkCall(sourceResponse, bound, followUp.Unread, locals));
+    }
+
+    /// <summary>
+    /// The envelope the declaring response is handed back as, which a linked plan takes as its first
+    /// argument: the signature without the <c>Task</c> the asynchronous call returns.
+    /// </summary>
+    public string ResponseEnvelopeType =>
+        Response.Signature.StartsWith("Task<", StringComparison.Ordinal)
+            ? Response.Signature[5..^1]
+            : Response.Signature;
 
     /// <summary>
     /// The record the query and header parameters are carried in, written as its C# type, or
@@ -224,11 +267,12 @@ internal sealed class OperationPlan
         var settings = request.Settings ?? CodeGenSettings.Default;
         var defaultNames = request.DefaultNames;
         var parametersType = request.ParametersType;
-        // The emitter declares these locals, so a parameter may not take the same name.
+        // The emitter declares these locals, so a parameter may not take the same name. A linked
+        // plan hands its first argument the declaring response, so that name is kept too.
         var used = new HashSet<string>(StringComparer.Ordinal)
         {
             "queryParameters", "url", "request", "form", "result", "entry", "item", "cookies",
-            "securityAlternative",
+            "securityAlternative", "response",
         };
         if (parametersType is not null)
         {
@@ -316,7 +360,8 @@ internal sealed class OperationPlan
             parametersType,
             request.ResponseHeadersType,
             properties,
-            used);
+            used,
+            null);
     }
 
     /// <summary>The property each of an operation's grouped parameters is read by.</summary>
@@ -334,7 +379,14 @@ internal sealed class OperationPlan
             : Operation.Summary;
         writer = writer.WithLine($"/// <summary>{Naming.Summary(summary)}</summary>");
 
-        foreach (var (parameter, name) in PathParameters)
+        if (_link is not null)
+        {
+            writer = writer.WithLine(
+                "/// <param name=\"response\">The response the link was declared on, read for the " +
+                "arguments it supplies.</param>");
+        }
+
+        foreach (var (parameter, name) in PathParameters.Where(item => Free(item.Parameter)))
         {
             writer = WriteParameter(writer, parameter, name);
         }
@@ -375,23 +427,23 @@ internal sealed class OperationPlan
         }
         else
         {
-            foreach (var (parameter, name) in QueryParameters)
+            foreach (var (parameter, name) in QueryParameters.Where(item => Free(item.Parameter)))
             {
                 writer = WriteParameter(writer, parameter, name);
             }
 
-            foreach (var (parameter, name) in HeaderParameters)
+            foreach (var (parameter, name) in HeaderParameters.Where(item => Free(item.Parameter)))
             {
                 writer = WriteParameter(writer, parameter, name);
             }
         }
 
-        foreach (var (parameter, name) in CookieParameters)
+        foreach (var (parameter, name) in CookieParameters.Where(item => Free(item.Parameter)))
         {
             writer = WriteParameter(writer, parameter, name);
         }
 
-        if (QueryString is { } queryString)
+        if (QueryString is { } queryString && Free(queryString.Parameter))
         {
             writer = WriteParameter(writer, queryString.Parameter, queryString.Name);
         }
@@ -438,9 +490,37 @@ internal sealed class OperationPlan
     private string Remarks()
     {
         var call = $"HTTP {Operation.Verb.ToUpperInvariant()} {Naming.Xml(Operation.Path)}.";
-        return ResponseHeadersType is { } headers
+        var text = ResponseHeadersType is { } headers
             ? $"{call} The response headers are read as <see cref=\"{_settings.Contract(headers)}\"/>."
             : call;
+        return _link is null ? text : text + " " + LinkRemarks(_link);
+    }
+
+    /// <summary>
+    /// What a linked call reads for itself and what it leaves the caller: each supplied argument
+    /// named with the value it comes from, and each parameter the generator could not evaluate named
+    /// with the value the link writes, so the caller knows why it is still an argument.
+    /// </summary>
+    private static string LinkRemarks(LinkCall link)
+    {
+        var parts = new List<string>();
+        if (link.Arguments.Count > 0)
+        {
+            parts.Add(
+                "The link supplies " +
+                string.Join(
+                    ", ",
+                    link.Arguments.Select(argument =>
+                        $"<c>{Naming.Xml(argument.Parameter.Name)}</c> as " +
+                        $"<c>{Naming.Xml(argument.Expression.TrimEnd('!'))}</c>")) +
+                ".");
+        }
+
+        parts.AddRange(link.Unread.Select(unread =>
+            $"The link supplies <c>{Naming.Xml(unread.Name)}</c> as <c>{Naming.Xml(unread.Value)}</c>, " +
+            "which the generated code cannot read from the response, so the caller passes it."));
+
+        return string.Join(" ", parts);
     }
 
     /// <summary>
@@ -498,11 +578,37 @@ internal sealed class OperationPlan
         };
     }
 
+    /// <summary>
+    /// True when the caller supplies the parameter: every parameter of an operation the document
+    /// declares, and of a linked call the ones no rule could read off the response.
+    /// </summary>
+    private bool Free(ParameterInfo parameter) => _link?.Binds(parameter) != true;
+
+    /// <summary>
+    /// The locals a linked call declares before it sends: each supplied argument read from the
+    /// response into the name the operation's own emitters already use for it.
+    /// </summary>
+    public IEnumerable<string> LinkLocals =>
+        _link is null
+            ? Enumerable.Empty<string>()
+            : _link.Arguments.Select(argument =>
+                $"var {_link.Locals[argument.Parameter]} = {argument.Expression};");
+
     public List<string> ParameterLines()
     {
         var signature = new List<string>();
+
+        // A linked plan takes the response the link was declared on first, so a caller that holds an
+        // answer can follow it without rebuilding the arguments the answer already carries.
+        if (_link is not null)
+        {
+            signature.Add($"{_link.ResponseType} response");
+        }
+
         var optional = new List<(string Line, bool Required)>();
-        signature.AddRange(PathParameters.Select(item => PathParameter(item.Parameter, item.Name)));
+        signature.AddRange(PathParameters
+            .Where(item => Free(item.Parameter))
+            .Select(item => PathParameter(item.Parameter, item.Name)));
 
         if (Operation.Body is { IsMultipart: true })
         {
@@ -539,15 +645,18 @@ internal sealed class OperationPlan
         }
         else
         {
-            optional.AddRange(QueryParameters.Select(item =>
-                (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
-            optional.AddRange(HeaderParameters.Select(item =>
-                (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
+            optional.AddRange(QueryParameters
+                .Where(item => Free(item.Parameter))
+                .Select(item => (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
+            optional.AddRange(HeaderParameters
+                .Where(item => Free(item.Parameter))
+                .Select(item => (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
         }
 
-        optional.AddRange(CookieParameters.Select(item =>
-            (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
-        if (QueryString is { } queryString)
+        optional.AddRange(CookieParameters
+            .Where(item => Free(item.Parameter))
+            .Select(item => (QueryParameter(item.Parameter, item.Name), item.Parameter.Required)));
+        if (QueryString is { } queryString && Free(queryString.Parameter))
         {
             optional.Add((QueryStringLine(queryString), queryString.Parameter.Required));
         }

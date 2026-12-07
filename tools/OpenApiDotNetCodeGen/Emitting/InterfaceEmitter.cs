@@ -52,14 +52,16 @@ internal sealed class InterfaceEmitter
                     }
 
                     first = false;
-                    body = WriteOperation(body, Plan(operation));
+                    var source = Plan(operation);
+                    body = WriteOperation(body, source);
 
                     // The follow-up stands beside the answer that links to it, the way the client
-                    // emits it, and takes the target operation's own signature.
+                    // emits it, and takes the target operation's own signature with the arguments
+                    // the response already carries left out.
                     foreach (var followUp in _followUps[operation].OfType<LinkFollowUp>())
                     {
                         body = body.WithLine();
-                        body = WriteOperation(body, Plan(followUp.Target).Renamed(followUp.MethodName));
+                        body = WriteOperation(body, Plan(followUp.Target).Linked(followUp, source.ResponseEnvelopeType));
                     }
                 }
 

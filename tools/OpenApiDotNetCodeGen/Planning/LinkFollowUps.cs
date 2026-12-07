@@ -46,7 +46,7 @@ internal static class LinkFollowUps
         DocumentPlan source,
         IReadOnlyDictionary<OperationInfo, string> names)
     {
-        var namer = new Namer(Targets(source), names);
+        var namer = new Namer(source, names);
         return source.Operations.ToDictionary(
             static operation => operation,
             operation => (IReadOnlyList<LinkFollowUp?>)Links(operation)
@@ -61,15 +61,15 @@ internal static class LinkFollowUps
     /// </summary>
     private sealed class Namer
     {
+        private readonly DocumentPlan _document;
         private readonly IReadOnlyDictionary<string, OperationInfo> _targets;
         private readonly IReadOnlyDictionary<OperationInfo, string> _names;
         private readonly HashSet<string> _taken;
 
-        internal Namer(
-            IReadOnlyDictionary<string, OperationInfo> targets,
-            IReadOnlyDictionary<OperationInfo, string> names)
+        internal Namer(DocumentPlan document, IReadOnlyDictionary<OperationInfo, string> names)
         {
-            _targets = targets;
+            _document = document;
+            _targets = Targets(document);
             _names = names;
             _taken = new HashSet<string>(names.Values, StringComparer.Ordinal);
         }
@@ -81,11 +81,17 @@ internal static class LinkFollowUps
                 return null;
             }
 
+            // The arguments are settled here, beside the name, because both are read from the same
+            // document and the emitted call and its remark must agree on what the link supplies.
+            var (arguments, unread) = new LinkArguments(_document, source).Read(link, target);
+
             return new LinkFollowUp(
                 source,
                 link,
                 target,
-                Unique(Naming.Pascal(link.Name) + "From" + GeneratedTypeName.Stem(_names[source]) + "Async"));
+                Unique(Naming.Pascal(link.Name) + "From" + GeneratedTypeName.Stem(_names[source]) + "Async"),
+                arguments,
+                unread);
         }
 
         private string Unique(string candidate)

@@ -197,7 +197,7 @@ internal sealed class ClientEmitter
                         body = WriteOperation(
                             body,
                             targetGroup,
-                            target.Renamed(followUp.MethodName),
+                            target.Linked(followUp, plan.ResponseEnvelopeType),
                             targetEndpoint);
                     }
                 }
@@ -241,6 +241,13 @@ internal sealed class ClientEmitter
         writer = writer.WithLine(")");
         writer = writer.WithLine("{");
         writer = writer.WithIndent();
+
+        // A linked call reads the arguments the response already carries into the names the rest of
+        // the body uses, so the route, the query and the headers are written the same either way.
+        foreach (var local in plan.LinkLocals)
+        {
+            writer = writer.WithLine(local);
+        }
 
         if (selection.Chooses)
         {

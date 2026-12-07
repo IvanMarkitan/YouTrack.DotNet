@@ -39,27 +39,61 @@ public sealed class LinkFollowUpTests
                 finding => finding.Severity == LintSeverity.Error);
 
             var client = File.ReadAllText(
-                Path.Combine(root, "Acme.Sdk", "Features", "Issues", "IssuesClient.cs"));
+                Path.Combine(root, "Acme.Sdk", "Features", "Issues", "IssuesClient.cs"))
+                .Replace("\r\n", "\n");
 
             // The follow-up sits in the file of the operation whose link named it, and it is the
-            // target operation emitted again: the id the target requires is its argument, and the
-            // target keeps the call the document names too.
+            // target operation emitted again under its own name.
             Assert.Contains("public async Task<ApiResponse<Contracts.Issue>> LatestFromListIssuesAsync(", client);
             Assert.Contains("public async Task<ApiResponse<Contracts.Issue>> GetIssueAsync(", client);
 
+            // The link's `$response.body#/0/id` argument is read off the listing instead of taken
+            // from the caller, so the signature carries the answer it comes from and no `id`.
+            Assert.Contains(
+                "        ApiResponse<IReadOnlyList<Contracts.Issue>> response,\n" +
+                "        Action<HttpRequestMessage>? configureRequest = null,",
+                client);
+            Assert.Contains("var id = response.Data[0].Id!;", client);
+
+            // A literal the document writes is passed as written, so `project` is not an argument.
+            Assert.Contains("var project = \"ACME\";", client);
+            Assert.Contains(
+                "        string query,\n" +
+                "        Action<HttpRequestMessage>? configureRequest = null,",
+                client);
+
+            // An expression the generated code cannot evaluate stays the caller's.
+            Assert.Contains(
+                "        string query,\n" +
+                "        Action<HttpRequestMessage>? configureRequest = null,",
+                client);
+
             // The interface carries the follow-up beside the answer too, so a caller that holds the
-            // interface rather than the class can take it.
+            // interface rather than the class can take it — and it writes the remark the client
+            // inherits.
             var api = File.ReadAllText(
-                Path.Combine(root, "Acme.Sdk", "Features", "Issues", "IssuesApi.cs"));
-            Assert.Contains("Task<ApiResponse<Contracts.Issue>> LatestFromListIssuesAsync(", api);
+                Path.Combine(root, "Acme.Sdk", "Features", "Issues", "IssuesApi.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains(
+                "Task<ApiResponse<Contracts.Issue>> LatestFromListIssuesAsync(\n" +
+                "        ApiResponse<IReadOnlyList<Contracts.Issue>> response,",
+                api);
+
+            // The remark says which parameter the link meant and why it could not take it.
+            Assert.Contains(
+                "The link supplies <c>query</c> as <c>$request.header.X-Query</c>, which the " +
+                "generated code cannot read from the response, so the caller passes it.",
+                api);
 
             var facts = Drive(Load(result, Probe));
 
-            // The call sent the target's GET route with the id the test passed, and the body the
-            // stub wrote came back as the model the document types.
+            // The follow-up sent the target's GET route with the id it read from the listing.
             Assert.Equal("GET", facts[0]);
             Assert.Equal("https://acme.test/api/issues/ISS-1", facts[1]);
             Assert.Equal("ISS-7", facts[2]);
+
+            // The literal reached the wire and the caller-supplied argument still did.
+            Assert.Equal("?project=ACME&query=text", facts[3]);
         }
         finally
         {
@@ -141,8 +175,34 @@ public sealed class LinkFollowUpTests
                   "200": {
                     "description": "ok",
                     "links": {
-                      "latest": { "operationId": "getIssue", "parameters": { "id": "$response.body#/0/id" } }
-                    },
+                        "latest": { "operationId": "getIssue", "parameters": { "id": "$response.body#/0/id" } },
+                        "search": {
+                          "operationId": "searchIssues",
+                          "parameters": { "project": "ACME", "query": "$request.header.X-Query" }
+                        }
+                      },
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Issue" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/issues/search": {
+              "get": {
+                "operationId": "searchIssues",
+                "parameters": [
+                  { "name": "project", "in": "query", "required": true, "schema": { "type": "string" } },
+                  { "name": "query", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
                     "content": {
                       "application/json": {
                         "schema": {
@@ -197,10 +257,6 @@ public sealed class LinkFollowUpTests
         /// <summary>Answers one body and keeps the request the client built.</summary>
         internal sealed class StubHttpMessageHandler : HttpMessageHandler
         {
-            private readonly string _body;
-
-            internal StubHttpMessageHandler(string body) => _body = body;
-
             internal HttpRequestMessage? Request { get; private set; }
 
             protected override Task<HttpResponseMessage> SendAsync(
@@ -208,9 +264,14 @@ public sealed class LinkFollowUpTests
                 CancellationToken cancellationToken)
             {
                 Request = request;
+                var path = request.RequestUri!.AbsolutePath;
+                var body = path.EndsWith("/issues", StringComparison.Ordinal) ||
+                    path.EndsWith("/search", StringComparison.Ordinal)
+                    ? "[{\"id\":\"ISS-1\"}]"
+                    : "{\"id\":\"ISS-7\"}";
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new StringContent(_body, Encoding.UTF8, "application/json"),
+                    Content = new StringContent(body, Encoding.UTF8, "application/json"),
                 });
             }
         }
@@ -218,23 +279,30 @@ public sealed class LinkFollowUpTests
         /// <summary>Calls the follow-up the link names and answers what it put on the wire.</summary>
         public static class Driver
         {
-            /// <summary>Drives the generated follow-up call once through the stub handler.</summary>
-            /// <returns>The method and URI it sent, and the id the stub's answer carried.</returns>
+            /// <summary>Drives the generated follow-up calls once through the stub handler.</summary>
+            /// <returns>The method and URI the first sent, the id its answer carried, and the query
+            /// the literal-carrying call wrote.</returns>
             public static async Task<object[]> RunAsync()
             {
-                var handler = new StubHttpMessageHandler("{\"id\":\"ISS-7\"}");
+                var handler = new StubHttpMessageHandler();
                 using var http = new HttpClient(handler) { BaseAddress = new Uri("https://acme.test/api/") };
                 IAcmeApi client = new AcmeClient(http);
 
-                var answer = await client.LatestFromListIssuesAsync(
-                    "ISS-1", cancellationToken: CancellationToken.None);
+                // The listing is the answer the link was declared on, so its body supplies the id.
+                var listing = await client.ListIssuesAsync();
+                var answer = await client.LatestFromListIssuesAsync(listing, cancellationToken: CancellationToken.None);
 
                 var request = handler.Request!;
+
+                await client.SearchFromListIssuesAsync(listing, "text");
+                var search = handler.Request!.RequestUri!.Query;
+
                 return
                 [
                     request.Method.Method,
                     request.RequestUri!.AbsoluteUri,
                     answer.Data.Id,
+                    search,
                 ];
             }
         }
