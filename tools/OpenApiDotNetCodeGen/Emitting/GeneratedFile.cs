@@ -14,6 +14,7 @@ internal static class GeneratedFile
     private static readonly (string Namespace, string[] Markers)[] Imports =
     {
         ("System.Collections.Generic", new[] { "List<", "Dictionary<" }),
+        (Annotations, new[] { "[Range(", "[StringLength(", "[MinLength(", "[MaxLength(", "[RegularExpression(", "[DataType(", "[Url]" }),
         ("System.Globalization", new[] { "CultureInfo" }),
         ("System.Linq", new[] { ".Select(" }),
         ("System.Net.Http", new[] { "HttpRequestMessage", "HttpMethod.", "StringContent", "StreamContent", "MultipartFormDataContent" }),
@@ -22,6 +23,9 @@ internal static class GeneratedFile
         ("System.Text.Json", new[] { "JsonElement", "JsonSerializer", "JsonDocument" }),
         ("System.Text.Json.Serialization", new[] { "JsonPropertyName", "JsonConverter", "JsonPolymorphic", "JsonDerivedType", "JsonSerializable", "JsonSerializerContext" }),
     };
+
+    /// <summary>The namespace the constraint attributes are read from, so a file that carries one is known by it.</summary>
+    private const string Annotations = "System.ComponentModel.DataAnnotations";
 
     /// <summary>The imports whose namespace <paramref name="body"/> names, in emit order.</summary>
     public static IReadOnlyList<string> Required(string body) =>
@@ -60,6 +64,16 @@ internal static class GeneratedFile
             // The document deprecates the model, so the generator's own use of it would warn in
             // the consumer's build; a caller still sees the warning when it names the type.
             writer = writer.WithLine("#pragma warning disable CS0618");
+        }
+
+        if (imports.Contains(Annotations, StringComparer.Ordinal))
+        {
+            // A constraint attribute is metadata about a wire value. DataAnnotations marks the
+            // count and the typed bound as reflection-dependent for trimming, while the collection
+            // types these members are written as answer Count through ICollection, which trimming
+            // keeps — so the consumer's trimmed build is not asked to prove what the generator
+            // already knows about the shapes it emits.
+            writer = writer.WithLine("#pragma warning disable IL2026");
         }
 
         writer = writer.WithLine();

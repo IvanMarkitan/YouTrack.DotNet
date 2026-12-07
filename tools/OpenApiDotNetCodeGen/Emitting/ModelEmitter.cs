@@ -206,11 +206,18 @@ internal static class ModelEmitter
                 ? $"/// <summary>The <c>{Naming.Xml(property.JsonName)}</c> field.</summary>"
                 : $"/// <summary>{Naming.Summary(property.Description)}</summary>");
 
-            var remarks = Remarks(
-                readOnly,
-                property.WriteOnly || Carries(context, referenced, static schema => schema.WriteOnly),
-                AllowedValues(property.Schema) ??
-                    (referenced is null ? null : AllowedValues(referenced.Shape)));
+            // A keyword the document writes at the position, at the component it names or in an
+            // allOf part constrains the member, so it is read beside the direction flags above.
+            var constraints = Constraints.Of(property.Schema, type, context.Source);
+            string[] remarks =
+            [
+                .. Remarks(
+                    readOnly,
+                    property.WriteOnly || Carries(context, referenced, static schema => schema.WriteOnly),
+                    AllowedValues(property.Schema) ??
+                        (referenced is null ? null : AllowedValues(referenced.Shape))),
+                .. constraints.Remarks,
+            ];
 
             if (remarks.Length > 0)
             {
@@ -220,6 +227,11 @@ internal static class ModelEmitter
             if (property.Deprecated || referenced?.Deprecated == true)
             {
                 writer = writer.WithLine(Deprecation.Attribute);
+            }
+
+            foreach (var attribute in constraints.Attributes)
+            {
+                writer = writer.WithLine(attribute);
             }
 
             writer = writer.WithLine($"[JsonPropertyName(\"{Naming.Literal(property.JsonName)}\")]");
