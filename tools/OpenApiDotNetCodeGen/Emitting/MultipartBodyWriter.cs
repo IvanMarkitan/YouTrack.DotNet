@@ -19,18 +19,18 @@ internal static class MultipartBodyWriter
         writer = writer.WithLine("var form = new MultipartFormDataContent();");
         foreach (var part in plan.MultipartParts)
         {
-            writer = WriteMultipartPart(writer, part);
+            writer = WriteMultipartPart(writer, plan, part);
         }
 
         return writer.WithLine("request.Content = form;");
     }
 
-    private static CodeWriter WriteMultipartPart(CodeWriter writer, MultipartPart part)
+    private static CodeWriter WriteMultipartPart(CodeWriter writer, OperationPlan plan, MultipartPart part)
     {
         var name = Naming.Literal(part.Name);
         if (part.Kind == MultipartPartKind.Many)
         {
-            return WriteRepeatedPart(writer, part, name);
+            return WriteRepeatedPart(writer, part, name, plan.EntryVariable(part.Name));
         }
 
         var mediaType = MediaTypeLiteral(part);
@@ -60,9 +60,10 @@ internal static class MultipartBodyWriter
     /// <summary>
     /// Writes an array part: one part per entry — a scalar as its text, a model or another named
     /// type as JSON — or, when the encoding turns <c>explode</c> off, one text part holding the
-    /// scalars comma-joined.
+    /// scalars comma-joined. The loop variable is named after the part, so the body reads what it
+    /// walks rather than a generic <c>item</c>.
     /// </summary>
-    private static CodeWriter WriteRepeatedPart(CodeWriter writer, MultipartPart part, string name)
+    private static CodeWriter WriteRepeatedPart(CodeWriter writer, MultipartPart part, string name, string entry)
     {
         if (!part.Explode)
         {
@@ -78,9 +79,9 @@ internal static class MultipartBodyWriter
             var joined = part.ItemKind switch
             {
                 MultipartPartKind.Boolean =>
-                    $"string.Join(\",\", {part.Parameter}.Select(item => item ? \"true\" : \"false\"))",
+                    $"string.Join(\",\", {part.Parameter}.Select({entry} => {entry} ? \"true\" : \"false\"))",
                 MultipartPartKind.Text => $"string.Join(\",\", {part.Parameter})",
-                _ => $"string.Join(\",\", {part.Parameter}.Select(item => item.ToString(CultureInfo.InvariantCulture)))",
+                _ => $"string.Join(\",\", {part.Parameter}.Select({entry} => {entry}.ToString(CultureInfo.InvariantCulture)))",
             };
             return writer.WithLine(part.Required
                 ? Content(part, joined, name)
@@ -94,10 +95,10 @@ internal static class MultipartBodyWriter
             writer = writer.WithIndent();
         }
 
-        writer = writer.WithLine($"foreach (var item in {part.Parameter})");
+        writer = writer.WithLine($"foreach (var {entry} in {part.Parameter})");
         writer = writer.WithLine("{");
         writer = writer.WithIndent();
-        writer = writer.WithLine(EntryPart(part, name));
+        writer = writer.WithLine(EntryPart(part, entry, name));
         writer = writer.WithOutdent();
         writer = writer.WithLine("}");
 
@@ -110,21 +111,21 @@ internal static class MultipartBodyWriter
         return writer;
     }
 
-    private static string ItemText(MultipartPart part) => part.ItemKind switch
+    private static string ItemText(MultipartPart part, string entry) => part.ItemKind switch
     {
-        MultipartPartKind.Boolean => "item ? \"true\" : \"false\"",
-        MultipartPartKind.Number => "item.ToString(CultureInfo.InvariantCulture)",
-        _ => "item",
+        MultipartPartKind.Boolean => $"{entry} ? \"true\" : \"false\"",
+        MultipartPartKind.Number => $"{entry}.ToString(CultureInfo.InvariantCulture)",
+        _ => entry,
     };
 
     /// <summary>
     /// One entry of an exploded array part: a scalar written as its text, anything else as a JSON
     /// part under the media type the encoding names.
     /// </summary>
-    private static string EntryPart(MultipartPart part, string name) =>
+    private static string EntryPart(MultipartPart part, string entry, string name) =>
         part.ItemKind != MultipartPartKind.Json
-            ? Content(part, ItemText(part), name)
-            : JsonPart(part, "item", name);
+            ? Content(part, ItemText(part, entry), name)
+            : JsonPart(part, entry, name);
 
     private static string JsonPart(MultipartPart part, string value, string name) =>
         part.MediaType is null

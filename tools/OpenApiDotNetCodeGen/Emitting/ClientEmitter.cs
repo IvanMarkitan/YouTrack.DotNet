@@ -201,7 +201,7 @@ internal sealed class ClientEmitter
 
             foreach (var (parameter, name) in plan.QueryParameters)
             {
-                writer = WriteQueryParameter(writer, parameter, name);
+                writer = WriteQueryParameter(writer, plan, parameter, name);
             }
         }
 
@@ -295,9 +295,10 @@ internal sealed class ClientEmitter
         return writer;
     }
 
-    private static CodeWriter WriteQueryParameter(CodeWriter writer, ParameterInfo parameter, string name)
+    private static CodeWriter WriteQueryParameter(CodeWriter writer, OperationPlan plan, ParameterInfo parameter, string name)
     {
         var queryName = Naming.Literal(parameter.Name);
+        var entry = plan.EntryVariable(parameter.Name);
         var guard = Guard(parameter, name);
         switch (QueryTyping.KindOf(parameter))
         {
@@ -337,11 +338,11 @@ internal sealed class ClientEmitter
                     };
                     writer = writer.WithLine(
                         $"{guard}queryParameters.Add(new(\"{queryName}\", " +
-                        $"{ArrayValue(parameter, name, separator)}));");
+                        $"{ArrayValue(parameter, name, entry, separator)}));");
                 }
                 else
                 {
-                    writer = writer.WithLine($"{guard}foreach (var entry in {name}) queryParameters.Add(new(\"{queryName}\", {ElementValue(parameter, "entry")}));");
+                    writer = writer.WithLine($"{guard}foreach (var {entry} in {name}) queryParameters.Add(new(\"{queryName}\", {ElementValue(parameter, entry)}));");
                 }
 
                 break;
@@ -396,7 +397,7 @@ internal sealed class ClientEmitter
         {
             writer = writer.WithLine(
                 $"{Guard(parameter, name)}request.Headers.TryAddWithoutValidation(" +
-                $"\"{Naming.Literal(parameter.Name)}\", {HeaderValue(parameter, name)});");
+                $"\"{Naming.Literal(parameter.Name)}\", {HeaderValue(parameter, name, plan.EntryVariable(parameter.Name))});");
         }
 
         return writer;
@@ -423,6 +424,7 @@ internal sealed class ClientEmitter
         foreach (var (parameter, name) in plan.CookieParameters)
         {
             var cookieName = Naming.Literal(parameter.Name);
+            var entry = plan.EntryVariable(parameter.Name);
             var kind = QueryTyping.KindOf(parameter.Schema);
             if (parameter.Explode && kind is QueryKind.StringArray
                 or QueryKind.BooleanArray
@@ -430,14 +432,14 @@ internal sealed class ClientEmitter
                 or QueryKind.LongArray)
             {
                 writer = writer.WithLine(
-                    $"{Guard(parameter, name)}foreach (var entry in {name}) " +
-                    $"cookies.Add(\"{cookieName}=\" + {ElementValue(parameter, "entry")});");
+                    $"{Guard(parameter, name)}foreach (var {entry} in {name}) " +
+                    $"cookies.Add(\"{cookieName}=\" + {ElementValue(parameter, entry)});");
             }
             else
             {
                 writer = writer.WithLine(
                     $"{Guard(parameter, name)}cookies.Add(\"{cookieName}=\" + " +
-                    $"{HeaderValue(parameter, name)});");
+                    $"{HeaderValue(parameter, name, entry)});");
             }
         }
 
@@ -461,7 +463,7 @@ internal sealed class ClientEmitter
             ? string.Empty
             : $"if ({name} is not null) ";
 
-    private static string HeaderValue(ParameterInfo parameter, string name) =>
+    private static string HeaderValue(ParameterInfo parameter, string name, string entry) =>
         QueryTyping.KindOf(parameter.Schema) switch
         {
             QueryKind.String => NonNullable(parameter) ? name : $"{name}!",
@@ -474,7 +476,7 @@ internal sealed class ClientEmitter
                     ? $"{name}.ToString(CultureInfo.InvariantCulture)"
                     : $"{name}.Value.ToString(CultureInfo.InvariantCulture)",
             QueryKind.Json => $"JsonQueryString({name})",
-            _ => ArrayValue(parameter, name, ","),
+            _ => ArrayValue(parameter, name, entry, ","),
         };
 
     private static string ElementValue(ParameterInfo parameter, string name) =>
@@ -489,13 +491,13 @@ internal sealed class ClientEmitter
             _ => name,
         };
 
-    private static string ArrayValue(ParameterInfo parameter, string name, string separator) =>
+    private static string ArrayValue(ParameterInfo parameter, string name, string entry, string separator) =>
         QueryTyping.KindOf(parameter.Schema) switch
         {
             QueryKind.StringArray => $"string.Join(\"{Naming.Literal(separator)}\", {name})",
             QueryKind.BooleanArray =>
-                $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static entry => entry ? \"true\" : \"false\"))",
-            _ => $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static entry => entry.ToString(CultureInfo.InvariantCulture)))",
+                $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static {entry} => {entry} ? \"true\" : \"false\"))",
+            _ => $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static {entry} => {entry}.ToString(CultureInfo.InvariantCulture)))",
         };
 
     private static string RawQueryExpression(

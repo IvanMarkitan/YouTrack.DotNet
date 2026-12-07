@@ -1454,7 +1454,7 @@ public sealed class SpecLoaderTests
 
         Assert.Contains("IReadOnlyList<string>? tags = null", client);
         Assert.Contains(
-            """if (tags is not null) foreach (var entry in tags) queryParameters.Add(new("tags", entry));""",
+            """if (tags is not null) foreach (var tagsEntry in tags) queryParameters.Add(new("tags", tagsEntry));""",
             client);
     }
 
@@ -1482,13 +1482,13 @@ public sealed class SpecLoaderTests
             """);
 
         Assert.Contains(
-            """if (ids is not null) foreach (var entry in ids) queryParameters.Add(new("ids", entry.ToString(CultureInfo.InvariantCulture)));""",
+            """if (ids is not null) foreach (var idsEntry in ids) queryParameters.Add(new("ids", idsEntry.ToString(CultureInfo.InvariantCulture)));""",
             client);
         Assert.Contains(
-            """if (limits is not null) foreach (var entry in limits) queryParameters.Add(new("limits", entry.ToString(CultureInfo.InvariantCulture)));""",
+            """if (limits is not null) foreach (var limitsEntry in limits) queryParameters.Add(new("limits", limitsEntry.ToString(CultureInfo.InvariantCulture)));""",
             client);
         Assert.Contains(
-            """if (flags is not null) foreach (var entry in flags) queryParameters.Add(new("flags", (entry ? "true" : "false")));""",
+            """if (flags is not null) foreach (var flagsEntry in flags) queryParameters.Add(new("flags", (flagsEntry ? "true" : "false")));""",
             client);
     }
 
@@ -1673,7 +1673,7 @@ public sealed class SpecLoaderTests
         Assert.Contains("int? xCount,", client);
         Assert.Contains("bool? session,", client);
         Assert.Contains(
-            """if (tags is not null) foreach (var entry in tags) queryParameters.Add(new("tags", entry));""",
+            """if (tags is not null) foreach (var tagsEntry in tags) queryParameters.Add(new("tags", tagsEntry));""",
             client);
         Assert.Contains(
             """if (xCount is not null) request.Headers.TryAddWithoutValidation("X-Count", xCount.Value.ToString(CultureInfo.InvariantCulture));""",

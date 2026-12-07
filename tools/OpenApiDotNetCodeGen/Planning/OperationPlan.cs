@@ -29,7 +29,8 @@ internal sealed class OperationPlan
         CodeGenSettings settings,
         IReadOnlyDictionary<ParameterInfo, string>? defaultNames,
         string? parametersType,
-        IReadOnlyDictionary<ParameterInfo, string>? properties)
+        IReadOnlyDictionary<ParameterInfo, string>? properties,
+        HashSet<string> names)
     {
         Operation = operation;
         MethodName = methodName;
@@ -50,6 +51,7 @@ internal sealed class OperationPlan
         _defaultNames = defaultNames;
         _properties = properties;
         ParametersType = parametersType;
+        _names = names;
     }
 
     private readonly Func<string, string?> _typeName;
@@ -68,6 +70,12 @@ internal sealed class OperationPlan
     /// when the operation's query and header parameters are direct arguments.
     /// </summary>
     private readonly IReadOnlyDictionary<ParameterInfo, string>? _properties;
+
+    /// <summary>
+    /// Every name the operation's signature holds, so a loop variable a body declares can be kept
+    /// from shadowing one. Seeded with the locals the emitters declare.
+    /// </summary>
+    private readonly HashSet<string> _names;
 
     public OperationInfo Operation { get; }
 
@@ -100,6 +108,25 @@ internal sealed class OperationPlan
     /// declares an empty <c>properties</c> map, so the form carries no part.
     /// </summary>
     public IReadOnlyList<MultipartPart> MultipartParts { get; }
+
+    /// <summary>
+    /// The loop variable one entry of the parameter named <paramref name="wireName"/> is read as:
+    /// the parameter's own name with <c>Entry</c> after it, numbered when the method already holds
+    /// that name. A loop named after its source keeps an emitted body from reading <c>item</c> for
+    /// whichever array it happens to walk, and the numbering keeps it from shadowing an argument.
+    /// </summary>
+    public string EntryVariable(string wireName)
+    {
+        var stem = Naming.Camel(wireName).TrimStart('@') + "Entry";
+        var candidate = stem;
+        var suffix = 2;
+        while (_names.Contains(candidate))
+        {
+            candidate = stem + suffix++.ToString(CultureInfo.InvariantCulture);
+        }
+
+        return candidate;
+    }
 
     public string CancellationToken { get; }
 
@@ -206,7 +233,8 @@ internal sealed class OperationPlan
             settings,
             defaultNames,
             parametersType,
-            properties);
+            properties,
+            used);
     }
 
     /// <summary>The property each of an operation's grouped parameters is read by.</summary>

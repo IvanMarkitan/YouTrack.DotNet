@@ -2087,13 +2087,13 @@ public sealed class GenerationTests
                 "form.Add(new StringContent(title, Encoding.UTF8, \"text/markdown\"), \"title\");",
                 upload);
             Assert.Contains(
-                "foreach (var item in tags)\n        {\n            form.Add(new StringContent(item, Encoding.UTF8), \"tags\");\n        }",
+                "foreach (var tagsEntry in tags)\n        {\n            form.Add(new StringContent(tagsEntry, Encoding.UTF8), \"tags\");\n        }",
                 upload);
             Assert.Contains(
-                "if (scores is not null) form.Add(new StringContent(string.Join(\",\", scores.Select(item => item.ToString(CultureInfo.InvariantCulture))), Encoding.UTF8), \"scores\");",
+                "if (scores is not null) form.Add(new StringContent(string.Join(\",\", scores.Select(scoresEntry => scoresEntry.ToString(CultureInfo.InvariantCulture))), Encoding.UTF8), \"scores\");",
                 upload);
             Assert.Contains(
-                "foreach (var item in flags)\n            {\n                form.Add(new StringContent(item ? \"true\" : \"false\", Encoding.UTF8), \"flags\");\n            }",
+                "foreach (var flagsEntry in flags)\n            {\n                form.Add(new StringContent(flagsEntry ? \"true\" : \"false\", Encoding.UTF8), \"flags\");\n            }",
                 upload);
             Assert.Contains(
                 "form.Add(new StreamContent(file) { Headers = { ContentType = MediaTypeHeaderValue.Parse(\"application/pdf\") } }, \"doc\", fileName);",
@@ -2105,6 +2105,66 @@ public sealed class GenerationTests
             Assert.DoesNotContain(
                 result.LintFindings,
                 finding => finding.Message.StartsWith("POST /upload:", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_NumbersAPartLoopVariableThatWouldShadowAnArgument()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/upload": {
+                      "post": {
+                        "parameters": [
+                          { "name": "tagsEntry", "in": "query", "schema": { "type": "string" } }
+                        ],
+                        "requestBody": {
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": {
+                                "type": "object",
+                                "required": [ "tags" ],
+                                "properties": {
+                                  "tags": { "type": "array", "items": { "type": "string" } }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "contracts"),
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var upload = File.ReadAllText(Path.Combine(sdk, "Features", "Upload", "UploadClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains("string? tagsEntry = null,", upload);
+            Assert.Contains("foreach (var tagsEntry2 in tags)", upload);
         }
         finally
         {
@@ -2183,13 +2243,13 @@ public sealed class GenerationTests
                 "/// <param name=\"blobs\">The <c>blobs</c> part, the array as one JSON value.</param>",
                 uploadApi);
             Assert.Contains(
-                "foreach (var item in rows)\n        {\n            form.Add(JsonBody(item), \"rows\");\n        }",
+                "foreach (var rowsEntry in rows)\n        {\n            form.Add(JsonBody(rowsEntry), \"rows\");\n        }",
                 upload);
             Assert.Contains(
                 "if (blobs is not null) form.Add(JsonBody(blobs), \"blobs\");",
                 upload);
             Assert.Contains(
-                "foreach (var item in vendored)\n            {\n                form.Add(JsonBody(item, \"application/vnd.api+json\"), \"vendored\");\n            }",
+                "foreach (var vendoredEntry in vendored)\n            {\n                form.Add(JsonBody(vendoredEntry, \"application/vnd.api+json\"), \"vendored\");\n            }",
                 upload);
 
             Assert.DoesNotContain(
