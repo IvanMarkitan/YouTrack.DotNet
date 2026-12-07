@@ -16,7 +16,7 @@ public sealed class CommentScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
         {
             var comment = (await context.Api.PostIssuesByIdCommentsAsync(
                 issue.Id!,
-                new IssueComment { Text = "Posted by the YouTrack.DotNet sample." },
+                new IssueCommentRequest { Text = "Posted by the YouTrack.DotNet sample." },
                 fields: "$type,id,text,created,author(login)",
                 cancellationToken: context.CancellationToken)).Data;
 

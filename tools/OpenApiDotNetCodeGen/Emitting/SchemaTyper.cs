@@ -19,13 +19,16 @@ internal sealed class SchemaTyper
     /// the value carries, which an operation signature uses to prefix the contract namespace while
     /// a property leaves the name to the file's imports. <paramref name="inline"/> is the model the
     /// loader registered for an object written at this position — or, for an array, for its
-    /// elements — so the value is a class rather than raw JSON.
+    /// elements — so the value is a class rather than raw JSON. <paramref name="side"/> is the side
+    /// of the wire the value is written for, so a model both sides reach is typed as its request
+    /// class in a request and as the class the document declares in a response.
     /// </summary>
     public CsType Map(
         JsonElement schema,
         Func<string, string>? modelName = null,
         HashSet<string>? resolving = null,
-        string? inline = null)
+        string? inline = null,
+        WireSide? side = null)
     {
         if (schema.ValueKind != JsonValueKind.Object)
         {
@@ -34,7 +37,7 @@ internal sealed class SchemaTyper
 
         if (inline is not null)
         {
-            var inlineName = Model(inline, modelName);
+            var inlineName = Model(Type(inline, side), modelName);
             if (SchemaTypes.Name(schema) != "array")
             {
                 return new CsType.Model(inlineName);
@@ -59,7 +62,7 @@ internal sealed class SchemaTyper
                 {
                     try
                     {
-                        return Map(scalar.Shape, modelName, resolving);
+                        return Map(scalar.Shape, modelName, resolving, side: side);
                     }
                     finally
                     {
@@ -70,7 +73,7 @@ internal sealed class SchemaTyper
                 return CsType.Raw;
             }
 
-            return _plan.TypeNameOf(target) is { } referenced
+            return _plan.TypeNameOf(target, side) is { } referenced
                 ? new CsType.Model(Model(referenced, modelName))
                 : CsType.Raw;
         }
@@ -82,7 +85,7 @@ internal sealed class SchemaTyper
                 if (part.ValueKind == JsonValueKind.Object &&
                     part.TryGetProperty("$ref", out var composed) &&
                     composed.ValueKind == JsonValueKind.String &&
-                    _plan.TypeNameOf(composed.GetString()!) is { } composedType)
+                    _plan.TypeNameOf(composed.GetString()!, side) is { } composedType)
                 {
                     return new CsType.Model(Model(composedType, modelName));
                 }
@@ -93,7 +96,7 @@ internal sealed class SchemaTyper
 
         // A union of a discriminated hierarchy's subtypes is carried by that base: the generated
         // converter reads the discriminator and builds the subtype, so the value is not raw JSON.
-        if (SchemaTypes.IsUnion(schema) && _plan.UnionTypeName(schema) is { } union)
+        if (SchemaTypes.IsUnion(schema) && _plan.UnionTypeName(schema, side) is { } union)
         {
             return new CsType.Model(Model(union, modelName));
         }
@@ -103,7 +106,7 @@ internal sealed class SchemaTyper
         {
             case "array":
                 var item = schema.TryGetProperty("items", out var items)
-                    ? Map(items, modelName, resolving)
+                    ? Map(items, modelName, resolving, side: side)
                     : CsType.Raw;
                 return new CsType.List(item, item is CsType.RawJson);
             case "object":
@@ -112,7 +115,7 @@ internal sealed class SchemaTyper
                 if (schema.TryGetProperty("additionalProperties", out var additional) &&
                     additional.ValueKind == JsonValueKind.Object)
                 {
-                    var mapped = Map(additional, modelName, resolving);
+                    var mapped = Map(additional, modelName, resolving, side: side);
                     return new CsType.Map(mapped, mapped is CsType.RawJson);
                 }
 
@@ -165,8 +168,11 @@ internal sealed class SchemaTyper
     /// <see langword="null"/> for every other position, including a bare
     /// <c>additionalProperties: true</c>, whose values have no shape to name.
     /// </summary>
-    public string? Dictionary(JsonElement schema, Func<string, string>? modelName = null) =>
-        Map(schema, modelName) is CsType.Map map ? map.Text : null;
+    public string? Dictionary(JsonElement schema, Func<string, string>? modelName = null, WireSide? side = null) =>
+        Map(schema, modelName, side: side) is CsType.Map map ? map.Text : null;
+
+    /// <summary>The class a name is written as on <paramref name="side"/>: the request one for a split model.</summary>
+    public string Type(string name, WireSide? side) => _plan.Shapes.Type(name, side);
 
     /// <summary>True when the schema names a fixed member list, directly or through an allOf part.</summary>
     private static bool HasProperties(JsonElement schema)

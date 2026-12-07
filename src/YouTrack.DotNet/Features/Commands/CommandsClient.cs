@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostCommandsAsync"/>
     /// <remarks>HTTP POST /commands.</remarks>
     public async Task<ApiResponse<Contracts.CommandList>> PostCommandsAsync(
-        Contracts.CommandList? body = null,
+        Contracts.CommandListRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.CommandListFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -37,7 +37,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostCommandsAssistAsync"/>
     /// <remarks>HTTP POST /commands/assist.</remarks>
     public async Task<ApiResponse<Contracts.CommandList>> PostCommandsAssistAsync(
-        Contracts.CommandList? body = null,
+        Contracts.CommandListRequest? body = null,
         string? fields = ParameterDefaults.CommandListFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

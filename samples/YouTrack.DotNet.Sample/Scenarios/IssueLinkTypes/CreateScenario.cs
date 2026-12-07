@@ -13,7 +13,7 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
         var name = $"sample-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}";
 
         var type = (await context.Api.PostIssueLinkTypesAsync(
-            new IssueLinkType
+            new IssueLinkTypeRequest
             {
                 Name = name,
                 SourceToTarget = "is tested by",

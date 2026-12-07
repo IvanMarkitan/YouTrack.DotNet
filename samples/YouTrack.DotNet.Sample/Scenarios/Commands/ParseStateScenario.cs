@@ -11,7 +11,7 @@ public sealed class ParseStateScenario() : ScenarioBase(ScenarioGroup.Prefix, Sc
         var issueId = await context.AnyIssueIdAsync();
 
         var result = (await context.Api.PostCommandsAssistAsync(
-            new CommandList
+            new CommandListRequest
             {
                 Query = "State ",
                 Caret = 6,

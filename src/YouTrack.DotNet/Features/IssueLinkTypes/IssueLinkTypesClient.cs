@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostIssueLinkTypesAsync"/>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
     public async Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesAsync(
-        Contracts.IssueLinkType? body = null,
+        Contracts.IssueLinkTypeRequest? body = null,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -88,7 +88,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
     public async Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesByIdAsync(
         string id,
-        Contracts.IssueLinkType? body = null,
+        Contracts.IssueLinkTypeRequest? body = null,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

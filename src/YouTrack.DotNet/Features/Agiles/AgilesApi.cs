@@ -36,7 +36,7 @@ public partial interface IYouTrackApi
     /// <returns>single Agile</returns>
     /// <remarks>HTTP POST /agiles.</remarks>
     Task<ApiResponse<Contracts.Agile>> PostAgilesAsync(
-        Contracts.Agile? body = null,
+        Contracts.AgileRequest? body = null,
         string? template = null,
         string? fields = ParameterDefaults.AgileFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -79,7 +79,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /agiles/{id}.</remarks>
     Task<ApiResponse<Contracts.Agile>> PostAgilesByIdAsync(
         string id,
-        Contracts.Agile? body = null,
+        Contracts.AgileRequest? body = null,
         string? fields = ParameterDefaults.AgileFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -114,7 +114,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /agiles/{id}/sprints.</remarks>
     Task<ApiResponse<Contracts.Sprint>> PostAgilesByIdSprintsAsync(
         string id,
-        Contracts.Sprint? body = null,
+        Contracts.SprintRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -163,7 +163,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.Sprint>> PostAgilesByIdSprintsBySprintIdAsync(
         string id,
         string sprintId,
-        Contracts.Sprint? body = null,
+        Contracts.SprintRequest? body = null,
         string? fields = "$type,archived,finish,id,isDefault,name,start",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

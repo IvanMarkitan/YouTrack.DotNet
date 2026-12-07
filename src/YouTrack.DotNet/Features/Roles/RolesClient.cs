@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostRolesAsync"/>
     /// <remarks>HTTP POST /roles.</remarks>
     public async Task<ApiResponse<Contracts.Role>> PostRolesAsync(
-        Contracts.Role? body = null,
+        Contracts.RoleRequest? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -88,7 +88,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /roles/{id}.</remarks>
     public async Task<ApiResponse<Contracts.Role>> PostRolesByIdAsync(
         string id,
-        Contracts.Role? body = null,
+        Contracts.RoleRequest? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

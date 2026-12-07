@@ -280,7 +280,7 @@ public static class CodeGenerator
             // The plan is what emission reads: the document stays the loader's, and every decision
             // that needs it — the class a reference names, the hoisted defaults, the models' domains
             // — is settled here, before the first file is written.
-            var source = DocumentPlan.From(spec, run.Untyped);
+            var source = DocumentPlan.From(spec, run.Untyped, run.Direction);
 
             var modelPlan = ModelPlan.From(spec);
             var (modelSources, modelWarnings) =
@@ -322,6 +322,7 @@ public static class CodeGenerator
                     source.Schemas
                         .Where(static schema => schema.Root is SchemaRoot.Class)
                         .Select(schema => settings.Contract(Naming.Pascal(schema.Name)))
+                        .Concat(source.Shapes.RequestTypes.Select(settings.Contract))
                         .Concat(client.SerializedTypes)));
             }
 

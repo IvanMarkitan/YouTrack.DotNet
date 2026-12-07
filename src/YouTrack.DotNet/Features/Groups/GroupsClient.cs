@@ -34,7 +34,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostGroupsAsync"/>
     /// <remarks>HTTP POST /groups.</remarks>
     public async Task<ApiResponse<Contracts.UserGroup>> PostGroupsAsync(
-        Contracts.UserGroup? body = null,
+        Contracts.UserGroupRequest? body = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -87,7 +87,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /groups/{id}.</remarks>
     public async Task<ApiResponse<Contracts.UserGroup>> PostGroupsByIdAsync(
         string id,
-        Contracts.UserGroup? body = null,
+        Contracts.UserGroupRequest? body = null,
         string? fields = "$type,allUsersGroup,id,name,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -131,7 +131,7 @@ public sealed partial class YouTrackClient
     public async Task<ApiResponse<Contracts.User>> PostGroupsByIdOwnUsersByUserIdAsync(
         string id,
         string userId,
-        Contracts.User? body = null,
+        Contracts.UserRequest? body = null,
         string? fields = "$type,banned,email,fullName,guest,id,login,ringId",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

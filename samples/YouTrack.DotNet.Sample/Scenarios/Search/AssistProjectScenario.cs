@@ -11,7 +11,7 @@ public sealed class AssistProjectScenario() : ScenarioBase(ScenarioGroup.Prefix,
         var query = $"project: {context.ProjectShortName}";
 
         var result = (await context.Api.PostSearchAssistAsync(
-            new SearchSuggestions { Query = query, Caret = query.Length },
+            new SearchSuggestionsRequest { Query = query, Caret = query.Length },
             cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {result.Suggestions?.Count ?? 0} suggestion(s) for '{query}'");

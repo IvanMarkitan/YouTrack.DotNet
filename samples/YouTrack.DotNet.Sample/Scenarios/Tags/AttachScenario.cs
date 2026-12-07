@@ -13,7 +13,7 @@ public sealed class AttachScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
         var name = $"sample-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}";
 
         var tag = (await context.Api.PostTagsAsync(
-            new Tag { Name = name },
+            new TagRequest { Name = name },
             fields: "$type,id,name",
             cancellationToken: context.CancellationToken)).Data;
 
@@ -23,7 +23,7 @@ public sealed class AttachScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
         {
             await context.Api.PostIssuesByIdTagsAsync(
                 issue.Id!,
-                new Tag { Id = tag.Id },
+                new TagRequest { Id = tag.Id },
                 fields: "$type,id,name",
                 cancellationToken: context.CancellationToken);
 

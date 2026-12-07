@@ -16,7 +16,7 @@ public sealed class WorkItemScenario() : ScenarioBase(ScenarioGroup.Prefix, Scen
         {
             var workItem = (await context.Api.PostIssuesByIdTimeTrackingWorkItemsAsync(
                 issue.Id!,
-                new IssueWorkItem
+                new IssueWorkItemRequest
                 {
                     Text = "Investigated by the YouTrack.DotNet sample.",
                     Duration = new DurationValue { Minutes = 30 },

@@ -53,6 +53,12 @@ internal sealed class ModelDirection
             ? (_responses.Contains(name) ? null : Requests)
             : (_responses.Contains(name) ? Responses : null);
 
+    /// <summary>True when an operation names the model as a JSON request body at its root.</summary>
+    public bool IsBody(string name) => _requests.Contains(name);
+
+    /// <summary>True when an operation names the model as a response root.</summary>
+    public bool IsResponse(string name) => _responses.Contains(name);
+
     private static HashSet<string> RequestBodyNames(Spec spec, ISet<string> untyped) =>
         new(
             spec.Operations

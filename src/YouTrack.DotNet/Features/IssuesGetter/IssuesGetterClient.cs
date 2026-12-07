@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostIssuesGetterCountAsync"/>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
     public async Task<ApiResponse<Contracts.IssueCountResponse>> PostIssuesGetterCountAsync(
-        Contracts.IssueCountResponse? body = null,
+        Contracts.IssueCountResponseRequest? body = null,
         string? fields = "$type,count,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

@@ -14,7 +14,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostSearchAssistAsync"/>
     /// <remarks>HTTP POST /search/assist.</remarks>
     public async Task<ApiResponse<Contracts.SearchSuggestions>> PostSearchAssistAsync(
-        Contracts.SearchSuggestions? body = null,
+        Contracts.SearchSuggestionsRequest? body = null,
         string? fields = ParameterDefaults.SearchSuggestionsFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

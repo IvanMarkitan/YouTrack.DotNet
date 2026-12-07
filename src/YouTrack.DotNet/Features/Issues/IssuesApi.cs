@@ -33,7 +33,7 @@ public partial interface IYouTrackApi
     /// <returns>single Issue</returns>
     /// <remarks>HTTP POST /issues.</remarks>
     Task<ApiResponse<Contracts.Issue>> PostIssuesAsync(
-        Contracts.Issue? body = null,
+        Contracts.IssueRequest? body = null,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
@@ -78,7 +78,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /issues/{id}.</remarks>
     Task<ApiResponse<Contracts.Issue>> PostIssuesByIdAsync(
         string id,
-        Contracts.Issue? body = null,
+        Contracts.IssueRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -209,7 +209,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.IssueAttachment>> PostIssuesByIdAttachmentsByIssueAttachmentIdAsync(
         string id,
         string issueAttachmentId,
-        Contracts.IssueAttachment? body = null,
+        Contracts.IssueAttachmentRequest? body = null,
         string? fields = ParameterDefaults.ArticlesFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -245,7 +245,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /issues/{id}/comments.</remarks>
     Task<ApiResponse<Contracts.IssueComment>> PostIssuesByIdCommentsAsync(
         string id,
-        Contracts.IssueComment? body = null,
+        Contracts.IssueCommentRequest? body = null,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueCommentFields,
@@ -296,7 +296,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.IssueComment>> PostIssuesByIdCommentsByIssueCommentIdAsync(
         string id,
         string issueCommentId,
-        Contracts.IssueComment? body = null,
+        Contracts.IssueCommentRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueCommentFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -335,7 +335,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.Reaction>> PostIssuesByIdCommentsByIssueCommentIdReactionsAsync(
         string id,
         string issueCommentId,
-        Contracts.Reaction? body = null,
+        Contracts.ReactionRequest? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -422,7 +422,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.IssueCustomField>> PostIssuesByIdCustomFieldsByIssueCustomFieldIdAsync(
         string id,
         string issueCustomFieldId,
-        Contracts.IssueCustomField? body = null,
+        Contracts.IssueCustomFieldRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id,name,value($type,id,name)",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -496,7 +496,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.Issue>> PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
         string id,
         string issueLinkId,
-        Contracts.Issue? body = null,
+        Contracts.IssueRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -544,7 +544,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /issues/{id}/project.</remarks>
     Task<ApiResponse<Contracts.Project>> PostIssuesByIdProjectAsync(
         string id,
-        Contracts.Project? body = null,
+        Contracts.ProjectRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ProjectFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -597,7 +597,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /issues/{id}/tags.</remarks>
     Task<ApiResponse<Contracts.Tag>> PostIssuesByIdTagsAsync(
         string id,
-        Contracts.Tag? body = null,
+        Contracts.TagRequest? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -676,7 +676,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /issues/{id}/timeTracking/workItems.</remarks>
     Task<ApiResponse<Contracts.IssueWorkItem>> PostIssuesByIdTimeTrackingWorkItemsAsync(
         string id,
-        Contracts.IssueWorkItem? body = null,
+        Contracts.IssueWorkItemRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueWorkItemFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -726,7 +726,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.IssueWorkItem>> PostIssuesByIdTimeTrackingWorkItemsByIssueWorkItemIdAsync(
         string id,
         string issueWorkItemId,
-        Contracts.IssueWorkItem? body = null,
+        Contracts.IssueWorkItemRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.IssueWorkItemFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -762,7 +762,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /issues/{id}/vcsChanges.</remarks>
     Task<ApiResponse<Contracts.VcsChange>> PostIssuesByIdVcsChangesAsync(
         string id,
-        Contracts.VcsChange? body = null,
+        Contracts.VcsChangeRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
@@ -812,7 +812,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.VcsChange>> PostIssuesByIdVcsChangesByVcsChangeIdAsync(
         string id,
         string vcsChangeId,
-        Contracts.VcsChange? body = null,
+        Contracts.VcsChangeRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,

@@ -32,7 +32,7 @@ internal static class ResponseTyping
             if (SchemaTypes.Reference(body.Schema) is { } reference &&
                 typeName(reference) is { } named)
             {
-                return Contract(named, settings);
+                return Contract(typer.Type(named, WireSide.Request), settings);
             }
 
             // An inline object body is registered as a model of its own by the loader.
@@ -40,7 +40,7 @@ internal static class ResponseTyping
                 SchemaTypes.Name(body.Schema) == "array" &&
                 body.Schema.TryGetProperty("items", out var items))
             {
-                if (ArrayElement(items, typeName, unionType, body.Model) is { } element)
+                if (ArrayElement(items, typeName, unionType, typer, WireSide.Request, body.Model) is { } element)
                 {
                     return $"List<{Contract(element, settings)}>";
                 }
@@ -48,17 +48,17 @@ internal static class ResponseTyping
 
             if (body.Model is { } inline)
             {
-                return Contract(inline, settings);
+                return Contract(typer.Type(inline, WireSide.Request), settings);
             }
 
             if (unionType(body.Schema) is { } union)
             {
-                return Contract(union, settings);
+                return Contract(typer.Type(union, WireSide.Request), settings);
             }
 
             // A map root writes no class: the loader registers it as a scalar root, so the body is
             // typed from its value schema the way the same map at a property already is.
-            if (typer.Dictionary(body.Schema, name => Contract(name, settings)) is { } mapped)
+            if (typer.Dictionary(body.Schema, name => Contract(name, settings), WireSide.Request) is { } mapped)
             {
                 return mapped;
             }
@@ -69,7 +69,7 @@ internal static class ResponseTyping
             if (body.Kind == BodyKind.Json &&
                 !SchemaTypes.IsBinary(typer.Dereference(body.Schema)))
             {
-                var shape = typer.Map(body.Schema, name => Contract(name, settings));
+                var shape = typer.Map(body.Schema, name => Contract(name, settings), side: WireSide.Request);
                 if (shape is not CsType.RawJson)
                 {
                     return shape.Text;
@@ -89,10 +89,14 @@ internal static class ResponseTyping
         JsonElement items,
         Func<string, string?> typeName,
         Func<JsonElement, string?> unionType,
+        SchemaTyper typer,
+        WireSide side,
         string? inline = null) =>
-        inline ?? (SchemaTypes.Reference(items) is { } reference
-            ? typeName(reference)
-            : unionType(items));
+        inline is not null
+            ? typer.Type(inline, side)
+            : SchemaTypes.Reference(items) is { } reference
+                ? typeName(reference) is { } named ? typer.Type(named, side) : null
+                : unionType(items) is { } union ? typer.Type(union, side) : null;
 
     /// <summary>
     /// The signature of the selected response. Every operation answers an <c>ApiResponse</c> envelope,
@@ -165,7 +169,7 @@ internal static class ResponseTyping
         if (SchemaTypes.Name(schema.Value) == "array")
         {
             var element = schema.Value.TryGetProperty("items", out var items)
-                ? ArrayElement(items, typeName, unionType, response.Model) is { } named
+                ? ArrayElement(items, typeName, unionType, typer, WireSide.Response, response.Model) is { } named
                     ? Contract(named, settings)
                     : "JsonElement"
                 : "JsonElement";

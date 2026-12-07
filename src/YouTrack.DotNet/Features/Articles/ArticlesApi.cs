@@ -37,7 +37,7 @@ public partial interface IYouTrackApi
     /// <returns>single Article</returns>
     /// <remarks>HTTP POST /articles.</remarks>
     Task<ApiResponse<Contracts.Article>> PostArticlesAsync(
-        Contracts.Article? body = null,
+        Contracts.ArticleRequest? body = null,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticleFields,
@@ -82,7 +82,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /articles/{id}.</remarks>
     Task<ApiResponse<Contracts.Article>> PostArticlesByIdAsync(
         string id,
-        Contracts.Article? body = null,
+        Contracts.ArticleRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticleFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -118,7 +118,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /articles/{id}/attachments.</remarks>
     Task<ApiResponse<Contracts.ArticleAttachment>> PostArticlesByIdAttachmentsAsync(
         string id,
-        Contracts.ArticleAttachment? body = null,
+        Contracts.ArticleAttachmentRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticlesFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -167,7 +167,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.ArticleAttachment>> PostArticlesByIdAttachmentsByArticleAttachmentIdAsync(
         string id,
         string articleAttachmentId,
-        Contracts.ArticleAttachment? body = null,
+        Contracts.ArticleAttachmentRequest? body = null,
         string? fields = ParameterDefaults.ArticlesFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -202,7 +202,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /articles/{id}/childArticles.</remarks>
     Task<ApiResponse<Contracts.Article>> PostArticlesByIdChildArticlesAsync(
         string id,
-        Contracts.Article? body = null,
+        Contracts.ArticleRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticleFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -252,7 +252,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.Article>> PostArticlesByIdChildArticlesByArticleIdAsync(
         string id,
         string articleId,
-        Contracts.Article? body = null,
+        Contracts.ArticleRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticleFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -289,7 +289,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /articles/{id}/comments.</remarks>
     Task<ApiResponse<Contracts.ArticleComment>> PostArticlesByIdCommentsAsync(
         string id,
-        Contracts.ArticleComment? body = null,
+        Contracts.ArticleCommentRequest? body = null,
         string? draftId = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticleCommentFields,
@@ -340,7 +340,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.ArticleComment>> PostArticlesByIdCommentsByArticleCommentIdAsync(
         string id,
         string articleCommentId,
-        Contracts.ArticleComment? body = null,
+        Contracts.ArticleCommentRequest? body = null,
         bool? muteUpdateNotifications = null,
         string? fields = ParameterDefaults.ArticleCommentFields,
         Action<HttpRequestMessage>? configureRequest = null,
@@ -379,7 +379,7 @@ public partial interface IYouTrackApi
     Task<ApiResponse<Contracts.Reaction>> PostArticlesByIdCommentsByArticleCommentIdReactionsAsync(
         string id,
         string articleCommentId,
-        Contracts.Reaction? body = null,
+        Contracts.ReactionRequest? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -461,7 +461,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /articles/{id}/tags.</remarks>
     Task<ApiResponse<Contracts.Tag>> PostArticlesByIdTagsAsync(
         string id,
-        Contracts.Tag? body = null,
+        Contracts.TagRequest? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

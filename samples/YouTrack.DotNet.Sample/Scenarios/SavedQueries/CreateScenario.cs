@@ -13,7 +13,7 @@ public sealed class CreateScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenar
         var name = $"Sample saved query {DateTimeOffset.UtcNow:yyyyMMddHHmmss}";
 
         var query = (await context.Api.PostSavedQueriesAsync(
-            new SavedQuery
+            new SavedQueryRequest
             {
                 Name = name,
                 Query = $"project: {context.ProjectShortName} #Unresolved",

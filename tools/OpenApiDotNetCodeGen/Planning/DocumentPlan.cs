@@ -18,13 +18,15 @@ internal sealed class DocumentPlan
     private readonly IReadOnlyDictionary<string, SchemaInfo> _byPointer;
     private readonly ISet<string> _untyped;
 
-    private DocumentPlan(Spec spec, ISet<string> untyped)
+    private DocumentPlan(Spec spec, ISet<string> untyped, ModelDirection? direction)
     {
         Operations = spec.Operations;
         Schemas = spec.Schemas;
         ByName = spec.ByName;
         _byPointer = spec.ByPointer;
         _untyped = untyped;
+        Direction = direction ?? ModelDirection.From(spec, untyped);
+        Shapes = ModelShapes.From(spec, Direction);
         Components = ComponentsOf(spec.Document.RootElement);
         Defaults = ParameterDefaults.For(spec.Operations);
     }
@@ -32,16 +34,32 @@ internal sealed class DocumentPlan
     /// <summary>
     /// Reads the loader's answer as the plan emission takes, reporting an unresolved reference into
     /// <paramref name="untyped"/> when a caller shares one log across stages, and into a fresh log
-    /// seeded with what the load met otherwise.
+    /// seeded with what the load met otherwise. <paramref name="direction"/> is the one the run
+    /// already settled; a plan of its own reads it again when a caller has none.
     /// </summary>
-    public static DocumentPlan From(Spec spec, ISet<string>? untyped = null) =>
-        new(spec, untyped ?? new HashSet<string>(spec.UntypedReferences, StringComparer.Ordinal));
+    public static DocumentPlan From(Spec spec, ISet<string>? untyped = null, ModelDirection? direction = null) =>
+        new(
+            spec,
+            untyped ?? new HashSet<string>(spec.UntypedReferences, StringComparer.Ordinal),
+            direction);
 
     public IReadOnlyList<OperationInfo> Operations { get; }
 
     public IReadOnlyList<SchemaInfo> Schemas { get; }
 
     public IReadOnlyDictionary<string, SchemaInfo> ByName { get; }
+
+    /// <summary>
+    /// The side of the wire every operation root is used in, settled before the shapes are read: a
+    /// model named as a body and as a response has two of them.
+    /// </summary>
+    public ModelDirection Direction { get; }
+
+    /// <summary>
+    /// The shape each model carries on each side of the wire, decided once here: the class a
+    /// reference is typed as depends on the side, so the typer asks this rather than the index.
+    /// </summary>
+    public ModelShapes Shapes { get; }
 
     /// <summary>
     /// The <c>components.schemas</c> map exactly as the document wrote it, or
@@ -64,13 +82,31 @@ internal sealed class DocumentPlan
 
     public SchemaInfo? SchemaOf(string reference) => SchemaIndex.Of(ByName, _byPointer, reference);
 
-    /// <summary>The C# type a reference names, or <see langword="null"/> when it names no class.</summary>
-    public string? TypeNameOf(string reference) =>
-        SchemaIndex.TypeNameOf(ByName, _byPointer, reference, Untyped);
+    /// <summary>
+    /// The C# type a reference names when no direction is asked for: the class the document
+    /// declares, whichever shape it was written in.
+    /// </summary>
+    public string? TypeNameOf(string reference) => TypeNameOf(reference, side: null);
 
-    /// <summary>The class a union is typed as, or <see langword="null"/> when no class carries it.</summary>
-    public string? UnionTypeName(JsonElement union) =>
-        SchemaIndex.UnionTypeName(ByName, _byPointer, union, Untyped);
+    /// <summary>
+    /// The C# type a reference names on one side of the wire, or <see langword="null"/> when it names
+    /// no class. A model both sides reach is typed as its request class in a request and as the class
+    /// the document declares in a response; a model one side reaches is typed as the shape it is
+    /// written in.
+    /// </summary>
+    public string? TypeNameOf(string reference, WireSide? side) =>
+        SchemaIndex.TypeNameOf(ByName, _byPointer, reference, Untyped) is { } name
+            ? Shapes.Type(name, side)
+            : null;
+
+    /// <summary>The class a union is typed as when no direction is asked for.</summary>
+    public string? UnionTypeName(JsonElement union) => UnionTypeName(union, side: null);
+
+    /// <summary>The class a union is typed as on one side of the wire, or <see langword="null"/> when no class carries it.</summary>
+    public string? UnionTypeName(JsonElement union, WireSide? side) =>
+        SchemaIndex.UnionTypeName(ByName, _byPointer, union, Untyped) is { } name
+            ? Shapes.Type(name, side)
+            : null;
 
     public SchemaInfo? UnionBase(JsonElement union) =>
         SchemaIndex.UnionBase(ByName, _byPointer, union, Untyped);

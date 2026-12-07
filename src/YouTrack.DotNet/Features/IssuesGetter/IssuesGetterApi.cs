@@ -18,7 +18,7 @@ public partial interface IYouTrackApi
     /// <returns>single IssueCountResponse</returns>
     /// <remarks>HTTP POST /issuesGetter/count.</remarks>
     Task<ApiResponse<Contracts.IssueCountResponse>> PostIssuesGetterCountAsync(
-        Contracts.IssueCountResponse? body = null,
+        Contracts.IssueCountResponseRequest? body = null,
         string? fields = "$type,count,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

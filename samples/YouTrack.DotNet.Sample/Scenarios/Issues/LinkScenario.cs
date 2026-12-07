@@ -28,7 +28,7 @@ public sealed class LinkScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenario
                 await context.Api.PostIssuesByIdLinksByIssueLinkIdIssuesAsync(
                     source.Id!,
                     type.Id!,
-                    new Issue { Id = target.Id },
+                    new IssueRequest { Id = target.Id },
                     fields: "$type,id,idReadable",
                     cancellationToken: context.CancellationToken);
 

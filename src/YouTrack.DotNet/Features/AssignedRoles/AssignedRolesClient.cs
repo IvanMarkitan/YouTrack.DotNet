@@ -66,7 +66,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /assignedRoles/{id}.</remarks>
     public async Task<ApiResponse<Contracts.AssignedRole>> PostAssignedRolesByIdAsync(
         string id,
-        Contracts.AssignedRole? body = null,
+        Contracts.AssignedRoleRequest? body = null,
         string? fields = "$type,id",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

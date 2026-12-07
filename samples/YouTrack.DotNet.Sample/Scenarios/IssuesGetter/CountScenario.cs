@@ -9,7 +9,7 @@ public sealed class CountScenario() : ScenarioBase(ScenarioGroup.Prefix, Scenari
     public override async Task RunAsync(SampleContext context)
     {
         var response = (await context.Api.PostIssuesGetterCountAsync(
-            new IssueCountResponse
+            new IssueCountResponseRequest
             {
                 Query = $"project: {context.ProjectShortName} #Unresolved",
             },

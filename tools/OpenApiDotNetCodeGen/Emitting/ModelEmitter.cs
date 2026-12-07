@@ -18,36 +18,69 @@ internal static class ModelEmitter
         var context = new Context(source, new SchemaTyper(source), plan, settings, directory);
         var rendered = source.Schemas
             .Where(static schema => schema.Root is SchemaRoot.Class)
-            .Select(schema => Render(context, schema))
+            .SelectMany(schema => ClassesOf(source, schema))
+            .Select(model => Render(context, model))
             .ToList();
+
         return (
             rendered.Select(static item => item.Source).ToList(),
             rendered.SelectMany(static item => item.Warnings).ToList());
     }
 
+    /// <summary>
+    /// The classes one schema is written as: the class the document declares, and the request-side
+    /// class beside it when an operation names it on both sides and a flag separates the two.
+    /// </summary>
+    private static IEnumerable<ModelClass> ClassesOf(DocumentPlan source, SchemaInfo schema)
+    {
+        var primary = TypeName(schema.Name);
+        yield return new ModelClass(schema, primary, source.Shapes.Primary(schema.Name), Variant: false);
+        if (source.Shapes.RequestType(primary) is { } requestType)
+        {
+            yield return new ModelClass(schema, requestType, WireSide.Request, Variant: true);
+        }
+    }
+
+    /// <summary>
+    /// Writes the class <paramref name="model"/> names. Its shape is the side of the wire it is
+    /// written for, so a member the side never carries is left out, and its variant flag marks the
+    /// request-side class of a model both sides reach: it inherits from its base's request class and
+    /// names the request class of every subtype its discriminator lists.
+    /// </summary>
     private static (GeneratedSource Source, IReadOnlyList<string> Warnings) Render(
         Context context,
-        SchemaInfo schema)
+        ModelClass model)
     {
+        var schema = model.Schema;
+        var variant = model.Variant;
         var writer = CodeWriter.Empty;
         writer = writer.WithLine(string.IsNullOrWhiteSpace(schema.Description)
             ? $"/// <summary>Model for the <c>{Naming.Xml(schema.Name)}</c> schema.</summary>"
             : $"/// <summary>{Naming.Summary(schema.Description)}</summary>");
 
         var derived = context.Plan.Roots.GetValueOrDefault(schema.Name);
-        var polymorphic = derived is not null;
 
-        var warnings = new List<string>(WarningsAboutFurtherDiscriminatorBases(context, schema));
+        var warnings = new List<string>(variant ? [] : WarningsAboutFurtherDiscriminatorBases(context, schema));
         if (derived is not null)
         {
             writer = writer.WithLine(
                 $"[JsonPolymorphic(TypeDiscriminatorPropertyName = \"{Naming.Literal(derived.Property)}\")]");
             foreach (var (type, value) in derived.Types)
             {
-                writer = writer.WithLine($"[JsonDerivedType(typeof({type}), \"{Naming.Literal(value)}\")]");
+                if (!variant)
+                {
+                    writer = writer.WithLine($"[JsonDerivedType(typeof({type}), \"{Naming.Literal(value)}\")]");
+                }
+                else if (context.Source.Shapes.RequestType(type) is { } requestType)
+                {
+                    writer = writer.WithLine($"[JsonDerivedType(typeof({requestType}), \"{Naming.Literal(value)}\")]");
+                }
             }
 
-            warnings.AddRange(derived.Warnings);
+            if (!variant)
+            {
+                warnings.AddRange(derived.Warnings);
+            }
         }
 
         if (schema.Deprecated)
@@ -55,15 +88,15 @@ internal static class ModelEmitter
             writer = writer.WithLine(Deprecation.Attribute);
         }
 
-        var name = TypeName(schema.Name);
-        var baseName = schema.BaseReference is null
-            ? null
-            : context.Source.TypeNameOf(schema.BaseReference);
+        var baseName = BaseType(context, model);
         writer = writer.WithBlock(
-            baseName is null ? $"public partial record {name}" : $"public partial record {name} : {baseName}",
-            body => WriteProperties(body, context, schema, name, polymorphic));
-        var domain = context.Settings.ModelDomain(name);
-        if (context.Settings.ModelDomainMissed?.Invoke(name) == true)
+            baseName is null
+                ? $"public partial record {model.Name}"
+                : $"public partial record {model.Name} : {baseName}",
+            body => WriteProperties(body, context, model));
+
+        var domain = variant ? ModelDirection.Requests : context.Settings.ModelDomain(model.Name);
+        if (!variant && context.Settings.ModelDomainMissed?.Invoke(model.Name) == true)
         {
             warnings.Add($"no model domain for {schema.Name}; writing it to {domain}.");
         }
@@ -71,10 +104,26 @@ internal static class ModelEmitter
         return (
             GeneratedFile.Render(
                 writer,
-                Path.Combine(context.Directory, domain, context.Settings.FileName(name)),
+                Path.Combine(context.Directory, domain, context.Settings.FileName(model.Name)),
                 context.Settings.ContractsNamespace,
                 NamesObsoleteModel(context, schema, derived)),
             warnings);
+    }
+
+    /// <summary>
+    /// The base the class derives from: the class the document declares for a response-side shape,
+    /// and the request-side class of the same base for a request-side one. A base no request-side
+    /// class exists for keeps the class the document declares, so the hierarchy still holds.
+    /// </summary>
+    private static string? BaseType(Context context, ModelClass model)
+    {
+        if (model.Schema.BaseReference is not { } reference ||
+            context.Source.TypeNameOf(reference) is not { } primary)
+        {
+            return null;
+        }
+
+        return model.Variant ? context.Source.Shapes.RequestType(primary) ?? primary : primary;
     }
 
     /// <summary>
@@ -92,11 +141,11 @@ internal static class ModelEmitter
     private static CodeWriter WriteProperties(
         CodeWriter writer,
         Context context,
-        SchemaInfo schema,
-        string className,
-        bool polymorphic)
+        ModelClass model)
     {
-        var inherited = InheritedPropertyNames(context, schema);
+        var schema = model.Schema;
+        var inherited = InheritedPropertyNames(context, model);
+        var polymorphic = context.Plan.Roots.ContainsKey(schema.Name);
         var used = new HashSet<string>(inherited, StringComparer.Ordinal);
         var wrote = false;
 
@@ -107,7 +156,7 @@ internal static class ModelEmitter
                 continue;
             }
 
-            if (inherited.Contains(property.JsonName))
+            if (inherited.Contains(property.JsonName) || !ModelShapes.Keeps(property, model.Shape))
             {
                 continue;
             }
@@ -120,7 +169,7 @@ internal static class ModelEmitter
             wrote = true;
 
             var name = Naming.Property(property.JsonName);
-            if (name == className)
+            if (name == model.Name)
             {
                 name += "_";
             }
@@ -130,6 +179,10 @@ internal static class ModelEmitter
                 name += "_";
             }
 
+            // A member keeps the class the document declares whichever shape writes it: a nested
+            // object is usually a reference by identity, so a request that names a project must
+            // still be able to hold its id. Only the root of a payload is written in its side's
+            // shape.
             var type = context.Typer.Map(property.Schema, inline: property.Model);
 
             // A $ref carries nothing of its own, so the value it names keeps its own direction
@@ -186,11 +239,26 @@ internal static class ModelEmitter
         _ => false,
     };
 
-    private static HashSet<string> InheritedPropertyNames(Context context, SchemaInfo schema) =>
+    /// <summary>
+    /// The members a base already writes, so the class does not declare them twice. A member the
+    /// base's own shape leaves out is not inherited, so a narrower shape still declares the ones it
+    /// carries — a write-only member a request writes but a response does not is one.
+    /// </summary>
+    private static HashSet<string> InheritedPropertyNames(Context context, ModelClass model) =>
         new(
-            Ancestors(context, schema).SelectMany(static parent => parent.Properties
+            Ancestors(context, model.Schema).SelectMany(parent => parent.Properties
+                .Where(property => ModelShapes.Keeps(property, BaseShape(context, parent, model.Variant)))
                 .Select(static property => property.JsonName)),
             StringComparer.Ordinal);
+
+    /// <summary>
+    /// The shape the base chain is written in for this class: the request one when the class is the
+    /// request-side class of a base that has one, and the base's own declared shape otherwise.
+    /// </summary>
+    private static WireSide? BaseShape(Context context, SchemaInfo parent, bool variant) =>
+        variant && context.Source.Shapes.RequestType(TypeName(parent.Name)) is not null
+            ? WireSide.Request
+            : context.Source.Shapes.Primary(parent.Name);
 
     /// <summary>The base chain of <paramref name="schema"/>, nearest first.</summary>
     private static IEnumerable<SchemaInfo> Ancestors(Context context, SchemaInfo schema)
@@ -373,4 +441,10 @@ internal static class ModelEmitter
         ModelPlan Plan,
         CodeGenSettings Settings,
         string Directory);
+
+    /// <summary>
+    /// One class the emitter writes for a schema: the class the document declares, or the
+    /// request-side class beside it, with the side of the wire it is written for.
+    /// </summary>
+    private sealed record ModelClass(SchemaInfo Schema, string Name, WireSide? Shape, bool Variant);
 }

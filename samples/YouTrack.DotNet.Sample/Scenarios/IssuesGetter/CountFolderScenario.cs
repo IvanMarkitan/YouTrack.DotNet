@@ -11,7 +11,7 @@ public sealed class CountFolderScenario() : ScenarioBase(ScenarioGroup.Prefix, S
         var projectId = await context.ProjectIdAsync();
 
         var response = (await context.Api.PostIssuesGetterCountAsync(
-            new IssueCountResponse
+            new IssueCountResponseRequest
             {
                 Folder = new Project { Id = projectId },
                 Query = "#Unresolved",

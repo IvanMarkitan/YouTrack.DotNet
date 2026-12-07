@@ -35,7 +35,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostSavedQueriesAsync"/>
     /// <remarks>HTTP POST /savedQueries.</remarks>
     public async Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesAsync(
-        Contracts.SavedQuery? body = null,
+        Contracts.SavedQueryRequest? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -88,7 +88,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /savedQueries/{id}.</remarks>
     public async Task<ApiResponse<Contracts.SavedQuery>> PostSavedQueriesByIdAsync(
         string id,
-        Contracts.SavedQuery? body = null,
+        Contracts.SavedQueryRequest? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId),query",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

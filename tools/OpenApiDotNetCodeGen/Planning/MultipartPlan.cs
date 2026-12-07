@@ -97,7 +97,7 @@ internal static class MultipartPlan
                     };
                 }
 
-                var mapped = typer.Map(partSchema, model => settings.Contract(model));
+                var mapped = typer.Map(partSchema, model => settings.Contract(model), side: WireSide.Request);
                 return new MultipartPart
                 {
                     Name = name,
@@ -178,7 +178,7 @@ internal static class MultipartPlan
             return null;
         }
 
-        var element = typer.Map(items, model => settings.Contract(model));
+        var element = typer.Map(items, model => settings.Contract(model), side: WireSide.Request);
         if (element is CsType.RawJson)
         {
             return null;

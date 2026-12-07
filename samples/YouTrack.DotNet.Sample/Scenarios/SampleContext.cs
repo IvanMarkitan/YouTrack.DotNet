@@ -113,7 +113,7 @@ public sealed class SampleContext
     public async Task<Issue> CreateProbeIssueAsync(string summary)
     {
         return (await Api.PostIssuesAsync(
-            new Issue
+            new IssueRequest
             {
                 Project = new Project { Id = await ProjectIdAsync() },
                 Summary = summary,

@@ -1,6 +1,6 @@
 # Models
 
-All **232** schemas of the OpenAPI document are emitted as `public partial record` declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type (`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.cs`), grouped into domain folders. Properties are `get; init;` — a required writable one also carries `required`, an optional one is nullable — and carry `[JsonPropertyName]`, so wire names such as `idReadable` or `$type` do not depend on a naming policy.
+All **293** schemas of the OpenAPI document are emitted as `public partial record` declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type (`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.cs`), grouped into domain folders. Properties are `get; init;` — a required writable one also carries `required`, an optional one is nullable — and carry `[JsonPropertyName]`, so wire names such as `idReadable` or `$type` do not depend on a naming policy.
 
 Three spec features shape the output:
 
@@ -21,22 +21,31 @@ An operation that carries four or more query and header parameters takes one `pu
 | `Agile` | `Agiles` | — | — |
 | `AgileColumn` | `Agiles` | — | — |
 | `AgileColumnFieldValue` | `Agiles` | `DatabaseAttributeValue` | — |
+| `AgileRequest` | `Requests` | — | — |
 | `AgileSharingSettings` | `Agiles` | — | — |
 | `AgileStatus` | `Agiles` | — | — |
 | `AllUsersGroup` | `Groups` | `UserGroup` | — |
 | `AppearanceSettings` | `Settings` | — | — |
+| `AppearanceSettingsRequest` | `Requests` | — | — |
 | `Article` | `Articles` | `BaseArticle` | — |
 | `ArticleAttachment` | `Articles` | — | — |
+| `ArticleAttachmentRequest` | `Requests` | — | — |
 | `ArticleComment` | `Articles` | — | — |
+| `ArticleCommentRequest` | `Requests` | — | — |
+| `ArticleRequest` | `Requests` | `BaseArticleRequest` | — |
 | `AssignedRole` | `Roles` | — | — |
+| `AssignedRoleRequest` | `Requests` | — | — |
 | `AttachmentActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
 | `AttributeBasedSwimlaneSettings` | `Agiles` | `SwimlaneSettings` | — |
 | `BackupError` | `Admin` | — | — |
 | `BackupFile` | `Responses` | — | — |
 | `BackupStatus` | `Responses` | — | — |
 | `BaseArticle` | `Articles` | — | `$type` (1 subtypes) |
+| `BaseArticleRequest` | `Requests` | — | `$type` (1 subtypes) |
 | `BaseBundle` | `Bundles` | `Bundle` | `$type` (5 subtypes) |
+| `BaseBundleRequest` | `Requests` | `BundleRequest` | `$type` (5 subtypes) |
 | `BaseWorkItem` | `WorkItems` | — | `$type` (1 subtypes) |
+| `BaseWorkItemRequest` | `Requests` | — | `$type` (1 subtypes) |
 | `BitBucketChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
 | `BitBucketServer` | `Vcs` | `VcsHostingServer` | — |
 | `BitbucketStandaloneChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
@@ -44,16 +53,21 @@ An operation that carries four or more query and header parameters takes one `pu
 | `BuildBundle` | `Bundles` | `BaseBundle` | — |
 | `BuildBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
 | `BuildBundleElement` | `Bundles` | `BundleElement` | — |
+| `BuildBundleElementRequest` | `Requests` | `BundleElementRequest` | — |
+| `BuildBundleRequest` | `Requests` | `BaseBundleRequest` | — |
 | `BuildProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
 | `Bundle` | `Bundles` | — | `$type` (7 subtypes) |
 | `BundleCustomFieldDefaults` | `CustomFields` | `CustomFieldDefaults` | `$type` (5 subtypes) |
 | `BundleElement` | `Bundles` | — | `$type` (6 subtypes) |
+| `BundleElementRequest` | `Requests` | — | `$type` (6 subtypes) |
 | `BundleProjectCustomField` | `CustomFields` | `ProjectCustomField` | `$type` (6 subtypes) |
+| `BundleRequest` | `Requests` | — | `$type` (7 subtypes) |
 | `ChangesProcessor` | `Vcs` | — | `$type` (10 subtypes) |
 | `ColorCoding` | `CustomFields` | — | `$type` (2 subtypes) |
 | `ColumnSettings` | `Agiles` | — | — |
 | `CommandLimitedVisibility` | `Commands` | `CommandVisibility` | — |
 | `CommandList` | `Commands` | — | — |
+| `CommandListRequest` | `Requests` | — | — |
 | `CommandUnlimitedVisibility` | `Commands` | `CommandVisibility` | — |
 | `CommandVisibility` | `Commands` | — | `$type` (2 subtypes) |
 | `CommentActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
@@ -63,9 +77,12 @@ An operation that carries four or more query and header parameters takes one `pu
 | `CustomFieldActivityItem` | `Activities` | `ActivityItem` | `$type` (1 subtypes) |
 | `CustomFieldCondition` | `CustomFields` | — | `$type` (1 subtypes) |
 | `CustomFieldDefaults` | `CustomFields` | — | `$type` (7 subtypes) |
+| `CustomFieldDefaultsRequest` | `Requests` | — | — |
+| `CustomFieldRequest` | `Requests` | — | — |
 | `CustomFilterField` | `CustomFields` | `FilterField` | — |
 | `DatabaseAttributeValue` | `CustomFields` | — | `$type` (2 subtypes) |
 | `DatabaseBackupSettings` | `Admin` | — | — |
+| `DatabaseBackupSettingsRequest` | `Requests` | — | — |
 | `DatabaseMultiValueIssueCustomField` | `CustomFields` | `IssueCustomField` | `$type` (6 subtypes) |
 | `DatabaseSingleValueIssueCustomField` | `CustomFields` | `IssueCustomField` | `$type` (8 subtypes) |
 | `DateFormatDescriptor` | `Settings` | — | — |
@@ -76,6 +93,8 @@ An operation that carries four or more query and header parameters takes one `pu
 | `EnumBundle` | `Bundles` | `BaseBundle` | — |
 | `EnumBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
 | `EnumBundleElement` | `Bundles` | `LocalizableBundleElement` | — |
+| `EnumBundleElementRequest` | `Requests` | `LocalizableBundleElementRequest` | — |
+| `EnumBundleRequest` | `Requests` | `BaseBundleRequest` | — |
 | `EnumProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
 | `Event` | `Activities` | — | — |
 | `ExternalArticle` | `Articles` | — | — |
@@ -86,6 +105,7 @@ An operation that carries four or more query and header parameters takes one `pu
 | `FieldType` | `CustomFields` | — | — |
 | `FilterField` | `CustomFields` | — | `$type` (2 subtypes) |
 | `GeneralUserProfile` | `Users` | — | — |
+| `GeneralUserProfileRequest` | `Requests` | — | — |
 | `GitHubChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
 | `GitHubServer` | `Vcs` | `VcsHostingServer` | — |
 | `GitLabChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
@@ -94,21 +114,29 @@ An operation that carries four or more query and header parameters takes one `pu
 | `GiteaServer` | `Vcs` | `VcsHostingServer` | — |
 | `GlobalScope` | `Roles` | `AccessScope` | — |
 | `GlobalSettings` | `Settings` | — | — |
+| `GlobalSettingsRequest` | `Requests` | — | — |
 | `GlobalTimeTrackingSettings` | `Responses` | — | — |
 | `GogsChangesProcessor` | `Vcs` | `VcsHostingChangesProcessor` | — |
 | `GogsServer` | `Vcs` | `VcsHostingServer` | — |
 | `GroupProjectCustomField` | `CustomFields` | `ProjectCustomField` | — |
 | `Issue` | `Issues` | — | — |
 | `IssueAttachment` | `Issues` | — | — |
+| `IssueAttachmentRequest` | `Requests` | — | — |
 | `IssueBasedSwimlaneSettings` | `Agiles` | `SwimlaneSettings` | — |
 | `IssueComment` | `Issues` | — | — |
+| `IssueCommentRequest` | `Requests` | — | — |
 | `IssueCountResponse` | `Issues` | — | — |
+| `IssueCountResponseRequest` | `Requests` | — | — |
 | `IssueCreatedActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
 | `IssueCustomField` | `CustomFields` | — | `$type` (20 subtypes) |
+| `IssueCustomFieldRequest` | `Requests` | — | — |
 | `IssueFolder` | `Issues` | — | `$type` (6 subtypes) |
+| `IssueFolderRequest` | `Requests` | — | `$type` (4 subtypes) |
 | `IssueKey` | `Issues` | — | — |
 | `IssueLink` | `Responses` | — | — |
 | `IssueLinkType` | `IssueLinkTypes` | — | — |
+| `IssueLinkTypeRequest` | `Requests` | — | — |
+| `IssueRequest` | `Requests` | — | — |
 | `IssueResolvedActivityItem` | `Activities` | `SimpleValueActivityItem` | — |
 | `IssueTag` | `Tags` | `Tag` | — |
 | `IssueTimeTracker` | `Responses` | — | — |
@@ -116,14 +144,18 @@ An operation that carries four or more query and header parameters takes one `pu
 | `IssueWatcher` | `Issues` | — | — |
 | `IssueWatchers` | `Issues` | — | — |
 | `IssueWorkItem` | `Issues` | `BaseWorkItem` | — |
+| `IssueWorkItemRequest` | `Requests` | `BaseWorkItemRequest` | — |
 | `JenkinsChangesProcessor` | `Vcs` | `ChangesProcessor` | — |
 | `JenkinsServer` | `Vcs` | `VcsServer` | — |
 | `License` | `Admin` | — | — |
+| `LicenseRequest` | `Requests` | — | — |
 | `LimitedVisibility` | `Roles` | `Visibility` | — |
 | `LinksActivityItem` | `Activities` | `MultiValueActivityItem` | — |
 | `LocaleDescriptor` | `Settings` | — | — |
 | `LocaleSettings` | `Settings` | — | — |
+| `LocaleSettingsRequest` | `Requests` | — | — |
 | `LocalizableBundleElement` | `Bundles` | `BundleElement` | `$type` (2 subtypes) |
+| `LocalizableBundleElementRequest` | `Requests` | `BundleElementRequest` | `$type` (2 subtypes) |
 | `Logo` | `Settings` | — | — |
 | `Me` | `Responses` | `User` | — |
 | `MultiBuildIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
@@ -135,13 +167,18 @@ An operation that carries four or more query and header parameters takes one `pu
 | `MultiVersionIssueCustomField` | `CustomFields` | `DatabaseMultiValueIssueCustomField` | — |
 | `NestedGroup` | `Groups` | `UserGroup` | — |
 | `NotificationSettings` | `Settings` | — | — |
+| `NotificationSettingsRequest` | `Requests` | — | — |
 | `NotificationsUserProfile` | `Users` | — | — |
+| `NotificationsUserProfileRequest` | `Requests` | — | — |
 | `OnlineUsers` | `Users` | — | — |
 | `Organization` | `Admin` | — | — |
+| `OrganizationRequest` | `Requests` | — | — |
 | `OrganizationScope` | `Roles` | `AccessScope` | — |
 | `OwnedBundle` | `Bundles` | `BaseBundle` | — |
 | `OwnedBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
 | `OwnedBundleElement` | `Bundles` | `BundleElement` | — |
+| `OwnedBundleElementRequest` | `Requests` | `BundleElementRequest` | — |
+| `OwnedBundleRequest` | `Requests` | `BaseBundleRequest` | — |
 | `OwnedProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
 | `ParsedCommand` | `Commands` | — | — |
 | `PeriodFieldFormat` | `CustomFields` | — | — |
@@ -155,19 +192,28 @@ An operation that carries four or more query and header parameters takes one `pu
 | `ProjectBasedColorCoding` | `CustomFields` | `ColorCoding` | — |
 | `ProjectColor` | `Projects` | — | — |
 | `ProjectCustomField` | `CustomFields` | — | `$type` (11 subtypes) |
+| `ProjectCustomFieldRequest` | `Requests` | — | — |
+| `ProjectRequest` | `Requests` | `IssueFolderRequest` | — |
 | `ProjectScope` | `Roles` | `AccessScope` | — |
 | `ProjectTeam` | `Projects` | `UserGroup` | — |
+| `ProjectTeamRequest` | `Requests` | `UserGroupRequest` | — |
 | `ProjectTimeTrackingSettings` | `Projects` | — | — |
+| `ProjectTimeTrackingSettingsRequest` | `Requests` | — | — |
 | `PullRequest` | `Vcs` | — | — |
 | `PullRequestChange` | `Vcs` | — | — |
 | `PullRequestChangeActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
 | `PullRequestState` | `Vcs` | — | — |
 | `Reaction` | `Issues` | — | — |
+| `ReactionRequest` | `Requests` | — | — |
 | `RegisteredUsersGroup` | `Groups` | `UserGroup` | — |
 | `RestCorsSettings` | `Settings` | — | — |
+| `RestCorsSettingsRequest` | `Requests` | — | — |
 | `Role` | `Roles` | — | — |
+| `RoleRequest` | `Requests` | — | — |
 | `SavedQuery` | `SavedQueries` | `WatchFolder` | — |
+| `SavedQueryRequest` | `Requests` | `WatchFolderRequest` | — |
 | `SearchSuggestions` | `Search` | — | — |
+| `SearchSuggestionsRequest` | `Requests` | — | — |
 | `SimpleIssueCustomField` | `CustomFields` | `IssueCustomField` | `$type` (1 subtypes) |
 | `SimpleProjectCustomField` | `CustomFields` | `ProjectCustomField` | `$type` (1 subtypes) |
 | `SimpleValueActivityItem` | `Activities` | `SingleValueActivityItem` | `$type` (3 subtypes) |
@@ -182,11 +228,14 @@ An operation that carries four or more query and header parameters takes one `pu
 | `SpaceServer` | `Vcs` | `VcsHostingServer` | — |
 | `Sprint` | `Agiles` | — | — |
 | `SprintActivityItem` | `Activities` | `MultiValueActivityItem` | — |
+| `SprintRequest` | `Requests` | — | — |
 | `SprintsSettings` | `Agiles` | — | — |
 | `StarWatchFolder` | `Issues` | `WatchFolder` | — |
 | `StateBundle` | `Bundles` | `BaseBundle` | — |
 | `StateBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
 | `StateBundleElement` | `Bundles` | `LocalizableBundleElement` | — |
+| `StateBundleElementRequest` | `Requests` | `LocalizableBundleElementRequest` | — |
+| `StateBundleRequest` | `Requests` | `BaseBundleRequest` | — |
 | `StateIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
 | `StateMachineIssueCustomField` | `CustomFields` | `DatabaseSingleValueIssueCustomField` | — |
 | `StateProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
@@ -196,7 +245,9 @@ An operation that carries four or more query and header parameters takes one `pu
 | `SwimlaneSettings` | `Agiles` | — | `$type` (2 subtypes) |
 | `SwimlaneValue` | `Agiles` | — | — |
 | `SystemSettings` | `Settings` | — | — |
+| `SystemSettingsRequest` | `Requests` | — | — |
 | `Tag` | `Tags` | `WatchFolder` | `$type` (1 subtypes) |
+| `TagRequest` | `Requests` | `WatchFolderRequest` | — |
 | `TagSharingSettings` | `Tags` | — | — |
 | `TagsActivityItem` | `Activities` | `MultiValueActivityItem` | — |
 | `TeamcityChangesProcessor` | `Vcs` | `ChangesProcessor` | — |
@@ -208,18 +259,23 @@ An operation that carries four or more query and header parameters takes one `pu
 | `TextMarkupActivityItem` | `Activities` | `SimpleValueActivityItem` | — |
 | `TextProjectCustomField` | `CustomFields` | `SimpleProjectCustomField` | — |
 | `TimeTrackingUserProfile` | `Users` | — | — |
+| `TimeTrackingUserProfileRequest` | `Requests` | — | — |
 | `TimeZoneDescriptor` | `Settings` | — | — |
 | `UnlimitedVisibility` | `Roles` | `Visibility` | — |
 | `User` | `Users` | — | `$type` (2 subtypes) |
 | `UserBundle` | `Bundles` | `Bundle` | — |
+| `UserBundleRequest` | `Requests` | `BundleRequest` | — |
 | `UserCustomFieldDefaults` | `CustomFields` | `CustomFieldDefaults` | — |
 | `UserGroup` | `Groups` | — | `$type` (4 subtypes) |
+| `UserGroupRequest` | `Requests` | — | `$type` (1 subtypes) |
 | `UserProfiles` | `Users` | — | — |
 | `UserProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
+| `UserRequest` | `Requests` | — | — |
 | `UserType` | `Users` | — | — |
 | `UsesMarkupActivityItem` | `Activities` | `SimpleValueActivityItem` | — |
 | `VcsChange` | `Vcs` | — | — |
 | `VcsChangeActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
+| `VcsChangeRequest` | `Requests` | — | — |
 | `VcsHostingChangesProcessor` | `Vcs` | `ChangesProcessor` | `$type` (7 subtypes) |
 | `VcsHostingServer` | `Vcs` | `VcsServer` | `$type` (7 subtypes) |
 | `VcsServer` | `Vcs` | — | `$type` (10 subtypes) |
@@ -227,6 +283,8 @@ An operation that carries four or more query and header parameters takes one `pu
 | `VersionBundle` | `Bundles` | `BaseBundle` | — |
 | `VersionBundleCustomFieldDefaults` | `CustomFields` | `BundleCustomFieldDefaults` | — |
 | `VersionBundleElement` | `Bundles` | `BundleElement` | — |
+| `VersionBundleElementRequest` | `Requests` | `BundleElementRequest` | — |
+| `VersionBundleRequest` | `Requests` | `BaseBundleRequest` | — |
 | `VersionProjectCustomField` | `CustomFields` | `BundleProjectCustomField` | — |
 | `Visibility` | `Roles` | — | `$type` (2 subtypes) |
 | `VisibilityActivityItem` | `Activities` | `MultiValueActivityItem` | `$type` (2 subtypes) |
@@ -235,6 +293,7 @@ An operation that carries four or more query and header parameters takes one `pu
 | `VotersActivityItem` | `Activities` | `MultiValueActivityItem` | — |
 | `WIPLimit` | `Agiles` | — | — |
 | `WatchFolder` | `Issues` | `IssueFolder` | `$type` (4 subtypes) |
+| `WatchFolderRequest` | `Requests` | `IssueFolderRequest` | `$type` (2 subtypes) |
 | `WatchFolderSharingSettings` | `Issues` | — | — |
 | `WorkItemActivityItem` | `Activities` | `CreatedDeletedActivityItem` | — |
 | `WorkItemAttribute` | `WorkItems` | — | — |
@@ -245,7 +304,9 @@ An operation that carries four or more query and header parameters takes one `pu
 | `WorkItemProjectAttribute` | `WorkItems` | — | — |
 | `WorkItemType` | `WorkItems` | — | — |
 | `WorkItemTypeActivityItem` | `Activities` | `MultiValueActivityItem` | — |
+| `WorkItemTypeRequest` | `Requests` | — | — |
 | `WorkTimeSettings` | `WorkItems` | — | — |
+| `WorkTimeSettingsRequest` | `Requests` | — | — |
 
 Polymorphic roots are dispatched at read time and written back with their discriminator — see [Polymorphism](Polymorphism) for the mechanism and its caveats.
 

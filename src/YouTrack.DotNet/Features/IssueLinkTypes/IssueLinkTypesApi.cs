@@ -35,7 +35,7 @@ public partial interface IYouTrackApi
     /// <returns>single IssueLinkType</returns>
     /// <remarks>HTTP POST /issueLinkTypes.</remarks>
     Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesAsync(
-        Contracts.IssueLinkType? body = null,
+        Contracts.IssueLinkTypeRequest? body = null,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -77,7 +77,7 @@ public partial interface IYouTrackApi
     /// <remarks>HTTP POST /issueLinkTypes/{id}.</remarks>
     Task<ApiResponse<Contracts.IssueLinkType>> PostIssueLinkTypesByIdAsync(
         string id,
-        Contracts.IssueLinkType? body = null,
+        Contracts.IssueLinkTypeRequest? body = null,
         string? fields = ParameterDefaults.IssueLinkTypeFields,
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

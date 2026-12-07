@@ -73,7 +73,7 @@ public sealed class YouTrackClientTests
 
         var issue = (await client.PostIssuesByIdAsync(
             "DEMO 1/2",
-            new Issue { Project = new Project { Id = "0-0" }, Summary = "Created" },
+            new IssueRequest { Project = new Project { Id = "0-0" }, Summary = "Created" },
             fields: "$type,id")).Data;
 
         var request = Assert.Single(handler.Requests);

@@ -9,7 +9,7 @@ public sealed class AssistCommandScenario() : ScenarioBase(ScenarioGroup.Prefix,
     public override async Task RunAsync(SampleContext context)
     {
         var result = (await context.Api.PostSearchAssistAsync(
-            new SearchSuggestions { Query = "State ", Caret = 6 },
+            new SearchSuggestionsRequest { Query = "State ", Caret = 6 },
             cancellationToken: context.CancellationToken)).Data;
 
         context.WriteLine($"  {result.Suggestions?.Count ?? 0} suggestion(s) for 'State '");

@@ -21,7 +21,7 @@ public sealed class CommandScenario() : ScenarioBase(ScenarioGroup.Prefix, Scena
         try
         {
             var result = (await context.Api.PostCommandsAsync(
-                new CommandList
+                new CommandListRequest
                 {
                     Query = query,
                     Issues = [new Issue { Id = issue.Id }],

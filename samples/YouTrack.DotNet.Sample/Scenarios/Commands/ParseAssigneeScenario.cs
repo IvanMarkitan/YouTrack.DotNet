@@ -11,7 +11,7 @@ public sealed class ParseAssigneeScenario() : ScenarioBase(ScenarioGroup.Prefix,
         var issueId = await context.AnyIssueIdAsync();
 
         var result = (await context.Api.PostCommandsAssistAsync(
-            new CommandList
+            new CommandListRequest
             {
                 Query = "assignee me",
                 Caret = 11,

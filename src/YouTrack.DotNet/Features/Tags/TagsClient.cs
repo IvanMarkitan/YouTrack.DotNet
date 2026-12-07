@@ -34,7 +34,7 @@ public sealed partial class YouTrackClient
     /// <inheritdoc cref="IYouTrackApi.PostTagsAsync"/>
     /// <remarks>HTTP POST /tags.</remarks>
     public async Task<ApiResponse<Contracts.Tag>> PostTagsAsync(
-        Contracts.Tag? body = null,
+        Contracts.TagRequest? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default
@@ -87,7 +87,7 @@ public sealed partial class YouTrackClient
     /// <remarks>HTTP POST /tags/{id}.</remarks>
     public async Task<ApiResponse<Contracts.Tag>> PostTagsByIdAsync(
         string id,
-        Contracts.Tag? body = null,
+        Contracts.TagRequest? body = null,
         string? fields = "$type,id,name,owner($type,id,login,ringId)",
         Action<HttpRequestMessage>? configureRequest = null,
         CancellationToken cancellationToken = default

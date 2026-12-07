@@ -6,6 +6,6 @@ Back to the [API reference index](API-Reference).
 
 | Method | HTTP | Parameters | Returns |
 | --- | --- | --- | --- |
-| `PostSearchAssistAsync` | `POST /search/assist` | `body: Contracts.SearchSuggestions?`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.SearchSuggestions>` |
+| `PostSearchAssistAsync` | `POST /search/assist` | `body: Contracts.SearchSuggestionsRequest?`<br>`fields: string? = <spec selector>`<br>`cancellationToken: CancellationToken` | `ApiResponse<Contracts.SearchSuggestions>` |
 
 Omit `fields` to use the selector embedded from the spec; pass your own to request a narrower or wider payload.
