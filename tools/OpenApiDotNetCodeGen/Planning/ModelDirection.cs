@@ -19,46 +19,25 @@ internal sealed class ModelDirection
     /// <summary>The folder a response-only model is written to.</summary>
     public const string Responses = "Responses";
 
-    private readonly HashSet<string> _requests = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _responses = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _requests;
+    private readonly HashSet<string> _responses;
+
+    private ModelDirection(HashSet<string> requests, HashSet<string> responses)
+    {
+        _requests = requests;
+        _responses = responses;
+        RelocatedModels = _requests.Count(name => !_responses.Contains(name)) +
+            _responses.Count(name => !_requests.Contains(name));
+    }
 
     /// <summary>How many models a run writes to a direction folder instead of its domain folder.</summary>
-    public int RelocatedModels { get; private set; }
+    public int RelocatedModels { get; }
 
     /// <summary>
     /// Reads the direction of every operation root in one pass and answers the settled value, so a
     /// caller never holds a direction that is only half read.
     /// </summary>
-    public static ModelDirection From(Spec spec)
-    {
-        var direction = new ModelDirection();
-        direction.Read(spec);
-        return direction;
-    }
-
-    /// <summary>
-    /// Reads the body and response root of every operation. Called once the document is loaded and
-    /// before anything is emitted, because the folder policy asks this class while it writes.
-    /// </summary>
-    private void Read(Spec spec)
-    {
-        foreach (var operation in spec.Operations)
-        {
-            if (operation.Body is { } body)
-            {
-                Root(spec, body.Schema, body.Model, body.Kind, _requests);
-            }
-
-            if (operation.Response.Schema is { } schema)
-            {
-                var kind = MediaTypes.KindOf(operation.Response.ContentType, schema);
-                Root(spec, schema, operation.Response.Model, kind, _responses);
-            }
-        }
-
-        RelocatedModels = _requests.Count(name => !_responses.Contains(name)) +
-            _responses.Count(name => !_requests.Contains(name));
-    }
+    public static ModelDirection From(Spec spec) => new(RequestBodyNames(spec), ResponseBodyNames(spec));
 
     /// <summary>
     /// The direction folder for a type name, or <see langword="null"/> when the model-domain policy
@@ -69,42 +48,39 @@ internal sealed class ModelDirection
             ? (_responses.Contains(name) ? null : Requests)
             : (_responses.Contains(name) ? Responses : null);
 
+    private static HashSet<string> RequestBodyNames(Spec spec) =>
+        new(
+            spec.Operations
+                .Select(static operation => operation.Body)
+                .OfType<BodyInfo>()
+                .Select(body => Root(spec, body.Schema, body.Model, body.Kind))
+                .OfType<string>(),
+            StringComparer.Ordinal);
+
+    private static HashSet<string> ResponseBodyNames(Spec spec) =>
+        new(
+            spec.Operations
+                .Select(static operation => operation.Response)
+                .Where(static response => response.Schema is not null)
+                .Select(response => Root(
+                    spec,
+                    response.Schema!.Value,
+                    response.Model,
+                    MediaTypes.KindOf(response.ContentType, response.Schema.Value)))
+                .OfType<string>(),
+            StringComparer.Ordinal);
+
     /// <summary>
-    /// Records the class an operation root is typed as. A text, form or binary body carries no
-    /// model, and a map or scalar root writes no class, so only a reference, a union base or a
-    /// registered inline model is kept.
+    /// The class an operation root is typed as. A text, form or binary body carries no model, and a
+    /// map or scalar root writes no class, so only a reference, a union base or a registered inline
+    /// model is kept.
     /// </summary>
-    private static void Root(
-        Spec spec,
-        JsonElement schema,
-        string? model,
-        BodyKind kind,
-        HashSet<string> names)
-    {
-        if (kind != BodyKind.Json)
-        {
-            return;
-        }
-
-        if (SchemaTypes.Reference(schema) is { } reference)
-        {
-            if (spec.TypeNameOf(reference) is { } named)
-            {
-                names.Add(named);
-            }
-
-            return;
-        }
-
-        if (spec.UnionTypeName(schema) is { } union)
-        {
-            names.Add(union);
-            return;
-        }
-
-        if (model is { })
-        {
-            names.Add(model);
-        }
-    }
+    private static string? Root(Spec spec, JsonElement schema, string? model, BodyKind kind) =>
+        kind != BodyKind.Json
+            ? null
+            : SchemaTypes.Reference(schema) is { } reference
+                ? spec.TypeNameOf(reference)
+                : spec.UnionTypeName(schema) is { } union
+                    ? union
+                    : model;
 }

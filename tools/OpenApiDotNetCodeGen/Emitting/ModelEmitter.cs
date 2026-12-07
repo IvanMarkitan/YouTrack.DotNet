@@ -16,20 +16,18 @@ internal static class ModelEmitter
         CodeGenSettings settings)
     {
         var context = new Context(spec, new SchemaTyper(spec), plan, settings, directory);
-        var warnings = new List<string>();
-        var sources = new List<GeneratedSource>();
-        foreach (var schema in spec.Schemas)
-        {
-            if (schema.Root is SchemaRoot.Class)
-            {
-                sources.Add(Render(context, schema, warnings));
-            }
-        }
-
-        return (sources, warnings);
+        var rendered = spec.Schemas
+            .Where(static schema => schema.Root is SchemaRoot.Class)
+            .Select(schema => Render(context, schema))
+            .ToList();
+        return (
+            rendered.Select(static item => item.Source).ToList(),
+            rendered.SelectMany(static item => item.Warnings).ToList());
     }
 
-    private static GeneratedSource Render(Context context, SchemaInfo schema, List<string> warnings)
+    private static (GeneratedSource Source, IReadOnlyList<string> Warnings) Render(
+        Context context,
+        SchemaInfo schema)
     {
         var writer = CodeWriter.Empty;
         writer = writer.WithLine(string.IsNullOrWhiteSpace(schema.Description)
@@ -39,7 +37,7 @@ internal static class ModelEmitter
         var derived = context.Plan.Roots.GetValueOrDefault(schema.Name);
         var polymorphic = derived is not null;
 
-        WarnAboutFurtherDiscriminatorBases(context, schema, warnings);
+        var warnings = new List<string>(WarningsAboutFurtherDiscriminatorBases(context, schema));
         if (derived is not null)
         {
             writer = writer.WithLine(
@@ -70,11 +68,13 @@ internal static class ModelEmitter
             warnings.Add($"no model domain for {schema.Name}; writing it to {domain}.");
         }
 
-        return GeneratedFile.Render(
-            writer,
-            Path.Combine(context.Directory, domain, context.Settings.FileName(name)),
-            context.Settings.ContractsNamespace,
-            NamesObsoleteModel(context, schema, derived));
+        return (
+            GeneratedFile.Render(
+                writer,
+                Path.Combine(context.Directory, domain, context.Settings.FileName(name)),
+                context.Settings.ContractsNamespace,
+                NamesObsoleteModel(context, schema, derived)),
+            warnings);
     }
 
     /// <summary>
@@ -143,25 +143,13 @@ internal static class ModelEmitter
             // flags and allowed values: the component root is where a document usually says them.
             var referenced = ReferencedSchema(context, property.Schema);
 
-            var remarks = new List<string>();
-            if (property.ReadOnly || Carries(context, referenced, static schema => schema.ReadOnly))
-            {
-                remarks.Add("Read-only.");
-            }
+            var remarks = Remarks(
+                property.ReadOnly || Carries(context, referenced, static schema => schema.ReadOnly),
+                property.WriteOnly || Carries(context, referenced, static schema => schema.WriteOnly),
+                AllowedValues(property.Schema) ??
+                    (referenced is null ? null : AllowedValues(referenced.Shape)));
 
-            if (property.WriteOnly || Carries(context, referenced, static schema => schema.WriteOnly))
-            {
-                remarks.Add("Write-only.");
-            }
-
-            var allowed = AllowedValues(property.Schema) ??
-                (referenced is null ? null : AllowedValues(referenced.Shape));
-            if (allowed is not null)
-            {
-                remarks.Add(allowed);
-            }
-
-            if (remarks.Count > 0)
+            if (remarks.Length > 0)
             {
                 writer = writer.WithLine($"/// <remarks>{Naming.Xml(string.Join(' ', remarks))}</remarks>");
             }
@@ -186,83 +174,82 @@ internal static class ModelEmitter
         type is CsType.Model or CsType.List or CsType.Map ||
             type is CsType.Scalar { Kind: CsType.ScalarKind.String };
 
-    private static HashSet<string> InheritedPropertyNames(Context context, SchemaInfo schema)
+    private static HashSet<string> InheritedPropertyNames(Context context, SchemaInfo schema) =>
+        new(
+            Ancestors(context, schema).SelectMany(static parent => parent.Properties
+                .Select(static property => property.JsonName)),
+            StringComparer.Ordinal);
+
+    /// <summary>The base chain of <paramref name="schema"/>, nearest first.</summary>
+    private static IEnumerable<SchemaInfo> Ancestors(Context context, SchemaInfo schema)
     {
-        var names = new HashSet<string>(StringComparer.Ordinal);
         var current = schema.BaseName;
         while (current is not null && context.Spec.ByName.TryGetValue(current, out var parent))
         {
-            foreach (var property in parent.Properties)
-            {
-                names.Add(property.JsonName);
-            }
-
+            yield return parent;
             current = parent.BaseName;
         }
-
-        return names;
     }
+
+    /// <summary>The remark sentences a property carries, in the order the tag spells them.</summary>
+    private static string[] Remarks(bool readOnly, bool writeOnly, string? allowed) =>
+        [.. Flag(readOnly, "Read-only."), .. Flag(writeOnly, "Write-only."), .. Flag(allowed is not null, allowed)];
+
+    private static string[] Flag(bool on, string? text) => on && text is not null ? [text] : [];
 
     /// <summary>
     /// Reports a discriminator base that arrives only as a further <c>allOf</c> base. A C# class has
     /// one base, so the subtype cannot join that hierarchy and would silently stay outside it.
     /// </summary>
-    private static void WarnAboutFurtherDiscriminatorBases(
+    private static IReadOnlyList<string> WarningsAboutFurtherDiscriminatorBases(
         Context context,
-        SchemaInfo schema,
-        List<string> warnings)
+        SchemaInfo schema)
     {
         if (schema.ExtraBaseReferences.Count == 0)
         {
-            return;
+            return [];
         }
 
         var visited = new HashSet<string>(StringComparer.Ordinal);
         var reported = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var reference in schema.ExtraBaseReferences)
-        {
-            if (context.Spec.SchemaOf(reference) is { } source)
-            {
-                WarnAboutFurtherBase(context, schema, source, visited, reported, warnings);
-            }
-        }
+        return schema.ExtraBaseReferences
+            .Select(reference => context.Spec.SchemaOf(reference))
+            .OfType<SchemaInfo>()
+            .SelectMany(source => WarningsAboutFurtherBase(context, schema, source, visited, reported))
+            .ToList();
     }
 
-    private static void WarnAboutFurtherBase(
+    private static IReadOnlyList<string> WarningsAboutFurtherBase(
         Context context,
         SchemaInfo owner,
         SchemaInfo source,
         HashSet<string> visited,
-        HashSet<string> reported,
-        List<string> warnings)
+        HashSet<string> reported)
     {
         if (!visited.Add(source.Name))
         {
-            return;
+            return [];
         }
 
-        if (source.DiscriminatorProperty is not null &&
+        IReadOnlyList<string> self = source.DiscriminatorProperty is not null &&
             !DerivesFrom(context, owner, source.Name) &&
-            reported.Add(source.Name))
-        {
-            warnings.Add(
-                $"{owner.Name}: further allOf base {source.Name} carries a discriminator, but a C# " +
-                $"class has one base; {source.Name} gets no subtype for {owner.Name}.");
-        }
+            reported.Add(source.Name)
+                ? [$"{owner.Name}: further allOf base {source.Name} carries a discriminator, but a C# " +
+                   $"class has one base; {source.Name} gets no subtype for {owner.Name}."]
+                : [];
 
-        if (source.BaseReference is not null &&
-            context.Spec.SchemaOf(source.BaseReference) is { } parent)
-        {
-            WarnAboutFurtherBase(context, owner, parent, visited, reported, warnings);
-        }
+        var parent = source.BaseReference is not null &&
+            context.Spec.SchemaOf(source.BaseReference) is { } target
+                ? WarningsAboutFurtherBase(context, owner, target, visited, reported)
+                : [];
 
-        foreach (var inherited in source.ExtraBaseReferences)
-        {
-            if (context.Spec.SchemaOf(inherited) is { } further)
-            {
-                WarnAboutFurtherBase(context, owner, further, visited, reported, warnings);
-            }
-        }
+        var further = source.ExtraBaseReferences
+            .Select(reference => context.Spec.SchemaOf(reference))
+            .OfType<SchemaInfo>()
+            .SelectMany(inherited => WarningsAboutFurtherBase(context, owner, inherited, visited, reported))
+            .ToList();
+
+        return [.. self, .. parent, .. further];
     }
 
     /// <summary>True when <paramref name="name"/> is one of the C# bases of <paramref name="schema"/>.</summary>

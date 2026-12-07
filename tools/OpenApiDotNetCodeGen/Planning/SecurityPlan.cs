@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
@@ -18,77 +20,76 @@ internal sealed class SecurityPlan
     /// <summary>The names the client type already declares, so a scheme cannot shadow one.</summary>
     private static readonly string[] Reserved = ["DefaultBaseUrl", "Dispose"];
 
-    private readonly Dictionary<string, SecurityScheme> _schemes = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, string> _properties = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _used = new(Reserved, StringComparer.Ordinal);
+    private readonly IReadOnlyDictionary<string, SecurityScheme> _schemes;
+    private readonly IReadOnlyDictionary<string, string> _properties;
 
-    private SecurityPlan()
+    private SecurityPlan(
+        IReadOnlyDictionary<string, SecurityScheme> schemes,
+        IReadOnlyDictionary<string, string> properties,
+        IReadOnlyList<SecurityScheme> credentials)
     {
+        _schemes = schemes;
+        _properties = properties;
+        Credentials = credentials;
     }
 
     /// <summary>
     /// The schemes that become a property, in the order the operations first name them, so a
     /// re-export that only moves a path renames nothing.
     /// </summary>
-    public List<SecurityScheme> Credentials { get; } = [];
+    public IReadOnlyList<SecurityScheme> Credentials { get; }
 
     /// <summary>
     /// Reads the requirement every operation applies and collects what the client must declare.
     /// A name the document never declares, and a scheme whose shape no client carries, is reported
     /// once and then left to the caller.
     /// </summary>
-    public static SecurityPlan For(Spec spec, ICollection<string>? warnings = null)
+    public static SecurityPlan For(Spec spec, List<string>? warnings = null)
     {
-        var plan = new SecurityPlan();
-        var reported = new HashSet<string>(StringComparer.Ordinal);
-        var alternativesReported = false;
-
-        foreach (var operation in spec.Operations)
+        var operations = spec.Operations
+            .Where(static operation => operation.Security.Count > 0)
+            .ToList();
+        if (operations.FirstOrDefault(static operation => operation.Security.Count > 1) is { } alternative)
         {
-            if (operation.Security.Count == 0)
-            {
-                continue;
-            }
-
-            if (!alternativesReported && operation.Security.Count > 1)
-            {
-                alternativesReported = true;
-                warnings?.Add(
-                    $"security offers {operation.Security.Count} alternatives at " +
-                    $"{operation.Verb.ToUpperInvariant()} {operation.Path}; only the first is sent");
-            }
-
-            foreach (var name in operation.Security[0].Schemes)
-            {
-                if (!spec.SecuritySchemes.TryGetValue(name, out var scheme))
-                {
-                    if (reported.Add(name))
-                    {
-                        warnings?.Add(
-                            $"security names '{name}', which components.securitySchemes does not declare; " +
-                            "no credential is sent for it");
-                    }
-
-                    continue;
-                }
-
-                if (scheme.Kind == SecurityKind.Unsupported)
-                {
-                    if (reported.Add(name))
-                    {
-                        warnings?.Add(
-                            $"security scheme '{name}' ({scheme.Description}) is not generated; " +
-                            "no credential is sent for it");
-                    }
-
-                    continue;
-                }
-
-                plan.Add(scheme);
-            }
+            warnings?.Add(
+                $"security offers {alternative.Security.Count} alternatives at " +
+                $"{alternative.Verb.ToUpperInvariant()} {alternative.Path}; only the first is sent");
         }
 
-        return plan;
+        var named = operations
+            .SelectMany(static operation => operation.Security[0].Schemes)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        warnings?.AddRange(named
+            .Select(name => spec.SecuritySchemes.TryGetValue(name, out var scheme)
+                ? scheme.Kind == SecurityKind.Unsupported
+                    ? $"security scheme '{name}' ({scheme.Description}) is not generated; " +
+                        "no credential is sent for it"
+                    : null
+                : $"security names '{name}', which components.securitySchemes does not declare; " +
+                    "no credential is sent for it")
+            .OfType<string>());
+
+        var carried = named
+            .Select(name => spec.SecuritySchemes.GetValueOrDefault(name))
+            .OfType<SecurityScheme>()
+            .Where(static scheme => scheme.Kind is not SecurityKind.Bearer and not SecurityKind.Unsupported)
+            .DistinctBy(static scheme => scheme.Name, StringComparer.Ordinal)
+            .Aggregate(
+                (Schemes: new Dictionary<string, SecurityScheme>(StringComparer.Ordinal),
+                 Properties: new Dictionary<string, string>(StringComparer.Ordinal),
+                 Credentials: new List<SecurityScheme>(),
+                 Used: new HashSet<string>(Reserved, StringComparer.Ordinal)),
+                static (state, scheme) =>
+                {
+                    state.Schemes[scheme.Name] = scheme;
+                    state.Properties[scheme.Name] = PropertyName(Naming.Pascal(scheme.Name), state.Used);
+                    state.Credentials.Add(scheme);
+                    return state;
+                });
+
+        return new SecurityPlan(carried.Schemes, carried.Properties, carried.Credentials);
     }
 
     /// <summary>
@@ -96,51 +97,32 @@ internal sealed class SecurityPlan
     /// scheme the plan carries: a bearer scheme is left to the client's token constructor, and an
     /// unsupported one has already been reported.
     /// </summary>
-    public IReadOnlyList<SecurityScheme> Applied(OperationInfo operation)
-    {
-        if (operation.Security.Count == 0)
-        {
-            return [];
-        }
-
-        var applied = new List<SecurityScheme>();
-        foreach (var name in operation.Security[0].Schemes)
-        {
-            if (_schemes.TryGetValue(name, out var scheme) &&
-                scheme.Kind != SecurityKind.Bearer &&
-                scheme.Kind != SecurityKind.Unsupported)
-            {
-                applied.Add(scheme);
-            }
-        }
-
-        return applied;
-    }
+    public IReadOnlyList<SecurityScheme> Applied(OperationInfo operation) =>
+        operation.Security.Count == 0
+            ? []
+            : operation.Security[0].Schemes
+                .Select(name => _schemes.GetValueOrDefault(name))
+                .OfType<SecurityScheme>()
+                .Where(static scheme => scheme.Kind is not SecurityKind.Bearer and not SecurityKind.Unsupported)
+                .ToList();
 
     /// <summary>The property a scheme's credential is set through.</summary>
     public string Property(SecurityScheme scheme) => _properties[scheme.Name];
 
-    private void Add(SecurityScheme scheme)
+    /// <summary>The first name the client does not already declare, numbered when it is taken.</summary>
+    private static string PropertyName(string stem, HashSet<string> used)
     {
-        if (_schemes.ContainsKey(scheme.Name))
+        if (used.Add(stem))
         {
-            return;
+            return stem;
         }
 
-        _schemes[scheme.Name] = scheme;
-        if (scheme.Kind == SecurityKind.Bearer)
+        var suffix = 2;
+        while (!used.Add(stem + "_" + suffix.ToString(CultureInfo.InvariantCulture)))
         {
-            return;
+            suffix++;
         }
 
-        var stem = Naming.Pascal(scheme.Name);
-        var candidate = stem;
-        for (var suffix = 2; !_used.Add(candidate); suffix++)
-        {
-            candidate = stem + "_" + suffix;
-        }
-
-        _properties[scheme.Name] = candidate;
-        Credentials.Add(scheme);
+        return stem + "_" + suffix.ToString(CultureInfo.InvariantCulture);
     }
 }

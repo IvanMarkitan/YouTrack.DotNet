@@ -53,61 +53,61 @@ internal static class MultipartPlan
         // document that names its part something else does not rename the caller's arguments.
         var singleFile = fields.Count(field => SchemaTypes.IsBinary(field.Resolved)) == 1;
 
-        var parts = new List<MultipartPart>();
-        foreach (var (name, partSchema, resolved) in fields)
-        {
-            var encoding = PartEncoding(body.Encoding, name);
-            var mediaType = PartMediaType(encoding);
-            if (SchemaTypes.IsBinary(resolved))
+        var parts = fields
+            .Select(field =>
             {
-                // A file part is always required: the document names a part the request carries,
-                // and a caller cannot send a stream it never supplied.
-                var parameter = Unique(singleFile ? "file" : Naming.Camel(name), used);
-                parts.Add(new MultipartPart
+                var (name, partSchema, resolved) = field;
+                var encoding = PartEncoding(body.Encoding, name);
+                var mediaType = PartMediaType(encoding);
+                if (SchemaTypes.IsBinary(resolved))
                 {
-                    Name = name,
-                    Parameter = parameter,
-                    FileNameParameter = Unique(
-                        singleFile ? "fileName" : parameter.TrimStart('@') + "FileName",
-                        used),
-                    Kind = MultipartPartKind.File,
-                    MediaType = mediaType,
-                    Type = "Stream",
-                    Required = true,
-                });
-                continue;
-            }
+                    // A file part is always required: the document names a part the request carries,
+                    // and a caller cannot send a stream it never supplied.
+                    var parameter = Unique(singleFile ? "file" : Naming.Camel(name), used);
+                    return new MultipartPart
+                    {
+                        Name = name,
+                        Parameter = parameter,
+                        FileNameParameter = Unique(
+                            singleFile ? "fileName" : parameter.TrimStart('@') + "FileName",
+                            used),
+                        Kind = MultipartPartKind.File,
+                        MediaType = mediaType,
+                        Type = "Stream",
+                        Required = true,
+                    };
+                }
 
-            // An array of models is one part per entry only when the part explodes; the form
-            // serialization has no comma-joined form for anything but a scalar, so a part that
-            // turns explode off sends the array as one JSON part.
-            if (ArrayElementOf(resolved, typer, settings) is { } element)
-            {
-                parts.Add(new MultipartPart
+                // An array of models is one part per entry only when the part explodes; the form
+                // serialization has no comma-joined form for anything but a scalar, so a part that
+                // turns explode off sends the array as one JSON part.
+                if (ArrayElementOf(resolved, typer, settings) is { } element)
+                {
+                    return new MultipartPart
+                    {
+                        Name = name,
+                        Parameter = Unique(Naming.Camel(name), used),
+                        Kind = MultipartPartKind.Many,
+                        ItemKind = element.Kind,
+                        Type = $"IReadOnlyList<{element.Type}>",
+                        MediaType = mediaType,
+                        Explode = Explodes(encoding),
+                        Required = required.Contains(name),
+                    };
+                }
+
+                var mapped = typer.Map(partSchema, model => settings.Contract(model));
+                return new MultipartPart
                 {
                     Name = name,
                     Parameter = Unique(Naming.Camel(name), used),
-                    Kind = MultipartPartKind.Many,
-                    ItemKind = element.Kind,
-                    Type = $"IReadOnlyList<{element.Type}>",
+                    Kind = ScalarKind(mapped) ?? MultipartPartKind.Json,
+                    Type = mapped.Text,
                     MediaType = mediaType,
-                    Explode = Explodes(encoding),
                     Required = required.Contains(name),
-                });
-                continue;
-            }
-
-            var mapped = typer.Map(partSchema, model => settings.Contract(model));
-            parts.Add(new MultipartPart
-            {
-                Name = name,
-                Parameter = Unique(Naming.Camel(name), used),
-                Kind = ScalarKind(mapped) ?? MultipartPartKind.Json,
-                Type = mapped.Text,
-                MediaType = mediaType,
-                Required = required.Contains(name),
-            });
-        }
+                };
+            })
+            .ToList();
 
         return parts;
     }

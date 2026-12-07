@@ -72,29 +72,24 @@ internal sealed class JsonSchemaEmitter
             return;
         }
 
-        foreach (var entry in schemas.EnumerateObject())
-        {
-            var type = Naming.Pascal(entry.Name);
-            var folder = _settings.ModelDomain(type);
-            _components[entry.Name] = new Component(
+        _components = schemas.EnumerateObject().ToDictionary(
+            static entry => entry.Name,
+            entry => new Component(
                 entry.Value,
-                Path.Combine(_directory, folder, type + ".schema.json"));
-        }
+                Path.Combine(
+                    _directory,
+                    _settings.ModelDomain(Naming.Pascal(entry.Name)),
+                    Naming.Pascal(entry.Name) + ".schema.json")),
+            StringComparer.Ordinal);
     }
 
     /// <summary>Renders one file per component schema.</summary>
-    public IReadOnlyList<GeneratedSource> Emit()
-    {
-        var sources = new List<GeneratedSource>();
-        foreach (var (_, component) in _components)
-        {
-            sources.Add(new GeneratedSource(
+    public IReadOnlyList<GeneratedSource> Emit() =>
+        _components.Values
+            .Select(component => new GeneratedSource(
                 component.File,
-                SpecDocumentWriter.Render(Root(component), crlf: true)));
-        }
-
-        return sources;
-    }
+                SpecDocumentWriter.Render(Root(component), crlf: true)))
+            .ToList();
 
     /// <summary>The file body: the draft the file declares, then the schema itself.</summary>
     private JsonNode Root(Component component)
@@ -265,19 +260,12 @@ internal sealed class JsonSchemaEmitter
         };
     }
 
-    private JsonArray TranslateSchemas(JsonElement node, string currentFile)
-    {
-        var result = new JsonArray();
-        if (node.ValueKind == JsonValueKind.Array)
-        {
-            foreach (var item in node.EnumerateArray())
-            {
-                result.Add(Translate(item, currentFile));
-            }
-        }
-
-        return result;
-    }
+    private JsonArray TranslateSchemas(JsonElement node, string currentFile) =>
+        node.ValueKind == JsonValueKind.Array
+            ? new JsonArray(node.EnumerateArray()
+                .Select(item => Translate(item, currentFile))
+                .ToArray())
+            : new JsonArray();
 
     private JsonObject TranslateSchemaMap(JsonElement node, string currentFile)
     {
@@ -320,16 +308,10 @@ internal sealed class JsonSchemaEmitter
         return result;
     }
 
-    private JsonArray TranslateExtensionArray(JsonElement node, string currentFile)
-    {
-        var result = new JsonArray();
-        foreach (var item in node.EnumerateArray())
-        {
-            result.Add(TranslateExtension(item, currentFile));
-        }
-
-        return result;
-    }
+    private JsonArray TranslateExtensionArray(JsonElement node, string currentFile) =>
+        new(node.EnumerateArray()
+            .Select(item => TranslateExtension(item, currentFile))
+            .ToArray());
 
     /// <summary>
     /// A component reference becomes the path of its file, a pointer into its <c>$defs</c> adds the

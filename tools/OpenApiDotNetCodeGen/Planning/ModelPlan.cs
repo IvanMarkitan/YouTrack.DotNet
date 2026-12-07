@@ -11,28 +11,22 @@ internal sealed record ModelPlan(
 {
     public static ModelPlan From(Spec spec)
     {
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var schema in spec.Schemas)
-        {
-            foreach (var (value, target) in schema.DiscriminatorMapping)
-            {
-                if (spec.ByName.ContainsKey(target))
-                {
-                    values.TryAdd(target, value);
-                }
-            }
-        }
+        var values = spec.Schemas
+            .SelectMany(static schema => schema.DiscriminatorMapping)
+            .Where(pair => spec.ByName.ContainsKey(pair.Value))
+            .GroupBy(static pair => pair.Value, StringComparer.Ordinal)
+            .ToDictionary(
+                static group => group.Key,
+                static group => group.First().Key,
+                StringComparer.Ordinal);
 
-        var roots = new Dictionary<string, DerivedPlan>(StringComparer.Ordinal);
-        foreach (var schema in spec.Schemas)
-        {
-            if (EffectiveDiscriminator(spec, schema) is not { } property || schema.Children.Count == 0)
-            {
-                continue;
-            }
-
-            roots[schema.Name] = Derive(spec, values, schema, property);
-        }
+        var roots = spec.Schemas
+            .Select(schema => (Schema: schema, Property: EffectiveDiscriminator(spec, schema)))
+            .Where(static root => root.Property is not null && root.Schema.Children.Count > 0)
+            .ToDictionary(
+                static root => root.Schema.Name,
+                root => Derive(spec, values, root.Schema, root.Property!),
+                StringComparer.Ordinal);
 
         return new ModelPlan(values, roots);
     }
@@ -44,32 +38,33 @@ internal sealed record ModelPlan(
         string property)
     {
         var descendants = Descendants(spec, root);
-        var types = new List<DerivedType>();
-        var warnings = new List<string>();
-
         // The document names the base itself in the discriminator — a User-typed property carries
         // "$type": "User" — so the base answers to its own value before any subtype does.
         var own = values.GetValueOrDefault(root.Name, root.Name);
-        var used = new HashSet<string>(StringComparer.Ordinal) { own, property };
-        types.Add(new DerivedType(Naming.Pascal(root.Name), own));
-        foreach (var descendant in descendants)
+        var seed = (
+            Types: new List<DerivedType> { new(Naming.Pascal(root.Name), own) },
+            Warnings: new List<string>(),
+            Used: new HashSet<string>(StringComparer.Ordinal) { own, property });
+
+        var (types, warnings, _) = descendants.Aggregate(seed, (state, descendant) =>
         {
             var value = values.GetValueOrDefault(descendant, descendant);
-            if (!used.Add(value))
+            if (!state.Used.Add(value))
             {
                 var assigned = descendant;
-                for (var suffix = 2; !used.Add(assigned); suffix++)
+                for (var suffix = 2; !state.Used.Add(assigned); suffix++)
                 {
                     assigned = $"{descendant}_{suffix}";
                 }
 
-                warnings.Add(
+                state.Warnings.Add(
                     $"duplicate discriminator value '{value}' under {root.Name}; using '{assigned}' instead.");
                 value = assigned;
             }
 
-            types.Add(new DerivedType(Naming.Pascal(descendant), value));
-        }
+            state.Types.Add(new DerivedType(Naming.Pascal(descendant), value));
+            return state;
+        });
 
         return new DerivedPlan(property, descendants, types, warnings);
     }
@@ -94,27 +89,25 @@ internal sealed record ModelPlan(
 
     private static List<string> Descendants(Spec spec, SchemaInfo root)
     {
-        var result = new List<string>();
-        var queue = new Queue<string>(root.Children.OrderBy(static name => name, StringComparer.Ordinal));
-        while (queue.Count > 0)
-        {
-            var name = queue.Dequeue();
-            if (result.Contains(name))
-            {
-                continue;
-            }
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        return Levels(spec, root.Children.OrderBy(static name => name, StringComparer.Ordinal), seen).ToList();
+    }
 
-            result.Add(name);
-            if (spec.ByName.TryGetValue(name, out var schema))
-            {
-                foreach (var child in schema.Children.OrderBy(static child => child, StringComparer.Ordinal))
-                {
-                    queue.Enqueue(child);
-                }
-            }
-        }
-
-        return result;
+    /// <summary>
+    /// One breadth-first level of the subtype tree, in the order the document lists it: a parent's
+    /// children stay together and sorted, and the next level follows in the same parent order.
+    /// </summary>
+    private static IEnumerable<string> Levels(Spec spec, IEnumerable<string> names, HashSet<string> seen)
+    {
+        var level = names.Where(seen.Add).ToList();
+        return level.Count == 0
+            ? Enumerable.Empty<string>()
+            : level.Concat(Levels(
+                spec,
+                level.SelectMany(name => spec.ByName.TryGetValue(name, out var schema)
+                    ? schema.Children.OrderBy(static child => child, StringComparer.Ordinal)
+                    : Enumerable.Empty<string>()),
+                seen));
     }
 }
 

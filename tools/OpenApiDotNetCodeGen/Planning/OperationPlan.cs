@@ -122,8 +122,6 @@ internal sealed class OperationPlan
         string? parametersType = null)
     {
         settings ??= CodeGenSettings.Default;
-        var pathParameters = new List<(ParameterInfo Parameter, string Name)>();
-        var queryParameters = new List<(ParameterInfo Parameter, string Name)>();
         // The emitter declares these locals, so a parameter may not take the same name.
         var used = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -144,16 +142,14 @@ internal sealed class OperationPlan
                 ? $"{ParameterGroup.Argument}.{property}"
                 : name;
 
-        foreach (var parameter in operation.PathParameters)
-        {
-            pathParameters.Add((parameter, Unique(Naming.Camel(parameter.Name), used)));
-        }
-
-        foreach (var parameter in operation.QueryParameters)
-        {
-            queryParameters.Add(
-                (parameter, Access(parameter, Unique(Naming.Camel(parameter.Name), used))));
-        }
+        var pathParameters = operation.PathParameters
+            .Select(parameter => (Parameter: parameter, Name: Unique(Naming.Camel(parameter.Name), used)))
+            .ToList();
+        var queryParameters = operation.QueryParameters
+            .Select(parameter => (
+                Parameter: parameter,
+                Name: Access(parameter, Unique(Naming.Camel(parameter.Name), used))))
+            .ToList();
 
         var headerParameters = operation.HeaderParameters
             .Select(parameter => (Parameter: parameter, Name: Access(
@@ -214,16 +210,12 @@ internal sealed class OperationPlan
     }
 
     /// <summary>The property each of an operation's grouped parameters is read by.</summary>
-    private static Dictionary<ParameterInfo, string> Properties(OperationInfo operation, string recordName)
-    {
-        var properties = new Dictionary<ParameterInfo, string>(ReferenceEqualityComparer.Instance);
-        foreach (var member in ParameterGroup.Members(operation, recordName))
-        {
-            properties[member.Parameter] = member.Property;
-        }
-
-        return properties;
-    }
+    private static Dictionary<ParameterInfo, string> Properties(OperationInfo operation, string recordName) =>
+        ParameterGroup.Members(operation, recordName)
+            .ToDictionary(
+                static member => member.Parameter,
+                static member => member.Property,
+                (IEqualityComparer<ParameterInfo>)ReferenceEqualityComparer.Instance);
 
     public CodeWriter WriteDocumentation(CodeWriter writer)
     {
@@ -393,7 +385,7 @@ internal sealed class OperationPlan
 
     public static string BuildMethodName(OperationInfo operation)
     {
-        var builder = new StringBuilder(operation.Verb switch
+        var verb = operation.Verb switch
         {
             "get" => "Get",
             "post" => "Post",
@@ -406,15 +398,13 @@ internal sealed class OperationPlan
             "query" => "Query",
             // additionalOperations keys are sent as written, for example "COPY".
             _ => Naming.Pascal(operation.Verb.ToLowerInvariant()),
-        });
+        };
 
-        foreach (var segment in operation.Path.Split('/', StringSplitOptions.RemoveEmptyEntries))
-        {
-            builder.Append(RouteTemplate.Name(segment));
-        }
-
-        builder.Append("Async");
-        return builder.ToString();
+        return verb +
+            string.Concat(operation.Path
+                .Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .Select(RouteTemplate.Name)) +
+            "Async";
     }
 
     private string QueryParameter(ParameterInfo parameter, string name)

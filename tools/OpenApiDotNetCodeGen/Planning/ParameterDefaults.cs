@@ -34,48 +34,39 @@ internal static class ParameterDefaults
         IReadOnlyDictionary<ParameterInfo, string> Names,
         IReadOnlyList<Declaration> Declarations) For(IEnumerable<OperationInfo> operations)
     {
-        var names = new Dictionary<ParameterInfo, string>(ReferenceEqualityComparer.Instance);
-        var declarations = new List<Declaration>();
         var taken = new HashSet<string>(StringComparer.Ordinal);
 
-        var hoisted = new List<(OperationInfo Operation, ParameterInfo Parameter, string Expression)>();
-        foreach (var operation in operations)
-        {
-            // A grouped operation carries its defaults in the record, so a constant named here
-            // would be declared and never read.
-            if (ParameterGroup.Applies(operation))
-            {
-                continue;
-            }
-
-            foreach (var parameter in operation.QueryParameters
+        // A grouped operation carries its defaults in the record, so a constant named here would be
+        // declared and never read.
+        var hoisted = operations
+            .Where(static operation => !ParameterGroup.Applies(operation))
+            .SelectMany(operation => operation.QueryParameters
                 .Concat(operation.HeaderParameters)
-                .Concat(operation.CookieParameters))
-            {
-                if (parameter.Required ||
-                    QueryTyping.DefaultExpression(parameter, QueryTyping.KindOf(parameter))
-                        is not { } expression ||
-                    expression.Length <= Length)
-                {
-                    continue;
-                }
+                .Concat(operation.CookieParameters)
+                .Where(static parameter => !parameter.Required)
+                .Select(parameter => (
+                    Operation: operation,
+                    Parameter: parameter,
+                    Expression: QueryTyping.DefaultExpression(parameter, QueryTyping.KindOf(parameter)))))
+            .Where(static item => item.Expression is { } expression && expression.Length > Length)
+            .Select(static item => (item.Operation, item.Parameter, Expression: item.Expression!))
+            .ToList();
 
-                hoisted.Add((operation, parameter, expression));
-            }
-        }
+        var named = hoisted
+            .GroupBy(static item => item.Expression, StringComparer.Ordinal)
+            .Select(shared => (Name: Unique(Stem(shared), taken), Items: shared.ToList()))
+            .ToList();
 
-        foreach (var shared in hoisted.GroupBy(static item => item.Expression, StringComparer.Ordinal))
-        {
-            var name = Unique(Stem(shared), taken);
-            foreach (var item in shared)
-            {
-                names[item.Parameter] = name;
-            }
+        var names = named
+            .SelectMany(static shared => shared.Items.Select(item => (Parameter: item.Parameter, shared.Name)))
+            .ToDictionary(
+                static item => item.Parameter,
+                static item => item.Name,
+                (IEqualityComparer<ParameterInfo>)ReferenceEqualityComparer.Instance);
 
-            declarations.Add(new Declaration(name, shared.Key));
-        }
-
-        return (names, declarations);
+        return (
+            names,
+            named.Select(static shared => new Declaration(shared.Name, shared.Items[0].Expression)).ToList());
     }
 
     /// <summary>

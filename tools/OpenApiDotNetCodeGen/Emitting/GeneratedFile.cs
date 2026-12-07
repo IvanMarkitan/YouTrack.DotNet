@@ -24,19 +24,11 @@ internal static class GeneratedFile
     };
 
     /// <summary>The imports whose namespace <paramref name="body"/> names, in emit order.</summary>
-    public static IReadOnlyList<string> Required(string body)
-    {
-        var required = new List<string>();
-        foreach (var (targetNamespace, markers) in Imports)
-        {
-            if (markers.Any(marker => body.Contains(marker, StringComparison.Ordinal)))
-            {
-                required.Add(targetNamespace);
-            }
-        }
-
-        return required;
-    }
+    public static IReadOnlyList<string> Required(string body) =>
+        Imports
+            .Where(entry => entry.Markers.Any(marker => body.Contains(marker, StringComparison.Ordinal)))
+            .Select(static entry => entry.Namespace)
+            .ToList();
 
     /// <summary>
     /// Renders <paramref name="body"/> under the header and the namespace, beside the

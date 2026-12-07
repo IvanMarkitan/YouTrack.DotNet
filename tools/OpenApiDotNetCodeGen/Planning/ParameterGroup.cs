@@ -52,32 +52,39 @@ internal static class ParameterGroup
     internal static IReadOnlyList<Member> Members(OperationInfo operation, string recordName)
     {
         var used = new HashSet<string>(StringComparer.Ordinal);
-        var members = new List<Member>();
-        foreach (var parameter in operation.QueryParameters.Concat(operation.HeaderParameters))
+        return operation.QueryParameters
+            .Concat(operation.HeaderParameters)
+            .Select(parameter => ToMember(parameter, PropertyName(parameter.Name, recordName, used)))
+            .ToList();
+    }
+
+    private static Member ToMember(ParameterInfo parameter, string property)
+    {
+        var kind = QueryTyping.KindOf(parameter);
+        var type = QueryTyping.Type(kind);
+        var required = parameter.Required && !parameter.Nullable;
+        return new Member(
+            parameter,
+            property,
+            required ? type.TrimEnd('?') : type,
+            required,
+            parameter.Required ? null : QueryTyping.Default(parameter, kind));
+    }
+
+    private static string PropertyName(string parameterName, string recordName, HashSet<string> used)
+    {
+        var property = Naming.Pascal(parameterName.TrimStart('@'));
+        if (string.Equals(property, recordName, StringComparison.Ordinal))
         {
-            var property = Naming.Pascal(parameter.Name.TrimStart('@'));
-            if (string.Equals(property, recordName, StringComparison.Ordinal))
-            {
-                property += "_";
-            }
-
-            while (!used.Add(property))
-            {
-                property += "_";
-            }
-
-            var kind = QueryTyping.KindOf(parameter);
-            var type = QueryTyping.Type(kind);
-            var required = parameter.Required && !parameter.Nullable;
-            members.Add(new Member(
-                parameter,
-                property,
-                required ? type.TrimEnd('?') : type,
-                required,
-                parameter.Required ? null : QueryTyping.Default(parameter, kind)));
+            property += "_";
         }
 
-        return members;
+        while (!used.Add(property))
+        {
+            property += "_";
+        }
+
+        return property;
     }
 
     /// <summary>
@@ -92,49 +99,48 @@ internal static class ParameterGroup
         IReadOnlyDictionary<OperationInfo, string> names,
         CodeGenSettings settings)
     {
-        var sources = new List<GeneratedSource>();
-        var written = new List<string>();
-        foreach (var operation in spec.Operations)
-        {
-            if (!Applies(operation))
+        var rendered = spec.Operations
+            .Where(Applies)
+            .Select(operation =>
             {
-                continue;
-            }
-
-            var name = TypeName(names[operation], spec);
-            var writer = CodeWriter.Empty
-                .WithLine(
-                    $"/// <summary>The query and header parameters of " +
-                    $"<c>{Naming.Xml(operation.Verb.ToUpperInvariant() + " " + operation.Path)}</c>.</summary>")
-                .WithBlock($"public sealed record {name}", body =>
-                {
-                    var first = true;
-                    foreach (var member in Members(operation, name))
+                var name = TypeName(names[operation], spec);
+                var writer = CodeWriter.Empty
+                    .WithLine(
+                        $"/// <summary>The query and header parameters of " +
+                        $"<c>{Naming.Xml(operation.Verb.ToUpperInvariant() + " " + operation.Path)}</c>.</summary>")
+                    .WithBlock($"public sealed record {name}", body =>
                     {
-                        if (!first)
+                        var first = true;
+                        foreach (var member in Members(operation, name))
                         {
-                            body = body.WithLine();
+                            if (!first)
+                            {
+                                body = body.WithLine();
+                            }
+
+                            first = false;
+                            body = body
+                                .WithLine($"/// <summary>{Describe(member.Parameter)}</summary>")
+                                .WithLine(member.Required
+                                    ? $"public required {member.Type} {member.Property} {{ get; init; }}"
+                                    : $"public {member.Type} {member.Property} {{ get; init; }} = {member.Default};");
                         }
 
-                        first = false;
-                        body = body
-                            .WithLine($"/// <summary>{Describe(member.Parameter)}</summary>")
-                            .WithLine(member.Required
-                                ? $"public required {member.Type} {member.Property} {{ get; init; }}"
-                                : $"public {member.Type} {member.Property} {{ get; init; }} = {member.Default};");
-                    }
+                        return body;
+                    });
 
-                    return body;
-                });
+                return (
+                    Name: name,
+                    Source: GeneratedFile.Render(
+                        writer,
+                        Path.Combine(directory, ModelDirection.Requests, settings.FileName(name)),
+                        settings.ContractsNamespace));
+            })
+            .ToList();
 
-            sources.Add(GeneratedFile.Render(
-                writer,
-                Path.Combine(directory, ModelDirection.Requests, settings.FileName(name)),
-                settings.ContractsNamespace));
-            written.Add(name);
-        }
-
-        return (sources, written);
+        return (
+            rendered.Select(static item => item.Source).ToList(),
+            rendered.Select(static item => item.Name).ToList());
     }
 
     /// <summary>The document's description of a parameter, or the tag the member already spells out.</summary>

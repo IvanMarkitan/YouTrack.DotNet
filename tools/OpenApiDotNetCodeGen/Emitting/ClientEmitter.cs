@@ -29,39 +29,37 @@ internal sealed class ClientEmitter
 
     public IReadOnlyList<GeneratedSource> Emit()
     {
-        var sources = new List<GeneratedSource>();
         var groups = _spec.Operations
             .GroupBy(EndpointNaming.Group)
-            .OrderBy(static group => group.Key, StringComparer.Ordinal);
+            .OrderBy(static group => group.Key, StringComparer.Ordinal)
+            .Select(group => RenderFile(group.Key, Plans(group.Key, group)))
+            .ToList();
+        return RenderCredentialDeclarations() is { } credentials
+            ? [.. groups, credentials]
+            : groups;
+    }
 
-        foreach (var group in groups)
-        {
-            var endpoints = EndpointNaming.ForGroup(group, group.Key)
-                .ToDictionary(static item => item.Path, static item => item.Name, StringComparer.Ordinal);
-            var plans = group
-                .Select(operation => (
-                    Plan: OperationPlan.Create(
-                        operation,
-                        _names[operation],
-                        _spec.TypeNameOf,
-                        _spec.UnionTypeName,
-                        _typer,
-                        _settings,
-                        _defaults,
-                        ParameterGroup.Applies(operation)
-                            ? ParameterGroup.TypeName(_names[operation], _spec)
-                            : null),
-                    Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
-                .ToList();
-            sources.Add(RenderFile(group.Key, plans));
-        }
-
-        if (RenderCredentialDeclarations() is { } credentials)
-        {
-            sources.Add(credentials);
-        }
-
-        return sources;
+    private List<(OperationPlan Plan, string Endpoint)> Plans(
+        string group,
+        IEnumerable<OperationInfo> operations)
+    {
+        var endpoints = EndpointNaming.ForGroup(operations, group)
+            .ToDictionary(static item => item.Path, static item => item.Name, StringComparer.Ordinal);
+        return operations
+            .Select(operation => (
+                Plan: OperationPlan.Create(
+                    operation,
+                    _names[operation],
+                    _spec.TypeNameOf,
+                    _spec.UnionTypeName,
+                    _typer,
+                    _settings,
+                    _defaults,
+                    ParameterGroup.Applies(operation)
+                        ? ParameterGroup.TypeName(_names[operation], _spec)
+                        : null),
+                Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
+            .ToList();
     }
 
     /// <summary>
