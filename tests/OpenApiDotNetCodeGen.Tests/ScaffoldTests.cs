@@ -132,6 +132,56 @@ public sealed class ScaffoldTests
     }
 
     [Fact]
+    public void Generate_EmitsAFailureSurfaceWithTheHeadersAndTheParsedError()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var contracts = Path.Combine(root, "Acme.Contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // A failure is an envelope, not a throw: the headers travel on every response and a
+            // non-2xx status fills Error with the body parsed as JSON, so no exception type is
+            // emitted beside them.
+            var envelope = File.ReadAllText(Path.Combine(sdk, "Transport", "ApiResponse.cs"));
+            Assert.Contains("public IReadOnlyDictionary<string, string> Headers { get; }", envelope);
+            Assert.Contains("public ApiError? Error { get; }", envelope);
+            Assert.Contains("public bool IsSuccess => (int)StatusCode is >= 200 and < 300;", envelope);
+            Assert.Contains("public sealed class ApiResponse<T> : ApiResponse", envelope);
+
+            var error = File.ReadAllText(Path.Combine(sdk, "Transport", "ApiError.cs"));
+            Assert.Contains(
+                "public sealed record ApiError(HttpStatusCode StatusCode, Uri? RequestUri, string Body)",
+                error);
+            Assert.Contains("public JsonElement? Content { get; init; }", error);
+            Assert.Contains("public static ApiError Read(HttpStatusCode statusCode", error);
+
+            Assert.Empty(Directory.GetFiles(sdk, "*ApiException*.cs", SearchOption.AllDirectories));
+            Assert.Empty(Directory.GetFiles(contracts, "*ApiException*.cs", SearchOption.AllDirectories));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_WritesEveryFileTwoSpaceProjectFilesAndCrlfLines()
     {
         var root = Scratch();
