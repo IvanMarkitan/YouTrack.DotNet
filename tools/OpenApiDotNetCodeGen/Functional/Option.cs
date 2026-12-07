@@ -31,7 +31,11 @@ public readonly struct Option<T>
     /// </summary>
     public static Option<T> Some(T value)
     {
-        ArgumentNullException.ThrowIfNull(value);
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
         return new Option<T>(value);
     }
 

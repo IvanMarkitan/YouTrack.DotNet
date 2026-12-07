@@ -102,7 +102,7 @@ internal static class Naming
         var decoded = DecodeEntities(text);
         var linked = Link.Replace(decoded, static match => $"{match.Groups["label"].Value} ({match.Groups["href"].Value})");
         var untagged = Tag.Replace(linked, " ");
-        return string.Join(' ', untagged.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return string.Join(" ", untagged.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
     /// <summary>

@@ -36,6 +36,24 @@ public sealed class SourceGeneratorProjectTests
     }
 
     [Fact]
+    public void Project_TargetsWhatTheCompilerLoads()
+    {
+        var project = Project();
+
+        Assert.Equal("netstandard2.0", Property(project, "TargetFramework"));
+        Assert.DoesNotContain("RS1041", Property(project, "NoWarn") ?? string.Empty);
+    }
+
+    [Fact]
+    public void Core_AlsoTargetsWhatTheCompilerLoads()
+    {
+        var frameworks = (Property(Core(), "TargetFrameworks") ?? string.Empty)
+            .Split(';', StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal(["net10.0", "netstandard2.0"], frameworks);
+    }
+
+    [Fact]
     public void Solution_BuildsTheProject()
     {
         var paths = XDocument
@@ -55,6 +73,13 @@ public sealed class SourceGeneratorProjectTests
             "tools",
             "OpenApiDotNetCodeGen.SourceGenerator",
             "OpenApiDotNetCodeGen.SourceGenerator.csproj"));
+
+    private static XDocument Core() =>
+        XDocument.Load(Path.Combine(
+            Root(),
+            "tools",
+            "OpenApiDotNetCodeGen",
+            "OpenApiDotNetCodeGen.csproj"));
 
     private static string? Property(XDocument project, string name) =>
         project.Descendants(name).Select(element => element.Value).FirstOrDefault();

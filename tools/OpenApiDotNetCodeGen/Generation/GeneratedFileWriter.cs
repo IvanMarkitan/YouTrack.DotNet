@@ -46,7 +46,7 @@ internal static class GeneratedFileWriter
         try
         {
             File.WriteAllText(temporary, text, Utf8);
-            File.Move(temporary, path, overwrite: true);
+            Framework.MoveFile(temporary, path, overwrite: true);
         }
         catch
         {

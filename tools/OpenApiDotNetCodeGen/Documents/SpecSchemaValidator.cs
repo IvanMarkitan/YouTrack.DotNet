@@ -5,13 +5,12 @@ using Json.Schema;
 
 namespace OpenApiDotNetCodeGen;
 
-/// <summary>One place where a document stops matching the official OpenAPI JSON Schema.</summary>
-public sealed record SchemaFinding(string Location, string Message);
-
 /// <summary>
 /// Validates a document against the JSON Schema published with its OpenAPI version, so the
 /// generator's input contract is the specification's contract and not a local approximation.
 /// The schemas are embedded from spec.openapis.org; see <c>tools/vendor_openapi_schemas.py</c>.
+/// JsonSchema.Net targets the NET runtimes only, so this file is left out of the netstandard2.0
+/// build the analyzer loads; see <c>CodeGenerator.Validate</c>.
 /// </summary>
 internal static class SpecSchemaValidator
 {

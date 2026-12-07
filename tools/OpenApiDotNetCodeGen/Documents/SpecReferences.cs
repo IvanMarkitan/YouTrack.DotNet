@@ -428,7 +428,7 @@ internal static class SpecReferences
             foreach (var character in name)
             {
                 builder.Append(
-                    char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-'
+                    Framework.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-'
                         ? character
                         : '-');
             }

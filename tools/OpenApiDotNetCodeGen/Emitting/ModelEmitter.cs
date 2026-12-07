@@ -151,7 +151,7 @@ internal static class ModelEmitter
 
             if (remarks.Length > 0)
             {
-                writer = writer.WithLine($"/// <remarks>{Naming.Xml(string.Join(' ', remarks))}</remarks>");
+                writer = writer.WithLine($"/// <remarks>{Naming.Xml(string.Join(" ", remarks))}</remarks>");
             }
 
             if (property.Deprecated || referenced?.Deprecated == true)

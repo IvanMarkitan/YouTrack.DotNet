@@ -37,11 +37,11 @@ internal static class ProjectScaffolder
         List<string> warnings,
         string? solutionName = null)
     {
-        var sdkProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(sdkDirectory));
-        var contractsProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(contractsDirectory));
+        var sdkProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(sdkDirectory));
+        var contractsProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(contractsDirectory));
         var apiProject = apiDirectory is null
             ? null
-            : Path.GetFileName(Path.TrimEndingDirectorySeparator(apiDirectory));
+            : Path.GetFileName(Framework.TrimEndingDirectorySeparator(apiDirectory));
         var package = PackageBlock.From(options, sdkProject, apiProject, contractsProject);
 
         // The checked-in runtime files carry no trailing newline while the csproj files do, so the
@@ -121,7 +121,7 @@ internal static class ProjectScaffolder
         {
             // A consumer is a runnable app rather than a package, so it references the Sdk and carries
             // no package block of its own; the scaffold never overwrites one that exists.
-            var consumerProject = Path.GetFileName(Path.TrimEndingDirectorySeparator(consumerDirectory));
+            var consumerProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(consumerDirectory));
             files.Add((
                 Path.Combine(consumerDirectory, consumerProject + ".csproj"),
                 ConsumerProjectFile(consumerProject, settings.Namespace, sdkProject),
@@ -194,8 +194,8 @@ internal static class ProjectScaffolder
         string? consumerDirectory,
         string? solutionName = null)
     {
-        var sdk = Path.TrimEndingDirectorySeparator(sdkDirectory);
-        var application = apiDirectory is null ? null : Path.TrimEndingDirectorySeparator(apiDirectory);
+        var sdk = Framework.TrimEndingDirectorySeparator(sdkDirectory);
+        var application = apiDirectory is null ? null : Framework.TrimEndingDirectorySeparator(apiDirectory);
 
         // The split container names the solution and holds it; without one the SDK project is named
         // and the folder beside it holds the file.
@@ -220,11 +220,11 @@ internal static class ProjectScaffolder
         }
 
         var lines = new List<string> { "<Solution>" };
-        foreach (var folder in projects.Select(Path.TrimEndingDirectorySeparator))
+        foreach (var folder in projects.Select(Framework.TrimEndingDirectorySeparator))
         {
             var leaf = Path.GetFileName(folder);
-            var relative = Path
-                .GetRelativePath(directory, Path.Combine(folder, leaf + ".csproj"))
+            var relative = Framework
+                .RelativePath(directory, Path.Combine(folder, leaf + ".csproj"))
                 .Replace('\\', '/');
             lines.Add($"  <Project Path=\"{Xml(relative)}\" />");
         }

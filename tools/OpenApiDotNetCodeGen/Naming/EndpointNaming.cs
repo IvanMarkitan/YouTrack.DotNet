@@ -78,7 +78,7 @@ internal static class EndpointNaming
         var segments = Segments(operation);
         var index = FirstResourceIndex(segments);
         var end = index < segments.Length && !segments[index].StartsWith('{') ? index + 1 : index;
-        return string.Join('/', segments[..end]);
+        return string.Join("/", segments.Take(end));
     }
 
     /// <summary>The path's segments, without the empty ones a leading or trailing slash leaves.</summary>
@@ -190,5 +190,5 @@ internal static class EndpointNaming
     }
 
     public static string Route(string path) =>
-        string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries));
+        string.Join("/", path.Split('/', StringSplitOptions.RemoveEmptyEntries));
 }

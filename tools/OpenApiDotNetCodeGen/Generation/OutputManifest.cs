@@ -20,7 +20,7 @@ internal static class OutputManifest
 
     /// <summary>How two recorded paths compare; Windows folds case, every other platform does not.</summary>
     public static StringComparer PathComparer { get; } =
-        OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        Framework.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     /// <summary>The manifest a scaffolded run keeps beside <paramref name="solutionFile"/>.</summary>
     public static string PathFor(string solutionFile) =>
@@ -28,9 +28,9 @@ internal static class OutputManifest
 
     /// <summary>The manifest's own spelling of a path: relative to it, with forward slashes.</summary>
     public static string Relative(string manifestPath, string path) =>
-        Path.GetRelativePath(Path.GetDirectoryName(manifestPath)!, path).Replace('\\', '/');
+        Framework.RelativePath(Path.GetDirectoryName(manifestPath)!, path).Replace('\\', '/');
 
-    public static string HashOf(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+    public static string HashOf(byte[] bytes) => Framework.Sha256Hex(bytes);
 
     /// <summary>
     /// Prunes what a previous run wrote and this one does not, records what this one wrote, and

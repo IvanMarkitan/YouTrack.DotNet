@@ -33,9 +33,9 @@ samples/YouTrack.DotNet.Sample/
 └── Scenarios/                      61 use cases in 18 folders, plus ISampleScenario and ScenarioBase
 tests/YouTrack.DotNet.Tests/        offline xUnit suite for the client
 tests/YouTrack.DotNet.Sample.Tests/ the sample scenarios replayed against canned JSON
-tools/OpenApiDotNetCodeGen/                   the generator library: reader, lint, plans, emitters and schemas
+tools/OpenApiDotNetCodeGen/                   the generator library, net10.0 and netstandard2.0: reader, lint, plans, emitters and schemas
 tools/OpenApiDotNetCodeGen.Cli/               the generator CLI: arguments, output and exit codes
-tools/OpenApiDotNetCodeGen.SourceGenerator/   the Roslyn analyzer package that builds against the core
+tools/OpenApiDotNetCodeGen.SourceGenerator/   the Roslyn analyzer package, netstandard2.0, that builds against the core
 tools/generate_wiki.py              rebuilds the reference pages under docs/wiki/
 docs/wiki/                          this documentation
 .github/                            CI workflow, issue and pull-request templates, contribution docs

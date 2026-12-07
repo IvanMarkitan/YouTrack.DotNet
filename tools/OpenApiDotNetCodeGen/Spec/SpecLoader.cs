@@ -12,7 +12,7 @@ internal static class SpecLoader
     };
 
     /// <summary>The operation keys a path item may hold.</summary>
-    internal static IReadOnlySet<string> Verbs => VerbSet;
+    internal static ISet<string> Verbs => VerbSet;
 
     /// <summary>
     /// An HTTP method is sent as a token — the <c>tchar</c> set of RFC 9110 — which is the rule
@@ -29,7 +29,7 @@ internal static class SpecLoader
 
         foreach (var character in method)
         {
-            if (!char.IsAsciiLetterOrDigit(character) && "!#$%&'*+-.^_`|~".IndexOf(character) < 0)
+            if (!Framework.IsAsciiLetterOrDigit(character) && "!#$%&'*+-.^_`|~".IndexOf(character) < 0)
             {
                 return false;
             }

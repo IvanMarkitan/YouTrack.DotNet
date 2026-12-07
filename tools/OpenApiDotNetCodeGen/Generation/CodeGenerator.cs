@@ -48,7 +48,7 @@ public static class CodeGenerator
                 ? Ok(run with
                 {
                     Document = loaded.Value,
-                    SchemaVersion = SpecSchemaValidator.VersionOf(loaded.Value),
+                    SchemaVersion = SpecDocument.Dialect(loaded.Value),
                 })
                 : Fatal(run, loaded.Failure);
         }
@@ -70,11 +70,17 @@ public static class CodeGenerator
             return Ok(run);
         }
 
+#if NETSTANDARD2_0
+        // The check reads the official schema through JsonSchema.Net, which targets the NET
+        // runtimes only, so the analyzer-facing build parses and emits without it.
+        return Ok(run);
+#else
         var findings = SpecSchemaValidator.Validate(run.Document!);
         var checkedRun = run with { SchemaChecked = true, SchemaFindings = findings };
         return findings.Count > 0
             ? Result<GenerationRun, GenerationStop>.Fail(new GenerationStop.SchemaInvalid(checkedRun))
             : Ok(checkedRun);
+#endif
     }
 
     /// <summary>
@@ -750,24 +756,25 @@ public static class CodeGenerator
     private static bool SameFile(string left, string right) =>
         Path.GetFullPath(left).Equals(
             Path.GetFullPath(right),
-            OperatingSystem.IsWindows()
+            Framework.IsWindows()
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal);
 
     /// <summary>True when one path holds the other, or they are the same, so a swap of one hits the other.</summary>
     private static bool Overlaps(string left, string right)
     {
-        var comparison = OperatingSystem.IsWindows()
+        var comparison = Framework.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
-        var one = Path.TrimEndingDirectorySeparator(Path.GetFullPath(left));
-        var two = Path.TrimEndingDirectorySeparator(Path.GetFullPath(right));
+        var one = Framework.TrimEndingDirectorySeparator(Path.GetFullPath(left));
+        var two = Framework.TrimEndingDirectorySeparator(Path.GetFullPath(right));
         return one.Equals(two, comparison) ||
             one.StartsWith(two + Path.DirectorySeparatorChar, comparison) ||
             two.StartsWith(one + Path.DirectorySeparatorChar, comparison);
     }
 
     /// <summary>Checks a document against the official schema without writing anything.</summary>
+#if NET10_0_OR_GREATER
     public static SpecValidationResult Validate(string specPath)
     {
         JsonObject document;
@@ -792,4 +799,5 @@ public static class CodeGenerator
             Findings = SpecSchemaValidator.Validate(document),
         };
     }
+#endif
 }

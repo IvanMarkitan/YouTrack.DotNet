@@ -352,7 +352,7 @@ internal sealed class JsonSchemaEmitter
             return fragment.Length == 0 ? "#" : "#" + fragment;
         }
 
-        var relative = Path.GetRelativePath(Path.GetDirectoryName(currentFile)!, target.File)
+        var relative = Framework.RelativePath(Path.GetDirectoryName(currentFile)!, target.File)
             .Replace('\\', '/');
         return fragment.Length == 0 ? relative : relative + "#" + fragment;
     }
