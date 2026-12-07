@@ -87,6 +87,31 @@ error stopped it before emission) and `Failed` (a load, plan or emission error).
    `<solution>.apigen.manifest.json`, and a run with `--clean` deletes the recorded files it no longer
    writes while they are unchanged.
 
+## Versions
+
+`Documents/SpecDocument.IsSupportedVersion` accepts 3.0.x, 3.1.x and 3.2.x, and no version is
+generated whole. What each still lacks:
+
+* **3.0** — the home ground, and the checked-in document is 3.0.1, but the 3.0 dialect is the one
+  without JSON Schema 2020-12: a boolean schema is a lint error naming the position
+  (`LintFinding.BooleanSchemaInOpenApi30`), where 3.1 and 3.2 read `true` as raw JSON. Read as
+  nothing, in every version: a callback, a response `link`, a union (typed
+  `JsonElement`), a scalar or array root, a second security alternative, a path- or
+  operation-level `servers` entry and a response header.
+* **3.1** — accepted and schema-validated, and the spellings it introduced are read: a `type` array
+  including `"null"`, `$defs` wherever it is written, and a stray `nullable` exchanged for that
+  union (`LintFinding.NullableRewritten`). What it still lacks is the rest of JSON Schema 2020-12 —
+  `prefixItems`, `patternProperties`, `dependentSchemas`, `if`/`then`/`else`, `const`,
+  `propertyNames`, `unevaluatedProperties`/`unevaluatedItems`, `contains`, `contentEncoding`,
+  `$anchor`/`$id` and a numeric `exclusiveMinimum` are not modelled, so a document that leans on them
+  generates with a looser type rather than failing. `webhooks` warn and are not generated.
+* **3.2** — the thinnest of the three: the `query` verb, `additionalOperations` and the `querystring`
+  parameter reach the emitted client, while an item's `itemSchema` and a tag's hierarchical parent are
+  not modelled at all, and `webhooks` is still only a warning.
+
+`CodeGenerator.Validate` proves a document conforms to the official schema for its dialect; it says
+nothing about how faithfully the emitted client follows it.
+
 ## Folders
 
 | Folder | Contents |
