@@ -417,7 +417,7 @@ internal sealed class OperationPlan
     {
         var signature = new List<string>();
         var optional = new List<(string Line, bool Required)>();
-        signature.AddRange(PathParameters.Select(static item => $"string {item.Name}"));
+        signature.AddRange(PathParameters.Select(item => PathParameter(item.Parameter, item.Name)));
 
         if (Operation.Body is { IsMultipart: true })
         {
@@ -554,6 +554,14 @@ internal sealed class OperationPlan
         string.Concat(path
             .Split('/', StringSplitOptions.RemoveEmptyEntries)
             .Select(RouteTemplate.Name));
+
+    /// <summary>
+    /// The signature line a path parameter takes. A path parameter is required by the document —
+    /// the route cannot be written without it — so it carries no default and no <c>?</c>, and its
+    /// style only decides how the value is written into the template.
+    /// </summary>
+    private static string PathParameter(ParameterInfo parameter, string name) =>
+        $"{QueryTyping.Type(QueryTyping.KindOf(parameter)).TrimEnd('?')} {name}";
 
     private string QueryParameter(ParameterInfo parameter, string name)
     {

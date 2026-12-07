@@ -11,12 +11,16 @@ internal static class QueryTyping
 {
     /// <summary>
     /// The kind a parameter is carried as. The <c>deepObject</c> style is the one query style that
-    /// expands into a pair per member, so it is answered before the schema decides the type.
+    /// expands into a pair per member, and a header's <c>simple</c> style is the one header style
+    /// whose object form <c>explode</c> changes, so both are answered before the schema decides
+    /// the type.
     /// </summary>
     internal static QueryKind KindOf(ParameterInfo parameter) =>
         parameter.In == "query" && parameter.Style == "deepObject"
             ? QueryKind.DeepObject
-            : KindOf(parameter.Schema);
+            : parameter.In == "header" && SchemaType(parameter.Schema) == "object"
+                ? QueryKind.HeaderObject
+                : KindOf(parameter.Schema);
 
     /// <summary>
     /// The C# type a query, header or cookie parameter is carried as, written nullable because the
@@ -34,6 +38,7 @@ internal static class QueryTyping
         QueryKind.LongArray => "IReadOnlyList<long>?",
         QueryKind.Json => "JsonElement?",
         QueryKind.DeepObject => "IReadOnlyDictionary<string, string?>?",
+        QueryKind.HeaderObject => "IReadOnlyDictionary<string, string?>?",
         _ => "string?",
     };
 
@@ -140,6 +145,13 @@ internal static class QueryTyping
         /// shape and only the caller knows which keys the filter holds.
         /// </summary>
         DeepObject,
+
+        /// <summary>
+        /// A <c>simple</c> header parameter whose schema is an object: the caller supplies one
+        /// string per member, and the emitter writes the pair form the header's <c>explode</c>
+        /// decides — <c>key=value</c> pairs when exploded, key and value alternating when not.
+        /// </summary>
+        HeaderObject,
 
         /// <summary>A reference that names no component schema, carried as <c>JsonElement</c>.</summary>
         Json,

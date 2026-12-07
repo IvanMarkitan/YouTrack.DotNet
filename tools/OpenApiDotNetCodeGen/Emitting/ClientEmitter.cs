@@ -210,7 +210,7 @@ internal sealed class ClientEmitter
 
         var endpoint = $"ApiEndpoints.{group}.{endpointName}";
         var pathArguments = plan.PathParameters
-            .Select(static item => $"Uri.EscapeDataString({item.Name})")
+            .Select(item => PathArgument(item.Parameter, item.Name, plan))
             .ToList();
         var pathExpression = pathArguments.Count == 0
             ? endpoint
@@ -495,7 +495,7 @@ internal sealed class ClientEmitter
             : $"if ({name} is not null) ";
 
     private static string HeaderValue(ParameterInfo parameter, string name, string entry) =>
-        QueryTyping.KindOf(parameter.Schema) switch
+        QueryTyping.KindOf(parameter) switch
         {
             QueryKind.String => NonNullable(parameter) ? name : $"{name}!",
             QueryKind.Boolean =>
@@ -507,6 +507,11 @@ internal sealed class ClientEmitter
                     ? $"{name}.ToString(CultureInfo.InvariantCulture)"
                     : $"{name}.Value.ToString(CultureInfo.InvariantCulture)",
             QueryKind.Json => $"JsonQueryString({name})",
+            QueryKind.HeaderObject when parameter.Explode =>
+                $"string.Join(\",\", {name}.Select(static {entry} => {entry}.Key + \"=\" + {entry}.Value))",
+            QueryKind.HeaderObject =>
+                $"string.Join(\",\", {name}.SelectMany(static {entry} => new[] " +
+                $"{{ {entry}.Key, {entry}.Value ?? string.Empty }}))",
             _ => ArrayValue(parameter, name, entry, ","),
         };
 
@@ -529,6 +534,55 @@ internal sealed class ClientEmitter
             QueryKind.BooleanArray =>
                 $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static {entry} => {entry} ? \"true\" : \"false\"))",
             _ => $"string.Join(\"{Naming.Literal(separator)}\", {name}.Select(static {entry} => {entry}.ToString(CultureInfo.InvariantCulture)))",
+        };
+
+    /// <summary>
+    /// The C# expression one path parameter contributes to the route: every value escaped on its
+    /// own, in the form the parameter's style names. <c>simple</c> writes the value bare,
+    /// <c>label</c> prefixes a dot, and <c>matrix</c> writes <c>name=</c> after a semicolon; a list
+    /// is one part per value when exploded and comma-joined when not, except that a <c>label</c>
+    /// list joins on a dot either way.
+    /// </summary>
+    private static string PathArgument(ParameterInfo parameter, string name, OperationPlan plan)
+    {
+        var matrix = Naming.Literal(";" + parameter.Name + "=");
+        var text = PathText(parameter, name);
+        var kind = QueryTyping.KindOf(parameter);
+        if (kind is not (QueryKind.StringArray or QueryKind.BooleanArray
+            or QueryKind.IntegerArray or QueryKind.LongArray))
+        {
+            return parameter.Style switch
+            {
+                "label" => $"\"{Naming.Literal(".")}\" + {text}",
+                "matrix" => $"\"{matrix}\" + {text}",
+                _ => text,
+            };
+        }
+
+        var entry = plan.EntryVariable(parameter.Name);
+        var item = $"Uri.EscapeDataString({ElementValue(parameter, entry)})";
+        var selector = $"{name}.Select(static {entry} => {item})";
+        switch (parameter.Style)
+        {
+            case "label":
+                return $"\"{Naming.Literal(".")}\" + " +
+                    $"string.Join(\"{Naming.Literal(parameter.Explode ? "." : ",")}\", {selector})";
+            case "matrix" when parameter.Explode:
+                return $"string.Join(\";\", {name}.Select(static {entry} => \"{matrix}\" + {item}))";
+            case "matrix":
+                return $"\"{matrix}\" + string.Join(\",\", {selector})";
+            default:
+                return $"string.Join(\",\", {selector})";
+        }
+    }
+
+    private static string PathText(ParameterInfo parameter, string name) =>
+        QueryTyping.KindOf(parameter) switch
+        {
+            QueryKind.Boolean => $"({name} ? \"true\" : \"false\")",
+            QueryKind.Integer or QueryKind.Long => $"{name}.ToString(CultureInfo.InvariantCulture)",
+            QueryKind.Json => $"Uri.EscapeDataString(JsonQueryString({name}))",
+            _ => $"Uri.EscapeDataString({name})",
         };
 
     private static string RawQueryExpression(

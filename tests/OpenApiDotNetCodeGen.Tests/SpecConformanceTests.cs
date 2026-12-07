@@ -1118,6 +1118,224 @@ public sealed class SpecConformanceTests
     }
 
     [Fact]
+    public void Emit_SerializesAPathParameterInItsDeclaredStyle()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/plain/{value}": {
+                  "get": {
+                    "parameters": [
+                      { "name": "value", "in": "path", "required": true, "schema": { "type": "string" } }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/labelled/{value}": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "value",
+                        "in": "path",
+                        "required": true,
+                        "style": "label",
+                        "schema": { "type": "string" }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/matrixed/{value}": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "value",
+                        "in": "path",
+                        "required": true,
+                        "style": "matrix",
+                        "schema": { "type": "string" }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains(
+            "BuildUri(BuildPath(ApiEndpoints.Plain.ByValue, Uri.EscapeDataString(value)), null)",
+            client);
+        Assert.Contains(
+            "BuildUri(BuildPath(ApiEndpoints.Labelled.ByValue, \".\" + Uri.EscapeDataString(value)), null)",
+            client);
+        Assert.Contains(
+            "BuildUri(BuildPath(ApiEndpoints.Matrixed.ByValue, \";value=\" + Uri.EscapeDataString(value)), null)",
+            client);
+    }
+
+    [Fact]
+    public void Emit_SerializesAPathListInItsDeclaredStyle()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/labels/{ids}": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "ids",
+                        "in": "path",
+                        "required": true,
+                        "style": "label",
+                        "explode": false,
+                        "schema": { "type": "array", "items": { "type": "string" } }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/points/{ids}": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "ids",
+                        "in": "path",
+                        "required": true,
+                        "style": "matrix",
+                        "explode": true,
+                        "schema": { "type": "array", "items": { "type": "string" } }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("IReadOnlyList<string> ids,", client);
+        Assert.Contains(
+            "\".\" + string.Join(\",\", ids.Select(static idsEntry => Uri.EscapeDataString(idsEntry)))",
+            client);
+        Assert.Contains(
+            "string.Join(\";\", ids.Select(static idsEntry => \";ids=\" + Uri.EscapeDataString(idsEntry)))",
+            client);
+    }
+
+    [Fact]
+    public void Emit_SerializesAHeaderObjectTheWayExplodeNamesIt()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/range": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-Range",
+                        "in": "header",
+                        "explode": true,
+                        "schema": {
+                          "type": "object",
+                          "properties": { "from": { "type": "string" }, "to": { "type": "string" } }
+                        }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/flat": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-Flat",
+                        "in": "header",
+                        "style": "simple",
+                        "explode": false,
+                        "schema": {
+                          "type": "object",
+                          "properties": { "from": { "type": "string" }, "to": { "type": "string" } }
+                        }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        Assert.Contains("IReadOnlyDictionary<string, string?>? xRange = null,", client);
+        Assert.Contains(
+            "\"X-Range\", string.Join(\",\", xRange.Select(static xRangeEntry => " +
+            "xRangeEntry.Key + \"=\" + xRangeEntry.Value))",
+            client);
+        Assert.Contains(
+            "\"X-Flat\", string.Join(\",\", xFlat.SelectMany(static xFlatEntry => new[] " +
+            "{ xFlatEntry.Key, xFlatEntry.Value ?? string.Empty }))",
+            client);
+    }
+
+    [Fact]
+    public void Emit_WritesAHeaderListAsOneValueInEitherExplodeMode()
+    {
+        var client = EmitClient(
+            """
+            {
+              "openapi": "3.2.1",
+              "info": { "title": "Documents", "version": "1.0" },
+              "paths": {
+                "/spread": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-Ids",
+                        "in": "header",
+                        "explode": true,
+                        "schema": { "type": "array", "items": { "type": "string" } }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/joined": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-Tags",
+                        "in": "header",
+                        "style": "simple",
+                        "explode": false,
+                        "schema": { "type": "array", "items": { "type": "string" } }
+                      }
+                    ],
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """);
+
+        // A header's simple style is comma-joined whether or not it is exploded.
+        Assert.Contains("""request.Headers.TryAddWithoutValidation("X-Ids", string.Join(",", xIds));""", client);
+        Assert.Contains("""request.Headers.TryAddWithoutValidation("X-Tags", string.Join(",", xTags));""", client);
+    }
+
+    [Fact]
     public void Analyze_AllowsBooleanSchemasIn31And32()
     {
         foreach (var version in new[] { "3.1.0", "3.2.1" })
