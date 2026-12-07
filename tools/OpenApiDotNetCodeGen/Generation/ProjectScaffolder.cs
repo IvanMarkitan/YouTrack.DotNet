@@ -366,6 +366,10 @@ internal static class ProjectScaffolder
     private static string Literal(string value) =>
         value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
 
+    /// <summary>The media types a webhook declares, as the array literal one dispatch case compares to.</summary>
+    private static string MediaTypeLiteral(WebhookReceiver receiver) =>
+        "[" + string.Join(", ", receiver.ContentTypes.Select(static type => "\"" + Literal(type) + "\"")) + "]";
+
     /// <summary>
     /// The API root the client names. A document may spell the default port out
     /// (<c>https://host:443/api/</c>); the URI form drops it, which is how the checked-in client reads.
@@ -1608,6 +1612,7 @@ internal static class ProjectScaffolder
         DispatcherHeader(text, settings);
         DispatchMethod(text, settings, receivers);
         DeliverMethod(text, settings);
+        AcceptsMethod(text);
         text.Append("}\n");
         return text.ToString();
     }
@@ -1630,8 +1635,9 @@ internal static class ProjectScaffolder
         text.Append("/// endpoint serves every webhook the document declares instead of one route per delivery.\n");
         text.Append("/// </summary>\n");
         text.Append("/// <remarks>\n");
-        text.Append("/// A delivery naming a webhook the document does not declare is answered as a\n");
-        text.Append("/// <see cref=\"ReceiverResult.Unknown(string)\"/> rather than thrown, so the host can answer it\n");
+        text.Append("/// A delivery naming a webhook the document does not declare, or carrying a media type that\n");
+        text.Append("/// webhook does not, is answered as a <see cref=\"ReceiverResult.Unknown(string)\"/> or a\n");
+        text.Append("/// <see cref=\"ReceiverResult.Refused(string)\"/> rather than thrown, so the host can answer it\n");
         text.Append("/// with a status code of its own.\n");
         text.Append("/// </remarks>\n");
         text.Append($"public sealed class {settings.ServiceName}ReceiverDispatcher\n");
@@ -1660,12 +1666,16 @@ internal static class ProjectScaffolder
         text.Append("    /// <paramref name=\"webhook\"/>, reading the body as the payload that webhook sends.\n");
         text.Append("    /// </summary>\n");
         text.Append("    /// <param name=\"webhook\">The webhook's key, as the document writes it under <c>webhooks</c>.</param>\n");
+        text.Append("    /// <param name=\"contentType\">\n");
+        text.Append("    /// The delivery's <c>Content-Type</c>, compared to the media types the webhook declares.\n");
+        text.Append("    /// </param>\n");
         text.Append("    /// <param name=\"payload\">The delivered body.</param>\n");
         text.Append("    /// <param name=\"cancellationToken\">A token that cancels the delivery before it starts.</param>\n");
         text.Append("    /// <returns>\n");
-        text.Append("    /// <see cref=\"ReceiverResult.Received(string)\"/> when the receiver read the delivery, or\n");
-        text.Append("    /// <see cref=\"ReceiverResult.Unknown(string)\"/> when the document declares no webhook by that\n");
-        text.Append("    /// name.\n");
+        text.Append("    /// <see cref=\"ReceiverResult.Received(string)\"/> when the receiver read the delivery,\n");
+        text.Append("    /// <see cref=\"ReceiverResult.Refused(string)\"/> when the webhook does not declare the\n");
+        text.Append("    /// delivery's media type, or <see cref=\"ReceiverResult.Unknown(string)\"/> when the document\n");
+        text.Append("    /// declares no webhook by that name.\n");
         text.Append("    /// </returns>\n");
         text.Append("    /// <exception cref=\"InvalidOperationException\">\n");
         text.Append("    /// The document declares the webhook but no receiver is registered for it.\n");
@@ -1673,6 +1683,7 @@ internal static class ProjectScaffolder
         text.Append("    /// <exception cref=\"JsonException\">The delivery carries no body.</exception>\n");
         text.Append("    public Task<ReceiverResult> DispatchAsync(\n");
         text.Append("        string webhook,\n");
+        text.Append("        string? contentType,\n");
         text.Append("        JsonElement payload,\n");
         text.Append("        CancellationToken cancellationToken = default)\n");
         text.Append("    {\n");
@@ -1683,10 +1694,12 @@ internal static class ProjectScaffolder
         foreach (var receiver in receivers)
         {
             text.Append($"            case \"{Literal(receiver.Webhook)}\":\n");
-            text.Append($"                return Deliver<{receiver.Interface}, {receiver.PayloadType}>(\n");
-            text.Append("                    webhook,\n");
-            text.Append("                    payload,\n");
-            text.Append("                    static (receiver, model) => receiver.Receive(model));\n");
+            text.Append($"                return Accepts(contentType, {MediaTypeLiteral(receiver)})\n");
+            text.Append($"                    ? Deliver<{receiver.Interface}, {receiver.PayloadType}>(\n");
+            text.Append("                        webhook,\n");
+            text.Append("                        payload,\n");
+            text.Append("                        static (receiver, model) => receiver.Receive(model))\n");
+            text.Append("                    : Task.FromResult(ReceiverResult.Refused(webhook));\n");
         }
 
         text.Append("            default:\n");
@@ -1727,10 +1740,44 @@ internal static class ProjectScaffolder
         text.Append("    }\n");
     }
 
+    /// <summary>Whether a delivery's content type is one the webhook declares, before its body is read.</summary>
+    private static void AcceptsMethod(StringBuilder text)
+    {
+        text.Append("\n");
+        text.Append("    /// <summary>\n");
+        text.Append("    /// True when the delivery's content type is one the webhook declares, so a body written in\n");
+        text.Append("    /// another representation is refused instead of read as JSON it does not claim to be.\n");
+        text.Append("    /// </summary>\n");
+        text.Append("    /// <param name=\"contentType\">\n");
+        text.Append("    /// The delivery's <c>Content-Type</c>, or <see langword=\"null\"/> when the host carries none.\n");
+        text.Append("    /// </param>\n");
+        text.Append("    /// <param name=\"declared\">The media types the webhook's document declares.</param>\n");
+        text.Append("    /// <returns>True when the type is declared and the body can be read.</returns>\n");
+        text.Append("    private static bool Accepts(string? contentType, string[] declared)\n");
+        text.Append("    {\n");
+        text.Append("        if (contentType is null)\n");
+        text.Append("        {\n");
+        text.Append("            return false;\n");
+        text.Append("        }\n\n");
+        text.Append("        var offered = contentType.Split(';')[0].Trim();\n");
+        text.Append("        foreach (var type in declared)\n");
+        text.Append("        {\n");
+        text.Append("            if (string.Equals(\n");
+        text.Append("                    type.Split(';')[0].Trim(),\n");
+        text.Append("                    offered,\n");
+        text.Append("                    StringComparison.OrdinalIgnoreCase))\n");
+        text.Append("            {\n");
+        text.Append("                return true;\n");
+        text.Append("            }\n");
+        text.Append("        }\n\n");
+        text.Append("        return false;\n");
+        text.Append("    }\n");
+    }
+
     /// <summary>
     /// The value a dispatched delivery comes to, written beside the dispatcher: the webhook it named
-    /// and whether a receiver read it, as three members so a host can answer a delivery it does not
-    /// know with a status code instead of an exception.
+    /// and whether a receiver read it, as a value so a host can answer a delivery it does not know,
+    /// or cannot read, with a status code instead of an exception.
     /// </summary>
     private static string ReceiverResultFile(CodeGenSettings settings) =>
         ReceiverResult.Replace("{{sdkNamespace}}", settings.Namespace, StringComparison.Ordinal);
@@ -1746,8 +1793,9 @@ internal static class ProjectScaffolder
         /// read it.
         /// </summary>
         /// <remarks>
-        /// A delivery naming a webhook the document does not declare is a value rather than an
-        /// exception, so a host can answer it with a status code of its own.
+        /// A delivery naming a webhook the document does not declare, or carrying a media type that
+        /// webhook does not, is a value rather than an exception, so a host can answer it with a
+        /// status code of its own.
         /// </remarks>
         public readonly record struct ReceiverResult
         {
@@ -1765,6 +1813,9 @@ internal static class ProjectScaffolder
 
                 /// <summary>The document declares no webhook by that name.</summary>
                 Unknown,
+
+                /// <summary>The webhook declares no such media type for its body.</summary>
+                Refused,
             }
 
             /// <summary>The webhook the delivery named, as the document writes it under <c>webhooks</c>.</summary>
@@ -1788,6 +1839,11 @@ internal static class ProjectScaffolder
             /// <param name="webhook">The name the delivery wrote.</param>
             /// <returns>The missed result.</returns>
             public static ReceiverResult Unknown(string webhook) => new(webhook, Outcome.Unknown);
+
+            /// <summary>Answers that the webhook declares no such media type for its body.</summary>
+            /// <param name="webhook">The webhook the delivery named.</param>
+            /// <returns>The refused result.</returns>
+            public static ReceiverResult Refused(string webhook) => new(webhook, Outcome.Refused);
         }
         """;
 

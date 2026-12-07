@@ -7,6 +7,12 @@ internal sealed record BodyInfo
     public required string ContentType { get; init; }
 
     /// <summary>
+    /// Every media type the body's content map declares, in document order, so a host can compare a
+    /// delivery's <c>Content-Type</c> to all of them rather than only to the one the generator read.
+    /// </summary>
+    public IReadOnlyList<string> ContentTypes { get; init; } = [];
+
+    /// <summary>
     /// True when the document's <c>requestBody</c> writes <c>required: true</c>. The specification
     /// makes an absent keyword mean optional, so only a literal true makes the argument required.
     /// </summary>
@@ -72,6 +78,7 @@ internal sealed record BodyInfo
     public bool Equals(BodyInfo? other) =>
         other is not null &&
         ContentType == other.ContentType &&
+        NodeEquality.SameSequence(ContentTypes, other.ContentTypes) &&
         Required == other.Required &&
         SchemaPointer == other.SchemaPointer &&
         Example == other.Example &&
@@ -86,12 +93,14 @@ internal sealed record BodyInfo
         NodeEquality.Combine(
             ContentType.GetHashCode(),
             NodeEquality.Combine(
-                NodeEquality.HashSchema(Schema),
+                NodeEquality.HashSequence(ContentTypes),
                 NodeEquality.Combine(
-                    NodeEquality.HashSchema(ItemSchema),
+                    NodeEquality.HashSchema(Schema),
                     NodeEquality.Combine(
-                        NodeEquality.HashSchema(Encoding),
+                        NodeEquality.HashSchema(ItemSchema),
                         NodeEquality.Combine(
-                            NodeEquality.HashSchema(PrefixEncoding),
-                            NodeEquality.HashSchema(ItemEncoding))))));
+                            NodeEquality.HashSchema(Encoding),
+                            NodeEquality.Combine(
+                                NodeEquality.HashSchema(PrefixEncoding),
+                                NodeEquality.HashSchema(ItemEncoding)))))));
 }

@@ -8,7 +8,15 @@ namespace OpenApiDotNetCodeGen;
 /// <param name="Webhook">The key the document writes in the root <c>webhooks</c> map.</param>
 /// <param name="Interface">The interface the host implements to read the delivery.</param>
 /// <param name="Payload">The type the interface's method takes, as the receiver names it.</param>
-internal sealed record WebhookReceiver(string Webhook, string Interface, string Payload)
+/// <param name="ContentTypes">
+/// The media types the webhook declares for its body, so a delivery in any other representation is
+/// refused rather than read as JSON it does not claim to be.
+/// </param>
+internal sealed record WebhookReceiver(
+    string Webhook,
+    string Interface,
+    string Payload,
+    IReadOnlyList<string> ContentTypes)
 {
     /// <summary>
     /// The type parameter a registration introduces for this receiver, named after the interface's

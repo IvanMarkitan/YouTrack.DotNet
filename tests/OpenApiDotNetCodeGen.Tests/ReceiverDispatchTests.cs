@@ -6,7 +6,8 @@ namespace OpenApiDotNetCodeGen.Tests;
 
 /// <summary>
 /// Drives a webhook delivery through the dispatcher a scaffolded tree carries, so the hosting path is
-/// proven to reach the receiver the document declares and to answer a name it does not declare.
+/// proven to reach the receiver the document declares, to refuse a representation it does not, and to
+/// answer a name it does not declare.
 /// </summary>
 public sealed class ReceiverDispatchTests
 {
@@ -18,19 +19,7 @@ public sealed class ReceiverDispatchTests
         {
             var spec = Path.Combine(root, "webhooks.json");
             File.WriteAllText(spec, Webhooks);
-            var result = CodeGenerator.Generate(new GenerationOptions
-            {
-                SpecPath = spec,
-                SdkDirectory = Path.Combine(root, "Acme.Sdk"),
-                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
-                Namespace = "Acme.Sdk",
-                ContractsNamespace = "Acme.Contracts",
-                ClientClassName = "AcmeClient",
-                ApiInterfaceName = "IAcmeApi",
-                ServiceName = "Acme",
-                FallbackBaseUrl = "https://acme.test/api/",
-                Scaffold = true,
-            });
+            var result = Generate(spec, root);
 
             Assert.Equal(GenerationStatus.Succeeded, result.Status);
             Assert.Contains(
@@ -40,7 +29,7 @@ public sealed class ReceiverDispatchTests
                 result.ScaffoldedFiles,
                 path => path.EndsWith("ReceiverResult.cs", StringComparison.Ordinal));
 
-            var facts = Drive(Load(result));
+            var facts = Drive(Load(result, Probe));
 
             // A declared webhook reaches the receiver registered for it, and the body is read as the
             // payload the document types, so the receiver reads the id the delivery wrote.
@@ -59,8 +48,55 @@ public sealed class ReceiverDispatchTests
         }
     }
 
-    /// <summary>Compiles the run's sources beside the dispatcher and loads them.</summary>
-    private static Assembly Load(GenerationResult result)
+    [Fact]
+    public void Dispatch_RefusesAMediaTypeTheWebhookDoesNotDeclare()
+    {
+        var root = Scratch();
+        try
+        {
+            var spec = Path.Combine(root, "media-types.json");
+            File.WriteAllText(spec, MediaTypeWebhooks);
+            var result = Generate(spec, root);
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var facts = Drive(Load(result, MediaTypeProbe));
+
+            // The document declares both concrete JSON and its own +json suffix, so either reaches
+            // the receiver, parameters and all.
+            Assert.Equal("Delivered", facts[0]);
+            Assert.Equal("Delivered", facts[1]);
+
+            // A representation the webhook does not declare is answered as a refusal, and the
+            // receiver never reads it.
+            Assert.Equal("Refused", facts[2]);
+            Assert.Equal("newIssue", facts[3]);
+            Assert.Equal("2", facts[4]);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>Generates the client from one document into a scratch folder.</summary>
+    private static GenerationResult Generate(string spec, string root) =>
+        CodeGenerator.Generate(new GenerationOptions
+        {
+            SpecPath = spec,
+            SdkDirectory = Path.Combine(root, "Acme.Sdk"),
+            ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+            Namespace = "Acme.Sdk",
+            ContractsNamespace = "Acme.Contracts",
+            ClientClassName = "AcmeClient",
+            ApiInterfaceName = "IAcmeApi",
+            ServiceName = "Acme",
+            FallbackBaseUrl = "https://acme.test/api/",
+            Scaffold = true,
+        });
+
+    /// <summary>Compiles the run's sources beside the probe and loads them.</summary>
+    private static Assembly Load(GenerationResult result, string probe)
     {
         var trees = result.Files
             .Where(static file => file.Path.EndsWith(".cs", StringComparison.Ordinal))
@@ -77,7 +113,7 @@ public sealed class ReceiverDispatchTests
             .Where(static file => !file.Path.EndsWith("AcmeJsonContext.cs", StringComparison.Ordinal))
             .Select(static file => CSharpSyntaxTree.ParseText(file.Text, path: file.Path))
             .Append(CSharpSyntaxTree.ParseText(JsonSettings, path: "AcmeJson.cs"))
-            .Append(CSharpSyntaxTree.ParseText(Probe, path: "Probe.cs"));
+            .Append(CSharpSyntaxTree.ParseText(probe, path: "Probe.cs"));
 
         var compilation = GeneratorHarness.Compilation().AddSyntaxTrees(trees);
         using var stream = new MemoryStream();
@@ -214,8 +250,10 @@ public sealed class ReceiverDispatchTests
                 using var document = JsonDocument.Parse("{\"id\":\"abc-123\"}");
                 var payload = document.RootElement.Clone();
 
-                var delivered = await dispatcher.DispatchAsync("newIssue", payload, CancellationToken.None);
-                var unknown = await dispatcher.DispatchAsync("notDeclared", payload, CancellationToken.None);
+                var delivered = await dispatcher.DispatchAsync(
+                    "newIssue", "application/json", payload, CancellationToken.None);
+                var unknown = await dispatcher.DispatchAsync(
+                    "notDeclared", "application/json", payload, CancellationToken.None);
 
                 return
                 [
@@ -250,6 +288,111 @@ public sealed class ReceiverDispatchTests
                 };
 
                 internal static JsonTypeInfo<T> TypeInfo<T>() => (JsonTypeInfo<T>)Options.GetTypeInfo(typeof(T))!;
+            }
+        }
+        """;
+
+    /// <summary>
+    /// A document whose one webhook declares two JSON representations, a concrete one and its own
+    /// <c>+json</c> suffix, so both reach the receiver while a text delivery is refused.
+    /// </summary>
+    private const string MediaTypeWebhooks =
+        """
+        {
+          "openapi": "3.1.0",
+          "info": { "title": "Acme", "version": "2026.3" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
+          "paths": {},
+          "webhooks": {
+            "newIssue": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": ["id"],
+                        "properties": { "id": { "type": "string" } }
+                      }
+                    },
+                    "application/vnd.acme+json": {
+                      "schema": {
+                        "type": "object",
+                        "required": ["id"],
+                        "properties": { "id": { "type": "string" } }
+                      }
+                    }
+                  }
+                },
+                "responses": { "204": { "description": "ok" } }
+              }
+            }
+          },
+          "components": { "schemas": {} }
+        }
+        """;
+
+    /// <summary>
+    /// The probe the content-type fact drives: one receiver counting what it reads, dispatched once
+    /// through each declared representation and once through a text delivery.
+    /// </summary>
+    private const string MediaTypeProbe =
+        """
+        using System;
+        using System.Text.Json;
+        using System.Threading;
+        using System.Threading.Tasks;
+        using Acme.Contracts;
+        using Acme.Sdk;
+
+        namespace Probe;
+
+        /// <summary>Counts the deliveries it read.</summary>
+        internal sealed class RecordingReceiver : INewIssueReceiver
+        {
+            internal int Reads { get; private set; }
+
+            public void Receive(NewIssuePayload payload) => Reads++;
+        }
+
+        /// <summary>The provider the dispatcher reads: one receiver, or nothing.</summary>
+        internal sealed class OneReceiver : IServiceProvider
+        {
+            private readonly object _receiver;
+
+            internal OneReceiver(object receiver) => _receiver = receiver;
+
+            public object? GetService(Type serviceType) =>
+                serviceType == typeof(INewIssueReceiver) ? _receiver : null;
+        }
+
+        /// <summary>Drives the dispatcher with each representation the document does and does not declare.</summary>
+        public static class Driver
+        {
+            /// <summary>Answers each dispatch's status, the refused webhook and how often the receiver read.</summary>
+            /// <returns>The three statuses, the refused name and the receiver's count.</returns>
+            public static async Task<object[]> RunAsync()
+            {
+                var receiver = new RecordingReceiver();
+                var dispatcher = new AcmeReceiverDispatcher(new OneReceiver(receiver));
+                using var document = JsonDocument.Parse("{\"id\":\"abc-123\"}");
+                var payload = document.RootElement.Clone();
+
+                var json = await dispatcher.DispatchAsync(
+                    "newIssue", "application/json", payload, CancellationToken.None);
+                var suffix = await dispatcher.DispatchAsync(
+                    "newIssue", "application/vnd.acme+json; charset=utf-8", payload, CancellationToken.None);
+                var text = await dispatcher.DispatchAsync(
+                    "newIssue", "text/plain", payload, CancellationToken.None);
+
+                return
+                [
+                    json.Status.ToString(),
+                    suffix.Status.ToString(),
+                    text.Status.ToString(),
+                    text.Webhook,
+                    receiver.Reads.ToString(),
+                ];
             }
         }
         """;

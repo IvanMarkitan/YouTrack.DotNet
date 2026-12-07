@@ -44,7 +44,11 @@ internal static class WebhookReceivers
             {
                 var typeName = Unique(taken, "I" + Naming.Pascal(delivery.Webhook.Name) + Suffix);
                 return (
-                    Receiver: new WebhookReceiver(delivery.Webhook.Name, typeName, delivery.Payload!.Value.Type),
+                    Receiver: new WebhookReceiver(
+                        delivery.Webhook.Name,
+                        typeName,
+                        delivery.Payload!.Value.Type,
+                        ContentTypes(delivery.Webhook.Operation)),
                     Source: GeneratedFile.Render(
                         Write(typeName, delivery.Webhook, delivery.Payload!.Value),
                         Path.Combine(
@@ -133,6 +137,20 @@ internal static class WebhookReceivers
                 ? (union, true)
                 : ("JsonElement", false);
     }
+
+    /// <summary>
+    /// The media types a webhook declares for its body, narrowed to the ones read as JSON: the
+    /// receiver deserializes the delivery, so a representation the document writes another way is
+    /// not one it could read. A body whose content map was not read keeps the media type the
+    /// generator selected, so a tree written before this list existed still dispatches.
+    /// </summary>
+    private static IReadOnlyList<string> ContentTypes(OperationInfo operation) =>
+        operation.Body is { } body
+            ? body.ContentTypes
+                .Where(MediaTypes.IsJson)
+                .DefaultIfEmpty(body.ContentType)
+                .ToList()
+            : [];
 
     /// <summary>
     /// The interface a webhook takes: its name read as an identifier behind the <c>I</c> convention,
