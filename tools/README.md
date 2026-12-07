@@ -11,14 +11,15 @@ current generator replaced it.
 | `OpenApiDotNetCodeGen.Cli/` | The command line that produces the checked-in sources. See its [README](OpenApiDotNetCodeGen.Cli/README.md). |
 | `generate_wiki.py` | Rebuilds the reference pages of `docs/wiki/` from the generated client. |
 | `publish_probe.py` | Scaffolds a document and publishes the generated consumer trimmed and as native AOT, failing on any IL2026 or IL3050. |
+| `sweep_corpus.py` | Generates and builds every document under `specs/`, printing a count and a build result per document. |
 | `mkdocs_hooks.py` | MkDocs hook that rewrites wiki-style links for the static site build. |
 | `vendor_openapi_schemas.py` | Refreshes or verifies the official OpenAPI schemas the generator validates against. |
 | `sync_client.py` and six more | The retained Kiota pipeline. Nothing calls it any more; see below. |
 
 ## Documentation and schema helpers
 
-These are live: CI runs `generate_wiki.py --check` and `publish_probe.py`, the MkDocs build loads
-`mkdocs_hooks.py` from `mkdocs.yml`, and `vendor_openapi_schemas.py` is how
+These are live: CI runs `generate_wiki.py --check`, `publish_probe.py` and `sweep_corpus.py`, the MkDocs
+build loads `mkdocs_hooks.py` from `mkdocs.yml`, and `vendor_openapi_schemas.py` is how
 `tools/OpenApiDotNetCodeGen/Schemas/` is refreshed.
 
 ```
@@ -27,7 +28,13 @@ python tools/generate_wiki.py --check         # verify only, exit 1 on drift
 python tools/vendor_openapi_schemas.py        # download and convert the three schemas
 python tools/vendor_openapi_schemas.py --check
 python tools/publish_probe.py                 # scaffold, publish trimmed and native AOT, clean up
+python tools/sweep_corpus.py                  # generate and build every document under specs/
 ```
+
+`sweep_corpus.py` scaffolds each document into `.temp/corpus-sweep` with `--split-projects`, reads the
+`models` and `operations` counts the generator prints, counts its `warning:` lines, builds the tree so
+the client, the models and the consumer app are all compiled, and exits 1 if any generate or build
+fails. Pass document paths to sweep only those, and `--keep` to inspect the trees it wrote.
 
 `publish_probe.py` scaffolds `specs/YouTrack_2026.3.json` into `.temp/publish-probe`, publishes the
 generated consumer app with `PublishTrimmed=true` and then with `PublishAot=true`, and fails if either
