@@ -2193,13 +2193,13 @@ internal static class SpecLint
             return;
         }
 
-        if (!JsonPointers.IsLocal(reference))
+        // A reference that writes a URI may still be answered inside this document: an $id a
+        // subschema declares makes it a local name, not a remote target.
+        if (JsonPointers.Resolve(root, reference) is null)
         {
-            findings.Add(new LintFinding.ExternalRefNotResolved(where, reference));
-        }
-        else if (JsonPointers.Resolve(root, reference) is null)
-        {
-            findings.Add(new LintFinding.RefDoesNotResolve(where, reference));
+            findings.Add(JsonPointers.IsLocal(reference)
+                ? new LintFinding.RefDoesNotResolve(where, reference)
+                : new LintFinding.ExternalRefNotResolved(where, reference));
         }
     }
 

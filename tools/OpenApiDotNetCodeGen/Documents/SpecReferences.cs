@@ -173,6 +173,14 @@ internal static class SpecReferences
                 return Result<string, DocumentFailure>.Ok(reference);
             }
 
+            // A URI a schema in the referring document declares as its $id names that schema, not a
+            // file beside it, so the reference stays for the loader to resolve.
+            if (_documents.TryGetValue(source, out var document) &&
+                JsonPointers.Resolve(document, file) is not null)
+            {
+                return Result<string, DocumentFailure>.Ok(reference);
+            }
+
             string target;
             try
             {

@@ -121,6 +121,10 @@ internal static class SpecLoader
         // takes a model of its own even though the callback itself takes no method.
         RegisterCallbackModels(draft);
 
+        // Every model is registered by now, so an $anchor or an $id can be answered with the class
+        // its schema became before a base or a mapping target is read.
+        RegisterAliases(draft);
+
         // An inline model is read after the first pass, so a base or a mapping target it names is
         // exchanged here too; every earlier pointer was already settled, so the call is a no-op
         // for them.
@@ -692,6 +696,102 @@ internal static class SpecLoader
     private static string Pointer(string name) =>
         name.Replace("~", "~0", StringComparison.Ordinal)
             .Replace("/", "~1", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Registers each <c>$anchor</c> and <c>$id</c> that names a schema a class is written for,
+    /// keyed by the reference that reaches it. JSON Schema lets a reference name a subschema by its
+    /// anchor — <c>#tag</c> — or by the URI its <c>$id</c> declares, with a pointer or an anchor
+    /// after it: <c>pet</c>, <c>pet#</c> and <c>pet#/properties/name</c>. A position that writes one
+    /// is typed as the class the model stands for, the way it is for a component name. A schema no
+    /// class holds registers nothing, so its reference stays untyped rather than naming a type that
+    /// does not exist.
+    /// </summary>
+    private static void RegisterAliases(Draft draft)
+    {
+        var root = draft.Document.RootElement;
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            Alias(draft, root, ("#", null, "#"));
+        }
+    }
+
+    /// <summary>
+    /// Reads one node and everything below it, the position holding the node's pointer from the
+    /// document root, the <c>$id</c> whose scope it is written in and the pointer that declared that
+    /// <c>$id</c>.
+    /// </summary>
+    private static void Alias(
+        Draft draft,
+        JsonElement node,
+        (string Pointer, string? Uri, string UriPointer) position)
+    {
+        var (pointer, uri, uriPointer) = position;
+        var scope = uri;
+        var scopePointer = uriPointer;
+        var model = node.ValueKind == JsonValueKind.Object ? draft.SchemaOf(pointer) : null;
+
+        if (model is not null)
+        {
+            if (Text(node, "$anchor") is { Length: > 0 } anchor)
+            {
+                draft.ByPointer["#" + anchor] = model;
+                if (uri is not null)
+                {
+                    draft.ByPointer[uri + "#" + anchor] = model;
+                }
+            }
+
+            // A plain-name $id is the anchor spelling of the drafts before 2020-12.
+            if (Text(node, "$id") is { Length: > 1 } legacy && legacy.StartsWith("#", StringComparison.Ordinal))
+            {
+                draft.ByPointer[legacy] = model;
+            }
+        }
+
+        if (Text(node, "$id") is { Length: > 0 } id &&
+            !id.StartsWith("#", StringComparison.Ordinal))
+        {
+            scope = id;
+            scopePointer = pointer;
+            if (model is not null)
+            {
+                draft.ByPointer[id] = model;
+                draft.ByPointer[id + "#"] = model;
+            }
+        }
+
+        // A pointer written after the $id names a position inside its scope, so it is the URI the
+        // document declares plus the suffix the position adds.
+        if (scope is not null &&
+            pointer.Length > scopePointer.Length &&
+            draft.SchemaOf(pointer) is { } nested)
+        {
+            draft.ByPointer[scope + "#" + pointer[scopePointer.Length..]] = nested;
+        }
+
+        switch (node.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var property in node.EnumerateObject())
+                {
+                    Alias(
+                        draft,
+                        property.Value,
+                        ($"{pointer}/{Pointer(property.Name)}", scope, scopePointer));
+                }
+
+                break;
+            case JsonValueKind.Array:
+                var index = 0;
+                foreach (var item in node.EnumerateArray())
+                {
+                    Alias(draft, item, ($"{pointer}/{index}", scope, scopePointer));
+                    index++;
+                }
+
+                break;
+        }
+    }
 
     /// <summary>
     /// A base or a discriminator target written as a pointer into a <c>$defs</c> container names a

@@ -117,10 +117,12 @@ generated whole. What each still lacks:
   `unevaluatedProperties: false` closing an object instead of typing it as a map that would admit
   every key, and `contains` with `minContains`/`maxContains` as a counted rule on the array, while
   `unevaluatedItems: false` closes a `prefixItems` record like `items: false` — and a stray
-  `nullable` exchanged for that union (`LintFinding.NullableRewritten`). What it still lacks is the
-  rest of JSON Schema 2020-12 — `contentEncoding`, `$anchor`/`$id` and a numeric
-  `exclusiveMinimum` are not modelled, so a document that leans on them generates with a looser
-  type rather than failing. `webhooks` warn and are not generated.
+  `nullable` exchanged for that union (`LintFinding.NullableRewritten`). A `$ref` may also name a
+  subschema by the `$anchor` it declares — `#tag` — or by the URI its `$id` declares, with a
+  pointer or an anchor after it: `pet`, `pet#`, `pet#/properties/name`; either spelling is typed as
+  the class the schema became. What it still lacks is the rest of JSON Schema 2020-12 —
+  `contentEncoding` and a numeric `exclusiveMinimum` are not modelled, so a document that leans on
+  them generates with a looser type rather than failing. `webhooks` warn and are not generated.
 * **3.2** — the thinnest of the three: the `query` verb, `additionalOperations` and the `querystring`
   parameter reach the emitted client, while an item's `itemSchema` and a tag's hierarchical parent are
   not modelled at all, and `webhooks` is still only a warning.

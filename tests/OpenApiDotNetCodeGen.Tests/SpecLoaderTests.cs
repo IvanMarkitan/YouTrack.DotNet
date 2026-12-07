@@ -3676,6 +3676,88 @@ public sealed class SpecLoaderTests
     }
 
     [Fact]
+    public void Emit_ResolvesAnAnchorReference()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": {
+                      "tag": { "$ref": "#tag" }
+                    },
+                    "$defs": {
+                      "Tag": {
+                        "$anchor": "tag",
+                        "type": "object",
+                        "properties": { "label": { "type": "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // An anchor names the schema that declares it, so a reference written that way is typed as
+        // the class the schema became, exactly as the pointer spelling is.
+        Assert.Same(spec.ByName["PetTag"], spec.SchemaOf("#tag"));
+        Assert.Equal("PetTag", Plan(spec).TypeNameOf("#tag"));
+        Assert.Contains("public PetTag? Tag { get; init; }", EmitModel(spec, "Pet"));
+        Assert.Contains("public string? Label { get; init; }", EmitModel(spec, "PetTag"));
+    }
+
+    [Fact]
+    public void Emit_ResolvesAnIdRelativeReference()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "Pets", "version": "1" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "Pet": {
+                    "type": "object",
+                    "properties": {
+                      "tag": { "$ref": "tag" },
+                      "label": { "$ref": "tag#/properties/label" }
+                    }
+                  },
+                  "Tag": {
+                    "$id": "tag",
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "object",
+                        "properties": { "value": { "type": "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """);
+
+        // A URI a subschema declares as its $id names that subschema, and a pointer after it names
+        // a position inside its scope, the way the same pointer written from the document root does.
+        Assert.Same(spec.ByName["Tag"], spec.SchemaOf("tag"));
+        Assert.Same(spec.ByName["TagLabel"], spec.SchemaOf("tag#/properties/label"));
+        Assert.Equal("Tag", Plan(spec).TypeNameOf("tag"));
+        Assert.Equal("TagLabel", Plan(spec).TypeNameOf("tag#/properties/label"));
+        var pet = EmitModel(spec, "Pet");
+        Assert.Contains("public Tag? Tag { get; init; }", pet);
+        Assert.Contains("public TagLabel? Label { get; init; }", pet);
+        Assert.Contains("public string? Value { get; init; }", EmitModel(spec, "TagLabel"));
+    }
+
+    [Fact]
     public void Emit_SuffixesADefsModelWhoseNameIsTaken()
     {
         var spec = Load(
