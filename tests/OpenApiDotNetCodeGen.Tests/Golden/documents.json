@@ -1,0 +1,84 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Library",
+    "version": "1.0.0",
+    "description": "A small document, small enough to read beside the C# it generates."
+  },
+  "servers": [
+    { "url": "https://library.test/api/" }
+  ],
+  "paths": {
+    "/documents": {
+      "get": {
+        "summary": "List documents",
+        "description": "Returns every document the library holds, newest first.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Narrows the list to the documents whose name contains this text.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The documents.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Document" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{id}": {
+      "get": {
+        "summary": "Read one document",
+        "description": "Returns the document with this identity.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The document's identity.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Document" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Document": {
+        "type": "object",
+        "description": "One document the library holds.",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The document's identity."
+          },
+          "name": {
+            "type": "string",
+            "description": "What the document is called."
+          }
+        }
+      }
+    }
+  }
+}

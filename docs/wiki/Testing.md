@@ -1,13 +1,14 @@
 # Testing
 
-The solution has two offline xUnit suites; neither needs a YouTrack instance or a token.
+The solution has three offline xUnit suites; none needs a YouTrack instance or a token.
 
 ```
 dotnet test YouTrack.DotNet.slnx
 ```
 
-Expected result: **102 passed** — 13 in `tests/YouTrack.DotNet.Tests` for the client and 89 in
-`tests/YouTrack.DotNet.Sample.Tests` for the sample. Both projects are listed in
+Expected result: **906 passed** — 19 in `tests/YouTrack.DotNet.Tests` for the client, 89 in
+`tests/YouTrack.DotNet.Sample.Tests` for the sample and 798 in
+`tests/OpenApiDotNetCodeGen.Tests` for the generator. Every project is listed in
 `YouTrack.DotNet.slnx`, so `dotnet build` builds them and `dotnet test` runs them.
 
 ## How the tests work
@@ -75,11 +76,23 @@ runner's success/failure/cancellation accounting and the help, catalog and usage
 or variable is needed for any of them; the scenario table and the design of `ISampleScenario` live on
 the [Samples](https://ivanmarkitan.github.io/YouTrack.DotNet/Samples/) page.
 
+## The generator's golden
+
+The sample suite exercises the client; the generator's own output is pinned whole.
+`tests/OpenApiDotNetCodeGen.Tests/Golden/documents.json` is a document of two paths and one model,
+and `Golden/expected/` holds the three files it produces — the model, the client slice and the DI
+extension. `GoldenTests` generates the document and compares each file in full, so a change to the
+emitted text fails there instead of sliding past because no string anyone thought to assert moved.
+The set of expected files is pinned too, so a golden cannot go missing and compare nothing. When a
+change moves the shape on purpose, copy the regenerated files back over the goldens and read the
+diff — that diff is the review.
+
 ## What the tests do not cover
 
 * Live behaviour — field selector semantics, permissions, rate limits.
 * Concurrency or retry logic; the client has none.
-* Generated code as a whole (232 models); the suite samples the shapes that are easy to break.
+* Generated code as a whole (232 models); the suite samples the shapes that are easy to break, and
+  the golden pins one small document from a first line to the last.
 
 When a change touches generation, add a test for the shape that changed rather than trusting the
 build.
