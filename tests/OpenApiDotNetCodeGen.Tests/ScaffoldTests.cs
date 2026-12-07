@@ -1060,6 +1060,62 @@ public sealed class ScaffoldTests
         }
     }
 
+    /// <summary>
+    /// The client wraps a <see cref="HttpClient"/> it does not own: its one constructor takes that
+    /// client, and the registration reaches it only through a typed <c>AddHttpClient</c>, so
+    /// <c>IHttpClientFactory</c> owns the pool and the handler chain. A search for a constructor
+    /// call cannot prove this — the signature is what has to hold — so the emitted constructor is
+    /// read back and compared whole.
+    /// </summary>
+    [Fact]
+    public void Generate_InjectsTheCallerOwnedHttpClient()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var client = File.ReadAllText(Path.Combine(sdk, "AcmeClient.cs"));
+            var constructors = client
+                .Split('\n')
+                .Select(static line => line.Trim())
+                .Where(static line => line.StartsWith("public AcmeClient(", StringComparison.Ordinal))
+                .ToArray();
+
+            string[] expected = ["public AcmeClient(HttpClient httpClient)"];
+            Assert.Equal(expected, constructors);
+            Assert.Contains("ArgumentNullException.ThrowIfNull(httpClient);", client);
+            Assert.DoesNotContain("new HttpClient(", client, StringComparison.Ordinal);
+
+            var registration = File.ReadAllText(
+                Path.Combine(sdk, "AcmeServiceCollectionExtensions.cs"));
+            Assert.Contains(
+                ".AddHttpClient<IAcmeApi, AcmeClient>(client => client.BaseAddress = baseAddress)",
+                registration,
+                StringComparison.Ordinal);
+            Assert.DoesNotContain("new AcmeClient(", registration, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string WriteSpec(string directory)
     {
         var path = Path.Combine(directory, "openapi.json");
