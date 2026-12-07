@@ -385,7 +385,15 @@ public static class CodeGenerator
                 Security = security,
                 Sources = sources,
                 Warnings = [.. run.Warnings, .. warnings],
-                GeneratedRecords = [.. parameterRecords, .. headerRecords, .. callbackClasses, .. linkClasses, .. webhookReceivers],
+                GeneratedRecords =
+                [
+                    .. parameterRecords,
+                    .. headerRecords,
+                    .. callbackClasses,
+                    .. linkClasses,
+                    .. webhookReceivers.Select(static receiver => receiver.Interface),
+                ],
+                Receivers = webhookReceivers,
                 JsonSchemaCount = jsonSchemaCount,
                 UntypedReferences = source.Untyped.Order(StringComparer.Ordinal).ToList(),
             });
@@ -547,7 +555,8 @@ public static class CodeGenerator
                         layout.ConsumerDirectory,
                         run.BaseUrl,
                         SolutionName: layout.SolutionName,
-                        Security: run.Security),
+                        Security: run.Security,
+                        Receivers: run.Receivers),
                     new(
                         scaffoldOutgoing,
                         keptScaffold,
@@ -670,7 +679,8 @@ public static class CodeGenerator
                 ConsumerDirectory: null,
                 run.BaseUrl,
                 SolutionName: layout.SolutionName,
-                Security: run.Security));
+                Security: run.Security,
+                Receivers: run.Receivers));
 
         return new GenerationResult
         {

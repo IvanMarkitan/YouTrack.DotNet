@@ -20,11 +20,12 @@ internal static class WebhookReceivers
     internal const string Suffix = "Receiver";
 
     /// <summary>
-    /// Renders one interface per webhook name, and answers the files beside the names of the
-    /// interfaces they declare. A webhook's body is the payload a receiver reads, so the interface
-    /// lands beside the request models whatever the model-domain policy chose for the schemas.
+    /// Renders one interface per webhook name, and answers the files beside the receivers they
+    /// declare, so the scaffold that registers them knows which interface serves which webhook. A
+    /// webhook's body is the payload a receiver reads, so the interface lands beside the request
+    /// models whatever the model-domain policy chose for the schemas.
     /// </summary>
-    internal static (IReadOnlyList<GeneratedSource> Sources, IReadOnlyList<string> Names) Emit(
+    internal static (IReadOnlyList<GeneratedSource> Sources, IReadOnlyList<WebhookReceiver> Receivers) Emit(
         WebhookReceiversRequest request)
     {
         var taken = new HashSet<string>(
@@ -43,7 +44,7 @@ internal static class WebhookReceivers
             {
                 var typeName = Unique(taken, "I" + Naming.Pascal(delivery.Webhook.Name) + Suffix);
                 return (
-                    Name: typeName,
+                    Receiver: new WebhookReceiver(delivery.Webhook.Name, typeName),
                     Source: GeneratedFile.Render(
                         Write(typeName, delivery.Webhook, delivery.Payload!.Value),
                         Path.Combine(
@@ -56,7 +57,7 @@ internal static class WebhookReceivers
 
         return (
             rendered.Select(static item => item.Source).ToList(),
-            rendered.Select(static item => item.Name).ToList());
+            rendered.Select(static item => item.Receiver).ToList());
     }
 
     /// <summary>The interface and the one method a host implements to read the delivery.</summary>

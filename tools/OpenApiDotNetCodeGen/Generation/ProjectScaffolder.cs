@@ -17,10 +17,10 @@ internal static class ProjectScaffolder
     /// <summary>
     /// Answers the hand-written runtime a generated tree needs as data and writes nothing: the client
     /// transport, the response and error wrappers and the serializer options. A project file, a
-    /// solution and the DI extension are left out — a caller that places sources into a compilation
-    /// has no project to describe, and the DI extension needs a package such a caller cannot add —
-    /// so the rest compiles against the base framework alone. The consumer folder is ignored: a
-    /// consumer is a runnable app, and nothing is written here for it to be placed in.
+    /// solution and the DI extensions are left out — a caller that places sources into a compilation
+    /// has no project to describe, and a DI extension needs a package such a caller cannot add — so
+    /// the rest compiles against the base framework alone. The consumer folder is ignored: a consumer
+    /// is a runnable app, and nothing is written here for it to be placed in.
     /// </summary>
     public static IReadOnlyList<GeneratedSource> RenderRuntime(ScaffoldRequest request)
     {
@@ -30,9 +30,11 @@ internal static class ProjectScaffolder
             new ScaffoldJournal(rendered, [], [], [], []));
 
         var extension = request.Settings.ServiceName + "ServiceCollectionExtensions.cs";
+        var receivers = request.Settings.ServiceName + "ReceiverRegistrations.cs";
         return rendered
             .Where(file => file.Path.EndsWith(".cs", StringComparison.Ordinal))
             .Where(file => !file.Path.EndsWith(extension, StringComparison.Ordinal))
+            .Where(file => !file.Path.EndsWith(receivers, StringComparison.Ordinal))
             .ToList();
     }
 
@@ -55,7 +57,8 @@ internal static class ProjectScaffolder
             baseUrl,
             solutionName,
             renderOnly,
-            security) = request;
+            security,
+            receivers) = request;
         var (outgoing, kept, produced, owned, warnings) = journal;
         var clientCertificate = security?.RequiresClientCertificate == true;
         var sdkProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(sdkDirectory));
@@ -201,6 +204,15 @@ internal static class ProjectScaffolder
             files.Add((
                 Path.Combine(sdkDirectory, settings.ServiceName + "SecuritySchemes.cs"),
                 securityFile,
+                false));
+        }
+
+        var receiverFile = ReceiverRegistrationsFile(settings, receivers);
+        if (receiverFile is not null)
+        {
+            files.Add((
+                Path.Combine(sdkDirectory, settings.ServiceName + "ReceiverRegistrations.cs"),
+                receiverFile,
                 false));
         }
 
@@ -1478,6 +1490,85 @@ internal static class ProjectScaffolder
                         Unique(Naming.Pascal(scheme.Name), used),
                         scheme)))
             .Text;
+    }
+
+    /// <summary>
+    /// The registration through which a host supplies the receivers its document declares, or
+    /// <c>null</c> when the document declares no webhook. Each receiver becomes one type parameter,
+    /// so the host names the class it wrote for that delivery and the container builds it with its
+    /// own dependencies; a webhook added to the document then breaks that call until the host covers
+    /// it, rather than failing at the first delivery.
+    /// </summary>
+    private static string? ReceiverRegistrationsFile(
+        CodeGenSettings settings,
+        IReadOnlyList<WebhookReceiver>? receivers)
+    {
+        if (receivers is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var text = new StringBuilder();
+        text.Append("using System.Diagnostics.CodeAnalysis;\n");
+
+        // A split run keeps the interfaces in the contracts project under a namespace of its own, so
+        // the client project names it once here rather than on every line below.
+        if (!string.Equals(settings.Namespace, settings.ContractsNamespace, StringComparison.Ordinal))
+        {
+            text.Append($"using {settings.ContractsNamespace};\n");
+        }
+
+        text.Append("using Microsoft.Extensions.DependencyInjection;\n\n");
+        text.Append($"namespace {settings.Namespace};\n\n");
+        text.Append("/// <summary>\n");
+        text.Append("/// Registers the receiver a host implements for each webhook the document declares, so one\n");
+        text.Append("/// container supplies every delivery the provider sends.\n");
+        text.Append("/// </summary>\n");
+        text.Append($"public static class {settings.ServiceName}ReceiverRegistrations\n");
+        text.Append("{\n");
+        text.Append("    /// <summary>Registers one receiver per webhook the document declares.</summary>\n");
+
+        foreach (var receiver in receivers)
+        {
+            text.Append(
+                $"    /// <typeparam name=\"{receiver.Parameter}\">The receiver of the " +
+                $"<c>{Naming.Xml(receiver.Webhook)}</c> webhook.</typeparam>\n");
+        }
+
+        text.Append("    /// <param name=\"services\">The service collection to add the receivers to.</param>\n");
+        text.Append("    /// <returns>The same collection, so a caller can chain another registration.</returns>\n");
+        text.Append(
+            "    /// <exception cref=\"ArgumentNullException\"><paramref name=\"services\"/> is " +
+            "<see langword=\"null\"/>.</exception>\n");
+        text.Append($"    public static IServiceCollection Add{settings.ServiceName}Receivers<\n");
+        for (var index = 0; index < receivers.Count; index++)
+        {
+            var receiver = receivers[index];
+
+            // The container builds the implementation the host names, so the type parameter carries
+            // the same constructors requirement the registration the analyzer checks declares.
+            text.Append(
+                $"        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] " +
+                $"{receiver.Parameter}{(index == receivers.Count - 1 ? ">(" : ",")}\n");
+        }
+
+        text.Append("        this IServiceCollection services)\n");
+        foreach (var receiver in receivers)
+        {
+            text.Append($"        where {receiver.Parameter} : class, {receiver.Interface}\n");
+        }
+
+        text.Append("    {\n");
+        text.Append("        ArgumentNullException.ThrowIfNull(services);\n\n");
+        foreach (var receiver in receivers)
+        {
+            text.Append($"        services.AddTransient<{receiver.Interface}, {receiver.Parameter}>();\n");
+        }
+
+        text.Append("\n        return services;\n");
+        text.Append("    }\n");
+        text.Append("}\n");
+        return text.ToString();
     }
 
     /// <summary>One scheme's nested class, documented with the name and type the document writes.</summary>

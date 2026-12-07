@@ -1750,6 +1750,170 @@ public sealed class ScaffoldTests
         }
         """;
 
+    /// <summary>
+    /// A webhook is delivered by the server rather than called by the client, so the scaffold
+    /// registers the receiver a host implements for it: one type parameter per declared webhook,
+    /// constrained to that webhook's interface, and no such call when the document declares none.
+    /// </summary>
+    [Fact]
+    public void Generate_RegistersAReceiverForEachDeclaredWebhook()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var spec = Path.Combine(root, "webhooks.json");
+            File.WriteAllText(spec, WebhookSpec);
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = spec,
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            // The receivers live in the contracts project, so the client names that namespace once.
+            var registration = File.ReadAllText(Path.Combine(sdk, "AcmeReceiverRegistrations.cs"));
+            Assert.Contains("using Acme.Contracts;", registration, StringComparison.Ordinal);
+            Assert.Contains(
+                "public static class AcmeReceiverRegistrations",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "public static IServiceCollection AddAcmeReceivers<",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "where TNewIssue : class, INewIssueReceiver",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "services.AddTransient<INewIssueReceiver, TNewIssue>();",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "The receiver of the <c>newIssue</c> webhook.",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "where TIssueDeleted : class, IIssueDeletedReceiver",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "services.AddTransient<IIssueDeletedReceiver, TIssueDeleted>();",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains(
+                "ArgumentNullException.ThrowIfNull(services);",
+                registration,
+                StringComparison.Ordinal);
+            Assert.Contains("return services;", registration, StringComparison.Ordinal);
+
+            // The interfaces the registration names are the ones the webhooks wrote.
+            Assert.Contains(
+                result.Files,
+                file => file.Path.EndsWith(
+                    Path.Combine("Models", "Requests", "INewIssueReceiver.cs"),
+                    StringComparison.Ordinal));
+            Assert.Contains(
+                result.Files,
+                file => file.Path.EndsWith(
+                    Path.Combine("Models", "Requests", "IIssueDeletedReceiver.cs"),
+                    StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>A document that declares no webhook writes no receiver registration at all.</summary>
+    [Fact]
+    public void Generate_WithoutWebhooks_WritesNoReceiverRegistration()
+    {
+        var root = Scratch();
+        try
+        {
+            var sdk = Path.Combine(root, "Acme.Sdk");
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = WriteSpec(root),
+                SdkDirectory = sdk,
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+                Scaffold = true,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+            Assert.False(File.Exists(Path.Combine(sdk, "AcmeReceiverRegistrations.cs")));
+            Assert.DoesNotContain(
+                result.ScaffoldedFiles,
+                path => path.EndsWith("ReceiverRegistrations.cs", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private const string WebhookSpec =
+        """
+        {
+          "openapi": "3.1.0",
+          "info": { "title": "Acme", "version": "2026.3" },
+          "servers": [ { "url": "https://acme.test/api/" } ],
+          "paths": {},
+          "webhooks": {
+            "newIssue": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": ["id"],
+                        "properties": { "id": { "type": "string" } }
+                      }
+                    }
+                  }
+                },
+                "responses": { "204": { "description": "ok" } }
+              }
+            },
+            "issueDeleted": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": ["id"],
+                        "properties": { "id": { "type": "string" } }
+                      }
+                    }
+                  }
+                },
+                "responses": { "204": { "description": "ok" } }
+              }
+            }
+          },
+          "components": { "schemas": {} }
+        }
+        """;
+
     private static string WriteSpec(string directory)
     {
         var path = Path.Combine(directory, "openapi.json");
