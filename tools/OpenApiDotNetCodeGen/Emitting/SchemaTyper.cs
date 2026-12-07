@@ -138,10 +138,9 @@ internal sealed class SchemaTyper
                 }
 
                 // A free-form object — no fixed member, and no schema saying what its keys hold —
-                // is a JSON object whose keys the document never names.
-                if (HasProperties(schema) ||
-                    (schema.TryGetProperty("additionalProperties", out var closed) &&
-                        closed.ValueKind == JsonValueKind.False))
+                // is a JSON object whose keys the document never names. A keyword that refuses
+                // those keys makes it no map at all, because a map admits exactly what is refused.
+                if (HasProperties(schema) || Closed(schema))
                 {
                     return CsType.Raw;
                 }
@@ -234,6 +233,18 @@ internal sealed class SchemaTyper
         schema.TryGetProperty("prefixItems", out var prefix) &&
         prefix.ValueKind == JsonValueKind.Array &&
         prefix.GetArrayLength() > 0;
+
+    /// <summary>
+    /// True when an object refuses every key it does not name, through 3.0's
+    /// <c>additionalProperties</c> or the 2020-12 <c>unevaluatedProperties</c>. Both close the
+    /// shape, so a bare closed object is typed as raw JSON rather than as a map that would admit
+    /// the keys the document refuses.
+    /// </summary>
+    private static bool Closed(JsonElement schema) =>
+        Refuses(schema, "additionalProperties") || Refuses(schema, "unevaluatedProperties");
+
+    private static bool Refuses(JsonElement schema, string keyword) =>
+        schema.TryGetProperty(keyword, out var value) && value.ValueKind == JsonValueKind.False;
 
     /// <summary>True when the schema names a fixed member list, directly or through an allOf part.</summary>
     private static bool HasProperties(JsonElement schema)

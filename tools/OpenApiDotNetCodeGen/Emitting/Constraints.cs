@@ -48,6 +48,8 @@ internal static class Constraints
                 .. Multiples(schema, lookup),
                 .. Uniqueness(schema, type, lookup),
                 .. Arity(schema, lookup),
+                .. Contains(schema, type, lookup),
+                .. Keys(schema, type, lookup),
                 .. Properties(schema, lookup),
                 .. Not(schema, lookup),
                 .. pinned.Remarks,
@@ -266,9 +268,9 @@ internal static class Constraints
 
     /// <summary>
     /// An array a <c>prefixItems</c> list types as the sentences naming how many elements it holds.
-    /// The positions are the shortest array the document accepts, and <c>items: false</c> makes them
-    /// the longest, so the count is a sentence: the member is a record, which no length annotation
-    /// fits.
+    /// The positions are the shortest array the document accepts, and <c>items: false</c> — or the
+    /// 2020-12 <c>unevaluatedItems: false</c> — makes them the longest, so the count is a sentence:
+    /// the member is a record, which no length annotation fits.
     /// </summary>
     private static IReadOnlyList<string> Arity(JsonElement schema, Lookup lookup)
     {
@@ -280,7 +282,8 @@ internal static class Constraints
 
         var positions = prefix.GetArrayLength();
         var minimum = Whole(schema, "minItems", lookup) ?? 0;
-        if (Find(schema, "items", lookup) is { ValueKind: JsonValueKind.False })
+        if (Find(schema, "items", lookup) is { ValueKind: JsonValueKind.False } ||
+            Find(schema, "unevaluatedItems", lookup) is { ValueKind: JsonValueKind.False })
         {
             return
             [
@@ -294,6 +297,136 @@ internal static class Constraints
 
         return minimum > 0 ? [$"At least {minimum} elements."] : [];
     }
+
+    /// <summary>
+    /// A <c>contains</c> rule as one sentence on the array, counting the elements that must match
+    /// it. <c>contains</c> alone demands one, <c>minContains</c> raises or — at zero — lifts that
+    /// demand, and <c>maxContains</c> caps how many elements may match the schema it names.
+    /// </summary>
+    private static IReadOnlyList<string> Contains(JsonElement schema, CsType type, Lookup lookup)
+    {
+        if (type is not CsType.List || Find(schema, "contains", lookup) is not { } rule)
+        {
+            return [];
+        }
+
+        var minimum = Whole(schema, "minContains", lookup) ?? 1;
+        var maximum = Whole(schema, "maxContains", lookup);
+        var match = $"match {Compact(rule)}";
+        return (minimum, maximum) switch
+        {
+            (0, null) => [],
+            (0, { } most) => [$"At most {Elements(most)} may {match}."],
+            ({ } least, { } most) when least == most => [$"Exactly {Elements(least)} must {match}."],
+            ({ } least, { } most) => [$"Between {least} and {most} elements must {match}."],
+            _ => [$"At least {Elements(minimum)} must {match}."],
+        };
+    }
+
+    private static string Elements(int count) => $"{count} {(count == 1 ? "element" : "elements")}";
+
+    /// <summary>
+    /// What a map's keys must be: the rule its <c>propertyNames</c> schema states, and the patterns
+    /// a closed pattern-keyed map leaves as its only accepted keys. A class names every member, so
+    /// only a map — whose keys the document never writes — carries a key rule.
+    /// </summary>
+    private static IReadOnlyList<string> Keys(JsonElement schema, CsType type, Lookup lookup)
+    {
+        if (type is not CsType.Map)
+        {
+            return [];
+        }
+
+        return
+        [
+            .. KeyRule(Find(schema, "propertyNames", lookup), lookup),
+            .. KeyPatterns(schema, lookup),
+        ];
+    }
+
+    /// <summary>
+    /// A <c>propertyNames</c> schema as one sentence, or as a quote when it carries a keyword the
+    /// sentence cannot spell. A schema of <c>false</c> refuses every key.
+    /// </summary>
+    private static IReadOnlyList<string> KeyRule(JsonElement? schema, Lookup lookup)
+    {
+        if (schema is not { } names || names.ValueKind == JsonValueKind.True)
+        {
+            return [];
+        }
+
+        if (names.ValueKind == JsonValueKind.False)
+        {
+            return ["The object has no keys."];
+        }
+
+        return names.ValueKind == JsonValueKind.Object && KeyClauses(names, lookup) is { Count: > 0 } clauses
+            ? [$"Every key {string.Join(" and ", clauses)}."]
+            : [$"Every key matches {Compact(names)}."];
+    }
+
+    /// <summary>The predicates a key schema states, or none when one of its keywords has no predicate.</summary>
+    private static IReadOnlyList<string> KeyClauses(JsonElement names, Lookup lookup)
+    {
+        if (names.EnumerateObject().Any(static entry =>
+                entry.Name is not ("pattern" or "minLength" or "maxLength" or "enum" or "const")))
+        {
+            return [];
+        }
+
+        var clauses = new List<string>(4);
+        if (names.TryGetProperty("pattern", out var pattern) &&
+            pattern.ValueKind == JsonValueKind.String &&
+            pattern.GetString() is { Length: > 0 } regex)
+        {
+            clauses.Add($"matches the regular expression {regex}");
+        }
+
+        var minimum = Whole(names, "minLength", lookup);
+        var maximum = Whole(names, "maxLength", lookup);
+        switch (minimum, maximum)
+        {
+            case ({ } low, { } high) when low == high:
+                clauses.Add($"is exactly {Characters(low)}");
+                break;
+            case ({ } low, { } high):
+                clauses.Add($"is between {low} and {Characters(high)}");
+                break;
+            case ({ } low, null):
+                clauses.Add($"is at least {Characters(low)}");
+                break;
+            case (null, { } high):
+                clauses.Add($"is at most {Characters(high)}");
+                break;
+        }
+
+        if (names.TryGetProperty("enum", out var values) &&
+            values.ValueKind == JsonValueKind.Array &&
+            values.GetArrayLength() > 0)
+        {
+            clauses.Add($"is one of {string.Join(", ", values.EnumerateArray().Select(static item => item.GetRawText()))}");
+        }
+
+        if (names.TryGetProperty("const", out var pinned))
+        {
+            clauses.Add($"is {pinned.GetRawText()}");
+        }
+
+        return clauses;
+    }
+
+    private static string Characters(int count) => $"{count} {(count == 1 ? "character" : "characters")}";
+
+    /// <summary>
+    /// A pattern-keyed map the document closes: with no <c>additionalProperties</c> beside the
+    /// patterns, <c>unevaluatedProperties: false</c> leaves a matching key the only one accepted.
+    /// </summary>
+    private static IReadOnlyList<string> KeyPatterns(JsonElement schema, Lookup lookup) =>
+        Find(schema, "unevaluatedProperties", lookup) is { ValueKind: JsonValueKind.False } &&
+        Find(schema, "patternProperties", lookup) is { ValueKind: JsonValueKind.Object } &&
+        Find(schema, "additionalProperties", lookup) is null
+            ? ["Only a key matching a declared pattern is accepted."]
+            : [];
 
     /// <summary>The schema a value must not match, as one sentence quoting it.</summary>
     private static IReadOnlyList<string> Not(JsonElement schema, Lookup lookup) =>

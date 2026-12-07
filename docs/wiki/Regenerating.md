@@ -205,7 +205,12 @@ pins the member it types: the property is written with a fixed initializer holdi
 or an array — is stated in the member's remarks instead. A conditional applicator is stated on the
 class: a member an `if`/`then`/`else` branch requires stays optional in C#, because the branch may not
 apply, while `dependentRequired` and a `dependentSchemas` entry become a sentence naming the field
-each requires and the field whose presence requires it. A `$ref`
+each requires and the field whose presence requires it. A map states what its keys must be — a
+`propertyNames` schema becomes one sentence on the member, and a pattern-keyed map the document
+closes with `unevaluatedProperties: false` says only a matching key is accepted — while a closed
+object with no member of its own is raw JSON rather than a map, which would admit the keys the
+document refuses. An array states how many of its elements a `contains` schema demands, counting
+`minContains` and `maxContains` as the bounds. A `$ref`
 that names another file is read too, relative to the document that writes it — the target is
 imported beside the components the root document has and the reference becomes local, with the file's
 own `#/…` references resolved in that file — so a document split across files generates like one
