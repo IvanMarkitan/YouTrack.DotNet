@@ -223,8 +223,9 @@ The 3.2 constructs that change generated code are read too:
   `contentType` is the media type the part is written under — a file part's included. A schema
   naming no part keeps the single `files[0]` file part and an empty `properties` map sends an empty
   form, each warned about, as are an array of anything but scalars and an encoding's `style`,
-  `headers`, `allowReserved` or wildcard `contentType`; text and binary responses return `string`
-  and `byte[]`;
+  `headers`, `allowReserved` or wildcard `contentType`; a text response returns `string` and a
+  binary one a `Stream`, which the transport hands back unread so a caller copies a large download
+  as it arrives — `--buffer-binary` reads it into a `byte[]` instead;
 - server variables and an absolute `$self`, used to resolve a relative `servers[0].url`;
 - a map (`type: object` with `additionalProperties`), typed `Dictionary<string, T>` from its value
   schema at a property, an `items` element, a component root, a request body and a response. A bare
@@ -359,6 +360,15 @@ also chains the standard resilience handler onto that registration and adds
 `Microsoft.Extensions.Http.Resilience` to the sdk project, so the client retries a transient failure,
 times it out and trips a circuit breaker with the handler's defaults. The switch is off by default,
 which is why the checked-in pair references only `Microsoft.Extensions.Http`.
+
+`--buffer-binary` changes what a binary response returns instead of how the client is registered. A
+scaffolded client hands a binary body back as a `Stream` — the transport reads with
+`ResponseHeadersRead`, so a large download reaches the caller as it arrives and the stream closes the
+response beneath it when it is disposed. The switch turns that into a `byte[]`, read in full before
+the method returns, which suits a small payload a caller wants to hash or keep. It is off by default,
+so a run over a document with an `application/octet-stream`, image or PDF response emits
+`ApiResponse<Stream>`; the scaffold's client template carries only the helper the run chose, since the
+other would answer a type no method in the client returns.
 
 The solution sits beside the sdk folder and is named after the sdk project, so this repository's pair
 generates `src/YouTrack.DotNet.slnx`; a split run writes `<name>Api.slnx` inside the `<name>Api`

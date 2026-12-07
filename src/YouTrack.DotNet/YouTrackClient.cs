@@ -286,26 +286,108 @@ public sealed partial class YouTrackClient : IYouTrackApi
         return new ApiResponse<string>(envelope.Payload, envelope.StatusCode, envelope.Headers, envelope.Error);
     }
 
-    private async Task<ApiResponse<byte[]>> SendBytesEnvelopeAsync(
+    /// <summary>
+    /// Sends the request and returns the body without reading it: the transport stops after
+    /// the headers, so a caller copies a large download as it arrives rather than the client
+    /// buffering it whole. Dispose the body when finished, which closes the response and
+    /// returns its connection; a failed response carries status, headers and
+    /// <see cref="ApiResponse.Error"/> instead of a body.
+    /// </summary>
+    private async Task<ApiResponse<Stream>> SendStreamEnvelopeAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
-        using var response = await _httpClient
+        var response = await _httpClient
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
 
         if (!response.IsSuccessStatusCode)
         {
-            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            return new ApiResponse<byte[]>(
-                [],
-                response.StatusCode,
-                CollectHeaders(response),
-                ApiError.Read(response.StatusCode, request.RequestUri, body));
+            using (response)
+            {
+                var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                return new ApiResponse<Stream>(
+                    Stream.Null,
+                    response.StatusCode,
+                    CollectHeaders(response),
+                    ApiError.Read(response.StatusCode, request.RequestUri, body));
+            }
         }
 
-        var payload = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
-        return new ApiResponse<byte[]>(payload, response.StatusCode, CollectHeaders(response));
+        try
+        {
+            var payload = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            return new ApiResponse<Stream>(
+                new ResponseStream(payload, response),
+                response.StatusCode,
+                CollectHeaders(response));
+        }
+        catch
+        {
+            response.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// The response body as a stream that owns the exchange it came from, so disposing the body
+    /// closes the response and returns its connection instead of leaving one open behind a
+    /// stream nobody still holds.
+    /// </summary>
+    private sealed class ResponseStream : Stream
+    {
+        private readonly Stream _inner;
+        private readonly HttpResponseMessage _response;
+
+        public ResponseStream(Stream inner, HttpResponseMessage response)
+        {
+            _inner = inner;
+            _response = response;
+        }
+
+        public override bool CanRead => _inner.CanRead;
+
+        public override bool CanSeek => _inner.CanSeek;
+
+        public override bool CanWrite => false;
+
+        public override long Length => _inner.Length;
+
+        public override long Position
+        {
+            get => _inner.Position;
+            set => _inner.Position = value;
+        }
+
+        public override void Flush() => _inner.Flush();
+
+        public override int Read(byte[] buffer, int offset, int count) =>
+            _inner.Read(buffer, offset, count);
+
+        public override Task<int> ReadAsync(
+            byte[] buffer,
+            int offset,
+            int count,
+            CancellationToken cancellationToken) =>
+            _inner.ReadAsync(buffer, offset, count, cancellationToken);
+
+        public override long Seek(long offset, SeekOrigin origin) => _inner.Seek(offset, origin);
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _inner.Dispose();
+                _response.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
     }
 
     private async Task<ResponseEnvelope> SendAndReadAsync(

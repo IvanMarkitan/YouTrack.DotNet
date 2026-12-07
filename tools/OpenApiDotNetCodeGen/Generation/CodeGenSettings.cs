@@ -12,7 +12,8 @@ internal sealed record CodeGenSettings(
     string ServiceName,
     Func<string, string> ModelDomain,
     Func<string, bool>? ModelDomainMissed,
-    string FileSuffix)
+    string FileSuffix,
+    bool BufferBinary = false)
 {
     internal const string ToolName = "OpenApiDotNetCodeGen";
 
@@ -51,7 +52,8 @@ internal sealed record CodeGenSettings(
             names.ServiceName,
             domain,
             missed,
-            suffix));
+            suffix,
+            options.BufferBinaryResponses));
     }
 
     /// <summary>

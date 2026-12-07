@@ -79,6 +79,8 @@ internal sealed class GenerateArguments
 
     public bool Resilience { get; private set; }
 
+    public bool BufferBinaryResponses { get; private set; }
+
     public bool SplitProjects { get; private set; }
 
     public bool Container { get; private set; } = true;
@@ -162,6 +164,7 @@ internal sealed class GenerateArguments
         JsonSchemaDirectory = parse.GetValue(Cli.GenerateShape.JsonSchema);
         SplitProjects = parse.GetValue(Cli.GenerateShape.SplitProjects);
         Resilience = parse.GetValue(Cli.GenerateShape.Resilience);
+        BufferBinaryResponses = parse.GetValue(Cli.GenerateShape.BufferBinary);
         OutputDirectory = parse.GetValue(Cli.GenerateShape.Output);
         ProjectName = parse.GetValue(Cli.GenerateShape.ProjectName);
         PackageVersion = parse.GetValue(Cli.GenerateShape.PackageVersion);
@@ -520,6 +523,7 @@ internal sealed class GenerateArguments
             Scaffold = Scaffold,
             Clean = Clean,
             Resilience = Resilience,
+            BufferBinaryResponses = BufferBinaryResponses,
             SplitProjects = SplitProjects,
             Container = Container,
             ProjectName = projectName,

@@ -195,6 +195,14 @@ public sealed record GenerationOptions
     /// </summary>
     public bool Resilience { get; init; }
 
+    /// <summary>
+    /// Reads a binary response into a <c>byte[]</c> instead of handing back a <see cref="System.IO.Stream"/>.
+    /// Off by default: the transport sends with <c>ResponseHeadersRead</c>, so a stream lets a caller
+    /// copy a large download to disk as it arrives, while a buffered one holds the whole body in
+    /// memory. On, the operation returns <c>ApiResponse&lt;byte[]&gt;</c> and the body is read at once.
+    /// </summary>
+    public bool BufferBinaryResponses { get; init; }
+
     /// <summary>The version both scaffolded projects declare; <c>0.0.0</c> until the author supplies one.</summary>
     public string PackageVersion { get; init; } = DefaultPackageVersion;
 

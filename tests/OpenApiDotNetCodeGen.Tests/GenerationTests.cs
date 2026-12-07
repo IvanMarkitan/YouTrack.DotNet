@@ -884,7 +884,7 @@ public sealed class GenerationTests
             Assert.Contains("public async Task<ApiResponse<IReadOnlyList<Contracts.Doc>>> GetDocsAsync(", client);
             Assert.Contains("public async Task<ApiResponse> DeleteDocsByIdAsync(", client);
             Assert.Contains("public async Task<ApiResponse<string>> GetNoteAsync(", client);
-            Assert.Contains("public async Task<ApiResponse<byte[]>> GetDownloadAsync(", client);
+            Assert.Contains("public async Task<ApiResponse<Stream>> GetDownloadAsync(", client);
 
             // No signature escapes: the interface and the client state the same envelope.
             foreach (var file in new[] { client, api })
@@ -919,6 +919,77 @@ public sealed class GenerationTests
             Assert.Contains("ApiError.Read(response.StatusCode, request.RequestUri, body)", runtime);
             Assert.DoesNotContain("ApiException", runtime, StringComparison.Ordinal);
             Assert.False(File.Exists(Path.Combine(sdk, "ProbeApiException.cs")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_SwapsTheBinaryHelperForTheBufferedOne()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/download": {
+                      "get": {
+                        "tags": [ "Probe" ],
+                        "responses": {
+                          "200": {
+                            "description": "ok",
+                            "content": {
+                              "application/pdf": { "schema": { "type": "string", "format": "binary" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                """);
+
+            // The signature and the send call live in the feature's client, the helper they call in
+            // the SDK's runtime, so both are read.
+            static string Generate(GenerationOptions options)
+            {
+                Assert.Equal(GenerationStatus.Succeeded, CodeGenerator.Generate(options).Status);
+                return ReadClient(options.SdkDirectory, "ProbeClient.cs") +
+                    File.ReadAllText(Path.Combine(options.SdkDirectory, "ProbeClient.cs"));
+            }
+
+            // The transport sends with ResponseHeadersRead, so the default hands the body back
+            // unread and a caller copies a large download as it arrives.
+            var streaming = Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "streaming"),
+                Scaffold = true,
+            });
+            Assert.Contains("public async Task<ApiResponse<Stream>> GetDownloadAsync(", streaming);
+            Assert.Contains("SendStreamEnvelopeAsync(request", streaming);
+            Assert.Contains("private sealed class ResponseStream : Stream", streaming);
+            Assert.DoesNotContain("ApiResponse<byte[]>", streaming, StringComparison.Ordinal);
+
+            // Buffering is opt-in: the whole response is read into an array before it is answered.
+            var buffered = Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "buffered"),
+                Scaffold = true,
+                BufferBinaryResponses = true,
+            });
+            Assert.Contains("public async Task<ApiResponse<byte[]>> GetDownloadAsync(", buffered);
+            Assert.Contains("SendBytesEnvelopeAsync(request", buffered);
+            Assert.DoesNotContain("ResponseStream", buffered, StringComparison.Ordinal);
         }
         finally
         {

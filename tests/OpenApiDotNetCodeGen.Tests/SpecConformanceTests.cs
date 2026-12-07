@@ -423,8 +423,8 @@ public sealed class SpecConformanceTests
 
         Assert.Contains("Task<ApiResponse<string>> GetReportAsync(", client);
         Assert.Contains("SendTextEnvelopeAsync(request", client);
-        Assert.Contains("Task<ApiResponse<byte[]>> GetArchiveAsync(", client);
-        Assert.Contains("SendBytesEnvelopeAsync(request", client);
+        Assert.Contains("Task<ApiResponse<Stream>> GetArchiveAsync(", client);
+        Assert.Contains("SendStreamEnvelopeAsync(request", client);
     }
 
     [Fact]
@@ -502,9 +502,9 @@ public sealed class SpecConformanceTests
         Assert.Contains("request.Content = new StreamContent(body);", client);
         Assert.Contains("MediaTypeHeaderValue.Parse(\"image/png\")", client);
         Assert.Contains("MediaTypeHeaderValue.Parse(\"application/pdf\")", client);
-        Assert.Contains("Task<ApiResponse<byte[]>> GetDownloadPngAsync(", client);
-        Assert.Contains("Task<ApiResponse<byte[]>> GetDownloadPdfAsync(", client);
-        Assert.Contains("SendBytesEnvelopeAsync(request", client);
+        Assert.Contains("Task<ApiResponse<Stream>> GetDownloadPngAsync(", client);
+        Assert.Contains("Task<ApiResponse<Stream>> GetDownloadPdfAsync(", client);
+        Assert.Contains("SendStreamEnvelopeAsync(request", client);
         Assert.Contains("JsonElement body,", client);
         Assert.Contains("JsonBody(body)", client);
         Assert.Contains("Task<ApiResponse<string>> GetNoteAsync(", client);

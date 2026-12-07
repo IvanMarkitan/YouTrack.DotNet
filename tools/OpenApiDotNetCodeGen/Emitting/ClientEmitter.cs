@@ -277,7 +277,10 @@ internal sealed class ClientEmitter
                 writer = writer.WithLine($"return await SendTextEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Binary:
-                writer = writer.WithLine($"return await SendBytesEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
+                writer = writer.WithLine(
+                    plan.Response.Element == "Stream"
+                        ? $"return await SendStreamEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);"
+                        : $"return await SendBytesEnvelopeAsync(request, {plan.CancellationToken}).ConfigureAwait(false);");
                 break;
             case ResponseKind.Single when plan.Response.Element == "JsonElement":
                 writer = writer.WithLine($"return await SendEnvelopeAsync<JsonElement>(request, {plan.CancellationToken}).ConfigureAwait(false);");

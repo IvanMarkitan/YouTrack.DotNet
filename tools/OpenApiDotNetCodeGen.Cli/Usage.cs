@@ -117,6 +117,9 @@ internal static class Usage
                                          Microsoft.Extensions.Http.Resilience (default: off, so the
                                          package gains no retry, timeout or circuit-breaker
                                          dependency)
+          --buffer-binary                read a binary response into a byte[] instead of handing
+                                         back a stream (default: off, so a caller copies a large
+                                         download as it arrives without the client holding it)
           --output <directory>           root a run with no sdk directory writes into (default: the
                                          working directory; the folder's name names the tree
                                          unless --project-name does)

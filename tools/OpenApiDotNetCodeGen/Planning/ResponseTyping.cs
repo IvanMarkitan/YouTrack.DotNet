@@ -112,7 +112,9 @@ internal static class ResponseTyping
             ResponseKind.Void => "Task<ApiResponse>",
             ResponseKind.Array => $"Task<ApiResponse<IReadOnlyList<{element}>>>",
             ResponseKind.Text => "Task<ApiResponse<string>>",
-            ResponseKind.Binary => "Task<ApiResponse<byte[]>>",
+            ResponseKind.Binary => settings.BufferBinary
+                ? "Task<ApiResponse<byte[]>>"
+                : "Task<ApiResponse<Stream>>",
             _ => $"Task<ApiResponse<{element}>>",
         };
         return new ResponseTypeInfo(kind, element, signature);
@@ -128,7 +130,7 @@ internal static class ResponseTyping
         switch (MediaTypes.KindOf(response.ContentType, response.Schema ?? default))
         {
             case BodyKind.Binary:
-                return (ResponseKind.Binary, "byte[]");
+                return (ResponseKind.Binary, settings.BufferBinary ? "byte[]" : "Stream");
             case BodyKind.Text or BodyKind.Form or BodyKind.Multipart or BodyKind.Other:
                 return (ResponseKind.Text, "string");
         }

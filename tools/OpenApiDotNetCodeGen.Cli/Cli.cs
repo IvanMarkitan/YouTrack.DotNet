@@ -159,6 +159,12 @@ internal static class Cli
                 Description = "Register the standard resilience pipeline in the scaffolded DI extension.",
             };
 
+        public static System.CommandLine.Option<bool> BufferBinary { get; } =
+            new("--buffer-binary")
+            {
+                Description = "Return a binary response as a byte[] instead of a stream.",
+            };
+
         public static System.CommandLine.Option<bool> SplitProjects { get; } =
             new("--split-projects") { Description = "Write the four dotted projects under one root." };
 
@@ -237,6 +243,7 @@ internal static class Cli
                 ["--clean"] = (OptionArity.Switch, null),
                 ["--no-clean"] = (OptionArity.Switch, null),
                 ["--resilience"] = (OptionArity.Switch, null),
+                ["--buffer-binary"] = (OptionArity.Switch, null),
                 ["--split-projects"] = (OptionArity.Switch, null),
                 ["--container"] = (OptionArity.Switch, null),
                 ["--no-container"] = (OptionArity.Switch, null),
@@ -451,7 +458,7 @@ internal static class Cli
             GenerateShape.Interface, GenerateShape.Service, GenerateShape.BaseUrl, GenerateShape.FileSuffix, GenerateShape.ModelDomains,
             GenerateShape.FallbackModelDomain, GenerateShape.WriteModelDomains, GenerateShape.CompactModelDomains,
             GenerateShape.StrictModelDomains, GenerateShape.JsonSchema, GenerateShape.Scaffold, GenerateShape.NoScaffold,
-            GenerateShape.Clean, GenerateShape.NoClean, GenerateShape.Resilience, GenerateShape.SplitProjects, GenerateShape.Container, GenerateShape.NoContainer,
+            GenerateShape.Clean, GenerateShape.NoClean, GenerateShape.Resilience, GenerateShape.BufferBinary, GenerateShape.SplitProjects, GenerateShape.Container, GenerateShape.NoContainer,
             GenerateShape.Output, GenerateShape.ProjectName, GenerateShape.PackageVersion, GenerateShape.PackageAuthor,
             GenerateShape.PackageCopyrightHolder, GenerateShape.PackageCopyrightYear, GenerateShape.PackageUrl, GenerateShape.PackageTags, GenerateShape.PackageLicense,
             GenerateShape.PackageDescription, GenerateShape.PackageContractsDescription, GenerateShape.PackageApiDescription,
