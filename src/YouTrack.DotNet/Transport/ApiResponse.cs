@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 
 namespace YouTrack.DotNet;
 
@@ -244,6 +245,50 @@ public sealed class ApiResponse<T> : ApiResponse, IDisposable
         if (_data is Stream stream)
         {
             stream.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Answers this page and then every page the <c>rel="next"</c> link reaches, asking
+    /// <paramref name="fetch"/> for each one the previous page named.
+    /// </summary>
+    /// <remarks>
+    /// The walk stops when a page names no next link, so a document that ends takes one
+    /// request per page, and when a page names a URI the walk has already visited, so a
+    /// server whose second page points back at its first ends the sequence instead of
+    /// looping. A page is answered before its link is followed: the page a fetch returns is
+    /// the one the next link is read from.
+    /// </remarks>
+    /// <param name="fetch">
+    /// Asks for the page at a URI, with the caller's cancellation token, and answers its
+    /// envelope. A page it answers that is not a success usually names no next link, which
+    /// ends the walk.
+    /// </param>
+    /// <param name="cancellationToken">Stops the walk between one page and the next.</param>
+    /// <returns>This page, then each page the next link reaches, in order.</returns>
+    public async IAsyncEnumerable<ApiResponse<T>> FollowAsync(
+        Func<Uri, CancellationToken, Task<ApiResponse<T>>> fetch,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(fetch);
+
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var page = this;
+        while (true)
+        {
+            if (page.RequestUri is { } requestUri)
+            {
+                visited.Add(requestUri.AbsoluteUri);
+            }
+
+            yield return page;
+
+            if (page.Next is not { } next || !visited.Add(next.AbsoluteUri))
+            {
+                yield break;
+            }
+
+            page = await fetch(next, cancellationToken).ConfigureAwait(false);
         }
     }
 }
