@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents unlimited visibility. When access to an entity is not restricted, the visibility attribute of this entity has the type `UnlimitedVisibility`. Entities of this type do not have any attributes.</summary>
-public partial class UnlimitedVisibility : Visibility
+public partial record UnlimitedVisibility : Visibility
 {
 }

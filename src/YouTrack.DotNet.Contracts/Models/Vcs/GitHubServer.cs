@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a GitHub server.</summary>
-public partial class GitHubServer : VcsHostingServer
+public partial record GitHubServer : VcsHostingServer
 {
 }

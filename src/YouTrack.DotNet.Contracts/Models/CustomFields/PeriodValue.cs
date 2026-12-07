@@ -8,25 +8,25 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the period field value.</summary>
-public partial class PeriodValue
+public partial record PeriodValue
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>minutes</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("minutes")]
-    public int? Minutes { get; set; }
+    public int? Minutes { get; init; }
 
     /// <summary>The <c>presentation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
-    public string? Presentation { get; set; }
+    public string? Presentation { get; init; }
 }

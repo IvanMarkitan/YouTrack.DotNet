@@ -17,6 +17,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(GiteaServer), "GiteaServer")]
 [JsonDerivedType(typeof(GogsServer), "GogsServer")]
 [JsonDerivedType(typeof(SpaceServer), "SpaceServer")]
-public partial class VcsHostingServer : VcsServer
+public partial record VcsHostingServer : VcsServer
 {
 }

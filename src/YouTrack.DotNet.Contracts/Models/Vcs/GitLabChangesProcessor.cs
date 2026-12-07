@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a GitLab integration configured for a project.</summary>
-public partial class GitLabChangesProcessor : VcsHostingChangesProcessor
+public partial record GitLabChangesProcessor : VcsHostingChangesProcessor
 {
 }

@@ -17,6 +17,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(IssueResolvedActivityItem), "IssueResolvedActivityItem")]
 [JsonDerivedType(typeof(TextMarkupActivityItem), "TextMarkupActivityItem")]
 [JsonDerivedType(typeof(UsesMarkupActivityItem), "UsesMarkupActivityItem")]
-public partial class SingleValueActivityItem : ActivityItem
+public partial record SingleValueActivityItem : ActivityItem
 {
 }

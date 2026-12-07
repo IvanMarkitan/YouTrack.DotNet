@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a Space integration configured for a project.</summary>
-public partial class SpaceChangesProcessor : VcsHostingChangesProcessor
+public partial record SpaceChangesProcessor : VcsHostingChangesProcessor
 {
 }

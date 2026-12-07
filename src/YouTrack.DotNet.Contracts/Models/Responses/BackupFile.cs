@@ -8,35 +8,35 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>BackupFile</c> schema.</summary>
-public partial class BackupFile
+public partial record BackupFile
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>creationDate</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("creationDate")]
-    public long? CreationDate { get; set; }
+    public long? CreationDate { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>link</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("link")]
-    public string? Link { get; set; }
+    public string? Link { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>size</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("size")]
-    public long? Size { get; set; }
+    public long? Size { get; init; }
 }

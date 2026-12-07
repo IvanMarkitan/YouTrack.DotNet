@@ -8,20 +8,20 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Stores number of online user.</summary>
-public partial class OnlineUsers
+public partial record OnlineUsers
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>users</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("users")]
-    public int? Users { get; set; }
+    public int? Users { get; init; }
 }

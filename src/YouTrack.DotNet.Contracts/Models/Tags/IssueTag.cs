@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Deprecated. Use `Tag` instead.</summary>
-public partial class IssueTag : Tag
+public partial record IssueTag : Tag
 {
 }

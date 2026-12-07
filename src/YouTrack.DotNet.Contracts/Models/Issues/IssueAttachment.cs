@@ -8,97 +8,97 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>IssueAttachment</c> schema.</summary>
-public partial class IssueAttachment
+public partial record IssueAttachment
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
-    public User? Author { get; set; }
+    public User? Author { get; init; }
 
     /// <summary>The <c>base64Content</c> field.</summary>
     [JsonPropertyName("base64Content")]
-    public string? Base64Content { get; set; }
+    public string? Base64Content { get; init; }
 
     /// <summary>The <c>charset</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("charset")]
-    public string? Charset { get; set; }
+    public string? Charset { get; init; }
 
     /// <summary>The <c>comment</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("comment")]
-    public IssueComment? Comment { get; set; }
+    public IssueComment? Comment { get; init; }
 
     /// <summary>The <c>created</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("created")]
-    public long? Created { get; set; }
+    public long? Created { get; init; }
 
     /// <summary>The <c>draft</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("draft")]
-    public bool? Draft { get; set; }
+    public bool? Draft { get; init; }
 
     /// <summary>The <c>extension</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("extension")]
-    public string? Extension { get; set; }
+    public string? Extension { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>issue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("issue")]
-    public Issue? Issue { get; set; }
+    public Issue? Issue { get; init; }
 
     /// <summary>The <c>metaData</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("metaData")]
-    public string? MetaData { get; set; }
+    public string? MetaData { get; init; }
 
     /// <summary>The <c>mimeType</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("mimeType")]
-    public string? MimeType { get; set; }
+    public string? MimeType { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>removed</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("removed")]
-    public bool? Removed { get; set; }
+    public bool? Removed { get; init; }
 
     /// <summary>The <c>size</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("size")]
-    public long? Size { get; set; }
+    public long? Size { get; init; }
 
     /// <summary>The <c>thumbnailURL</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("thumbnailURL")]
-    public string? ThumbnailURL { get; set; }
+    public string? ThumbnailURL { get; init; }
 
     /// <summary>The <c>updated</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updated")]
-    public long? Updated { get; set; }
+    public long? Updated { get; init; }
 
     /// <summary>The <c>url</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("url")]
-    public string? Url { get; set; }
+    public string? Url { get; init; }
 
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
-    public Visibility? Visibility { get; set; }
+    public Visibility? Visibility { get; init; }
 }

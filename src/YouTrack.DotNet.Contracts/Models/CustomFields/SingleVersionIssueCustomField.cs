@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a single-value version-type custom field in the issue.</summary>
-public partial class SingleVersionIssueCustomField : DatabaseSingleValueIssueCustomField
+public partial record SingleVersionIssueCustomField : DatabaseSingleValueIssueCustomField
 {
 }

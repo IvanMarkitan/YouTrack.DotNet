@@ -8,20 +8,20 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>NotificationSettings</c> schema.</summary>
-public partial class NotificationSettings
+public partial record NotificationSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>emailSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("emailSettings")]
-    public EmailSettings? EmailSettings { get; set; }
+    public EmailSettings? EmailSettings { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

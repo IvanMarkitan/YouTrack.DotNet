@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a multi-value build-type custom field in the issue.</summary>
-public partial class MultiBuildIssueCustomField : DatabaseMultiValueIssueCustomField
+public partial record MultiBuildIssueCustomField : DatabaseMultiValueIssueCustomField
 {
 }

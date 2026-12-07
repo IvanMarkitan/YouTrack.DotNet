@@ -11,10 +11,10 @@ namespace YouTrack.DotNet.Contracts;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(BaseWorkItem), "BaseWorkItem")]
 [JsonDerivedType(typeof(IssueWorkItem), "IssueWorkItem")]
-public partial class BaseWorkItem
+public partial record BaseWorkItem
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

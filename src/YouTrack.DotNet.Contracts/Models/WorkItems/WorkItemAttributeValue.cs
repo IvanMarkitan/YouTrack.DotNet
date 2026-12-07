@@ -8,31 +8,31 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a value of a work item attribute.</summary>
-public partial class WorkItemAttributeValue
+public partial record WorkItemAttributeValue
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>autoAttach</c> field.</summary>
     [JsonPropertyName("autoAttach")]
-    public bool? AutoAttach { get; set; }
+    public bool? AutoAttach { get; init; }
 
     /// <summary>The <c>description</c> field.</summary>
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>prototype</c> field.</summary>
     [JsonPropertyName("prototype")]
-    public WorkItemAttributePrototype? Prototype { get; set; }
+    public WorkItemAttributePrototype? Prototype { get; init; }
 }

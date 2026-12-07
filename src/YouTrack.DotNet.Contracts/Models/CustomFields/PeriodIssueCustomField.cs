@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the period field in the issue.</summary>
-public partial class PeriodIssueCustomField : IssueCustomField
+public partial record PeriodIssueCustomField : IssueCustomField
 {
 }

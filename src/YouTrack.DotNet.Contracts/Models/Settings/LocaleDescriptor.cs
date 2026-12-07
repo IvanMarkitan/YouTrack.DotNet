@@ -8,34 +8,34 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a language locale that is used in UI.</summary>
-public partial class LocaleDescriptor
+public partial record LocaleDescriptor
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>community</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("community")]
-    public bool? Community { get; set; }
+    public bool? Community { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>language</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("language")]
-    public string? Language { get; set; }
+    public string? Language { get; init; }
 
     /// <summary>The <c>locale</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("locale")]
-    public string? Locale { get; set; }
+    public string? Locale { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 }

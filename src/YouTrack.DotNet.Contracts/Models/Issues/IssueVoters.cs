@@ -9,29 +9,29 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents users that have voted for the issue or its duplicates.</summary>
-public partial class IssueVoters
+public partial record IssueVoters
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>duplicate</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("duplicate")]
-    public List<DuplicateVote>? Duplicate { get; set; }
+    public List<DuplicateVote>? Duplicate { get; init; }
 
     /// <summary>The <c>hasVote</c> field.</summary>
     [JsonPropertyName("hasVote")]
-    public bool? HasVote { get; set; }
+    public bool? HasVote { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>original</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("original")]
-    public List<User>? Original { get; set; }
+    public List<User>? Original { get; init; }
 }

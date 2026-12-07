@@ -17,27 +17,27 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(OwnedBundleCustomFieldDefaults), "OwnedBundleCustomFieldDefaults")]
 [JsonDerivedType(typeof(StateBundleCustomFieldDefaults), "StateBundleCustomFieldDefaults")]
 [JsonDerivedType(typeof(VersionBundleCustomFieldDefaults), "VersionBundleCustomFieldDefaults")]
-public partial class CustomFieldDefaults
+public partial record CustomFieldDefaults
 {
     /// <summary>The <c>canBeEmpty</c> field.</summary>
     [JsonPropertyName("canBeEmpty")]
-    public bool? CanBeEmpty { get; set; }
+    public bool? CanBeEmpty { get; init; }
 
     /// <summary>The <c>emptyFieldText</c> field.</summary>
     [JsonPropertyName("emptyFieldText")]
-    public string? EmptyFieldText { get; set; }
+    public string? EmptyFieldText { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isPublic</c> field.</summary>
     [JsonPropertyName("isPublic")]
-    public bool? IsPublic { get; set; }
+    public bool? IsPublic { get; init; }
 
     /// <summary>The <c>parent</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("parent")]
-    public CustomField? Parent { get; set; }
+    public CustomField? Parent { get; init; }
 }

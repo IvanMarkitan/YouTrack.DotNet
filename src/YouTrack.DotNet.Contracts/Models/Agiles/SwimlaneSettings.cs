@@ -12,14 +12,14 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(SwimlaneSettings), "SwimlaneSettings")]
 [JsonDerivedType(typeof(AttributeBasedSwimlaneSettings), "AttributeBasedSwimlaneSettings")]
 [JsonDerivedType(typeof(IssueBasedSwimlaneSettings), "IssueBasedSwimlaneSettings")]
-public partial class SwimlaneSettings
+public partial record SwimlaneSettings
 {
     /// <summary>The <c>enabled</c> field.</summary>
     [JsonPropertyName("enabled")]
-    public bool? Enabled { get; set; }
+    public bool? Enabled { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

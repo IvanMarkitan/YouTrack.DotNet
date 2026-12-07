@@ -8,27 +8,27 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents WIP limits for particular column. If they are not satisfied, the column will be highlighted in UI.</summary>
-public partial class WIPLimit
+public partial record WIPLimit
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>column</c> field.</summary>
     [JsonPropertyName("column")]
-    public AgileColumn? Column { get; set; }
+    public AgileColumn? Column { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>max</c> field.</summary>
     [JsonPropertyName("max")]
-    public int? Max { get; set; }
+    public int? Max { get; init; }
 
     /// <summary>The <c>min</c> field.</summary>
     [JsonPropertyName("min")]
-    public int? Min { get; set; }
+    public int? Min { get; init; }
 }

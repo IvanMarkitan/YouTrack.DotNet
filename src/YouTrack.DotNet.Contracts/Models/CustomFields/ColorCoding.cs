@@ -12,10 +12,10 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(ColorCoding), "ColorCoding")]
 [JsonDerivedType(typeof(FieldBasedColorCoding), "FieldBasedColorCoding")]
 [JsonDerivedType(typeof(ProjectBasedColorCoding), "ProjectBasedColorCoding")]
-public partial class ColorCoding
+public partial record ColorCoding
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

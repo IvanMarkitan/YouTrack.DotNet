@@ -8,25 +8,25 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents color setting for one project on the board.</summary>
-public partial class ProjectColor
+public partial record ProjectColor
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>color</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("color")]
-    public FieldStyle? Color { get; set; }
+    public FieldStyle? Color { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>project</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("project")]
-    public Project? Project { get; set; }
+    public Project? Project { get; init; }
 }

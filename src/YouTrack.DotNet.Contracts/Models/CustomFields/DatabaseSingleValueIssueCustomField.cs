@@ -18,6 +18,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(SingleVersionIssueCustomField), "SingleVersionIssueCustomField")]
 [JsonDerivedType(typeof(StateIssueCustomField), "StateIssueCustomField")]
 [JsonDerivedType(typeof(StateMachineIssueCustomField), "StateMachineIssueCustomField")]
-public partial class DatabaseSingleValueIssueCustomField : IssueCustomField
+public partial record DatabaseSingleValueIssueCustomField : IssueCustomField
 {
 }

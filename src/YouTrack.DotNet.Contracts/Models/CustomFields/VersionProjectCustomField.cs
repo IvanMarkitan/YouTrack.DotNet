@@ -9,13 +9,13 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents project settings for a version field.</summary>
-public partial class VersionProjectCustomField : BundleProjectCustomField
+public partial record VersionProjectCustomField : BundleProjectCustomField
 {
     /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
-    public VersionBundle? Bundle { get; set; }
+    public VersionBundle? Bundle { get; init; }
 
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
-    public List<VersionBundleElement>? DefaultValues { get; set; }
+    public List<VersionBundleElement>? DefaultValues { get; init; }
 }

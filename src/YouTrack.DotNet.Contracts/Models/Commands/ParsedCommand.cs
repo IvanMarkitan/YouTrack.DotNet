@@ -8,30 +8,30 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the command that was parsed from the provided query.</summary>
-public partial class ParsedCommand
+public partial record ParsedCommand
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>delete</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("delete")]
-    public bool? Delete { get; set; }
+    public bool? Delete { get; init; }
 
     /// <summary>The <c>description</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     /// <summary>The <c>error</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("error")]
-    public bool? Error { get; set; }
+    public bool? Error { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

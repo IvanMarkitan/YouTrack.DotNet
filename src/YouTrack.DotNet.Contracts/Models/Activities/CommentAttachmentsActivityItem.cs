@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the `attachments` attribute of an IssueComment.</summary>
-public partial class CommentAttachmentsActivityItem : MultiValueActivityItem
+public partial record CommentAttachmentsActivityItem : MultiValueActivityItem
 {
 }

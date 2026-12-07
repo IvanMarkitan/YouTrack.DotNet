@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a GitLab server.</summary>
-public partial class GitLabServer : VcsHostingServer
+public partial record GitLabServer : VcsHostingServer
 {
 }

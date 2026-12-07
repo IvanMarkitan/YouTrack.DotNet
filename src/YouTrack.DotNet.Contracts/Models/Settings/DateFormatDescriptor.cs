@@ -8,30 +8,30 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents date format.</summary>
-public partial class DateFormatDescriptor
+public partial record DateFormatDescriptor
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>datePattern</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("datePattern")]
-    public string? DatePattern { get; set; }
+    public string? DatePattern { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>pattern</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pattern")]
-    public string? Pattern { get; set; }
+    public string? Pattern { get; init; }
 
     /// <summary>The <c>presentation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
-    public string? Presentation { get; set; }
+    public string? Presentation { get; init; }
 }

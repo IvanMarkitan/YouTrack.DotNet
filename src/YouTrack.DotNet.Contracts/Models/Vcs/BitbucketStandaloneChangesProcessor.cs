@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an integration with a VCS repository on a self-hosted Bitbucket server.</summary>
-public partial class BitbucketStandaloneChangesProcessor : VcsHostingChangesProcessor
+public partial record BitbucketStandaloneChangesProcessor : VcsHostingChangesProcessor
 {
 }

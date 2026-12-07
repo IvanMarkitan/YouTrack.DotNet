@@ -15,9 +15,9 @@ A schema that has both a discriminator and descendants becomes
 [JsonDerivedType(typeof(CreatedDeletedActivityItem), "CreatedDeletedActivityItem")]
 [JsonDerivedType(typeof(CommentActivityItem), "CommentActivityItem")]
 // one line per schema in the hierarchy
-public partial class ActivityItem
+public partial record ActivityItem
 {
-    public string? Id { get; set; }
+    public string? Id { get; init; }
     // ...
 }
 ```
@@ -27,9 +27,10 @@ on a base-typed value (`"$type":"User"` on a `User` property), so the base has t
 value. The list is flattened, not just the direct children — the deepest subtype is declared on the
 root as well as on its nearest polymorphic base, so a payload can be read through either type.
 
-A polymorphic class does not emit the schema's own `$type` property; `System.Text.Json` owns that
-member. Schemas without descendants keep a normal `public string Type { get; set; }` property bound to
-`$type` — `Issue` is an example.
+A polymorphic record does not emit the schema's own `$type` property; `System.Text.Json` owns that
+member. Schemas without descendants keep a normal `public string Type { get; init; } = default!;`
+property bound to `$type` — `Issue` is an example. It is read-only in the document, so it is not
+`required`: a caller never writes it and a response may leave it out.
 
 ## Reading
 

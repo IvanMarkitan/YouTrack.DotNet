@@ -10,39 +10,39 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a user group in YouTrack that either has a parent or subgroups.</summary>
-public partial class NestedGroup : UserGroup
+public partial record NestedGroup : UserGroup
 {
     /// <summary>The <c>autoJoin</c> field.</summary>
     [JsonPropertyName("autoJoin")]
-    public bool? AutoJoin { get; set; }
+    public bool? AutoJoin { get; init; }
 
     /// <summary>The <c>autoJoinDomain</c> field.</summary>
     [JsonPropertyName("autoJoinDomain")]
-    public string? AutoJoinDomain { get; set; }
+    public string? AutoJoinDomain { get; init; }
 
     /// <summary>The <c>ownUsers</c> field.</summary>
     [JsonPropertyName("ownUsers")]
-    public User? OwnUsers { get; set; }
+    public User? OwnUsers { get; init; }
 
     /// <summary>The <c>parentGroup</c> field.</summary>
     [JsonPropertyName("parentGroup")]
-    public NestedGroup? ParentGroup { get; set; }
+    public NestedGroup? ParentGroup { get; init; }
 
     /// <summary>The <c>requireTwoFactorAuthentication</c> field.</summary>
     [JsonPropertyName("requireTwoFactorAuthentication")]
-    public bool? RequireTwoFactorAuthentication { get; set; }
+    public bool? RequireTwoFactorAuthentication { get; init; }
 
     /// <summary>The <c>subGroups</c> field.</summary>
     [JsonPropertyName("subGroups")]
-    public NestedGroup? SubGroups { get; set; }
+    public NestedGroup? SubGroups { get; init; }
 
     /// <summary>The <c>updaters</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updaters")]
-    public Dictionary<string, JsonElement>? Updaters { get; set; }
+    public Dictionary<string, JsonElement>? Updaters { get; init; }
 
     /// <summary>The <c>viewers</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("viewers")]
-    public Dictionary<string, JsonElement>? Viewers { get; set; }
+    public Dictionary<string, JsonElement>? Viewers { get; init; }
 }

@@ -9,53 +9,53 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>IssueWorkItem</c> schema.</summary>
-public partial class IssueWorkItem : BaseWorkItem
+public partial record IssueWorkItem : BaseWorkItem
 {
     /// <summary>The <c>attributes</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("attributes")]
-    public List<WorkItemAttribute>? Attributes { get; set; }
+    public List<WorkItemAttribute>? Attributes { get; init; }
 
     /// <summary>The <c>author</c> field.</summary>
     [JsonPropertyName("author")]
-    public User? Author { get; set; }
+    public User? Author { get; init; }
 
     /// <summary>The <c>created</c> field.</summary>
     [JsonPropertyName("created")]
-    public long? Created { get; set; }
+    public long? Created { get; init; }
 
     /// <summary>The <c>creator</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("creator")]
-    public User? Creator { get; set; }
+    public User? Creator { get; init; }
 
     /// <summary>The <c>date</c> field.</summary>
     [JsonPropertyName("date")]
-    public long? Date { get; set; }
+    public long? Date { get; init; }
 
     /// <summary>The <c>duration</c> field.</summary>
     [JsonPropertyName("duration")]
-    public DurationValue? Duration { get; set; }
+    public DurationValue? Duration { get; init; }
 
     /// <summary>The <c>issue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("issue")]
-    public Issue? Issue { get; set; }
+    public Issue? Issue { get; init; }
 
     /// <summary>The <c>text</c> field.</summary>
     [JsonPropertyName("text")]
-    public string? Text { get; set; }
+    public string? Text { get; init; }
 
     /// <summary>The <c>textPreview</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("textPreview")]
-    public string? TextPreview { get; set; }
+    public string? TextPreview { get; init; }
 
     /// <summary>The <c>type</c> field.</summary>
     [JsonPropertyName("type")]
-    public WorkItemType? Type { get; set; }
+    public WorkItemType? Type { get; init; }
 
     /// <summary>The <c>updated</c> field.</summary>
     [JsonPropertyName("updated")]
-    public long? Updated { get; set; }
+    public long? Updated { get; init; }
 }

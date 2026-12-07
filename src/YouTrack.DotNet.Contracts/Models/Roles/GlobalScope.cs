@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>GlobalScope</c> schema.</summary>
-public partial class GlobalScope : AccessScope
+public partial record GlobalScope : AccessScope
 {
 }

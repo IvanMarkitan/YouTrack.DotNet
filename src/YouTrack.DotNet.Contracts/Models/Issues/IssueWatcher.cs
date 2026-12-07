@@ -8,29 +8,29 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a user who subscribed for notifications about an issue.</summary>
-public partial class IssueWatcher
+public partial record IssueWatcher
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isStarred</c> field.</summary>
     [JsonPropertyName("isStarred")]
-    public bool? IsStarred { get; set; }
+    public bool? IsStarred { get; init; }
 
     /// <summary>The <c>issue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("issue")]
-    public Issue? Issue { get; set; }
+    public Issue? Issue { get; init; }
 
     /// <summary>The <c>user</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("user")]
-    public User? User { get; set; }
+    public User? User { get; init; }
 }

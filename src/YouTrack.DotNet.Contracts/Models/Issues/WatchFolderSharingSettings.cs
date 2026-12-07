@@ -9,23 +9,23 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Stores users and groups that have access to a tag or a saved search.</summary>
-public partial class WatchFolderSharingSettings
+public partial record WatchFolderSharingSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>permittedGroups</c> field.</summary>
     [JsonPropertyName("permittedGroups")]
-    public List<UserGroup>? PermittedGroups { get; set; }
+    public List<UserGroup>? PermittedGroups { get; init; }
 
     /// <summary>The <c>permittedUsers</c> field.</summary>
     [JsonPropertyName("permittedUsers")]
-    public List<User>? PermittedUsers { get; set; }
+    public List<User>? PermittedUsers { get; init; }
 }

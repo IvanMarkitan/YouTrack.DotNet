@@ -8,27 +8,27 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>GeneralUserProfile</c> schema.</summary>
-public partial class GeneralUserProfile
+public partial record GeneralUserProfile
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>dateFieldFormat</c> field.</summary>
     [JsonPropertyName("dateFieldFormat")]
-    public DateFormatDescriptor? DateFieldFormat { get; set; }
+    public DateFormatDescriptor? DateFieldFormat { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>locale</c> field.</summary>
     [JsonPropertyName("locale")]
-    public LocaleDescriptor? Locale { get; set; }
+    public LocaleDescriptor? Locale { get; init; }
 
     /// <summary>The <c>timezone</c> field.</summary>
     [JsonPropertyName("timezone")]
-    public TimeZoneDescriptor? Timezone { get; set; }
+    public TimeZoneDescriptor? Timezone { get; init; }
 }

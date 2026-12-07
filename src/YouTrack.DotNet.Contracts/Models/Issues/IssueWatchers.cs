@@ -9,28 +9,28 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents users that are subscribed to notifications about the issue.</summary>
-public partial class IssueWatchers
+public partial record IssueWatchers
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>duplicateWatchers</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("duplicateWatchers")]
-    public List<IssueWatcher>? DuplicateWatchers { get; set; }
+    public List<IssueWatcher>? DuplicateWatchers { get; init; }
 
     /// <summary>The <c>hasStar</c> field.</summary>
     [JsonPropertyName("hasStar")]
-    public bool? HasStar { get; set; }
+    public bool? HasStar { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>issueWatchers</c> field.</summary>
     [JsonPropertyName("issueWatchers")]
-    public List<IssueWatcher>? IssueWatchers_ { get; set; }
+    public List<IssueWatcher>? IssueWatchers_ { get; init; }
 }

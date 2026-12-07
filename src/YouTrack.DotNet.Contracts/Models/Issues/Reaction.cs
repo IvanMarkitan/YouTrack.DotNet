@@ -8,23 +8,23 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Reaction</c> schema.</summary>
-public partial class Reaction
+public partial record Reaction
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>author</c> field.</summary>
     [JsonPropertyName("author")]
-    public User? Author { get; set; }
+    public User? Author { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>reaction</c> field.</summary>
     [JsonPropertyName("reaction")]
-    public string? Reaction_ { get; set; }
+    public string? Reaction_ { get; init; }
 }

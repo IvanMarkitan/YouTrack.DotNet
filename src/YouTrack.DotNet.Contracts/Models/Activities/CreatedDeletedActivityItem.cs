@@ -16,6 +16,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(PullRequestChangeActivityItem), "PullRequestChangeActivityItem")]
 [JsonDerivedType(typeof(VcsChangeActivityItem), "VcsChangeActivityItem")]
 [JsonDerivedType(typeof(WorkItemActivityItem), "WorkItemActivityItem")]
-public partial class CreatedDeletedActivityItem : ActivityItem
+public partial record CreatedDeletedActivityItem : ActivityItem
 {
 }

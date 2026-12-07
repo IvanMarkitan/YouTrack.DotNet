@@ -8,10 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an activity that affects a custom field of the `text` type of an issue.</summary>
-public partial class TextCustomFieldActivityItem : CustomFieldActivityItem
+public partial record TextCustomFieldActivityItem : CustomFieldActivityItem
 {
     /// <summary>The <c>markup</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("markup")]
-    public string? Markup { get; set; }
+    public string? Markup { get; init; }
 }

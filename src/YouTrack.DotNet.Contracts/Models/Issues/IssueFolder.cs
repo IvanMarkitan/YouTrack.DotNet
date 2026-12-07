@@ -16,14 +16,14 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(StarWatchFolder), "StarWatchFolder")]
 [JsonDerivedType(typeof(Tag), "Tag")]
 [JsonDerivedType(typeof(IssueTag), "IssueTag")]
-public partial class IssueFolder
+public partial record IssueFolder
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 }

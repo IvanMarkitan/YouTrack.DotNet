@@ -16,9 +16,9 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(OwnedBundle), "OwnedBundle")]
 [JsonDerivedType(typeof(StateBundle), "StateBundle")]
 [JsonDerivedType(typeof(VersionBundle), "VersionBundle")]
-public partial class BaseBundle : Bundle
+public partial record BaseBundle : Bundle
 {
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
-    public List<BundleElement>? Values { get; set; }
+    public List<BundleElement>? Values { get; init; }
 }

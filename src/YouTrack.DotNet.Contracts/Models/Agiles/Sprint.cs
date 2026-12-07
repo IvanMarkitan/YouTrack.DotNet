@@ -9,57 +9,57 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Sprint</c> schema.</summary>
-public partial class Sprint
+public partial record Sprint
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>agile</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("agile")]
-    public Agile? Agile { get; set; }
+    public Agile? Agile { get; init; }
 
     /// <summary>The <c>archived</c> field.</summary>
     [JsonPropertyName("archived")]
-    public bool? Archived { get; set; }
+    public bool? Archived { get; init; }
 
     /// <summary>The <c>finish</c> field.</summary>
     [JsonPropertyName("finish")]
-    public long? Finish { get; set; }
+    public long? Finish { get; init; }
 
     /// <summary>The <c>goal</c> field.</summary>
     [JsonPropertyName("goal")]
-    public string? Goal { get; set; }
+    public string? Goal { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isDefault</c> field.</summary>
     [JsonPropertyName("isDefault")]
-    public bool? IsDefault { get; set; }
+    public bool? IsDefault { get; init; }
 
     /// <summary>The <c>issues</c> field.</summary>
     [JsonPropertyName("issues")]
-    public List<Issue>? Issues { get; set; }
+    public List<Issue>? Issues { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>previousSprint</c> field.</summary>
     [JsonPropertyName("previousSprint")]
-    public Sprint? PreviousSprint { get; set; }
+    public Sprint? PreviousSprint { get; init; }
 
     /// <summary>The <c>start</c> field.</summary>
     [JsonPropertyName("start")]
-    public long? Start { get; set; }
+    public long? Start { get; init; }
 
     /// <summary>The <c>unresolvedIssuesCount</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("unresolvedIssuesCount")]
-    public int? UnresolvedIssuesCount { get; set; }
+    public int? UnresolvedIssuesCount { get; init; }
 }

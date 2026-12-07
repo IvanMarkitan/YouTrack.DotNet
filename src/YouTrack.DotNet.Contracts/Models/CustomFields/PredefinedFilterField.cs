@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a predefined field of the issue. Predefined fields are always present in an issue and |cannot be customized in a project. For example, `project`, `created`, |`updated`, `tags`, and so on.</summary>
-public partial class PredefinedFilterField : FilterField
+public partial record PredefinedFilterField : FilterField
 {
 }

@@ -9,35 +9,35 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Shows if the board has any configuration problems.</summary>
-public partial class AgileStatus
+public partial record AgileStatus
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>errors</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("errors")]
-    public List<string>? Errors { get; set; }
+    public List<string>? Errors { get; init; }
 
     /// <summary>The <c>hasJobs</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasJobs")]
-    public bool? HasJobs { get; set; }
+    public bool? HasJobs { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>valid</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("valid")]
-    public bool? Valid { get; set; }
+    public bool? Valid { get; init; }
 
     /// <summary>The <c>warnings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("warnings")]
-    public List<string>? Warnings { get; set; }
+    public List<string>? Warnings { get; init; }
 }

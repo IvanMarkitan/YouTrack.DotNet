@@ -14,20 +14,20 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(StarWatchFolder), "StarWatchFolder")]
 [JsonDerivedType(typeof(Tag), "Tag")]
 [JsonDerivedType(typeof(IssueTag), "IssueTag")]
-public partial class WatchFolder : IssueFolder
+public partial record WatchFolder : IssueFolder
 {
     /// <summary>The <c>owner</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("owner")]
-    public User? Owner { get; set; }
+    public User? Owner { get; init; }
 
     /// <summary>The <c>readSharingSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("readSharingSettings")]
-    public WatchFolderSharingSettings? ReadSharingSettings { get; set; }
+    public WatchFolderSharingSettings? ReadSharingSettings { get; init; }
 
     /// <summary>The <c>updateSharingSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updateSharingSettings")]
-    public WatchFolderSharingSettings? UpdateSharingSettings { get; set; }
+    public WatchFolderSharingSettings? UpdateSharingSettings { get; init; }
 }

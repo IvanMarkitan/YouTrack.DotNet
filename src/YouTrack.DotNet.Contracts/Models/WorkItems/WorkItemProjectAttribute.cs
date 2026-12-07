@@ -9,36 +9,36 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the project-related settings of a work item attribute.</summary>
-public partial class WorkItemProjectAttribute
+public partial record WorkItemProjectAttribute
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
-    public int? Ordinal { get; set; }
+    public int? Ordinal { get; init; }
 
     /// <summary>The <c>prototype</c> field.</summary>
     [JsonPropertyName("prototype")]
-    public WorkItemAttributePrototype? Prototype { get; set; }
+    public WorkItemAttributePrototype? Prototype { get; init; }
 
     /// <summary>The <c>timeTrackingSettings</c> field.</summary>
     [JsonPropertyName("timeTrackingSettings")]
-    public ProjectTimeTrackingSettings? TimeTrackingSettings { get; set; }
+    public ProjectTimeTrackingSettings? TimeTrackingSettings { get; init; }
 
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
-    public List<WorkItemAttributeValue>? Values { get; set; }
+    public List<WorkItemAttributeValue>? Values { get; init; }
 }

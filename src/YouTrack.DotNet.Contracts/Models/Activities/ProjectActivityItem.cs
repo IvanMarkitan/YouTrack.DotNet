@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the change in the project attribute on an issue.</summary>
-public partial class ProjectActivityItem : SingleValueActivityItem
+public partial record ProjectActivityItem : SingleValueActivityItem
 {
 }

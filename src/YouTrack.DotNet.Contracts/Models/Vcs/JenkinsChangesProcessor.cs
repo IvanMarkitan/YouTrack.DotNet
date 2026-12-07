@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a Jenkins integration configured for a project.</summary>
-public partial class JenkinsChangesProcessor : ChangesProcessor
+public partial record JenkinsChangesProcessor : ChangesProcessor
 {
 }

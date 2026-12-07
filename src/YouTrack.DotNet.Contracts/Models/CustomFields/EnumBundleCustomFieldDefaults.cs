@@ -9,13 +9,13 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Default settings for the enum-type field.</summary>
-public partial class EnumBundleCustomFieldDefaults : BundleCustomFieldDefaults
+public partial record EnumBundleCustomFieldDefaults : BundleCustomFieldDefaults
 {
     /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
-    public EnumBundle? Bundle { get; set; }
+    public EnumBundle? Bundle { get; init; }
 
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
-    public List<EnumBundleElement>? DefaultValues { get; set; }
+    public List<EnumBundleElement>? DefaultValues { get; init; }
 }

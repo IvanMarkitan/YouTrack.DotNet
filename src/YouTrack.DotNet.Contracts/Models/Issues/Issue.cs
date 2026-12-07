@@ -9,143 +9,143 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Issue</c> schema.</summary>
-public partial class Issue
+public partial record Issue
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>attachments</c> field.</summary>
     [JsonPropertyName("attachments")]
-    public List<IssueAttachment>? Attachments { get; set; }
+    public List<IssueAttachment>? Attachments { get; init; }
 
     /// <summary>The <c>comments</c> field.</summary>
     [JsonPropertyName("comments")]
-    public List<IssueComment>? Comments { get; set; }
+    public List<IssueComment>? Comments { get; init; }
 
     /// <summary>The <c>commentsCount</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("commentsCount")]
-    public int? CommentsCount { get; set; }
+    public int? CommentsCount { get; init; }
 
     /// <summary>The <c>created</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("created")]
-    public long? Created { get; set; }
+    public long? Created { get; init; }
 
     /// <summary>The <c>customFields</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("customFields")]
-    public List<IssueCustomField>? CustomFields { get; set; }
+    public List<IssueCustomField>? CustomFields { get; init; }
 
     /// <summary>The <c>description</c> field.</summary>
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     /// <summary>The <c>draftOwner</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("draftOwner")]
-    public User? DraftOwner { get; set; }
+    public User? DraftOwner { get; init; }
 
     /// <summary>The <c>externalIssue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("externalIssue")]
-    public ExternalIssue? ExternalIssue { get; set; }
+    public ExternalIssue? ExternalIssue { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>idReadable</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("idReadable")]
-    public string? IdReadable { get; set; }
+    public string? IdReadable { get; init; }
 
     /// <summary>The <c>isDraft</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isDraft")]
-    public bool? IsDraft { get; set; }
+    public bool? IsDraft { get; init; }
 
     /// <summary>The <c>links</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("links")]
-    public List<IssueLink>? Links { get; set; }
+    public List<IssueLink>? Links { get; init; }
 
     /// <summary>The <c>numberInProject</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("numberInProject")]
-    public long? NumberInProject { get; set; }
+    public long? NumberInProject { get; init; }
 
     /// <summary>The <c>parent</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("parent")]
-    public IssueLink? Parent { get; set; }
+    public IssueLink? Parent { get; init; }
 
     /// <summary>The <c>pinnedComments</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("pinnedComments")]
-    public List<IssueComment>? PinnedComments { get; set; }
+    public List<IssueComment>? PinnedComments { get; init; }
 
     /// <summary>The <c>project</c> field.</summary>
     [JsonPropertyName("project")]
-    public Project? Project { get; set; }
+    public Project? Project { get; init; }
 
     /// <summary>The <c>reporter</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("reporter")]
-    public User? Reporter { get; set; }
+    public User? Reporter { get; init; }
 
     /// <summary>The <c>resolved</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("resolved")]
-    public long? Resolved { get; set; }
+    public long? Resolved { get; init; }
 
     /// <summary>The <c>subtasks</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("subtasks")]
-    public IssueLink? Subtasks { get; set; }
+    public IssueLink? Subtasks { get; init; }
 
     /// <summary>The <c>summary</c> field.</summary>
     [JsonPropertyName("summary")]
-    public string? Summary { get; set; }
+    public string? Summary { get; init; }
 
     /// <summary>The <c>tags</c> field.</summary>
     [JsonPropertyName("tags")]
-    public List<Tag>? Tags { get; set; }
+    public List<Tag>? Tags { get; init; }
 
     /// <summary>The <c>updated</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updated")]
-    public long? Updated { get; set; }
+    public long? Updated { get; init; }
 
     /// <summary>The <c>updater</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updater")]
-    public User? Updater { get; set; }
+    public User? Updater { get; init; }
 
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
-    public Visibility? Visibility { get; set; }
+    public Visibility? Visibility { get; init; }
 
     /// <summary>The <c>voters</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("voters")]
-    public IssueVoters? Voters { get; set; }
+    public IssueVoters? Voters { get; init; }
 
     /// <summary>The <c>votes</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("votes")]
-    public int? Votes { get; set; }
+    public int? Votes { get; init; }
 
     /// <summary>The <c>watchers</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("watchers")]
-    public IssueWatchers? Watchers { get; set; }
+    public IssueWatchers? Watchers { get; init; }
 
     /// <summary>The <c>wikifiedDescription</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("wikifiedDescription")]
-    public string? WikifiedDescription { get; set; }
+    public string? WikifiedDescription { get; init; }
 }

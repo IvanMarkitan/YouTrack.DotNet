@@ -84,7 +84,7 @@ public sealed class GenerationTests
             var model = Assert.Single(
                 result.Files,
                 static file => file.Path.EndsWith("Document.cs", StringComparison.Ordinal));
-            Assert.Contains("class Document", model.Text, StringComparison.Ordinal);
+            Assert.Contains("record Document", model.Text, StringComparison.Ordinal);
         }
         finally
         {
@@ -240,7 +240,7 @@ public sealed class GenerationTests
             Assert.Single(Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories));
             var wrapper = File.ReadAllText(
                 Directory.GetFiles(models, "Wrapper.cs", SearchOption.AllDirectories).Single());
-            Assert.Contains("public JsonElement? Item { get; set; }", wrapper);
+            Assert.Contains("public JsonElement? Item { get; init; }", wrapper);
         }
         finally
         {
@@ -316,7 +316,7 @@ public sealed class GenerationTests
                 file => Path.GetFileName(file) == "Pet.cs");
             var holder = File.ReadAllText(
                 Directory.GetFiles(models, "Holder.cs", SearchOption.AllDirectories).Single());
-            Assert.Contains("public Animal? Pet { get; set; }", holder);
+            Assert.Contains("public Animal? Pet { get; init; }", holder);
 
             // The base names its own subtypes, so System.Text.Json resolves the union without the
             // hand-written converter the generator used to scaffold.
@@ -399,10 +399,10 @@ public sealed class GenerationTests
             var models = Path.Combine(contracts, "Models");
             var body = File.ReadAllText(
                 Path.Combine(models, "Requests", "PostThingsRequest.cs"));
-            Assert.Contains("public string? Name { get; set; }", body);
+            Assert.Contains("public string? Name { get; init; }", body);
             var response = File.ReadAllText(
                 Path.Combine(models, "Responses", "GetThingsResponse.cs"));
-            Assert.Contains("public int? Id { get; set; }", response);
+            Assert.Contains("public int? Id { get; init; }", response);
             Assert.Single(Directory.GetFiles(models, "PostThingsRequest.cs", SearchOption.AllDirectories));
             Assert.Single(Directory.GetFiles(models, "GetThingsResponse.cs", SearchOption.AllDirectories));
             Assert.Contains("2 root model(s) by direction", result.ModelDomainsPolicy);
@@ -991,7 +991,7 @@ public sealed class GenerationTests
                     Path.Combine(contracts, "Models"),
                     "PetTag.cs",
                     SearchOption.AllDirectories).Single());
-            Assert.Contains("public string? Label { get; set; }", tag);
+            Assert.Contains("public string? Label { get; init; }", tag);
         }
         finally
         {
@@ -1104,7 +1104,7 @@ public sealed class GenerationTests
             var models = Path.Combine(contracts, "Models");
             var model = Directory.GetFiles(models, "*.cs", SearchOption.AllDirectories).Single();
             Assert.EndsWith("Edge.cs", model, StringComparison.Ordinal);
-            Assert.Contains("public string? Status { get; set; }", File.ReadAllText(model));
+            Assert.Contains("public string? Status { get; init; }", File.ReadAllText(model));
         }
         finally
         {

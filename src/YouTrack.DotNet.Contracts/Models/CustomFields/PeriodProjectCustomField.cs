@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents project settings for the period field.</summary>
-public partial class PeriodProjectCustomField : ProjectCustomField
+public partial record PeriodProjectCustomField : ProjectCustomField
 {
 }

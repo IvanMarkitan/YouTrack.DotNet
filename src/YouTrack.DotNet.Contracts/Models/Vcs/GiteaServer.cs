@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a Gitea server.</summary>
-public partial class GiteaServer : VcsHostingServer
+public partial record GiteaServer : VcsHostingServer
 {
 }

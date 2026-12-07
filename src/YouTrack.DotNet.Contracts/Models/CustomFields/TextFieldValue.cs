@@ -8,25 +8,25 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a value of the text field. Returns both source and rendered text.</summary>
-public partial class TextFieldValue
+public partial record TextFieldValue
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>markdownText</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("markdownText")]
-    public string? MarkdownText { get; set; }
+    public string? MarkdownText { get; init; }
 
     /// <summary>The <c>text</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("text")]
-    public string? Text { get; set; }
+    public string? Text { get; init; }
 }

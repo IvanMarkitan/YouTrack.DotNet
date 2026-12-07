@@ -10,28 +10,28 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>AssignedRole</c> schema.</summary>
-public partial class AssignedRole
+public partial record AssignedRole
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>holder</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("holder")]
-    public Dictionary<string, JsonElement>? Holder { get; set; }
+    public Dictionary<string, JsonElement>? Holder { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>role</c> field.</summary>
     [JsonPropertyName("role")]
-    public Role? Role { get; set; }
+    public Role? Role { get; init; }
 
     /// <summary>The <c>scope</c> field.</summary>
     [JsonPropertyName("scope")]
-    public AccessScope? Scope { get; set; }
+    public AccessScope? Scope { get; init; }
 }

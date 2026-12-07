@@ -9,53 +9,53 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>CommandList</c> schema.</summary>
-public partial class CommandList
+public partial record CommandList
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>caret</c> field.</summary>
     [JsonPropertyName("caret")]
-    public int? Caret { get; set; }
+    public int? Caret { get; init; }
 
     /// <summary>The <c>commands</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("commands")]
-    public List<ParsedCommand>? Commands { get; set; }
+    public List<ParsedCommand>? Commands { get; init; }
 
     /// <summary>The <c>comment</c> field.</summary>
     [JsonPropertyName("comment")]
-    public string? Comment { get; set; }
+    public string? Comment { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>issues</c> field.</summary>
     [JsonPropertyName("issues")]
-    public List<Issue>? Issues { get; set; }
+    public List<Issue>? Issues { get; init; }
 
     /// <summary>The <c>query</c> field.</summary>
     [JsonPropertyName("query")]
-    public string? Query { get; set; }
+    public string? Query { get; init; }
 
     /// <summary>The <c>runAs</c> field.</summary>
     [JsonPropertyName("runAs")]
-    public string? RunAs { get; set; }
+    public string? RunAs { get; init; }
 
     /// <summary>The <c>silent</c> field.</summary>
     [JsonPropertyName("silent")]
-    public bool? Silent { get; set; }
+    public bool? Silent { get; init; }
 
     /// <summary>The <c>suggestions</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("suggestions")]
-    public List<Suggestion>? Suggestions { get; set; }
+    public List<Suggestion>? Suggestions { get; init; }
 
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
-    public CommandVisibility? Visibility { get; set; }
+    public CommandVisibility? Visibility { get; init; }
 }

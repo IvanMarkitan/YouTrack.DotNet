@@ -9,13 +9,13 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents project settings for an owned field.</summary>
-public partial class OwnedProjectCustomField : BundleProjectCustomField
+public partial record OwnedProjectCustomField : BundleProjectCustomField
 {
     /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
-    public OwnedBundle? Bundle { get; set; }
+    public OwnedBundle? Bundle { get; init; }
 
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
-    public List<OwnedBundleElement>? DefaultValues { get; set; }
+    public List<OwnedBundleElement>? DefaultValues { get; init; }
 }

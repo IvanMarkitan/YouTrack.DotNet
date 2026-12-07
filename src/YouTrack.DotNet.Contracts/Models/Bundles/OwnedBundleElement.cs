@@ -8,9 +8,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>OwnedBundleElement</c> schema.</summary>
-public partial class OwnedBundleElement : BundleElement
+public partial record OwnedBundleElement : BundleElement
 {
     /// <summary>The <c>owner</c> field.</summary>
     [JsonPropertyName("owner")]
-    public User? Owner { get; set; }
+    public User? Owner { get; init; }
 }

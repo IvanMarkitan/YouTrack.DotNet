@@ -9,13 +9,13 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Default settings for the build-type field.</summary>
-public partial class BuildBundleCustomFieldDefaults : BundleCustomFieldDefaults
+public partial record BuildBundleCustomFieldDefaults : BundleCustomFieldDefaults
 {
     /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
-    public BuildBundle? Bundle { get; set; }
+    public BuildBundle? Bundle { get; init; }
 
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
-    public List<BuildBundleElement>? DefaultValues { get; set; }
+    public List<BuildBundleElement>? DefaultValues { get; init; }
 }

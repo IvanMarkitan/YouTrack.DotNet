@@ -8,25 +8,25 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an error that appeared during the backup.</summary>
-public partial class BackupError
+public partial record BackupError
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>date</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("date")]
-    public long? Date { get; set; }
+    public long? Date { get; init; }
 
     /// <summary>The <c>errorMessage</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("errorMessage")]
-    public string? ErrorMessage { get; set; }
+    public string? ErrorMessage { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

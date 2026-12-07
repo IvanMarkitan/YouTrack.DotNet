@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a TeamCity server.</summary>
-public partial class TeamcityServer : VcsServer
+public partial record TeamcityServer : VcsServer
 {
 }

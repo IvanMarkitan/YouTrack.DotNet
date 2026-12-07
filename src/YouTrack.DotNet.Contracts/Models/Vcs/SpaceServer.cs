@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a Space server.</summary>
-public partial class SpaceServer : VcsHostingServer
+public partial record SpaceServer : VcsHostingServer
 {
 }

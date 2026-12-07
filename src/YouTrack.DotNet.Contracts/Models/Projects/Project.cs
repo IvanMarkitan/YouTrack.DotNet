@@ -10,60 +10,60 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Project</c> schema.</summary>
-public partial class Project : IssueFolder
+public partial record Project : IssueFolder
 {
     /// <summary>The <c>archived</c> field.</summary>
     [JsonPropertyName("archived")]
-    public bool? Archived { get; set; }
+    public bool? Archived { get; init; }
 
     /// <summary>The <c>createdBy</c> field.</summary>
     [JsonPropertyName("createdBy")]
-    public User? CreatedBy { get; set; }
+    public User? CreatedBy { get; init; }
 
     /// <summary>The <c>customFields</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("customFields")]
-    public Dictionary<string, JsonElement>? CustomFields { get; set; }
+    public Dictionary<string, JsonElement>? CustomFields { get; init; }
 
     /// <summary>The <c>description</c> field.</summary>
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     /// <summary>The <c>fromEmail</c> field.</summary>
     [JsonPropertyName("fromEmail")]
-    public string? FromEmail { get; set; }
+    public string? FromEmail { get; init; }
 
     /// <summary>The <c>iconUrl</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("iconUrl")]
-    public string? IconUrl { get; set; }
+    public string? IconUrl { get; init; }
 
     /// <summary>The <c>issues</c> field.</summary>
     [JsonPropertyName("issues")]
-    public List<Issue>? Issues { get; set; }
+    public List<Issue>? Issues { get; init; }
 
     /// <summary>The <c>leader</c> field.</summary>
     [JsonPropertyName("leader")]
-    public User? Leader { get; set; }
+    public User? Leader { get; init; }
 
     /// <summary>The <c>replyToEmail</c> field.</summary>
     [JsonPropertyName("replyToEmail")]
-    public string? ReplyToEmail { get; set; }
+    public string? ReplyToEmail { get; init; }
 
     /// <summary>The <c>shortName</c> field.</summary>
     [JsonPropertyName("shortName")]
-    public string? ShortName { get; set; }
+    public string? ShortName { get; init; }
 
     /// <summary>The <c>startingNumber</c> field.</summary>
     [JsonPropertyName("startingNumber")]
-    public long? StartingNumber { get; set; }
+    public long? StartingNumber { get; init; }
 
     /// <summary>The <c>team</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("team")]
-    public ProjectTeam? Team { get; set; }
+    public ProjectTeam? Team { get; init; }
 
     /// <summary>The <c>template</c> field.</summary>
     [JsonPropertyName("template")]
-    public bool? Template { get; set; }
+    public bool? Template { get; init; }
 }

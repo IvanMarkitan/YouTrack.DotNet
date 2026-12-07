@@ -15,39 +15,39 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(NestedGroup), "NestedGroup")]
 [JsonDerivedType(typeof(ProjectTeam), "ProjectTeam")]
 [JsonDerivedType(typeof(RegisteredUsersGroup), "RegisteredUsersGroup")]
-public partial class UserGroup
+public partial record UserGroup
 {
     /// <summary>The <c>allUsersGroup</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("allUsersGroup")]
-    public bool? AllUsersGroup { get; set; }
+    public bool? AllUsersGroup { get; init; }
 
     /// <summary>The <c>icon</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("icon")]
-    public string? Icon { get; set; }
+    public string? Icon { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>ringId</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("ringId")]
-    public string? RingId { get; set; }
+    public string? RingId { get; init; }
 
     /// <summary>The <c>users</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("users")]
-    public List<User>? Users { get; set; }
+    public List<User>? Users { get; init; }
 
     /// <summary>The <c>usersCount</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("usersCount")]
-    public long? UsersCount { get; set; }
+    public long? UsersCount { get; init; }
 }

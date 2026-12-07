@@ -9,30 +9,30 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>GlobalTimeTrackingSettings</c> schema.</summary>
-public partial class GlobalTimeTrackingSettings
+public partial record GlobalTimeTrackingSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>attributePrototypes</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("attributePrototypes")]
-    public List<WorkItemAttributePrototype>? AttributePrototypes { get; set; }
+    public List<WorkItemAttributePrototype>? AttributePrototypes { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>workItemTypes</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("workItemTypes")]
-    public List<WorkItemType>? WorkItemTypes { get; set; }
+    public List<WorkItemType>? WorkItemTypes { get; init; }
 
     /// <summary>The <c>workTimeSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("workTimeSettings")]
-    public WorkTimeSettings? WorkTimeSettings { get; set; }
+    public WorkTimeSettings? WorkTimeSettings { get; init; }
 }

@@ -9,23 +9,23 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Agile board columns settings.</summary>
-public partial class ColumnSettings
+public partial record ColumnSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>columns</c> field.</summary>
     [JsonPropertyName("columns")]
-    public List<AgileColumn>? Columns { get; set; }
+    public List<AgileColumn>? Columns { get; init; }
 
     /// <summary>The <c>field</c> field.</summary>
     [JsonPropertyName("field")]
-    public CustomField? Field { get; set; }
+    public CustomField? Field { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>BuildBundle</c> schema.</summary>
-public partial class BuildBundle : BaseBundle
+public partial record BuildBundle : BaseBundle
 {
 }

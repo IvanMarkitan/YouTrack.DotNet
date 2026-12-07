@@ -13,10 +13,10 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(GlobalScope), "GlobalScope")]
 [JsonDerivedType(typeof(OrganizationScope), "OrganizationScope")]
 [JsonDerivedType(typeof(ProjectScope), "ProjectScope")]
-public partial class AccessScope
+public partial record AccessScope
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

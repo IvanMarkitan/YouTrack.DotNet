@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a group containing all users including guest.</summary>
-public partial class AllUsersGroup : UserGroup
+public partial record AllUsersGroup : UserGroup
 {
 }

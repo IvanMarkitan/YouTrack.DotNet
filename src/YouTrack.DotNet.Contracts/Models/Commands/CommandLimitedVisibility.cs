@@ -9,15 +9,15 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Stores the restricted visibility settings for the command.</summary>
-public partial class CommandLimitedVisibility : CommandVisibility
+public partial record CommandLimitedVisibility : CommandVisibility
 {
     /// <summary>The <c>permittedGroups</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("permittedGroups")]
-    public List<UserGroup>? PermittedGroups { get; set; }
+    public List<UserGroup>? PermittedGroups { get; init; }
 
     /// <summary>The <c>permittedUsers</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("permittedUsers")]
-    public List<User>? PermittedUsers { get; set; }
+    public List<User>? PermittedUsers { get; init; }
 }

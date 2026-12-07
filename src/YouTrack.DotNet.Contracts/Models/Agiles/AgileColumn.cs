@@ -9,42 +9,42 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents settings for a single board column</summary>
-public partial class AgileColumn
+public partial record AgileColumn
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>fieldValues</c> field.</summary>
     [JsonPropertyName("fieldValues")]
-    public List<AgileColumnFieldValue>? FieldValues { get; set; }
+    public List<AgileColumnFieldValue>? FieldValues { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isResolved</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isResolved")]
-    public bool? IsResolved { get; set; }
+    public bool? IsResolved { get; init; }
 
     /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
-    public int? Ordinal { get; set; }
+    public int? Ordinal { get; init; }
 
     /// <summary>The <c>parent</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("parent")]
-    public ColumnSettings? Parent { get; set; }
+    public ColumnSettings? Parent { get; init; }
 
     /// <summary>The <c>presentation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
-    public string? Presentation { get; set; }
+    public string? Presentation { get; init; }
 
     /// <summary>The <c>wipLimit</c> field.</summary>
     [JsonPropertyName("wipLimit")]
-    public WIPLimit? WipLimit { get; set; }
+    public WIPLimit? WipLimit { get; init; }
 }

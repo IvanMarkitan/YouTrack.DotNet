@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a single-value enum-type custom field in the issue.</summary>
-public partial class SingleEnumIssueCustomField : DatabaseSingleValueIssueCustomField
+public partial record SingleEnumIssueCustomField : DatabaseSingleValueIssueCustomField
 {
 }

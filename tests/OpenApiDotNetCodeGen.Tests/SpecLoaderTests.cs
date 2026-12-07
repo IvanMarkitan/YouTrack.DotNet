@@ -93,10 +93,10 @@ public sealed class SpecLoaderTests
             """,
             "Document");
 
-        Assert.Contains("public string? Isbn { get; set; }", model);
-        Assert.Contains("public int? Pages { get; set; }", model);
-        Assert.Contains("public bool? Released { get; set; }", model);
-        Assert.Contains("public List<Document>? Related { get; set; }", model);
+        Assert.Contains("public string? Isbn { get; init; }", model);
+        Assert.Contains("public int? Pages { get; init; }", model);
+        Assert.Contains("public bool? Released { get; init; }", model);
+        Assert.Contains("public List<Document>? Related { get; init; }", model);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class SpecLoaderTests
             """,
             "Document");
 
-        Assert.Contains("public JsonElement? Mixed { get; set; }", model);
+        Assert.Contains("public JsonElement? Mixed { get; init; }", model);
     }
 
     [Fact]
@@ -160,9 +160,9 @@ public sealed class SpecLoaderTests
         Assert.IsType<SchemaRoot.Class>(spec.ByName["Holder"].Root);
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public JsonElement? Whole { get; set; }", holder);
-        Assert.Contains("public JsonElement? Mixed { get; set; }", holder);
-        Assert.Contains("public JsonElement? Val { get; set; }", holder);
+        Assert.Contains("public JsonElement? Whole { get; init; }", holder);
+        Assert.Contains("public JsonElement? Mixed { get; init; }", holder);
+        Assert.Contains("public JsonElement? Val { get; init; }", holder);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -200,15 +200,15 @@ public sealed class SpecLoaderTests
         Assert.IsType<SchemaRoot.Class>(spec.ByName["Pet"].Root);
 
         var pet = EmitModel(spec, "Pet");
-        Assert.Contains("public partial class Pet", pet);
+        Assert.Contains("public partial record Pet", pet);
         Assert.Contains("[JsonPolymorphic(", pet);
         Assert.Contains("typeof(Cat)", pet);
 
         var cat = EmitModel(spec, "Cat");
-        Assert.Contains("public partial class Cat : Pet", cat);
+        Assert.Contains("public partial record Cat : Pet", cat);
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public Pet? Pet { get; set; }", holder);
+        Assert.Contains("public Pet? Pet { get; init; }", holder);
     }
 
     [Fact]
@@ -268,8 +268,8 @@ public sealed class SpecLoaderTests
         Assert.Equal("Animal", Plan(spec).UnionTypeName(spec.ByName["Pet"].Shape));
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public Animal? Named { get; set; }", holder);
-        Assert.Contains("public Animal? Inline { get; set; }", holder);
+        Assert.Contains("public Animal? Named { get; init; }", holder);
+        Assert.Contains("public Animal? Inline { get; init; }", holder);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -330,8 +330,8 @@ public sealed class SpecLoaderTests
         Assert.Null(Plan(spec).TypeNameOf("#/components/schemas/Inline"));
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public JsonElement? Shared { get; set; }", holder);
-        Assert.Contains("public JsonElement? Inline { get; set; }", holder);
+        Assert.Contains("public JsonElement? Shared { get; init; }", holder);
+        Assert.Contains("public JsonElement? Inline { get; init; }", holder);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -387,7 +387,7 @@ public sealed class SpecLoaderTests
         // carried by that base's discriminator instead of staying raw JSON.
         Assert.Equal(4, spec.Schemas.Count);
         var doc = EmitModel(spec, "Doc");
-        Assert.Contains("public Base? Tagged { get; set; }", doc);
+        Assert.Contains("public Base? Tagged { get; init; }", doc);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -433,9 +433,9 @@ public sealed class SpecLoaderTests
                 Directory.GetFiles(directory, "Edge.cs", SearchOption.AllDirectories).Single());
 
             Assert.Contains("/// <remarks>Allowed values: open, closed.</remarks>", edge);
-            Assert.Contains("public string Status { get; set; } = default!;", edge);
-            Assert.Contains("public int? Priority { get; set; }", edge);
-            Assert.Contains("public List<string>? States { get; set; }", edge);
+            Assert.Contains("public required string Status { get; init; }", edge);
+            Assert.Contains("public int? Priority { get; init; }", edge);
+            Assert.Contains("public List<string>? States { get; init; }", edge);
             Assert.Empty(Directory.GetFiles(directory, "Status.cs", SearchOption.AllDirectories));
             Assert.Empty(Directory.GetFiles(directory, "Priority.cs", SearchOption.AllDirectories));
         }
@@ -477,10 +477,10 @@ public sealed class SpecLoaderTests
         Assert.True(spec.ByName["Loop"].IsScalarRoot);
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public List<string>? Tags { get; set; }", holder);
+        Assert.Contains("public List<string>? Tags { get; init; }", holder);
         Assert.Contains("/// <remarks>Allowed values: low, high.</remarks>", holder);
-        Assert.Contains("public JsonElement? Level { get; set; }", holder);
-        Assert.Contains("public List<JsonElement?>? Loop { get; set; }", holder);
+        Assert.Contains("public JsonElement? Level { get; init; }", holder);
+        Assert.Contains("public List<JsonElement?>? Loop { get; init; }", holder);
         Assert.Empty(spec.UntypedReferences);
     }
 
@@ -536,12 +536,12 @@ public sealed class SpecLoaderTests
                 Directory.GetFiles(directory, "Holder.cs", SearchOption.AllDirectories).Single());
 
             Assert.Contains("using System.Collections.Generic;", holder);
-            Assert.Contains("public Dictionary<string, string>? Labels { get; set; }", holder);
-            Assert.Contains("public Dictionary<string, double>? Inline { get; set; }", holder);
-            Assert.Contains("public Dictionary<string, Pet>? Pets { get; set; }", holder);
-            Assert.Contains("public Dictionary<string, JsonElement>? Open { get; set; }", holder);
-            Assert.Contains("public Dictionary<string, JsonElement?>? Loop { get; set; }", holder);
-            Assert.Contains("public List<Dictionary<string, bool>>? Rows { get; set; }", holder);
+            Assert.Contains("public Dictionary<string, string>? Labels { get; init; }", holder);
+            Assert.Contains("public Dictionary<string, double>? Inline { get; init; }", holder);
+            Assert.Contains("public Dictionary<string, Pet>? Pets { get; init; }", holder);
+            Assert.Contains("public Dictionary<string, JsonElement>? Open { get; init; }", holder);
+            Assert.Contains("public Dictionary<string, JsonElement?>? Loop { get; init; }", holder);
+            Assert.Contains("public List<Dictionary<string, bool>>? Rows { get; init; }", holder);
             Assert.Empty(Directory.GetFiles(directory, "Labels.cs", SearchOption.AllDirectories));
             Assert.Empty(Directory.GetFiles(directory, "Pets.cs", SearchOption.AllDirectories));
             Assert.Empty(Directory.GetFiles(directory, "Open.cs", SearchOption.AllDirectories));
@@ -782,8 +782,8 @@ public sealed class SpecLoaderTests
             var doc = File.ReadAllText(
                 Directory.GetFiles(directory, "Doc.cs", SearchOption.AllDirectories).Single());
 
-            Assert.Contains("public JsonElement? Anything { get; set; }", doc);
-            Assert.Contains("public JsonElement? Nothing { get; set; }", doc);
+            Assert.Contains("public JsonElement? Anything { get; init; }", doc);
+            Assert.Contains("public JsonElement? Nothing { get; init; }", doc);
             Assert.Empty(Directory.GetFiles(directory, "Anything.cs", SearchOption.AllDirectories));
             Assert.Empty(Directory.GetFiles(directory, "Nothing.cs", SearchOption.AllDirectories));
         }
@@ -822,8 +822,8 @@ public sealed class SpecLoaderTests
         Assert.False(spec.ByName["Closed"].IsScalarRoot);
 
         var mixed = EmitModel(spec, "Mixed");
-        Assert.Contains("public partial class Mixed", mixed);
-        Assert.Contains("public string? Id { get; set; }", mixed);
+        Assert.Contains("public partial record Mixed", mixed);
+        Assert.Contains("public string? Id { get; init; }", mixed);
         Assert.DoesNotContain("Dictionary<", mixed);
     }
 
@@ -891,7 +891,7 @@ public sealed class SpecLoaderTests
 
         var legacy = EmitModel(spec, "Legacy");
         Assert.Contains("#pragma warning disable CS0618", legacy);
-        Assert.Contains($"{obsolete}\npublic partial class Legacy", legacy);
+        Assert.Contains($"{obsolete}\npublic partial record Legacy", legacy);
 
         var holder = EmitModel(spec, "Holder");
         Assert.Contains("#pragma warning disable CS0618", holder);
@@ -903,7 +903,7 @@ public sealed class SpecLoaderTests
 
         var body = EmitModel(spec, "PostThingsRequest");
         Assert.Contains("#pragma warning disable CS0618", body);
-        Assert.Contains($"{obsolete}\npublic partial class PostThingsRequest", body);
+        Assert.Contains($"{obsolete}\npublic partial record PostThingsRequest", body);
 
         var client = EmitClient(spec);
         Assert.Contains("#pragma warning disable CS0618", client);
@@ -949,8 +949,8 @@ public sealed class SpecLoaderTests
         Assert.False(spec.ByName["Holder"].ReadOnly);
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public Locked? Lock { get; set; }", holder);
-        Assert.Contains("public string? Own { get; set; }", holder);
+        Assert.Contains("public Locked? Lock { get; init; }", holder);
+        Assert.Contains("public string? Own { get; init; }", holder);
         Assert.Equal(2, holder.Split("/// <remarks>Read-only.</remarks>").Length - 1);
     }
 
@@ -1015,7 +1015,7 @@ public sealed class SpecLoaderTests
         var holder = EmitModel(spec, "Holder");
 
         // The remark follows the reference the type follows, however the patch spelled it.
-        Assert.Contains("public Locked? Described { get; set; }", holder);
+        Assert.Contains("public Locked? Described { get; init; }", holder);
         Assert.Contains("Read-only.</remarks>\n    [JsonPropertyName(\"described\")]", holder);
         Assert.Contains("Read-only.</remarks>\n    [JsonPropertyName(\"explicit\")]", holder);
         Assert.Contains("Read-only.</remarks>\n    [JsonPropertyName(\"derived\")]", holder);
@@ -1057,8 +1057,8 @@ public sealed class SpecLoaderTests
         Assert.False(spec.ByName["Holder"].WriteOnly);
 
         var holder = EmitModel(spec, "Holder");
-        Assert.Contains("public Secret? Secret { get; set; }", holder);
-        Assert.Contains("public string? Own { get; set; }", holder);
+        Assert.Contains("public Secret? Secret { get; init; }", holder);
+        Assert.Contains("public string? Own { get; init; }", holder);
         Assert.Equal(2, holder.Split("/// <remarks>Write-only.</remarks>").Length - 1);
     }
 
@@ -1123,7 +1123,7 @@ public sealed class SpecLoaderTests
         var holder = EmitModel(spec, "Holder");
 
         // The remark follows the reference the type follows, however the patch spelled it.
-        Assert.Contains("public Secret? Described { get; set; }", holder);
+        Assert.Contains("public Secret? Described { get; init; }", holder);
         Assert.Contains("Write-only.</remarks>\n    [JsonPropertyName(\"described\")]", holder);
         Assert.Contains("Write-only.</remarks>\n    [JsonPropertyName(\"explicit\")]", holder);
         Assert.Contains("Write-only.</remarks>\n    [JsonPropertyName(\"derived\")]", holder);
@@ -1154,7 +1154,7 @@ public sealed class SpecLoaderTests
             """,
             "Document");
 
-        Assert.Contains("public string? Isbn { get; set; }", model);
+        Assert.Contains("public string? Isbn { get; init; }", model);
     }
 
     [Fact]
@@ -1182,8 +1182,8 @@ public sealed class SpecLoaderTests
             "Document");
 
         Assert.Contains("[JsonPropertyName(\"x-legacy-name\")]", model);
-        Assert.Contains("public string? LegacyName { get; set; }", model);
-        Assert.Contains("public string? ExpansionResources { get; set; }", model);
+        Assert.Contains("public string? LegacyName { get; init; }", model);
+        Assert.Contains("public string? ExpansionResources { get; init; }", model);
         Assert.DoesNotContain("XLegacyName", model);
     }
 
@@ -1212,8 +1212,8 @@ public sealed class SpecLoaderTests
             "Document");
 
         Assert.Contains("[JsonPropertyName(\"x-id\")]", model);
-        Assert.Contains("public string? Id { get; set; }", model);
-        Assert.Contains("public string? Id_ { get; set; }", model);
+        Assert.Contains("public string? Id { get; init; }", model);
+        Assert.Contains("public string? Id_ { get; init; }", model);
     }
 
     [Fact]
@@ -2016,7 +2016,7 @@ public sealed class SpecLoaderTests
         var untyped = new HashSet<string>(StringComparer.Ordinal);
         var model = EmitModel(spec, "Document", untyped);
 
-        Assert.Contains("public JsonElement? Page { get; set; }", model);
+        Assert.Contains("public JsonElement? Page { get; init; }", model);
         Assert.Contains("#/components/parameters/Page", untyped);
     }
 
@@ -2041,7 +2041,7 @@ public sealed class SpecLoaderTests
             """);
 
         var untyped = new HashSet<string>(StringComparer.Ordinal);
-        Assert.Contains("public JsonElement? Extra { get; set; }", EmitModel(spec, "Document", untyped));
+        Assert.Contains("public JsonElement? Extra { get; init; }", EmitModel(spec, "Document", untyped));
         Assert.Contains("https://other.test/spec.json#/Extra", untyped);
     }
 
@@ -2163,7 +2163,7 @@ public sealed class SpecLoaderTests
         var untyped = new HashSet<string>(StringComparer.Ordinal);
         var model = EmitModel(spec, "Document", untyped);
 
-        Assert.Contains("public partial class Document\n{", model);
+        Assert.Contains("public partial record Document\n{", model);
         Assert.Contains("#/components/parameters/Page", untyped);
     }
 
@@ -2198,7 +2198,7 @@ public sealed class SpecLoaderTests
 
         var model = EmitModel(spec, "Odd");
 
-        Assert.Contains("public partial class Odd : Base", model);
+        Assert.Contains("public partial record Odd : Base", model);
         Assert.DoesNotContain("Page", model);
     }
 
@@ -2239,8 +2239,8 @@ public sealed class SpecLoaderTests
 
         var model = EmitModel(spec, "Both");
 
-        Assert.Contains("public partial class Both : Left", model);
-        Assert.Contains("public string? Side { get; set; }", model);
+        Assert.Contains("public partial record Both : Left", model);
+        Assert.Contains("public string? Side { get; init; }", model);
     }
 
     [Fact]
@@ -2296,8 +2296,8 @@ public sealed class SpecLoaderTests
             var sub = File.ReadAllText(
                 Directory.GetFiles(directory, "Sub.cs", SearchOption.AllDirectories).Single());
             Assert.DoesNotContain("[JsonPolymorphic(", root);
-            Assert.Contains("public partial class Sub : Other", sub);
-            Assert.Contains("public string Type { get; set; } = default!;", sub);
+            Assert.Contains("public partial record Sub : Other", sub);
+            Assert.Contains("public required string Type { get; init; }", sub);
         }
         finally
         {
@@ -2372,7 +2372,7 @@ public sealed class SpecLoaderTests
 
             var reached = File.ReadAllText(
                 Directory.GetFiles(directory, "Reached.cs", SearchOption.AllDirectories).Single());
-            Assert.Contains("public partial class Reached : Mid", reached);
+            Assert.Contains("public partial record Reached : Mid", reached);
         }
         finally
         {
@@ -2545,8 +2545,8 @@ public sealed class SpecLoaderTests
         var model = EmitModel(spec, "Multi");
 
         Assert.Equal(["#/components/schemas/Side2"], spec.ByName["Multi"].ExtraBaseReferences);
-        Assert.Contains("public partial class Multi : Root", model);
-        Assert.Contains("public string Side2 { get; set; } = default!;", model);
+        Assert.Contains("public partial record Multi : Root", model);
+        Assert.Contains("public required string Side2 { get; init; }", model);
     }
 
     [Fact]
@@ -2572,8 +2572,8 @@ public sealed class SpecLoaderTests
 
         var model = EmitModel(spec, "Part");
 
-        Assert.Contains("public partial class Part : Base", model);
-        Assert.Contains("public string? Extra { get; set; }", model);
+        Assert.Contains("public partial record Part : Base", model);
+        Assert.Contains("public string? Extra { get; init; }", model);
     }
 
     [Fact]
@@ -2601,9 +2601,9 @@ public sealed class SpecLoaderTests
             """,
             "Both");
 
-        Assert.Contains("public partial class Both : Left", model);
-        Assert.Contains("public string? Right { get; set; }", model);
-        Assert.DoesNotContain("public string? Left { get; set; }", model);
+        Assert.Contains("public partial record Both : Left", model);
+        Assert.Contains("public string? Right { get; init; }", model);
+        Assert.DoesNotContain("public string? Left { get; init; }", model);
     }
 
     [Fact]
@@ -2868,9 +2868,9 @@ public sealed class SpecLoaderTests
         Assert.Contains("Contracts.PostThingsRequest body", client);
 
         var body = EmitModel(spec, "PostThingsRequest");
-        Assert.Contains("public string Name { get; set; } = default!;", body);
-        Assert.Contains("public int? Count { get; set; }", body);
-        Assert.Contains("public int Id { get; set; }", EmitModel(spec, "GetThingsResponse"));
+        Assert.Contains("public required string Name { get; init; }", body);
+        Assert.Contains("public int? Count { get; init; }", body);
+        Assert.Contains("public required int Id { get; init; }", EmitModel(spec, "GetThingsResponse"));
     }
 
     [Fact]
@@ -3056,10 +3056,10 @@ public sealed class SpecLoaderTests
         Assert.Empty(spec.UntypedReferences);
 
         var doc = EmitModel(spec, "Doc");
-        Assert.Contains("public DocPlain? Plain { get; set; }", doc);
-        Assert.Contains("public List<DocItemsItem>? Items { get; set; }", doc);
-        Assert.Contains("public DocComposed? Composed { get; set; }", doc);
-        Assert.Contains("public JsonElement? Union { get; set; }", doc);
+        Assert.Contains("public DocPlain? Plain { get; init; }", doc);
+        Assert.Contains("public List<DocItemsItem>? Items { get; init; }", doc);
+        Assert.Contains("public DocComposed? Composed { get; init; }", doc);
+        Assert.Contains("public JsonElement? Union { get; init; }", doc);
 
         // A property, an items element and an allOf part each name a model of their own, so an
         // inline object is a class however deep the document writes it; only a union of inline
@@ -3156,7 +3156,7 @@ public sealed class SpecLoaderTests
             """);
 
         Assert.Contains("Task<ApiResponse<Contracts.GetThingsResponse2>> GetThingsAsync(", EmitClient(spec));
-        Assert.Contains("public int? Id { get; set; }", EmitModel(spec, "GetThingsResponse2"));
+        Assert.Contains("public int? Id { get; init; }", EmitModel(spec, "GetThingsResponse2"));
     }
 
     [Fact]
@@ -3190,8 +3190,8 @@ public sealed class SpecLoaderTests
         Assert.Equal(2, spec.Schemas.Count);
         Assert.Same(spec.ByName["PetTag"], spec.SchemaOf("#/components/schemas/Pet/$defs/Tag"));
         Assert.Equal("PetTag", Plan(spec).TypeNameOf("#/components/schemas/Pet/$defs/Tag"));
-        Assert.Contains("public PetTag? Tag { get; set; }", EmitModel(spec, "Pet"));
-        Assert.Contains("public string? Label { get; set; }", EmitModel(spec, "PetTag"));
+        Assert.Contains("public PetTag? Tag { get; init; }", EmitModel(spec, "Pet"));
+        Assert.Contains("public string? Label { get; init; }", EmitModel(spec, "PetTag"));
     }
 
     [Fact]
@@ -3228,9 +3228,9 @@ public sealed class SpecLoaderTests
 
         // The component keeps its name and the $defs member takes the suffix, the way an inline
         // model beside a component does.
-        Assert.Contains("public PetTag2? Tag { get; set; }", EmitModel(spec, "Pet"));
-        Assert.Contains("public string? Code { get; set; }", EmitModel(spec, "PetTag"));
-        Assert.Contains("public string? Label { get; set; }", EmitModel(spec, "PetTag2"));
+        Assert.Contains("public PetTag2? Tag { get; init; }", EmitModel(spec, "Pet"));
+        Assert.Contains("public string? Code { get; init; }", EmitModel(spec, "PetTag"));
+        Assert.Contains("public string? Label { get; init; }", EmitModel(spec, "PetTag2"));
     }
 
     [Fact]
@@ -3273,9 +3273,9 @@ public sealed class SpecLoaderTests
             spec.ByName["DocTagLeaf"],
             spec.SchemaOf("#/components/schemas/Doc/properties/tag/$defs/Leaf"));
         var doc = EmitModel(spec, "Doc");
-        Assert.Contains("public DocTag? Tag { get; set; }", doc);
-        Assert.Contains("public DocTagLeaf? Leaf { get; set; }", doc);
-        Assert.Contains("public string? Deep { get; set; }", EmitModel(spec, "DocTagLeaf"));
+        Assert.Contains("public DocTag? Tag { get; init; }", doc);
+        Assert.Contains("public DocTagLeaf? Leaf { get; init; }", doc);
+        Assert.Contains("public string? Deep { get; init; }", EmitModel(spec, "DocTagLeaf"));
     }
 
     [Fact]
@@ -3408,25 +3408,25 @@ public sealed class SpecLoaderTests
         Assert.NotNull(spec.SchemaOf("#/$defs/Thing"));
 
         // A member's own $defs is still walked, so the boundary is depth, not the root.
-        Assert.Contains("public NestOuter? O { get; set; }", EmitModel(spec, "Nest"));
-        Assert.Contains("public NestOuterInner? I { get; set; }", EmitModel(spec, "Nest"));
+        Assert.Contains("public NestOuter? O { get; init; }", EmitModel(spec, "Nest"));
+        Assert.Contains("public NestOuterInner? I { get; init; }", EmitModel(spec, "Nest"));
 
-        Assert.Contains("public PostInlineRequestOwn? Own { get; set; }", EmitModel(spec, "PostInlineRequest"));
+        Assert.Contains("public PostInlineRequestOwn? Own { get; init; }", EmitModel(spec, "PostInlineRequest"));
 
         var response = EmitModel(spec, "PostInlineResponse");
-        Assert.Contains("public PostInlineResponseNested? Nested { get; set; }", response);
-        Assert.Contains("public List<PostInlineResponseListedItem>? Listed { get; set; }", response);
-        Assert.Contains("public PostInlineResponseComposed? Composed { get; set; }", response);
+        Assert.Contains("public PostInlineResponseNested? Nested { get; init; }", response);
+        Assert.Contains("public List<PostInlineResponseListedItem>? Listed { get; init; }", response);
+        Assert.Contains("public PostInlineResponseComposed? Composed { get; init; }", response);
         Assert.Contains(
-            "public PostInlineResponseNestedLeaf? Free { get; set; }",
+            "public PostInlineResponseNestedLeaf? Free { get; init; }",
             EmitModel(spec, "PostInlineResponseNested"));
         Assert.Contains(
-            "public PostInlineResponseListedItemDeep? Deep { get; set; }",
+            "public PostInlineResponseListedItemDeep? Deep { get; init; }",
             EmitModel(spec, "PostInlineResponseListedItem"));
         Assert.Contains(
-            "public PostInlineResponseComposedPart? Part { get; set; }",
+            "public PostInlineResponseComposedPart? Part { get; init; }",
             EmitModel(spec, "PostInlineResponseComposed"));
-        Assert.Contains("public string? T { get; set; }", EmitModel(spec, "Thing"));
+        Assert.Contains("public string? T { get; init; }", EmitModel(spec, "Thing"));
 
         // Two path groups, so the surface is read per group rather than from one client file.
         Assert.Contains(
@@ -3500,8 +3500,8 @@ public sealed class SpecLoaderTests
         Assert.Equal(4, spec.Schemas.Count);
         Assert.NotNull(spec.SchemaOf("#/components/requestBodies/Form/content/application~1json/schema/$defs/Own"));
         Assert.NotNull(spec.SchemaOf("#/components/responses/Ok/content/application~1json/schema/$defs/Own"));
-        Assert.Contains("public PostOneRequestOwn? Own { get; set; }", EmitModel(spec, "PostOneRequest"));
-        Assert.Contains("public PostOneResponseOwn? Own { get; set; }", EmitModel(spec, "PostOneResponse"));
+        Assert.Contains("public PostOneRequestOwn? Own { get; init; }", EmitModel(spec, "PostOneRequest"));
+        Assert.Contains("public PostOneResponseOwn? Own { get; init; }", EmitModel(spec, "PostOneResponse"));
         Assert.Contains("Contracts.PostOneRequest body", EmitApi(spec, "One"));
         Assert.Contains("Contracts.PostOneRequest body", EmitApi(spec, "Two"));
         Assert.Empty(spec.UntypedReferences);
@@ -3554,8 +3554,8 @@ public sealed class SpecLoaderTests
             EmitModel(spec, "Shape"));
 
         var derived = EmitModel(spec, "Derived");
-        Assert.Contains("public partial class Derived : ShapeCircle", derived);
-        Assert.Contains("public string? Label { get; set; }", derived);
+        Assert.Contains("public partial record Derived : ShapeCircle", derived);
+        Assert.Contains("public string? Label { get; init; }", derived);
 
         // The base chain runs through the $defs model, so the properties it and its own base
         // declare are inherited rather than written twice.
@@ -3607,9 +3607,9 @@ public sealed class SpecLoaderTests
         Assert.DoesNotContain("typeof(Dog)", pet);
 
         var dog = EmitModel(spec, "Dog", untyped);
-        Assert.Contains("public partial class Dog", dog);
+        Assert.Contains("public partial record Dog", dog);
         Assert.DoesNotContain("class Dog : Pet", dog);
-        Assert.Contains("public string? Name { get; set; }", dog);
+        Assert.Contains("public string? Name { get; init; }", dog);
         Assert.Contains("https://other.test/spec.yaml#/components/schemas/Pet", untyped);
     }
 
@@ -4524,9 +4524,9 @@ public sealed class SpecLoaderTests
             """,
             "Doc");
 
-        Assert.Contains("public string? Name { get; set; }", model);
-        Assert.Contains("public string? Inline { get; set; }", model);
-        Assert.DoesNotContain("public string Name { get; set; } = default!;", model);
+        Assert.Contains("public string? Name { get; init; }", model);
+        Assert.Contains("public string? Inline { get; init; }", model);
+        Assert.DoesNotContain("public required string Name { get; init; }", model);
     }
 
     [Fact]
@@ -4926,9 +4926,9 @@ public sealed class SpecLoaderTests
             """,
             "Holder");
 
-        Assert.Contains("{ get; set; }\n\n", model);
-        Assert.Contains("public string? Second { get; set; }\n}", model);
-        Assert.DoesNotContain("{ get; set; }\n\n}", model);
+        Assert.Contains("{ get; init; }\n\n", model);
+        Assert.Contains("public string? Second { get; init; }\n}", model);
+        Assert.DoesNotContain("{ get; init; }\n\n}", model);
     }
 
     [Fact]

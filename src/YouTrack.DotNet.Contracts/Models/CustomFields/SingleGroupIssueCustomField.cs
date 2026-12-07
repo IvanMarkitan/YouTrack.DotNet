@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a single-value group-type custom field in the issue.</summary>
-public partial class SingleGroupIssueCustomField : DatabaseSingleValueIssueCustomField
+public partial record SingleGroupIssueCustomField : DatabaseSingleValueIssueCustomField
 {
 }

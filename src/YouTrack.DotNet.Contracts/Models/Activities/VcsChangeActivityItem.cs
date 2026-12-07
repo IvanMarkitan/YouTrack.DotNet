@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an update in the list of VCS changes of an issue.</summary>
-public partial class VcsChangeActivityItem : CreatedDeletedActivityItem
+public partial record VcsChangeActivityItem : CreatedDeletedActivityItem
 {
 }

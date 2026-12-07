@@ -17,17 +17,17 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(GiteaChangesProcessor), "GiteaChangesProcessor")]
 [JsonDerivedType(typeof(GogsChangesProcessor), "GogsChangesProcessor")]
 [JsonDerivedType(typeof(SpaceChangesProcessor), "SpaceChangesProcessor")]
-public partial class VcsHostingChangesProcessor : ChangesProcessor
+public partial record VcsHostingChangesProcessor : ChangesProcessor
 {
     /// <summary>The <c>branchSpecification</c> field.</summary>
     [JsonPropertyName("branchSpecification")]
-    public string? BranchSpecification { get; set; }
+    public string? BranchSpecification { get; init; }
 
     /// <summary>The <c>committers</c> field.</summary>
     [JsonPropertyName("committers")]
-    public UserGroup? Committers { get; set; }
+    public UserGroup? Committers { get; init; }
 
     /// <summary>The <c>path</c> field.</summary>
     [JsonPropertyName("path")]
-    public string? Path { get; set; }
+    public string? Path { get; init; }
 }

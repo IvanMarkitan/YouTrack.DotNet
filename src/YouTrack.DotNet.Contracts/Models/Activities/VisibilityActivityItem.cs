@@ -12,10 +12,10 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(VisibilityActivityItem), "VisibilityActivityItem")]
 [JsonDerivedType(typeof(VisibilityGroupActivityItem), "VisibilityGroupActivityItem")]
 [JsonDerivedType(typeof(VisibilityUserActivityItem), "VisibilityUserActivityItem")]
-public partial class VisibilityActivityItem : MultiValueActivityItem
+public partial record VisibilityActivityItem : MultiValueActivityItem
 {
     /// <summary>The <c>targetSubMember</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("targetSubMember")]
-    public string? TargetSubMember { get; set; }
+    public string? TargetSubMember { get; init; }
 }

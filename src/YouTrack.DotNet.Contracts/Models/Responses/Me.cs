@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Me</c> schema.</summary>
-public partial class Me : User
+public partial record Me : User
 {
 }

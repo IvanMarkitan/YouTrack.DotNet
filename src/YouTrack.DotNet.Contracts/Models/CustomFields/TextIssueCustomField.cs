@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the issue custom field of the `text` type.</summary>
-public partial class TextIssueCustomField : IssueCustomField
+public partial record TextIssueCustomField : IssueCustomField
 {
 }

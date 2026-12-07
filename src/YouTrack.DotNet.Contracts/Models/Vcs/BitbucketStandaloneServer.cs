@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a self-hosted Bitbucket server.</summary>
-public partial class BitbucketStandaloneServer : VcsHostingServer
+public partial record BitbucketStandaloneServer : VcsHostingServer
 {
 }

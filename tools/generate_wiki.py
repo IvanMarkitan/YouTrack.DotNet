@@ -36,7 +36,7 @@ SKIP_DIRS = {"bin", "obj"}
 
 METHOD_RE = re.compile(r"^    public async Task(?:<(?P<ret>.+)>)? (?P<name>\w+)\($")
 REMARKS_RE = re.compile(r"/// <remarks>HTTP (?P<verb>[A-Z]+) (?P<path>\S+)\.</remarks>")
-CLASS_RE = re.compile(r"^public partial class (?P<name>\w+)(?: : (?P<base>\w+))?$")
+CLASS_RE = re.compile(r"^public partial record (?P<name>\w+)(?: : (?P<base>\w+))?$")
 MEMBER_RE = re.compile(
     r"^    public (?:required )?(?P<type>[^\s]+) (?P<name>\w+) \{ get; init; \}"
 )
@@ -336,10 +336,11 @@ def build_models_page(
     lines = [
         "# Models",
         "",
-        f"All **{len(models)}** schemas of the OpenAPI document are emitted as `public partial class` "
+        f"All **{len(models)}** schemas of the OpenAPI document are emitted as `public partial record` "
         "declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type "
         "(`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.cs`), grouped into domain folders. "
-        "Properties are `get; set;` and carry `[JsonPropertyName]`, "
+        "Properties are `get; init;` — a required writable one also carries `required`, an optional "
+        "one is nullable — and carry `[JsonPropertyName]`, "
         "so wire names such as `idReadable` or `$type` do not depend on a naming policy.",
         "",
         "Three spec features shape the output:",

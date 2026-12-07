@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the `author` attribute of a work item.</summary>
-public partial class WorkItemAuthorActivityItem : SingleValueActivityItem
+public partial record WorkItemAuthorActivityItem : SingleValueActivityItem
 {
 }

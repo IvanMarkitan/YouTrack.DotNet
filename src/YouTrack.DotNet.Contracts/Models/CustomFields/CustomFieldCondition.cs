@@ -11,14 +11,14 @@ namespace YouTrack.DotNet.Contracts;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(CustomFieldCondition), "CustomFieldCondition")]
 [JsonDerivedType(typeof(FieldBasedCondition), "FieldBasedCondition")]
-public partial class CustomFieldCondition
+public partial record CustomFieldCondition
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>parent</c> field.</summary>
     [JsonPropertyName("parent")]
-    public ProjectCustomField? Parent { get; set; }
+    public ProjectCustomField? Parent { get; init; }
 }

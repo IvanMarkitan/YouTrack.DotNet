@@ -13,85 +13,85 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(User), "User")]
 [JsonDerivedType(typeof(Me), "Me")]
 [JsonDerivedType(typeof(VcsUnresolvedUser), "VcsUnresolvedUser")]
-public partial class User
+public partial record User
 {
     /// <summary>The <c>avatarUrl</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("avatarUrl")]
-    public string? AvatarUrl { get; set; }
+    public string? AvatarUrl { get; init; }
 
     /// <summary>The <c>banBadge</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("banBadge")]
-    public string? BanBadge { get; set; }
+    public string? BanBadge { get; init; }
 
     /// <summary>The <c>banReason</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("banReason")]
-    public string? BanReason { get; set; }
+    public string? BanReason { get; init; }
 
     /// <summary>The <c>banned</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("banned")]
-    public bool? Banned { get; set; }
+    public bool? Banned { get; init; }
 
     /// <summary>The <c>email</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("email")]
-    public string? Email { get; set; }
+    public string? Email { get; init; }
 
     /// <summary>The <c>fullName</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("fullName")]
-    public string? FullName { get; set; }
+    public string? FullName { get; init; }
 
     /// <summary>The <c>guest</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("guest")]
-    public bool? Guest { get; set; }
+    public bool? Guest { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isAnonymized</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isAnonymized")]
-    public bool? IsAnonymized { get; set; }
+    public bool? IsAnonymized { get; init; }
 
     /// <summary>The <c>login</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("login")]
-    public string? Login { get; set; }
+    public string? Login { get; init; }
 
     /// <summary>The <c>online</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("online")]
-    public bool? Online { get; set; }
+    public bool? Online { get; init; }
 
     /// <summary>The <c>profiles</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("profiles")]
-    public UserProfiles? Profiles { get; set; }
+    public UserProfiles? Profiles { get; init; }
 
     /// <summary>The <c>ringId</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("ringId")]
-    public string? RingId { get; set; }
+    public string? RingId { get; init; }
 
     /// <summary>The <c>savedQueries</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("savedQueries")]
-    public List<SavedQuery>? SavedQueries { get; set; }
+    public List<SavedQuery>? SavedQueries { get; init; }
 
     /// <summary>The <c>tags</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("tags")]
-    public List<Tag>? Tags { get; set; }
+    public List<Tag>? Tags { get; init; }
 
     /// <summary>The <c>userType</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("userType")]
-    public UserType? UserType { get; set; }
+    public UserType? UserType { get; init; }
 }

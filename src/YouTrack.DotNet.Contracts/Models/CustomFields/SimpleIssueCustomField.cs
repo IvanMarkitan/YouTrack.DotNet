@@ -11,6 +11,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(SimpleIssueCustomField), "SimpleIssueCustomField")]
 [JsonDerivedType(typeof(DateIssueCustomField), "DateIssueCustomField")]
-public partial class SimpleIssueCustomField : IssueCustomField
+public partial record SimpleIssueCustomField : IssueCustomField
 {
 }

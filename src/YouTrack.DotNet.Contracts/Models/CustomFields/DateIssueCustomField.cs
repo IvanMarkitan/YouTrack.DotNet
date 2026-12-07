@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a date-type custom field in the issue.</summary>
-public partial class DateIssueCustomField : SimpleIssueCustomField
+public partial record DateIssueCustomField : SimpleIssueCustomField
 {
 }

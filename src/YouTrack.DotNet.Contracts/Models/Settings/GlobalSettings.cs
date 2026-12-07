@@ -8,45 +8,45 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>GlobalSettings</c> schema.</summary>
-public partial class GlobalSettings
+public partial record GlobalSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>appearanceSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("appearanceSettings")]
-    public AppearanceSettings? AppearanceSettings { get; set; }
+    public AppearanceSettings? AppearanceSettings { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>license</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("license")]
-    public License? License { get; set; }
+    public License? License { get; init; }
 
     /// <summary>The <c>localeSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("localeSettings")]
-    public LocaleSettings? LocaleSettings { get; set; }
+    public LocaleSettings? LocaleSettings { get; init; }
 
     /// <summary>The <c>notificationSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("notificationSettings")]
-    public NotificationSettings? NotificationSettings { get; set; }
+    public NotificationSettings? NotificationSettings { get; init; }
 
     /// <summary>The <c>restSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("restSettings")]
-    public RestCorsSettings? RestSettings { get; set; }
+    public RestCorsSettings? RestSettings { get; init; }
 
     /// <summary>The <c>systemSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("systemSettings")]
-    public SystemSettings? SystemSettings { get; set; }
+    public SystemSettings? SystemSettings { get; init; }
 }

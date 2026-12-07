@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an event when a user resolves an issue.</summary>
-public partial class IssueResolvedActivityItem : SimpleValueActivityItem
+public partial record IssueResolvedActivityItem : SimpleValueActivityItem
 {
 }

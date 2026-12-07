@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a GitHub integration configured for a project.</summary>
-public partial class GitHubChangesProcessor : VcsHostingChangesProcessor
+public partial record GitHubChangesProcessor : VcsHostingChangesProcessor
 {
 }

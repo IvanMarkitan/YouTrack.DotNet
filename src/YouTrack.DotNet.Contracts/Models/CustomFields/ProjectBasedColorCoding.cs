@@ -9,9 +9,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Lets you set a color for a card based on its project.</summary>
-public partial class ProjectBasedColorCoding : ColorCoding
+public partial record ProjectBasedColorCoding : ColorCoding
 {
     /// <summary>The <c>projectColors</c> field.</summary>
     [JsonPropertyName("projectColors")]
-    public List<ProjectColor>? ProjectColors { get; set; }
+    public List<ProjectColor>? ProjectColors { get; init; }
 }

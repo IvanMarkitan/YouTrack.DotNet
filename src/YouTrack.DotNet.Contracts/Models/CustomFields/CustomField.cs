@@ -9,62 +9,62 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>CustomField</c> schema.</summary>
-public partial class CustomField
+public partial record CustomField
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>aliases</c> field.</summary>
     [JsonPropertyName("aliases")]
-    public string? Aliases { get; set; }
+    public string? Aliases { get; init; }
 
     /// <summary>The <c>fieldDefaults</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("fieldDefaults")]
-    public CustomFieldDefaults? FieldDefaults { get; set; }
+    public CustomFieldDefaults? FieldDefaults { get; init; }
 
     /// <summary>The <c>fieldType</c> field.</summary>
     [JsonPropertyName("fieldType")]
-    public FieldType? FieldType { get; set; }
+    public FieldType? FieldType { get; init; }
 
     /// <summary>The <c>hasRunningJob</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasRunningJob")]
-    public bool? HasRunningJob { get; set; }
+    public bool? HasRunningJob { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>instances</c> field.</summary>
     [JsonPropertyName("instances")]
-    public List<ProjectCustomField>? Instances { get; set; }
+    public List<ProjectCustomField>? Instances { get; init; }
 
     /// <summary>The <c>isAutoAttached</c> field.</summary>
     [JsonPropertyName("isAutoAttached")]
-    public bool? IsAutoAttached { get; set; }
+    public bool? IsAutoAttached { get; init; }
 
     /// <summary>The <c>isDisplayedInIssueList</c> field.</summary>
     [JsonPropertyName("isDisplayedInIssueList")]
-    public bool? IsDisplayedInIssueList { get; set; }
+    public bool? IsDisplayedInIssueList { get; init; }
 
     /// <summary>The <c>isUpdateable</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isUpdateable")]
-    public bool? IsUpdateable { get; set; }
+    public bool? IsUpdateable { get; init; }
 
     /// <summary>The <c>localizedName</c> field.</summary>
     [JsonPropertyName("localizedName")]
-    public string? LocalizedName { get; set; }
+    public string? LocalizedName { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
-    public int? Ordinal { get; set; }
+    public int? Ordinal { get; init; }
 }

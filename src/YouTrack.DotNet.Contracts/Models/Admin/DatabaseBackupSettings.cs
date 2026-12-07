@@ -9,50 +9,50 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>DatabaseBackupSettings</c> schema.</summary>
-public partial class DatabaseBackupSettings
+public partial record DatabaseBackupSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>archiveFormat</c> field.</summary>
     /// <remarks>Allowed values: TAR_GZ, ZIP.</remarks>
     [JsonPropertyName("archiveFormat")]
-    public string? ArchiveFormat { get; set; }
+    public string? ArchiveFormat { get; init; }
 
     /// <summary>The <c>availableDiskSpace</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("availableDiskSpace")]
-    public long? AvailableDiskSpace { get; set; }
+    public long? AvailableDiskSpace { get; init; }
 
     /// <summary>The <c>backupStatus</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("backupStatus")]
-    public BackupStatus? BackupStatus { get; set; }
+    public BackupStatus? BackupStatus { get; init; }
 
     /// <summary>The <c>cronExpression</c> field.</summary>
     [JsonPropertyName("cronExpression")]
-    public string? CronExpression { get; set; }
+    public string? CronExpression { get; init; }
 
     /// <summary>The <c>filesToKeep</c> field.</summary>
     [JsonPropertyName("filesToKeep")]
-    public int? FilesToKeep { get; set; }
+    public int? FilesToKeep { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isOn</c> field.</summary>
     [JsonPropertyName("isOn")]
-    public bool? IsOn { get; set; }
+    public bool? IsOn { get; init; }
 
     /// <summary>The <c>location</c> field.</summary>
     [JsonPropertyName("location")]
-    public string? Location { get; set; }
+    public string? Location { get; init; }
 
     /// <summary>The <c>notifiedUsers</c> field.</summary>
     [JsonPropertyName("notifiedUsers")]
-    public List<User>? NotifiedUsers { get; set; }
+    public List<User>? NotifiedUsers { get; init; }
 }

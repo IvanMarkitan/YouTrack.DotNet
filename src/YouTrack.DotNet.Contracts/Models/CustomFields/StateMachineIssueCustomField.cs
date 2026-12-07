@@ -9,15 +9,15 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the issue custom field that is managed by a state-machine rule in workflow.</summary>
-public partial class StateMachineIssueCustomField : DatabaseSingleValueIssueCustomField
+public partial record StateMachineIssueCustomField : DatabaseSingleValueIssueCustomField
 {
     /// <summary>The <c>event</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("event")]
-    public Event? Event { get; set; }
+    public Event? Event { get; init; }
 
     /// <summary>The <c>possibleEvents</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("possibleEvents")]
-    public List<Event>? PossibleEvents { get; set; }
+    public List<Event>? PossibleEvents { get; init; }
 }

@@ -16,6 +16,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(MultiOwnedIssueCustomField), "MultiOwnedIssueCustomField")]
 [JsonDerivedType(typeof(MultiUserIssueCustomField), "MultiUserIssueCustomField")]
 [JsonDerivedType(typeof(MultiVersionIssueCustomField), "MultiVersionIssueCustomField")]
-public partial class DatabaseMultiValueIssueCustomField : IssueCustomField
+public partial record DatabaseMultiValueIssueCustomField : IssueCustomField
 {
 }

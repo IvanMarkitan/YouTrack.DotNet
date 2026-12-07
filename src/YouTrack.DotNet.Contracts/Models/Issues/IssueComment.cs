@@ -9,64 +9,64 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>IssueComment</c> schema.</summary>
-public partial class IssueComment
+public partial record IssueComment
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>attachments</c> field.</summary>
     [JsonPropertyName("attachments")]
-    public List<IssueAttachment>? Attachments { get; set; }
+    public List<IssueAttachment>? Attachments { get; init; }
 
     /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
-    public User? Author { get; set; }
+    public User? Author { get; init; }
 
     /// <summary>The <c>created</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("created")]
-    public long? Created { get; set; }
+    public long? Created { get; init; }
 
     /// <summary>The <c>deleted</c> field.</summary>
     [JsonPropertyName("deleted")]
-    public bool? Deleted { get; set; }
+    public bool? Deleted { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>issue</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("issue")]
-    public Issue? Issue { get; set; }
+    public Issue? Issue { get; init; }
 
     /// <summary>The <c>pinned</c> field.</summary>
     [JsonPropertyName("pinned")]
-    public bool? Pinned { get; set; }
+    public bool? Pinned { get; init; }
 
     /// <summary>The <c>reactions</c> field.</summary>
     [JsonPropertyName("reactions")]
-    public List<Reaction>? Reactions { get; set; }
+    public List<Reaction>? Reactions { get; init; }
 
     /// <summary>The <c>text</c> field.</summary>
     [JsonPropertyName("text")]
-    public string? Text { get; set; }
+    public string? Text { get; init; }
 
     /// <summary>The <c>textPreview</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("textPreview")]
-    public string? TextPreview { get; set; }
+    public string? TextPreview { get; init; }
 
     /// <summary>The <c>updated</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updated")]
-    public long? Updated { get; set; }
+    public long? Updated { get; init; }
 
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
-    public Visibility? Visibility { get; set; }
+    public Visibility? Visibility { get; init; }
 }

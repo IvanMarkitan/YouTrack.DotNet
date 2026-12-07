@@ -9,9 +9,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents project settings for a group custom field.</summary>
-public partial class GroupProjectCustomField : ProjectCustomField
+public partial record GroupProjectCustomField : ProjectCustomField
 {
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
-    public List<UserGroup>? DefaultValues { get; set; }
+    public List<UserGroup>? DefaultValues { get; init; }
 }

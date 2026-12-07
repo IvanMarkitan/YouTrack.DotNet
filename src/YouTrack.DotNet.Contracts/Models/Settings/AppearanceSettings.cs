@@ -8,28 +8,28 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>AppearanceSettings</c> schema.</summary>
-public partial class AppearanceSettings
+public partial record AppearanceSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>dateFieldFormat</c> field.</summary>
     [JsonPropertyName("dateFieldFormat")]
-    public DateFormatDescriptor? DateFieldFormat { get; set; }
+    public DateFormatDescriptor? DateFieldFormat { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>logo</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("logo")]
-    public Logo? Logo { get; set; }
+    public Logo? Logo { get; init; }
 
     /// <summary>The <c>timeZone</c> field.</summary>
     [JsonPropertyName("timeZone")]
-    public TimeZoneDescriptor? TimeZone { get; set; }
+    public TimeZoneDescriptor? TimeZone { get; init; }
 }

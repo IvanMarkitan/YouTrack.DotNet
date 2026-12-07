@@ -8,23 +8,23 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>LocaleSettings</c> schema.</summary>
-public partial class LocaleSettings
+public partial record LocaleSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isRTL</c> field.</summary>
     [JsonPropertyName("isRTL")]
-    public bool? IsRTL { get; set; }
+    public bool? IsRTL { get; init; }
 
     /// <summary>The <c>locale</c> field.</summary>
     [JsonPropertyName("locale")]
-    public LocaleDescriptor? Locale { get; set; }
+    public LocaleDescriptor? Locale { get; init; }
 }

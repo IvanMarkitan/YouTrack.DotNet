@@ -9,13 +9,13 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents visibility limited to several users and/or groups.</summary>
-public partial class LimitedVisibility : Visibility
+public partial record LimitedVisibility : Visibility
 {
     /// <summary>The <c>permittedGroups</c> field.</summary>
     [JsonPropertyName("permittedGroups")]
-    public List<UserGroup>? PermittedGroups { get; set; }
+    public List<UserGroup>? PermittedGroups { get; init; }
 
     /// <summary>The <c>permittedUsers</c> field.</summary>
     [JsonPropertyName("permittedUsers")]
-    public List<User>? PermittedUsers { get; set; }
+    public List<User>? PermittedUsers { get; init; }
 }

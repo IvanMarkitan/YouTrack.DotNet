@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the list of voters of an issue.</summary>
-public partial class VotersActivityItem : MultiValueActivityItem
+public partial record VotersActivityItem : MultiValueActivityItem
 {
 }

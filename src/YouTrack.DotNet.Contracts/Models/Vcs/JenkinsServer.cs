@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a Jenkins server.</summary>
-public partial class JenkinsServer : VcsServer
+public partial record JenkinsServer : VcsServer
 {
 }

@@ -9,45 +9,45 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>ActivityCursorPage</c> schema.</summary>
-public partial class ActivityCursorPage
+public partial record ActivityCursorPage
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>activities</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("activities")]
-    public List<ActivityItem>? Activities { get; set; }
+    public List<ActivityItem>? Activities { get; init; }
 
     /// <summary>The <c>afterCursor</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("afterCursor")]
-    public string? AfterCursor { get; set; }
+    public string? AfterCursor { get; init; }
 
     /// <summary>The <c>beforeCursor</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("beforeCursor")]
-    public string? BeforeCursor { get; set; }
+    public string? BeforeCursor { get; init; }
 
     /// <summary>The <c>hasAfter</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasAfter")]
-    public bool? HasAfter { get; set; }
+    public bool? HasAfter { get; init; }
 
     /// <summary>The <c>hasBefore</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasBefore")]
-    public bool? HasBefore { get; set; }
+    public bool? HasBefore { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>reverse</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("reverse")]
-    public bool? Reverse { get; set; }
+    public bool? Reverse { get; init; }
 }

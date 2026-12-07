@@ -8,25 +8,25 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the style settings of the field in YouTrack.</summary>
-public partial class FieldStyle
+public partial record FieldStyle
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>background</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("background")]
-    public string? Background { get; set; }
+    public string? Background { get; init; }
 
     /// <summary>The <c>foreground</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("foreground")]
-    public string? Foreground { get; set; }
+    public string? Foreground { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

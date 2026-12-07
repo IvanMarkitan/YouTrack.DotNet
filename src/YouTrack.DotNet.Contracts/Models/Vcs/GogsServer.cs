@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a Gogs server.</summary>
-public partial class GogsServer : VcsHostingServer
+public partial record GogsServer : VcsHostingServer
 {
 }

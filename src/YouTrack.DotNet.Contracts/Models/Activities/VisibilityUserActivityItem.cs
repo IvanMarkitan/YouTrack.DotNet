@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the event when a user adds or removes a user to/from the Visibility settings of the target entity.</summary>
-public partial class VisibilityUserActivityItem : VisibilityActivityItem
+public partial record VisibilityUserActivityItem : VisibilityActivityItem
 {
 }

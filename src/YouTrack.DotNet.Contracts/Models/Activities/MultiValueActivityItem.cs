@@ -19,6 +19,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(WorkItemTypeActivityItem), "WorkItemTypeActivityItem")]
 [JsonDerivedType(typeof(VisibilityGroupActivityItem), "VisibilityGroupActivityItem")]
 [JsonDerivedType(typeof(VisibilityUserActivityItem), "VisibilityUserActivityItem")]
-public partial class MultiValueActivityItem : ActivityItem
+public partial record MultiValueActivityItem : ActivityItem
 {
 }

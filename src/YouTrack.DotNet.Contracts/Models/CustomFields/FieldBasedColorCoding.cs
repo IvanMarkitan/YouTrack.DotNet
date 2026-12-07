@@ -8,9 +8,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Sets a card color based on a value of some custom field.</summary>
-public partial class FieldBasedColorCoding : ColorCoding
+public partial record FieldBasedColorCoding : ColorCoding
 {
     /// <summary>The <c>prototype</c> field.</summary>
     [JsonPropertyName("prototype")]
-    public CustomField? Prototype { get; set; }
+    public CustomField? Prototype { get; init; }
 }

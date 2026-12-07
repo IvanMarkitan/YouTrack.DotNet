@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a multi-value version-type custom field in the issue.</summary>
-public partial class MultiVersionIssueCustomField : DatabaseMultiValueIssueCustomField
+public partial record MultiVersionIssueCustomField : DatabaseMultiValueIssueCustomField
 {
 }

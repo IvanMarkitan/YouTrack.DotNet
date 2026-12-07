@@ -8,14 +8,14 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a single swimlane in case of AttributeBasedSwimlaneSettings.</summary>
-public partial class SwimlaneEntityAttributeValue : DatabaseAttributeValue
+public partial record SwimlaneEntityAttributeValue : DatabaseAttributeValue
 {
     /// <summary>The <c>isResolved</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isResolved")]
-    public bool? IsResolved { get; set; }
+    public bool? IsResolved { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 }

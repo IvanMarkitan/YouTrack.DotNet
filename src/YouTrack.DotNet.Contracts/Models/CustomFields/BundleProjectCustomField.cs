@@ -16,6 +16,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(StateProjectCustomField), "StateProjectCustomField")]
 [JsonDerivedType(typeof(UserProjectCustomField), "UserProjectCustomField")]
 [JsonDerivedType(typeof(VersionProjectCustomField), "VersionProjectCustomField")]
-public partial class BundleProjectCustomField : ProjectCustomField
+public partial record BundleProjectCustomField : ProjectCustomField
 {
 }

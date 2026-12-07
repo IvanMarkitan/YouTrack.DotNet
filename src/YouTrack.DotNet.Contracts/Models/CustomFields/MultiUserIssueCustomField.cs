@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a multi-value user-type custom field in the issue.</summary>
-public partial class MultiUserIssueCustomField : DatabaseMultiValueIssueCustomField
+public partial record MultiUserIssueCustomField : DatabaseMultiValueIssueCustomField
 {
 }

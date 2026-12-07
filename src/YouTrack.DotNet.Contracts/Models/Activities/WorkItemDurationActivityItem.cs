@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the `duration` attribute of a work item.</summary>
-public partial class WorkItemDurationActivityItem : SingleValueActivityItem
+public partial record WorkItemDurationActivityItem : SingleValueActivityItem
 {
 }

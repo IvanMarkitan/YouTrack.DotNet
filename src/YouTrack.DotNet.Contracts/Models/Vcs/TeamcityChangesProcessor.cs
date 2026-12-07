@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a TeamCity integration configured for a project.</summary>
-public partial class TeamcityChangesProcessor : ChangesProcessor
+public partial record TeamcityChangesProcessor : ChangesProcessor
 {
 }

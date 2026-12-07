@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the `type` attribute of the work item.</summary>
-public partial class WorkItemTypeActivityItem : MultiValueActivityItem
+public partial record WorkItemTypeActivityItem : MultiValueActivityItem
 {
 }

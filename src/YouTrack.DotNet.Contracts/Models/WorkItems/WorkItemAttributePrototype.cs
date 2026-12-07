@@ -9,27 +9,27 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a work item attribute prototype that is common for all projects. The project-related settings for work item attributes are stored in the `WorkItemProjectAttribute` entities.</summary>
-public partial class WorkItemAttributePrototype
+public partial record WorkItemAttributePrototype
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>instances</c> field.</summary>
     [JsonPropertyName("instances")]
-    public List<WorkItemProjectAttribute>? Instances { get; set; }
+    public List<WorkItemProjectAttribute>? Instances { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
-    public List<WorkItemAttributeValue>? Values { get; set; }
+    public List<WorkItemAttributeValue>? Values { get; init; }
 }

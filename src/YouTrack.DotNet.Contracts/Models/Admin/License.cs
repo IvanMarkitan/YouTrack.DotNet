@@ -8,28 +8,28 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>License</c> schema.</summary>
-public partial class License
+public partial record License
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>error</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("error")]
-    public string? Error { get; set; }
+    public string? Error { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>license</c> field.</summary>
     [JsonPropertyName("license")]
-    public string? License_ { get; set; }
+    public string? License_ { get; init; }
 
     /// <summary>The <c>username</c> field.</summary>
     [JsonPropertyName("username")]
-    public string? Username { get; set; }
+    public string? Username { get; init; }
 }

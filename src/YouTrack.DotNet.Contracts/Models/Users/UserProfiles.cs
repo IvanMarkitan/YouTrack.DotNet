@@ -8,30 +8,30 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a group of settings of a user profile in YouTrack.</summary>
-public partial class UserProfiles
+public partial record UserProfiles
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>general</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("general")]
-    public GeneralUserProfile? General { get; set; }
+    public GeneralUserProfile? General { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>notifications</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("notifications")]
-    public NotificationsUserProfile? Notifications { get; set; }
+    public NotificationsUserProfile? Notifications { get; init; }
 
     /// <summary>The <c>timetracking</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("timetracking")]
-    public TimeTrackingUserProfile? Timetracking { get; set; }
+    public TimeTrackingUserProfile? Timetracking { get; init; }
 }

@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the list of tags of an issue.</summary>
-public partial class TagsActivityItem : MultiValueActivityItem
+public partial record TagsActivityItem : MultiValueActivityItem
 {
 }

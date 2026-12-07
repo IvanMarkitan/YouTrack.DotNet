@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in a list of work items in an issue.</summary>
-public partial class WorkItemActivityItem : CreatedDeletedActivityItem
+public partial record WorkItemActivityItem : CreatedDeletedActivityItem
 {
 }

@@ -8,30 +8,30 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>For an article that was imported from another service, this entity represents the reference to the article in the external system.</summary>
-public partial class ExternalArticle
+public partial record ExternalArticle
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>key</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("key")]
-    public string? Key { get; set; }
+    public string? Key { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>url</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("url")]
-    public string? Url { get; set; }
+    public string? Url { get; init; }
 }

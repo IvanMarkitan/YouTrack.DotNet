@@ -9,33 +9,33 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Role</c> schema.</summary>
-public partial class Role
+public partial record Role
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>description</c> field.</summary>
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>immutable</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("immutable")]
-    public bool? Immutable { get; set; }
+    public bool? Immutable { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>permissions</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("permissions")]
-    public List<Permission>? Permissions { get; set; }
+    public List<Permission>? Permissions { get; init; }
 }

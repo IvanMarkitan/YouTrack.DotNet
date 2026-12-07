@@ -39,50 +39,50 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(IssueResolvedActivityItem), "IssueResolvedActivityItem")]
 [JsonDerivedType(typeof(TextMarkupActivityItem), "TextMarkupActivityItem")]
 [JsonDerivedType(typeof(UsesMarkupActivityItem), "UsesMarkupActivityItem")]
-public partial class ActivityItem
+public partial record ActivityItem
 {
     /// <summary>The <c>added</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("added")]
-    public Dictionary<string, JsonElement>? Added { get; set; }
+    public Dictionary<string, JsonElement>? Added { get; init; }
 
     /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
-    public User? Author { get; set; }
+    public User? Author { get; init; }
 
     /// <summary>The <c>category</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("category")]
-    public ActivityCategory? Category { get; set; }
+    public ActivityCategory? Category { get; init; }
 
     /// <summary>The <c>field</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("field")]
-    public FilterField? Field { get; set; }
+    public FilterField? Field { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>removed</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("removed")]
-    public Dictionary<string, JsonElement>? Removed { get; set; }
+    public Dictionary<string, JsonElement>? Removed { get; init; }
 
     /// <summary>The <c>target</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("target")]
-    public Dictionary<string, JsonElement>? Target { get; set; }
+    public Dictionary<string, JsonElement>? Target { get; init; }
 
     /// <summary>The <c>targetMember</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("targetMember")]
-    public string? TargetMember { get; set; }
+    public string? TargetMember { get; init; }
 
     /// <summary>The <c>timestamp</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("timestamp")]
-    public long? Timestamp { get; set; }
+    public long? Timestamp { get; init; }
 }

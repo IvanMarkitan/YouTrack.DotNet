@@ -12,10 +12,10 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(Visibility), "Visibility")]
 [JsonDerivedType(typeof(LimitedVisibility), "LimitedVisibility")]
 [JsonDerivedType(typeof(UnlimitedVisibility), "UnlimitedVisibility")]
-public partial class Visibility
+public partial record Visibility
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

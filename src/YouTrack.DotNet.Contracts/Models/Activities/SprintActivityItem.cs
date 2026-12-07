@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the issue when it was added to or removed from an agile board sprint.</summary>
-public partial class SprintActivityItem : MultiValueActivityItem
+public partial record SprintActivityItem : MultiValueActivityItem
 {
 }

@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Comment is visible for all the users who can read the issue.</summary>
-public partial class CommandUnlimitedVisibility : CommandVisibility
+public partial record CommandUnlimitedVisibility : CommandVisibility
 {
 }

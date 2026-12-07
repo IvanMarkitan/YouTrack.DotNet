@@ -16,40 +16,40 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(VersionBundleElement), "VersionBundleElement")]
 [JsonDerivedType(typeof(EnumBundleElement), "EnumBundleElement")]
 [JsonDerivedType(typeof(StateBundleElement), "StateBundleElement")]
-public partial class BundleElement
+public partial record BundleElement
 {
     /// <summary>The <c>archived</c> field.</summary>
     [JsonPropertyName("archived")]
-    public bool? Archived { get; set; }
+    public bool? Archived { get; init; }
 
     /// <summary>The <c>bundle</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("bundle")]
-    public Bundle? Bundle { get; set; }
+    public Bundle? Bundle { get; init; }
 
     /// <summary>The <c>color</c> field.</summary>
     [JsonPropertyName("color")]
-    public FieldStyle? Color { get; set; }
+    public FieldStyle? Color { get; init; }
 
     /// <summary>The <c>description</c> field.</summary>
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     /// <summary>The <c>hasRunningJob</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasRunningJob")]
-    public bool? HasRunningJob { get; set; }
+    public bool? HasRunningJob { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
-    public int? Ordinal { get; set; }
+    public int? Ordinal { get; init; }
 }

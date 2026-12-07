@@ -8,80 +8,80 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents query suggestion.</summary>
-public partial class Suggestion
+public partial record Suggestion
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>auxiliaryIcon</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("auxiliaryIcon")]
-    public string? AuxiliaryIcon { get; set; }
+    public string? AuxiliaryIcon { get; init; }
 
     /// <summary>The <c>caret</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("caret")]
-    public int? Caret { get; set; }
+    public int? Caret { get; init; }
 
     /// <summary>The <c>className</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("className")]
-    public string? ClassName { get; set; }
+    public string? ClassName { get; init; }
 
     /// <summary>The <c>completionEnd</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("completionEnd")]
-    public int? CompletionEnd { get; set; }
+    public int? CompletionEnd { get; init; }
 
     /// <summary>The <c>completionStart</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("completionStart")]
-    public int? CompletionStart { get; set; }
+    public int? CompletionStart { get; init; }
 
     /// <summary>The <c>description</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     /// <summary>The <c>group</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("group")]
-    public string? Group { get; set; }
+    public string? Group { get; init; }
 
     /// <summary>The <c>icon</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("icon")]
-    public string? Icon { get; set; }
+    public string? Icon { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>matchingEnd</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("matchingEnd")]
-    public int? MatchingEnd { get; set; }
+    public int? MatchingEnd { get; init; }
 
     /// <summary>The <c>matchingStart</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("matchingStart")]
-    public int? MatchingStart { get; set; }
+    public int? MatchingStart { get; init; }
 
     /// <summary>The <c>option</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("option")]
-    public string? Option { get; set; }
+    public string? Option { get; init; }
 
     /// <summary>The <c>prefix</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("prefix")]
-    public string? Prefix { get; set; }
+    public string? Prefix { get; init; }
 
     /// <summary>The <c>suffix</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("suffix")]
-    public string? Suffix { get; set; }
+    public string? Suffix { get; init; }
 }

@@ -9,17 +9,17 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Swimlane settings for the case, when each swimlane is represented by an issue and contains this issue's subtasks.</summary>
-public partial class IssueBasedSwimlaneSettings : SwimlaneSettings
+public partial record IssueBasedSwimlaneSettings : SwimlaneSettings
 {
     /// <summary>The <c>defaultCardType</c> field.</summary>
     [JsonPropertyName("defaultCardType")]
-    public SwimlaneValue? DefaultCardType { get; set; }
+    public SwimlaneValue? DefaultCardType { get; init; }
 
     /// <summary>The <c>field</c> field.</summary>
     [JsonPropertyName("field")]
-    public FilterField? Field { get; set; }
+    public FilterField? Field { get; init; }
 
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
-    public List<SwimlaneValue>? Values { get; set; }
+    public List<SwimlaneValue>? Values { get; init; }
 }

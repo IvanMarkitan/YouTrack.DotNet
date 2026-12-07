@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the list of attachments of an issue.</summary>
-public partial class AttachmentActivityItem : CreatedDeletedActivityItem
+public partial record AttachmentActivityItem : CreatedDeletedActivityItem
 {
 }

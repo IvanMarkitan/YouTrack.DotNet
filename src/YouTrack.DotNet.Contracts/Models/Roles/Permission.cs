@@ -10,50 +10,50 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Permission</c> schema.</summary>
-public partial class Permission
+public partial record Permission
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>dependentPermissions</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("dependentPermissions")]
-    public List<Permission>? DependentPermissions { get; set; }
+    public List<Permission>? DependentPermissions { get; init; }
 
     /// <summary>The <c>description</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>impliedPermissions</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("impliedPermissions")]
-    public List<Permission>? ImpliedPermissions { get; set; }
+    public List<Permission>? ImpliedPermissions { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>operation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("operation")]
-    public string? Operation { get; set; }
+    public string? Operation { get; init; }
 
     /// <summary>The <c>permissionEntityType</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("permissionEntityType")]
-    public string? PermissionEntityType { get; set; }
+    public string? PermissionEntityType { get; init; }
 
     /// <summary>The <c>scope</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("scope")]
-    public Dictionary<string, JsonElement>? Scope { get; set; }
+    public Dictionary<string, JsonElement>? Scope { get; init; }
 }

@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the event when a user adds or removes a group to/from the Visibility settings of the target entity.</summary>
-public partial class VisibilityGroupActivityItem : VisibilityActivityItem
+public partial record VisibilityGroupActivityItem : VisibilityActivityItem
 {
 }

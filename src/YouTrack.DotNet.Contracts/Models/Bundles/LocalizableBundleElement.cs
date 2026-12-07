@@ -12,9 +12,9 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(LocalizableBundleElement), "LocalizableBundleElement")]
 [JsonDerivedType(typeof(EnumBundleElement), "EnumBundleElement")]
 [JsonDerivedType(typeof(StateBundleElement), "StateBundleElement")]
-public partial class LocalizableBundleElement : BundleElement
+public partial record LocalizableBundleElement : BundleElement
 {
     /// <summary>The <c>localizedName</c> field.</summary>
     [JsonPropertyName("localizedName")]
-    public string? LocalizedName { get; set; }
+    public string? LocalizedName { get; init; }
 }

@@ -9,18 +9,18 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>User group representing all members of the project team.</summary>
-public partial class ProjectTeam : UserGroup
+public partial record ProjectTeam : UserGroup
 {
     /// <summary>The <c>groups</c> field.</summary>
     [JsonPropertyName("groups")]
-    public List<UserGroup>? Groups { get; set; }
+    public List<UserGroup>? Groups { get; init; }
 
     /// <summary>The <c>ownUsers</c> field.</summary>
     [JsonPropertyName("ownUsers")]
-    public List<User>? OwnUsers { get; set; }
+    public List<User>? OwnUsers { get; init; }
 
     /// <summary>The <c>project</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("project")]
-    public Project? Project { get; set; }
+    public Project? Project { get; init; }
 }

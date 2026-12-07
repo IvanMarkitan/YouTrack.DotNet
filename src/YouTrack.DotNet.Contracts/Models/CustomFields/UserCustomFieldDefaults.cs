@@ -9,13 +9,13 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents default settings for the user-type field.</summary>
-public partial class UserCustomFieldDefaults : CustomFieldDefaults
+public partial record UserCustomFieldDefaults : CustomFieldDefaults
 {
     /// <summary>The <c>bundle</c> field.</summary>
     [JsonPropertyName("bundle")]
-    public UserBundle? Bundle { get; set; }
+    public UserBundle? Bundle { get; init; }
 
     /// <summary>The <c>defaultValues</c> field.</summary>
     [JsonPropertyName("defaultValues")]
-    public List<User>? DefaultValues { get; set; }
+    public List<User>? DefaultValues { get; init; }
 }

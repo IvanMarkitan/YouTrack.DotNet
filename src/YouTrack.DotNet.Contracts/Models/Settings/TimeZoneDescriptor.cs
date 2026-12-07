@@ -8,25 +8,25 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a time zone.</summary>
-public partial class TimeZoneDescriptor
+public partial record TimeZoneDescriptor
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>offset</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("offset")]
-    public int? Offset { get; set; }
+    public int? Offset { get; init; }
 
     /// <summary>The <c>presentation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
-    public string? Presentation { get; set; }
+    public string? Presentation { get; init; }
 }

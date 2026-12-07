@@ -20,14 +20,14 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(GiteaServer), "GiteaServer")]
 [JsonDerivedType(typeof(GogsServer), "GogsServer")]
 [JsonDerivedType(typeof(SpaceServer), "SpaceServer")]
-public partial class VcsServer
+public partial record VcsServer
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>url</c> field.</summary>
     [JsonPropertyName("url")]
-    public string? Url { get; set; }
+    public string? Url { get; init; }
 }

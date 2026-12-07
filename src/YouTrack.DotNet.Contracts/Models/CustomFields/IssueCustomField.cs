@@ -32,25 +32,25 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(StateIssueCustomField), "StateIssueCustomField")]
 [JsonDerivedType(typeof(StateMachineIssueCustomField), "StateMachineIssueCustomField")]
 [JsonDerivedType(typeof(DateIssueCustomField), "DateIssueCustomField")]
-public partial class IssueCustomField
+public partial record IssueCustomField
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>projectCustomField</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("projectCustomField")]
-    public ProjectCustomField? ProjectCustomField { get; set; }
+    public ProjectCustomField? ProjectCustomField { get; init; }
 
     /// <summary>The <c>value</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("value")]
-    public Dictionary<string, JsonElement>? Value { get; set; }
+    public Dictionary<string, JsonElement>? Value { get; init; }
 }

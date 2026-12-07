@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>EnumBundleElement</c> schema.</summary>
-public partial class EnumBundleElement : LocalizableBundleElement
+public partial record EnumBundleElement : LocalizableBundleElement
 {
 }

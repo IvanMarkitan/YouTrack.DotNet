@@ -8,25 +8,25 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Stores information about a project where the issue belongs or previously belonged. This entity appears as part of the ProjectActivityItem object.</summary>
-public partial class IssueKey
+public partial record IssueKey
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>numberInProject</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("numberInProject")]
-    public long? NumberInProject { get; set; }
+    public long? NumberInProject { get; init; }
 
     /// <summary>The <c>project</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("project")]
-    public Project? Project { get; set; }
+    public Project? Project { get; init; }
 }

@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents settings of the text-type field in the project.</summary>
-public partial class TextProjectCustomField : SimpleProjectCustomField
+public partial record TextProjectCustomField : SimpleProjectCustomField
 {
 }

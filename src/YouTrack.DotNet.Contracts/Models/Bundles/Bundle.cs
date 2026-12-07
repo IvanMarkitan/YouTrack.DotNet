@@ -17,15 +17,15 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(OwnedBundle), "OwnedBundle")]
 [JsonDerivedType(typeof(StateBundle), "StateBundle")]
 [JsonDerivedType(typeof(VersionBundle), "VersionBundle")]
-public partial class Bundle
+public partial record Bundle
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isUpdateable</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("isUpdateable")]
-    public bool? IsUpdateable { get; set; }
+    public bool? IsUpdateable { get; init; }
 }

@@ -15,6 +15,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(OwnedBundleCustomFieldDefaults), "OwnedBundleCustomFieldDefaults")]
 [JsonDerivedType(typeof(StateBundleCustomFieldDefaults), "StateBundleCustomFieldDefaults")]
 [JsonDerivedType(typeof(VersionBundleCustomFieldDefaults), "VersionBundleCustomFieldDefaults")]
-public partial class BundleCustomFieldDefaults : CustomFieldDefaults
+public partial record BundleCustomFieldDefaults : CustomFieldDefaults
 {
 }

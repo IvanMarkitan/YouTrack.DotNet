@@ -1,6 +1,6 @@
 # Models
 
-All **232** schemas of the OpenAPI document are emitted as `public partial class` declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type (`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.cs`), grouped into domain folders. Properties are `get; set;` and carry `[JsonPropertyName]`, so wire names such as `idReadable` or `$type` do not depend on a naming policy.
+All **232** schemas of the OpenAPI document are emitted as `public partial record` declarations in the `YouTrack.DotNet.Contracts` namespace, one file per type (`src/YouTrack.DotNet.Contracts/Models/<Domain>/<Name>.cs`), grouped into domain folders. Properties are `get; init;` — a required writable one also carries `required`, an optional one is nullable — and carry `[JsonPropertyName]`, so wire names such as `idReadable` or `$type` do not depend on a naming policy.
 
 Three spec features shape the output:
 

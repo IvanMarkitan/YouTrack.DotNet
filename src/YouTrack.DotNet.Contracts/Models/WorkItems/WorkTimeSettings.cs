@@ -9,33 +9,33 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>WorkTimeSettings</c> schema.</summary>
-public partial class WorkTimeSettings
+public partial record WorkTimeSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>daysAWeek</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("daysAWeek")]
-    public int? DaysAWeek { get; set; }
+    public int? DaysAWeek { get; init; }
 
     /// <summary>The <c>firstDayOfWeek</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("firstDayOfWeek")]
-    public int? FirstDayOfWeek { get; set; }
+    public int? FirstDayOfWeek { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>minutesADay</c> field.</summary>
     [JsonPropertyName("minutesADay")]
-    public int? MinutesADay { get; set; }
+    public int? MinutesADay { get; init; }
 
     /// <summary>The <c>workDays</c> field.</summary>
     [JsonPropertyName("workDays")]
-    public List<int>? WorkDays { get; set; }
+    public List<int>? WorkDays { get; init; }
 }

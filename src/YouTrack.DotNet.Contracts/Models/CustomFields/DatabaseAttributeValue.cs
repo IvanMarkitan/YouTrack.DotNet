@@ -12,10 +12,10 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(DatabaseAttributeValue), "DatabaseAttributeValue")]
 [JsonDerivedType(typeof(AgileColumnFieldValue), "AgileColumnFieldValue")]
 [JsonDerivedType(typeof(SwimlaneEntityAttributeValue), "SwimlaneEntityAttributeValue")]
-public partial class DatabaseAttributeValue
+public partial record DatabaseAttributeValue
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 }

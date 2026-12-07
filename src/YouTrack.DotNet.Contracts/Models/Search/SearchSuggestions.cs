@@ -9,36 +9,36 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>SearchSuggestions</c> schema.</summary>
-public partial class SearchSuggestions
+public partial record SearchSuggestions
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>caret</c> field.</summary>
     [JsonPropertyName("caret")]
-    public int? Caret { get; set; }
+    public int? Caret { get; init; }
 
     /// <summary>The <c>folders</c> field.</summary>
     [JsonPropertyName("folders")]
-    public List<IssueFolder>? Folders { get; set; }
+    public List<IssueFolder>? Folders { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>ignoreUnresolvedSetting</c> field.</summary>
     [JsonPropertyName("ignoreUnresolvedSetting")]
-    public bool? IgnoreUnresolvedSetting { get; set; }
+    public bool? IgnoreUnresolvedSetting { get; init; }
 
     /// <summary>The <c>query</c> field.</summary>
     [JsonPropertyName("query")]
-    public string? Query { get; set; }
+    public string? Query { get; init; }
 
     /// <summary>The <c>suggestions</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("suggestions")]
-    public List<Suggestion>? Suggestions { get; set; }
+    public List<Suggestion>? Suggestions { get; init; }
 }

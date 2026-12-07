@@ -9,62 +9,62 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>VcsChange</c> schema.</summary>
-public partial class VcsChange
+public partial record VcsChange
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>author</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("author")]
-    public User? Author { get; set; }
+    public User? Author { get; init; }
 
     /// <summary>The <c>date</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("date")]
-    public long? Date { get; set; }
+    public long? Date { get; init; }
 
     /// <summary>The <c>fetched</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("fetched")]
-    public long? Fetched { get; set; }
+    public long? Fetched { get; init; }
 
     /// <summary>The <c>files</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("files")]
-    public int? Files { get; set; }
+    public int? Files { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>issue</c> field.</summary>
     [JsonPropertyName("issue")]
-    public Issue? Issue { get; set; }
+    public Issue? Issue { get; init; }
 
     /// <summary>The <c>processors</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("processors")]
-    public List<ChangesProcessor>? Processors { get; set; }
+    public List<ChangesProcessor>? Processors { get; init; }
 
     /// <summary>The <c>state</c> field.</summary>
     [JsonPropertyName("state")]
-    public int? State { get; set; }
+    public int? State { get; init; }
 
     /// <summary>The <c>text</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("text")]
-    public string? Text { get; set; }
+    public string? Text { get; init; }
 
     /// <summary>The <c>urls</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("urls")]
-    public List<string>? Urls { get; set; }
+    public List<string>? Urls { get; init; }
 
     /// <summary>The <c>version</c> field.</summary>
     [JsonPropertyName("version")]
-    public string? Version { get; set; }
+    public string? Version { get; init; }
 }

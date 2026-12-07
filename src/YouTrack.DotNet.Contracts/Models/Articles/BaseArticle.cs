@@ -12,30 +12,30 @@ namespace YouTrack.DotNet.Contracts;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(BaseArticle), "BaseArticle")]
 [JsonDerivedType(typeof(Article), "Article")]
-public partial class BaseArticle
+public partial record BaseArticle
 {
     /// <summary>The <c>attachments</c> field.</summary>
     [JsonPropertyName("attachments")]
-    public List<ArticleAttachment>? Attachments { get; set; }
+    public List<ArticleAttachment>? Attachments { get; init; }
 
     /// <summary>The <c>content</c> field.</summary>
     [JsonPropertyName("content")]
-    public string? Content { get; set; }
+    public string? Content { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>reporter</c> field.</summary>
     [JsonPropertyName("reporter")]
-    public User? Reporter { get; set; }
+    public User? Reporter { get; init; }
 
     /// <summary>The <c>summary</c> field.</summary>
     [JsonPropertyName("summary")]
-    public string? Summary { get; set; }
+    public string? Summary { get; init; }
 
     /// <summary>The <c>visibility</c> field.</summary>
     [JsonPropertyName("visibility")]
-    public Visibility? Visibility { get; set; }
+    public Visibility? Visibility { get; init; }
 }

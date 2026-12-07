@@ -12,22 +12,22 @@ namespace YouTrack.DotNet.Contracts;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(Tag), "Tag")]
 [JsonDerivedType(typeof(IssueTag), "IssueTag")]
-public partial class Tag : WatchFolder
+public partial record Tag : WatchFolder
 {
     /// <summary>The <c>color</c> field.</summary>
     [JsonPropertyName("color")]
-    public FieldStyle? Color { get; set; }
+    public FieldStyle? Color { get; init; }
 
     /// <summary>The <c>issues</c> field.</summary>
     [JsonPropertyName("issues")]
-    public List<Issue>? Issues { get; set; }
+    public List<Issue>? Issues { get; init; }
 
     /// <summary>The <c>tagSharingSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("tagSharingSettings")]
-    public TagSharingSettings? TagSharingSettings { get; set; }
+    public TagSharingSettings? TagSharingSettings { get; init; }
 
     /// <summary>The <c>untagOnResolve</c> field.</summary>
     [JsonPropertyName("untagOnResolve")]
-    public bool? UntagOnResolve { get; set; }
+    public bool? UntagOnResolve { get; init; }
 }

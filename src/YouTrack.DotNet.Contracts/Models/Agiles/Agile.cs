@@ -9,93 +9,93 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>Agile</c> schema.</summary>
-public partial class Agile
+public partial record Agile
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>colorCoding</c> field.</summary>
     [JsonPropertyName("colorCoding")]
-    public ColorCoding? ColorCoding { get; set; }
+    public ColorCoding? ColorCoding { get; init; }
 
     /// <summary>The <c>columnSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("columnSettings")]
-    public ColumnSettings? ColumnSettings { get; set; }
+    public ColumnSettings? ColumnSettings { get; init; }
 
     /// <summary>The <c>currentSprint</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("currentSprint")]
-    public Sprint? CurrentSprint { get; set; }
+    public Sprint? CurrentSprint { get; init; }
 
     /// <summary>The <c>estimationField</c> field.</summary>
     [JsonPropertyName("estimationField")]
-    public CustomField? EstimationField { get; set; }
+    public CustomField? EstimationField { get; init; }
 
     /// <summary>The <c>hideOrphansSwimlane</c> field.</summary>
     [JsonPropertyName("hideOrphansSwimlane")]
-    public bool? HideOrphansSwimlane { get; set; }
+    public bool? HideOrphansSwimlane { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>originalEstimationField</c> field.</summary>
     [JsonPropertyName("originalEstimationField")]
-    public CustomField? OriginalEstimationField { get; set; }
+    public CustomField? OriginalEstimationField { get; init; }
 
     /// <summary>The <c>orphansAtTheTop</c> field.</summary>
     [JsonPropertyName("orphansAtTheTop")]
-    public bool? OrphansAtTheTop { get; set; }
+    public bool? OrphansAtTheTop { get; init; }
 
     /// <summary>The <c>owner</c> field.</summary>
     [JsonPropertyName("owner")]
-    public User? Owner { get; set; }
+    public User? Owner { get; init; }
 
     /// <summary>The <c>projects</c> field.</summary>
     [JsonPropertyName("projects")]
-    public List<Project>? Projects { get; set; }
+    public List<Project>? Projects { get; init; }
 
     /// <summary>The <c>readSharingSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("readSharingSettings")]
-    public AgileSharingSettings? ReadSharingSettings { get; set; }
+    public AgileSharingSettings? ReadSharingSettings { get; init; }
 
     /// <summary>The <c>sprints</c> field.</summary>
     [JsonPropertyName("sprints")]
-    public List<Sprint>? Sprints { get; set; }
+    public List<Sprint>? Sprints { get; init; }
 
     /// <summary>The <c>sprintsSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("sprintsSettings")]
-    public SprintsSettings? SprintsSettings { get; set; }
+    public SprintsSettings? SprintsSettings { get; init; }
 
     /// <summary>The <c>status</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("status")]
-    public AgileStatus? Status { get; set; }
+    public AgileStatus? Status { get; init; }
 
     /// <summary>The <c>swimlaneSettings</c> field.</summary>
     [JsonPropertyName("swimlaneSettings")]
-    public SwimlaneSettings? SwimlaneSettings { get; set; }
+    public SwimlaneSettings? SwimlaneSettings { get; init; }
 
     /// <summary>The <c>updateSharingSettings</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("updateSharingSettings")]
-    public AgileSharingSettings? UpdateSharingSettings { get; set; }
+    public AgileSharingSettings? UpdateSharingSettings { get; init; }
 
     /// <summary>The <c>updateableByProjectBased</c> field.</summary>
     [JsonPropertyName("updateableByProjectBased")]
-    public bool? UpdateableByProjectBased { get; set; }
+    public bool? UpdateableByProjectBased { get; init; }
 
     /// <summary>The <c>visibleForProjectBased</c> field.</summary>
     [JsonPropertyName("visibleForProjectBased")]
-    public bool? VisibleForProjectBased { get; set; }
+    public bool? VisibleForProjectBased { get; init; }
 }

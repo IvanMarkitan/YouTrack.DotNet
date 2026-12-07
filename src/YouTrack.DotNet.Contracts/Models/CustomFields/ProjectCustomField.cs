@@ -21,45 +21,45 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(UserProjectCustomField), "UserProjectCustomField")]
 [JsonDerivedType(typeof(VersionProjectCustomField), "VersionProjectCustomField")]
 [JsonDerivedType(typeof(TextProjectCustomField), "TextProjectCustomField")]
-public partial class ProjectCustomField
+public partial record ProjectCustomField
 {
     /// <summary>The <c>canBeEmpty</c> field.</summary>
     [JsonPropertyName("canBeEmpty")]
-    public bool? CanBeEmpty { get; set; }
+    public bool? CanBeEmpty { get; init; }
 
     /// <summary>The <c>condition</c> field.</summary>
     [JsonPropertyName("condition")]
-    public CustomFieldCondition? Condition { get; set; }
+    public CustomFieldCondition? Condition { get; init; }
 
     /// <summary>The <c>emptyFieldText</c> field.</summary>
     [JsonPropertyName("emptyFieldText")]
-    public string? EmptyFieldText { get; set; }
+    public string? EmptyFieldText { get; init; }
 
     /// <summary>The <c>field</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("field")]
-    public CustomField? Field { get; set; }
+    public CustomField? Field { get; init; }
 
     /// <summary>The <c>hasRunningJob</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("hasRunningJob")]
-    public bool? HasRunningJob { get; set; }
+    public bool? HasRunningJob { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isPublic</c> field.</summary>
     [JsonPropertyName("isPublic")]
-    public bool? IsPublic { get; set; }
+    public bool? IsPublic { get; init; }
 
     /// <summary>The <c>ordinal</c> field.</summary>
     [JsonPropertyName("ordinal")]
-    public int? Ordinal { get; set; }
+    public int? Ordinal { get; init; }
 
     /// <summary>The <c>project</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("project")]
-    public Project? Project { get; set; }
+    public Project? Project { get; init; }
 }

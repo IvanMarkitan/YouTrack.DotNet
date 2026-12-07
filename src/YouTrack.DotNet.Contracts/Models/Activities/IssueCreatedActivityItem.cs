@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents an event when a user creates a new issue.</summary>
-public partial class IssueCreatedActivityItem : CreatedDeletedActivityItem
+public partial record IssueCreatedActivityItem : CreatedDeletedActivityItem
 {
 }

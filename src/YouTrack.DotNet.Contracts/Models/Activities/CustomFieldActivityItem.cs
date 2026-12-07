@@ -11,6 +11,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(CustomFieldActivityItem), "CustomFieldActivityItem")]
 [JsonDerivedType(typeof(TextCustomFieldActivityItem), "TextCustomFieldActivityItem")]
-public partial class CustomFieldActivityItem : ActivityItem
+public partial record CustomFieldActivityItem : ActivityItem
 {
 }

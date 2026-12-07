@@ -12,20 +12,20 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(FilterField), "FilterField")]
 [JsonDerivedType(typeof(CustomFilterField), "CustomFilterField")]
 [JsonDerivedType(typeof(PredefinedFilterField), "PredefinedFilterField")]
-public partial class FilterField
+public partial record FilterField
 {
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>presentation</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("presentation")]
-    public string? Presentation { get; set; }
+    public string? Presentation { get; init; }
 }

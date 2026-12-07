@@ -8,55 +8,55 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>NotificationsUserProfile</c> schema.</summary>
-public partial class NotificationsUserProfile
+public partial record NotificationsUserProfile
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>autoWatchOnComment</c> field.</summary>
     [JsonPropertyName("autoWatchOnComment")]
-    public bool? AutoWatchOnComment { get; set; }
+    public bool? AutoWatchOnComment { get; init; }
 
     /// <summary>The <c>autoWatchOnCreate</c> field.</summary>
     [JsonPropertyName("autoWatchOnCreate")]
-    public bool? AutoWatchOnCreate { get; set; }
+    public bool? AutoWatchOnCreate { get; init; }
 
     /// <summary>The <c>autoWatchOnUpdate</c> field.</summary>
     [JsonPropertyName("autoWatchOnUpdate")]
-    public bool? AutoWatchOnUpdate { get; set; }
+    public bool? AutoWatchOnUpdate { get; init; }
 
     /// <summary>The <c>autoWatchOnVote</c> field.</summary>
     [JsonPropertyName("autoWatchOnVote")]
-    public bool? AutoWatchOnVote { get; set; }
+    public bool? AutoWatchOnVote { get; init; }
 
     /// <summary>The <c>duplicateClusterNotificationsEnabled</c> field.</summary>
     [JsonPropertyName("duplicateClusterNotificationsEnabled")]
-    public bool? DuplicateClusterNotificationsEnabled { get; set; }
+    public bool? DuplicateClusterNotificationsEnabled { get; init; }
 
     /// <summary>The <c>emailNotificationsEnabled</c> field.</summary>
     [JsonPropertyName("emailNotificationsEnabled")]
-    public bool? EmailNotificationsEnabled { get; set; }
+    public bool? EmailNotificationsEnabled { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>mailboxIntegrationNotificationsEnabled</c> field.</summary>
     [JsonPropertyName("mailboxIntegrationNotificationsEnabled")]
-    public bool? MailboxIntegrationNotificationsEnabled { get; set; }
+    public bool? MailboxIntegrationNotificationsEnabled { get; init; }
 
     /// <summary>The <c>mentionNotificationsEnabled</c> field.</summary>
     [JsonPropertyName("mentionNotificationsEnabled")]
-    public bool? MentionNotificationsEnabled { get; set; }
+    public bool? MentionNotificationsEnabled { get; init; }
 
     /// <summary>The <c>notifyOnOwnChanges</c> field.</summary>
     [JsonPropertyName("notifyOnOwnChanges")]
-    public bool? NotifyOnOwnChanges { get; set; }
+    public bool? NotifyOnOwnChanges { get; init; }
 
     /// <summary>The <c>usePlainTextEmails</c> field.</summary>
     [JsonPropertyName("usePlainTextEmails")]
-    public bool? UsePlainTextEmails { get; set; }
+    public bool? UsePlainTextEmails { get; init; }
 }

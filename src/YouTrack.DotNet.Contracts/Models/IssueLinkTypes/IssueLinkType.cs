@@ -8,52 +8,52 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>IssueLinkType</c> schema.</summary>
-public partial class IssueLinkType
+public partial record IssueLinkType
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>aggregation</c> field.</summary>
     [JsonPropertyName("aggregation")]
-    public bool? Aggregation { get; set; }
+    public bool? Aggregation { get; init; }
 
     /// <summary>The <c>directed</c> field.</summary>
     [JsonPropertyName("directed")]
-    public bool? Directed { get; set; }
+    public bool? Directed { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>localizedName</c> field.</summary>
     [JsonPropertyName("localizedName")]
-    public string? LocalizedName { get; set; }
+    public string? LocalizedName { get; init; }
 
     /// <summary>The <c>localizedSourceToTarget</c> field.</summary>
     [JsonPropertyName("localizedSourceToTarget")]
-    public string? LocalizedSourceToTarget { get; set; }
+    public string? LocalizedSourceToTarget { get; init; }
 
     /// <summary>The <c>localizedTargetToSource</c> field.</summary>
     [JsonPropertyName("localizedTargetToSource")]
-    public string? LocalizedTargetToSource { get; set; }
+    public string? LocalizedTargetToSource { get; init; }
 
     /// <summary>The <c>name</c> field.</summary>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The <c>readOnly</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("readOnly")]
-    public bool? ReadOnly { get; set; }
+    public bool? ReadOnly { get; init; }
 
     /// <summary>The <c>sourceToTarget</c> field.</summary>
     [JsonPropertyName("sourceToTarget")]
-    public string? SourceToTarget { get; set; }
+    public string? SourceToTarget { get; init; }
 
     /// <summary>The <c>targetToSource</c> field.</summary>
     [JsonPropertyName("targetToSource")]
-    public string? TargetToSource { get; set; }
+    public string? TargetToSource { get; init; }
 }

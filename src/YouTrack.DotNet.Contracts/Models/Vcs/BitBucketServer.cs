@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a cloud Bitbucket server.</summary>
-public partial class BitBucketServer : VcsHostingServer
+public partial record BitBucketServer : VcsHostingServer
 {
 }

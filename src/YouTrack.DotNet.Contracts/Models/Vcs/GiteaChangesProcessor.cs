@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a Gitea integration configured for a project.</summary>
-public partial class GiteaChangesProcessor : VcsHostingChangesProcessor
+public partial record GiteaChangesProcessor : VcsHostingChangesProcessor
 {
 }

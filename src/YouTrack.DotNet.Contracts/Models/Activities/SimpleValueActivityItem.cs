@@ -13,6 +13,6 @@ namespace YouTrack.DotNet.Contracts;
 [JsonDerivedType(typeof(IssueResolvedActivityItem), "IssueResolvedActivityItem")]
 [JsonDerivedType(typeof(TextMarkupActivityItem), "TextMarkupActivityItem")]
 [JsonDerivedType(typeof(UsesMarkupActivityItem), "UsesMarkupActivityItem")]
-public partial class SimpleValueActivityItem : SingleValueActivityItem
+public partial record SimpleValueActivityItem : SingleValueActivityItem
 {
 }

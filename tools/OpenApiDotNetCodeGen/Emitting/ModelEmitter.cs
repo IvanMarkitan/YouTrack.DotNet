@@ -60,7 +60,7 @@ internal static class ModelEmitter
             ? null
             : context.Source.TypeNameOf(schema.BaseReference);
         writer = writer.WithBlock(
-            baseName is null ? $"public partial class {name}" : $"public partial class {name} : {baseName}",
+            baseName is null ? $"public partial record {name}" : $"public partial record {name} : {baseName}",
             body => WriteProperties(body, context, schema, name, polymorphic));
         var domain = context.Settings.ModelDomain(name);
         if (context.Settings.ModelDomainMissed?.Invoke(name) == true)
@@ -131,20 +131,30 @@ internal static class ModelEmitter
             }
 
             var type = context.Typer.Map(property.Schema, inline: property.Model);
+
+            // A $ref carries nothing of its own, so the value it names keeps its own direction
+            // flags and allowed values: the component root is where a document usually says them.
+            var referenced = ReferencedSchema(context, property.Schema);
+            var readOnly = property.ReadOnly ||
+                Carries(context, referenced, static schema => schema.ReadOnly);
+
             var optional = !property.Required || property.Nullable || type is CsType.RawJson;
             var typeName = optional ? type.Text + "?" : type.Text;
-            var initializer = !optional && HoldsReference(type) ? " = default!;" : string.Empty;
+
+            // required beside readOnly means the server always writes the field and a caller never
+            // does, so holding the caller to it would demand a value it cannot know and make the
+            // reader throw when a response leaves the field out. Only a required writable property
+            // is required in C#, and a required member needs no initializer for the compiler.
+            var required = !optional && !readOnly;
+            var modifier = required ? "required " : string.Empty;
+            var initializer = !required && !optional && HoldsReference(type) ? " = default!;" : string.Empty;
 
             writer = writer.WithLine(string.IsNullOrWhiteSpace(property.Description)
                 ? $"/// <summary>The <c>{Naming.Xml(property.JsonName)}</c> field.</summary>"
                 : $"/// <summary>{Naming.Summary(property.Description)}</summary>");
 
-            // A $ref carries nothing of its own, so the value it names keeps its own direction
-            // flags and allowed values: the component root is where a document usually says them.
-            var referenced = ReferencedSchema(context, property.Schema);
-
             var remarks = Remarks(
-                property.ReadOnly || Carries(context, referenced, static schema => schema.ReadOnly),
+                readOnly,
                 property.WriteOnly || Carries(context, referenced, static schema => schema.WriteOnly),
                 AllowedValues(property.Schema) ??
                     (referenced is null ? null : AllowedValues(referenced.Shape)));
@@ -160,19 +170,21 @@ internal static class ModelEmitter
             }
 
             writer = writer.WithLine($"[JsonPropertyName(\"{Naming.Literal(property.JsonName)}\")]");
-            writer = writer.WithLine($"public {typeName} {name} {{ get; set; }}{initializer}");
+            writer = writer.WithLine($"public {modifier}{typeName} {name} {{ get; init; }}{initializer}");
         }
 
         return writer;
     }
 
-    /// <summary>
-    /// True when a required member of this type needs a <c>= default!;</c> initializer: every C#
-    /// reference type does — a model, a list, a map and the string scalar — and no value type does.
-    /// </summary>
-    private static bool HoldsReference(CsType type) =>
-        type is CsType.Model or CsType.List or CsType.Map ||
-            type is CsType.Scalar { Kind: CsType.ScalarKind.String };
+    /// <summary>True when the written type is a reference type, so a non-nullable one needs a value.</summary>
+    private static bool HoldsReference(CsType type) => type switch
+    {
+        CsType.Model => true,
+        CsType.List => true,
+        CsType.Map => true,
+        CsType.Scalar { Kind: CsType.ScalarKind.String } => true,
+        _ => false,
+    };
 
     private static HashSet<string> InheritedPropertyNames(Context context, SchemaInfo schema) =>
         new(

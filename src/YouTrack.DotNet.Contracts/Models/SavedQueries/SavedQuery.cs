@@ -9,14 +9,14 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>SavedQuery</c> schema.</summary>
-public partial class SavedQuery : WatchFolder
+public partial record SavedQuery : WatchFolder
 {
     /// <summary>The <c>issues</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("issues")]
-    public List<Issue>? Issues { get; set; }
+    public List<Issue>? Issues { get; init; }
 
     /// <summary>The <c>query</c> field.</summary>
     [JsonPropertyName("query")]
-    public string? Query { get; set; }
+    public string? Query { get; init; }
 }

@@ -9,13 +9,13 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>AttributeBasedSwimlaneSettings</c> schema.</summary>
-public partial class AttributeBasedSwimlaneSettings : SwimlaneSettings
+public partial record AttributeBasedSwimlaneSettings : SwimlaneSettings
 {
     /// <summary>The <c>field</c> field.</summary>
     [JsonPropertyName("field")]
-    public FilterField? Field { get; set; }
+    public FilterField? Field { get; init; }
 
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
-    public List<SwimlaneEntityAttributeValue>? Values { get; set; }
+    public List<SwimlaneEntityAttributeValue>? Values { get; init; }
 }

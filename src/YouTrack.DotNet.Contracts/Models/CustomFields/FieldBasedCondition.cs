@@ -9,17 +9,17 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents the condition for showing a custom field.</summary>
-public partial class FieldBasedCondition : CustomFieldCondition
+public partial record FieldBasedCondition : CustomFieldCondition
 {
     /// <summary>The <c>field</c> field.</summary>
     [JsonPropertyName("field")]
-    public BundleProjectCustomField? Field { get; set; }
+    public BundleProjectCustomField? Field { get; init; }
 
     /// <summary>The <c>showForNullValue</c> field.</summary>
     [JsonPropertyName("showForNullValue")]
-    public bool? ShowForNullValue { get; set; }
+    public bool? ShowForNullValue { get; init; }
 
     /// <summary>The <c>values</c> field.</summary>
     [JsonPropertyName("values")]
-    public List<BundleElement>? Values { get; set; }
+    public List<BundleElement>? Values { get; init; }
 }

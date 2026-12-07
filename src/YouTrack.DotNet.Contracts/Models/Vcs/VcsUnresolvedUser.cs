@@ -8,10 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a VCS change author who could not be associated with any YouTrack user account.</summary>
-public partial class VcsUnresolvedUser : User
+public partial record VcsUnresolvedUser : User
 {
     /// <summary>The <c>name</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 }

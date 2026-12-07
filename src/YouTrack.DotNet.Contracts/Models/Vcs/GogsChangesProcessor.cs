@@ -6,6 +6,6 @@
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a Gogs integration configured for a project.</summary>
-public partial class GogsChangesProcessor : VcsHostingChangesProcessor
+public partial record GogsChangesProcessor : VcsHostingChangesProcessor
 {
 }

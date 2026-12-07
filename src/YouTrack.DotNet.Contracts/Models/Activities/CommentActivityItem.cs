@@ -8,10 +8,10 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Represents a change in the comments of an issue.</summary>
-public partial class CommentActivityItem : CreatedDeletedActivityItem
+public partial record CommentActivityItem : CreatedDeletedActivityItem
 {
     /// <summary>The <c>authorGroup</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("authorGroup")]
-    public UserGroup? AuthorGroup { get; set; }
+    public UserGroup? AuthorGroup { get; init; }
 }

@@ -8,9 +8,9 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Model for the <c>StateBundleElement</c> schema.</summary>
-public partial class StateBundleElement : LocalizableBundleElement
+public partial record StateBundleElement : LocalizableBundleElement
 {
     /// <summary>The <c>isResolved</c> field.</summary>
     [JsonPropertyName("isResolved")]
-    public bool? IsResolved { get; set; }
+    public bool? IsResolved { get; init; }
 }

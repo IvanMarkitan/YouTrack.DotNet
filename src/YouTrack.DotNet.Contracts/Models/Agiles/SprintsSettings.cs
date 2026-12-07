@@ -8,43 +8,43 @@ using System.Text.Json.Serialization;
 namespace YouTrack.DotNet.Contracts;
 
 /// <summary>Describes sprints configuration.</summary>
-public partial class SprintsSettings
+public partial record SprintsSettings
 {
     /// <summary>The <c>$type</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("$type")]
-    public string Type { get; set; } = default!;
+    public string Type { get; init; } = default!;
 
     /// <summary>The <c>cardOnSeveralSprints</c> field.</summary>
     [JsonPropertyName("cardOnSeveralSprints")]
-    public bool? CardOnSeveralSprints { get; set; }
+    public bool? CardOnSeveralSprints { get; init; }
 
     /// <summary>The <c>defaultSprint</c> field.</summary>
     [JsonPropertyName("defaultSprint")]
-    public Sprint? DefaultSprint { get; set; }
+    public Sprint? DefaultSprint { get; init; }
 
     /// <summary>The <c>disableSprints</c> field.</summary>
     [JsonPropertyName("disableSprints")]
-    public bool? DisableSprints { get; set; }
+    public bool? DisableSprints { get; init; }
 
     /// <summary>The <c>explicitQuery</c> field.</summary>
     [JsonPropertyName("explicitQuery")]
-    public string? ExplicitQuery { get; set; }
+    public string? ExplicitQuery { get; init; }
 
     /// <summary>The <c>hideSubtasksOfCards</c> field.</summary>
     [JsonPropertyName("hideSubtasksOfCards")]
-    public bool? HideSubtasksOfCards { get; set; }
+    public bool? HideSubtasksOfCards { get; init; }
 
     /// <summary>The <c>id</c> field.</summary>
     /// <remarks>Read-only.</remarks>
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     /// <summary>The <c>isExplicit</c> field.</summary>
     [JsonPropertyName("isExplicit")]
-    public bool? IsExplicit { get; set; }
+    public bool? IsExplicit { get; init; }
 
     /// <summary>The <c>sprintSyncField</c> field.</summary>
     [JsonPropertyName("sprintSyncField")]
-    public CustomField? SprintSyncField { get; set; }
+    public CustomField? SprintSyncField { get; init; }
 }
