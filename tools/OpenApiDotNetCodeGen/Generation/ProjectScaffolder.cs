@@ -14,69 +14,47 @@ internal static class ProjectScaffolder
     private const string TargetFramework = "net10.0";
 
     /// <summary>
-    /// Adds the missing scaffold files under <paramref name="sdkDirectory"/> and
-    /// <paramref name="contractsDirectory"/>; reports what it kept, writes the files still missing
-    /// through <see cref="GeneratedFileWriter"/> and answers them as data too, and returns the path of
-    /// the solution that lists them. <paramref name="produced"/> collects every path the pass targets
-    /// and <paramref name="owned"/> the hash of each file it writes or finds already holding exactly
-    /// those bytes, so a later run can tell its own output from the author's edits.
-    /// </summary>
-    /// <summary>
     /// Answers the hand-written runtime a generated tree needs as data and writes nothing: the client
     /// transport, the response and error wrappers and the serializer options. A project file, a
     /// solution and the DI extension are left out — a caller that places sources into a compilation
     /// has no project to describe, and the DI extension needs a package such a caller cannot add —
-    /// so the rest compiles against the base framework alone.
+    /// so the rest compiles against the base framework alone. The consumer folder is ignored: a
+    /// consumer is a runnable app, and nothing is written here for it to be placed in.
     /// </summary>
-    public static IReadOnlyList<GeneratedSource> RenderRuntime(
-        CodeGenSettings settings,
-        GenerationOptions options,
-        string sdkDirectory,
-        string? apiDirectory,
-        string contractsDirectory,
-        string baseUrl,
-        string? solutionName = null)
+    public static IReadOnlyList<GeneratedSource> RenderRuntime(ScaffoldRequest request)
     {
         var rendered = new List<GeneratedSource>();
         Write(
-            settings,
-            options,
-            sdkDirectory,
-            apiDirectory,
-            contractsDirectory,
-            consumerDirectory: null,
-            baseUrl,
-            rendered,
-            kept: [],
-            produced: [],
-            owned: [],
-            warnings: [],
-            solutionName,
-            renderOnly: true);
+            request with { ConsumerDirectory = null, RenderOnly = true },
+            new ScaffoldJournal(rendered, [], [], [], []));
 
-        var extension = settings.ServiceName + "ServiceCollectionExtensions.cs";
+        var extension = request.Settings.ServiceName + "ServiceCollectionExtensions.cs";
         return rendered
             .Where(file => file.Path.EndsWith(".cs", StringComparison.Ordinal))
             .Where(file => !file.Path.EndsWith(extension, StringComparison.Ordinal))
             .ToList();
     }
 
-    public static string Write(
-        CodeGenSettings settings,
-        GenerationOptions options,
-        string sdkDirectory,
-        string? apiDirectory,
-        string contractsDirectory,
-        string? consumerDirectory,
-        string baseUrl,
-        List<GeneratedSource> outgoing,
-        List<string> kept,
-        List<string> produced,
-        List<(string Path, string Sha256)> owned,
-        List<string> warnings,
-        string? solutionName = null,
-        bool renderOnly = false)
+    /// <summary>
+    /// Adds the missing scaffold files under the request's folder pair; reports what it kept, writes
+    /// the files still missing through <see cref="GeneratedFileWriter"/> and answers them as data too,
+    /// and returns the path of the solution that lists them. The journal collects every path the pass
+    /// targets and the hash of each file it writes or finds already holding exactly those bytes, so a
+    /// later run can tell its own output from the author's edits.
+    /// </summary>
+    public static string Write(ScaffoldRequest request, ScaffoldJournal journal)
     {
+        var (
+            settings,
+            options,
+            sdkDirectory,
+            apiDirectory,
+            contractsDirectory,
+            consumerDirectory,
+            baseUrl,
+            solutionName,
+            renderOnly) = request;
+        var (outgoing, kept, produced, owned, warnings) = journal;
         var sdkProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(sdkDirectory));
         var contractsProject = Path.GetFileName(Framework.TrimEndingDirectorySeparator(contractsDirectory));
         var apiProject = apiDirectory is null
@@ -94,14 +72,13 @@ internal static class ProjectScaffolder
             (
                 Path.Combine(contractsDirectory, contractsProject + ".csproj"),
                 ProjectFile(
-                    contractsProject,
-                    settings.ContractsNamespace,
-                    package.ContractsDescription,
-                    package.TaggedWith("contracts;models"),
-                    referencedProjects: [],
-                    http: false,
-                    resilience: false,
-                    package),
+                    new(
+                        contractsProject,
+                        settings.ContractsNamespace,
+                        package.ContractsDescription,
+                        package.TaggedWith("contracts;models"),
+                        ReferencedProjects: [],
+                        package)),
                 true),
         };
 
@@ -112,14 +89,13 @@ internal static class ProjectScaffolder
             files.Add((
                 Path.Combine(apiDirectory!, apiProject + ".csproj"),
                 ProjectFile(
-                    apiProject,
-                    settings.Namespace,
-                    package.ApiDescription,
-                    package.TaggedWith("api;interfaces"),
-                    referencedProjects: [contractsProject],
-                    http: false,
-                    resilience: false,
-                    package),
+                    new(
+                        apiProject,
+                        settings.Namespace,
+                        package.ApiDescription,
+                        package.TaggedWith("api;interfaces"),
+                        ReferencedProjects: [contractsProject],
+                        package)),
                 true));
         }
 
@@ -128,14 +104,15 @@ internal static class ProjectScaffolder
             (
                 Path.Combine(sdkDirectory, sdkProject + ".csproj"),
                 ProjectFile(
-                    sdkProject,
-                    settings.Namespace,
-                    package.ClientDescription,
-                    package.TaggedWith("rest;api;httpclient"),
-                    apiProject is null ? [contractsProject] : [apiProject, contractsProject],
-                    http: true,
-                    resilience: options.Resilience,
-                    package),
+                    new(
+                        sdkProject,
+                        settings.Namespace,
+                        package.ClientDescription,
+                        package.TaggedWith("rest;api;httpclient"),
+                        ReferencedProjects: apiProject is null ? [contractsProject] : [apiProject, contractsProject],
+                        package,
+                        Http: true,
+                        Resilience: options.Resilience)),
                 true),
             (
                 Path.Combine(sdkDirectory, settings.ClientClassName + ".cs"),
@@ -389,20 +366,29 @@ internal static class ProjectScaffolder
             .Replace("{{contractsProject}}", contractsProject, StringComparison.Ordinal);
 
     /// <summary>
+    /// The values one project file is written from: the project's name and root namespace, the
+    /// package block it carries, the projects it references and the two switches the client project
+    /// alone turns on.
+    /// </summary>
+    private sealed record ProjectFileRequest(
+        string ProjectName,
+        string RootNamespace,
+        string Description,
+        Option<string> Tags,
+        IReadOnlyList<string> ReferencedProjects,
+        PackageBlock Package,
+        bool Http = false,
+        bool Resilience = false);
+
+    /// <summary>
     /// The project file both scaffolded csproj files share: the build properties, the package block
     /// and, for the client, the contracts reference and the HTTP package. Every package property is
     /// written, with the author's value or a placeholder, never this repository's own.
     /// </summary>
-    private static string ProjectFile(
-        string projectName,
-        string rootNamespace,
-        string description,
-        Option<string> tags,
-        IReadOnlyList<string> referencedProjects,
-        bool http,
-        bool resilience,
-        PackageBlock package)
+    private static string ProjectFile(ProjectFileRequest request)
     {
+        var (projectName, rootNamespace, description, tags, referencedProjects, package, http, resilience) =
+            request;
         var tagText = tags.OrElse(GenerationOptions.DefaultPackageTags);
         var lines = new List<string>
         {

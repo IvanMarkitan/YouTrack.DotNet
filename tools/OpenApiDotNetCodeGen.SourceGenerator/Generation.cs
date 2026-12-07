@@ -20,14 +20,15 @@ internal static class Generation
         try
         {
             result = CodeGenerator.GenerateText(
-                path: document.Path,
-                text: document.Text,
-                rootDirectory: root,
-                clientNamespace: document.Settings.Namespace,
-                contractsNamespace: document.Settings.ContractsNamespace,
-                clientName: document.Settings.ClientName,
-                baseUrl: document.Settings.BaseUrl,
-                modelDomains: document.Settings.ModelDomains);
+                new TextGenerationRequest(
+                    Path: document.Path,
+                    Text: document.Text,
+                    RootDirectory: root,
+                    ClientNamespace: document.Settings.Namespace,
+                    ContractsNamespace: document.Settings.ContractsNamespace,
+                    ClientName: document.Settings.ClientName,
+                    BaseUrl: document.Settings.BaseUrl,
+                    ModelDomains: document.Settings.ModelDomains));
         }
         catch (Exception exception)
         {

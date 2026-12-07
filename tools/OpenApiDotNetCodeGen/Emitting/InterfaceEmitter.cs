@@ -49,17 +49,17 @@ internal sealed class InterfaceEmitter
                     }
 
                     first = false;
-                    body = WriteOperation(body, OperationPlan.Create(
-                        operation,
-                        _names[operation],
-                        _source.TypeNameOf,
-                        _source.UnionTypeName,
-                        _typer,
-                        _settings,
-                        _defaults,
-                        ParameterGroup.Applies(operation)
+                    body = WriteOperation(body, OperationPlan.Create(new(
+                        Operation: operation,
+                        MethodName: _names[operation],
+                        TypeName: _source.TypeNameOf,
+                        UnionType: _source.UnionTypeName,
+                        Typer: _typer,
+                        Settings: _settings,
+                        DefaultNames: _defaults,
+                        ParametersType: ParameterGroup.Applies(operation)
                             ? ParameterGroup.TypeName(_names[operation], _source)
-                            : null));
+                            : null)));
                 }
 
                 return body;

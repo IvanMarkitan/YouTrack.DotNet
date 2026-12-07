@@ -7,10 +7,10 @@ namespace OpenApiDotNetCodeGen.Tests;
 
 /// <summary>
 /// Guards <c>methodRule.md</c> over the generator's own methods: no <c>out</c> or <c>ref</c>
-/// parameter, no blocking wait, no catch block that swallows what it caught, and an <c>Async</c>
-/// suffix on every name that answers a task — there and in a freshly generated tree. Each file is
-/// parsed as C#, so a word inside an emitted template's text or a doc comment is never read as the
-/// tool's own code.
+/// parameter, no blocking wait, no catch block that swallows what it caught, no signature wider than
+/// three parameters unless the count of the remainder is pinned here, and an <c>Async</c> suffix on
+/// every name that answers a task — there and in a freshly generated tree. Each file is parsed as C#,
+/// so a word inside an emitted template's text or a doc comment is never read as the tool's own code.
 /// </summary>
 public sealed class MethodRuleTests
 {
@@ -140,6 +140,98 @@ public sealed class MethodRuleTests
         }
     }
 
+    /// <summary>
+    /// Rule 1's third clause over both halves of the tool: a signature takes three parameters or
+    /// fewer, and a wider set arrives as one record. The six the engine grouped are
+    /// <c>GenerateText</c>'s eight plain values, the scaffolder's fourteen-value pass and its
+    /// project file, the runtime render that feeds it, the planner's factory and one <c>allOf</c>
+    /// walk. What is left is pinned rather than described: the counts below are the road left, so
+    /// grouping one more lowers the number here, and a method that grows a fourth parameter fails by
+    /// name until it is grouped or the number is deliberately raised. The transport tail —
+    /// <c>configureRequest</c> and <c>cancellationToken</c> — is not a document-supplied argument, so
+    /// the emitted count drops the last two parameters first and checks that is what they are.
+    /// </summary>
+    [Fact]
+    public void BothTrees_TakeASignatureWiderThanThreeAsOneRecord()
+    {
+        var engine = Roots()
+            .SelectMany(Arity)
+            .Where(static signature => signature.Count > 3)
+            .Select(static signature => $"{signature.Place} '{signature.Name}' takes {signature.Count}")
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.True(
+            engine.Length == EngineWideSignatures,
+            $"{engine.Length} method(s) under tools/ take more than three parameters, pinned at " +
+            $"{EngineWideSignatures}; rule 1 groups a wider set into one record: {string.Join("; ", engine)}");
+
+        var root = Scratch();
+        try
+        {
+            var specPath = Path.Combine(root, "openapi.json");
+            File.WriteAllText(specPath, WideSpec);
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = Path.Combine(root, "Acme.Sdk"),
+                ContractsDirectory = Path.Combine(root, "Acme.Contracts"),
+                Namespace = "Acme.Sdk",
+                ContractsNamespace = "Acme.Contracts",
+                ClientClassName = "AcmeClient",
+                ApiInterfaceName = "IAcmeApi",
+                ServiceName = "Acme",
+                FallbackBaseUrl = "https://acme.test/api/",
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var emitted = new[] { "Client", "Api" }
+                .SelectMany(kind => Directory.EnumerateFiles(
+                        Path.Combine(root, "Acme.Sdk", "Features"),
+                        $"*{kind}.cs",
+                        SearchOption.AllDirectories)
+                    .Where(path =>
+                        Path.GetFileNameWithoutExtension(path) ==
+                        Path.GetFileName(Path.GetDirectoryName(path)) + kind))
+                .SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path)
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<MethodDeclarationSyntax>())
+                .ToArray();
+
+            // The tail is the last two arguments of every emitted method, so the count that follows
+            // reads what the document supplied and nothing else.
+            Assert.All(
+                emitted,
+                static method => Assert.Equal(
+                    ["configureRequest", "cancellationToken"],
+                    method.ParameterList.Parameters
+                        .Skip(method.ParameterList.Parameters.Count - 2)
+                        .Select(static parameter => parameter.Identifier.Text)));
+
+            var wide = emitted
+                .Select(method => (Method: method, Supplied: method.ParameterList.Parameters.Count - 2))
+                .Where(static entry => entry.Supplied > 3)
+                .ToArray();
+
+            Assert.True(
+                wide.Length == EmittedWideSignatures,
+                $"{wide.Length} emitted method(s) take more than three document-supplied parameters, " +
+                $"pinned at {EmittedWideSignatures}: {string.Join("; ", wide.Select(static entry =>
+                    $"{Path.GetFileName(entry.Method.SyntaxTree.FilePath)} '{entry.Method.Identifier.Text}' " +
+                    $"takes {entry.Supplied}"))}");
+
+            // Five is what the document supplies to the one operation the pinned spec holds, and a
+            // pass that groups it lowers both numbers above rather than passing this one silently.
+            Assert.All(wide, static entry => Assert.Equal(EmittedSuppliedArguments, entry.Supplied));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static IEnumerable<ParameterSyntax> Parameters(SyntaxNode root) =>
         root
             .DescendantNodes()
@@ -201,6 +293,20 @@ public sealed class MethodRuleTests
                 .DescendantNodes()
                 .OfType<LocalFunctionStatementSyntax>()
                 .Select(static local => (local.Identifier.Text, local.ReturnType.ToString(), Place(local))));
+
+    /// <summary>
+    /// Every method and local function a tree declares, with the number of parameters it takes and
+    /// where it sits.
+    /// </summary>
+    private static IEnumerable<(string Name, int Count, string Place)> Arity(SyntaxNode root) =>
+        root
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Select(static method => (method.Identifier.Text, method.ParameterList.Parameters.Count, Place(method)))
+            .Concat(root
+                .DescendantNodes()
+                .OfType<LocalFunctionStatementSyntax>()
+                .Select(static local => (local.Identifier.Text, local.ParameterList.Parameters.Count, Place(local))));
 
     /// <summary>
     /// Whether a written return type answers a task, so the name has to end <c>Async</c>. Read from
@@ -282,6 +388,71 @@ public sealed class MethodRuleTests
           "components": {
             "schemas": {
               "Item": { "type": "object", "properties": { "name": { "type": "string" } } }
+            }
+          }
+        }
+        """;
+
+    /// <summary>
+    /// The signatures over three parameters the tool's own sources still carry. It counts every
+    /// method and local function under <c>tools/</c> after the grouping pass, and the widest is
+    /// seven — <c>SpecLint.CheckUnsupported</c> and <c>SpecLoader.ReadOperation</c>.
+    /// </summary>
+    private const int EngineWideSignatures = 75;
+
+    /// <summary>
+    /// The emitted methods the pinned document supplies more than three arguments to: one operation,
+    /// written once in the client and once in the interface.
+    /// </summary>
+    private const int EmittedWideSignatures = 2;
+
+    /// <summary>
+    /// What the one wide operation supplies — two path ids, a body and two query parameters. The
+    /// emitter groups query and header parameters at four, so two stay direct arguments.
+    /// </summary>
+    private const int EmittedSuppliedArguments = 5;
+
+    /// <summary>
+    /// One group and one operation whose document supplies five arguments — two path ids, a body and
+    /// two query parameters — which is the widest an emitted signature reaches before the transport
+    /// tail adds the hook and the token.
+    /// </summary>
+    private const string WideSpec =
+        """
+        {
+          "openapi": "3.0.3",
+          "info": { "title": "Acme", "version": "1.0.0" },
+          "paths": {
+            "/items/{id}/parts/{partId}": {
+              "post": {
+                "operationId": "addPart",
+                "tags": [ "Items" ],
+                "parameters": [
+                  { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+                  { "name": "partId", "in": "path", "required": true, "schema": { "type": "string" } },
+                  { "name": "fields", "in": "query", "schema": { "type": "string" } },
+                  { "name": "top", "in": "query", "schema": { "type": "integer", "format": "int32" } }
+                ],
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": { "schema": { "$ref": "#/components/schemas/Part" } }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": { "schema": { "$ref": "#/components/schemas/Part" } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "Part": { "type": "object", "properties": { "name": { "type": "string" } } }
             }
           }
         }

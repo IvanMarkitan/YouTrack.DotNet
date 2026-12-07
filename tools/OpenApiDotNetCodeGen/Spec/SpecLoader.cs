@@ -848,10 +848,16 @@ internal static class SpecLoader
 
         if (value.TryGetProperty("allOf", out var allOf) && allOf.ValueKind == JsonValueKind.Array)
         {
+            var parts = new AllOfParts(extraBaseReferences, required, properties)
+            {
+                BaseReference = baseReference,
+            };
             foreach (var part in allOf.EnumerateArray())
             {
-                baseReference = ReadAllOfPart(part, baseReference, extraBaseReferences, required, properties);
+                ReadAllOfPart(part, parts);
             }
+
+            baseReference = parts.BaseReference;
         }
 
         string? discriminatorProperty = null;
@@ -936,36 +942,50 @@ internal static class SpecLoader
     }
 
     /// <summary>
-    /// Reads one <c>allOf</c> part as a schema in its own right: its keywords apply alongside the
-    /// reference it carries, and a part composed by an <c>allOf</c> of its own contributes that
-    /// base too, which is the shape the <c>$ref</c>-sibling wrap produces.
+    /// The parts one <c>allOf</c> walk fills: the reference the first part names, the further bases
+    /// beside it, and the required names and properties every part contributes.
     /// </summary>
-    private static string? ReadAllOfPart(
-        JsonElement part,
-        string? baseReference,
+    private sealed class AllOfParts(
         List<string> extraBaseReferences,
         HashSet<string> required,
         List<PropertyInfo> properties)
     {
+        /// <summary>The base the schema extends, which the first part carrying a <c>$ref</c> names.</summary>
+        public string? BaseReference { get; set; }
+
+        public List<string> ExtraBaseReferences { get; } = extraBaseReferences;
+
+        public HashSet<string> Required { get; } = required;
+
+        public List<PropertyInfo> Properties { get; } = properties;
+    }
+
+    /// <summary>
+    /// Reads one <c>allOf</c> part as a schema in its own right: its keywords apply alongside the
+    /// reference it carries, and a part composed by an <c>allOf</c> of its own contributes that
+    /// base too, which is the shape the <c>$ref</c>-sibling wrap produces.
+    /// </summary>
+    private static void ReadAllOfPart(JsonElement part, AllOfParts parts)
+    {
         if (part.ValueKind != JsonValueKind.Object)
         {
-            return baseReference;
+            return;
         }
 
-        ReadRequired(part, required);
-        ReadProperties(part, required, properties);
+        ReadRequired(part, parts.Required);
+        ReadProperties(part, parts.Required, parts.Properties);
 
         if (part.TryGetProperty("$ref", out var reference) &&
             reference.ValueKind == JsonValueKind.String &&
             reference.GetString() is { } composed)
         {
-            if (baseReference is null)
+            if (parts.BaseReference is null)
             {
-                baseReference = composed;
+                parts.BaseReference = composed;
             }
-            else if (composed != baseReference && !extraBaseReferences.Contains(composed))
+            else if (composed != parts.BaseReference && !parts.ExtraBaseReferences.Contains(composed))
             {
-                extraBaseReferences.Add(composed);
+                parts.ExtraBaseReferences.Add(composed);
             }
         }
 
@@ -973,11 +993,9 @@ internal static class SpecLoader
         {
             foreach (var entry in nested.EnumerateArray())
             {
-                baseReference = ReadAllOfPart(entry, baseReference, extraBaseReferences, required, properties);
+                ReadAllOfPart(entry, parts);
             }
         }
-
-        return baseReference;
     }
 
     /// <summary>

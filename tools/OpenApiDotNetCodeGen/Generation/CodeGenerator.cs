@@ -348,29 +348,22 @@ public static class CodeGenerator
     /// <c>netstandard2.0</c> uses — a Roslyn generator, say — because an <c>init</c> setter this
     /// assembly states cannot be called from one: the polyfilled <c>IsExternalInit</c> a
     /// <c>netstandard2.0</c> caller sees is a different type from the framework's, so the setter a
-    /// host loads is not the one such a caller compiled against.
+    /// host loads is not the one such a caller compiled against. The values arrive as one record, so
+    /// the caller names the field it fills instead of counting positions.
     /// </summary>
-    public static GenerationResult GenerateText(
-        string path,
-        string text,
-        string rootDirectory,
-        string? clientNamespace,
-        string? contractsNamespace,
-        string? clientName,
-        string? baseUrl,
-        string? modelDomains) =>
+    public static GenerationResult GenerateText(TextGenerationRequest request) =>
         GenerateText(
             new GenerationOptions
             {
-                SpecPath = path,
-                SdkDirectory = rootDirectory,
-                Namespace = clientNamespace,
-                ContractsNamespace = contractsNamespace,
-                ClientClassName = clientName,
-                FallbackBaseUrl = baseUrl,
-                ModelDomains = modelDomains,
+                SpecPath = request.Path,
+                SdkDirectory = request.RootDirectory,
+                Namespace = request.ClientNamespace,
+                ContractsNamespace = request.ContractsNamespace,
+                ClientClassName = request.ClientName,
+                FallbackBaseUrl = request.BaseUrl,
+                ModelDomains = request.ModelDomains,
             },
-            text);
+            request.Text);
 
     /// <summary>
     /// The shell: stages what the emitters answered, swaps it in, records it in the manifest,
@@ -464,19 +457,21 @@ public static class CodeGenerator
             if (options.Scaffold)
             {
                 solutionFile = ProjectScaffolder.Write(
-                    settings,
-                    options,
-                    layout.SdkDirectory,
-                    layout.ApiDirectory,
-                    layout.ContractsDirectory,
-                    layout.ConsumerDirectory,
-                    run.BaseUrl,
-                    scaffoldOutgoing,
-                    keptScaffold,
-                    scaffoldProduced,
-                    scaffoldOwned,
-                    warnings,
-                    layout.SolutionName);
+                    new(
+                        settings,
+                        options,
+                        layout.SdkDirectory,
+                        layout.ApiDirectory,
+                        layout.ContractsDirectory,
+                        layout.ConsumerDirectory,
+                        run.BaseUrl,
+                        SolutionName: layout.SolutionName),
+                    new(
+                        scaffoldOutgoing,
+                        keptScaffold,
+                        scaffoldProduced,
+                        scaffoldOwned,
+                        warnings));
 
                 // The scaffold writes each project file through the same adapter as the sources and hands
                 // it back too, so the run can answer the whole set it laid down.
@@ -584,13 +579,15 @@ public static class CodeGenerator
         var swaps = SwapsOf(layout);
 
         var runtime = ProjectScaffolder.RenderRuntime(
-            settings,
-            run.Options,
-            layout.SdkDirectory,
-            layout.ApiDirectory,
-            layout.ContractsDirectory,
-            run.BaseUrl,
-            layout.SolutionName);
+            new(
+                settings,
+                run.Options,
+                layout.SdkDirectory,
+                layout.ApiDirectory,
+                layout.ContractsDirectory,
+                ConsumerDirectory: null,
+                run.BaseUrl,
+                SolutionName: layout.SolutionName));
 
         return new GenerationResult
         {

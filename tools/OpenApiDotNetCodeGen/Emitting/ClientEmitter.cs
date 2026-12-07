@@ -54,17 +54,17 @@ internal sealed class ClientEmitter
             .ToDictionary(static item => item.Path, static item => item.Name, StringComparer.Ordinal);
         var plans = operations
             .Select(operation => (
-                Plan: OperationPlan.Create(
-                    operation,
-                    _names[operation],
-                    _source.TypeNameOf,
-                    _source.UnionTypeName,
-                    _typer,
-                    _settings,
-                    _defaults,
-                    ParameterGroup.Applies(operation)
+                Plan: OperationPlan.Create(new(
+                    Operation: operation,
+                    MethodName: _names[operation],
+                    TypeName: _source.TypeNameOf,
+                    UnionType: _source.UnionTypeName,
+                    Typer: _typer,
+                    Settings: _settings,
+                    DefaultNames: _defaults,
+                    ParametersType: ParameterGroup.Applies(operation)
                         ? ParameterGroup.TypeName(_names[operation], _source)
-                        : null),
+                        : null)),
                 Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
             .ToList();
         foreach (var (plan, _) in plans)

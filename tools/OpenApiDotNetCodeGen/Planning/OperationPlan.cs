@@ -138,17 +138,20 @@ internal sealed class OperationPlan
 
     public ResponseTypeInfo Response { get; }
 
-    public static OperationPlan Create(
-        OperationInfo operation,
-        string methodName,
-        Func<string, string?> typeName,
-        Func<JsonElement, string?> unionType,
-        SchemaTyper typer,
-        CodeGenSettings? settings = null,
-        IReadOnlyDictionary<ParameterInfo, string>? defaultNames = null,
-        string? parametersType = null)
+    /// <summary>
+    /// Builds one operation's plan: the argument names every parameter of the emitted method is
+    /// bound to, the query string and body the request carries, and the answers a response asks for.
+    /// </summary>
+    public static OperationPlan Create(OperationPlanRequest request)
     {
-        settings ??= CodeGenSettings.Default;
+        var operation = request.Operation;
+        var methodName = request.MethodName;
+        var typeName = request.TypeName;
+        var unionType = request.UnionType;
+        var typer = request.Typer;
+        var settings = request.Settings ?? CodeGenSettings.Default;
+        var defaultNames = request.DefaultNames;
+        var parametersType = request.ParametersType;
         // The emitter declares these locals, so a parameter may not take the same name.
         var used = new HashSet<string>(StringComparer.Ordinal)
         {
