@@ -59,6 +59,13 @@ internal sealed class MultipartPart
     /// </summary>
     public bool Explode { get; init; } = true;
 
+    /// <summary>
+    /// The headers the part's <c>encoding</c> declares, as the name the document gives one and the
+    /// literal value it writes for it. A header the document types but never values has nothing to
+    /// send, so it is absent here and lint says so.
+    /// </summary>
+    public IReadOnlyList<(string Name, string Value)> Headers { get; init; } = [];
+
     /// <summary>The C# type the value is passed as, without the nullability an optional part adds.</summary>
     public required string Type { get; init; }
 

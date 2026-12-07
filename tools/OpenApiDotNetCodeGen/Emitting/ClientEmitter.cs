@@ -332,7 +332,9 @@ internal sealed class ClientEmitter
                     : $"request.Content = JsonBody({value}, \"{Naming.Literal(json)}\");");
                 break;
             case BodyKind.Form:
-                writer = writer.WithLine($"request.Content = FormBody({value});");
+                writer = writer.WithLine(plan.FormFields.Count == 0
+                    ? $"request.Content = FormBody({value});"
+                    : $"request.Content = FormBody({value}, {FormFieldList(plan.FormFields)});");
                 break;
             case BodyKind.Binary:
                 writer = writer.WithLine($"request.Content = new StreamContent({value});");
@@ -353,6 +355,37 @@ internal sealed class ClientEmitter
 
         return writer;
     }
+
+    /// <summary>
+    /// The descriptors a form body passes beside its value: one per encoding entry, carrying only
+    /// the keywords the document wrote, since the runtime already assumes the rest.
+    /// </summary>
+    private static string FormFieldList(IReadOnlyList<FormField> fields) =>
+        string.Join(
+            ", ",
+            fields.Select(field =>
+            {
+                var initializer = new List<string>();
+                if (field.Style != "form")
+                {
+                    initializer.Add($"Style = \"{Naming.Literal(field.Style)}\"");
+                }
+
+                if (field.Explode is { } explode)
+                {
+                    initializer.Add(explode ? "Explode = true" : "Explode = false");
+                }
+
+                if (field.AllowReserved)
+                {
+                    initializer.Add("AllowReserved = true");
+                }
+
+                var expression = $"new FormField(\"{Naming.Literal(field.Name)}\")";
+                return initializer.Count == 0
+                    ? expression
+                    : expression + " { " + string.Join(", ", initializer) + " }";
+            }));
 
     private static CodeWriter WriteQueryParameter(CodeWriter writer, OperationPlan plan, ParameterInfo parameter, string name)
     {

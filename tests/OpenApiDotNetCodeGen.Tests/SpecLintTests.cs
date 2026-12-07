@@ -2551,7 +2551,7 @@ public sealed class SpecLintTests
     }
 
     [Fact]
-    public void Analyze_WarnsAboutTheEncodingOfAPartThatIsNotApplied()
+    public void Analyze_WarnsAboutWhatTheEncodingOfAPartLeavesUnapplied()
     {
         var report = SpecLint.Analyze(Parse(
             """
@@ -2599,7 +2599,7 @@ public sealed class SpecLintTests
         Assert.Contains(
             report.Findings,
             finding => finding.Message ==
-                "POST /upload: multipart part 'file' encoding headers are not read");
+                "POST /upload: multipart part 'file' encoding header 'X-Part' writes no value; it is not sent");
         Assert.Contains(
             report.Findings,
             finding => finding.Message ==
@@ -2608,6 +2608,51 @@ public sealed class SpecLintTests
             report.Findings,
             finding => finding.Message ==
                 "POST /upload: multipart part 'tags' encoding contentType 'image/*' is not a media type and is not applied");
+    }
+
+    [Fact]
+    public void Analyze_AcceptsTheHeadersAPartWritesAValueFor()
+    {
+        var report = SpecLint.Analyze(Parse(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "servers": [{ "url": "https://x.test/v1" }],
+              "paths": {
+                "/upload": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "file": { "type": "string", "format": "binary" }
+                            }
+                          },
+                          "encoding": {
+                            "file": {
+                              "headers": {
+                                "X-Example": { "example": "one" },
+                                "X-Default": { "schema": { "type": "string", "default": "raw" } },
+                                "X-Const": { "schema": { "type": "string", "const": "fixed" } },
+                                "X-Enum": { "schema": { "type": "string", "enum": ["sole"] } }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": { "204": { "description": "d" } }
+                  }
+                }
+              },
+              "components": { "schemas": {} }
+            }
+            """));
+
+        Assert.Empty(report.Findings);
     }
 
     [Fact]

@@ -700,9 +700,9 @@ internal static class ProjectScaffolder
             /// <summary>
             /// Percent-encodes a query value the way <see cref="Uri.EscapeDataString(string)"/>
             /// does, except for the RFC 3986 reserved characters an <c>allowReserved</c> parameter
-            /// keeps literal. The four that would end the pair or the query — <c>&amp;</c>,
-            /// <c>=</c>, <c>+</c> and <c>#</c> — stay encoded, so a value cannot rewrite the
-            /// query around it.
+            /// or form field keeps literal. The four that would end the pair or the query —
+            /// <c>&amp;</c>, <c>=</c>, <c>+</c> and <c>#</c> — stay encoded, so a value cannot
+            /// rewrite the query or the form around it.
             /// </summary>
             private static string ReservedQueryValue(string? value)
             {
@@ -758,10 +758,45 @@ internal static class ProjectScaffolder
                     Encoding.UTF8,
                     contentType);
 
-            private static HttpContent FormBody<T>(T body) =>
-                new FormUrlEncodedContent(FormEntries(JsonSerializer.SerializeToElement(body, {{service}}Json.TypeInfo<T>())));
+            /// <summary>
+            /// How one field of an <c>application/x-www-form-urlencoded</c> body is written: the
+            /// <c>style</c> the document names, its <c>explode</c> when it names one, and whether
+            /// the value keeps the reserved characters literal.
+            /// </summary>
+            private readonly record struct FormField(string Name, string Style = "form", bool? Explode = null, bool AllowReserved = false);
 
-            private static IEnumerable<KeyValuePair<string, string>> FormEntries(JsonElement element)
+            /// <summary>
+            /// Serializes a value as an <c>application/x-www-form-urlencoded</c> body, writing each
+            /// field the way its <see cref="FormField"/> says and every other one the way the form
+            /// serialization writes it.
+            /// </summary>
+            private static HttpContent FormBody<T>(T body, params FormField[] fields) =>
+                FormContent(FormEntries(JsonSerializer.SerializeToElement(body, {{service}}Json.TypeInfo<T>()), fields));
+
+            /// <summary>
+            /// Joins the pairs into an <c>application/x-www-form-urlencoded</c> body, keeping a
+            /// value's reserved characters literal when its field declares <c>allowReserved</c>.
+            /// </summary>
+            private static HttpContent FormContent(IEnumerable<(string Name, string Value, bool AllowReserved)> entries)
+            {
+                var text = string.Join(
+                    '&',
+                    entries.Select(entry =>
+                        Uri.EscapeDataString(entry.Name) + "=" +
+                        (entry.AllowReserved
+                            ? ReservedQueryValue(entry.Value)
+                            : Uri.EscapeDataString(entry.Value).Replace("%20", "+", StringComparison.Ordinal))));
+                // Written by hand rather than through FormUrlEncodedContent, which encodes every
+                // value in full: the content type is the one that class writes, so only a value
+                // whose field keeps its reserved characters travels differently.
+                var content = new ByteArrayContent(Encoding.UTF8.GetBytes(text));
+                content.Headers.TryAddWithoutValidation("Content-Type", "application/x-www-form-urlencoded");
+                return content;
+            }
+
+            private static IEnumerable<(string Name, string Value, bool AllowReserved)> FormEntries(
+                JsonElement element,
+                FormField[]? fields = null)
             {
                 if (element.ValueKind != JsonValueKind.Object)
                 {
@@ -770,18 +805,126 @@ internal static class ProjectScaffolder
 
                 foreach (var property in element.EnumerateObject())
                 {
-                    if (property.Value.ValueKind == JsonValueKind.Array)
+                    if (FieldNamed(fields, property.Name) is { } field)
                     {
-                        foreach (var item in property.Value.EnumerateArray())
+                        foreach (var (name, value) in FieldEntries(field, property.Value))
                         {
-                            yield return new(property.Name, FormValue(item));
+                            yield return (name, value, field.AllowReserved);
                         }
+
+                        continue;
                     }
-                    else
+
+                    foreach (var entry in DefaultEntries(property.Name, property.Value))
                     {
-                        yield return new(property.Name, FormValue(property.Value));
+                        yield return (entry.Name, entry.Value, false);
                     }
                 }
+            }
+
+            /// <summary>The descriptor a field's wire name declares, or <see langword="null"/> when it declares none.</summary>
+            private static FormField? FieldNamed(FormField[]? fields, string name)
+            {
+                if (fields is null)
+                {
+                    return null;
+                }
+
+                foreach (var field in fields)
+                {
+                    if (field.Name == name)
+                    {
+                        return field;
+                    }
+                }
+
+                return null;
+            }
+
+            /// <summary>The pairs a field declared by the document is sent as, under its style and explode.</summary>
+            private static IEnumerable<(string Name, string Value)> FieldEntries(FormField field, JsonElement value)
+            {
+                var explode = field.Explode ?? field.Style == "form";
+                switch (field.Style)
+                {
+                    case "deepObject":
+                        if (value.ValueKind != JsonValueKind.Object)
+                        {
+                            yield return (field.Name, FormValue(value));
+                            yield break;
+                        }
+
+                        foreach (var property in value.EnumerateObject())
+                        {
+                            yield return (field.Name + "[" + property.Name + "]", FormValue(property.Value));
+                        }
+
+                        yield break;
+                    case "spaceDelimited":
+                    case "pipeDelimited":
+                        if (value.ValueKind != JsonValueKind.Array)
+                        {
+                            yield return (field.Name, FormValue(value));
+                            yield break;
+                        }
+
+                        var separator = field.Style == "spaceDelimited" ? " " : "|";
+                        yield return (field.Name, string.Join(separator, value.EnumerateArray().Select(FormValue)));
+                        yield break;
+                    default:
+                        if (value.ValueKind == JsonValueKind.Array)
+                        {
+                            if (explode)
+                            {
+                                foreach (var item in value.EnumerateArray())
+                                {
+                                    yield return (field.Name, FormValue(item));
+                                }
+                            }
+                            else
+                            {
+                                yield return (field.Name, string.Join(",", value.EnumerateArray().Select(FormValue)));
+                            }
+
+                            yield break;
+                        }
+
+                        if (value.ValueKind == JsonValueKind.Object)
+                        {
+                            if (explode)
+                            {
+                                foreach (var property in value.EnumerateObject())
+                                {
+                                    yield return (property.Name, FormValue(property.Value));
+                                }
+                            }
+                            else
+                            {
+                                yield return (field.Name, string.Join(",", value.EnumerateObject().Select(property => FormValue(property.Value))));
+                            }
+
+                            yield break;
+                        }
+
+                        yield return (field.Name, FormValue(value));
+                        yield break;
+                }
+            }
+
+            /// <summary>The pairs a field without an encoding entry is sent as: one per entry, or one for its value.</summary>
+            private static IEnumerable<(string Name, string Value)> DefaultEntries(string name, JsonElement value)
+            {
+                if (value.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in value.EnumerateArray())
+                    {
+                        yield return (name, FormValue(item));
+                    }
+
+                    yield break;
+                }
+
+                yield return (name, FormValue(value));
             }
 
             private static string FormValue(JsonElement value) => value.ValueKind switch
@@ -793,13 +936,24 @@ internal static class ProjectScaffolder
                 _ => value.GetRawText(),
             };
 
+            /// <summary>Adds the headers a part's encoding declares to the content carrying it.</summary>
+            private static HttpContent WithHeaders(HttpContent content, params (string Name, string Value)[] headers)
+            {
+                foreach (var (name, value) in headers)
+                {
+                    content.Headers.TryAddWithoutValidation(name, value);
+                }
+
+                return content;
+            }
+
             /// <summary>Builds an <c>application/x-www-form-urlencoded</c> query string.</summary>
             private static string? FormQueryString(JsonElement? value) =>
                 value is { } element && element.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
                     ? string.Join(
                         '&',
                         FormEntries(element).Select(entry =>
-                            Uri.EscapeDataString(entry.Key) + "=" +
+                            Uri.EscapeDataString(entry.Name) + "=" +
                             Uri.EscapeDataString(entry.Value).Replace("%20", "+", StringComparison.Ordinal)))
                     : null;
 

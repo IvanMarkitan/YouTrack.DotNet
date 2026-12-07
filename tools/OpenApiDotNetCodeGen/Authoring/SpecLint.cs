@@ -1390,7 +1390,9 @@ internal static class SpecLint
     /// document leaves the part names unsaid; one that declares an empty map is called out, since
     /// the form is then sent with no part at all. What is left of an array or an encoding is a
     /// boundary: an array of files, or of entries typed as raw JSON, travels as one JSON part, and
-    /// an encoding's style, headers and <c>allowReserved</c> are not read.
+    /// an encoding's style and <c>allowReserved</c> are not read. The headers an encoding declares
+    /// travel on the part, so a header is only called out when it writes no value the part could
+    /// send.
     /// </summary>
     private static void CheckMultipartBody(
         string where,
@@ -1489,9 +1491,9 @@ internal static class SpecLint
                     findings.Add(new LintFinding.MultipartStyleNotRead(where, name, style));
                 }
 
-                if (entry["headers"] is JsonObject headers && headers.Count > 0)
+                if (entry["headers"] is JsonObject headers)
                 {
-                    findings.Add(new LintFinding.MultipartHeadersNotRead(where, name));
+                    findings.AddRange(UnvaluedHeaders(where, name, headers));
                 }
 
                 if (entry["allowReserved"] is JsonValue reserved &&
@@ -1508,6 +1510,33 @@ internal static class SpecLint
             }
         }
     }
+
+    /// <summary>The headers a declared part sends no value for, one finding each.</summary>
+    private static IEnumerable<LintFinding> UnvaluedHeaders(string where, string part, JsonObject headers) =>
+        headers
+            .Where(header => !StatesAValue(header.Value))
+            .Select(header => (LintFinding)new LintFinding.MultipartHeaderNotValued(where, part, header.Key));
+
+    /// <summary>
+    /// True when a declared part header writes the value the part sends: its <c>example</c>, its
+    /// schema's <c>default</c> or <c>const</c>, or the single entry of its <c>enum</c>. A header is
+    /// typed rather than valued, so a header that writes none of those has nothing to send.
+    /// </summary>
+    private static bool StatesAValue(JsonNode? node) =>
+        node is JsonObject header &&
+        (WritesALiteral(header["example"]) ||
+            (header["schema"] is JsonObject schema &&
+                (WritesALiteral(schema["default"]) ||
+                    WritesALiteral(schema["const"]) ||
+                    (schema["enum"] is JsonArray values && values.Count == 1 && WritesALiteral(values[0])))));
+
+    /// <summary>True when the node is a scalar a header can carry as its text.</summary>
+    private static bool WritesALiteral(JsonNode? node) => node switch
+    {
+        JsonValue value when value.TryGetValue<string>(out _) => true,
+        JsonValue value => value.GetValueKind() is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Number,
+        _ => false,
+    };
 
     /// <summary>
     /// The schema a part names, with a chain of <c>$ref</c>s into component schemas followed the way

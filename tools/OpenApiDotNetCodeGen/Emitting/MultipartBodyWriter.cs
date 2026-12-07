@@ -3,16 +3,18 @@ namespace OpenApiDotNetCodeGen;
 /// <summary>
 /// Writes one form part per schema property: a file part carries the stream and its name, a
 /// scalar is sent as its text, an array as one part per entry — its entries as text or JSON —
-/// and a model, map or raw value as JSON. An optional part is added only when the caller
-/// supplied it, so a missing optional part is simply absent.
+/// and a model, map or raw value as JSON. A part whose encoding declares headers carries them on
+/// its content. An optional part is added only when the caller supplied it, so a missing optional
+/// part is simply absent.
 /// </summary>
 internal static class MultipartBodyWriter
 {
     /// <summary>
     /// Writes one form part per schema property: a file part carries the stream and its name, a
     /// scalar is sent as its text, an array as one part per entry — its entries as text or JSON —
-    /// and a model, map or raw value as JSON. An optional part is added only when the caller
-    /// supplied it, so a missing optional part is simply absent.
+    /// and a model, map or raw value as JSON. A part whose encoding declares headers carries them
+    /// on its content. An optional part is added only when the caller supplied it, so a missing
+    /// optional part is simply absent.
     /// </summary>
     public static CodeWriter Write(CodeWriter writer, OperationPlan plan)
     {
@@ -31,30 +33,23 @@ internal static class MultipartBodyWriter
 
     private static CodeWriter WriteMultipartPart(CodeWriter writer, OperationPlan plan, MultipartPart part)
     {
-        var name = Naming.Literal(part.Name);
         if (part.Kind == MultipartPartKind.Many)
         {
-            return WriteRepeatedPart(writer, part, name, plan.EntryVariable(part.Name));
+            return WriteRepeatedPart(writer, part, plan.EntryVariable(part.Name));
         }
 
-        var mediaType = MediaTypeLiteral(part);
         var value = part.Kind switch
         {
-            MultipartPartKind.File when part.MediaType is null =>
-                $"form.Add(new StreamContent({part.Parameter}), \"{name}\", {part.FileNameParameter});",
-            MultipartPartKind.File =>
-                $"form.Add(new StreamContent({part.Parameter}) {{ Headers = {{ ContentType = MediaTypeHeaderValue.Parse(\"{mediaType}\") }} }}, \"{name}\", {part.FileNameParameter});",
+            MultipartPartKind.File => FileContent(part),
             MultipartPartKind.Text =>
-                Content(part, part.Parameter, name),
+                TextContent(part, part.Parameter),
             MultipartPartKind.Number =>
-                Content(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")}.ToString(CultureInfo.InvariantCulture)", name),
+                TextContent(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")}.ToString(CultureInfo.InvariantCulture)"),
             MultipartPartKind.Boolean =>
-                Content(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")} ? \"true\" : \"false\"", name),
+                TextContent(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")} ? \"true\" : \"false\""),
             MultipartPartKind.Json when part.Type == "JsonElement" =>
-                $"form.Add(new StringContent({part.Parameter}{(part.Required ? string.Empty : ".Value")}.GetRawText(), Encoding.UTF8, \"{mediaType ?? "application/json"}\"), \"{name}\");",
-            _ => part.MediaType is null
-                ? $"form.Add(JsonBody({part.Parameter}), \"{name}\");"
-                : $"form.Add(JsonBody({part.Parameter}, \"{mediaType}\"), \"{name}\");",
+                TextContent(part, $"{part.Parameter}{(part.Required ? string.Empty : ".Value")}.GetRawText()", "application/json"),
+            _ => JsonContent(part, part.Parameter),
         };
 
         // A file part is one part only when the caller supplies both halves: the stream and the name
@@ -62,7 +57,8 @@ internal static class MultipartBodyWriter
         var guard = part is { Kind: MultipartPartKind.File, FileNameParameter: { } fileName }
             ? $"{part.Parameter} is not null && {fileName} is not null"
             : $"{part.Parameter} is not null";
-        writer = writer.WithLine(part.Required ? value : $"if ({guard}) {value}");
+        var add = Add(part, value, part.Kind == MultipartPartKind.File ? part.FileNameParameter : null);
+        writer = writer.WithLine(part.Required ? add : $"if ({guard}) {add}");
         return writer;
     }
 
@@ -72,17 +68,17 @@ internal static class MultipartBodyWriter
     /// scalars comma-joined. The loop variable is named after the part, so the body reads what it
     /// walks rather than a generic <c>item</c>.
     /// </summary>
-    private static CodeWriter WriteRepeatedPart(CodeWriter writer, MultipartPart part, string name, string entry)
+    private static CodeWriter WriteRepeatedPart(CodeWriter writer, MultipartPart part, string entry)
     {
         if (!part.Explode)
         {
             // Only a scalar has a comma-joined form; an array of models is one JSON value.
             if (part.ItemKind == MultipartPartKind.Json)
             {
-                var value = JsonPart(part, part.Parameter, name);
+                var value = JsonContent(part, part.Parameter);
                 return writer.WithLine(part.Required
-                    ? value
-                    : $"if ({part.Parameter} is not null) {value}");
+                    ? Add(part, value, null)
+                    : $"if ({part.Parameter} is not null) {Add(part, value, null)}");
             }
 
             var joined = part.ItemKind switch
@@ -92,9 +88,10 @@ internal static class MultipartBodyWriter
                 MultipartPartKind.Text => $"string.Join(\",\", {part.Parameter})",
                 _ => $"string.Join(\",\", {part.Parameter}.Select({entry} => {entry}.ToString(CultureInfo.InvariantCulture)))",
             };
+            var joinedPart = Add(part, TextContent(part, joined), null);
             return writer.WithLine(part.Required
-                ? Content(part, joined, name)
-                : $"if ({part.Parameter} is not null) {Content(part, joined, name)}");
+                ? joinedPart
+                : $"if ({part.Parameter} is not null) {joinedPart}");
         }
 
         if (!part.Required)
@@ -107,7 +104,7 @@ internal static class MultipartBodyWriter
         writer = writer.WithLine($"foreach (var {entry} in {part.Parameter})");
         writer = writer.WithLine("{");
         writer = writer.WithIndent();
-        writer = writer.WithLine(EntryPart(part, entry, name));
+        writer = writer.WithLine(EntryPart(part, entry));
         writer = writer.WithOutdent();
         writer = writer.WithLine("}");
 
@@ -131,20 +128,45 @@ internal static class MultipartBodyWriter
     /// One entry of an exploded array part: a scalar written as its text, anything else as a JSON
     /// part under the media type the encoding names.
     /// </summary>
-    private static string EntryPart(MultipartPart part, string entry, string name) =>
-        part.ItemKind != MultipartPartKind.Json
-            ? Content(part, ItemText(part, entry), name)
-            : JsonPart(part, entry, name);
+    private static string EntryPart(MultipartPart part, string entry) =>
+        Add(
+            part,
+            part.ItemKind != MultipartPartKind.Json
+                ? TextContent(part, ItemText(part, entry))
+                : JsonContent(part, entry),
+            null);
 
-    private static string JsonPart(MultipartPart part, string value, string name) =>
-        part.MediaType is null
-            ? $"form.Add(JsonBody({value}), \"{name}\");"
-            : $"form.Add(JsonBody({value}, \"{MediaTypeLiteral(part)}\"), \"{name}\");";
+    /// <summary>
+    /// One <c>form.Add</c> statement, under the part's own name: the content it travels as, the
+    /// headers its encoding declares, and — for a file part — the name the file is sent under.
+    /// </summary>
+    private static string Add(MultipartPart part, string content, string? fileName)
+    {
+        var carried = part.Headers.Count == 0 ? content : WithHeaders(part, content);
+        var name = Naming.Literal(part.Name);
+        return fileName is null
+            ? $"form.Add({carried}, \"{name}\");"
+            : $"form.Add({carried}, \"{name}\", {fileName});";
+    }
 
-    private static string Content(MultipartPart part, string text, string name) =>
+    /// <summary>The content expression with the part headers the encoding declares added to it.</summary>
+    private static string WithHeaders(MultipartPart part, string content) =>
+        $"WithHeaders({content}, {string.Join(", ", part.Headers.Select(static header => $"(\"{Naming.Literal(header.Name)}\", \"{Naming.Literal(header.Value)}\")"))})";
+
+    private static string FileContent(MultipartPart part) =>
         part.MediaType is null
-            ? $"form.Add(new StringContent({text}, Encoding.UTF8), \"{name}\");"
-            : $"form.Add(new StringContent({text}, Encoding.UTF8, \"{MediaTypeLiteral(part)}\"), \"{name}\");";
+            ? $"new StreamContent({part.Parameter})"
+            : $"new StreamContent({part.Parameter}) {{ Headers = {{ ContentType = MediaTypeHeaderValue.Parse(\"{MediaTypeLiteral(part)}\") }} }}";
+
+    private static string TextContent(MultipartPart part, string text, string? fallback = null) =>
+        (part.MediaType ?? fallback) is { } mediaType
+            ? $"new StringContent({text}, Encoding.UTF8, \"{Naming.Literal(mediaType)}\")"
+            : $"new StringContent({text}, Encoding.UTF8)";
+
+    private static string JsonContent(MultipartPart part, string value) =>
+        part.MediaType is null
+            ? $"JsonBody({value})"
+            : $"JsonBody({value}, \"{MediaTypeLiteral(part)}\")";
 
     private static string? MediaTypeLiteral(MultipartPart part) =>
         part.MediaType is null ? null : Naming.Literal(part.MediaType);

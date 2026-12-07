@@ -724,9 +724,11 @@ public sealed class MethodRuleTests
     /// by the tuple pass: <c>SpecLoader.RegisterTupleItems</c> and <c>RegisterTupleTail</c> each
     /// take the draft, the schema, the pointer and the stem a position is named from. Raised again
     /// by the webhook pass: <c>SpecLoader.ReadVerbs</c> reads a path's verbs and a webhook's alike,
-    /// so it takes the pointer they are written at and whether a <c>$ref</c> was followed.
+    /// so it takes the pointer they are written at and whether a <c>$ref</c> was followed; and
+    /// lowered by the encoding pass, where a multipart part now carries its own name and writes its
+    /// headers from it, so <c>MultipartBodyWriter.Add</c> no longer takes one.
     /// </summary>
-    private const int EngineWideSignatures = 78;
+    private const int EngineWideSignatures = 77;
 
     /// <summary>
     /// The emitted methods the pinned document supplies more than three arguments to: one operation,

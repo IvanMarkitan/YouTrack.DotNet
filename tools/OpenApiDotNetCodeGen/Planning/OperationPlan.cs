@@ -20,6 +20,7 @@ internal sealed class OperationPlan
         (ParameterInfo Parameter, string Name, string Type)? queryString,
         string? bodyName,
         IReadOnlyList<MultipartPart> multipartParts,
+        IReadOnlyList<FormField> formFields,
         string configureRequest,
         string cancellationToken,
         ResponseTypeInfo response,
@@ -42,6 +43,7 @@ internal sealed class OperationPlan
         QueryString = queryString;
         BodyName = bodyName;
         MultipartParts = multipartParts;
+        FormFields = formFields;
         ConfigureRequest = configureRequest;
         CancellationToken = cancellationToken;
         Response = response;
@@ -142,6 +144,13 @@ internal sealed class OperationPlan
     /// declares an empty <c>properties</c> map, so the form carries no part.
     /// </summary>
     public IReadOnlyList<MultipartPart> MultipartParts { get; }
+
+    /// <summary>
+    /// The fields an <c>application/x-www-form-urlencoded</c> body's <c>encoding</c> says more
+    /// about than the form serialization assumes, in document order. Empty for every other body,
+    /// and for a form whose document names no encoding, so the call carries no descriptors then.
+    /// </summary>
+    public IReadOnlyList<FormField> FormFields { get; }
 
     /// <summary>
     /// The loop variable one entry of the parameter named <paramref name="wireName"/> is read as:
@@ -252,6 +261,10 @@ internal sealed class OperationPlan
             ? MultipartPlan.Read(multipart, typer, settings, used)
             : new List<MultipartPart>();
 
+        var formFields = operation.Body is { Kind: BodyKind.Form } form
+            ? FormFieldPlan.Read(form)
+            : new List<FormField>();
+
         return new OperationPlan(
             operation,
             methodName,
@@ -262,6 +275,7 @@ internal sealed class OperationPlan
             queryString,
             bodyName,
             multipartParts,
+            formFields,
             Unique("configureRequest", used),
             Unique("cancellationToken", used),
             ResponseTyping.Response(operation.Response, typeName, unionType, typer, settings),

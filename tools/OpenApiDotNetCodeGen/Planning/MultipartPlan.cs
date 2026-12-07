@@ -15,7 +15,8 @@ internal static class MultipartPlan
     /// as a file part, a scalar as a text field, and anything else as a JSON part. An array is one
     /// part per entry — a scalar as text, a model or another named type as JSON — or one part
     /// holding the entries comma-joined when the part's <c>encoding</c> turns <c>explode</c> off,
-    /// and the encoding's <c>contentType</c> is the media type the part is written under. A schema
+    /// and the encoding's <c>contentType</c> is the media type the part is written under while the
+    /// headers it declares travel on the part. A schema
     /// that names no property keeps the single <c>files[0]</c> file part, because nothing in the
     /// document says what else to send; an empty map names no part at all.
     /// </summary>
@@ -59,6 +60,7 @@ internal static class MultipartPlan
                 var (name, partSchema, resolved) = field;
                 var encoding = PartEncoding(body.Encoding, name);
                 var mediaType = PartMediaType(encoding);
+                var headers = PartHeaders(encoding);
                 var mapped = typer.Map(partSchema, model => settings.Contract(model), side: WireSide.Request);
 
                 // A part whose schema carries raw bytes — `format: binary`, or a string the document
@@ -78,6 +80,7 @@ internal static class MultipartPlan
                             used),
                         Kind = MultipartPartKind.File,
                         MediaType = mediaType,
+                        Headers = headers,
                         Type = "Stream",
                         Required = body.Required,
                     };
@@ -96,6 +99,7 @@ internal static class MultipartPlan
                         ItemKind = element.Kind,
                         Type = $"IReadOnlyList<{element.Type}>",
                         MediaType = mediaType,
+                        Headers = headers,
                         Explode = Explodes(encoding),
                         Required = body.Required && required.Contains(name),
                     };
@@ -108,6 +112,7 @@ internal static class MultipartPlan
                     Kind = ScalarKind(mapped) ?? MultipartPartKind.Json,
                     Type = mapped.Text,
                     MediaType = mediaType,
+                    Headers = headers,
                     Required = body.Required && required.Contains(name),
                 };
             })
@@ -151,6 +156,71 @@ internal static class MultipartPlan
         encoding is not { } entry ||
             !entry.TryGetProperty("explode", out var explode) ||
             explode.ValueKind != JsonValueKind.False;
+
+    /// <summary>
+    /// The headers a part's encoding declares, each with the value the document writes for it. A
+    /// part header carries no value of its own — the document only types it — so the value is a
+    /// literal the entry states: the header's <c>example</c>, its schema's <c>default</c> or
+    /// <c>const</c>, or the single entry of its <c>enum</c>. A header with none of those is left
+    /// out, and lint says so, since nothing can be sent for it.
+    /// </summary>
+    private static IReadOnlyList<(string Name, string Value)> PartHeaders(JsonElement? encoding) =>
+        encoding is { } entry &&
+            entry.TryGetProperty("headers", out var headers) &&
+            headers.ValueKind == JsonValueKind.Object
+                ? headers
+                    .EnumerateObject()
+                    .Select(header => (header.Name, Value: HeaderValue(header.Value)))
+                    .Where(static header => header.Value is not null)
+                    .Select(static header => (header.Name, Value: header.Value!))
+                    .ToList()
+                : [];
+
+    /// <summary>The literal text a declared part header sends, or <see langword="null"/> when the document writes none.</summary>
+    private static string? HeaderValue(JsonElement header)
+    {
+        if (header.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        if (header.TryGetProperty("example", out var example))
+        {
+            return Literal(example);
+        }
+
+        if (header.TryGetProperty("schema", out var schema) && schema.ValueKind == JsonValueKind.Object)
+        {
+            if (schema.TryGetProperty("default", out var fallback))
+            {
+                return Literal(fallback);
+            }
+
+            if (schema.TryGetProperty("const", out var constant))
+            {
+                return Literal(constant);
+            }
+
+            if (schema.TryGetProperty("enum", out var values) &&
+                values.ValueKind == JsonValueKind.Array &&
+                values.GetArrayLength() == 1)
+            {
+                return Literal(values[0]);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The text a scalar literal is sent as, or <see langword="null"/> for a value no header carries.</summary>
+    private static string? Literal(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.String => value.GetString(),
+        JsonValueKind.True => "true",
+        JsonValueKind.False => "false",
+        JsonValueKind.Number => value.GetRawText(),
+        _ => null,
+    };
 
     private static string? EncodingText(JsonElement? encoding, string keyword) =>
         encoding is { } entry &&

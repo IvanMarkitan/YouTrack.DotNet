@@ -215,9 +215,9 @@ public abstract record LintFinding
         MultipartStyleNotRead { Where: var where, Part: var part, Style: var style } => (
             LintSeverity.Warning,
             $"{where}: multipart part '{part}' encoding style '{style}' is not read"),
-        MultipartHeadersNotRead { Where: var where, Part: var part } => (
+        MultipartHeaderNotValued { Where: var where, Part: var part, Header: var header } => (
             LintSeverity.Warning,
-            $"{where}: multipart part '{part}' encoding headers are not read"),
+            $"{where}: multipart part '{part}' encoding header '{header}' writes no value; it is not sent"),
         MultipartAllowReservedNotRead { Where: var where, Part: var part } => (
             LintSeverity.Warning,
             $"{where}: multipart part '{part}' encoding allowReserved is not read"),
@@ -520,7 +520,7 @@ public abstract record LintFinding
 
     public sealed record MultipartStyleNotRead(string Where, string Part, string Style) : LintFinding;
 
-    public sealed record MultipartHeadersNotRead(string Where, string Part) : LintFinding;
+    public sealed record MultipartHeaderNotValued(string Where, string Part, string Header) : LintFinding;
 
     public sealed record MultipartAllowReservedNotRead(string Where, string Part) : LintFinding;
 

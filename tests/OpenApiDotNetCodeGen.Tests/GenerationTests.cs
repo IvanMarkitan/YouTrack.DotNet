@@ -3168,6 +3168,169 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void Generate_CarriesTheHeadersAPartEncodingDeclares()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/upload": {
+                      "post": {
+                        "requestBody": {
+                          "required": true,
+                          "content": {
+                            "multipart/form-data": {
+                              "schema": {
+                                "type": "object",
+                                "required": [ "title" ],
+                                "properties": {
+                                  "title": { "type": "string" },
+                                  "doc": { "type": "string", "format": "binary" },
+                                  "meta": { "$ref": "#/components/schemas/Meta" }
+                                }
+                              },
+                              "encoding": {
+                                "title": {
+                                  "headers": {
+                                    "X-Example": { "example": "one" },
+                                    "X-Default": { "schema": { "type": "string", "default": "raw" } }
+                                  }
+                                },
+                                "doc": {
+                                  "headers": { "X-Only": { "schema": { "type": "string", "enum": [ "sole" ] } } }
+                                },
+                                "meta": {
+                                  "headers": { "X-Typed": { "schema": { "type": "string" } } }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Meta": { "type": "object", "properties": { "name": { "type": "string" } } }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var upload = File.ReadAllText(Path.Combine(sdk, "Features", "Upload", "UploadClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains(
+                "form.Add(WithHeaders(new StringContent(title, Encoding.UTF8), (\"X-Example\", \"one\"), (\"X-Default\", \"raw\")), \"title\");",
+                upload);
+            Assert.Contains(
+                "form.Add(WithHeaders(new StreamContent(file), (\"X-Only\", \"sole\")), \"doc\", fileName);",
+                upload);
+            // A header the document types but never values has nothing to send, so the part goes
+            // out without it and lint says so rather than the part carrying silent content.
+            Assert.Contains("form.Add(JsonBody(meta), \"meta\");", upload);
+            Assert.Contains(
+                result.LintFindings,
+                finding => finding.Message ==
+                    "POST /upload: multipart part 'meta' encoding header 'X-Typed' writes no value; it is not sent");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Generate_WritesAFormFieldTheWayItsEncodingSays()
+    {
+        var root = Scratch();
+        try
+        {
+            var specPath = WriteSpec(
+                root,
+                """
+                {
+                  "openapi": "3.1.0",
+                  "info": { "title": "Probe", "version": "1.0" },
+                  "servers": [ { "url": "https://example.test/api" } ],
+                  "paths": {
+                    "/submit": {
+                      "post": {
+                        "requestBody": {
+                          "required": true,
+                          "content": {
+                            "application/x-www-form-urlencoded": {
+                              "schema": { "$ref": "#/components/schemas/Form" },
+                              "encoding": {
+                                "tags": { "style": "spaceDelimited", "explode": false },
+                                "labels": { "style": "deepObject" },
+                                "payload": { "allowReserved": true }
+                              }
+                            }
+                          }
+                        },
+                        "responses": { "204": { "description": "done" } }
+                      }
+                    }
+                  },
+                  "components": {
+                    "schemas": {
+                      "Form": {
+                        "type": "object",
+                        "properties": {
+                          "tags": { "type": "array", "items": { "type": "string" } },
+                          "labels": { "type": "object", "additionalProperties": { "type": "string" } },
+                          "payload": { "type": "string" },
+                          "plain": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+                """);
+            var sdk = Path.Combine(root, "sdk");
+            var contracts = Path.Combine(root, "contracts");
+
+            var result = CodeGenerator.Generate(new GenerationOptions
+            {
+                SpecPath = specPath,
+                SdkDirectory = sdk,
+                ContractsDirectory = contracts,
+            });
+
+            Assert.Equal(GenerationStatus.Succeeded, result.Status);
+
+            var submit = File.ReadAllText(Path.Combine(sdk, "Features", "Submit", "SubmitClient.cs"))
+                .Replace("\r\n", "\n");
+            Assert.Contains(
+                "request.Content = FormBody(body, new FormField(\"tags\") { Style = \"spaceDelimited\", Explode = false }, new FormField(\"labels\") { Style = \"deepObject\" }, new FormField(\"payload\") { AllowReserved = true });",
+                submit);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_KeepsReservedCharactersOnlyInAnAllowReservedQueryParameter()
     {
         var root = Scratch();
