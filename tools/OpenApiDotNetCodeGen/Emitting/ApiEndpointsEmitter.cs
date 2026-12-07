@@ -6,19 +6,19 @@ namespace OpenApiDotNetCodeGen;
 /// </summary>
 internal sealed class ApiEndpointsEmitter
 {
-    private readonly Spec _spec;
+    private readonly DocumentPlan _source;
     private readonly string _directory;
     private readonly CodeGenSettings _settings;
 
-    public ApiEndpointsEmitter(Spec spec, string directory, CodeGenSettings? settings = null)
+    public ApiEndpointsEmitter(DocumentPlan source, string directory, CodeGenSettings? settings = null)
     {
-        _spec = spec;
+        _source = source;
         _directory = directory;
         _settings = settings ?? CodeGenSettings.Default;
     }
 
     public IReadOnlyList<GeneratedSource> Emit() =>
-        _spec.Operations
+        _source.Operations
             .GroupBy(EndpointNaming.Group)
             .OrderBy(static group => group.Key, StringComparer.Ordinal)
             .Select(group => RenderSlice(group.Key, group.ToList()))

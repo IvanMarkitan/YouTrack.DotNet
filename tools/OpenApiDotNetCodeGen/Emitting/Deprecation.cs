@@ -15,35 +15,35 @@ internal static class Deprecation
     /// model is obsolete in C#: a shape emitted as <c>JsonElement</c> or a scalar has no attribute
     /// to warn about.
     /// </summary>
-    public static bool NamesDeprecatedModel(Spec spec, JsonElement? schema)
+    public static bool NamesDeprecatedModel(DocumentPlan plan, JsonElement? schema)
     {
         if (schema is not { ValueKind: JsonValueKind.Object } value)
         {
             return false;
         }
 
-        if (SchemaTypes.Reference(value) is { } reference && spec.SchemaOf(reference)?.Deprecated == true)
+        if (SchemaTypes.Reference(value) is { } reference && plan.SchemaOf(reference)?.Deprecated == true)
         {
             return true;
         }
 
         if (value.TryGetProperty("allOf", out var allOf) &&
             allOf.ValueKind == JsonValueKind.Array &&
-            allOf.EnumerateArray().Any(part => NamesDeprecatedModel(spec, part)))
+            allOf.EnumerateArray().Any(part => NamesDeprecatedModel(plan, part)))
         {
             return true;
         }
 
-        if (spec.UnionTypeName(value) is { } union && spec.ByName.GetValueOrDefault(union)?.Deprecated == true)
+        if (plan.UnionTypeName(value) is { } union && plan.ByName.GetValueOrDefault(union)?.Deprecated == true)
         {
             return true;
         }
 
         return SchemaTypes.Name(value) switch
         {
-            "array" => value.TryGetProperty("items", out var items) && NamesDeprecatedModel(spec, items),
+            "array" => value.TryGetProperty("items", out var items) && NamesDeprecatedModel(plan, items),
             "object" => value.TryGetProperty("additionalProperties", out var additional) &&
-                NamesDeprecatedModel(spec, additional),
+                NamesDeprecatedModel(plan, additional),
             _ => false,
         };
     }
@@ -53,9 +53,9 @@ internal static class Deprecation
     /// file needs the warning suppressed: the attribute is a claim about the model, not a defect in
     /// the method that carries it.
     /// </summary>
-    public static bool OperationNamesDeprecatedModel(Spec spec, OperationInfo operation) =>
-        NamesDeprecatedModel(spec, operation.Body?.Schema) ||
-        NamesDeprecatedModel(spec, operation.Response.Schema) ||
-        (operation.Body?.Model is { } body && spec.ByName.GetValueOrDefault(body)?.Deprecated == true) ||
-        (operation.Response.Model is { } response && spec.ByName.GetValueOrDefault(response)?.Deprecated == true);
+    public static bool OperationNamesDeprecatedModel(DocumentPlan plan, OperationInfo operation) =>
+        NamesDeprecatedModel(plan, operation.Body?.Schema) ||
+        NamesDeprecatedModel(plan, operation.Response.Schema) ||
+        (operation.Body?.Model is { } body && plan.ByName.GetValueOrDefault(body)?.Deprecated == true) ||
+        (operation.Response.Model is { } response && plan.ByName.GetValueOrDefault(response)?.Deprecated == true);
 }

@@ -24,15 +24,22 @@ internal static class ParameterDefaults
     internal sealed record Declaration(string Name, string Expression);
 
     /// <summary>
+    /// Every hoisted default the document carries: the constant each parameter is named by, and the
+    /// constants the shared file declares. Both are read from one pass, so a signature and the file
+    /// it names can never disagree.
+    /// </summary>
+    internal sealed record Named(
+        IReadOnlyDictionary<ParameterInfo, string> Names,
+        IReadOnlyList<Declaration> Declarations);
+
+    /// <summary>
     /// Names every long default the document's operations carry, in document order. A constant is
     /// named after what its value describes, so two operations sharing one field list share one
     /// constant whatever route or group each of them serves; a value two operations read differently
     /// falls back to the resource group of the first one, and a second value of the same parameter
     /// reads as <c>IssuesFields2</c>.
     /// </summary>
-    public static (
-        IReadOnlyDictionary<ParameterInfo, string> Names,
-        IReadOnlyList<Declaration> Declarations) For(IEnumerable<OperationInfo> operations)
+    public static Named For(IEnumerable<OperationInfo> operations)
     {
         var taken = new HashSet<string>(StringComparer.Ordinal);
 
@@ -64,7 +71,7 @@ internal static class ParameterDefaults
                 static item => item.Name,
                 (IEqualityComparer<ParameterInfo>)ReferenceEqualityComparer.Instance);
 
-        return (
+        return new Named(
             names,
             named.Select(static shared => new Declaration(shared.Name, shared.Items[0].Expression)).ToList());
     }

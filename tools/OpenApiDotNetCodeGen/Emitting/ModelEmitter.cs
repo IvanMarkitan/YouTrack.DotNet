@@ -3,20 +3,20 @@ using System.Text.Json;
 namespace OpenApiDotNetCodeGen;
 
 /// <summary>
-/// Turns the document's schemas into one file each. It keeps nothing between calls: the spec, the
-/// typer, the plan and the settings arrive as arguments, and the warnings it produces come back with
-/// the files rather than being appended to a list it was handed.
+/// Turns the document's schemas into one file each. It keeps nothing between calls: the plan, the
+/// typer, the model plan and the settings arrive as arguments, and the warnings it produces come
+/// back with the files rather than being appended to a list it was handed.
 /// </summary>
 internal static class ModelEmitter
 {
     public static (IReadOnlyList<GeneratedSource> Sources, IReadOnlyList<string> Warnings) Emit(
-        Spec spec,
+        DocumentPlan source,
         string directory,
         ModelPlan plan,
         CodeGenSettings settings)
     {
-        var context = new Context(spec, new SchemaTyper(spec), plan, settings, directory);
-        var rendered = spec.Schemas
+        var context = new Context(source, new SchemaTyper(source), plan, settings, directory);
+        var rendered = source.Schemas
             .Where(static schema => schema.Root is SchemaRoot.Class)
             .Select(schema => Render(context, schema))
             .ToList();
@@ -58,7 +58,7 @@ internal static class ModelEmitter
         var name = TypeName(schema.Name);
         var baseName = schema.BaseReference is null
             ? null
-            : context.Spec.TypeNameOf(schema.BaseReference);
+            : context.Source.TypeNameOf(schema.BaseReference);
         writer = writer.WithBlock(
             baseName is null ? $"public partial class {name}" : $"public partial class {name} : {baseName}",
             body => WriteProperties(body, context, schema, name, polymorphic));
@@ -84,10 +84,10 @@ internal static class ModelEmitter
     private static bool NamesObsoleteModel(Context context, SchemaInfo schema, DerivedPlan? derived) =>
         schema.Deprecated ||
         (schema.BaseReference is { } baseReference &&
-            context.Spec.SchemaOf(baseReference)?.Deprecated == true) ||
+            context.Source.SchemaOf(baseReference)?.Deprecated == true) ||
         (derived is not null && derived.Descendants.Any(descendant =>
-            context.Spec.ByName.GetValueOrDefault(descendant)?.Deprecated == true)) ||
-        schema.Properties.Any(property => Deprecation.NamesDeprecatedModel(context.Spec, property.Schema));
+            context.Source.ByName.GetValueOrDefault(descendant)?.Deprecated == true)) ||
+        schema.Properties.Any(property => Deprecation.NamesDeprecatedModel(context.Source, property.Schema));
 
     private static CodeWriter WriteProperties(
         CodeWriter writer,
@@ -184,7 +184,7 @@ internal static class ModelEmitter
     private static IEnumerable<SchemaInfo> Ancestors(Context context, SchemaInfo schema)
     {
         var current = schema.BaseName;
-        while (current is not null && context.Spec.ByName.TryGetValue(current, out var parent))
+        while (current is not null && context.Source.ByName.TryGetValue(current, out var parent))
         {
             yield return parent;
             current = parent.BaseName;
@@ -213,7 +213,7 @@ internal static class ModelEmitter
         var visited = new HashSet<string>(StringComparer.Ordinal);
         var reported = new HashSet<string>(StringComparer.Ordinal);
         return schema.ExtraBaseReferences
-            .Select(reference => context.Spec.SchemaOf(reference))
+            .Select(reference => context.Source.SchemaOf(reference))
             .OfType<SchemaInfo>()
             .SelectMany(source => WarningsAboutFurtherBase(context, schema, source, visited, reported))
             .ToList();
@@ -239,12 +239,12 @@ internal static class ModelEmitter
                 : [];
 
         var parent = source.BaseReference is not null &&
-            context.Spec.SchemaOf(source.BaseReference) is { } target
+            context.Source.SchemaOf(source.BaseReference) is { } target
                 ? WarningsAboutFurtherBase(context, owner, target, visited, reported)
                 : [];
 
         var further = source.ExtraBaseReferences
-            .Select(reference => context.Spec.SchemaOf(reference))
+            .Select(reference => context.Source.SchemaOf(reference))
             .OfType<SchemaInfo>()
             .SelectMany(inherited => WarningsAboutFurtherBase(context, owner, inherited, visited, reported))
             .ToList();
@@ -256,7 +256,7 @@ internal static class ModelEmitter
     private static bool DerivesFrom(Context context, SchemaInfo schema, string name)
     {
         var current = schema.BaseName;
-        while (current is not null && context.Spec.ByName.TryGetValue(current, out var parent))
+        while (current is not null && context.Source.ByName.TryGetValue(current, out var parent))
         {
             if (string.Equals(parent.Name, name, StringComparison.Ordinal))
             {
@@ -283,21 +283,21 @@ internal static class ModelEmitter
 
         if (ReferenceOf(schema) is { } direct)
         {
-            return context.Spec.SchemaOf(direct);
+            return context.Source.SchemaOf(direct);
         }
 
         if (schema.TryGetProperty("allOf", out var allOf) && allOf.ValueKind == JsonValueKind.Array)
         {
             foreach (var part in allOf.EnumerateArray())
             {
-                if (ReferenceOf(part) is { } composed && context.Spec.SchemaOf(composed) is { } target)
+                if (ReferenceOf(part) is { } composed && context.Source.SchemaOf(composed) is { } target)
                 {
                     return target;
                 }
             }
         }
 
-        return context.Spec.UnionBase(schema);
+        return context.Source.UnionBase(schema);
     }
 
     /// <summary>
@@ -324,14 +324,14 @@ internal static class ModelEmitter
         }
 
         if (schema.BaseName is not null &&
-            context.Spec.ByName.TryGetValue(schema.BaseName, out var parent) &&
+            context.Source.ByName.TryGetValue(schema.BaseName, out var parent) &&
             Carries(context, parent, flag, seen))
         {
             return true;
         }
 
         return schema.ExtraBaseReferences.Any(reference =>
-            context.Spec.SchemaOf(reference) is { } further && Carries(context, further, flag, seen));
+            context.Source.SchemaOf(reference) is { } further && Carries(context, further, flag, seen));
     }
 
     private static string? ReferenceOf(JsonElement schema) =>
@@ -356,7 +356,7 @@ internal static class ModelEmitter
 
     /// <summary>The inputs one run reads, carried together so no method reaches for a field.</summary>
     private sealed record Context(
-        Spec Spec,
+        DocumentPlan Source,
         SchemaTyper Typer,
         ModelPlan Plan,
         CodeGenSettings Settings,

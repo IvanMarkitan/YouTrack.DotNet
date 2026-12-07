@@ -6,7 +6,7 @@ namespace OpenApiDotNetCodeGen;
 /// </summary>
 internal sealed class InterfaceEmitter
 {
-    private readonly Spec _spec;
+    private readonly DocumentPlan _source;
     private readonly SchemaTyper _typer;
     private readonly string _directory;
     private readonly IReadOnlyDictionary<OperationInfo, string> _names;
@@ -14,21 +14,21 @@ internal sealed class InterfaceEmitter
     private readonly IReadOnlyDictionary<ParameterInfo, string> _defaults;
 
     public InterfaceEmitter(
-        Spec spec,
+        DocumentPlan source,
         string directory,
         IReadOnlyDictionary<OperationInfo, string> names,
         CodeGenSettings? settings = null)
     {
-        _spec = spec;
-        _typer = new SchemaTyper(spec);
+        _source = source;
+        _typer = new SchemaTyper(source);
         _directory = directory;
         _names = names;
         _settings = settings ?? CodeGenSettings.Default;
-        _defaults = ParameterDefaults.For(spec.Operations).Names;
+        _defaults = source.Defaults.Names;
     }
 
     public IReadOnlyList<GeneratedSource> Emit() =>
-        _spec.Operations
+        _source.Operations
             .GroupBy(EndpointNaming.Group)
             .OrderBy(static group => group.Key, StringComparer.Ordinal)
             .Select(group => RenderSlice(group.Key, group.ToList()))
@@ -52,13 +52,13 @@ internal sealed class InterfaceEmitter
                     body = WriteOperation(body, OperationPlan.Create(
                         operation,
                         _names[operation],
-                        _spec.TypeNameOf,
-                        _spec.UnionTypeName,
+                        _source.TypeNameOf,
+                        _source.UnionTypeName,
                         _typer,
                         _settings,
                         _defaults,
                         ParameterGroup.Applies(operation)
-                            ? ParameterGroup.TypeName(_names[operation], _spec)
+                            ? ParameterGroup.TypeName(_names[operation], _source)
                             : null));
                 }
 
@@ -69,7 +69,7 @@ internal sealed class InterfaceEmitter
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Api")),
             _settings.Namespace,
-            operations.Any(operation => Deprecation.OperationNamesDeprecatedModel(_spec, operation)),
+            operations.Any(operation => Deprecation.OperationNamesDeprecatedModel(_source, operation)),
             _settings.ContractsImport);
     }
 

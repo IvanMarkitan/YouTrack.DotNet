@@ -55,7 +55,7 @@ internal sealed class JsonSchemaEmitter
     private readonly Dictionary<string, Component> _components = new(StringComparer.Ordinal);
 
     public JsonSchemaEmitter(
-        Spec spec,
+        DocumentPlan source,
         string directory,
         List<string>? warnings = null,
         CodeGenSettings? settings = null)
@@ -64,15 +64,14 @@ internal sealed class JsonSchemaEmitter
         _warnings = warnings;
         _settings = settings ?? CodeGenSettings.Default;
 
-        if (!spec.Document.RootElement.TryGetProperty("components", out var components) ||
-            components.ValueKind != JsonValueKind.Object ||
-            !components.TryGetProperty("schemas", out var schemas) ||
-            schemas.ValueKind != JsonValueKind.Object)
+        // The written component map, not the loaded models: a keyword the run never reads still
+        // belongs in the exported schema.
+        if (source.Components.ValueKind != JsonValueKind.Object)
         {
             return;
         }
 
-        _components = schemas.EnumerateObject().ToDictionary(
+        _components = source.Components.EnumerateObject().ToDictionary(
             static entry => entry.Name,
             entry => new Component(
                 entry.Value,

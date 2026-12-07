@@ -29,150 +29,28 @@ internal sealed class Spec
     /// <c>JsonElement</c> is not remembered: it does exist, it simply has no class — unless its
     /// members are the subtypes of one discriminated base, which it is then typed as.
     /// </summary>
-    public string? TypeNameOf(string reference)
-    {
-        if (SchemaOf(reference) is { } schema)
-        {
-            return schema.Root switch
-            {
-                SchemaRoot.Union => UnionTypeName(schema.Shape),
-                SchemaRoot.Class => Naming.Pascal(schema.Name),
-                _ => null,
-            };
-        }
-
-        UntypedReferences.Add(reference);
-        return null;
-    }
+    public string? TypeNameOf(string reference) =>
+        SchemaIndex.TypeNameOf(ByName, ByPointer, reference, UntypedReferences);
 
     /// <summary>
-    /// The class a union is typed as, or <see langword="null"/> when no class can carry it. A
-    /// union whose members are all references into one discriminated hierarchy names that base:
-    /// the generated converter already reads the discriminator property and builds the subtype,
-    /// so the value is representable and nothing maps to <c>JsonElement</c>. A union of inline
-    /// schemas, of schemas in unrelated hierarchies, or of a hierarchy whose base carries no
-    /// discriminator cannot be told apart on the wire and stays <c>JsonElement</c>. A member that
-    /// names a reference this loader does not resolve is remembered like any other untyped
-    /// reference, so a <c>$defs</c> container the walk never read is reported rather than silently
-    /// mapping the whole union to raw JSON.
+    /// The class a union is typed as, or <see langword="null"/> when no class can carry it; see
+    /// <see cref="SchemaIndex.UnionBase"/> for the rule. An unresolved member reference is
+    /// remembered in <see cref="UntypedReferences"/>.
     /// </summary>
-    public SchemaInfo? UnionBase(JsonElement union)
-    {
-        if (union.ValueKind != JsonValueKind.Object)
-        {
-            return null;
-        }
-
-        JsonElement members;
-        if (!union.TryGetProperty("oneOf", out members) &&
-            !union.TryGetProperty("anyOf", out members))
-        {
-            return null;
-        }
-
-        if (members.ValueKind != JsonValueKind.Array || members.GetArrayLength() == 0)
-        {
-            return null;
-        }
-
-        List<SchemaInfo>? common = null;
-        var unresolved = 0;
-        foreach (var member in members.EnumerateArray())
-        {
-            if (SchemaTypes.Reference(member) is not { } reference)
-            {
-                return null;
-            }
-
-            if (SchemaOf(reference) is not { } target)
-            {
-                UntypedReferences.Add(reference);
-                unresolved++;
-                continue;
-            }
-
-            var candidates = Lineage(target)
-                .Where(static schema => schema.DiscriminatorProperty is { Length: > 0 })
-                .ToList();
-            common = common is null
-                ? candidates
-                : common.Where(candidate => candidates.Contains(candidate)).ToList();
-            if (common.Count == 0)
-            {
-                return null;
-            }
-        }
-
-        if (unresolved > 0)
-        {
-            return null;
-        }
-
-        // The common ancestors form one chain, so the nearest is the most specific base that still
-        // holds every member.
-        var root = common!.OrderByDescending(Depth).First();
-        return root.Root is SchemaRoot.Class ? root : null;
-    }
+    public SchemaInfo? UnionBase(JsonElement union) =>
+        SchemaIndex.UnionBase(ByName, ByPointer, union, UntypedReferences);
 
     /// <summary>The class name <see cref="UnionBase"/> answers, for a caller that types a member.</summary>
     public string? UnionTypeName(JsonElement union) =>
-        UnionBase(union) is { } schema ? Naming.Pascal(schema.Name) : null;
-
-    /// <summary>The schema and its bases, nearest first.</summary>
-    private List<SchemaInfo> Lineage(SchemaInfo schema)
-    {
-        var chain = new List<SchemaInfo> { schema };
-        var seen = new HashSet<string>(StringComparer.Ordinal) { schema.Name };
-        var current = schema;
-        while (current.BaseName is not null &&
-            ByName.GetValueOrDefault(current.BaseName) is { } parent &&
-            seen.Add(parent.Name))
-        {
-            chain.Add(parent);
-            current = parent;
-        }
-
-        return chain;
-    }
-
-    private int Depth(SchemaInfo schema)
-    {
-        var depth = 0;
-        var seen = new HashSet<string>(StringComparer.Ordinal) { schema.Name };
-        var current = schema;
-        while (current.BaseName is not null &&
-            ByName.GetValueOrDefault(current.BaseName) is { } parent &&
-            seen.Add(parent.Name))
-        {
-            depth++;
-            current = parent;
-        }
-
-        return depth;
-    }
+        SchemaIndex.UnionTypeName(ByName, ByPointer, union, UntypedReferences);
 
     /// <summary>
     /// The schema a local reference names, or <see langword="null"/> when it names none: a
     /// component schema by its name, and a <c>$defs</c> member by the pointer the document writes
-    /// to reach it. A <c>$defs</c> member is not a component, so it has no place in
-    /// <see cref="ByName"/>; the pointer is the only link between the two.
+    /// to reach it.
     /// </summary>
-    public SchemaInfo? SchemaOf(string reference)
-    {
-        const string prefix = "#/components/schemas/";
-        if (reference.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            var name = reference[prefix.Length..]
-                .Replace("~1", "/", StringComparison.Ordinal)
-                .Replace("~0", "~", StringComparison.Ordinal);
-            if (ByName.GetValueOrDefault(name) is { } component)
-            {
-                return component;
-            }
-        }
-
-        return ByPointer.GetValueOrDefault(reference);
-    }
+    public SchemaInfo? SchemaOf(string reference) =>
+        SchemaIndex.Of(ByName, ByPointer, reference);
 
     public List<SchemaInfo> Schemas { get; } = [];
 

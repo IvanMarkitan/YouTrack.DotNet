@@ -1506,6 +1506,9 @@ public sealed class SpecConformanceTests
         }
         """;
 
+    /// <summary>The plan an emitter takes, built the way a run builds it.</summary>
+    private static DocumentPlan Plan(Spec spec) => DocumentPlan.From(spec);
+
     private static Spec LoadJson(string json) => Load(json, "openapi.json");
 
     private static Spec LoadYaml(string yaml) => Load(yaml, "openapi.yaml");
@@ -1534,7 +1537,7 @@ public sealed class SpecConformanceTests
         try
         {
             Emitted.Write(new ApiSurfaceEmitter(directory).Emit());
-            Emitted.Write(new ClientEmitter(spec, directory, names).Emit());
+            Emitted.Write(new ClientEmitter(Plan(spec), directory, names).Emit());
             return string.Join(
                 Environment.NewLine,
                 Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories)
@@ -1554,7 +1557,7 @@ public sealed class SpecConformanceTests
         try
         {
             Emitted.Write(ParameterGroup.Emit(
-                spec,
+                Plan(spec),
                 directory,
                 OperationNaming.Assign(spec.Operations),
                 CodeGenSettings.Default).Sources);

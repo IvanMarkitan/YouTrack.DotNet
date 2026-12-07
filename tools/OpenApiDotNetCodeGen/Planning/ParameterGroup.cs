@@ -25,7 +25,7 @@ internal static class ParameterGroup
     /// <c>Async</c> ending, plus <c>Parameters</c>. A component schema already named that keeps its
     /// name, the way an inline model does, so the record takes a numeric suffix instead.
     /// </summary>
-    internal static string TypeName(string methodName, Spec spec)
+    internal static string TypeName(string methodName, DocumentPlan source)
     {
         const string ending = "Async";
         var stem = methodName.EndsWith(ending, StringComparison.Ordinal)
@@ -33,7 +33,7 @@ internal static class ParameterGroup
             : methodName;
         var candidate = stem + "Parameters";
         var used = new HashSet<string>(
-            spec.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
+            source.Schemas.Select(static schema => Naming.Pascal(schema.Name)),
             StringComparer.Ordinal);
         for (var suffix = 2; !used.Add(candidate); suffix++)
         {
@@ -94,16 +94,16 @@ internal static class ParameterGroup
     /// for the schemas.
     /// </summary>
     internal static (IReadOnlyList<GeneratedSource> Sources, IReadOnlyList<string> Names) Emit(
-        Spec spec,
+        DocumentPlan source,
         string directory,
         IReadOnlyDictionary<OperationInfo, string> names,
         CodeGenSettings settings)
     {
-        var rendered = spec.Operations
+        var rendered = source.Operations
             .Where(Applies)
             .Select(operation =>
             {
-                var name = TypeName(names[operation], spec);
+                var name = TypeName(names[operation], source);
                 var writer = CodeWriter.Empty
                     .WithLine(
                         $"/// <summary>The query and header parameters of " +

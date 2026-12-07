@@ -3,7 +3,7 @@ namespace OpenApiDotNetCodeGen;
 /// <summary>Emits the operations of one vertical slice as a partial client class.</summary>
 internal sealed class ClientEmitter
 {
-    private readonly Spec _spec;
+    private readonly DocumentPlan _source;
     private readonly SchemaTyper _typer;
     private readonly string _directory;
     private readonly IReadOnlyDictionary<OperationInfo, string> _names;
@@ -12,24 +12,24 @@ internal sealed class ClientEmitter
     private readonly IReadOnlyDictionary<ParameterInfo, string> _defaults;
 
     public ClientEmitter(
-        Spec spec,
+        DocumentPlan source,
         string directory,
         IReadOnlyDictionary<OperationInfo, string> names,
         CodeGenSettings? settings = null,
         SecurityPlan? security = null)
     {
-        _spec = spec;
-        _typer = new SchemaTyper(spec);
+        _source = source;
+        _typer = new SchemaTyper(source);
         _directory = directory;
         _names = names;
         _settings = settings ?? CodeGenSettings.Default;
         _security = security;
-        _defaults = ParameterDefaults.For(spec.Operations).Names;
+        _defaults = source.Defaults.Names;
     }
 
     public IReadOnlyList<GeneratedSource> Emit()
     {
-        var groups = _spec.Operations
+        var groups = _source.Operations
             .GroupBy(EndpointNaming.Group)
             .OrderBy(static group => group.Key, StringComparer.Ordinal)
             .Select(group => RenderFile(group.Key, Plans(group.Key, group)))
@@ -50,13 +50,13 @@ internal sealed class ClientEmitter
                 Plan: OperationPlan.Create(
                     operation,
                     _names[operation],
-                    _spec.TypeNameOf,
-                    _spec.UnionTypeName,
+                    _source.TypeNameOf,
+                    _source.UnionTypeName,
                     _typer,
                     _settings,
                     _defaults,
                     ParameterGroup.Applies(operation)
-                        ? ParameterGroup.TypeName(_names[operation], _spec)
+                        ? ParameterGroup.TypeName(_names[operation], _source)
                         : null),
                 Endpoint: endpoints[EndpointNaming.Route(operation.Path)]))
             .ToList();
@@ -143,7 +143,7 @@ internal sealed class ClientEmitter
             writer,
             Path.Combine(_directory, group, _settings.FileName($"{group}Client")),
             _settings.Namespace,
-            operations.Any(item => Deprecation.OperationNamesDeprecatedModel(_spec, item.Plan.Operation)),
+            operations.Any(item => Deprecation.OperationNamesDeprecatedModel(_source, item.Plan.Operation)),
             _settings.ContractsImport);
     }
 

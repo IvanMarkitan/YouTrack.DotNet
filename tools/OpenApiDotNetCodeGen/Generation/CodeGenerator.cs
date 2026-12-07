@@ -248,35 +248,40 @@ public static class CodeGenerator
             var warnings = new List<string>();
             var sources = new List<GeneratedSource>();
 
+            // The plan is what emission reads: the document stays the loader's, and every decision
+            // that needs it — the class a reference names, the hoisted defaults, the models' domains
+            // — is settled here, before the first file is written.
+            var source = DocumentPlan.From(spec);
+
             var modelPlan = ModelPlan.From(spec);
             var (modelSources, modelWarnings) =
-                ModelEmitter.Emit(spec, layout.ModelsStaging, modelPlan, settings);
+                ModelEmitter.Emit(source, layout.ModelsStaging, modelPlan, settings);
             sources.AddRange(modelSources);
             warnings.AddRange(modelWarnings);
 
-            var names = OperationNaming.Assign(spec.Operations);
+            var names = OperationNaming.Assign(source.Operations);
             var (parameterSources, parameterRecords) =
-                ParameterGroup.Emit(spec, layout.ModelsStaging, names, settings);
+                ParameterGroup.Emit(source, layout.ModelsStaging, names, settings);
             sources.AddRange(parameterSources);
 
             var jsonSchemaCount = 0;
             if (layout.JsonSchemaStaging is not null)
             {
-                var schemaSources = new JsonSchemaEmitter(spec, layout.JsonSchemaStaging, warnings, settings).Emit();
+                var schemaSources = new JsonSchemaEmitter(source, layout.JsonSchemaStaging, warnings, settings).Emit();
                 jsonSchemaCount = schemaSources.Count;
                 sources.AddRange(schemaSources);
             }
 
             sources.AddRange(
                 new ApiSurfaceEmitter(layout.SurfaceStaging, settings, namesClient: layout.ApiDirectory is null).Emit());
-            sources.AddRange(new ApiEndpointsEmitter(spec, layout.SurfaceStaging, settings).Emit());
+            sources.AddRange(new ApiEndpointsEmitter(source, layout.SurfaceStaging, settings).Emit());
             var security = SecurityPlan.For(spec, warnings);
-            sources.AddRange(new ClientEmitter(spec, layout.FeaturesStaging, names, settings, security).Emit());
-            sources.AddRange(new InterfaceEmitter(spec, layout.SurfaceStaging, names, settings).Emit());
+            sources.AddRange(new ClientEmitter(source, layout.FeaturesStaging, names, settings, security).Emit());
+            sources.AddRange(new InterfaceEmitter(source, layout.SurfaceStaging, names, settings).Emit());
 
             // The hoisted parameter defaults are one type shared by every slice, so they live in a
             // file of their own. A split run keeps a copy in each project that names them.
-            var parameterDefaults = ParameterDefaults.For(spec.Operations).Declarations;
+            var parameterDefaults = source.Defaults.Declarations;
             sources.AddRange(ParameterDefaults.Emit(layout.FeaturesStaging, settings, parameterDefaults));
             if (!string.Equals(layout.SurfaceStaging, layout.FeaturesStaging, StringComparison.OrdinalIgnoreCase))
             {
@@ -290,7 +295,7 @@ public static class CodeGenerator
                 Warnings = [.. run.Warnings, .. warnings],
                 ParameterRecords = parameterRecords,
                 JsonSchemaCount = jsonSchemaCount,
-                UntypedReferences = spec.UntypedReferences.Order(StringComparer.Ordinal).ToList(),
+                UntypedReferences = source.Untyped.Order(StringComparer.Ordinal).ToList(),
             });
         }
         catch (Exception exception)

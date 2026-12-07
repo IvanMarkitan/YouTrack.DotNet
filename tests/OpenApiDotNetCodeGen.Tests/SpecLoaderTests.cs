@@ -428,7 +428,7 @@ public sealed class SpecLoaderTests
         try
         {
             Emitted.Write(ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             var edge = File.ReadAllText(
                 Directory.GetFiles(directory, "Edge.cs", SearchOption.AllDirectories).Single());
 
@@ -531,7 +531,7 @@ public sealed class SpecLoaderTests
         try
         {
             Emitted.Write(ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             var holder = File.ReadAllText(
                 Directory.GetFiles(directory, "Holder.cs", SearchOption.AllDirectories).Single());
 
@@ -778,7 +778,7 @@ public sealed class SpecLoaderTests
         try
         {
             Emitted.Write(ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             var doc = File.ReadAllText(
                 Directory.GetFiles(directory, "Doc.cs", SearchOption.AllDirectories).Single());
 
@@ -1848,6 +1848,9 @@ public sealed class SpecLoaderTests
         Assert.DoesNotContain("Allowed values", model);
     }
 
+    /// <summary>The plan an emitter takes, built the way a run builds it.</summary>
+    private static DocumentPlan Plan(Spec spec) => DocumentPlan.From(spec);
+
     private static Spec Load(string json)
     {
         var directory = Scratch();
@@ -2182,7 +2185,7 @@ public sealed class SpecLoaderTests
         try
         {
             var (sources, emitted) = ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default);
             Emitted.Write(sources);
             warnings.AddRange(emitted);
 
@@ -2257,7 +2260,7 @@ public sealed class SpecLoaderTests
         try
         {
             var (sources, emitted) = ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default);
             Emitted.Write(sources);
             warnings.AddRange(emitted);
 
@@ -2323,7 +2326,7 @@ public sealed class SpecLoaderTests
         try
         {
             var (sources, emitted) = ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default);
             Emitted.Write(sources);
             warnings.AddRange(emitted);
 
@@ -2395,7 +2398,7 @@ public sealed class SpecLoaderTests
         try
         {
             var (sources, emitted) = ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default);
             Emitted.Write(sources);
             warnings.AddRange(emitted);
 
@@ -3757,8 +3760,8 @@ public sealed class SpecLoaderTests
         try
         {
             Emitted.Write(new ApiSurfaceEmitter(directory).Emit());
-            Emitted.Write(new ApiEndpointsEmitter(spec, directory).Emit());
-            Emitted.Write(new ClientEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit());
+            Emitted.Write(new ApiEndpointsEmitter(Plan(spec), directory).Emit());
+            Emitted.Write(new ClientEmitter(Plan(spec), directory, OperationNaming.Assign(spec.Operations)).Emit());
 
             var userGroup = Read(directory, "UserGroup", "UserGroupEndpoints.cs");
             Assert.Contains("""public const string Base = "userGroup";""", userGroup);
@@ -3806,8 +3809,8 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ApiEndpointsEmitter(spec, directory).Emit());
-            Emitted.Write(new ClientEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit());
+            Emitted.Write(new ApiEndpointsEmitter(Plan(spec), directory).Emit());
+            Emitted.Write(new ClientEmitter(Plan(spec), directory, OperationNaming.Assign(spec.Operations)).Emit());
 
             var endpoints = Read(directory, "Customers", "CustomersEndpoints.cs");
             Assert.Contains("""public const string Base = "v1/customers";""", endpoints);
@@ -3852,10 +3855,10 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ApiEndpointsEmitter(spec, directory).Emit());
+            Emitted.Write(new ApiEndpointsEmitter(Plan(spec), directory).Emit());
             Emitted.Write(new ApiSurfaceEmitter(directory).Emit());
-            Emitted.Write(new InterfaceEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit());
-            Emitted.Write(new ClientEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit());
+            Emitted.Write(new InterfaceEmitter(Plan(spec), directory, OperationNaming.Assign(spec.Operations)).Emit());
+            Emitted.Write(new ClientEmitter(Plan(spec), directory, OperationNaming.Assign(spec.Operations)).Emit());
 
             var endpoints = Read(directory, "Accounts", "AccountsEndpoints.cs");
             Assert.Contains("""public const string Base = "v1/accounts";""", endpoints);
@@ -3900,7 +3903,7 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new ApiEndpointsEmitter(spec, directory, settings).Emit());
+            Emitted.Write(new ApiEndpointsEmitter(Plan(spec), directory, settings).Emit());
             Emitted.Write(new ApiSurfaceEmitter(directory, settings).Emit());
 
             var endpoints = Read(directory, "BetaCo", "BetaCoEndpoints.cs");
@@ -3954,11 +3957,11 @@ public sealed class SpecLoaderTests
         try
         {
             Emitted.Write(ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             Emitted.Write(new ApiSurfaceEmitter(directory).Emit());
-            Emitted.Write(new ApiEndpointsEmitter(spec, directory).Emit());
-            Emitted.Write(new InterfaceEmitter(spec, directory, names).Emit());
-            Emitted.Write(new ClientEmitter(spec, directory, names).Emit());
+            Emitted.Write(new ApiEndpointsEmitter(Plan(spec), directory).Emit());
+            Emitted.Write(new InterfaceEmitter(Plan(spec), directory, names).Emit());
+            Emitted.Write(new ClientEmitter(Plan(spec), directory, names).Emit());
 
             Assert.Empty(Imports(Read(directory, "Shared", "Empty.cs")));
 
@@ -4942,7 +4945,7 @@ public sealed class SpecLoaderTests
         try
         {
             Emitted.Write(ModelEmitter.Emit(
-                spec, directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
+                Plan(spec), directory, ModelPlan.From(spec), CodeGenSettings.Default).Sources);
             return ReadGenerated(
                 Directory.GetFiles(directory, $"{schemaName}.cs", SearchOption.AllDirectories).Single());
         }
@@ -4959,7 +4962,7 @@ public sealed class SpecLoaderTests
         try
         {
             Emitted.Write(ParameterGroup.Emit(
-                spec, directory, OperationNaming.Assign(spec.Operations), CodeGenSettings.Default).Sources);
+                Plan(spec), directory, OperationNaming.Assign(spec.Operations), CodeGenSettings.Default).Sources);
             return ReadGenerated(
                 Directory.GetFiles(directory, "*Parameters.cs", SearchOption.AllDirectories).Single());
         }
@@ -4978,7 +4981,7 @@ public sealed class SpecLoaderTests
         try
         {
             Emitted.Write(new ApiSurfaceEmitter(directory).Emit());
-            Emitted.Write(new ClientEmitter(spec, directory, names).Emit());
+            Emitted.Write(new ClientEmitter(Plan(spec), directory, names).Emit());
             return ReadGenerated(Directory.GetFiles(directory, "*Client.cs", SearchOption.AllDirectories).Single());
         }
         finally
@@ -4993,7 +4996,7 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new InterfaceEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit());
+            Emitted.Write(new InterfaceEmitter(Plan(spec), directory, OperationNaming.Assign(spec.Operations)).Emit());
             return ReadGenerated(
                 Directory.GetFiles(directory, "*Api.cs", SearchOption.AllDirectories).Single());
         }
@@ -5008,7 +5011,7 @@ public sealed class SpecLoaderTests
         var directory = Scratch();
         try
         {
-            Emitted.Write(new InterfaceEmitter(spec, directory, OperationNaming.Assign(spec.Operations)).Emit());
+            Emitted.Write(new InterfaceEmitter(Plan(spec), directory, OperationNaming.Assign(spec.Operations)).Emit());
             return ReadGenerated(
                 Directory.GetFiles(directory, $"{group}Api.cs", SearchOption.AllDirectories).Single());
         }

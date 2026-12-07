@@ -10,9 +10,9 @@ namespace OpenApiDotNetCodeGen;
 /// </summary>
 internal sealed class SchemaTyper
 {
-    private readonly Spec _spec;
+    private readonly DocumentPlan _plan;
 
-    public SchemaTyper(Spec spec) => _spec = spec;
+    public SchemaTyper(DocumentPlan plan) => _plan = plan;
 
     /// <summary>
     /// Types <paramref name="schema"/>. <paramref name="modelName"/> rewrites every model name
@@ -52,7 +52,7 @@ internal sealed class SchemaTyper
             reference.GetString() is { } target)
         {
             // A scalar root writes no class, so the reference is typed from the shape it names.
-            if (_spec.SchemaOf(target) is { Root: SchemaRoot.Scalar } scalar)
+            if (_plan.SchemaOf(target) is { Root: SchemaRoot.Scalar } scalar)
             {
                 resolving ??= new HashSet<string>(StringComparer.Ordinal);
                 if (resolving.Add(scalar.Name))
@@ -70,7 +70,7 @@ internal sealed class SchemaTyper
                 return CsType.Raw;
             }
 
-            return _spec.TypeNameOf(target) is { } referenced
+            return _plan.TypeNameOf(target) is { } referenced
                 ? new CsType.Model(Model(referenced, modelName))
                 : CsType.Raw;
         }
@@ -82,7 +82,7 @@ internal sealed class SchemaTyper
                 if (part.ValueKind == JsonValueKind.Object &&
                     part.TryGetProperty("$ref", out var composed) &&
                     composed.ValueKind == JsonValueKind.String &&
-                    _spec.TypeNameOf(composed.GetString()!) is { } composedType)
+                    _plan.TypeNameOf(composed.GetString()!) is { } composedType)
                 {
                     return new CsType.Model(Model(composedType, modelName));
                 }
@@ -93,7 +93,7 @@ internal sealed class SchemaTyper
 
         // A union of a discriminated hierarchy's subtypes is carried by that base: the generated
         // converter reads the discriminator and builds the subtype, so the value is not raw JSON.
-        if (SchemaTypes.IsUnion(schema) && _spec.UnionTypeName(schema) is { } union)
+        if (SchemaTypes.IsUnion(schema) && _plan.UnionTypeName(schema) is { } union)
         {
             return new CsType.Model(Model(union, modelName));
         }
@@ -151,7 +151,7 @@ internal sealed class SchemaTyper
         while (schema.ValueKind == JsonValueKind.Object &&
             SchemaTypes.Reference(schema) is { } reference &&
             seen.Add(reference) &&
-            _spec.SchemaOf(reference) is { } target)
+            _plan.SchemaOf(reference) is { } target)
         {
             schema = target.Shape;
         }
