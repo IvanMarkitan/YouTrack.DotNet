@@ -447,29 +447,44 @@ internal sealed class OperationPlan
             }
             : null;
 
+    /// <summary>
+    /// The method's name: the document's <c>operationId</c> when it writes one, and the verb plus the
+    /// path otherwise. Every name ends in <c>Async</c> once, so an id that already ends in it is not
+    /// doubled, and an id no identifier can be built from — one with no letter or digit — falls back
+    /// the same way. Uniqueness is not decided here; <see cref="OperationNaming"/> numbers a name two
+    /// operations would share.
+    /// </summary>
     public static string BuildMethodName(OperationInfo operation)
     {
-        var verb = operation.Verb switch
-        {
-            "get" => "Get",
-            "post" => "Post",
-            "put" => "Put",
-            "patch" => "Patch",
-            "delete" => "Delete",
-            "options" => "Options",
-            "head" => "Head",
-            "trace" => "Trace",
-            "query" => "Query",
-            // additionalOperations keys are sent as written, for example "COPY".
-            _ => Naming.Pascal(operation.Verb.ToLowerInvariant()),
-        };
-
-        return verb +
-            string.Concat(operation.Path
-                .Split('/', StringSplitOptions.RemoveEmptyEntries)
-                .Select(RouteTemplate.Name)) +
-            "Async";
+        var stem = OperationId(operation.OperationId) ?? VerbPrefix(operation.Verb) + RouteSuffix(operation.Path);
+        return stem.EndsWith("Async", StringComparison.Ordinal) ? stem : stem + "Async";
     }
+
+    /// <summary>The name an <c>operationId</c> gives the method, or null when it gives none.</summary>
+    private static string? OperationId(string? operationId) =>
+        operationId is not null && operationId.Any(char.IsLetterOrDigit)
+            ? Naming.Pascal(operationId)
+            : null;
+
+    private static string VerbPrefix(string verb) => verb switch
+    {
+        "get" => "Get",
+        "post" => "Post",
+        "put" => "Put",
+        "patch" => "Patch",
+        "delete" => "Delete",
+        "options" => "Options",
+        "head" => "Head",
+        "trace" => "Trace",
+        "query" => "Query",
+        // additionalOperations keys are sent as written, for example "COPY".
+        _ => Naming.Pascal(verb.ToLowerInvariant()),
+    };
+
+    private static string RouteSuffix(string path) =>
+        string.Concat(path
+            .Split('/', StringSplitOptions.RemoveEmptyEntries)
+            .Select(RouteTemplate.Name));
 
     private string QueryParameter(ParameterInfo parameter, string name)
     {

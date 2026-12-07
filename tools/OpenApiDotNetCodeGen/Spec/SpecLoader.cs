@@ -1116,6 +1116,7 @@ internal static class SpecLoader
         {
             Path = path,
             Verb = verb,
+            OperationId = Text(operation, "operationId"),
             // Kept as the document writes it; the emitter escapes and caps it once when it writes the
             // comment, so an entity in the summary is not escaped twice.
             Summary = Text(operation, "summary") ?? Text(operation, "description") ?? pathDescription,

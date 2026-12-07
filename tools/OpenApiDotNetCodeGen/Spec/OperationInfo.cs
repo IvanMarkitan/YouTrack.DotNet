@@ -7,6 +7,12 @@ internal sealed record OperationInfo
     /// <summary>The fixed method key (<c>get</c>), or the key from <c>additionalOperations</c>.</summary>
     public required string Verb { get; init; }
 
+    /// <summary>
+    /// The document's <c>operationId</c> as written, or null when it writes none. The method name
+    /// reads it, so a document that names its operations keeps those names.
+    /// </summary>
+    public string? OperationId { get; init; }
+
     public string? Summary { get; init; }
 
     /// <summary>The operation's <c>tags</c> in document order; the first names its feature group.</summary>
@@ -42,6 +48,7 @@ internal sealed record OperationInfo
         other is not null &&
         Path == other.Path &&
         Verb == other.Verb &&
+        OperationId == other.OperationId &&
         Summary == other.Summary &&
         Deprecated == other.Deprecated &&
         NodeEquality.SameSequence(Tags, other.Tags) &&

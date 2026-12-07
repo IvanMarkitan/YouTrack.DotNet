@@ -1983,6 +1983,134 @@ public sealed class SpecLoaderTests
         Assert.Equal("/x", operation.Path);
     }
 
+    [Fact]
+    public void Load_CarriesTheOperationIdAsWritten()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/issues": {
+                  "get": {
+                    "operationId": "getIssuesById",
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/bugs": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                }
+              }
+            }
+            """);
+
+        Assert.Equal(
+            "getIssuesById",
+            spec.Operations.Single(operation => operation.Path == "/issues").OperationId);
+        Assert.Null(spec.Operations.Single(operation => operation.Path == "/bugs").OperationId);
+    }
+
+    [Fact]
+    public void Assign_NamesTheMethodFromTheOperationId()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/issues": {
+                  "get": {
+                    "operationId": "get-issues-by-id",
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/feed": {
+                  "get": {
+                    "operationId": "fetchIssuesAsync",
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/punctuation": {
+                  "get": {
+                    "operationId": "***",
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/fallback": {
+                  "get": { "responses": { "204": { "description": "done" } } }
+                }
+              }
+            }
+            """);
+
+        var names = OperationNaming.Assign(spec.Operations);
+        string NameOf(string path) => names[spec.Operations.Single(operation => operation.Path == path)];
+
+        Assert.Equal("GetIssuesByIdAsync", NameOf("/issues"));
+        Assert.Equal("FetchIssuesAsync", NameOf("/feed"));
+        Assert.Equal("GetPunctuationAsync", NameOf("/punctuation"));
+        Assert.Equal("GetFallbackAsync", NameOf("/fallback"));
+    }
+
+    [Fact]
+    public void Assign_NumbersAnOperationIdTwoOperationsShare()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/issues": {
+                  "get": {
+                    "operationId": "getIssues",
+                    "responses": { "204": { "description": "done" } }
+                  }
+                },
+                "/bugs": {
+                  "get": {
+                    "operationId": "getIssues",
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var names = OperationNaming.Assign(spec.Operations);
+
+        Assert.Equal(
+            ["GetIssuesAsync", "GetIssuesAsync2"],
+            names.Values.OrderBy(name => name, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Emit_NamesTheClientMethodFromTheOperationId()
+    {
+        var spec = Load(
+            """
+            {
+              "openapi": "3.1.0",
+              "info": { "title": "X", "version": "1" },
+              "paths": {
+                "/issues": {
+                  "get": {
+                    "operationId": "listIssues",
+                    "responses": { "204": { "description": "done" } }
+                  }
+                }
+              }
+            }
+            """);
+
+        var client = EmitClient(spec);
+
+        Assert.Contains(" ListIssuesAsync(", client);
+        Assert.DoesNotContain("GetIssuesAsync(", client);
+    }
+
     private static Spec LoadPatched(string json)
     {
         var document = JsonNode.Parse(json)!.AsObject();
