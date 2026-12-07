@@ -202,7 +202,10 @@ namespace, which defaults to `<namespace>.Contracts`. The document may be OpenAP
 follows `$ref`s to `components/parameters`, `requestBodies`, `responses` and `pathItems`. A `const`
 pins the member it types: the property is written with a fixed initializer holding the value, a bare
 `const` is typed as the kind its value has, and a value no C# literal can spell — a null, an object
-or an array — is stated in the member's remarks instead. A `$ref`
+or an array — is stated in the member's remarks instead. A conditional applicator is stated on the
+class: a member an `if`/`then`/`else` branch requires stays optional in C#, because the branch may not
+apply, while `dependentRequired` and a `dependentSchemas` entry become a sentence naming the field
+each requires and the field whose presence requires it. A `$ref`
 that names another file is read too, relative to the document that writes it — the target is
 imported beside the components the root document has and the reference becomes local, with the file's
 own `#/…` references resolved in that file — so a document split across files generates like one

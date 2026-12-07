@@ -111,12 +111,13 @@ generated whole. What each still lacks:
   array on the wire, with `items: false` closing it after the typed positions), `patternProperties`
   as a `Dictionary<string, T>` keyed by the member name, `const` as the fixed value a member is
   initialized to — the type comes from the value when the document names none, and a value no C#
-  literal can hold is stated in the remarks — and a stray `nullable` exchanged for that
+  literal can hold is stated in the remarks — `if`/`then`/`else`, `dependentRequired` and
+  `dependentSchemas` as invariants stated on the class, because a member a branch requires stays
+  optional when that branch does not apply — and a stray `nullable` exchanged for that
   union (`LintFinding.NullableRewritten`). What it still lacks is the rest of JSON Schema 2020-12 —
-  `dependentSchemas`, `if`/`then`/`else`, `propertyNames`,
-  `unevaluatedProperties`/`unevaluatedItems`, `contains`, `contentEncoding`, `$anchor`/`$id` and a
-  numeric `exclusiveMinimum` are not modelled, so a document that leans on them generates with a
-  looser type rather than failing. `webhooks` warn and are not generated.
+  `propertyNames`, `unevaluatedProperties`/`unevaluatedItems`, `contains`, `contentEncoding`,
+  `$anchor`/`$id` and a numeric `exclusiveMinimum` are not modelled, so a document that leans on
+  them generates with a looser type rather than failing. `webhooks` warn and are not generated.
 * **3.2** — the thinnest of the three: the `query` verb, `additionalOperations` and the `querystring`
   parameter reach the emitted client, while an item's `itemSchema` and a tag's hierarchical parent are
   not modelled at all, and `webhooks` is still only a warning.

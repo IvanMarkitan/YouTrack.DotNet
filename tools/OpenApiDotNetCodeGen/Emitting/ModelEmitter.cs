@@ -63,6 +63,14 @@ internal static class ModelEmitter
             writer = writer.WithLine($"/// <remarks>{Examples.Sentence(modelExample)}</remarks>");
         }
 
+        // A condition that requires a member cannot become `required` in C# — the branch may not
+        // apply — so the class states the invariant instead of dropping it.
+        var invariants = Constraints.Invariants(schema.Shape, context.Source);
+        if (invariants.Count > 0)
+        {
+            writer = writer.WithLine($"/// <remarks>{string.Join(" ", invariants)}</remarks>");
+        }
+
         var derived = context.Plan.Roots.GetValueOrDefault(schema.Name);
 
         var warnings = new List<string>(variant ? [] : WarningsAboutFurtherDiscriminatorBases(context, schema));

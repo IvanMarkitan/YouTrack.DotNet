@@ -301,6 +301,187 @@ internal static class Constraints
             ? [$"The value must not match {Compact(excluded)}."]
             : [];
 
+    /// <summary>
+    /// The sentences a position's conditional applicators state about the object it types. A branch
+    /// that requires a field cannot make it <c>required</c> in C# — the branch may not apply — so
+    /// the requirement is recorded on the class instead of being dropped, beside the invariants
+    /// <c>dependentRequired</c> and a dependent schema's own <c>required</c> list state.
+    /// </summary>
+    internal static IReadOnlyList<string> Invariants(JsonElement schema, DocumentPlan source)
+    {
+        var lookup = new Lookup(source, new HashSet<string>(StringComparer.Ordinal));
+        return
+        [
+            .. Branches(schema, lookup),
+            .. Dependencies(schema, lookup),
+        ];
+    }
+
+    /// <summary>
+    /// The sentence an <c>if</c>/<c>then</c>/<c>else</c> trio states: which fields the branch that
+    /// applies requires, read against the condition that selects it.
+    /// </summary>
+    private static IReadOnlyList<string> Branches(JsonElement schema, Lookup lookup)
+    {
+        if (Find(schema, "if", lookup) is not { } condition)
+        {
+            return [];
+        }
+
+        var when = $"when {When(condition, lookup)}";
+        return
+        [
+            .. Branch(Find(schema, "then", lookup), (when, Otherwise: false), lookup),
+            .. Branch(Find(schema, "else", lookup), ("otherwise", Otherwise: true), lookup),
+        ];
+    }
+
+    /// <summary>
+    /// What one branch requires. A <c>false</c> branch accepts nothing, so it says the condition
+    /// must (not) hold rather than quoting an impossible object; a branch that requires no field
+    /// keeps the schema it applies as a quote, so the keyword is never dropped.
+    /// </summary>
+    private static IReadOnlyList<string> Branch(
+        JsonElement? branch,
+        (string When, bool Otherwise) at,
+        Lookup lookup)
+    {
+        if (branch is not { } schema || schema.ValueKind == JsonValueKind.True)
+        {
+            return [];
+        }
+
+        if (schema.ValueKind == JsonValueKind.False)
+        {
+            return [at.Otherwise ? "The condition must hold." : "The condition must not hold."];
+        }
+
+        var names = NamesAt(schema, "required", lookup);
+        if (names.Count > 0)
+        {
+            return [$"{Required(names)} {at.When}."];
+        }
+
+        return schema.ValueKind == JsonValueKind.Object && schema.EnumerateObject().Any()
+            ? [$"The object must match {Compact(schema)} {at.When}."]
+            : [];
+    }
+
+    /// <summary>
+    /// The invariants a <c>dependentRequired</c> map and a <c>dependentSchemas</c> map state: a
+    /// field the object requires once another field is present.
+    /// </summary>
+    private static IReadOnlyList<string> Dependencies(JsonElement schema, Lookup lookup)
+    {
+        var named = Find(schema, "dependentRequired", lookup) is { ValueKind: JsonValueKind.Object } dependencies
+            ? dependencies.EnumerateObject()
+                .Select(entry => Names(entry.Value) is { Count: > 0 } fields
+                    ? $"{Required(fields)} when <c>{Naming.Xml(entry.Name)}</c> is present."
+                    : null)
+                .OfType<string>()
+                .ToList()
+            : [];
+        var dependents = Find(schema, "dependentSchemas", lookup) is { ValueKind: JsonValueKind.Object } schemas
+            ? schemas.EnumerateObject()
+                .Select(entry => Dependent(entry.Name, entry.Value, lookup))
+                .ToList()
+            : [];
+        return [.. named, .. dependents];
+    }
+
+    /// <summary>
+    /// What one dependent schema requires, named by the field that triggers it; a schema that
+    /// requires nothing keeps itself as a quote.
+    /// </summary>
+    private static string Dependent(string name, JsonElement schema, Lookup lookup)
+    {
+        var names = NamesAt(schema, "required", lookup);
+        return names.Count > 0
+            ? $"{Required(names)} when <c>{Naming.Xml(name)}</c> is present."
+            : $"When <c>{Naming.Xml(name)}</c> is present the object must match {Compact(schema)}.";
+    }
+
+    /// <summary>
+    /// A condition as the fields it names and the values it pins, when that is all it says. Any
+    /// other keyword stays a quoted schema, because prose would otherwise describe only half the
+    /// condition that selects a branch.
+    /// </summary>
+    private static string When(JsonElement condition, Lookup lookup) =>
+        Describe(condition, lookup) is { Count: > 0 } clauses
+            ? string.Join(" and ", clauses)
+            : $"the object matches {Compact(condition)}";
+
+    private static IReadOnlyList<string> Describe(JsonElement condition, Lookup lookup)
+    {
+        if (condition.ValueKind != JsonValueKind.Object ||
+            condition.EnumerateObject().Any(static entry => entry.Name is not ("required" or "properties")))
+        {
+            return [];
+        }
+
+        var declared = Find(condition, "properties", lookup);
+        if (declared is { } present && present.ValueKind != JsonValueKind.Object)
+        {
+            return [];
+        }
+
+        var pinned = declared is { } map
+            ? map.EnumerateObject()
+                .Select(entry => (entry.Name, Value: Pinned(entry.Value, lookup)))
+                .ToList()
+            : [];
+        if (pinned.Any(static entry => entry.Value is null))
+        {
+            return [];
+        }
+
+        var pinnedNames = pinned.Select(static entry => entry.Name).ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. NamesAt(condition, "required", lookup)
+                .Where(name => !pinnedNames.Contains(name))
+                .Select(static name => $"<c>{Naming.Xml(name)}</c> is present"),
+            .. pinned.Select(static entry => $"<c>{Naming.Xml(entry.Name)}</c> is <c>{Naming.Xml(entry.Value)}</c>"),
+        ];
+    }
+
+    /// <summary>The value one condition pins, as the text a sentence quotes, or null when it pins none.</summary>
+    private static string? Pinned(JsonElement schema, Lookup lookup)
+    {
+        if (Find(schema, "const", lookup) is { } value)
+        {
+            return Compact(value);
+        }
+
+        return Find(schema, "enum", lookup) is { ValueKind: JsonValueKind.Array } values &&
+            values.GetArrayLength() == 1
+                ? Compact(values[0])
+                : null;
+    }
+
+    /// <summary>The field names a <c>required</c>-shaped array holds.</summary>
+    private static IReadOnlyList<string> NamesAt(JsonElement schema, string keyword, Lookup lookup) =>
+        Find(schema, keyword, lookup) is { ValueKind: JsonValueKind.Array } array
+            ? Names(array)
+            : [];
+
+    private static IReadOnlyList<string> Names(JsonElement array) =>
+        array.ValueKind == JsonValueKind.Array
+            ? array.EnumerateArray()
+                .Where(static item => item.ValueKind == JsonValueKind.String)
+                .Select(static item => item.GetString()!)
+                .ToList()
+            : [];
+
+    /// <summary>"The <c>a</c> field is required", or the plural form of a list.</summary>
+    private static string Required(IReadOnlyList<string> names) =>
+        $"{Fields(names)} {(names.Count == 1 ? "is" : "are")} required";
+
+    private static string Fields(IReadOnlyList<string> names) =>
+        names.Count == 1
+            ? $"The <c>{Naming.Xml(names[0])}</c> field"
+            : $"The {string.Join(", ", names.Take(names.Count - 1).Select(static name => $"<c>{Naming.Xml(name)}</c>"))} and <c>{Naming.Xml(names[^1])}</c> fields";
+
     /// <summary>A schema written on one line, so the remark that quotes it stays a sentence.</summary>
     private static string Compact(JsonElement node) =>
         string.Join(" ", node.GetRawText().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
