@@ -6,7 +6,7 @@ client used before the current generator replaced it.
 
 The generator is no longer in this repository. It lives in
 [IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge), and the scripts below find
-the checkout through `CSHARPFORGE_ROOT` — falling back to `.temp/split/OpenApiDotNetCodeGen`:
+the checkout through `CSHARPFORGE_ROOT` — falling back to the git-ignored clone at `tools/CSharpForge`:
 
 ```cmd
 set CSHARPFORGE_ROOT=C:\src\CSharpForge
@@ -27,7 +27,7 @@ set CSHARPFORGE_ROOT=C:\src\CSharpForge
 
 These are live: CI runs `generate_wiki.py --check`, `publish_probe.py`, `sweep_corpus.py` and
 `check_src.py`, the MkDocs build loads `mkdocs_hooks.py` from `mkdocs.yml`, and `vendor_openapi_schemas.py`
-is how the checkout's `src/CSharpForge/Schemas/` is refreshed.
+is how the checkout's `src/Providers/CSharpForge.OpenApi/Validation/` is refreshed.
 
 ```
 python tools/generate_wiki.py                 # rewrite the API pages, Models table and sidebar links

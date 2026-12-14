@@ -21,7 +21,7 @@ discriminator property added to `required`, and `$ref` siblings wrapped in `allO
 facts of this installation travel on the command line:
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
 ```
 
 - The URL falls back to the `OPENAPI_URL` variable; `--specs <directory>` overrides the `specs`
@@ -50,7 +50,7 @@ written document reproduces. It takes `--rewrite-host` and `--redact-scopes` too
 the one-command form below safe to commit:
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- generate --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|=" --namespace YouTrack.DotNet --contracts-namespace YouTrack.DotNet.Contracts --model-domains beside
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- generate --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|=" --namespace YouTrack.DotNet --contracts-namespace YouTrack.DotNet.Contracts --model-domains beside
 ```
 
 The report adds a `source:` line naming the URL and an `export:` line naming what was downloaded, and
@@ -107,11 +107,11 @@ exit 2 naming the file.
 From the repository root:
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 ```
 
 The repository's own `apigen.config.json` carries those answers, so the shorter `dotnet run --project
-%CSHARPFORGE_ROOT%\src\CSharpForge.Cli` regenerates the same pair in place: `Project.Container` is false, which
+%CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli` regenerates the same pair in place: `Project.Container` is false, which
 puts the projects in `src` itself rather than a `src/YouTrack.DotNetApi` folder, and
 `Generation.ModelDomains` is `beside`, which reads the 87-rule file and keeps the 19 model folders.
 
@@ -207,7 +207,7 @@ endpoints tree is refused. Only components are exported: the inline bodies and r
 Stripe's `models: 3474` have no document name a `$ref` could reach, so it writes 1,987 files.
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- specs/StripeRaw.json .temp/stripe/sdk .temp/stripe/contracts --json-schema .temp/stripe/schemas --no-scaffold
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- specs/StripeRaw.json .temp/stripe/sdk .temp/stripe/contracts --json-schema .temp/stripe/schemas --no-scaffold
 ```
 
 With an SDK path, the contracts directory defaults to a sibling folder named after the contracts
@@ -321,11 +321,11 @@ file `--model-domains beside` reads. `--compact-model-domains` writes that file 
 ## Conformance check
 
 Two commands use the official OpenAPI JSON Schema, vendored under
-`%CSHARPFORGE_ROOT%\src\CSharpForge\Schemas\` from spec.openapis.org:
+`%CSHARPFORGE_ROOT%\src\Providers\CSharpForge.OpenApi\Validation\` from spec.openapis.org:
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- validate specs/YouTrack_2026.3.json
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --validate --namespace YouTrack.DotNet --model-domains beside
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- validate specs/YouTrack_2026.3.json
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --validate --namespace YouTrack.DotNet --model-domains beside
 ```
 
 `validate` writes nothing and exits 0 when the document conforms, 2 otherwise, printing one line per
@@ -347,7 +347,7 @@ leading word of each type name. The spec file name is used when the title is mis
 Every derived name is still an option, so a document can also be renamed as it is generated:
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --service Acme
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --service Acme
 ```
 
 `--model-domains` replaces the folder policy: `prefix` (the default) uses the leading word of the
@@ -450,7 +450,7 @@ slashes, in dependency order — contracts, interfaces, client, consumer — so
 scaffold it is written once and kept after that, so hand edits to it survive a regeneration.
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --service Acme --package-tags acme --scaffold
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- api.json out/Acme.Api out/Acme.Api.Models --namespace Acme.Api --contracts-namespace Acme.Api.Models --client AcmeClient --interface IAcmeApi --service Acme --package-tags acme --scaffold
 ```
 
 The run ends with `scaffold:   wrote 9 file(s), kept 0`; an identical second run prints
@@ -508,7 +508,7 @@ Passing the values `src/` carries makes the scaffolded pair byte for byte the ch
 runtime files need no option and come out identical either way:
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --scaffold --namespace YouTrack.DotNet --model-domains beside --package-version 0.2.0 --package-author IvanMarkitan --package-copyright-holder "Ivan Markitan" --package-url https://github.com/IvanMarkitan/YouTrack.DotNet --package-tags "youtrack;jetbrains" --package-license MIT --package-readme "..\..\docs\package-readme.md" --package-icon "..\..\docs\wiki\assets\icon-128.png" --package-description "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document." --package-contracts-description "Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document."
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --scaffold --namespace YouTrack.DotNet --model-domains beside --package-version 0.2.0 --package-author IvanMarkitan --package-copyright-holder "Ivan Markitan" --package-url https://github.com/IvanMarkitan/YouTrack.DotNet --package-tags "youtrack;jetbrains" --package-license MIT --package-readme "..\..\docs\package-readme.md" --package-icon "..\..\docs\wiki\assets\icon-128.png" --package-description "Typed .NET client for the YouTrack REST API, generated from the YouTrack 2026.3 OpenAPI document." --package-contracts-description "Request and response models for the YouTrack.DotNet client, generated from the YouTrack 2026.3 OpenAPI document."
 ```
 
 The scaffold step runs after the tree swap, so a run that fails to generate writes nothing.
@@ -529,7 +529,7 @@ out\GitHubV3Api\
 ```
 
 ```cmd
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- api.json out --scaffold --split-projects
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- api.json out --scaffold --split-projects
 ```
 
 | Project | Holds |
@@ -688,7 +688,7 @@ The version belongs in the spec filename and the package version, never in an id
 to `specs/YouTrack_2027.1.json`, point the generator at it and regenerate the same projects:
 
 ```
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- specs/YouTrack_2027.1.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- specs/YouTrack_2027.1.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts
 ```
 
 The project, assembly and namespace stay `YouTrack.DotNet`, so consumers keep the same `using`

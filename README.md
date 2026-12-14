@@ -88,8 +88,8 @@ docs/wiki/                        user documentation and the generated API refer
 ```
 
 The generator has its own repository, [IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge).
-The `tools/` scripts reach a checkout of it through `CSHARPFORGE_ROOT`, falling back to
-`.temp/split/OpenApiDotNetCodeGen`.
+The `tools/` scripts reach a checkout of it through `CSHARPFORGE_ROOT`, falling back to the
+git-ignored clone at `tools/CSharpForge`.
 
 Generated sources are committed, so a spec change shows up as a reviewable diff. Never edit a
 generated `.cs` file by hand — see [Regenerating](docs/wiki/Regenerating.md).
@@ -115,7 +115,7 @@ set CSHARPFORGE_ROOT=C:\src\CSharpForge
 To pull a fresh export first, let the generator fetch and patch it:
 
 ```cmd
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
 ```
 
 It writes `specs/<platform>_<version>.json`, taking the platform from `info.title` and the version
@@ -128,7 +128,7 @@ overrides the `specs` default.
 Then regenerate and refresh the wiki:
 
 ```cmd
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 python tools/generate_wiki.py
 python tools/generate_wiki.py --check
 ```
@@ -149,7 +149,7 @@ and `itemEncoding` read), and chooses a request or response representation from 
 To check a document against the official OpenAPI JSON Schema instead of generating:
 
 ```cmd
-dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- validate specs/YouTrack_2026.3.json
+dotnet run --project %CSHARPFORGE_ROOT%\src\Hosts\CSharpForge.Cli -- validate specs/YouTrack_2026.3.json
 ```
 
 Pass `--validate` to the generation command to run that check first. The schemas are embedded from

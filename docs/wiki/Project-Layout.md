@@ -42,7 +42,8 @@ docs/wiki/                          this documentation
 
 The generator itself is not in this tree. It lives in its own repository,
 [IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge), and the `tools/` scripts
-find the checkout through `CSHARPFORGE_ROOT` — falling back to `.temp/split/OpenApiDotNetCodeGen`.
+find the checkout through `CSHARPFORGE_ROOT` — falling back to the git-ignored clone at
+`tools/CSharpForge`.
 
 ## Generated versus hand-written
 
@@ -112,13 +113,16 @@ generator (see [Regenerating](Regenerating)).
 
 ## The generator
 
-The generator lives in [IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge) as
-three projects. `CSharpForge.Cli` is the command line: it
-parses `generate`, `init`, `validate` and `refresh`, prints the findings and chooses the exit code.
-`CSharpForge` is the library it calls, exposing `CodeGenerator.Generate`,
-`CodeGenerator.Validate` and `RefreshService.RefreshAsync` over these stages, and
-`CSharpForge.SourceGenerator` is the incremental source generator that runs a document's
-generation during a build:
+The generator lives in [IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge) as five
+trees under `src/`: `CSharpForge.Core` and `CSharpForge.Abstractions` hold the engine, `Providers/`
+holds the input front-ends, `Generators/` holds what turns a plan into code, and `Hosts/` holds the
+entry points. `Hosts/CSharpForge.Cli` is the command line: it parses `generate`, `init`, `validate`
+and `refresh`, prints the findings and chooses the exit code, while
+`Hosts/CSharpForge.SourceGenerator` is the incremental source generator that runs a document's
+generation during a build.
+
+This SDK drives the OpenAPI front-end, so the folders below are
+`src/Providers/CSharpForge.OpenApi/`'s unless the name carries the `Core/` prefix:
 
 | Library folder | Responsibility |
 | --- | --- |
@@ -129,14 +133,13 @@ generation during a build:
 | `Naming/` | `Naming` holds identifier, XML and literal helpers; `EndpointNaming` names routes; `OperationNaming` assigns the global method names; `ModelDomains` maps a schema to its model domain folder, with `Shared` for anything no rule recognizes |
 | `Emitting/` | `CodeWriter` handles indentation; every emitter takes a `DocumentPlan` and never the parsed document, so a decision that needs the document is made before the first file is written; `ModelEmitter` emits one class per schema into `Models/<Domain>/` with `allOf` inheritance and discriminator attributes; `ApiSurfaceEmitter` emits `Features/Shared/ApiEndpoints.cs` and the interface file beside it; `ClientEmitter`, `ApiEndpointsEmitter` and `InterfaceEmitter` each emit one slice |
 | `Generation/` | the `CodeGenerator` facade, its options and result, and the staging swap that makes a failed run leave the previous tree intact; `GeneratedFileWriter` is the one place a file is opened for writing, so a run's whole output exists as text first and `GenerationResult.Files` hands it back; `CodeGenSettings` carries the namespace, class, service and file names into the emitters |
-| `Compatibility/` | the netstandard2.0 shims — collection and string helpers, `IsExternalInit`, `RequiredMembers`, `UnreachableException` — that let the one source tree also compile for the analyzer package |
-| `Functional/` | `Option`, `Result`, `Unit` and `CodeGenFailure`, the types the engine's outcomes are carried in |
+| `Core/Compatibility/` | the netstandard2.0 shims — collection and string helpers, `IsExternalInit`, `RequiredMembers`, `UnreachableException` — that let the one source tree also compile for the analyzer package |
+| `Core/Functional/` | `Option`, `Result`, `Unit` and `CodeGenFailure`, the types the engine's outcomes are carried in |
 | `Refresh/` | `RefreshService` downloads an export, lints and patches it, and writes `specs/<platform>_<version>.json` atomically |
-| `Schemas/` | the vendored official OpenAPI JSON Schemas, refreshed by `tools/vendor_openapi_schemas.py` |
+| `Validation/` | the vendored official OpenAPI JSON Schemas beside `SpecSchemaValidator`, refreshed by `tools/vendor_openapi_schemas.py` |
 
-The CLI project adds only `Program.cs`, `Cli.cs`, `CliOutput.cs`, `CliStyle.cs`,
-`GenerateArguments.cs`, `InitCommand.cs`, `ProjectDefaults.cs`, `RefreshCommand.cs` and `Usage.cs`.
-The library never writes to the console, so a test can assert on findings and
+The CLI project holds only the entry point: `Program.cs` beside `Parsing/`, `Commands/`, `Output/`
+and `Infrastructure/`. The library never writes to the console, so a test can assert on findings and
 counts instead of captured output.
 
 The defaults reproduce the YouTrack.DotNet SDK. `GenerationOptions` overrides `Namespace`,
