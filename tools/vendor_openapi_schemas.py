@@ -23,8 +23,9 @@ import sys
 import urllib.request
 from pathlib import Path
 
+import csharpforge
+
 ROOT = Path(__file__).resolve().parent.parent
-DESTINATION = ROOT / "tools" / "OpenApiDotNetCodeGen" / "Schemas"
 
 SOURCES = {
     "3.0": "https://spec.openapis.org/oas/3.0/schema/2024-10-18",
@@ -50,7 +51,7 @@ def render(document: dict) -> str:
 
 
 def download(url: str) -> dict:
-    request = urllib.request.Request(url, headers={"User-Agent": "OpenApiDotNetCodeGen"})
+    request = urllib.request.Request(url, headers={"User-Agent": "CSharpForge"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.loads(response.read().decode("utf-8-sig"))
 
@@ -61,13 +62,14 @@ def main() -> int:
     arguments = parser.parse_args()
 
     stale = 0
+    destination = csharpforge.schemas()
     for minor, url in SOURCES.items():
         document = download(url)
         if minor == "3.0":
             document = convert_30(document)
         text = render(document)
 
-        target = DESTINATION / f"openapi-{minor}.json"
+        target = destination / f"openapi-{minor}.json"
         if arguments.check:
             current = (
                 target.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -75,13 +77,13 @@ def main() -> int:
                 else None
             )
             if current != text:
-                print(f"stale: {target.relative_to(ROOT)} (source {url})")
+                print(f"stale: {target} (source {url})")
                 stale += 1
             continue
 
-        DESTINATION.mkdir(parents=True, exist_ok=True)
+        destination.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8", newline="\n")
-        print(f"wrote {target.relative_to(ROOT)} from {url}")
+        print(f"wrote {target} from {url}")
 
     return 1 if stale else 0
 

@@ -28,10 +28,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import csharpforge
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DOCUMENT = REPO_ROOT / "specs" / "YouTrack_2026.3.json"
 DEFAULT_ROOT = REPO_ROOT / ".temp" / "publish-probe"
-CLI_PROJECT = REPO_ROOT / "tools" / "OpenApiDotNetCodeGen.Cli"
 TRIM_CODE_RE = re.compile(r"\b(IL2026|IL3050)\b")
 PUBLISHES = (("PublishTrimmed", "-p:PublishTrimmed=true"), ("PublishAot", "-p:PublishAot=true"))
 
@@ -65,7 +66,7 @@ def scaffold(document: Path, root: Path) -> Path:
             "dotnet",
             "run",
             "--project",
-            str(CLI_PROJECT),
+            str(csharpforge.cli_project()),
             "-c",
             "Release",
             "--",

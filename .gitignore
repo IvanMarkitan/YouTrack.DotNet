@@ -18,8 +18,6 @@ __pycache__/
 .qwen/
 .qwen-dev/
 
-# Internal generator roadmap and its archive, kept beside the code and out of the repository
-tools/OpenApiDotNetCodeGen/FEATURES.md
-tools/OpenApiDotNetCodeGen/FEATURES-UPCOMING.md
-tools/OpenApiDotNetCodeGen/FEATURES-NEXT.md
-tools/OpenApiDotNetCodeGen/archive/
+# Leftovers of the generator checkout after it moved to IvanMarkitan/CSharpForge
+tools/CSharpForge/
+.csharpforge/

@@ -14,17 +14,29 @@ concurrency:
 jobs:
   build-test:
     name: build-test (${{ matrix.os }})
-    # The generator writes CRLF wherever it runs, so the byte comparisons and the
-    # exact-text assertions in the suite are already platform-neutral; the second
+    # The generator writes CRLF wherever it runs, so the byte comparisons in
+    # check_src.py and sweep_corpus.py are already platform-neutral; the second
     # runner is what keeps them that way instead of trusting the one that passes.
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    # The generator has its own private repository, so the jobs that regenerate
+    # src/ or scaffold a probe check it out beside the SDK; CSHARPFORGE_TOKEN is a
+    # token with read access to IvanMarkitan/CSharpForge.
+    env:
+      CSHARPFORGE_ROOT: ${{ github.workspace }}/.csharpforge
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Checkout the generator
+        uses: actions/checkout@v7
+        with:
+          repository: IvanMarkitan/CSharpForge
+          token: ${{ secrets.CSHARPFORGE_TOKEN }}
+          path: .csharpforge
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
@@ -56,9 +68,18 @@ jobs:
 
   publish-probe:
     runs-on: ubuntu-latest
+    env:
+      CSHARPFORGE_ROOT: ${{ github.workspace }}/.csharpforge
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Checkout the generator
+        uses: actions/checkout@v7
+        with:
+          repository: IvanMarkitan/CSharpForge
+          token: ${{ secrets.CSHARPFORGE_TOKEN }}
+          path: .csharpforge
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v6

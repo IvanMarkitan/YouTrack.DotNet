@@ -31,11 +31,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+import csharpforge
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CONFIG = REPO_ROOT / "apigen.config.json"
 CHECKED_IN = REPO_ROOT / "src"
 DEFAULT_ROOT = REPO_ROOT / ".temp" / "src-check"
-CLI_PROJECT = REPO_ROOT / "tools" / "OpenApiDotNetCodeGen.Cli"
 BUILD_DIRECTORIES = {"bin", "obj"}
 MANIFEST_SUFFIX = ".apigen.manifest.json"
 
@@ -96,7 +97,7 @@ def generate(root: Path) -> Path:
         json.dumps(relocated(root), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     code, text = run(
-        ["dotnet", "run", "--project", str(CLI_PROJECT), "-c", "Release", "--", "generate"],
+        ["dotnet", "run", "--project", str(csharpforge.cli_project()), "-c", "Release", "--", "generate"],
         root,
     )
     if code != 0:

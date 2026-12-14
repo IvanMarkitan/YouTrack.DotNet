@@ -29,10 +29,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import csharpforge
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SPECS = REPO_ROOT / "specs"
 DEFAULT_ROOT = REPO_ROOT / ".temp" / "corpus-sweep"
-CLI_PROJECT = REPO_ROOT / "tools" / "OpenApiDotNetCodeGen.Cli"
 MODELS_RE = re.compile(r"^models:\s+(\d+)$", re.MULTILINE)
 OPERATIONS_RE = re.compile(r"^operations:\s+(\d+)$", re.MULTILINE)
 WARNING_RE = re.compile(r"^warning:", re.MULTILINE)
@@ -135,7 +136,7 @@ def main() -> None:
                     "dotnet",
                     "run",
                     "--project",
-                    str(CLI_PROJECT),
+                    str(csharpforge.cli_project()),
                     "-c",
                     "Release",
                     "--",
