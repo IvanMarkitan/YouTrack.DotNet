@@ -461,7 +461,8 @@ survive. The `solution:` line names the file either way.
 
 A scaffolded run writes `<solution>.apigen.manifest.json` beside the solution —
 `src/YouTrack.DotNet.apigen.manifest.json` here — with two arrays, each entry a path and the SHA-256
-of its bytes:
+of its text with CRLF folded to LF, so a tree generated or checked on a platform that stores LF
+records the same hashes:
 
 - `scaffold` — the project files the run owns. A file written once and then kept, so a file the
   generator stops producing would otherwise stay forever.

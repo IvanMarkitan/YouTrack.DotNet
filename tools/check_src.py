@@ -7,7 +7,7 @@ against the same code. Nothing checked that it still is: the generator moved and
 the tree could drift for weeks before a release noticed. This script runs the
 bare generate again — the same answers in ``apigen.config.json``, a scratch
 folder instead of the repository root — and answers every file that differs, is
-missing, or whose recorded hash no longer matches its bytes, so CI red means the
+missing, or whose recorded hash no longer matches its text, so CI red means the
 checked-in tree is no longer what the generator writes.
 
     python tools/check_src.py          # compare src/ with a fresh run
@@ -64,6 +64,11 @@ def leaf_files(root: Path) -> set[str]:
         for path in root.rglob("*")
         if path.is_file() and not BUILD_DIRECTORIES.intersection(path.relative_to(root).parts)
     }
+
+
+def folded_hash(path: Path) -> str:
+    """The hash the manifest records: the bytes with CRLF folded to LF, wherever the tree was checked out."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def manifest_of(root: Path) -> dict:
@@ -153,7 +158,7 @@ def main() -> None:
 
     for entry in recorded["scaffold"] + recorded["generated"]:
         file = CHECKED_IN / entry["path"]
-        if file.is_file() and hashlib.sha256(file.read_bytes()).hexdigest() != entry["sha256"]:
+        if file.is_file() and folded_hash(file) != entry["sha256"]:
             failures.append(("manifest hash", entry["path"]))
 
     if failures:

@@ -58,7 +58,8 @@ a generic and its non-generic counterpart are one family and share a file, as `A
 `ApiResponse<T>` do.
 
 The generator keeps a record of its own: `<solution>.apigen.manifest.json` beside the solution lists
-every scaffold file it owns and every generated file it wrote, each with a SHA-256. A run with
+every scaffold file it owns and every generated file it wrote, each with the SHA-256 of its text with
+CRLF folded to LF, so the record reads the same wherever it is checked. A run with
 `--clean` deletes the entries it no longer writes while they are unchanged and leaves an edited one
 alone.
 
