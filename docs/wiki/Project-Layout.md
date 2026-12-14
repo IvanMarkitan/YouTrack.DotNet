@@ -35,13 +35,14 @@ samples/YouTrack.DotNet.Sample/
 └── Scenarios/                      61 use cases in 18 folders, plus ISampleScenario and ScenarioBase
 tests/YouTrack.DotNet.Tests/        offline xUnit suite for the client
 tests/YouTrack.DotNet.Sample.Tests/ the sample scenarios replayed against canned JSON
-tools/OpenApiDotNetCodeGen/                   the generator library, net10.0 and netstandard2.0: reader, lint, plans, emitters and schemas
-tools/OpenApiDotNetCodeGen.Cli/               the generator CLI: arguments, output and exit codes
-tools/OpenApiDotNetCodeGen.SourceGenerator/   the Roslyn analyzer package, netstandard2.0, that builds against the core
 tools/generate_wiki.py              rebuilds the reference pages under docs/wiki/
 docs/wiki/                          this documentation
 .github/                            CI workflow, issue and pull-request templates, contribution docs
 ```
+
+The generator itself is not in this tree. It lives in its own repository,
+[IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge), and the `tools/` scripts
+find the checkout through `CSHARPFORGE_ROOT` — falling back to `.temp/split/OpenApiDotNetCodeGen`.
 
 ## Generated versus hand-written
 
@@ -111,11 +112,12 @@ generator (see [Regenerating](Regenerating)).
 
 ## The generator
 
-`tools/` holds the generator as three projects. `OpenApiDotNetCodeGen.Cli` is the command line: it
+The generator lives in [IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge) as
+three projects. `CSharpForge.Cli` is the command line: it
 parses `generate`, `init`, `validate` and `refresh`, prints the findings and chooses the exit code.
-`OpenApiDotNetCodeGen` is the library it calls, exposing `CodeGenerator.Generate`,
+`CSharpForge` is the library it calls, exposing `CodeGenerator.Generate`,
 `CodeGenerator.Validate` and `RefreshService.RefreshAsync` over these stages, and
-`OpenApiDotNetCodeGen.SourceGenerator` is the incremental source generator that runs a document's
+`CSharpForge.SourceGenerator` is the incremental source generator that runs a document's
 generation during a build:
 
 | Library folder | Responsibility |
@@ -153,10 +155,10 @@ before `Mango`, and the order the document lists its paths and schemas in never 
 ## One solution
 
 `YouTrack.DotNet.slnx` at the repository root is the only build entry point. It lists the contracts
-and client projects under `src/`, the generator CLI and library under `tools/`, the
-`samples/YouTrack.DotNet.Sample/` sample and the tests under `tests/`. Use it for `dotnet build` and
-`dotnet test`; the CI workflow in `.github/workflows/ci.yml` runs the same commands on
-`ubuntu-latest` and `windows-latest` plus `python tools/sweep_corpus.py`, `python tools/check_src.py`
+and client projects under `src/`, the `samples/YouTrack.DotNet.Sample/` sample and the tests under
+`tests/`. Use it for `dotnet build` and `dotnet test`; the CI workflow in `.github/workflows/ci.yml`
+checks the generator out beside the SDK and runs the same commands on `ubuntu-latest` and
+`windows-latest` plus `python tools/sweep_corpus.py`, `python tools/check_src.py`
 and `python tools/generate_wiki.py --check`.
 
 `samples/YouTrack.DotNet.Sample/` is the only runnable sample; the Kiota demos that used to live

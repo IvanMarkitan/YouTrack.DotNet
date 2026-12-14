@@ -80,17 +80,16 @@ src/YouTrack.DotNet/              the client: hand-written HTTP plumbing plus on
 src/YouTrack.DotNet.Contracts/    domain-grouped generated models, polymorphic through the serializer's attributes
 samples/YouTrack.DotNet.Sample/   61-scenario console sample on the published package: Cli/ for the command line, Scenarios/ for the use cases
 tests/YouTrack.DotNet.Tests/      offline xUnit suite for the client, no server needed
-tests/OpenApiDotNetCodeGen.Tests/  generator conformance, lint, patcher and naming tests
 tests/YouTrack.DotNet.Sample.Tests/  the sample scenarios replayed against canned JSON, no server needed
-tools/OpenApiDotNetCodeGen/  the generator library: reader, lint, plans, emitters and schemas
-tools/OpenApiDotNetCodeGen.Cli/  the generator CLI that produces the checked-in sources
-tools/OpenApiDotNetCodeGen.SourceGenerator/  the incremental source generator that builds a client during a build
-tools/vendor_openapi_schemas.py   refreshes the official OpenAPI schemas it validates against
-tools/*.py                        wiki generator and the retained Kiota pipeline scripts
+tools/*.py                        wiki generator, regeneration helpers and the retained Kiota pipeline scripts
 specs/YouTrack_2026.3.json        the OpenAPI document the client is generated from
 docs/wiki/                        user documentation and the generated API reference
 .github/                          CI, issue/PR templates, contribution and security docs
 ```
+
+The generator has its own repository, [IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge).
+The `tools/` scripts reach a checkout of it through `CSHARPFORGE_ROOT`, falling back to
+`.temp/split/OpenApiDotNetCodeGen`.
 
 Generated sources are committed, so a spec change shows up as a reviewable diff. Never edit a
 generated `.cs` file by hand — see [Regenerating](docs/wiki/Regenerating.md).
@@ -107,10 +106,16 @@ token is required.
 
 ## Regenerating the client
 
+Point `CSHARPFORGE_ROOT` at a checkout of the generator; every command below runs the CLI from it.
+
+```cmd
+set CSHARPFORGE_ROOT=C:\src\CSharpForge
+```
+
 To pull a fresh export first, let the generator fetch and patch it:
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
+dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- refresh --url https://youtrack.example.com/api/openapi.json --rewrite-host youtrack.example.com --redact-scopes "^perm[-:]|="
 ```
 
 It writes `specs/<platform>_<version>.json`, taking the platform from `info.title` and the version
@@ -123,7 +128,7 @@ overrides the `specs` default.
 Then regenerate and refresh the wiki:
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
+dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- specs/YouTrack_2026.3.json src/YouTrack.DotNet src/YouTrack.DotNet.Contracts --namespace YouTrack.DotNet --model-domains beside
 python tools/generate_wiki.py
 python tools/generate_wiki.py --check
 ```
@@ -144,11 +149,11 @@ and `itemEncoding` read), and chooses a request or response representation from 
 To check a document against the official OpenAPI JSON Schema instead of generating:
 
 ```cmd
-dotnet run --project tools/OpenApiDotNetCodeGen.Cli -- validate specs/YouTrack_2026.3.json
+dotnet run --project %CSHARPFORGE_ROOT%\src\CSharpForge.Cli -- validate specs/YouTrack_2026.3.json
 ```
 
 Pass `--validate` to the generation command to run that check first. The schemas are embedded from
-spec.openapis.org for 3.0, 3.1 and 3.2; `tools/vendor_openapi_schemas.py` refreshes them.
+spec.openapis.org for 3.0, 3.1 and 3.2; `tools/vendor_openapi_schemas.py` refreshes them in the checkout.
 
 The run lints the document first. Errors — a missing or unsupported `openapi` version, a `$ref` that
 does not resolve, two schemas that map to one C# type, a schema, parameter, response, request body,
