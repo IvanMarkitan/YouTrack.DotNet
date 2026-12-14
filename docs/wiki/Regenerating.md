@@ -470,8 +470,9 @@ records the same hashes:
   Api project's features and, when `--json-schema` ran, the schema tree. It is a record of what the
   run wrote, not an ownership claim.
 
-Entries are relative to the manifest with forward slashes, sorted; the file is two-space indented,
-CRLF and BOM-free, so a second run over an unchanged tree leaves it byte-identical. A file this run
+Entries are relative to the manifest with forward slashes, sorted ordinal so the order does not depend
+on the platform's own path comparison; the file is two-space indented, CRLF and BOM-free, so a second
+run over an unchanged tree leaves it byte-identical. A file this run
 keeps because it already exists enters `scaffold` too when its bytes are exactly what the scaffold
 would have written, so the checked-in pair is covered without a first run having to rewrite anything.
 

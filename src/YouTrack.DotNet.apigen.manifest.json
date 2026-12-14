@@ -1140,14 +1140,6 @@
       "sha256": "30e581068cf247a1832e2c3e29a8716deae822fb3e10458d9cb19ae51149ac2f"
     },
     {
-      "path": "YouTrack.DotNet.Contracts/Models/Vcs/GiteaChangesProcessor.cs",
-      "sha256": "4d57955826fc07555beedd710294a52cf64201c2c2c46f322a225e33c9c44b86"
-    },
-    {
-      "path": "YouTrack.DotNet.Contracts/Models/Vcs/GiteaServer.cs",
-      "sha256": "aa24d277f0654a1a17666a7ef7b977a110caac437b5f0ee82c2c4e120356b33a"
-    },
-    {
       "path": "YouTrack.DotNet.Contracts/Models/Vcs/GitHubChangesProcessor.cs",
       "sha256": "0656b97172602f51f01525d58ae70fb328282dcc4f1d197291e1c3bde63cca05"
     },
@@ -1162,6 +1154,14 @@
     {
       "path": "YouTrack.DotNet.Contracts/Models/Vcs/GitLabServer.cs",
       "sha256": "fb865c8bd5fc10cb6a4e042e69ee2c9cfe1c859127a9d52de65bef56e60d34ae"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Vcs/GiteaChangesProcessor.cs",
+      "sha256": "4d57955826fc07555beedd710294a52cf64201c2c2c46f322a225e33c9c44b86"
+    },
+    {
+      "path": "YouTrack.DotNet.Contracts/Models/Vcs/GiteaServer.cs",
+      "sha256": "aa24d277f0654a1a17666a7ef7b977a110caac437b5f0ee82c2c4e120356b33a"
     },
     {
       "path": "YouTrack.DotNet.Contracts/Models/Vcs/GogsChangesProcessor.cs",
