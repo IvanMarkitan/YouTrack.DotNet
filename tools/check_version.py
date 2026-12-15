@@ -83,6 +83,13 @@ def main() -> None:
             ),
         ),
         (
+            "docs/samples/Samples.md",
+            find_one(
+                r"consume `YouTrack\.DotNet` ([0-9][0-9A-Za-z.\-]*) from NuGet",
+                REPO_ROOT / "docs" / "samples" / "Samples.md",
+            ),
+        ),
+        (
             "docs/wiki/Getting-Started.md current version",
             find_one(
                 r"`YouTrack\.DotNet` ([0-9][0-9A-Za-z.\-]*) is on nuget\.org",

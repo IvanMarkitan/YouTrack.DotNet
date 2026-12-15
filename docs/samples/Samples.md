@@ -6,9 +6,8 @@ what it asked for and what came back.
 
 The project compiles against the `YouTrack.DotNet` project under `src/` rather than a published
 package, so a local client change is exercised without a release. Pass `-p:UsePackageReference=true`
-to `dotnet build` or `dotnet test` to consume the published `YouTrack.DotNet` 0.1.6 from NuGet
-instead; that version predates the `ApiResponse` envelope the scenarios call, so the package path
-compiles again once a newer version is published.
+to `dotnet build` or `dotnet test` to consume `YouTrack.DotNet` 0.2.0 from NuGet instead, matching the
+current package version and the `ApiResponse` envelope the scenarios call.
 
 ```cmd
 dotnet build samples/YouTrack.DotNet.Sample -p:UsePackageReference=true

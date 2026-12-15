@@ -16,6 +16,7 @@ set CSHARPFORGE_ROOT=C:\src\CSharpForge
 | --- | --- |
 | `csharpforge.py` | Resolves the generator checkout, its CLI project and its schemas folder for the scripts below. |
 | `generate_wiki.py` | Rebuilds the reference pages of `docs/wiki/` from the generated client. |
+| `check_version.py` | Fails when the version in `Directory.Build.props` disagrees with the config, sample pin or documentation. |
 | `check_src.py` | Regenerates the checked-in tree into a scratch folder and fails when `src/` differs, a file is missing or a recorded hash no longer matches. |
 | `publish_probe.py` | Scaffolds a document and publishes the generated consumer trimmed and as native AOT, failing on any IL2026 or IL3050. |
 | `sweep_corpus.py` | Generates and builds every document under `specs/`, printing a count and a build result per document. |
@@ -25,11 +26,13 @@ set CSHARPFORGE_ROOT=C:\src\CSharpForge
 
 ## Documentation and schema helpers
 
-These are live: CI runs `generate_wiki.py --check`, `publish_probe.py`, `sweep_corpus.py` and
-`check_src.py`, the MkDocs build loads `mkdocs_hooks.py` from `mkdocs.yml`, and `vendor_openapi_schemas.py`
-is how the checkout's `src/Providers/CSharpForge.OpenApi/Validation/` is refreshed.
+These are live: CI runs `check_version.py`, `generate_wiki.py --check`, `publish_probe.py`,
+`sweep_corpus.py` and `check_src.py`, the MkDocs build loads `mkdocs_hooks.py` from `mkdocs.yml`, and
+`vendor_openapi_schemas.py` is how the checkout's `src/Providers/CSharpForge.OpenApi/Validation/` is
+refreshed.
 
 ```
+python tools/check_version.py                 # verify the package version agrees across the tree
 python tools/generate_wiki.py                 # rewrite the API pages, Models table and sidebar links
 python tools/generate_wiki.py --check         # verify only, exit 1 on drift
 python tools/vendor_openapi_schemas.py        # download and convert the three schemas
@@ -56,6 +59,10 @@ It exits 1 on a file that differs or is missing, on a file `src/` holds that the
 on any manifest entry whose `sha256` no longer matches its bytes. A scaffold file the saved manifest does
 not record is the author's own — the generator never rewrites a file that exists — so an edited csproj
 stays out of the comparison and is named instead. `--keep` leaves the fresh tree in place.
+
+`check_version.py` reads the single `<Version>` from `Directory.Build.props`, rejects a `<Version>`
+override in any project under `src/`, and compares it with `apigen.config.json`, the sample's
+`UsePackageReference` pin, the README badge and every install snippet in the documentation.
 
 `generate_wiki.py` touches only the files it owns — the `API-*.md` pages, `API-Reference.md`,
 `Models.md` and the API links in `_Sidebar.md` — so hand-written prose is never read or rewritten, and
