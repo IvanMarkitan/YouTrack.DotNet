@@ -30,6 +30,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -70,20 +71,29 @@ jobs:
         run: dotnet restore YouTrack.DotNet.slnx
 
       - name: Build
-        run: dotnet build YouTrack.DotNet.slnx --no-restore -c Release
+        run: dotnet build YouTrack.DotNet.slnx --no-restore -c Release -p:ContinuousIntegrationBuild=true
 
       - name: Test
         run: dotnet test YouTrack.DotNet.slnx --no-build -c Release
 
       - name: Pack
-        # The solution also holds the analyzer project, whose package is packed on demand rather
-        # than published: nothing loads it from a compiler until the core targets netstandard2.0.
+        # Each project packs a symbol package beside its nupkg, from the PDB SourceLink maps to this
+        # repository at the commit the nuspec records.
         run: |
           dotnet pack src/YouTrack.DotNet/YouTrack.DotNet.csproj -c Release --no-build -o artifacts
           dotnet pack src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj -c Release --no-build -o artifacts
 
       - name: List packages
         run: ls -l artifacts
+
+      - name: Push to the GitHub Packages feed
+        # First, and without the symbol packages, which the feed does not take: the feed can be
+        # corrected while a version on nuget.org cannot.
+        run: |
+          dotnet nuget push "artifacts/*.nupkg" \
+            --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json \
+            --api-key "${{ secrets.GITHUB_TOKEN }}" \
+            --skip-duplicate
 
       - name: Log in to nuget.org
         id: nuget
@@ -99,10 +109,16 @@ jobs:
             --source https://api.nuget.org/v3/index.json \
             --api-key "$NUGET_API_KEY" \
             --skip-duplicate
+          dotnet nuget push "artifacts/*.snupkg" \
+            --source https://api.nuget.org/v3/index.json \
+            --api-key "$NUGET_API_KEY" \
+            --skip-duplicate
 
       - name: Keep the packages
         uses: actions/upload-artifact@v4
         with:
           name: packages-${{ steps.version.outputs.version }}
-          path: artifacts/*.nupkg
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
           if-no-files-found: error
