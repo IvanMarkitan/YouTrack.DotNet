@@ -19,6 +19,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
+    secrets:
+      CSHARPFORGE_TOKEN: ${{ secrets.CSHARPFORGE_TOKEN }}
 
   pages:
     needs: ci

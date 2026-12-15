@@ -3,6 +3,11 @@ name: CI
 on:
   workflow_dispatch:
   workflow_call:
+    # A called workflow inherits nothing, so the caller passes this on; a direct
+    # dispatch reads it from the repository's own secrets.
+    secrets:
+      CSHARPFORGE_TOKEN:
+        required: true
 
 permissions:
   contents: read
