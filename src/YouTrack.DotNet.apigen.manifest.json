@@ -3,7 +3,7 @@
   "scaffold": [
     {
       "path": "YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj",
-      "sha256": "88a79a2c555679b3d9ac08741a9f8aefcc78254aa92a20f65717e945135e1ff7"
+      "sha256": "c33f56874a9e853a441d9bbfe4da1146c9354c5db67e7ef7d0547f43e1285638"
     },
     {
       "path": "YouTrack.DotNet.slnx",
@@ -23,7 +23,7 @@
     },
     {
       "path": "YouTrack.DotNet/YouTrack.DotNet.csproj",
-      "sha256": "fb3228402fd58b4b1ae0e8c2d518ac380193bb73418c4b01239b47515f5f8631"
+      "sha256": "ec7fc0ce70899eac4fade5e0e53bafa34bbb2e3c0a9d463f9f7ea4d654756933"
     },
     {
       "path": "YouTrack.DotNet/YouTrackClient.cs",
