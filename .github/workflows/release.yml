@@ -34,10 +34,13 @@ jobs:
     needs: pages
     permissions:
       contents: read
+      id-token: write
       packages: write
     uses: ./.github/workflows/publish.yml
     with:
       version: ${{ inputs.version }}
+    secrets:
+      NUGET_USER: ${{ secrets.NUGET_USER }}
 
   github-release:
     needs: publish
