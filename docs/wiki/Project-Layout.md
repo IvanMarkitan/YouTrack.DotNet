@@ -1,18 +1,19 @@
 # Project layout
 
 ```
+Directory.Build.props               shared package version, build settings and validation baseline
 specs/YouTrack_2026.3.json            OpenAPI 3.0.1 document the client is generated from
 specs/YouTrack.model-domains.json     87 rules over 19 model folders, read with --model-domains beside
 YouTrack.DotNet.slnx                 contracts, client, sample and tests
 src/
 ├── YouTrack.DotNet.apigen.manifest.json  the scaffold record --clean prunes from
 ├── YouTrack.DotNet.Contracts/
-│   ├── YouTrack.DotNet.Contracts.csproj  net10.0, no package references
+│   ├── YouTrack.DotNet.Contracts.csproj  package identity and metadata; shared settings in Directory.Build.props
 │   ├── Models/<Domain>/                223 generated files, grouped by domain
 │   ├── Models/Requests/                11 <Operation>Parameters records
 │   └── Models/Responses/               9 response-only models
 └── YouTrack.DotNet/
-    ├── YouTrack.DotNet.csproj         net10.0; references Contracts and Microsoft.Extensions.Http
+    ├── YouTrack.DotNet.csproj         references Contracts and Microsoft.Extensions.*; shared settings in Directory.Build.props
     ├── YouTrackClient.cs              hand-written HTTP plumbing (partial class)
     ├── Transport/ApiResponse.cs       hand-written response envelope
     ├── Transport/ApiError.cs          hand-written failed-response record
@@ -36,6 +37,7 @@ samples/YouTrack.DotNet.Sample/
 tests/YouTrack.DotNet.Tests/        offline xUnit suite for the client
 tests/YouTrack.DotNet.Sample.Tests/ the sample scenarios replayed against canned JSON
 tools/generate_wiki.py              rebuilds the reference pages under docs/wiki/
+tools/check_version.py              checks the shared package version across config, sample and docs
 docs/wiki/                          this documentation
 .github/                            CI workflow, issue and pull-request templates, contribution docs
 ```
@@ -79,14 +81,19 @@ alone.
 | `src/YouTrack.DotNet/Transport/ApiError.cs` | hand | status code, request URI, raw body, parsed JSON |
 | `src/YouTrack.DotNet/YouTrackJson.cs` | hand | serializer options, including out-of-order discriminator metadata |
 | `src/YouTrack.DotNet/YouTrackServiceCollectionExtensions.cs` | hand | `AddYouTrackApi` typed-client registration |
-| `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj` | hand | target framework, nullable, implicit usings, analyzers, `IsTrimmable` and `IsAotCompatible` |
-| `src/YouTrack.DotNet/YouTrack.DotNet.csproj` | hand | Contracts reference, `Microsoft.Extensions.Http`, the same markers |
+| `Directory.Build.props` | hand | the one `<Version>`, shared build/package metadata, `IsTrimmable`, `IsAotCompatible`, analyzers and the 0.2.0 package-validation baseline |
+| `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj` | hand | PackageId, description, tags and packed readme/icon; shared properties come from `Directory.Build.props` |
+| `src/YouTrack.DotNet/YouTrack.DotNet.csproj` | hand | Contracts and `Microsoft.Extensions.*` references, PackageId, description, tags and packed readme/icon; shared properties come from `Directory.Build.props` |
 
-Both project files set `IsTrimmable` and `IsAotCompatible`, so every build runs the trim, AOT and
-single-file analyzers over the client and the models instead of leaving them to the consumer's
-publish. Both also set `EnableNETAnalyzers` and `TreatWarningsAsErrors`, so the SDK's code-quality
-rules run on every build and a warning fails it rather than waiting for a reader to notice. The
-scaffold writes all four properties into the pair it generates.
+Both package projects inherit `IsTrimmable` and `IsAotCompatible` from `Directory.Build.props`, so
+every build runs the trim, AOT and single-file analyzers over the client and the models instead of
+leaving them to the consumer's publish. They also inherit `EnableNETAnalyzers` and
+`TreatWarningsAsErrors`, so the SDK's code-quality rules run on every build and a warning fails it
+rather than waiting for a reader to notice. The same file sets the shared package metadata,
+`EnablePackageValidation` against the published 0.2.0 baseline, and the single `<Version>` read by
+`tools/check_version.py`. The scaffold still writes these build properties into a fresh project
+pair; the checked-in pair is the author's and keeps them in `Directory.Build.props` so a version
+change is one edit.
 
 Never edit a generated `.cs` file: the next generation deletes it. If the output is wrong, fix the
 generator (see [Regenerating](Regenerating)).

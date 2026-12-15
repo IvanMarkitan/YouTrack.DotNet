@@ -3,6 +3,7 @@
 * [Home](Home)
 * [Getting started](Getting-Started)
 * [Releases](Releases)
+* [Upgrading](Upgrading)
 * [Cookbook](Cookbook)
 * [Authentication](Authentication)
 * [Project layout](Project-Layout)

@@ -148,9 +148,24 @@ def main() -> None:
 
     failures: list[tuple[str, str]] = []
     for path in sorted(set(fresh) - set(authored)):
+        if path in manifest_paths:
+            continue
         if path not in written:
             failures.append(("missing", path))
         elif (CHECKED_IN / path).read_bytes() != fresh[path]:
+            failures.append(("differs", path))
+
+    for path in sorted(manifest_paths):
+        if path not in written:
+            failures.append(("missing", path))
+            continue
+        fresh_manifest = json.loads(fresh[path].decode("utf-8"))
+        expected_manifest = dict(fresh_manifest)
+        expected_manifest["scaffold"] = [
+            entry for entry in fresh_manifest["scaffold"] if entry["path"] not in authored
+        ]
+        actual_manifest = json.loads((CHECKED_IN / path).read_text(encoding="utf-8"))
+        if actual_manifest != expected_manifest:
             failures.append(("differs", path))
 
     for path in sorted(written - set(fresh)):

@@ -5,7 +5,8 @@ lockstep: the client depends on the exact Contracts version it was built against
 has a GitHub release page carrying its notes.
 
 `YouTrack.DotNet` 0.2.0 is the current version. See [Getting started](Getting-Started) for
-installation and [API reference](API-Reference) for the surface.
+installation, [Upgrading](Upgrading) for moving from 0.1.x, and [API reference](API-Reference) for
+the surface.
 
 ## Version history
 
@@ -61,16 +62,18 @@ release assets.
 
 ## How a release is cut
 
-Releases are version-driven and the workflows are manual. Raise `<Version>` in both
-`src/YouTrack.DotNet/YouTrack.DotNet.csproj` and `src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj`,
-bump the README release pill and the install snippet on this page and in
-[Getting started](Getting-Started), commit, then run the `Release` workflow from the Actions tab and
-enter the version without the leading `v`. It runs the three stages in order and stops at the first
-failure: `CI` builds, tests and checks the wiki and the site, then `Pages` deploys the site, then
+Releases are version-driven and the workflows are manual. Raise `<Version>` in
+`Directory.Build.props` (the shared props file both package projects inherit), update
+`Package.Version` in `apigen.config.json`, bump the sample's `UsePackageReference` pin, the README
+release pill and the install snippets in the root README, the package readme, this page and
+[Getting started](Getting-Started), then run `python tools/check_version.py` to confirm they agree.
+Commit, then run the `Release` workflow from the Actions tab and enter the version without the
+leading `v`. It runs the three stages in order and stops at the first failure: `CI` builds, tests
+and checks the version metadata, the wiki and the site, then `Pages` deploys the site, then
 `Publish` builds, tests, packs and pushes both packages to the GitHub Packages feed and to nuget.org.
-`Publish` still refuses when the version input and the projects' `<Version>` disagree. The `CI`,
-`Pages` and `Publish` workflows can also be dispatched on their own, but nothing enforces the order
-then.
+`Publish` still refuses when the version input and the shared `<Version>` (or any checked version
+location) disagree. The `CI`, `Pages` and `Publish` workflows can also be dispatched on their own,
+but nothing enforces the order then.
 The final stage tags the commit `v<version>` and creates the GitHub release page with generated
 notes, so a tag exists only for a release that reached the end. A tag pushed by hand starts no
 workflow.

@@ -52,7 +52,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Publishing $version"
 
-      - name: Check the version matches the projects
+      - name: Check the version matches the projects and docs
         shell: bash
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -66,6 +66,7 @@ jobs:
             fi
             echo "$project: $actual"
           done
+          python3 tools/check_version.py --version "$VERSION"
 
       - name: Restore
         run: dotnet restore YouTrack.DotNet.slnx
@@ -112,7 +113,7 @@ jobs:
             --skip-duplicate
 
       - name: Keep the packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages-${{ steps.version.outputs.version }}
           path: |

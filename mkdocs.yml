@@ -53,6 +53,7 @@ nav:
   - Home: Home.md
   - Getting started: Getting-Started.md
   - Releases: Releases.md
+  - Upgrading: Upgrading.md
   - Cookbook: Cookbook.md
   - Samples: Samples.md
   - Authentication: Authentication.md

@@ -2,10 +2,6 @@
   "version": 2,
   "scaffold": [
     {
-      "path": "YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj",
-      "sha256": "c33f56874a9e853a441d9bbfe4da1146c9354c5db67e7ef7d0547f43e1285638"
-    },
-    {
       "path": "YouTrack.DotNet.slnx",
       "sha256": "d9f3d060df4a080788a4fe7fa4e38be68326e3ee0e0f0e33b2c403466c5b998e"
     },
@@ -20,10 +16,6 @@
     {
       "path": "YouTrack.DotNet/Transport/YouTrackBearerTokenHandler.cs",
       "sha256": "fa38d568877d8cdb632732131b340cb31900706a92fa24ea6aee306c4211c99f"
-    },
-    {
-      "path": "YouTrack.DotNet/YouTrack.DotNet.csproj",
-      "sha256": "ec7fc0ce70899eac4fade5e0e53bafa34bbb2e3c0a9d463f9f7ea4d654756933"
     },
     {
       "path": "YouTrack.DotNet/YouTrackClient.cs",
