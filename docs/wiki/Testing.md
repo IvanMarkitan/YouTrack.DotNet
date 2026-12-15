@@ -11,6 +11,11 @@ Expected result: **111 passed** — 22 in `tests/YouTrack.DotNet.Tests` for the 
 `YouTrack.DotNet.slnx`, so `dotnet build` builds them and `dotnet test` runs them. The generator has
 its own suite in [IvanMarkitan/CSharpForge](https://github.com/IvanMarkitan/CSharpForge).
 
+CI runs the suites in Release, then packs both packages so package validation compares the public
+surface with the baseline, restores and builds the sample with `-p:UsePackageReference=true` against
+those local packages, and runs `check_version.py`, `check_src.py`, `generate_wiki.py --check`, the
+corpus sweep and the strict MkDocs build.
+
 ## How the tests work
 
 `StubHttpMessageHandler` replaces the network. It records every outgoing request —

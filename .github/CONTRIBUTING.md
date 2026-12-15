@@ -6,19 +6,23 @@ so the rules below are mostly about keeping generated and hand-written code in s
 ## Prerequisites
 
 * .NET SDK 10.0 or later (`dotnet --version`).
-* Python 3.10 or later, only for the wiki generator and the retained Kiota scripts.
+* Python 3.12 or later, only for the wiki generator, version check and the retained Kiota scripts.
 
 ## Build and test
 
 From the repository root:
 
 ```cmd
-dotnet build YouTrack.DotNet.slnx
-dotnet test YouTrack.DotNet.slnx
+dotnet build YouTrack.DotNet.slnx -c Release
+dotnet test YouTrack.DotNet.slnx --no-build -c Release
+python tools/check_version.py
+python tools/generate_wiki.py --check
 ```
 
-The test suite is offline; no YouTrack instance or token is needed. Both commands must pass before
-a pull request is ready.
+The test suite is offline; no YouTrack instance or token is needed. CI also packs both packages in
+Release so package validation runs, restores and builds the sample with
+`-p:UsePackageReference=true` from that local feed, and runs the corpus sweep, source drift check and
+strict MkDocs build. All of these must pass before a pull request is ready.
 
 ## Ground rules
 
@@ -63,3 +67,8 @@ regenerated tree and the wiki refresh belong together, unrelated refactoring doe
 The client, the generated projects and the spec are named after the YouTrack version they cover
 (`YouTrack_2026.3`). A new YouTrack version gets a new spec file and new generated projects;
 existing ones are kept until they are explicitly removed.
+
+The package version lives once in `Directory.Build.props`; raise it there and run
+`python tools/check_version.py` to keep `apigen.config.json`, the sample pin and the documentation in
+step. Keep `PackageValidationBaselineVersion` one release behind `<Version>` so packing validates
+against the last published surface.
