@@ -65,6 +65,13 @@ jobs:
       - name: Test
         run: dotnet test YouTrack.DotNet.slnx --no-build -c Release
 
+      - name: Pack the packages and build the sample against them
+        run: |
+          dotnet pack src/YouTrack.DotNet.Contracts/YouTrack.DotNet.Contracts.csproj --no-build -c Release -o "${{ runner.temp }}/youtrack-packages"
+          dotnet pack src/YouTrack.DotNet/YouTrack.DotNet.csproj --no-build -c Release -o "${{ runner.temp }}/youtrack-packages"
+          dotnet restore samples/YouTrack.DotNet.Sample/YouTrack.DotNet.Sample.csproj -p:UsePackageReference=true --source "${{ runner.temp }}/youtrack-packages" --source https://api.nuget.org/v3/index.json
+          dotnet build samples/YouTrack.DotNet.Sample/YouTrack.DotNet.Sample.csproj --no-restore -p:UsePackageReference=true -c Release
+
       - name: Sweep the corpus
         run: python tools/sweep_corpus.py
 

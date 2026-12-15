@@ -63,14 +63,17 @@ release assets.
 ## How a release is cut
 
 Releases are version-driven and the workflows are manual. Raise `<Version>` in
-`Directory.Build.props` (the shared props file both package projects inherit), update
-`Package.Version` in `apigen.config.json`, bump the sample's `UsePackageReference` pin, the README
-release pill and the install snippets in the root README, the package readme, this page and
-[Getting started](Getting-Started), then run `python tools/check_version.py` to confirm they agree.
-Commit, then run the `Release` workflow from the Actions tab and enter the version without the
-leading `v`. It runs the three stages in order and stops at the first failure: `CI` builds, tests
-and checks the version metadata, the wiki and the site, then `Pages` deploys the site, then
-`Publish` builds, tests, packs and pushes both packages to the GitHub Packages feed and to nuget.org.
+`Directory.Build.props` (the shared props file both package projects inherit), keep
+`PackageValidationBaselineVersion` one release behind `<Version>` — at 0.2.0 while cutting 0.3.0,
+then at 0.3.0 while cutting 0.4.0 — so packing validates the new surface against the last published
+one, update `Package.Version` in `apigen.config.json`, bump the sample's `UsePackageReference` pin,
+the README release pill and the install snippets in the root README, the package readme, this page
+and [Getting started](Getting-Started), then run `python tools/check_version.py` to confirm they
+agree. Commit, then run the `Release` workflow from the Actions tab and enter the version without the
+leading `v`. It runs the three stages in order and stops at the first failure: `CI` builds, tests,
+packs both packages with validation, builds the sample against those packed packages, and checks the
+version metadata, the wiki and the site, then `Pages` deploys the site, then `Publish` builds, tests,
+packs and pushes both packages to the GitHub Packages feed and to nuget.org.
 `Publish` still refuses when the version input and the shared `<Version>` (or any checked version
 location) disagree. The `CI`, `Pages` and `Publish` workflows can also be dispatched on their own,
 but nothing enforces the order then.
