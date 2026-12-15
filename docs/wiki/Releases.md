@@ -11,7 +11,7 @@ installation and [API reference](API-Reference) for the surface.
 
 | Version | Released | nuget.org | GitHub Packages | Highlights |
 | --- | --- | --- | --- | --- |
-| 0.2.0 | 2026-12-07 | yes | yes | Every generated method returns an `ApiResponse` envelope, and a failed request answers one carrying an `ApiError` instead of throwing. Each method also takes an `Action<HttpRequestMessage>` hook before the cancellation token. The first release that changes the surface: the same 281 operations and 232 models, under new return and parameter shapes. |
+| 0.2.0 | 2026-12-07 | no | yes | Every generated method returns an `ApiResponse` envelope, and a failed request answers one carrying an `ApiError` instead of throwing. Each method also takes an `Action<HttpRequestMessage>` hook before the cancellation token. The first release that changes the surface: the same 281 operations and 232 models, under new return and parameter shapes. |
 | 0.1.6 | 2026-12-02 | yes | yes | The generated client is organized into one vertical slice per resource group under `Features/<Group>/`, and the contract models into domain folders under `Models/<Domain>/`. No public API change: the same 281 operations and 232 models. |
 | 0.1.5 | 2026-12-02 | yes | yes | Same code as 0.1.4: released through the new ordered `Release` workflow (CI, Pages, Publish) and ships the updated package readme. No functional changes. |
 | 0.1.4 | 2026-12-01 | yes | yes | Same code as 0.1.3: a published version cannot be replaced on the private feed, so it was released again under a new version. No functional changes. |
@@ -30,17 +30,18 @@ only ever published to the private feed; 0.1.2 was the first public release.
 
 ## Installing a specific version
 
-The current version, from nuget.org:
-
-```cmd
-dotnet add package YouTrack.DotNet --version 0.2.0
-```
-
-Any published version can be pinned the same way. From the private feed, add `--source github` after
-registering it (see [Getting started](Getting-Started)):
+The current version, from the GitHub Packages feed (register it once, as
+[Getting started](Getting-Started) shows):
 
 ```cmd
 dotnet add package YouTrack.DotNet --version 0.2.0 --source github
+```
+
+Any published version can be pinned the same way. Publishing to nuget.org is switched off for now,
+so 0.1.6 is the latest version listed there; that one is added without `--source github`:
+
+```cmd
+dotnet add package YouTrack.DotNet --version 0.1.6
 ```
 
 Versions 0.1.0 and 0.1.1 are available from that feed only.
@@ -67,11 +68,13 @@ bump the README release pill and the install snippet on this page and in
 [Getting started](Getting-Started), commit, then run the `Release` workflow from the Actions tab and
 enter the version without the leading `v`. It runs the three stages in order and stops at the first
 failure: `CI` builds, tests and checks the wiki and the site, then `Pages` deploys the site, then
-`Publish` builds, tests, packs and pushes both packages to nuget.org. `Publish` still refuses when the
-version input and the projects' `<Version>` disagree. The `CI`, `Pages` and `Publish` workflows can
-also be dispatched on their own, but nothing enforces the order then.
+`Publish` builds, tests, packs and pushes both packages to the GitHub Packages feed. `Publish` still
+refuses when the version input and the projects' `<Version>` disagree. The `CI`, `Pages` and
+`Publish` workflows can also be dispatched on their own, but nothing enforces the order then.
 The final stage tags the commit `v<version>` and creates the GitHub release page with generated
 notes, so a tag exists only for a release that reached the end. A tag pushed by hand starts no
 workflow.
 
-Pushing to the private GitHub Packages feed is a separate step, done from the same packages.
+The feed is the only destination for now: `Publish` used to push to nuget.org as well, and that step
+is switched off until the 0.2.0 listing there catches up. Each release still packs the symbol
+packages beside its nupkgs and keeps them as run artifacts, since the feed does not take them.

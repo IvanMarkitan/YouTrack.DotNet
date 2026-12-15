@@ -19,13 +19,15 @@ registration.
 
 ## Install
 
+`YouTrack.DotNet` ships on this repository's private GitHub Packages feed, which
+[Getting started](docs/wiki/Getting-Started.md) shows how to register once:
+
 ```cmd
-dotnet add package YouTrack.DotNet --version 0.2.0
+dotnet add package YouTrack.DotNet --version 0.2.0 --source github
 ```
 
-The package is on nuget.org, and its `YouTrack.DotNet.Contracts` dependency comes with it. The same
-version is also published to this repository's private GitHub Packages feed, which
-[Getting started](docs/wiki/Getting-Started.md) covers.
+Its `YouTrack.DotNet.Contracts` dependency comes with it. Publishing to nuget.org is switched off
+for now, so 0.1.6 is the latest version listed there.
 
 ## Requirements
 

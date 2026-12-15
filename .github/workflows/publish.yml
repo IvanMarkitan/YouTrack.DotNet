@@ -12,9 +12,6 @@ on:
         description: "Package version to publish, without the leading v"
         required: true
         type: string
-    secrets:
-      NUGET_USER:
-        required: true
 
 permissions:
   contents: read
@@ -29,7 +26,6 @@ jobs:
     environment: NuGetPub
     permissions:
       contents: read
-      id-token: write
       packages: write
     steps:
       - name: Checkout
@@ -87,31 +83,12 @@ jobs:
         run: ls -l artifacts
 
       - name: Push to the GitHub Packages feed
-        # First, and without the symbol packages, which the feed does not take: the feed can be
-        # corrected while a version on nuget.org cannot.
+        # The only destination for now: nuget.org publishing is switched off until its listing
+        # catches up. Without the symbol packages, which the feed does not take.
         run: |
           dotnet nuget push "artifacts/*.nupkg" \
             --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json \
             --api-key "${{ secrets.GITHUB_TOKEN }}" \
-            --skip-duplicate
-
-      - name: Log in to nuget.org
-        id: nuget
-        uses: NuGet/login@v1
-        with:
-          user: ${{ secrets.NUGET_USER }}
-
-      - name: Push to nuget.org
-        env:
-          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
-        run: |
-          dotnet nuget push "artifacts/*.nupkg" \
-            --source https://api.nuget.org/v3/index.json \
-            --api-key "$NUGET_API_KEY" \
-            --skip-duplicate
-          dotnet nuget push "artifacts/*.snupkg" \
-            --source https://api.nuget.org/v3/index.json \
-            --api-key "$NUGET_API_KEY" \
             --skip-duplicate
 
       - name: Keep the packages
