@@ -2,8 +2,16 @@
   "version": 2,
   "scaffold": [
     {
+      "path": "YouTrack.DotNet.Contracts/README.md",
+      "sha256": "ed859e3d38b4357e8a1f8e09e2da81b389adadc391ec25a6e69fac3e649e76f1"
+    },
+    {
       "path": "YouTrack.DotNet.slnx",
       "sha256": "d9f3d060df4a080788a4fe7fa4e38be68326e3ee0e0f0e33b2c403466c5b998e"
+    },
+    {
+      "path": "YouTrack.DotNet/README.md",
+      "sha256": "de662c7085176b5aad74311a11575f7354abb548a3dc3daa8977cafe765eda1e"
     },
     {
       "path": "YouTrack.DotNet/Transport/ApiError.cs",
